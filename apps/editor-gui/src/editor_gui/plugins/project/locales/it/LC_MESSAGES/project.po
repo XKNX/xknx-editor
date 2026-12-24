@@ -1198,6 +1198,15 @@ msgstr "Tabella di filtro {address}"
 msgid "Object {object} property {property}"
 msgstr "Oggetto {object} proprietà {property}"
 
+msgid "Not compared"
+msgstr "Non confrontato"
+
+msgid "Object {object} function property {property}"
+msgstr "Oggetto {object} proprietà di funzione {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Lo scaricamento chiama questa funzione del dispositivo. Il test non la chiama, perché ciò può modificare il dispositivo."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtra dispositivi (nome, indirizzo)…"
 

@@ -1191,6 +1191,15 @@ msgstr "フィルターテーブル {address}"
 msgid "Object {object} property {property}"
 msgstr "オブジェクト {object} プロパティ {property}"
 
+msgid "Not compared"
+msgstr "未比較"
+
+msgid "Object {object} function property {property}"
+msgstr "オブジェクト {object} ファンクションプロパティ {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "ダウンロードはデバイスのこの機能を呼び出します。デバイスが変更される可能性があるため、テストでは呼び出しません。"
+
 msgid "Filter devices (name, address)…"
 msgstr "デバイスをフィルター（名前、アドレス）…"
 

@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.recover import service as recover_service
+from editor_gui.plugins.recover.service import Verification
 from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as APP_S
 from xknxeditor.download.preflight import PreflightReport, SegmentDiff
@@ -278,7 +279,8 @@ def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
 ) -> None:
     window.read(d3=KNOWN, d4=KNOWN)
     earlier = window.entry("1.1.3").recovered
-    window.entry("1.1.3").verify_changed = window.entry("1.1.4").verify_changed = 0
+    checked = Verification.of(PreflightReport((), ()))
+    window.entry("1.1.3").verification = window.entry("1.1.4").verification = checked
     window.bus.before_read = _raise("1.1.3", TimeoutError("no answer"))
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
@@ -288,8 +290,8 @@ def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
     assert any(why in shown for shown in window.texts)
     assert window.entry("1.1.4").kept_reason is None
     # What Verify found belongs to the result it checked.
-    assert window.entry("1.1.3").verify_changed == 0
-    assert window.entry("1.1.4").verify_changed is None
+    assert window.entry("1.1.3").verification is checked
+    assert window.entry("1.1.4").verification is None
     # It is a result like before, and adding it does not hide the reason.
     window.open("A")
     window.click(S.BTN_ADD_MERGE)
@@ -460,13 +462,22 @@ def test_verify_checks_the_selected_devices(
 
     # A later check that fails does not leave the earlier result standing.
     async def fail(*_args: Any, **_kwargs: Any) -> PreflightReport:
-        raise TimeoutError
+        raise TimeoutError("no answer")
 
     monkeypatch.setattr(recover_service, "verify_recovered", fail)
     window.click(S.BTN_VERIFY)
     window.finish()
     assert window.recovered() == ["1.1.3", "1.1.4", "1.1.5"]
-    assert window.entry("1.1.3").verify_changed is None
+    assert window.entry("1.1.3").verification is None
+    # The window says why, for the devices checked only, until a check succeeds.
+    failed = S.DETAIL_VERIFY_FAILED % {"error": "no answer"}
+    details = [window.service.entry_detail(e) for e in window.service.entries]
+    assert [failed in detail for detail in details] == [True, True, False]
+    assert set(details) <= set(window.texts)
+    monkeypatch.setattr(recover_service, "verify_recovered", verify)
+    window.click(S.BTN_VERIFY)
+    window.finish()
+    assert failed not in window.service.entry_detail(window.entry("1.1.3"))
 
 
 def test_group_addresses_without_one_sender_are_counted(

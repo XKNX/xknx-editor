@@ -13,9 +13,14 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.recover import service as recover_service
-from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+from editor_gui.plugins.recover.service import (
+    RecoverEntry,
+    RecoverService,
+    Verification,
+)
 from editor_gui.plugins.recover.strings import S
 from xknxeditor.catalog.core.products import ProductFacts, ProductSummary
+from xknxeditor.download.preflight import PreflightReport
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.recover import (
     RecoveredDevice,
@@ -151,12 +156,13 @@ def test_the_result_is_worked_out_for_the_chosen_product() -> None:
     service, entry = _imported(_Products(a=_image(9), b=_image(7)))
     assert _result(entry) == ("P-a", False, S.STATE_INCOMPLETE)
     entry.error = "could not be added as the first product"
-    entry.verify_changed = 0
+    entry.verify_error = "no answer"
+    entry.verification = Verification.of(PreflightReport((), ()))
     service.choose_candidate("1.1.5", 1)
     _finish(service)
     assert _result(entry) == ("P-b", True, S.STATE_RECOVERED)
     assert entry.hardware2program_ref_id == "HP-b"
-    assert (entry.error, entry.verify_changed) == (None, None)
+    assert entry.error is entry.verification is entry.verify_error is None
     # The first product again: its own result, not the last one.
     entry.selected = True
     service.choose_candidate("1.1.5", 0)
@@ -172,12 +178,12 @@ def test_the_result_stays_when_the_products_do_not_differ() -> None:
     service, entry = _imported(_Products(a=_image(9), b=_image(9)))
     assert entry.recovered is not None
     before = entry.recovered.parameters
-    entry.verify_changed = 0
+    entry.verification = checked = Verification.of(PreflightReport((), ()))
     service.choose_candidate("1.1.5", 1)
     assert not service.busy
     assert entry.product_ref_id == "P-b" and entry.recovered.parameters is before
     # Verify compared the group communication, which is the same.
-    assert entry.verify_changed == 0
+    assert entry.verification is checked
 
 
 def test_the_product_stays_when_the_result_cannot_be_worked_out(

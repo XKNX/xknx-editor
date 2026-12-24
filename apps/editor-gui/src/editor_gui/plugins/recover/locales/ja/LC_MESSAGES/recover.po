@@ -202,6 +202,18 @@ msgstr[0] "%(count)d 個のグループ・オブジェクト"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "確認: テーブルがデバイスにロードされていません。完全ダウンロードが必要です"
 
+msgid "Verified, only harmless differences"
+msgstr "確認済み（問題のない違いのみ）"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "確認: 違いは見つかりませんでしたが、一部は比較できませんでした"
+
+msgid "Verify: nothing was compared"
+msgstr "確認: 何も比較されませんでした"
+
+msgid "Verify failed: %(error)s"
+msgstr "確認に失敗しました: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "確認: %(count)d バイトが異なります"

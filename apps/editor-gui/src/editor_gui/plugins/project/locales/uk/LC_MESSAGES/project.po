@@ -1197,6 +1197,15 @@ msgstr "Таблиця фільтрації {address}"
 msgid "Object {object} property {property}"
 msgstr "Об'єкт {object} властивість {property}"
 
+msgid "Not compared"
+msgstr "Не порівнювалося"
+
+msgid "Object {object} function property {property}"
+msgstr "Об'єкт {object} функціональна властивість {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Завантаження викликає цю функцію пристрою. Тест її не викликає, оскільки це може змінити пристрій."
+
 msgid "Filter devices (name, address)…"
 msgstr "Фільтрувати пристрої (ім'я, адреса)…"
 

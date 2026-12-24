@@ -420,6 +420,22 @@ class RecoverStrings:
     def DETAIL_VERIFY_NOT_LOADED(self) -> str:
         return _("Verify: tables not loaded in the device, needs a full download")
 
+    @property
+    def DETAIL_VERIFIED_BENIGN(self) -> str:
+        return _("Verified, only harmless differences")
+
+    @property
+    def DETAIL_VERIFY_INCOMPLETE(self) -> str:
+        return _("Verify: no difference found, but not everything could be compared")
+
+    @property
+    def DETAIL_VERIFY_NOTHING_COMPARED(self) -> str:
+        return _("Verify: nothing was compared")
+
+    @property
+    def DETAIL_VERIFY_FAILED(self) -> str:
+        return _("Verify failed: %(error)s")
+
     def DETAIL_VERIFY_DIFFERS(self, count: int) -> str:
         return _.plural(
             "Verify: %(count)d byte differs", "Verify: %(count)d bytes differ", count

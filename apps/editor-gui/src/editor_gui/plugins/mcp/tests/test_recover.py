@@ -13,8 +13,19 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+from editor_gui.plugins.recover.service import (
+    RecoverEntry,
+    RecoverService,
+    Verification,
+)
 from editor_gui.plugins.recover.strings import S
+from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.preflight import (
+    LoadablePart,
+    PartLoadState,
+    PreflightReport,
+    SegmentDiff,
+)
 from xknxeditor.recover import (
     AppId,
     RecoveredDevice,
@@ -559,14 +570,19 @@ async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
     """Verify's bytes come apart as the download preview's: configured, default and
     runtime; only the configured ones make a device differ."""
     mcp, service = _server(tmp_path)
+    report = PreflightReport(
+        (
+            SegmentDiff(0x10, b"\x00\x00", b"\x01\x01"),
+            SegmentDiff(0x20, b"\x00", b"\x01", corrected_bytes=frozenset({0})),
+        ),
+        (),
+        load_states=(PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED),),
+    )
     service.entries = [
         RecoverEntry(
             address="1.1.3",
             mask_version=0x0705,
-            verify_changed=0,
-            verify_default=2,
-            verify_runtime=1,
-            verify_not_loaded=("address_table",),
+            verification=Verification.of(report),
         ),
         RecoverEntry(address="1.1.4", mask_version=0x0705),
     ]
@@ -585,6 +601,8 @@ async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
     ) == (None, None, None)
     assert verified["verify_not_loaded"] == ["address_table"]
     assert unverified["verify_not_loaded"] == []
+    assert unverified["verify_result"] is unverified["verify_error"] is None
+    assert unverified["verify_not_compared"] == []
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")

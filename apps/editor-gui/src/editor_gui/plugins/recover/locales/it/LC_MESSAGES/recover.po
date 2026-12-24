@@ -226,6 +226,18 @@ msgstr[2] "%(count)d oggetti di comunicazione"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Verifica: tabelle non caricate nel dispositivo, è necessario uno scaricamento completo"
 
+msgid "Verified, only harmless differences"
+msgstr "Verificato, solo differenze innocue"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Verifica: nessuna differenza trovata, ma non è stato possibile confrontare tutto"
+
+msgid "Verify: nothing was compared"
+msgstr "Verifica: non è stato confrontato nulla"
+
+msgid "Verify failed: %(error)s"
+msgstr "Verifica non riuscita: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verifica: %(count)d byte diverso"

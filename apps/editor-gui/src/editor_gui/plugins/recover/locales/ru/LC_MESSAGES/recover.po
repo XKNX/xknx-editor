@@ -226,6 +226,18 @@ msgstr[2] "%(count)d групповых объектов"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Проверка: таблицы не загружены в устройство, нужна полная загрузка"
 
+msgid "Verified, only harmless differences"
+msgstr "Проверено, только безвредные различия"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Проверка: различий не найдено, но не всё удалось сравнить"
+
+msgid "Verify: nothing was compared"
+msgstr "Проверка: ничего не сравнивалось"
+
+msgid "Verify failed: %(error)s"
+msgstr "Ошибка проверки: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Проверка: отличается %(count)d байт"

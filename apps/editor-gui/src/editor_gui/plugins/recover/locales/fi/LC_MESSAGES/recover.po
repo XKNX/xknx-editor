@@ -214,6 +214,18 @@ msgstr[1] "%(count)d ryhmäobjektia"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Tarkistus: taulukoita ei ole ladattu laitteeseen, tarvitaan täysi lataus"
 
+msgid "Verified, only harmless differences"
+msgstr "Tarkistettu, vain harmittomia eroja"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Tarkistus: eroja ei löytynyt, mutta kaikkea ei voitu verrata"
+
+msgid "Verify: nothing was compared"
+msgstr "Tarkistus: mitään ei verrattu"
+
+msgid "Verify failed: %(error)s"
+msgstr "Tarkistus epäonnistui: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Tarkistus: %(count)d tavu poikkeaa"

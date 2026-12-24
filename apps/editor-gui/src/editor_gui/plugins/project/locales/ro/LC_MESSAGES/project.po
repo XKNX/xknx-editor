@@ -309,6 +309,15 @@ msgstr "Tabel de filtrare {address}"
 msgid "Object {object} property {property}"
 msgstr "Obiect {object} proprietate {property}"
 
+msgid "Not compared"
+msgstr "Necomparat"
+
+msgid "Object {object} function property {property}"
+msgstr "Obiect {object} proprietate de funcție {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programarea apelează această funcție a dispozitivului. Testul nu o apelează, deoarece acest lucru poate modifica dispozitivul."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrare dispozitive (nume, adresă)…"
 

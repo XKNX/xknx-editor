@@ -214,6 +214,18 @@ msgstr[1] "%(count)d objekte grupi"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Verifikimi: tabelat nuk janë të ngarkuara në pajisje, nevojitet një programim i plotë"
 
+msgid "Verified, only harmless differences"
+msgstr "U verifikua, vetëm ndryshime të padëmshme"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Verifikimi: nuk u gjet asnjë ndryshim, por nuk mund të krahasohej gjithçka"
+
+msgid "Verify: nothing was compared"
+msgstr "Verifikimi: asgjë nuk u krahasua"
+
+msgid "Verify failed: %(error)s"
+msgstr "Verifikimi dështoi: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verifikimi: ndryshon %(count)d bajt"

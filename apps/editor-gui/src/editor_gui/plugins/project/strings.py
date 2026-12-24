@@ -5212,6 +5212,21 @@ class ProjectStrings:
         return _("Not fully read")
 
     @property
+    def PREFLIGHT_STATUS_NOT_COMPARED(self) -> str:
+        return _("Not compared")
+
+    @property
+    def PREFLIGHT_FUNCTION_LABEL(self) -> str:
+        return _("Object {object} function property {property}")
+
+    @property
+    def PREFLIGHT_FUNCTION_TOOLTIP(self) -> str:
+        return _(
+            "The download calls this function of the device. The test does not call it, "
+            "as that can change the device."
+        )
+
+    @property
     def PREFLIGHT_NOT_LOADED(self) -> str:
         # The parts with their load states follow in the next lines.
         return _(

@@ -214,6 +214,18 @@ msgstr[1] "%(count)d gruppobjekt"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Kontroll: tabellerna är inte inlästa i enheten, en fullständig programmering behövs"
 
+msgid "Verified, only harmless differences"
+msgstr "Kontrollerad, endast ofarliga skillnader"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Kontroll: ingen skillnad hittades, men allt kunde inte jämföras"
+
+msgid "Verify: nothing was compared"
+msgstr "Kontroll: inget jämfördes"
+
+msgid "Verify failed: %(error)s"
+msgstr "Kontrollen misslyckades: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Kontroll: %(count)d byte skiljer sig"

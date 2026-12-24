@@ -220,6 +220,18 @@ msgstr[1] "%(count)d samskiptahlutir"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Staðfesting: töflur ekki hlaðnar í tækinu, full niðurhleðsla er nauðsynleg"
 
+msgid "Verified, only harmless differences"
+msgstr "Staðfest, aðeins skaðlaus munur"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Staðfesting: enginn munur fannst, en ekki var hægt að bera allt saman"
+
+msgid "Verify: nothing was compared"
+msgstr "Staðfesting: ekkert var borið saman"
+
+msgid "Verify failed: %(error)s"
+msgstr "Staðfesting mistókst: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Staðfesting: %(count)d bæti víkur frá"

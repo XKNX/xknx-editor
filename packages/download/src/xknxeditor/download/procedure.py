@@ -133,6 +133,7 @@ from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
 from .master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
 from .preflight import (
+    FunctionCall,
     LoadablePart,
     PartLoadState,
     PreflightReport,
@@ -764,6 +765,8 @@ class LoadProcedureRunner:
         # device's reaction to the write, which a preview cannot see.
         self._preview_properties: set[tuple[int, int]] = set()
         self._preview_memory: list[tuple[bool, int, int]] = []
+        # The function properties the preview left uncalled, each once and in their order.
+        self._preview_calls: dict[FunctionCall, None] = {}
         # What the preview's first compare of each property element range expected (see
         # _expects_a_change).
         self._preview_compares: dict[
@@ -973,6 +976,7 @@ class LoadProcedureRunner:
         self._preview_properties = set()
         self._preview_memory = []
         self._preview_compares = {}
+        self._preview_calls = {}
         self._enable_segment_write = True
         self._enable_verify_on_write_direct = True
         self._enable_optimistic_write = True
@@ -1004,6 +1008,7 @@ class LoadProcedureRunner:
             device_written=frozenset(self._device_written)
             | self._load_status_addresses(),
             load_states=load_states,
+            function_calls=tuple(self._preview_calls),
         )
 
     async def _read_load_states(self) -> tuple[PartLoadState, ...]:
@@ -4142,6 +4147,18 @@ class LoadProcedureRunner:
             # Without a segment there is nothing loaded to read.
             if base is not None:
                 await self._load_image_rel_mem(control, index, base)
+            return
+        if isinstance(control, LdCtrlInvokeFunctionProp):
+            # Not called, as a call can change the device, and the object is named as the
+            # procedure has it: looking for its index would only cost telegrams.
+            by_index = control.obj_idx is not None
+            call = FunctionCall(
+                control.prop_id,
+                object_index=control.obj_idx,
+                object_type=None if by_index else control.obj_type,
+                occurrence=0 if by_index else control.occurrence,
+            )
+            self._preview_calls[call] = None
             return
         # Anything left is either a control with no write to preview (fine) or a
         # step this engine does not implement. Do not fail the read-only preview,

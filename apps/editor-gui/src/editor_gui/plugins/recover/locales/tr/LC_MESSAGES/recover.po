@@ -214,6 +214,18 @@ msgstr[1] "%(count)d grup nesnesi"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Doğrulama: tablolar cihaza yüklenmemiş, tam yükleme gerekli"
 
+msgid "Verified, only harmless differences"
+msgstr "Doğrulandı, yalnızca zararsız farklar"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Doğrulama: fark bulunmadı, ancak her şey karşılaştırılamadı"
+
+msgid "Verify: nothing was compared"
+msgstr "Doğrulama: hiçbir şey karşılaştırılmadı"
+
+msgid "Verify failed: %(error)s"
+msgstr "Doğrulama başarısız: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Doğrulama: %(count)d bayt farklı"

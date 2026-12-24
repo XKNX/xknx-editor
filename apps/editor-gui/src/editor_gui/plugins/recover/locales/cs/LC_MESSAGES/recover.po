@@ -226,6 +226,18 @@ msgstr[2] "%(count)d skupinových objektů"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Ověření: tabulky nejsou v zařízení načteny, je potřeba úplné nahrání"
 
+msgid "Verified, only harmless differences"
+msgstr "Ověřeno, jen neškodné rozdíly"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Ověření: žádný rozdíl nenalezen, ale nebylo možné porovnat vše"
+
+msgid "Verify: nothing was compared"
+msgstr "Ověření: nic nebylo porovnáno"
+
+msgid "Verify failed: %(error)s"
+msgstr "Ověření selhalo: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Ověření: liší se %(count)d bajt"

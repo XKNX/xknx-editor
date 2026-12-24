@@ -1477,6 +1477,15 @@ msgstr "geen"
 msgid "Object {object} property {property}"
 msgstr "Object {object} eigenschap {property}"
 
+msgid "Not compared"
+msgstr "Niet vergeleken"
+
+msgid "Object {object} function property {property}"
+msgstr "Object {object} functie-eigenschap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "De download roept deze functie van het apparaat aan. De test roept haar niet aan, omdat dat het apparaat kan wijzigen."
+
 msgid "removed"
 msgstr "verwijderd"
 

@@ -214,6 +214,18 @@ msgstr[1] "%(count)d αντικείμενα επικοινωνίας"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Επαλήθευση: οι πίνακες δεν είναι φορτισμένοι στη συσκευή, απαιτείται πλήρης φόρτιση"
 
+msgid "Verified, only harmless differences"
+msgstr "Επαληθεύτηκε, μόνο ακίνδυνες διαφορές"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Επαλήθευση: δεν βρέθηκε διαφορά, αλλά δεν ήταν δυνατή η σύγκριση όλων"
+
+msgid "Verify: nothing was compared"
+msgstr "Επαλήθευση: δεν συγκρίθηκε τίποτα"
+
+msgid "Verify failed: %(error)s"
+msgstr "Η επαλήθευση απέτυχε: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Επαλήθευση: διαφέρει %(count)d byte"

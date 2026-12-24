@@ -220,6 +220,18 @@ msgstr[1] "%(count)d groepsobjecten"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Controle: tabellen niet geladen in het apparaat, volledige download nodig"
 
+msgid "Verified, only harmless differences"
+msgstr "Gecontroleerd, alleen onschuldige verschillen"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Controle: geen verschil gevonden, maar niet alles kon worden vergeleken"
+
+msgid "Verify: nothing was compared"
+msgstr "Controle: er is niets vergeleken"
+
+msgid "Verify failed: %(error)s"
+msgstr "Controle mislukt: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Controle: %(count)d byte wijkt af"
