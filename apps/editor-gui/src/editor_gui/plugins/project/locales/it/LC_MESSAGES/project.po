@@ -1117,6 +1117,18 @@ msgstr "Impossibile eseguire: nessuna connessione KNX. Connettersi a un gateway 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Non caricato: il dispositivo non esegue questa configurazione, anche se la sua memoria corrisponde. Uno scaricamento completo carica queste parti:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Non è stato confrontato nulla, quindi il test non può indicare se il dispositivo corrisponde."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Non è stato possibile confrontare tutto. Quanto confrontato non mostra differenze configurate."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Il progetto o il dispositivo è stato modificato dall’avvio di questo test. Ripetere il test per un risultato attuale."
+
+msgid "Not fully read"
+msgstr "Lettura incompleta"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Corrispondenza: tutti i byte di memoria e le proprietà confrontati corrispondono al dispositivo."
 

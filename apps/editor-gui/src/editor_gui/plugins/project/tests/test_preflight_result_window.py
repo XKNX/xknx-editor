@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import sys
 from collections.abc import Callable, Iterator
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from imgui_bundle import imgui
@@ -282,3 +284,201 @@ def test_a_loaded_device_shows_only_the_match(
     assert S.PREFLIGHT_MATCH in with_states
     window.submit_result("1.1.1", "all", PreflightReport((_SAME,), ()))
     assert draw(window) == with_states
+
+
+_UNREAD = SegmentDiff(address=0x500, current=b"\x01", planned=b"\x01\x00\x00")
+_REFUSED = PropertyDiff(object_index=4, property_id=9, current=b"", planned=b"\x00")
+_MESSAGES = (
+    "PREFLIGHT_MATCH",
+    "PREFLIGHT_ONLY_BENIGN",
+    "PREFLIGHT_NOT_LOADED",
+    "PREFLIGHT_NOTHING_COMPARED",
+    "PREFLIGHT_INCOMPLETE",
+)
+
+
+@pytest.mark.parametrize(
+    ("report", "message", "result"),
+    [
+        (PreflightReport((_SAME,), ()), "PREFLIGHT_MATCH", "match"),
+        (
+            PreflightReport((SegmentDiff(0x300, b"\x00", b"\x01"),), ()),
+            "PREFLIGHT_ONLY_BENIGN",
+            "only benign",
+        ),
+        (
+            PreflightReport(
+                (_SAME,),
+                (),
+                load_states=(
+                    PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED),
+                ),
+            ),
+            "PREFLIGHT_NOT_LOADED",
+            "not loaded",
+        ),
+        (PreflightReport((), ()), "PREFLIGHT_NOTHING_COMPARED", "nothing compared"),
+        (
+            PreflightReport((SegmentDiff(0x500, b"", b"\x00\x00"),), ()),
+            "PREFLIGHT_NOTHING_COMPARED",
+            "nothing compared",
+        ),
+        (PreflightReport((_SAME, _UNREAD), ()), "PREFLIGHT_INCOMPLETE", "incomplete"),
+        (
+            PreflightReport((_SAME,), (_REFUSED,)),
+            "PREFLIGHT_INCOMPLETE",
+            "incomplete",
+        ),
+        (
+            PreflightReport(_REPORT.segments, (_REFUSED,)),
+            None,
+            "different",
+        ),
+    ],
+)
+def test_each_outcome_has_a_result_of_its_own(
+    draw: Callable[[PreflightResultWindow], list[str]],
+    report: PreflightReport,
+    message: str | None,
+    result: str,
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", report, driven_bits=_DRIVEN)
+    texts = draw(window)
+    assert [name for name in _MESSAGES if getattr(S, name) in texts] == (
+        [message] if message is not None else []
+    )
+    assert any(t.startswith("Mismatch: ") for t in texts) == (result == "different")
+    copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+    assert f"\nresult: {result} (" in copied
+
+
+def test_what_was_not_compared_is_named_and_no_match(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    report = PreflightReport((_SAME, _UNREAD), (_REFUSED,))
+    window.submit_result("1.1.1", "all", report)
+    texts = draw(window)
+    assert _rows(texts) == [
+        ["Memory 0x0400", "1 B", S.PREFLIGHT_STATUS_MATCH, "-"],
+        ["Memory 0x0500", "3 B", S.PREFLIGHT_STATUS_NOT_READ, "-"],
+        ["Object 4 property 9", "1 B", S.PREFLIGHT_STATUS_NOT_READ, "-"],
+    ]
+    assert _counts(matched=1, changed=0) in texts
+    copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+    assert "## memory 0x0500 (3B) changed=0 unread=2" in copied
+    assert "## object 4 property 9 changed=0 unread=1" in copied
+
+
+@pytest.mark.parametrize("error", ["no answer from 1.1.2", "another application"])
+def test_an_error_is_copied_and_no_result(
+    draw: Callable[[PreflightResultWindow], list[str]], error: str
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result("1.1.2", "all", PreflightReport((_SAME,), ()))
+    assert S.PREFLIGHT_MATCH in draw(window)
+    window.submit_error("1.1.2", "all", error)
+    texts = draw(window)
+    assert S.PREFLIGHT_MATCH not in texts
+    copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+    assert copied == f"1.1.2  Scope: all\n{S.PREFLIGHT_FAILED}: {error}"
+
+
+def test_a_canceled_test_replaces_an_earlier_result_but_opens_no_window(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_canceled("1.1.1", "all")
+    assert draw(window) == []
+    window.submit_result("1.1.1", "all", PreflightReport((_SAME,), ()))
+    assert S.PREFLIGHT_MATCH in draw(window)
+    window.submit_canceled("1.1.1", "all")
+    texts = draw(window)
+    assert texts[-1] == S.OPERATION_CANCELED_BY_USER
+    assert S.PREFLIGHT_MATCH not in texts and _rows(texts) == []
+    copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+    assert copied.endswith(S.OPERATION_CANCELED_BY_USER)
+
+
+@pytest.mark.parametrize("benign", [False, True])
+def test_a_change_after_the_test_takes_the_match_back(
+    draw: Callable[[PreflightResultWindow], list[str]], benign: bool
+) -> None:
+    changed = [False]
+    segment = SegmentDiff(0x300, b"\x00", b"\x01") if benign else _SAME
+    message = S.PREFLIGHT_ONLY_BENIGN if benign else S.PREFLIGHT_MATCH
+    window = PreflightResultWindow()
+    window.submit_result(
+        "1.1.1", "all", PreflightReport((segment,), ()), changed=lambda: changed[0]
+    )
+    texts = draw(window)
+    assert message in texts and S.PREFLIGHT_OUTDATED not in texts
+    assert "outdated" not in window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+    changed[0] = True
+    texts = draw(window)
+    assert S.PREFLIGHT_OUTDATED in texts and message not in texts
+    assert "\noutdated: " in window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+    # An undo makes it current again, and another result starts without the note.
+    changed[0] = False
+    assert message in draw(window)
+
+
+def test_an_export_saves_the_result_it_was_asked_for(
+    draw: Callable[[PreflightResultWindow], list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from editor_gui import file_dialogs
+
+    ready = [False]
+    dialog = SimpleNamespace(
+        ready=lambda: ready[0], result=lambda: str(tmp_path / "result.txt")
+    )
+    monkeypatch.setattr(file_dialogs, "save_file", lambda *_: dialog)
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1  Dimmer", "all", PreflightReport((_SAME,), ()))
+    with monkeypatch.context() as patch:
+        patch.setattr(imgui, "button", lambda label: label == S.PREFLIGHT_EXPORT)
+        draw(window)
+    # The result of another device comes in while the dialog is open.
+    window.submit_result("1.1.2  Switch", "all", _REPORT, driven_bits=_DRIVEN)
+    draw(window)
+    ready[0] = True
+    draw(window)
+    saved = (tmp_path / "result.txt").read_text(encoding="utf-8")
+    assert "Pre-flight 1.1.1  Dimmer scope=all" in saved
+    assert "result: match" in saved and "0x0400" in saved
+    assert "1.1.2" not in saved and "0x0100" not in saved
+
+
+def test_an_export_that_fails_is_told(
+    draw: Callable[[PreflightResultWindow], list[str]],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    from editor_gui import file_dialogs
+
+    missing = tmp_path / "missing" / "result.txt"
+    dialog = SimpleNamespace(ready=lambda: True, result=lambda: str(missing))
+    monkeypatch.setattr(file_dialogs, "save_file", lambda *_: dialog)
+    window = PreflightResultWindow()
+    report = PreflightReport((_SAME,), ())
+    window.submit_result("1.1.1", "all", report)
+    draw(window)
+    window._start_export(report)  # pyright: ignore[reportPrivateUsage]
+    start = S.MEMORY_FILE_FAILED.partition("{error}")[0]
+    assert any(t.startswith(start) for t in draw(window))
+
+
+def test_without_the_parameters_bits_every_difference_counts(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    from editor_gui.programming import EveryBit
+
+    report = PreflightReport((SegmentDiff(0x300, b"\x00", b"\x01"),), ())
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", report, driven_bits=EveryBit())
+    texts = draw(window)
+    assert S.PREFLIGHT_ONLY_BENIGN not in texts
+    assert any(t.startswith("Mismatch: ") for t in texts)

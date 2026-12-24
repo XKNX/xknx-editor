@@ -1111,6 +1111,18 @@ msgstr "実行できません：KNX 接続がありません。ゲートウェ�
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "未ロード：メモリが一致していても、デバイスはこの設定を実行していません。完全ダウンロードで次の部分がロードされます："
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "何も比較されなかったため、デバイスが一致するかどうかはこのテストでは判断できません。"
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "一部は比較できませんでした。比較した範囲には、設定による違いはありません。"
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "このテストの開始後に、プロジェクトまたはデバイスが変更されました。最新の結果を得るには、テストを再実行してください。"
+
+msgid "Not fully read"
+msgstr "読み取り不完全"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "一致：比較したすべてのメモリバイトとプロパティがデバイスと一致します。"
 

@@ -1114,6 +1114,18 @@ msgstr "Kan ikke kjøres: ingen KNX-tilkobling. Koble til en gateway (menyen {me
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ikke lastet: enheten kjører ikke denne konfigurasjonen, selv om minnet samsvarer. En full nedlasting laster disse delene:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Ingenting ble sammenlignet, så testen kan ikke si om enheten samsvarer."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Ikke alt kunne sammenlignes. Det som ble sammenlignet, viser ingen konfigurert forskjell."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Prosjektet eller enheten er endret siden denne testen startet. Kjør testen på nytt for et oppdatert resultat."
+
+msgid "Not fully read"
+msgstr "Ikke lest helt"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Samsvar: alle sammenlignede minnebyte og egenskaper samsvarer med enheten."
 

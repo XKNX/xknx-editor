@@ -229,6 +229,18 @@ msgstr "Ni mogoče zagnati: ni povezave KNX. Povežite se s prehodom (meni {menu
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ni naloženo: naprava ne izvaja te konfiguracije, tudi če se njen pomnilnik ujema. Popolno programiranje naloži te dele:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Nič ni bilo primerjano, zato preizkus ne more povedati, ali se naprava ujema."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Vsega ni bilo mogoče primerjati. Primerjani podatki ne kažejo nobene nastavljene razlike."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekt ali naprava se je po začetku tega preizkusa spremenila. Za trenutni rezultat znova zaženite preizkus."
+
+msgid "Not fully read"
+msgstr "Ni v celoti prebrano"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Ujemanje: vsi primerjani pomnilniški bajti in lastnosti se ujemajo z napravo."
 

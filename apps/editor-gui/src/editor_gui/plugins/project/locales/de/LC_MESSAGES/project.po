@@ -238,6 +238,18 @@ msgstr ""
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Nicht geladen: Das Gerät führt diese Konfiguration nicht aus, auch wenn sein Speicher übereinstimmt. Eine vollständige Programmierung lädt diese Teile:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Es wurde nichts verglichen. Der Test kann daher nicht sagen, ob das Gerät übereinstimmt."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nicht alles konnte verglichen werden. Was verglichen wurde, zeigt keinen konfigurierten Unterschied."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Das Projekt oder das Gerät wurde seit dem Start dieses Tests geändert. Für ein aktuelles Ergebnis den Test erneut ausführen."
+
+msgid "Not fully read"
+msgstr "Unvollständig gelesen"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Übereinstimmung: Alle verglichenen Speicherbytes und Eigenschaften stimmen mit dem Gerät überein."
 

@@ -5269,6 +5269,30 @@ class ProjectStrings:
         return _("Match: all compared memory bytes and properties match the device.")
 
     @property
+    def PREFLIGHT_NOTHING_COMPARED(self) -> str:
+        return _(
+            "Nothing was compared, so the test cannot tell whether the device matches."
+        )
+
+    @property
+    def PREFLIGHT_INCOMPLETE(self) -> str:
+        return _(
+            "Not everything could be compared. What was compared shows no configured "
+            "difference."
+        )
+
+    @property
+    def PREFLIGHT_OUTDATED(self) -> str:
+        return _(
+            "The project or the device was changed since this test started. Run the test "
+            "again for a current result."
+        )
+
+    @property
+    def PREFLIGHT_STATUS_NOT_READ(self) -> str:
+        return _("Not fully read")
+
+    @property
     def PREFLIGHT_NOT_LOADED(self) -> str:
         # The parts with their load states follow in the next lines.
         return _(

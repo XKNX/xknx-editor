@@ -392,6 +392,29 @@ def preflight_locations(
     return locations
 
 
+def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
+    """What a download would write and the pre-flight could not compare: memory the device did
+    not return all octets of, and properties it returned no value for."""
+    return [
+        {
+            "memory": f"{segment.address:#06x}",
+            "size": len(segment.planned),
+            "unread_bytes": segment.unread_bytes,
+            **({"user_memory": True} if segment.user_memory else {}),
+            **({"filter_table": True} if segment.filter_table else {}),
+        }
+        for segment in report.unread_segments
+    ] + [
+        {
+            "object": prop.object_label,
+            "property": prop.property_id,
+            "size": len(prop.planned),
+            "unread_bytes": prop.unread_bytes,
+        }
+        for prop in report.unread_properties
+    ]
+
+
 def start_connect(
     ctx: McpContext,
     timeout: float,
@@ -1501,8 +1524,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cancel it. A project switch or a change to the device's address or application before
         the operation starts prevents the preview. It never writes to the device.
 
-        Returns {node_id, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
-        changed_segments, changed_properties, load_states, not_loaded, summary, locations}. ``changed_bytes`` is the raw total; it is split
+        Returns {node_id, result, project_changed, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
+        changed_segments, changed_properties, load_states, not_loaded, not_compared, summary,
+        locations}. ``result`` says what the test found as a whole: "match", "only_benign" (only
+        differences without a meaning: the device carries the configuration), "different" (a
+        configured value differs), "not_loaded" (the bytes match, but the device does not run
+        them), "incomplete" (no configured difference, but ``not_compared`` lists what could not
+        be compared) or "nothing_compared" (e.g. an unload scope). Only the first two say that
+        the device carries the configuration. ``project_changed`` is true when the project was
+        changed while the test ran: the result may be outdated, run it again. ``not_compared``
+        lists the memory {memory, size, unread_bytes} the device did not return all bytes of and
+        the properties {object, property, size, unread_bytes} it returned no value for.
+        ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
         - default_bytes: bytes merely reset to the application default (the device holds an older value),
@@ -1515,9 +1548,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           handshake property the procedure writes with different values, marked "(procedure step)"
           in the summary) — benign, and they typically never converge to zero even right after a
           successful download.
-        So a non-zero ``changed_bytes`` with ``config_bytes == 0`` (``config_locations == 0``) means the
-        device already carries the configuration; do not treat that as a pending change - unless
-        ``not_loaded`` names a part: a device that was unloaded, or whose download ended before its
+        So a non-zero ``changed_bytes`` with ``result`` "only_benign" means the device already carries
+        the configuration; do not treat that as a pending change. When ``not_loaded`` names a part: a device that was unloaded, or whose download ended before its
         end, can hold every byte and still not run them. It needs connection_program_device with
         scope FULL. ``load_states`` has the load state of each part the full download loads
         (application_program, address_table, association_table, group_object_table): "loaded",
@@ -1547,9 +1579,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         resolved = parts.scope
         if resolved.individual_address_only:
             raise ToolError("an individual address download cannot be evaluated")
+        from editor_gui.programming import (
+            classify_preflight,
+            parameter_driven_bits,
+            preflight_verdict,
+            runtime_managed_addresses,
+        )
+
+        # What classes the differences, of the project the test starts with: an edit meanwhile
+        # must not turn a configured difference into a default. They read the device UI, so
+        # they run on the UI thread.
+        runtime_addresses, driven_bits, state_key = ctx.run_locked(
+            lambda: (
+                runtime_managed_addresses(device),
+                parameter_driven_bits(device),
+                ctx.api.project.state_key(),
+            )
+        )
         queued = _run_queued(target, requested, timeout, test=True)
         if queued is not None:
             report = queued.result
+            if queued.test_view is not None:
+                # It waited in the queue: the project as it was when the test started.
+                runtime_addresses = queued.test_view.runtime
+                driven_bits = queued.test_view.driven
+                state_key = queued.test_view.state_key
         else:
             # Run evaluate_device under the lock on the UI thread: its synchronous security
             # lookup reads the non-thread-safe project session and must not run on this MCP
@@ -1567,19 +1621,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise _not_started("the evaluation")
             report = _await(future, timeout, "the evaluation")
         # Classify the raw changed bytes (config vs. benign default/runtime) with the same logic
-        # the GUI pre-flight uses; the classifiers read the device UI, so run them on the UI thread.
-        from editor_gui.programming import (
-            classify_preflight,
-            parameter_driven_bits,
-            runtime_managed_addresses,
-        )
-
-        runtime_addresses, driven_bits = ctx.run_locked(
-            lambda: (runtime_managed_addresses(device), parameter_driven_bits(device))
-        )
+        # the GUI pre-flight uses.
         classes = classify_preflight(report, runtime_addresses, driven_bits)
         return {
             "node_id": device.node_id,
+            "result": preflight_verdict(report, classes),
+            "project_changed": ctx.run_locked(ctx.api.project.state_key) != state_key,
             "changed_bytes": report.total_changed_bytes,
             "config_bytes": classes.config_bytes,
             "default_bytes": classes.default_bytes,
@@ -1592,6 +1639,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for p in report.load_states
             },
             "not_loaded": [p.part.value for p in report.not_loaded],
+            "not_compared": preflight_not_compared(report),
             "summary": report.summary(),
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
         }

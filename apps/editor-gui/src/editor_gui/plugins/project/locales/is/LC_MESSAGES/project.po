@@ -229,6 +229,18 @@ msgstr "Ekki hægt að keyra: engin KNX-tenging. Tengstu við gátt (valmyndin {
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ekki hlaðið: tækið keyrir ekki þessa stillingu, jafnvel þótt minni þess passi. Full niðurhleðsla hleður þessum hlutum:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Ekkert var borið saman og því getur prófunin ekki sagt til um hvort tækið passar."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Ekki var hægt að bera allt saman. Það sem var borið saman sýnir engan stilltan mun."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Verkefninu eða tækinu var breytt eftir að þessi prófun hófst. Keyrðu prófunina aftur til að fá núgildandi niðurstöðu."
+
+msgid "Not fully read"
+msgstr "Ekki lesið að fullu"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Samsvörun: öll samanborin minnisbæti og eiginleikar passa við tækið."
 

@@ -1114,6 +1114,18 @@ msgstr "Çalıştırılamıyor: KNX bağlantısı yok. Bir ağ geçidine bağlan
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Yüklenmedi: belleği eşleşse bile cihaz bu yapılandırmayı çalıştırmıyor. Tam yükleme şu bölümleri yükler:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Hiçbir şey karşılaştırılmadı; bu nedenle test, cihazın eşleşip eşleşmediğini söyleyemez."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Her şey karşılaştırılamadı. Karşılaştırılanlarda yapılandırılmış bir fark yok."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Bu test başladığından beri proje veya cihaz değiştirildi. Güncel bir sonuç için testi yeniden çalıştırın."
+
+msgid "Not fully read"
+msgstr "Tam okunmadı"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Eşleşme: karşılaştırılan tüm bellek baytları ve özellikler cihazla eşleşiyor."
 

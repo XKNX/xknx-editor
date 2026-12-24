@@ -578,6 +578,7 @@ def test_a_download_that_did_not_end_well_never_shows_as_loaded(
     connection.busy_for_queue.return_value = False
     connection.take_refusal.return_value = None
     connection.connection_label.return_value = "USB"
+    connection.identifying.stop_all.return_value = []
     future: Future[Any] = Future()
     connection.program_device.return_value = future
     operations = OperationsService(PluginAPI(1, service, Mock(), connection, Mock()))
