@@ -2529,8 +2529,14 @@ class ConnectionService(ConnectionStateMonitor):
 
     def _mdt_firmware_done(self, future: Future[Any]) -> None:
         self._clear_busy()
-        if not future.cancelled() and (error := future.exception()) is not None:
-            self._log.error("Firmware version read failed", error=str(error))
+        if future.cancelled():
+            return
+        if (error := future.exception()) is not None:
+            self._log.error(
+                "Firmware version read failed", error=str(error) or type(error).__name__
+            )
+        elif detail := future.result().identity_error:
+            self._log.info("Firmware identity not read", error=detail)
 
     def read_mdt_symbols(self, device: Device) -> Future[Any] | None:
         """Read symbol pixels without requiring existing project pixels."""

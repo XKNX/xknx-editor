@@ -3904,13 +3904,10 @@ class ProjectPlugin:
                 or S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
             )
             return
-        # The test validates our image generation against the device's programmed state, which
-        # matches the project only as long as it is unedited since it was opened. Opening a
-        # previously-edited (saved) project is fine; only edits made in this session block the test.
-        if self._api.project.edited_since_open():
-            self._preflight_result.submit_error(
-                label, scope_label(scope), S.PREFLIGHT_PROJECT_MODIFIED
-            )
+        # The test compares the device with what the project would program: an edit the device
+        # does not hold yet would show as a difference. Asked again when the test starts.
+        if refusal := self._api.project.test_programming_refusal(device.node_id):
+            self._preflight_result.submit_error(label, scope_label(scope), refusal)
             return
         # Like a programming it waits in the operations queue while the bus is busy.
         parts = self._api.project.download_parts(device.node_id, scope)
