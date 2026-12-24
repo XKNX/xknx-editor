@@ -537,6 +537,7 @@ class ConnectionPlugin:
             self._apply_configured,
             notify=api.notify or (lambda _text: None),
             warn=api.tell_refused,
+            stored=self._stored_configured,
         )
         self._configured_in_settings = False
         api.connection.operation_connector = _OperationConnector(self)
@@ -713,6 +714,19 @@ class ConnectionPlugin:
             self.project_connection(),
             project_open=self._api.project.is_open,
         )
+
+    def _stored_configured(
+        self,
+    ) -> tuple[list[ConfiguredConnection], ConfiguredConnection | None]:
+        """What the Configured Connections dialog's OK has to keep: the connections, and the
+        project's connection. With another project open, that of the project it was opened for."""
+        dialog = self._configured_dialog
+        if (
+            dialog is not None
+            and self._api.project.download_generation != self._configured_project
+        ):
+            return self.configured_connections, dialog.project_before
+        return self.configured_connections, self.project_connection()
 
     def _apply_configured(
         self,

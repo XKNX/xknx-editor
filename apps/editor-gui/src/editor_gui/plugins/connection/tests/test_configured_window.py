@@ -340,6 +340,7 @@ def test_a_port_out_of_range_becomes_the_nearest_one(
         ("0.0.0.0", S.CONFIGURED_HOST_INVALID),
         ("192.0.2.1:3672", S.CONFIGURED_HOST_INVALID),
         ("224.0.23.12", S.CONFIGURED_HOST_MULTICAST),
+        ("fe80::1", S.CONFIGURED_HOST_IPV6),
     ],
 )
 def test_an_address_no_interface_can_have_is_not_stored(
@@ -653,6 +654,284 @@ def test_only_the_project_the_window_was_opened_for_is_changed(
         assert not project.is_open or _bus(project) is None
         assert plugin.warnings == [S.CONFIGURED_PROJECT_CHANGED]
         assert not project.is_open or not project.history()
+
+
+# --- changed elsewhere while the window is open ----------------------------------------------
+
+
+def _over_mcp(plugin: Any, index: int, **fields: Any) -> None:
+    """Change an entry, as ``connection_update_configured`` does."""
+    connections = plugin.configured_connections
+    old = connections[index]
+    connections[index] = replace(old, **fields)
+    project = plugin.project_connection()
+    plugin.set_configured_connections(connections)
+    if project is not None and old.same_interface(project):
+        plugin.set_project_connection(connections[index])
+
+
+def _delete_over_mcp(plugin: Any, index: int) -> None:
+    connections = plugin.configured_connections
+    del connections[index]
+    plugin.set_configured_connections(connections)
+
+
+_NEW_ONE = ConfiguredConnection("New", "192.0.2.60")
+
+
+def test_what_was_changed_elsewhere_is_kept_on_ok(plugin: Any, window: _Window) -> None:
+    _open(plugin, window)
+    window.enter(_NAME, "Mine")
+    plugin.add_configured_connection(_NEW_ONE)
+    _over_mcp(plugin, 1, port=4000)
+    _delete_over_mcp(plugin, 2)
+    window.ok()
+    assert not plugin._configured_dialog.is_open
+    assert plugin.configured_connections == [
+        replace(_HOME, name="Mine"),
+        replace(_SITE, port=4000),
+        _NEW_ONE,
+    ]
+
+
+def test_ok_without_a_change_keeps_what_was_changed_elsewhere(
+    plugin: Any, window: _Window
+) -> None:
+    _open(plugin, window)
+    _delete_over_mcp(plugin, 0)
+    plugin.add_configured_connection(_NEW_ONE)
+    window.ok()
+    assert plugin.configured_connections == [_SITE, _SHOP, _NEW_ONE]
+
+
+def test_cancel_keeps_what_was_changed_elsewhere(plugin: Any, window: _Window) -> None:
+    _open(plugin, window)
+    window.click(_DELETE)
+    _over_mcp(plugin, 0, port=4000)
+    window.close("cancel")
+    assert plugin.configured_connections[0] == replace(_HOME, port=4000)
+
+
+@pytest.mark.parametrize("then", ["ok", "cancel", "delete"])
+def test_the_same_entry_changed_in_both_places_is_said_before_it_is_stored(
+    plugin: Any, window: _Window, then: str
+) -> None:
+    _open(plugin, window)
+    window.choose(_SITE, 1)
+    window.enter(_NAME, "Mine")
+    window.choose(_HOME, 0)
+    _over_mcp(plugin, 1, host="192.0.2.70")
+    mine, theirs = replace(_SITE, name="Mine"), replace(_SITE, host="192.0.2.70")
+    window.ok()
+    assert plugin.configured_connections == [_HOME, theirs, _SHOP]
+    said = S.CONFIGURED_CHANGED_ELSEWHERE.format(
+        mine=connection_label(mine), theirs=connection_label(theirs)
+    )
+    assert window.texts == [said]
+    # The entry meant is the chosen one.
+    assert plugin._configured_dialog.selected == 1
+    window.frames(10)
+    if then == "ok":
+        window.ok()
+        assert plugin.configured_connections == [_HOME, mine, _SHOP]
+    elif then == "cancel":
+        window.close("cancel")
+        assert plugin.configured_connections == [_HOME, theirs, _SHOP]
+    else:
+        window.click(_DELETE)
+        assert window.texts == []
+        window.frames(10)
+        window.ok()
+        assert plugin.configured_connections == [_HOME, _SHOP]
+    assert not plugin._configured_dialog.is_open
+    # Opened again nothing is left of it.
+    _open(plugin, window)
+    assert window.texts == []
+
+
+def test_an_entry_changed_again_while_its_conflict_is_shown_is_said_again(
+    plugin: Any, window: _Window
+) -> None:
+    _open(plugin, window)
+    window.enter(_NAME, "Mine")
+    _over_mcp(plugin, 0, port=4000)
+    window.ok()
+    window.frames(10)
+    _over_mcp(plugin, 0, port=4001)
+    window.ok()
+    assert plugin._configured_dialog.is_open
+    ((text),) = window.texts
+    assert ":4001" in text
+    window.frames(10)
+    window.ok()
+    assert plugin.configured_connections == [replace(_HOME, name="Mine"), _SITE, _SHOP]
+
+
+def test_an_entry_changed_here_and_deleted_elsewhere(
+    plugin: Any, window: _Window
+) -> None:
+    _open(plugin, window)
+    window.enter(_NAME, "Mine")
+    _delete_over_mcp(plugin, 0)
+    window.ok()
+    mine = replace(_HOME, name="Mine")
+    assert plugin.configured_connections == [_SITE, _SHOP]
+    assert window.texts == [
+        S.CONFIGURED_DELETED_ELSEWHERE.format(mine=connection_label(mine))
+    ]
+    window.frames(10)
+    window.ok()
+    assert plugin.configured_connections == [_SITE, _SHOP, mine]
+
+
+def test_an_entry_deleted_here_and_changed_elsewhere_is_listed_again(
+    plugin: Any, window: _Window, project: ProjectService
+) -> None:
+    plugin.set_project_connection(_HOME)
+    _open(plugin, window)
+    window.click(_DELETE)
+    _over_mcp(plugin, 0, port=4000)
+    theirs = replace(_HOME, port=4000)
+    before = len(project.history())
+    window.ok()
+    assert window.texts == [
+        S.CONFIGURED_LISTED_AGAIN.format(theirs=connection_label(theirs))
+    ]
+    window.frames(10)
+    window.ok()
+    assert plugin.configured_connections == [theirs, _SITE, _SHOP]
+    # It is the project's connection as before.
+    assert _bus(project) == theirs.to_parameter()
+    assert len(project.history()) == before
+
+
+@pytest.mark.parametrize("change", ["entry", "another", "none", "deleted", "foreign"])
+def test_the_project_connection_set_elsewhere_is_kept(
+    plugin: Any, window: _Window, project: ProjectService, change: str
+) -> None:
+    plugin.set_project_connection(_HOME)
+    _open(plugin, window)
+    # An entry of its own is changed here, not the choice of the project's connection.
+    window.choose(_SITE, 1)
+    window.enter(_NAME, "Mine")
+    if change == "entry":
+        _over_mcp(plugin, 0, port=4000)
+    elif change == "another":
+        plugin.set_project_connection(_SHOP)
+    elif change == "none":
+        plugin.set_project_connection(None)
+    elif change == "deleted":
+        _delete_over_mcp(plugin, 0)
+    else:
+        plugin.set_project_connection(_NEW_ONE)
+    bus, before = _bus(project), len(project.history())
+    window.ok()
+    assert not plugin._configured_dialog.is_open
+    assert replace(_SITE, name="Mine") in plugin.configured_connections
+    assert _bus(project) == bus
+    assert len(project.history()) == before
+
+
+def test_another_project_connection_set_elsewhere_outlasts_a_change_of_the_old_one(
+    plugin: Any, window: _Window, project: ProjectService
+) -> None:
+    plugin.set_project_connection(_HOME)
+    _open(plugin, window)
+    window.enter(_NAME, "Mine")
+    plugin.set_project_connection(_SHOP)
+    before = len(project.history())
+    window.ok()
+    assert plugin.configured_connections == [replace(_HOME, name="Mine"), _SITE, _SHOP]
+    assert _bus(project) == _SHOP.to_parameter()
+    assert len(project.history()) == before
+
+
+def test_a_changed_project_connection_is_not_set_in_another_project(
+    plugin: Any, window: _Window, project: ProjectService, tmp_path: Path
+) -> None:
+    plugin.set_project_connection(_HOME)
+    _open(plugin, window)
+    window.enter(_NAME, "Mine")
+    project.new(tmp_path / "other.xknx")
+    window.ok()
+    assert plugin.configured_connections == [replace(_HOME, name="Mine"), _SITE, _SHOP]
+    assert _bus(project) is None
+    assert plugin.warnings == [S.CONFIGURED_PROJECT_CHANGED]
+
+
+def test_the_project_connection_chosen_here_is_set_on_ok(
+    plugin: Any, window: _Window, project: ProjectService
+) -> None:
+    plugin.set_project_connection(_HOME)
+    _open(plugin, window)
+    window.choose(_SITE, 1)
+    window.click(S.CONFIGURED_USE_AS_PROJECT)
+    # Changed elsewhere meanwhile: the entry as it is now becomes the project's connection.
+    _over_mcp(plugin, 1, port=4000)
+    window.ok()
+    assert _bus(project) == replace(_SITE, port=4000).to_parameter()
+
+
+def test_the_chosen_project_connection_deleted_elsewhere_is_said(
+    plugin: Any, window: _Window, project: ProjectService
+) -> None:
+    _open(plugin, window)
+    window.click(S.CONFIGURED_USE_AS_PROJECT)
+    _delete_over_mcp(plugin, 0)
+    window.ok()
+    assert _bus(project) is None
+    assert window.texts == [
+        S.CONFIGURED_DELETED_ELSEWHERE.format(mine=connection_label(_HOME))
+    ]
+    window.frames(10)
+    window.ok()
+    assert plugin.configured_connections == [_SITE, _SHOP, _HOME]
+    assert _bus(project) == _HOME.to_parameter()
+
+
+def test_the_same_connection_added_in_both_places_is_there_once(
+    plugin: Any, window: _Window, project: ProjectService
+) -> None:
+    _open(plugin, window)
+    window.click(_NEW)
+    window.enter(_NAME, "New")
+    window.enter(_HOST, _NEW_ONE.host)
+    window.click(S.CONFIGURED_USE_AS_PROJECT)
+    plugin.add_configured_connection(_NEW_ONE)
+    window.ok()
+    assert plugin.configured_connections == [*_ALL, _NEW_ONE]
+    assert _bus(project) == _NEW_ONE.to_parameter()
+
+
+# --- an IPv6 address stored by an earlier version ------------------------------------------
+
+
+@pytest.mark.parametrize("way", ["correct", "delete"])
+def test_a_stored_ipv6_address_opens_and_is_corrected_or_deleted(
+    plugin: Any, window: _Window, project: ProjectService, way: str
+) -> None:
+    old = ConfiguredConnection("Old", "fe80::1", 3700)
+    plugin.set_configured_connections([old, _HOME])
+    plugin.set_project_connection(old)
+    plugin._configured = ()
+    plugin._load_saved_settings()
+    assert plugin.configured_connections == [old, _HOME]
+    _open(plugin, window)
+    assert window.texts == [S.CONFIGURED_HOST_IPV6]
+    window.ok()
+    assert plugin._configured_dialog.is_open
+    if way == "correct":
+        window.enter(_HOST, "192.0.2.80")
+        window.ok()
+        new = replace(old, host="192.0.2.80")
+        assert plugin.configured_connections == [new, _HOME]
+        assert _bus(project) == new.to_parameter()
+    else:
+        window.click(_DELETE)
+        window.frames(10)
+        window.ok()
+        assert plugin.configured_connections == [_HOME]
+        assert _bus(project) is None
 
 
 # --- the next connection -------------------------------------------------------------------

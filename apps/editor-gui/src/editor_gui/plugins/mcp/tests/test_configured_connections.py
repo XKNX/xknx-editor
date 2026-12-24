@@ -10,6 +10,10 @@ from typing import Any, cast
 import pytest
 from fastmcp import Client
 
+from editor_gui.plugins.connection.configured import (
+    ConfiguredConnection,
+    export_xml,
+)
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
@@ -73,6 +77,12 @@ async def test_add_change_and_delete(tmp_path: Path) -> None:
             ("connection_update_configured", {"index": 0, "host": "224.0.23.12"}),
         ):
             with pytest.raises(Exception, match="multicast address"):
+                await client.call_tool(*call)
+        for call in (
+            ("connection_add_configured", {"host": "fe80::1", "port": 3700}),
+            ("connection_update_configured", {"index": 0, "host": "fe80::1"}),
+        ):
+            with pytest.raises(Exception, match="IPv6 address"):
                 await client.call_tool(*call)
         listed = await _data(
             client,
@@ -163,3 +173,68 @@ async def test_export_and_import(tmp_path: Path) -> None:
         assert listed["added"] == 0
         with pytest.raises(Exception, match="no BusConnections XML"):
             await client.call_tool("connection_import_configured", {"xml": "nope"})
+
+
+async def test_an_import_reports_what_it_refuses(tmp_path: Path) -> None:
+    ctx, saves = _ctx(tmp_path)
+    bad = [
+        ConfiguredConnection("Six", "fe80::1", 3700),
+        ConfiguredConnection("Group", "224.0.23.12"),
+        ConfiguredConnection("Broken", "192.168.0"),
+    ]
+    good = ConfiguredConnection("Home", "192.168.0.221")
+    async with Client(build_server(ctx)) as client:
+        listed = await _data(
+            client,
+            "connection_import_configured",
+            xml=export_xml([bad[0], good, *bad[1:]]).decode("utf-8"),
+        )
+        assert listed["added"] == 1
+        assert [c["name"] for c in listed["connections"]] == ["Home"]
+        assert [(r["name"], r["host"], r["port"]) for r in listed["refused"]] == [
+            ("Six", "fe80::1", 3700),
+            ("Group", "224.0.23.12", 3671),
+            ("Broken", "192.168.0", 3671),
+        ]
+        for refused, reason in zip(
+            listed["refused"],
+            ("IPv6 address", "multicast address", "neither an IP address"),
+            strict=True,
+        ):
+            assert reason in refused["reason"]
+        assert saves == [1]
+        listed = await _data(
+            client,
+            "connection_import_configured",
+            xml=export_xml(bad).decode("utf-8"),
+        )
+        assert (listed["added"], len(listed["refused"])) == (0, 3)
+        assert saves == [1]
+
+
+async def test_a_stored_ipv6_address_is_listed_corrected_and_deleted(
+    tmp_path: Path,
+) -> None:
+    ctx, _saves = _ctx(tmp_path)
+    plugin = cast(Any, ctx.connection_plugin)
+    plugin._configured = (
+        ConfiguredConnection("Old", "fe80::1", 3700),
+        ConfiguredConnection("Older", "fe80::2"),
+    )
+    async with Client(build_server(ctx)) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        listed = await _data(client, "connection_list_configured")
+        assert [(c["host"], c["port"]) for c in listed["connections"]] == [
+            ("fe80::1", 3700),
+            ("fe80::2", 3671),
+        ]
+        with pytest.raises(Exception, match="IPv6 address"):
+            await client.call_tool("connection_set_project_connection", {"name": "Old"})
+        await _data(client, "connection_delete_configured", name="Older")
+        await _data(
+            client, "connection_update_configured", name="Old", host="192.168.0.9"
+        )
+        listed = await _data(client, "connection_set_project_connection", name="Old")
+        assert listed["project_connection"] == (
+            "Type=IpTunneling;HostAddress=192.168.0.9;IpPort=3700;Name=Old"
+        )

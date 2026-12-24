@@ -563,6 +563,18 @@ msgstr "Nog geen geconfigureerde verbindingen."
 msgid "This is a multicast address. No interface can have it."
 msgstr "Dit is een multicastadres. Geen enkele interface kan dit hebben."
 
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "De editor kan geen verbinding maken met een IPv6-adres. Voer een IPv4-adres of een hostnaam in."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} is ook elders gewijzigd, in {theirs}. OK behoudt het item zoals het hier is."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} is elders verwijderd. OK voegt het opnieuw toe."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} is hier verwijderd maar elders gewijzigd en staat daarom weer in de lijst. OK behoudt het."
+
 msgid "The project is no longer open. The connection was not set as its connection."
 msgstr "Het project is niet meer geopend. De verbinding is niet ingesteld als de verbinding ervan."
 

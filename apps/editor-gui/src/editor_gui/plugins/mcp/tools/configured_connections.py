@@ -86,7 +86,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         protocol: ProtocolName = "Auto",
         use_nat: bool = False,
     ) -> dict[str, Any]:
-        """Add a configured connection: ``host`` its IP address or host name, ``name`` (empty:
+        """Add a configured connection: ``host`` its IPv4 address or host name (the editor
+        cannot connect to an IPv6 address), ``name`` (empty:
         the next free default name), ``port``, ``protocol`` and ``use_nat`` (UDP only). Kept for
         the next start. Returns the list as connection_list_configured does."""
         from editor_gui.plugins.connection.configured import ConfiguredConnection
@@ -179,7 +180,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Make a configured connection, found by ``index`` OR ``name``, the open project's
         connection: its backbone's Bus Connection, which "Use the Project's Bus Connection"
         connects through (one undo step); ``automatic`` true sets it to Automatic (none) instead.
-        Returns the list as connection_list_configured does."""
+        One with an address the editor cannot connect to (an IPv6 one, stored by an earlier
+        version) is refused. Returns the list as connection_list_configured does."""
+        from editor_gui.plugins.connection.configured import host_error
 
         def set_it() -> dict[str, Any]:
             if not ctx.api.project.is_open:
@@ -189,9 +192,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     raise ToolError("pass automatic or a connection, not both")
                 conn.set_project_connection(None)
             else:
-                conn.set_project_connection(
-                    conn.configured_connections[_find(index, name)]
-                )
+                connection = conn.configured_connections[_find(index, name)]
+                error = host_error(connection.host)
+                if error is not None:
+                    raise ToolError(error)
+                conn.set_project_connection(connection)
                 if conn.project_connection() is None:
                     raise ToolError("the project has no backbone (line 0.0) to keep it")
             return _list()
@@ -202,18 +207,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def connection_import_configured(xml: str) -> dict[str, Any]:
         """Add the connections of a BusConnections XML file (the text of an exported
         BusConnections.xml): one with the name and the interface (address and port) of a
-        configured one is left out, one with only its name gets a new name. Returns
-        {added, ...the list as connection_list_configured does}."""
-        from editor_gui.plugins.connection.configured import import_xml, merge_imported
+        configured one is left out, one with only its name gets a new name. One with an
+        address no interface can have, or an IPv6 address, is refused, the others are added.
+        Returns {added (how many), refused: [{name, host, port, reason}], ...the list as
+        connection_list_configured does}."""
+        from editor_gui.plugins.connection.configured import (
+            host_error,
+            import_xml,
+            merge_imported,
+        )
 
         def add() -> dict[str, Any]:
             try:
                 imported = import_xml(xml.encode("utf-8"))
             except ValueError as error:
                 raise ToolError(f"no BusConnections XML: {error}") from error
-            merged, added = merge_imported(conn.configured_connections, imported)
-            conn.set_configured_connections(merged)
-            return {"added": added, **_list()}
+            refused = [
+                {"name": c.name, "host": c.host, "port": c.port, "reason": reason}
+                for c in imported
+                if (reason := host_error(c.host)) is not None
+            ]
+            merged, added = merge_imported(
+                conn.configured_connections,
+                [c for c in imported if host_error(c.host) is None],
+            )
+            if added:
+                conn.set_configured_connections(merged)
+            return {"added": added, "refused": refused, **_list()}
 
         return ctx.run_locked(add)
 

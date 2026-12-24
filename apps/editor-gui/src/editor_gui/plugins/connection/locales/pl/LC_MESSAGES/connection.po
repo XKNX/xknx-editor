@@ -565,6 +565,18 @@ msgstr "Brak skonfigurowanych połączeń."
 msgid "This is a multicast address. No interface can have it."
 msgstr "To jest adres multicast. Żaden interfejs nie może go mieć."
 
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Edytor nie może połączyć się z adresem IPv6. Wprowadź adres IPv4 lub nazwę hosta."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Wpis {mine} zmieniono także w innym miejscu, na {theirs}. OK zachowuje wpis w tej postaci, w jakiej jest tutaj."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Wpis {mine} usunięto w innym miejscu. OK doda go ponownie."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Wpis {theirs} usunięto tutaj, ale zmieniono w innym miejscu, dlatego znów jest na liście. OK go zachowuje."
+
 msgid "The project is no longer open. The connection was not set as its connection."
 msgstr "Projekt nie jest już otwarty. Połączenie nie zostało ustawione jako jego połączenie."
 

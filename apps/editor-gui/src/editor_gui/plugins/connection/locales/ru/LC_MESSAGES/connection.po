@@ -565,6 +565,18 @@ msgstr "Настроенных соединений пока нет."
 msgid "This is a multicast address. No interface can have it."
 msgstr "Это multicast-адрес. Ни один интерфейс не может его иметь."
 
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Редактор не может подключиться к адресу IPv6. Введите адрес IPv4 или имя хоста."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Запись {mine} была изменена и в другом месте, на {theirs}. OK сохранит запись такой, какая она здесь."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Запись {mine} была удалена в другом месте. OK добавит её снова."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Запись {theirs} была удалена здесь, но изменена в другом месте, поэтому она снова в списке. OK сохранит её."
+
 msgid "The project is no longer open. The connection was not set as its connection."
 msgstr "Проект больше не открыт. Подключение не было задано как его подключение."
 
