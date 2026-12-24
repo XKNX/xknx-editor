@@ -1489,8 +1489,8 @@ class ConfigurePanel:
         self._multi_targets = [d.node_id for d in joint] if len(joint) > 1 else []
         self._render_native_confirmation(device)
         # Each is asked for: those selected together are compared, so all their parameters are
-        # needed.
-        if not all([self._ready(d) for d in joint]):
+        # needed. A device held for a field to store its edit has to show that field now.
+        if not self._holding and not all([self._ready(d) for d in joint]):
             self._render_while_loading(device)
             return
         self._loading_since = None

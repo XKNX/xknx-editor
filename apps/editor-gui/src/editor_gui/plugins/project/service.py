@@ -1438,7 +1438,9 @@ class ProjectService(
         self._product_results: list[tuple[_ProductJob, dict[str, Row]]] = []
         # Loads and evaluates the devices shown, and the applications that failed to load (their
         # devices are then built without a snapshot, which shows them as not loadable).
-        self._device_loader = DeviceLoader(lambda: self._selected_node_id)
+        self._device_loader = DeviceLoader(
+            lambda: self._selected_node_id, lambda: self.wake_ui()
+        )
         self._loading_lock = threading.Lock()
         self._failed_loads: set[str] = set()
         self._handled_failures: set[str] = set()
@@ -1463,6 +1465,8 @@ class ProjectService(
         # Whether the user works in the app just now (set by the app): the evaluation in the
         # background waits for a pause, its Python code would slow every frame down.
         self.ui_busy: Callable[[], bool] = lambda: False
+        # Starts the next frame at once (any thread; set by the app).
+        self.wake_ui: Callable[[], None] = lambda: None
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
         # All group addresses with what they were read at (see _grouped_addresses), and the list
