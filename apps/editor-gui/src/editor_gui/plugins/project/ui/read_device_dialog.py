@@ -7,7 +7,12 @@ from collections.abc import Callable
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 
 
 class ReadDeviceDialog:
@@ -27,11 +32,11 @@ class ReadDeviceDialog:
         if self._open_requested:
             self._open_requested = False
             imgui.open_popup(popup)
-        if not begin_dialog(popup):
+        if not begin_dialog(popup, width=QUESTION_WIDTH):
             return
-        imgui.text(self._device_label)
+        imgui.text_wrapped(self._device_label)
         imgui.spacing()
-        imgui.text(S.READ_INCLUDE_GROUP_COMMUNICATION)
+        imgui.text_wrapped(S.READ_INCLUDE_GROUP_COMMUNICATION)
         clicked = dialog_buttons(S.BTN_YES, S.BTN_NO, S.BTN_CANCEL)
         if clicked in (0, 1):
             if self._node_id is not None:

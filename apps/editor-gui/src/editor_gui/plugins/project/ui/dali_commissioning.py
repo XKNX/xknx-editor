@@ -36,7 +36,12 @@ from editor_gui.programming_dali import (
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.tables import (
     begin_data_table,
@@ -757,8 +762,8 @@ class DaliCommissioningPanel:
         title = f"{S.DALI_CONFIRM_TITLE}###dali_confirm_{self._project_generation}_{key}_{channel}"
         if state.pending:
             imgui.open_popup(title)
-        if begin_dialog(title):
-            imgui.text(_confirm_text(state.pending))
+        if begin_dialog(title, width=QUESTION_WIDTH):
+            imgui.text_wrapped(_confirm_text(state.pending))
             clicked = dialog_buttons(S.DALI_CONTINUE, S.DALI_CANCEL)
             if clicked == 0:
                 kind = state.pending

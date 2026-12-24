@@ -26,7 +26,12 @@ from editor_gui.plugins.project.ui.e64pro_colour import (
 )
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
@@ -312,7 +317,7 @@ class XmlExchange:
         imgui.end_disabled()
         imgui.end_disabled()
 
-        if begin_dialog(title):
+        if begin_dialog(title, width=QUESTION_WIDTH):
             if self.target:
                 imgui.text_unformatted(self.target)
             imgui.text_wrapped(
@@ -425,7 +430,7 @@ class Workspace:
             except Exception as exc:
                 self.program_error = str(exc)
         imgui.end_disabled()
-        if begin_dialog(title, width=420.0):
+        if begin_dialog(title, width=QUESTION_WIDTH):
             imgui.text_wrapped(
                 S.E64_PROGRAM_CONFIRM.format(device=device_label(device))
             )

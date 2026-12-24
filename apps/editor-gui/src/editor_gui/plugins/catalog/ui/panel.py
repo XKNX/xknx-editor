@@ -37,8 +37,13 @@ from editor_gui.strings import delete_key, get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
-from editor_gui.widgets.dpi import label_column_width, px, px_vec2
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
+from editor_gui.widgets.dpi import label_column_width, px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import (
     button_width,
@@ -833,9 +838,8 @@ class CatalogPanel:
                 self._open_download_error = False
             message = self._download_error
             failure = self._download_failure
-        if not begin_dialog(title):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
-        imgui.dummy(px_vec2(440, 0))  # anchor the minimum content width
         if failure:
             imgui.text_wrapped(failure)
             imgui.spacing()
@@ -852,10 +856,9 @@ class CatalogPanel:
         if self._open_delete_popup:
             imgui.open_popup(title)
             self._open_delete_popup = False
-        if not begin_dialog(title):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         product = self._delete_target
-        imgui.dummy(px_vec2(440, 0))  # anchor the minimum content width
         imgui.text_wrapped(S.DELETE_CONFIRM)
         if product is not None:
             imgui.spacing()

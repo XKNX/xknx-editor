@@ -6,7 +6,12 @@ from editor_gui.app._declared import Declared
 from editor_gui.cache import cache_has_files, clear_cache
 from editor_gui.strings import S
 from editor_gui.theme import status_color
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import collapsing_header
@@ -33,7 +38,7 @@ class CompactMixin(Declared):
         if self._clear_cache_requested:
             imgui.open_popup(S.CLEAR_CACHE_TITLE)
             self._clear_cache_requested = False
-        if not begin_dialog(S.CLEAR_CACHE_TITLE, width=460.0):
+        if not begin_dialog(S.CLEAR_CACHE_TITLE, width=QUESTION_WIDTH):
             return
         imgui.text_wrapped(
             S.CLEAR_CACHE_TEXT.format(size=human_size(self._clear_cache_size))

@@ -9,7 +9,12 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.problem_report import ProblemReport
 from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 
 
 class ProblemReportDialog:
@@ -30,7 +35,7 @@ class ProblemReportDialog:
         if self._open_requested:
             self._open_requested = False
             imgui.open_popup(popup)
-        if not begin_dialog(popup, width=460.0):
+        if not begin_dialog(popup, width=QUESTION_WIDTH):
             return
         report = self._report
         imgui.text_wrapped(
