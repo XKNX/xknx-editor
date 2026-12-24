@@ -43,7 +43,7 @@ from editor_gui.dpt_formats import (
     FieldFormat,
     NumberFormat,
 )
-from editor_gui.float_format import general_float
+from editor_gui.float_format import general_float, plain_number
 from editor_gui.regional import regional_format
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -149,13 +149,7 @@ def _range_hint(minimum: float | None, maximum: float | None) -> str:
 
 def _parse_number(text: str) -> int | float | None:
     regional = regional_format()
-    cleaned = text.strip().replace(" ", "").replace("\xa0", "")
-    if regional.decimal in cleaned:
-        if regional.group != regional.decimal:
-            cleaned = cleaned.replace(regional.group, "")
-        cleaned = cleaned.replace(regional.decimal, ".")
-    else:
-        cleaned = cleaned.replace(",", ".")
+    cleaned = plain_number(text, decimal=regional.decimal, group=regional.group)
     try:
         return int(cleaned)
     except ValueError:
