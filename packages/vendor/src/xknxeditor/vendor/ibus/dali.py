@@ -957,6 +957,7 @@ _START_ADDRESSING_ACTION = Action(
         "only while automatic DALI addressing is off in the parameters, and it can "
         "take up to 5 minutes. Continue?"
     ),
+    renumbers=True,
 )
 _ASSIGN = Action(
     "assign",
