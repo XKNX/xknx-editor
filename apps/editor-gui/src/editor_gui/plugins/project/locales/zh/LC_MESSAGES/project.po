@@ -6166,3 +6166,6 @@ msgstr "制造商的消息：“{text}”。"
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "它也可能受 KNX Secure 保护：此时它只对自己的密钥应答。如果是这样，请将其设备证书添加到项目中，或加载包含其 Tool Key 的密钥环。"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "与接口的连接已中断。请恢复连接后重试。"

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import ctypes
+import mmap
 from collections.abc import Generator
 from contextlib import contextmanager, suppress
 from functools import cache
@@ -57,10 +58,9 @@ _HEBREW_FONTS = (
     "fonts/NotoSansHebrew-Bold.ttf",
 )
 
-# imgui-bundle represents ImFontConfig's void pointer as a nanobind capsule. Passing
-# bytes as c_char_p points into the bytes object without copying it.
+# imgui-bundle represents ImFontConfig's void pointer as a nanobind capsule.
 _font_data_capsule = ctypes.pythonapi.PyCapsule_New
-_font_data_capsule.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_void_p)
+_font_data_capsule.argtypes = (ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p)
 _font_data_capsule.restype = ctypes.py_object
 # The capsule keeps a pointer to its name: a module constant outlives every capsule.
 _NB_HANDLE = b"nb_handle"
@@ -117,17 +117,22 @@ def _wanted_cjk_order() -> tuple[str, ...]:
 
 
 @cache
-def _fallback_font_bytes(asset: str) -> bytes:
-    # Keep the bundled fallback faces alive for the editor process. The atlas borrows
+def _fallback_font_data(asset: str) -> ctypes.Array[ctypes.c_char]:
+    # Keep the bundled fallback faces for the editor process. The atlas borrows
     # them for on-demand glyph rasterization, including after a locale or DPI change.
-    return Path(hello_imgui.asset_file_full_path(asset)).read_bytes()
+    # Mapped, not read: the system loads the parts with the glyphs drawn, which are few of the
+    # 26 MB, and none of the Chinese and Japanese ones in most projects. Nothing writes to them,
+    # but ctypes only gives the address of a writable mapping: a private one, never the file.
+    with Path(hello_imgui.asset_file_full_path(asset)).open("rb") as file:
+        mapped = mmap.mmap(file.fileno(), 0, access=mmap.ACCESS_COPY)
+    return (ctypes.c_char * len(mapped)).from_buffer(mapped)
 
 
 def _borrowed_fallback_config(asset: str, flags: int) -> imgui.ImFontConfig:
-    """A merge config for ``asset`` that borrows its cached bytes instead of a copy."""
-    data = _fallback_font_bytes(asset)
+    """A merge config for ``asset`` that borrows its mapped file instead of a copy."""
+    data = _fallback_font_data(asset)
     config = imgui.ImFontConfig()
-    config.font_data = _font_data_capsule(data, _NB_HANDLE, None)
+    config.font_data = _font_data_capsule(ctypes.addressof(data), _NB_HANDLE, None)
     config.font_data_size = len(data)
     config.font_data_owned_by_atlas = False
     config.merge_mode = True

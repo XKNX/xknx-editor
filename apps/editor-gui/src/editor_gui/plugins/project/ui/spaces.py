@@ -1,7 +1,7 @@
 """Buildings view: the imported location tree (building -> floor -> room -> ...) with the
 devices placed in each space and the functions assigned to it."""
 
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Iterator, Sequence
 from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
@@ -143,6 +143,17 @@ def _find_node(tree: "Sequence[SpaceInfo] | Sequence[TradeInfo]", node_id: int) 
         if found is not None:
             return found
     return None
+
+
+def _with_depth(
+    spaces: "Sequence[SpaceInfo]", depth: int
+) -> "Iterator[tuple[SpaceInfo, int]]":
+    """Every space of ``spaces`` and below them with its depth, in tree order. Not a function
+    nested in its caller: one calling itself is a reference cycle, and this runs in every frame
+    (see xknxeditor.prod.gc_pause)."""
+    for space in spaces:
+        yield space, depth
+        yield from _with_depth(space.children, depth + 1)
 
 
 def _trade_devices_dialog(trade_id: int) -> str:
@@ -913,15 +924,7 @@ class SpacesPanel:
 
     def _all_spaces(self) -> "list[tuple[SpaceInfo, int]]":
         """Every space with its depth, in tree order."""
-        out: list[tuple[SpaceInfo, int]] = []
-
-        def walk(spaces: "list[SpaceInfo]", depth: int) -> None:
-            for s in spaces:
-                out.append((s, depth))
-                walk(s.children, depth + 1)
-
-        walk(self._view.spaces, 0)
-        return out
+        return list(_with_depth(self._view.spaces, 0))
 
     def _ask_delete_device(self, device: "SpaceDeviceInfo") -> None:
         """Ask before ``device`` is deleted from the project."""
