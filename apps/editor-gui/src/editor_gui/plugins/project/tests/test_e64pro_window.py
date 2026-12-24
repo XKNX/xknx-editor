@@ -26,6 +26,7 @@ from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.e64pro_bus import BusView
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.configuration_readback import merge_inputs
 from xknxeditor.dali.inputs import InputDevice, InputInstance
@@ -1389,3 +1390,42 @@ def test_an_operation_that_never_reached_the_gateway_says_why(
     window.click(S.E64_READ_REPORT if view == "report" else S.E64_BUS_ACTIONS["read"])
     window.end(state, "The reason")
     assert "The reason" in window.settle()
+
+
+# --- the lamps' numbers, which the DALI tab and MCP keep a scan of --------------------------------
+
+
+@pytest.mark.parametrize("action", ["replace", "restore", "read"])
+def test_a_replacement_and_a_restore_make_older_scans_outdated(
+    window: E64Window, action: str
+) -> None:
+    root = dca.document(window.data)
+    root.set("CanRestore", "True")
+    for item in root.findall("ecgs/ECG"):
+        item.set("flags", "4")
+    for item in root.iter("EtsInstance"):
+        item.set("origin", item.get("ref-idx", "-1"))
+    data = ET.tostring(root, encoding="unicode").encode("utf-16le")
+    window.project.persist_device_blob(window.device, dca.BACKUP_NAME, data)
+    lamps, node_id = window.project.dali_lamps, window.device.node_id
+    view = BusView()
+    view.start(window.device, window.project, window._queue, action)
+    assert not view.error and len(window.queued) == 1
+    assert lamps.version(node_id, 0) == 0  # it only waits
+    window.execute(SimpleNamespace())  # fails midway
+    assert view.error
+    assert bool(lamps.version(node_id, 0)) is (action != "read")
+    assert lamps.version(window.project.devices[1].node_id, 0) == 0
+
+
+def test_programming_the_saved_state_makes_older_scans_outdated(
+    window: E64Window,
+) -> None:
+    lamps, node_id = window.project.dali_lamps, window.device.node_id
+    window.click(PROGRAM)
+    window.settle()
+    window.click(S.DALI_CONTINUE)
+    window.settle()
+    assert len(window.queued) == 1 and lamps.version(node_id, 0) == 0
+    window.execute(SimpleNamespace())
+    assert lamps.version(node_id, 0)

@@ -1353,7 +1353,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=ctx.api.project.dali_lamps.renumbering(
+                device.node_id, line, _execute
+            ),
         )
 
         def _after_search() -> tuple[
@@ -1438,6 +1440,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         device, sensors_supported, project_line = ctx.run_locked(prepare)
         project_id = generate_project_id() if update_project_id else None
+        lamps = ctx.api.project.dali_lamps
+        planned = lamps.version(device.node_id, line)
 
         async def _execute(programmer: Any) -> GiraDaliBusLine:
             if mode == "groups":
@@ -1473,7 +1477,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            # The groups are written by short address.
+            execute=lamps.expecting(device.node_id, line, planned, _execute)
+            if mode == "groups"
+            else lamps.renumbering(device.node_id, line, _execute),
         )
 
         def _after_program() -> tuple[
@@ -1569,7 +1576,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=_execute
+            if target == "groups"
+            else ctx.api.project.dali_lamps.renumbering(device.node_id, line, _execute),
         )
 
         def _names() -> tuple[dict[int, str], dict[int, str], dict[int, str]]:
@@ -2055,6 +2064,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from dataclasses import asdict
 
         from editor_gui.gira_gateway import (
+            RENUMBERING,
             configuration,
             discovery_callback,
             finish_commissioning,
@@ -2066,6 +2076,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         from xknxeditor.dali.gira_gateway import GiraGatewayBusState
         from xknxeditor.dali.gira_gateway_model import GiraGatewaySceneValue
+
+        lamps = ctx.api.project.dali_lamps
 
         def prepare() -> tuple[Device, int, dict[int, str], Any]:
             device = require_device(ctx.api.project, node_id, device_address)
@@ -2092,8 +2104,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-        async def execute(programmer: Any) -> object:
-            return await operation(programmer)
+        execute = operation
+        if action in RENUMBERING:
+            execute = lamps.renumbering(device.node_id, 0, operation)
+        elif action == "program_groups":  # they are written by ECG number
+            execute = lamps.expecting(
+                device.node_id, 0, lamps.version(device.node_id, 0), operation
+            )
 
         session = ctx.run_locked(lambda: selection_test(ctx.api.project, device))
         if session is not None and not session.finished:

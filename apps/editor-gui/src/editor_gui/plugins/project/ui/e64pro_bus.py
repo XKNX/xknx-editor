@@ -96,7 +96,13 @@ class BusView:
             self.operation = run(
                 device,
                 GuardedDaliOperation(
-                    project, device, plan.expected, generation, operation
+                    project,
+                    device,
+                    plan.expected,
+                    generation,
+                    project.dali_lamps.renumbering(device.node_id, 0, operation)
+                    if action in ("replace", "restore")
+                    else operation,
                 ),
                 0,
                 S.E64_BUS_ACTIONS[action],

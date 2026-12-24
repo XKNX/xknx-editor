@@ -140,6 +140,8 @@ class _DeviceUi:
     scans: dict[int, GiraDaliBusLine] = field(
         default_factory=dict[int, GiraDaliBusLine]
     )
+    # The version of the lamps' numbers (``LampNumbers``) each scan was made for, by line.
+    scan_versions: dict[int, int] = field(default_factory=dict[int, int])
     live_states: dict[tuple[int, int], GiraEvgLiveState] = field(
         default_factory=dict[tuple[int, int], GiraEvgLiveState]
     )
@@ -183,7 +185,8 @@ class _DeviceUi:
     allow_multi_groups: bool = False
     config_initialized_line: int | None = None
     pending_confirm: str = ""
-    pending_auto_sync: GiraDaliBusLine | None = None
+    # A scan to save in the project, with its version.
+    pending_auto_sync: tuple[GiraDaliBusLine, int] | None = None
     needs_download: bool = False
 
 
@@ -413,10 +416,12 @@ class GiraDaliPanel:
         app_id = device.app.id if device.app else None
         sensors = supports_dali2_sensors(app_id)
         state = self._state(device)
+        lamps = self._project.dali_lamps
 
         async def _op(programmer: DeviceProgrammer) -> GiraDaliBusLine:
+            version = lamps.version(device.node_id, line)
             scan = await scan_gira_dali(programmer, line=line, include_sensors=sensors)
-            self._store_scan(state, line, scan)
+            self._store_scan(state, line, scan, version)
             return scan
 
         self._start(
@@ -427,9 +432,19 @@ class GiraDaliPanel:
             writes=False,
         )
 
-    def _store_scan(self, state: _DeviceUi, line: int, scan: GiraDaliBusLine) -> None:
+    def _outdated(self, device: Device, state: _DeviceUi, line: int) -> bool:
+        """Whether the lamps may have other short addresses than the line's scan says: a search
+        was started over MCP, or one did not finish."""
+        return line in state.scans and state.scan_versions.get(
+            line, 0
+        ) != self._project.dali_lamps.version(device.node_id, line)
+
+    def _store_scan(
+        self, state: _DeviceUi, line: int, scan: GiraDaliBusLine, version: int
+    ) -> None:
         with self._lock:
             state.scans[line] = scan
+            state.scan_versions[line] = version
             state.live_states = {
                 key: val for key, val in state.live_states.items() if key[0] != line
             }
@@ -1006,19 +1021,28 @@ class GiraDaliPanel:
         *,
         include_sensors: bool,
         auto_sync: bool = False,
+        renumbers: bool = False,
     ) -> None:
+        """Queue ``action_op`` and a scan after it. ``renumbers``: it may give the lamps or
+        sensors other short addresses, so the scans made before it no longer count."""
         clean_label = label.removesuffix("…")
+        lamps = self._project.dali_lamps
 
         async def _op(programmer: DeviceProgrammer) -> GiraDaliBusLine:
+            version = (
+                lamps.changed(device.node_id, line)
+                if renumbers
+                else lamps.version(device.node_id, line)
+            )
             scan = await action_op(programmer)
             if scan is None:
                 scan = await scan_gira_dali(
                     programmer, line=line, include_sensors=include_sensors
                 )
-            self._store_scan(state, line, scan)
+            self._store_scan(state, line, scan, version)
             if auto_sync:
                 with self._lock:
-                    state.pending_auto_sync = scan
+                    state.pending_auto_sync = scan, version
             return scan
 
         self._start(device, clean_label, clean_label, _op, writes=True)
@@ -1036,6 +1060,7 @@ class GiraDaliPanel:
         with self._lock:
             compat = state.compat_mode
             adapt = state.adapt_brightness
+        lamps = self._project.dali_lamps
 
         async def _void(coro: Awaitable[object]) -> None:
             await coro
@@ -1056,6 +1081,7 @@ class GiraDaliPanel:
                     )
                 ),
                 include_sensors=sensors,
+                renumbers=True,
             )
             return
 
@@ -1075,8 +1101,12 @@ class GiraDaliPanel:
                     )
                 ),
                 include_sensors=sensors,
+                renumbers=True,
             )
             return
+
+        if action == "program_groups" and self._outdated(device, state, line):
+            return  # a search ran while the question was open; the window asks for a scan
 
         if action == "program_groups" and project_line is not None:
             groups_raw = project_line.groups_raw
@@ -1085,12 +1115,18 @@ class GiraDaliPanel:
                 state,
                 line,
                 S.DALI_PROGRAM_GROUPS,
-                lambda p: program_group_assignments(
-                    p,
-                    groups_raw,
-                    line=line,
-                    project_id=generate_project_id(),
-                    include_sensors=sensors,
+                # The groups are written by short address.
+                lamps.expecting(
+                    device.node_id,
+                    line,
+                    lamps.version(device.node_id, line),
+                    lambda p: program_group_assignments(
+                        p,
+                        groups_raw,
+                        line=line,
+                        project_id=generate_project_id(),
+                        include_sensors=sensors,
+                    ),
                 ),
                 include_sensors=sensors,
                 auto_sync=True,
@@ -1115,6 +1151,7 @@ class GiraDaliPanel:
                     include_sensors=sensors,
                 ),
                 include_sensors=sensors,
+                renumbers=True,
                 auto_sync=True,
             )
             return
@@ -1138,6 +1175,7 @@ class GiraDaliPanel:
                 S.GIRA_DALI_RESET_EVGS,
                 lambda p: _void(reset_evgs(p, line=line)),
                 include_sensors=sensors,
+                renumbers=True,
             )
             return
 
@@ -1149,6 +1187,7 @@ class GiraDaliPanel:
                 S.GIRA_DALI_SEARCH_SENSORS_NEW,
                 lambda p: _void(search_control_devices(p, line=line, partial=True)),
                 include_sensors=True,
+                renumbers=True,
             )
             return
 
@@ -1160,6 +1199,7 @@ class GiraDaliPanel:
                 S.GIRA_DALI_SEARCH_SENSORS_FULL,
                 lambda p: _void(search_control_devices(p, line=line, partial=False)),
                 include_sensors=True,
+                renumbers=True,
             )
             return
 
@@ -1171,14 +1211,18 @@ class GiraDaliPanel:
                 S.GIRA_DALI_RESET_SENSORS,
                 lambda p: _void(reset_control_devices(p, line=line)),
                 include_sensors=True,
+                renumbers=True,
             )
 
     def _flush_pending_auto_sync(self, device: Device, state: _DeviceUi) -> None:
         with self._lock:
             pending_sync = state.pending_auto_sync
             state.pending_auto_sync = None
-        if pending_sync is not None:
-            changed = self._sync_line(device, pending_sync, S.GIRA_DALI_SYNC_LABEL)
+        if pending_sync is None:
+            return
+        scan, version = pending_sync
+        if version == self._project.dali_lamps.version(device.node_id, scan.line):
+            changed = self._sync_line(device, scan, S.GIRA_DALI_SYNC_LABEL)
             if changed:
                 with self._lock:
                     state.needs_download = True
@@ -1252,7 +1296,8 @@ class GiraDaliPanel:
             if state.line >= lines:
                 state.line = 0
             line = state.line
-            bus_scan = state.scans.get(line)
+            outdated = self._outdated(device, state, line)
+            bus_scan = None if outdated else state.scans.get(line)
             live_states = dict(state.live_states)
             colour_temps = dict(state.colour_temps)
             colours = dict(state.colours)
@@ -1319,7 +1364,8 @@ class GiraDaliPanel:
                         state.synced_sensor_sa = None
                         state.config_initialized_line = None
                         line = chosen
-                    bus_scan = state.scans.get(line)
+                    outdated = self._outdated(device, state, line)
+                    bus_scan = None if outdated else state.scans.get(line)
                     meta = self._load_line_meta(device, state, line)
                     project_line = meta.project_line
                     line_config = meta.line_config
@@ -1422,6 +1468,10 @@ class GiraDaliPanel:
             if error:
                 imgui.push_style_color(imgui.Col_.text, status_color("error"))
                 imgui.text_wrapped(error)
+                imgui.pop_style_color()
+            if outdated and not busy:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(S.DALI_SCAN_OUTDATED)
                 imgui.pop_style_color()
 
             self._render_summary(
@@ -2732,8 +2782,10 @@ class GiraDaliPanel:
 
             same_line_if_fits(button_width(S.DALI_PROGRAM_GROUPS))
             imgui.begin_disabled(project_line is None)
+            imgui.begin_disabled(self._outdated(device, state, line))
             if imgui.button(S.DALI_PROGRAM_GROUPS):
                 pending = "program_groups"
+            imgui.end_disabled()
             same_line_if_fits(button_width(S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES))
             if imgui.button(S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES):
                 pending = "program_short_addresses"

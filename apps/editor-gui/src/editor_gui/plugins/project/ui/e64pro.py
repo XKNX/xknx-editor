@@ -433,7 +433,12 @@ class Workspace:
             self.operation = run(
                 device,
                 GuardedDaliOperation(
-                    project, device, plan.expected, generation, operation
+                    project,
+                    device,
+                    plan.expected,
+                    generation,
+                    # It also gives the lamps the ECG numbers the project has for them.
+                    project.dali_lamps.renumbering(device.node_id, 0, operation),
                 ),
                 0,
                 S.PLUGIN_PARAMS_PROGRAM_DCA,

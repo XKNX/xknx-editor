@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import pytest
 
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.gira_dali import (
     build_line_edits,
     device_type_label,
@@ -174,6 +175,7 @@ def _project_svc(
     svc = SimpleNamespace(
         generation=1,
         revision=1,
+        dali_lamps=LampNumbers(),
         find_device_by_node_id=lambda nid: device if nid == 30 else None,
         edit_params=edit_params,
     )

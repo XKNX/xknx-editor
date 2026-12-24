@@ -33,6 +33,7 @@ from editor_gui.concurrency import (
     revision_cached,
     revision_cached_by_args,
 )
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import (
     FLAG_LABELS,
     ComObject,
@@ -1272,6 +1273,8 @@ class ProjectService(
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
+        # A new one for every project, so an operation of the last one changes nothing here.
+        self.dali_lamps = LampNumbers()
         self._mdt_firmware_reads: dict[
             int, tuple[FirmwareReadTarget, FirmwareInfo, str]
         ] = {}
@@ -2224,6 +2227,7 @@ class ProjectService(
         if write_back and working is not None and home is not None and working != home:
             self.last_write_back = self._write_back(home, working)
         self._dali_reports.clear()
+        self.dali_lamps = LampNumbers()
         self._pid = None
         self._path = None
         self._working_path = None

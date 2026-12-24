@@ -194,6 +194,10 @@ def set_name_decision(project: ProjectService, key: str, answer: bool | None) ->
     _name_decisions[project] = (project.generation, decisions)
 
 
+# The bus actions that may give the lamps other ECG numbers.
+RENUMBERING = frozenset({"search", "program_addresses", "reset"})
+
+
 @dataclass(frozen=True)
 class GiraGatewayOperation:
     execute: Callable[[GiraGateway], Awaitable[object]]

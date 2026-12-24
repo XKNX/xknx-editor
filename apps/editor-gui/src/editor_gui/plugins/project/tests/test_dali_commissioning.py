@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
     _assignments_from,
@@ -559,6 +560,7 @@ def _gateway(app_id: str) -> Any:
 
 def _blob_project(device: Any, blob: bytes | None, saved: list[bytes]) -> Any:
     return SimpleNamespace(
+        dali_lamps=LampNumbers(),
         find_device_by_node_id=lambda node_id: device,
         device_binary_data=lambda device, name: blob,
         get_project_metadata=lambda: SimpleNamespace(name="Project"),
