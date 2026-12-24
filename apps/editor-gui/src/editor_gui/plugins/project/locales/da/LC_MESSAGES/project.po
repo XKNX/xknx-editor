@@ -5514,6 +5514,9 @@ msgstr "Nogle områder går tabt, fordi ikke alle nye områder kunne oprettes."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Nogle enheder går tabt, fordi deres gruppeobjekter ikke kan tilknyttes udvidede gruppeadresser."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Nogle enheder går tabt, fordi deres produktdata mangler."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Nogle linjer går tabt, fordi ikke alle nye linjer kunne oprettes."
 

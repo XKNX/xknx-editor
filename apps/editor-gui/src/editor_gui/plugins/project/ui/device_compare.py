@@ -4,7 +4,9 @@ builds snapshots on demand (cached) and renders the result."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
+from dataclasses import replace
 
 from imgui_bundle import imgui
 
@@ -39,6 +41,21 @@ from editor_gui.widgets.tree import collapsing_header
 # error when it is present on only one side (missing on the other — the empty cell shows which
 # device lacks it).
 _KIND_STATUS = {"changed": "warning", "added": "error", "removed": "error"}
+
+
+def _header_label(key: str) -> str:
+    """How the window calls the field ``key`` of the header."""
+    return {
+        "Name": S.CONFIGURE_NAME,
+        "Address": S.CONFIGURE_INDIVIDUAL_ADDRESS,
+        "Product": S.CONFIGURE_PRODUCT,
+        "Application": S.CONFIGURE_APPLICATION,
+    }.get(key, key)
+
+
+def _one_line(text: str) -> str:
+    """``text`` as one cell of a table pasted elsewhere, without its tabs and line breaks."""
+    return re.sub(r"[\t\r\n]+", " ", text)
 
 
 class DeviceComparePanel:
@@ -153,7 +170,10 @@ class DeviceComparePanel:
         self, result: DeviceDiffResult
     ) -> list[tuple[str, list[DiffRow]]]:
         return [
-            (S.COMPARE_SECTION_HEADER, result.header),
+            (
+                S.COMPARE_SECTION_HEADER,
+                [replace(row, label=_header_label(row.key)) for row in result.header],
+            ),
             (S.COMPARE_SECTION_PARAMETERS, result.parameters),
             (S.COMPARE_SECTION_COM_OBJECTS, result.com_objects),
         ]
@@ -161,13 +181,21 @@ class DeviceComparePanel:
     def _clipboard_text(self, result: DeviceDiffResult, a: Device, b: Device) -> str:
         """Tab-separated ``Field<TAB>A<TAB>B`` of the shown rows (honouring 'only differences'),
         grouped by section — paste into a spreadsheet or text."""
-        lines = [f"Field\t{device_label(a)}\t{device_label(b)}"]
+        lines = [
+            "\t".join(
+                [
+                    S.COMPARE_COL_FIELD,
+                    _one_line(device_label(a)),
+                    _one_line(device_label(b)),
+                ]
+            )
+        ]
         for title, rows in self._result_sections(result):
             shown = [r for r in rows if not self._only_diff or r.kind != "same"]
             if not shown:
                 continue
             lines.append(f"# {title}")
-            lines.extend(f"{r.label}\t{r.a}\t{r.b}" for r in shown)
+            lines.extend("\t".join(map(_one_line, (r.label, r.a, r.b))) for r in shown)
         return "\n".join(lines)
 
     def _diff(self, a: Device, b: Device) -> DeviceDiffResult | None:

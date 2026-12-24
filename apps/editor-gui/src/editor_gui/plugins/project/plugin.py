@@ -693,7 +693,7 @@ class ProjectPlugin:
             on_diff_projects=self.start_project_diff,
             compare=self._compare_panel,
             get_project_generation=lambda: api.project.generation,
-            on_extended_copy_preview=self.tools_extended_copy_preview,
+            on_extended_copy_preview=self._on_extended_copy_preview,
             get_segment_choices=api.project.segment_choices,
             get_copy_sources=api.project.extended_copy_sources,
             get_copy_targets=api.project.extended_copy_targets,
@@ -2321,6 +2321,18 @@ class ProjectPlugin:
         count, notes = self.tools_extended_copy(ids, options, accept_losses)
         text = self._new_ip_text(before) if count else ""
         return count, [*notes, text] if text else notes
+
+    def _on_extended_copy_preview(
+        self, ids: list[int], options: ExtendedCopyOptions
+    ) -> tuple[dict[str, Any] | None, list[str]]:
+        """:meth:`tools_extended_copy_preview` for the window, which shows it only as long as
+        the project stays as it is."""
+        project = self._api.project
+        revision = project.revision
+        preview, errors = self.tools_extended_copy_preview(ids, options)
+        if preview is not None:
+            preview["is_current"] = lambda: project.revision == revision
+        return preview, errors
 
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions

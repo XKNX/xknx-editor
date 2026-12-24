@@ -5514,6 +5514,9 @@ msgstr "Vissa områden går förlorade, eftersom inte alla nya områden kunde sk
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Vissa apparater går förlorade, eftersom deras gruppobjekt inte kan kopplas till utvidgade gruppadresser."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Vissa apparater går förlorade, eftersom deras produktdata saknas."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Vissa linjer går förlorade, eftersom inte alla nya linjer kunde skapas."
 

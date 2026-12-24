@@ -5548,6 +5548,9 @@ msgstr "Sommige gebieden gaan verloren, omdat niet alle nieuwe gebieden aangemaa
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Sommige apparaten gaan verloren, omdat hun groepsobjecten niet gekoppeld kunnen worden aan uitgebreide groepsadressen."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Sommige apparaten gaan verloren, omdat hun productgegevens ontbreken."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Sommige lijnen gaan verloren, omdat niet alle nieuwe lijnen aangemaakt konden worden."
 

@@ -5517,6 +5517,9 @@ msgstr "Disa zona humbasin, sepse jo të gjitha zonat e reja mund të krijoheshi
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Disa pajisje do të humbasin, sepse objektet e tyre të grupit nuk mund të lidhen me adresa grupi të zgjeruara."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Disa pajisje do të humbasin, sepse mungojnë të dhënat e tyre të produktit."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Disa linja humbasin, sepse jo të gjitha linjat e reja mund të krijoheshin."
 

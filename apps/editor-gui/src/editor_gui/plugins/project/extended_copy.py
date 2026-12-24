@@ -45,8 +45,9 @@ number the same source got in the previous copy (the source's own for the first)
 A number that is taken or outside the group falls back to the first free one (``fallback`` in
 the plan); with no number left the element is not created (``lost``), nor what is in it, and the
 copies do not link it. A device copy whose line has no number left is created without an
-individual address; a coupler (device number 0) keeps 0 on the main segment of a line that has
-no other one. Fixed on areas and lines gives each copy the value, or the first free number from
+individual address, one whose line or segment has a medium it does not support on no line; a
+device whose product data is missing is not copied; a coupler (device number 0) keeps 0 on the
+main segment of a line that has no other one. Fixed on areas and lines gives each copy the value, or the first free number from
 it: copies are never put together into one area or line (their devices' numbers would clash).
 
 Names (:class:`Renamer`): text replaced (plainly or by a regular expression), then a prefix or
@@ -68,7 +69,12 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
-from xknxeditor.proj.core.medium import MAX_SEGMENTS, MEDIUM_PL
+from xknxeditor.proj.core.medium import (
+    MAX_SEGMENTS,
+    MEDIUM_PL,
+    MediumError,
+    check_new_sub_segment,
+)
 from xknxeditor.proj.core.paste import Allocation, place_range
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child
 from xknxeditor.proj.models import (
@@ -853,9 +859,11 @@ class PlannedDevice:
     description: str
     fallback: bool = False
     # Why it is not created: "place" (its area, line or segment is not), "group_addresses"
-    # (on Powerline, a group address it links has an address Powerline cannot carry).
-    lost: Literal["place", "group_addresses"] | None = None
-    # On its line, without an individual address (no number was left there).
+    # (on Powerline, a group address it links has an address Powerline cannot carry),
+    # "product_data" (that of its source is missing).
+    lost: Literal["place", "group_addresses", "product_data"] | None = None
+    # Without an individual address: no number was left on its line, or it is on no line, as it
+    # does not support the medium there (``segment`` None).
     no_address: bool = False
     line: Ref | None = None
     space: Ref | None = None
@@ -944,6 +952,15 @@ class ExtendedCopyPlan:
         """Devices not created because of their group addresses (those of an area, line or
         segment not created count there)."""
         return sum(1 for device in self.devices if device.lost == "group_addresses")
+
+    @property
+    def lost_product_data(self) -> int:
+        """Devices not created because the product data of their source is missing."""
+        return sum(1 for device in self.devices if device.lost == "product_data")
+
+    @property
+    def lost_group_ranges(self) -> int:
+        return sum(1 for group in self.ranges if group.lost)
 
     @property
     def lost_areas(self) -> int:
@@ -1105,6 +1122,8 @@ class _Planner:
         # The devices and functions copied.
         self._devices: list[Device] = []
         self._functions: list[Function] = []
+        # Whether a copy of a device can go to an existing segment (None: a new one) of a medium.
+        self._fitting: dict[tuple[int, int | None, str], bool] = {}
 
     def plan(self) -> ExtendedCopyPlan:
         if self._kind is SourceKind.GROUP_RANGES:
@@ -1344,20 +1363,27 @@ class _Planner:
         main = new_line and _segments(segment.line)[0].id == segment.id
         planned = PlannedSegment(copy, segment.id, line, main, segment.name, lost=True)
         ref: Ref | None = None
-        if line is not None and (main or self._segment_room(line)):
+        if line is not None and (
+            main or self._takes_segment(line, segment.medium_type)
+        ):
             planned.lost = False
             ref = ("planned", len(self._plan.segments))
         self._plan.segments.append(planned)
         self._segment_copies[key] = ref
         return ref
 
-    def _segment_room(self, line: Ref) -> bool:
-        """Whether ``line`` can take one more segment."""
-        count = (
-            len(self._paster.row(Line, line[1]).segments)
-            if line[0] == "existing"
-            else 1
+    def _takes_segment(self, line: Ref, medium: str) -> bool:
+        """Whether ``line`` can take one more segment, of ``medium``."""
+        existing = line[0] == "existing"
+        # A new line has the medium of its source.
+        row = self._paster.row(
+            Line, line[1] if existing else self._plan.lines[line[1]].source_id
         )
+        try:
+            check_new_sub_segment(_segments(row)[0].medium_type, medium)
+        except MediumError:
+            return False
+        count = len(row.segments) if existing else 1
         count += sum(
             1
             for s in self._plan.segments
@@ -1434,6 +1460,20 @@ class _Planner:
         used: dict[Ref, set[int]] = {}
         for copy in range(1, self._options.count + 1):
             for source in self._devices:
+                if not self._paster.has_product_data(source):
+                    self._plan.devices.append(
+                        PlannedDevice(
+                            copy,
+                            source.id,
+                            None,
+                            None,
+                            "",
+                            source.name,
+                            source.description,
+                            lost="product_data",
+                        )
+                    )
+                    continue
                 segment = self._device_segment(copy, source)
                 planned = PlannedDevice(
                     copy,
@@ -1455,6 +1495,10 @@ class _Planner:
                 line = self._segment_line(segment)
                 if line is None:
                     planned.lost = "place"
+                    continue
+                if not self._fits(source, segment):
+                    planned.segment = None
+                    planned.no_address = True
                     continue
                 planned.line = line
                 strategy = strategies.get(line)
@@ -1503,6 +1547,17 @@ class _Planner:
             renamer=renamer,
             apply=self._rename_device(renamer),
         )
+
+    def _fits(self, source: Device, segment: Ref) -> bool:
+        """Whether a copy of ``source`` can go to the segment, by its medium."""
+        medium = self._segment_medium(segment)
+        existing = segment[1] if segment[0] == "existing" else None
+        key = (source.id, existing, medium)
+        fits = self._fitting.get(key)
+        if fits is None:
+            fits = self._paster.fits(source, existing, medium)
+            self._fitting[key] = fits
+        return fits
 
     @staticmethod
     def _rename_device(
@@ -1622,6 +1677,8 @@ class _Planner:
         style = self._style
         involved: dict[int, GroupAddress] = {}
         for device in self._devices:
+            if not self._paster.has_product_data(device):
+                continue
             for co in device.com_objects:
                 for link in co.links:
                     involved.setdefault(
@@ -2310,10 +2367,12 @@ def plan_summary(plan: ExtendedCopyPlan, paster: Paster) -> dict[str, Any]:
                 "description": d.description,
                 "fallback": d.fallback,
                 "created": not d.lost,
-                # Why not: "place" (its area, line or segment is not created) or
-                # "group_addresses" (on Powerline, a group address it would link is too high).
+                # Why not: "place" (its area, line or segment is not created),
+                # "group_addresses" (on Powerline, a group address it would link is too high)
+                # or "product_data" (that of its source is missing).
                 "lost": d.lost,
-                # Created on its line without an individual address (no number left).
+                # Created without an individual address (no number left on its line, or on no
+                # line, as it does not support the medium there).
                 "no_address": d.no_address,
             }
             for d in plan.devices

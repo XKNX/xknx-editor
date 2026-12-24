@@ -3498,7 +3498,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a_links/b_links: the group addresses each device links as [{address, sending}] (sending
         first). This lets a caller tell a structural difference (object linked on one side only, or
         different flags/DPT) from a mere room-mapped GA difference (same structure, both linked
-        sending, only the address differs). With only_differences=true (default) the 'same' rows are
+        sending, only the address differs). In their a/b text a group address the object sends on
+        is followed by the letter of the Transmit flag. With only_differences=true (default) the 'same' rows are
         omitted to keep the result small."""
         from editor_gui.plugins.project.device_diff import (
             diff_devices,

@@ -5514,6 +5514,9 @@ msgstr "Osa alueista menetetään, koska kaikkia uusia alueita ei voitu luoda."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Osa laitteista menetetään, koska niiden ryhmäobjekteja ei voi liittää laajennettuihin ryhmäosoitteisiin."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Osa laitteista menetetään, koska niiden tuotetiedot puuttuvat."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Osa linjoista menetetään, koska kaikkia uusia linjoja ei voitu luoda."
 
