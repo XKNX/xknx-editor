@@ -156,14 +156,14 @@ msgid "No Datapoint Type"
 msgstr "Pa lloj pike të dhënash"
 
 msgid "No Known Value Source"
-msgstr "Asnjë burim i njohur vlerash"
+msgstr "Pa burim të njohur vlerash"
 
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Disa objekte grupi me aftësi transmetimi"
 
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
-msgstr "Adresa grupi te të cilat nuk dërgon asnjë pajisje e projektit.\nNumërohen si burim edhe:\n- Home Assistant\n- shenja «E shkruar nga një program tjetër»\n- telegramet e Monitorit të grupeve nga jashtë projektit"
+msgstr "Adresat e grupeve në të cilat nuk dërgon asnjë pajisje e projektit.\nNumërohen si burim edhe:\n- Home Assistant\n- shënimi “Shkruhet nga një program tjetër”\n- telegramet e Monitorit të grupeve nga jashtë projektit"
 
 msgid "Shown Checks"
 msgstr "Kontrollet e shfaqura"
@@ -180,7 +180,7 @@ msgstr[0] "{count} kontroll i fshehur"
 msgstr[1] "{count} kontrolle të fshehura"
 
 msgid "Mark as Written by Another Program"
-msgstr "Shëno si e shkruar nga një program tjetër"
+msgstr "Shëno si të shkruar nga një program tjetër"
 
 msgid "Mark All as Written by Another Program"
 msgstr "Shëno të gjitha si të shkruara nga një program tjetër"
@@ -195,7 +195,7 @@ msgid "Export…"
 msgstr "Eksporto…"
 
 msgid "Export Health Findings"
-msgstr "Eksporto gjetjet e shëndetit"
+msgstr "Eksporto gjetjet e panelit “Shëndeti”"
 
 msgid "{count} finding exported to {path}"
 msgid_plural "{count} findings exported to {path}"
