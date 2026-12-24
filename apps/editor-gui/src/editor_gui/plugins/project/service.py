@@ -7333,6 +7333,16 @@ class ProjectService(
             self._svc.require_unchanged(self._pid)
 
     @contextlib.contextmanager
+    def keep_used_addresses(self) -> Generator[None]:
+        """For many edits in a row that are not :meth:`one_undo_step`: finding the next free group
+        address reads those in use only once."""
+        if self._pid is None:
+            yield
+            return
+        with self._svc.keep_used_addresses(self._pid):
+            yield
+
+    @contextlib.contextmanager
     def rollback_on_error(
         self, *, enabled: bool = True, group: bool = False
     ) -> Generator[None]:
@@ -7410,6 +7420,7 @@ class ProjectService(
         try:
             with (
                 self._svc.keep_security_tables(pid),
+                self._svc.keep_used_addresses(pid),
                 self.rollback_on_error(enabled=atomic, group=True),
             ):
                 yield
