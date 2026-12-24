@@ -464,27 +464,32 @@ _TYPED = [
 def test_a_text_being_typed_stays_with_its_element(
     window: Window, name: str, field: str, next_name: str, clicked: bool
 ) -> None:
-    element = window.show(name)
+    element = window.elements[name]
     other = window.elements[next_name]
     other_before = window.stored(other)
+    details = window.fields.draw
+
+    def tree_and_details() -> None:
+        # A tree drawn before the details, in a window of its own.
+        imgui.end()
+        imgui.set_next_window_pos(imgui.ImVec2(600, 0))
+        imgui.begin("Tree")
+        imgui.button("Other")
+        if imgui.is_item_activated():
+            window.choose(other)
+        imgui.end()
+        imgui.begin("Parameters")
+        details()
+
+    window.fields.draw = tree_and_details
+    window.show(name)
     text = {"group address": "5/2/9"}.get(name, "7") if field == "address" else "Typed"
     window.begin(window.item(element, field), text)
     steps = window.steps()
+    assert window.value(element, field) != text
     if clicked:
-        # A click in a tree: the field loses the focus in the frame the other is selected in.
-        imgui.get_io().add_mouse_pos_event(450.0, 650.0)
-        window.fields.frames()
-        imgui.get_io().add_mouse_button_event(0, True)
-        draw = window.fields.draw
-
-        def click() -> None:
-            draw()
-            window.choose(other)
-            window.fields.draw = draw
-
-        window.fields.draw = click
-        window.fields.frames(2)
-        window.fields.button(False)
+        # The field loses the focus in the frame the other element is selected in.
+        window.fields.click("Other")
     else:
         # Over MCP or from another window: the field still has the focus.
         window.choose(other)
@@ -728,7 +733,11 @@ def test_a_refused_domain_address_shows_the_stored_one(window: Window) -> None:
     assert len(texts) == 1
     assert shown["##element_domain"] == before == window.value(line, "domain")
     # Not kept for the next element.
-    window.show("area")
+    area = window.elements["area"][1]
+    other = _made(window.project.create_line(area, 7, "Other", "MT-1"))
+    window.choose(("line", other))
+    window.fields.frames(3)
+    assert shown["##element_name"] == "Other"
     texts.clear()
     window.fields.frames()
     assert texts == []
