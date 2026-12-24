@@ -362,3 +362,12 @@ msgstr "Alanından geniş: ekran metni iki yandan keser."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Ekranın bu alanda gösterdiğinden fazla karakter: geri kalanı kesilir."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "En fazla uzunluk: {limit}. Metin kısaltıldı."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Çok uzun: {length}/{limit}. Kaydetmek için metni kısaltın."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Değiştirilmedi, metin hâlâ çok uzundu: {length}/{limit}."

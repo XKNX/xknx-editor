@@ -37,8 +37,9 @@ class CatalogCandidate:
     @property
     def label(self) -> str:
         """Distinguish products and application variants in a compact picker."""
+        order = f"{self.order_number} | " if self.order_number else ""
         return (
-            f"{self.product_name} | {self.application_id} | {self.mask_version} | "
+            f"{self.product_name} | {order}{self.application_id} | {self.mask_version} | "
             f"{self.hardware2program_ref_id}"
         )
 

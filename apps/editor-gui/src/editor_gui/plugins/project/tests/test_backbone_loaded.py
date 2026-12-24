@@ -274,7 +274,7 @@ def test_a_device_switched_to_plain_communication_is_not_marked(site: _Site) -> 
     """It still holds its Tool Key, but the download takes it away and writes no settings."""
     project = site.project
     device = site.device("secure router")
-    project.set_tool_key_loaded(device)
+    project.set_tool_key_loaded(device, bytes(range(16)))
     assert project.set_secure_commissioning(device, False)
     keys = project.device_keys(device)
     assert keys is not None and keys.tool_key is None and keys.loaded_tool_key

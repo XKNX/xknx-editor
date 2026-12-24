@@ -14,7 +14,7 @@ import math
 import re
 import struct
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, cast
 
 from imgui_bundle import imgui
@@ -26,6 +26,15 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.exceptions import ConversionError
 
 from editor_gui.dpt import dpt_from_token, transcoder_for
+from editor_gui.dpt_fields import (
+    CompoundField,
+    FieldError,
+    FieldProblem,
+    compound_fields,
+    decode_fields,
+    encode_fields,
+    written_as,
+)
 from editor_gui.dpt_formats import (
     BitFormat,
     CompositeFormat,
@@ -33,9 +42,8 @@ from editor_gui.dpt_formats import (
     EnumFormat,
     FieldFormat,
     NumberFormat,
-    SubtypeFormat,
 )
-from editor_gui.float_format import general_float
+from editor_gui.float_format import general_float, plain_number
 from editor_gui.regional import regional_format
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -141,13 +149,7 @@ def _range_hint(minimum: float | None, maximum: float | None) -> str:
 
 def _parse_number(text: str) -> int | float | None:
     regional = regional_format()
-    cleaned = text.strip().replace(" ", "").replace("\xa0", "")
-    if regional.decimal in cleaned:
-        if regional.group != regional.decimal:
-            cleaned = cleaned.replace(regional.group, "")
-        cleaned = cleaned.replace(regional.decimal, ".")
-    else:
-        cleaned = cleaned.replace(",", ".")
+    cleaned = plain_number(text, decimal=regional.decimal, group=regional.group)
     try:
         return int(cleaned)
     except ValueError:
@@ -350,17 +352,65 @@ class _Free(_Editor):
             self.text = str(value)
 
 
+# The states of a switch that can be not valid, in the order of its drop-down.
+_SWITCH_STATES = (None, False, True)
+
+
 @dataclass
-class _Field:
-    name: str
-    kind: str
-    required: bool
-    minimum: float | None = None
-    maximum: float | None = None
-    options: list[str] = field(default_factory=list[str])
+class _Field(CompoundField):
+    """One field with what is entered; ``selected`` of a ``switch`` is the index in
+    :data:`_SWITCH_STATES`."""
+
     text: str = ""
     selected: int = 0  # -1: a value from the bus that is none of the options
     checked: bool = False
+
+    @property
+    def choices(self) -> list[str | None]:
+        """What the drop-down of an ``enum`` stands for; None leaves the value out."""
+        return [*self.options] if self.required else [None, *self.options]
+
+    def value(self) -> Any:
+        """The entered value for :func:`encode_fields`, None when it is left out."""
+        if self.kind == "enum":
+            # Not left out, but none of the options: refused.
+            return "" if self.selected < 0 else self.choices[self.selected]
+        if self.kind == "switch":
+            return _SWITCH_STATES[self.selected]
+        if self.kind == "boolean":
+            return self.checked
+        if not self.text.strip():
+            return None
+        number = _parse_number(self.text)
+        # A text that is no number is refused as one.
+        return self.text if number is None else number
+
+
+def _field_error_text(error: FieldError, fields: Sequence[CompoundField]) -> str:
+    """What the user reads when a value of ``fields`` is refused."""
+    item = next((item for item in fields if item.name == error.name), None)
+    if error.problem is FieldProblem.OUT_OF_RANGE and item is not None:
+        text = S.DPT_VALUE_RANGE.format(
+            minimum=_number_text(item.minimum or 0),
+            maximum=_number_text(item.maximum or 0),
+        )
+    elif error.problem is FieldProblem.NOT_A_NUMBER:
+        text = S.DPT_VALUE_NOT_A_NUMBER
+    elif error.problem is FieldProblem.NOT_WHOLE:
+        text = S.DPT_VALUE_WHOLE_NUMBER
+    elif error.problem in (FieldProblem.REQUIRED, FieldProblem.NOT_AN_OPTION):
+        text = S.DPT_VALUE_REQUIRED
+    else:
+        return S.DPT_VALUE_INVALID
+    return f"{_title(error.name)}: {text}"
+
+
+def _option_texts(item: _Field) -> list[str]:
+    """The texts of the drop-down of ``item``; "-" leaves the value out."""
+    if item.kind == "switch":
+        return ["-", S.PARAM_OFF, S.PARAM_ON]
+    options = [_option_text(option) for option in item.options]
+    return options if item.required else ["-", *options]
 
 
 @dataclass
@@ -394,15 +444,13 @@ class _Fields(_Editor):
                 0.0 if inline else column if column is not None else label_w + px(16.0)
             )
             item_id = f"##{widget_id}_{item.name}"
-            if item.kind == "enum":
-                options = item.options if item.required else ["-", *item.options]
+            if item.kind in ("enum", "switch"):
+                options = _option_texts(item)
                 imgui.set_next_item_width(px(110.0 if inline else 180.0))
                 current = options[item.selected] if item.selected >= 0 else ""
-                if begin_combo(item_id, _option_text(current)):
+                if begin_combo(item_id, current):
                     for option_index, option in enumerate(options):
-                        if imgui.selectable(
-                            _option_text(option), item.selected == option_index
-                        )[0]:
+                        if imgui.selectable(option, item.selected == option_index)[0]:
                             item.selected = option_index
                     end_combo()
             elif item.kind == "boolean":
@@ -417,63 +465,20 @@ class _Fields(_Editor):
         return submitted
 
     def payload(self) -> Payload:
-        values: dict[str, Any] = {}
-        for item in self.fields:
-            label = _title(item.name)
-            if item.kind == "enum":
-                if item.selected < 0:
-                    raise ValueError(f"{label}: {S.DPT_VALUE_REQUIRED}")
-                options = item.options if item.required else [None, *item.options]
-                if options[item.selected] is not None:
-                    values[item.name] = options[item.selected]
-            elif item.kind == "boolean":
-                values[item.name] = item.checked
-            elif item.text.strip():
-                value = _parse_number(item.text)
-                if value is None:
-                    raise ValueError(f"{label}: {S.DPT_VALUE_NOT_A_NUMBER}")
-                if item.kind == "integer":
-                    if isinstance(value, float) and not value.is_integer():
-                        raise ValueError(f"{label}: {S.DPT_VALUE_WHOLE_NUMBER}")
-                    value = int(value)
-                if (item.minimum is not None and value < item.minimum) or (
-                    item.maximum is not None and value > item.maximum
-                ):
-                    raise ValueError(
-                        f"{label}: "
-                        + S.DPT_VALUE_RANGE.format(
-                            minimum=_number_text(item.minimum or 0),
-                            maximum=_number_text(item.maximum or 0),
-                        )
-                    )
-                values[item.name] = value
-            elif item.required:
-                raise ValueError(f"{label}: {S.DPT_VALUE_REQUIRED}")
+        values = {item.name: item.value() for item in self.fields}
         try:
-            payload = self.transcoder.to_knx(values)
-            sent = cast("dict[str, Any]", self.transcoder.from_knx(payload).as_dict())
-        except Exception as exc:  # xknx raises ConversionError for inconsistent fields
-            raise ValueError(S.DPT_VALUE_INVALID) from exc
-        # xknx leaves out a number that needs another one (a month without a day), and cuts off to
-        # the type's steps (100 ms in 225.001).
-        for item in self.fields:
-            if (
-                item.kind == "integer"
-                and item.name in values
-                and sent.get(item.name) != values[item.name]
-            ):
-                raise ValueError(S.DPT_VALUE_INVALID)
-        return payload
+            return encode_fields(self.transcoder, self.fields, values)
+        except FieldError as exc:
+            raise ValueError(_field_error_text(exc, self.fields)) from exc
 
     def set_payload(self, payload: Payload) -> None:
-        data = cast("dict[str, Any]", self.transcoder.from_knx(payload).as_dict())
+        data = decode_fields(self.transcoder, payload)
         for item in self.fields:
             value = data.get(item.name)
             if item.kind == "enum":
-                options: list[str | None] = (
-                    [*item.options] if item.required else [None, *item.options]
-                )
-                item.selected = _index_of(value, options)
+                item.selected = _index_of(value, item.choices)
+            elif item.kind == "switch":
+                item.selected = _index_of(value, _SWITCH_STATES)
             elif item.kind == "boolean":
                 item.checked = bool(value)
             elif value is None:
@@ -767,27 +772,13 @@ class _Master(_Editor):
 
 
 def _complex_fields(transcoder: type[DPTComplex[Any]]) -> list[_Field] | None:
-    fields: list[_Field] = []
-    for spec in cast("list[dict[str, Any]]", transcoder.get_dict_schema()):
-        kind = spec.get("type")
-        if kind not in ("integer", "float", "enum", "boolean"):
-            return None
-        item = _Field(
-            name=str(spec["name"]),
-            kind=str(kind),
-            required=bool(spec.get("required")),
-            minimum=spec.get("value_min"),
-            maximum=spec.get("value_max"),
-            options=[str(option) for option in spec.get("options", [])],
-        )
-        default = spec.get("default")
-        if item.kind == "enum" and default is not None:
-            options = item.options if item.required else [None, *item.options]
-            if default in options:
-                item.selected = options.index(default)
+    """The fields of ``transcoder`` as they are before anything is entered."""
+    fields = compound_fields(transcoder, _Field)
+    for item in fields or []:
+        if item.kind == "enum" and item.default in item.choices:
+            item.selected = item.choices.index(item.default)
         elif item.kind == "boolean":
-            item.checked = bool(default)
-        fields.append(item)
+            item.checked = bool(item.default)
     return fields
 
 
@@ -796,6 +787,7 @@ def _enum_label(member: enum.Enum) -> str:
 
 
 def _editor_for(token: str | None, formats: Mapping[str, DptFormat]) -> _Editor | None:
+    token = written_as(token, formats)
     dpt = dpt_from_token(token)
     if not dpt.major:
         return None
@@ -804,8 +796,6 @@ def _editor_for(token: str | None, formats: Mapping[str, DptFormat]) -> _Editor 
         fmt = formats.get(f"DPST-{dpt.major}-{dpt.minor}")
     else:
         fmt = formats.get(f"DPT-{dpt.major}")
-        if isinstance(fmt, SubtypeFormat):
-            return _editor_for(fmt.subtype, formats)
         if transcoder is None and isinstance(fmt, CompositeFormat):
             return _Master(_master_fields(fmt))
     if isinstance(fmt, BitFormat):

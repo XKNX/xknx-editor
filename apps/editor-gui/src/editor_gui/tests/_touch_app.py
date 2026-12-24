@@ -378,7 +378,7 @@ def run_app(
         os.environ[name] = str(folder)
     from imgui_bundle import hello_imgui
 
-    from editor_gui import main, web
+    from editor_gui import main, runtime, web
     from editor_gui.cache import cache_dir
     from editor_gui.master_data import MasterDataInfo
     from editor_gui.settings import config_dir, save_settings
@@ -394,7 +394,7 @@ def run_app(
     product, master_xml = _product()
     master = parse_master_xml(master_xml)
     info = MasterDataInfo(version=0, date="", source="cached")
-    main.load_master = lambda: (master, info)
+    runtime.load_master = lambda: (master, info)
     if first:
         _make_project(product, files)
 

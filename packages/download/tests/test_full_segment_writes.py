@@ -1,5 +1,5 @@
-"""A full download writes every code segment the product gives no Mask for whole (its data,
-zeros past it, with the parameters), and a relative segment allocated with a fill (mode 1) is
+"""A full download writes every code segment the product gives Data and no Mask for whole
+(its data, zeros past it, with the parameters), one with neither only where parameters are, and a relative segment allocated with a fill (mode 1) is
 written without the runs of the fill the allocation left there: at the start and the end of
 the segment at any length, inside it from a write's worth of octets on."""
 
@@ -43,6 +43,8 @@ _BASE = 0x4000
 _SIZE = 48
 # The parameters (one of value 0) of the segment, by offset.
 _PARAMETERS = {4: 0x11, 8: 0x22, 10: 0x00, 11: 0x55, 21: 0x33}
+# Data of the product that says nothing but that the segment has some.
+_ZERO = b"\x00"
 
 
 def _encoded(data: bytes | None = None) -> tuple[bytes, bytes]:
@@ -157,7 +159,7 @@ async def _preview(
 async def test_a_full_download_writes_the_segment_whole_less_the_runs_of_its_fill() -> (
     None
 ):
-    app, ui, controls = _application()
+    app, ui, controls = _application(data=_ZERO)
     image = build_image(app, ui=ui)
     runner, device = _runner(app, image, controls)
     await runner.run()
@@ -174,7 +176,7 @@ async def test_a_full_download_writes_the_segment_whole_less_the_runs_of_its_fil
 async def test_a_run_of_the_fill_inside_is_left_out_from_31_octets_on() -> None:
     # At an APDU of 40 a run inside the segment is left out from 31 octets on (the lesser of
     # 31 and the APDU less 7): the 9 zeros at 12-20 are written now.
-    app, ui, controls = _application()
+    app, ui, controls = _application(data=_ZERO)
     image = build_image(app, ui=ui)
     runner, device = _runner(app, image, controls, max_apdu_length=40)
     await runner.run()
@@ -196,7 +198,7 @@ async def test_data_of_the_segment_is_written_with_the_parameters() -> None:
 async def test_another_fill_leaves_out_its_own_runs() -> None:
     # Filled with 0x55, the zeros of the segment are written, its parameter of 0x55 is too:
     # a single octet of the fill inside the segment.
-    app, ui, controls = _application(fill=0x55)
+    app, ui, controls = _application(fill=0x55, data=_ZERO)
     image = build_image(app, ui=ui)
     runner, device = _runner(app, image, controls)
     await runner.run()
@@ -205,13 +207,29 @@ async def test_another_fill_leaves_out_its_own_runs() -> None:
 
 
 async def test_a_segment_allocated_without_a_fill_is_written_whole() -> None:
-    app, ui, controls = _application(mode=0)
+    app, ui, controls = _application(mode=0, data=_ZERO)
     image = build_image(app, ui=ui)
     runner, device = _runner(app, image, controls)
     await runner.run()
     assert _written(device) == set(range(_SIZE))
     assert bytes(device.memory[_BASE + n] for n in range(_SIZE)) == _encoded()[0]
     assert await _preview(app, image, controls) == set(range(_SIZE))
+
+
+@pytest.mark.parametrize(("mode", "fill"), [(0, 0), (1, 0), (1, 0x55)])
+async def test_a_segment_without_data_writes_its_parameters_alone(
+    mode: int, fill: int
+) -> None:
+    # The product says nothing of the other octets: the device keeps what it has there, the
+    # fill of the allocation or, without one, what was there before.
+    app, ui, controls = _application(mode=mode, fill=fill)
+    image = build_image(app, ui=ui)
+    runner, device = _runner(app, image, controls)
+    await runner.run()
+    # The parameter of 0x55 at 11 ends in a run of the fill of 0x55 and is held already.
+    expected = set(_PARAMETERS) - ({11} if fill else set())
+    assert _written(device) == expected
+    assert await _preview(app, image, controls) == expected
 
 
 @pytest.mark.parametrize("mode", [0, 1])
@@ -237,31 +255,60 @@ async def test_a_segment_with_a_mask_writes_its_data_and_the_parameters_alone() 
     assert _written(device) == {0, 1, 3, *_PARAMETERS}
 
 
-def test_the_image_marks_a_segment_without_a_mask_for_a_whole_write() -> None:
-    app, ui, _controls = _application()
+def test_the_image_marks_a_segment_with_data_and_no_mask_for_a_whole_write() -> None:
+    parameters = [(4, b"\x11"), (8, b"\x22"), (10, b"\x00\x55"), (21, b"\x33")]
+    app, ui, _controls = _application(data=_ZERO)
     memory = build_image(app, ui=ui).application_segments[0].memory
     assert memory.whole_mask == b"\xff" * _SIZE
-    assert memory.initialized_mask == bytes(_SIZE)
+    assert memory.initialized_mask == b"\xff" + bytes(_SIZE - 1)
     image = DownloadImage((memory,), ())
     whole = image.masked_writes(0, _SIZE, include_initialized=True, whole=True)
     assert whole == [(0, _encoded()[0])]
-    # Without ``whole`` (a download that is not a full one) the parameters alone.
+    # Without ``whole`` (a download that is not a full one) its Data and the parameters.
     assert image.masked_writes(0, _SIZE, include_initialized=True) == [
-        (4, b"\x11"),
-        (8, b"\x22"),
-        (10, b"\x00\x55"),
-        (21, b"\x33"),
+        (0, _ZERO),
+        *parameters,
     ]
+    # Without Data there is nothing but the parameters to write.
+    app, ui, _controls = _application()
+    memory = build_image(app, ui=ui).application_segments[0].memory
+    assert memory.whole_mask is None
+    image = DownloadImage((memory,), ())
+    assert (
+        image.masked_writes(0, _SIZE, include_initialized=True, whole=True)
+        == parameters
+    )
 
 
-def test_a_fill_is_held_only_in_a_segment_with_a_mask() -> None:
-    # A full download writes a segment without a Mask whole: the device holds what the
-    # encoding has there, the fill of its allocation only where the encoding has it too.
+def test_a_fill_is_held_only_in_a_segment_without_data() -> None:
+    # A full download writes the Data of a segment, without a Mask the whole segment: the
+    # device holds what the encoding has there. Without Data it holds the fill of the
+    # allocation wherever no parameter is written.
     product = LoadProcedureStyle.PRODUCT_PROCEDURE
-    app, _ui, _controls = _application(fill=0xFF, style=product)
+    app, _ui, _controls = _application(fill=0xFF, data=_ZERO, style=product)
     assert relative_segment_fills(app, None) == {}
+    app, _ui, _controls = _application(fill=0xFF, style=product)
+    assert relative_segment_fills(app, None) == {"parameters": 0xFF}
     app, _ui, _controls = _application(fill=0xFF, mask=b"\x00", style=product)
     assert relative_segment_fills(app, None) == {"parameters": 0xFF}
+
+
+@pytest.mark.parametrize(
+    ("data", "written"), [(None, None), (b"\x07", [(0, b"\x07" + bytes(_SIZE - 1))])]
+)
+def test_a_relative_segment_of_a_second_program_is_written_whole_with_data_only(
+    data: bytes | None, written: list[tuple[int, bytes]] | None
+) -> None:
+    first, ui, _controls = _application()
+    second, _ui, _controls = _application(data=data)
+    image = with_second_program(build_image(first, ui=ui), second)
+    memory = image.application_segments[-1].memory
+    assert (
+        DownloadImage((memory,), ()).masked_writes(
+            0, _SIZE, include_initialized=True, whole=True
+        )
+        or None
+    ) == written
 
 
 _APP = "M-00FA_A-00FB-01-0000"
