@@ -214,10 +214,13 @@ def await_operation(
         except CanceledWithHint as canceled:
             hint = f". {canceled}"
         except Exception as own:
+            from editor_gui.plugins.project.download_error_text import (
+                download_error_text,
+            )
             from xknxeditor.download.errors import ProgrammingModeLeftOn
 
             if isinstance(own, ProgrammingModeLeftOn):
-                hint = f". {own}"
+                hint = f". {download_error_text(own) or own}"
             elif left := gira_lock_hint(own):
                 hint = f". {left}"
         raise ToolError(

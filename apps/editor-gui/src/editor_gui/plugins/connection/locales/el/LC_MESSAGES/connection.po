@@ -641,3 +641,78 @@ msgstr "Δεν ήταν δυνατή η εγγραφή του αρχείου: {e
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Η συσκευή {device} βρίσκεται στην ουρά για προγραμματισμό ή προγραμματίζεται ήδη. Περιμένετε να ολοκληρωθεί ο προγραμματισμός ή ακυρώστε τη λειτουργία."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Δεν υπάρχει σύνδεση με το bus. Συνδεθείτε πρώτα από το μενού Gateway."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Δεν γράφτηκε τίποτα στο bus, επειδή είναι ενεργός ο «Αποκλεισμός Εγγραφών στο Bus» (Ρυθμίσεις > Σύνδεση)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Προς το παρόν ο επεξεργαστής μπορεί μόνο να διαβάζει αυτό το DALI gateway. Δεν γράφτηκε τίποτα σε αυτό."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Η λειτουργία δεν ξεκίνησε, επειδή το έργο έκλεισε."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Εκτελείται άλλη λειτουργία στο bus. Δοκιμάστε ξανά όταν τελειώσει."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "Η συσκευή {device} δεν έχει ατομική διεύθυνση. Δώστε της πρώτα μία."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Λείπει η ατομική διεύθυνση που έχει τώρα η συσκευή {device}. Εισαγάγετέ την πρώτα."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "Η συσκευή {device} μπορεί να προγραμματιστεί μόνο με το plugin του κατασκευαστή."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Ο προγραμματισμός μόνο της ατομικής διεύθυνσης δεν μπορεί να δοκιμαστεί."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Η λειτουργία δεν ξεκίνησε, επειδή δεν ήταν δυνατή η προετοιμασία της διαδρομής προς τη συσκευή: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Το φορτωμένο αρχείο κλειδιών δεν έχει κλειδί για τη συσκευή {device}, οπότε η πρόσβαση γίνεται χωρίς KNX Secure. Αν τέθηκε σε λειτουργία με ασφάλεια, φορτώστε πρώτα το δικό της αρχείο κλειδιών."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Η τιμή δεν στάλθηκε στη διεύθυνση {address}: καμία συσκευή που τέθηκε σε λειτουργία με ασφάλεια δεν μπορεί να τη στείλει. Θέστε πρώτα σε λειτουργία μια συσκευή που στέλνει σε αυτή τη διεύθυνση."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "Η διεύθυνση {address} δεν διαβάστηκε: καμία συσκευή που τέθηκε σε λειτουργία με ασφάλεια δεν μπορεί να στείλει το αίτημα. Θέστε πρώτα σε λειτουργία μια συσκευή που στέλνει σε αυτή τη διεύθυνση."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Η συσκευή {sender} δεν έστειλε το ασφαλές τηλεγράφημα στη διεύθυνση {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Το τηλεγράφημα είναι κατεστραμμένο και δεν στάλθηκε."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Δεν στάλθηκε τίποτα, επειδή η διεύθυνση ομάδας είναι προστατευμένη (Ρυθμίσεις > Σύνδεση)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Η θύρα επικοινωνίας δεν επιβεβαίωσε το τηλεγράφημα. Ελέγξτε τη σύνδεση με το bus."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Το τηλεγράφημα δεν στάλθηκε: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "Το DALI gateway {address} δεν διατήρησε όλα όσα γράφτηκαν. Επαναλάβετε τη λειτουργία."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Δεν έχει οριστεί διεύθυνση gateway. Εισαγάγετε μία ή επιλέξτε θύρα επικοινωνίας από το μενού Gateway."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Δεν ήταν δυνατή η σύνδεση με {target}: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Δεν βρέθηκε θύρα επικοινωνίας KNX στο δίκτυο. Ελέγξτε αν είναι ενεργοποιημένη ή εισαγάγετε τη διεύθυνσή της στο μενού Gateway."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "Η αναζήτηση θυρών επικοινωνίας KNX απέτυχε: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "Η θύρα επικοινωνίας USB {interface} δεν είναι συνδεδεμένη. Συνδέστε την ή επιλέξτε άλλη σύνδεση."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "Το {entry} δεν είναι διεύθυνση ομάδας και δεν προστατεύεται. Διορθώστε τις προστατευμένες διευθύνσεις ομάδας στο Ρυθμίσεις > Σύνδεση."

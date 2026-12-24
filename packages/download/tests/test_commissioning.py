@@ -9,17 +9,18 @@ from typing import Any, cast
 
 import pytest
 from xknx import XKNX
-from xknx.exceptions import ManagementConnectionError
 from xknx.telegram import GroupAddress, Telegram, apci
 from xknx.telegram.address import IndividualAddress, IndividualAddressableType
 from xknx.telegram.tpci import TDataBroadcast
 
 import xknxeditor.download.commissioning as commissioning
 from xknxeditor.download.errors import (
-    ProgrammingModeError,
+    NoDeviceToAddress,
     SerialNumberDeclined,
+    SerialNumberDiffers,
     SerialNumberMismatchError,
     SerialNumberTakenOver,
+    SeveralDevicesInProgrammingMode,
 )
 
 
@@ -86,7 +87,7 @@ async def test_program_requires_programming_mode(
 
     monkeypatch.setattr(commissioning, "nm_individual_address_read", fake_read)
 
-    with pytest.raises(ManagementConnectionError):
+    with pytest.raises(NoDeviceToAddress):
         await commissioning.program_individual_address(cast("XKNX", object()), "1.1.5")
 
 
@@ -252,7 +253,7 @@ async def test_the_serial_number_only_without_a_device_in_programming_mode() -> 
         is None
     )
     two = _looked_for([IndividualAddress("15.15.255"), IndividualAddress("1.1.9")])
-    with pytest.raises(ProgrammingModeError, match="More than one"):
+    with pytest.raises(SeveralDevicesInProgrammingMode, match="More than one"):
         await _unless(
             _STORED, None, in_programming_mode=two, read_serial_number=_no_serial_number
         )
@@ -362,7 +363,7 @@ async def test_a_replaced_ip_secure_device_is_asked_about(
     expected = {
         True: SerialNumberTakenOver,
         False: SerialNumberDeclined,
-        None: SerialNumberMismatchError,
+        None: SerialNumberDiffers,
     }[answer]
     with pytest.raises(expected) as error:
         await call

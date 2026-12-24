@@ -37,10 +37,10 @@ from .errors import (
     ManagementAckTimeout,
     MemoryReadNotAnswered,
     MemoryWriteNotAcknowledged,
+    OtherDeviceInProgrammingMode,
     PartialDownloadError,
-    ProgrammingModeError,
     SerialNumberDeclined,
-    SerialNumberMismatchError,
+    SerialNumberDiffers,
     SerialNumberTakenOver,
     UnsupportedProcedureError,
 )
@@ -869,8 +869,10 @@ async def _check_serial_number(
         return
     numbers = f"{found.hex().upper()}, the project has {stored.hex().upper()} for it"
     if confirm is None:
-        raise SerialNumberMismatchError(
-            f"The device at {address} has the serial number {numbers}. Nothing was written."
+        raise SerialNumberDiffers(
+            f"The device at {address} has the serial number {numbers}. Nothing was written.",
+            found,
+            stored,
         )
     logger.info("download: the device at %s has the serial number %s", address, numbers)
     if not await confirm(found, stored):
@@ -1236,9 +1238,7 @@ async def download(
         logger.info("download: waiting for the device in programming mode")
         (found,) = await wait_for_programming_mode(xknx, waiting)
         if found != address:
-            raise ProgrammingModeError(
-                f"Unexpected device in programming mode: {found} instead of {address}"
-            )
+            raise OtherDeviceInProgrammingMode(found, address)
     checked = (
         _ScopeCheck(scope)
         if prepared is not None

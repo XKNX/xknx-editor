@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import pytest
 
-from xknxeditor.download.errors import ImageError
+from xknxeditor.download.errors import ImageError, TooManyEntries
 from xknxeditor.download.tables import (
     UNUSED_SLOT,
     Association,
@@ -116,7 +116,7 @@ def test_a_bim_m112_table_writes_the_low_octet_of_a_large_object_number() -> Non
 
 
 def test_group_address_table_rejects_overflow() -> None:
-    with pytest.raises(ImageError):
+    with pytest.raises(TooManyEntries):
         build_group_address_table(0x1101, list(range(300)))
 
 

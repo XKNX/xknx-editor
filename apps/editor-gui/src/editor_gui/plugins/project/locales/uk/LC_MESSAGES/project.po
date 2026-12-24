@@ -1836,6 +1836,15 @@ msgstr "Таблиці захисту {device} не можуть вмістит�
 msgid "The security tables of {device} have no room for this change."
 msgstr "У таблицях захисту {device} немає місця для цієї зміни."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Таблиці KNX Secure замалі для наступного завантаження:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: місць для групових ключів: {places}, потрібно: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: місць для відправників: {places}, потрібно: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Копії «{device}» потрібні більші таблиці захисту, ніж дозволяє її застосунок."
 
@@ -2419,6 +2428,15 @@ msgstr "Налаштування плагіна"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Натисніть «Прочитати шину DALI», щоб побачити ECG на шлюзі."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Пристрої DALI тепер можуть мати інші адреси. Прочитайте їх знову."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Сканування може призначити короткі адреси пристроям DALI, які їх не мають. Цю дію неможливо скасувати. Сканувати шину?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Пристрій DALI з короткою адресою {old} отримає коротку адресу {new}. До і після цього шина сканується, і пристрої без короткої адреси можуть її отримати. Цю дію неможливо скасувати. Змінити адресу?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Натисніть «Прочитати з пристрою» або «Сканувати шину», щоб побачити пристрої DALI."
@@ -3221,8 +3239,8 @@ msgstr "Встановити кодову сторінку {code_page}"
 msgid "Encrypted"
 msgstr "Зашифровано"
 
-msgid "The device did not respond ({detail})."
-msgstr "Пристрій не відповів ({detail})."
+msgid "The device did not respond."
+msgstr "Пристрій не відповів."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Пристрій з адресою {address} відхилив з'єднання. Можливо, до нього підключена інша програма. Спробуйте ще раз трохи згодом."
@@ -3230,8 +3248,8 @@ msgstr "Пристрій з адресою {address} відхилив з'єдн�
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Пристрій з адресою {address} підтверджує отримання, але не відповідає, тому адреса не вільна. Перевірте, який це пристрій, і перезапустіть його або використайте іншу адресу. Потім спробуйте ще раз."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Адресу {address} вже використовує пристрій, який неможливо запрограмувати ({detail}). Перевірте, який це пристрій."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Адресу {address} вже використовує пристрій, який неможливо запрограмувати. Перевірте, який це пристрій."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Перевірте, що на пристрій подано живлення і він доступний з цього інтерфейсу (лінія, лінійний з'єднувач)."
@@ -4196,14 +4214,14 @@ msgstr "Перейменувати діапазон груп {target} на {name
 msgid "Rename trade {target} to {name}"
 msgstr "Перейменувати добірку пристроїв {target} на {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Інтерфейс не підтвердив надсилання вчасно ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Інтерфейс не підтвердив надсилання вчасно."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Повільному підключенню, наприклад віддаленому тунелю або VPN, потрібне довше очікування: збільште тайм-аут підтвердження в розділі Налаштування > Підключення."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Не вдалося відкрити шлях зв'язку через з'єднувач {coupler} ({detail}). Перевірте з'єднувач і його налаштування безпеки."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Не вдалося відкрити шлях зв'язку через з'єднувач {coupler}. Перевірте з'єднувач і його налаштування безпеки."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Не вдалося завантажити адресу домену цього захищеного пристрою, оскільки з'єднувач {coupler} не підтримує захист."
@@ -6096,3 +6114,132 @@ msgstr "Буде створено: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Без кімнати: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Пристрій не переміщено, оскільки сегмент більше не існує."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Проєкт не має налаштувань плагіна для {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Зміна не відповідає збереженим налаштуванням плагіна для {device}. Нічого не змінено."
+
+msgid "The change was not accepted: {error}"
+msgstr "Зміну не прийнято: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Налаштування плагіна для {device} не вдається прочитати, їх не показано."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Це значення тут не дозволене. Нічого не змінено."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Список заповнений. Спочатку видаліть один запис."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Пристрої на цій лінії DALI потребували б понад 190 мА. Спочатку видаліть один із них."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Датчики на цій лінії DALI потребували б понад 64 адреси. Спочатку видаліть один із них."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} не є дійсною груповою адресою. Замість неї використано наступні вільні адреси."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Довідку та зображення для {device} не вдається прочитати з файлу продукту. Імпортуйте продукт знову."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Не вдалося відкрити у браузері форму звіту про помилку."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Пристрій не переміщено, оскільки на лінії немає вільної індивідуальної адреси."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Жоден пристрій не перебуває в режимі програмування. Натисніть кнопку програмування пристрою та запустіть операцію знову."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "У режимі програмування перебуває більше одного пристрою. Завершіть режим програмування інших і запустіть операцію знову."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Пристрій у режимі програмування має адресу {found}, а не {expected}. Завершіть його режим програмування та запустіть операцію знову."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Пристрій з адресою {address}, можливо, досі в режимі програмування. Якщо його світлодіод програмування світиться, натисніть його кнопку програмування. Інакше він може прийняти наступну програмовану адресу."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Жоден пристрій із серійним номером {serial} не відповідає. Перевірте серійний номер у проєкті, а також що на пристрій подано живлення і він доступний з цього інтерфейсу (лінія, лінійний з'єднувач)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Не вдалося прочитати серійний номер пристрою з адресою {address}, а нову адресу пристрій отримує за ним. Перевірте, чи це той пристрій, і запустіть операцію знову."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Пристрій із серійним номером {serial} не підтвердив адресу {address}. Перевірте, що на нього подано живлення і він доступний, та запустіть операцію знову."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Пристрій має серійний номер {found}, у проєкті для нього вказано {stored}. Перевірте, чи це той пристрій, або виправте серійний номер у проєкті."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Пристрій у режимі програмування не повідомив свій серійний номер, тож це, можливо, не пристрій із серійним номером {stored}. Перевірте, чи це той пристрій, і запустіть операцію знову."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Адресу {address} уже використовує інший пристрій. Призначте одному з них іншу адресу та запустіть операцію знову."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Пристрій не відповів на жоден із відомих ключів. Перевірте, чи це той пристрій і чи належить йому сертифікат пристрою в проєкті або завантажена в'язка ключів."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Ключ захищеної магістралі IP передається лише захищеному пристрою. Додайте сертифікат цього пристрою до проєкту, а потім повністю запрограмуйте його."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Адресу {address} записано, але жоден пристрій за нею не доступний. Перевірте, яку адресу пристрій має тепер, і запустіть операцію знову."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Пристрій отримав адресу {address}, але після перезапуску більше не відповів. З його застосунку нічого не записано. Запустіть програмування знову, коли пристрій запрацює."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Пристрій з адресою {address} перестав відповідати. Запустіть операцію знову."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "З'єднання з пристроєм було порушено. Запустіть операцію знову. Якщо вона знову не вдасться, перевірте шину та інтерфейс."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Пристрій завершив з'єднання. Можливо, до нього підключено іншу програму. Спробуйте ще раз трохи згодом."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Не вдалося надіслати телеграму. Перевірте з'єднання з інтерфейсом і чи підключено інтерфейс до шини."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Пристрій приймає лише короткі телеграми, а для цієї операції потрібні довші (можливо: {usable}, потрібно: {required}). Перевірте, чи підходить застосунок пристрою."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "З'єднання передає лише короткі телеграми, а для цієї операції потрібні довші (можливо: {usable}, потрібно: {required}). Використовуйте інтерфейс і з'єднувачі, які передають довгі телеграми."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Пристрій дав неочікувану відповідь. Запустіть операцію знову. Якщо вона знову не вдасться, перезапустіть пристрій і перевірте, чи підходить йому застосунок."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Пристрій повідомляє {read}, застосунок очікує {expected} (об'єкт {object}, властивість {property}). Перевірте, чи підходить застосунок пристрою."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "У пристрої немає очікуваних даних. Запрограмуйте його повністю. Якщо це не вдасться, перевірте, чи підходить застосунок пристрою."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Пристрій відмовив у доступі до частини своїх даних. Перевірте, чи підходить застосунок пристрою."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Пристрій не відповів під час читання або запису його пам'яті. Запустіть операцію знову."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Пристрій не виконав один із кроків операції. Перезапустіть його та запустіть операцію знову. Якщо вона знову не вдасться, перевірте, чи підходить застосунок пристрою."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "У проєкті для цього пристрою більше групових адрес, зв'язків або ключів KNX Secure, ніж у ньому вміщується. Видаліть деякі з них і запустіть операцію знову."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Пристрій не прийняв новий ключ Tool Key і досі використовує попередній. Запрограмуйте його знову."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Повідомлення виробника: «{text}»."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Можливо також, що він захищений за допомогою KNX Secure: тоді він відповідає лише зі своїм ключем. У такому разі додайте сертифікат пристрою до проєкту або завантажте в'язку ключів, у якій є його Tool Key."

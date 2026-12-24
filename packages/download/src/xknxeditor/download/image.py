@@ -32,7 +32,7 @@ from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 from xknxeditor.prod import Application
 from xknxeditor.prod.errors import EncodingError
 
-from .errors import DownloadError, ImageError
+from .errors import DownloadError, ImageError, TooManyEntries
 from .factory_image import FactoryImage, FactoryLocation
 from .merge import (
     device_mask_version,
@@ -324,7 +324,7 @@ def packed_group_tables(
         + 2 * association.max_entries
     )
     if start > end:
-        raise ImageError(
+        raise TooManyEntries(
             f"the address table ({address_table_length} octets) leaves no room for "
             f"the association table before {end:#06x}"
         )
@@ -1402,7 +1402,9 @@ def _validate_security_capacity(
         ),
     ):
         if limit and count > limit:
-            raise ImageError(f"{name} has {count} entries; the device holds {limit}")
+            raise TooManyEntries(
+                f"{name} has {count} entries; the device holds {limit}"
+            )
 
 
 def seed_mask_bits(seed_mask: bytes, size: int) -> tuple[bytes, dict[int, int]]:
@@ -1732,7 +1734,7 @@ def _group_communication_segments(
             else:
                 # Packed tables are bound by the room left, not by MaxEntries.
                 if len(data) > packed.association_length:
-                    raise ImageError(
+                    raise TooManyEntries(
                         f"association table has {len(associations)} entries; "
                         f"{packed.association_length} octets are left for it"
                     )
@@ -1876,7 +1878,7 @@ def _bcu_group_tables(
             address = _ADDRESS_TABLE + len(address_data)
             room = 3 + 2 * address_entries + 1 + 2 * association_entries
             if len(address_data) + len(association_data) > room:
-                raise ImageError(
+                raise TooManyEntries(
                     "group address and association tables need "
                     f"{len(address_data) + len(association_data)} octets from 0116h; "
                     f"the product data declares {room}"
@@ -1902,7 +1904,7 @@ def _bcu_group_tables(
         pointer = address
     else:
         if len(group_addresses) > 254:
-            raise ImageError(
+            raise TooManyEntries(
                 f"address table has {len(group_addresses)} group addresses; "
                 "the device holds 254"
             )
@@ -1929,7 +1931,7 @@ def _bcu_group_tables(
                 _ADDRESS_TABLE + len(address_data) + _address_checksum(application)
             )
             if end < address or len(association_data) > end - address:
-                raise ImageError(
+                raise TooManyEntries(
                     f"association table has {len(associations)} entries; "
                     f"{max(end - address, 0)} octets are left for it after the "
                     "address table"
@@ -1979,7 +1981,7 @@ def _check_in_memory(
     if end is None or address + length <= end:
         return
     plugin = getattr(application.program.static.extension, "ets_download_plugin", None)
-    raise ImageError(
+    raise TooManyEntries(
         f"association table has {entries} entries ({length} octets from {address:04X}h); "
         f"the device's memory ends at {end - 1:04X}h"
         + (
@@ -1995,11 +1997,11 @@ def _check_declared_entries(
 ) -> None:
     """Refuse tables longer than the product data declares them (``MaxEntries``)."""
     if addresses > address_entries:
-        raise ImageError(
+        raise TooManyEntries(
             f"address table has {addresses} entries; MaxEntries={address_entries}"
         )
     if associations > association_entries:
-        raise ImageError(
+        raise TooManyEntries(
             f"association table has {associations} entries; "
             f"MaxEntries={association_entries}"
         )
@@ -2287,7 +2289,7 @@ def _system300_memory_tables(
         address = _SYSTEM_300_ADDRESS_TABLE
     count = 1 + len(group_addresses)
     if count > 0xFF:
-        raise ImageError(f"group address table has too many entries: {count - 1}")
+        raise TooManyEntries(f"group address table has too many entries: {count - 1}")
     result: list[MemorySegment] = []
     for segment in segments:
         if segment.address <= address < segment.end:
@@ -2440,7 +2442,7 @@ def _validate_table_capacity(
         ),
     ):
         if table is not None and count > table.max_entries:
-            raise ImageError(
+            raise TooManyEntries(
                 f"{name} table has {count} entries; MaxEntries={table.max_entries}"
             )
 

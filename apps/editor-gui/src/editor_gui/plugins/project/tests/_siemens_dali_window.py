@@ -364,7 +364,7 @@ class Window(Editor):
             "begin_tab_item",
         ):
             wrap(name, item)
-        for name in ("text", "text_unformatted", "text_disabled"):
+        for name in ("text", "text_unformatted", "text_disabled", "text_wrapped"):
             wrap(name, text)
         wrap("text_colored", colored)
 
