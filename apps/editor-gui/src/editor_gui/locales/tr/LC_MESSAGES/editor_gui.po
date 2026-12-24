@@ -1579,6 +1579,24 @@ msgstr "Ayarlarda ara"
 msgid "No setting matches the search."
 msgstr "Aramayla eşleşen ayar yok."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Bu değer kullanılamaz ve kaydedilmez."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "{file} ayar dosyası bozuk. İçindeki ayarlar varsayılan değerlere döndü."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Bozuk dosya {file} adıyla saklandı."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "{file} ayar dosyası okunamıyor. İçindeki ayarlar varsayılan değerlere döndü."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Ayarlar {folder} klasörüne kaydedilemiyor. Düzenleyici kapatıldığında değişiklikler kaybolur."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Hattı koruyan ayarlar okunamıyor, bu nedenle “Hatta Yazmayı Engelle” açık. Bunu ve “Korumalı Grup Adresleri” ayarını Ayarlar > Bağlantı bölümünde kontrol edin."
+
 msgid "General"
 msgstr "Genel"
 

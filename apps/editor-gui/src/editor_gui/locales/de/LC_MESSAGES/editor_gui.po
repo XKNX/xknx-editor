@@ -1733,6 +1733,24 @@ msgstr "Einstellungen durchsuchen"
 msgid "No setting matches the search."
 msgstr "Keine Einstellung passt zur Suche."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Dieser Wert ist nicht verwendbar und wird nicht gespeichert."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Die Einstellungsdatei {file} ist beschädigt. Ihre Einstellungen haben wieder die Standardwerte."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Die beschädigte Datei wurde als {file} aufbewahrt."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Die Einstellungsdatei {file} kann nicht gelesen werden. Ihre Einstellungen haben wieder die Standardwerte."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Einstellungen können in {folder} nicht gespeichert werden. Änderungen gehen beim Beenden des Editors verloren."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Die Einstellungen, die den Bus schützen, können nicht gelesen werden. Deshalb ist „Schreiben auf den Bus sperren“ eingeschaltet. Bitte dies und die „Geschützten Gruppenadressen“ unter Einstellungen > Verbindung prüfen."
+
 msgid "General"
 msgstr "Allgemein"
 

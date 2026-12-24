@@ -548,6 +548,39 @@ class MenuStrings:
         return _("No setting matches the search.")
 
     @property
+    def SETTING_VALUE_REFUSED(self) -> str:
+        return _("This value cannot be used and is not saved.")
+
+    @property
+    def SETTINGS_FILE_DAMAGED(self) -> str:
+        return _(
+            "The settings file {file} is damaged. Its settings are back to the defaults."
+        )
+
+    @property
+    def SETTINGS_FILE_KEPT(self) -> str:
+        return _("The damaged file was kept as {file}.")
+
+    @property
+    def SETTINGS_FILE_UNREADABLE(self) -> str:
+        return _(
+            "The settings file {file} cannot be read. Its settings are back to the defaults."
+        )
+
+    @property
+    def SETTINGS_NOT_SAVED(self) -> str:
+        return _(
+            "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+        )
+
+    @property
+    def SETTINGS_PROTECTION_LOST(self) -> str:
+        return _(
+            "The settings that protect the bus cannot be read, so Block Bus Writes is on. "
+            "Check it and the Protected Group Addresses in Settings > Connection."
+        )
+
+    @property
     def SETTINGS_PAGE_GENERAL(self) -> str:
         return _("General")
 

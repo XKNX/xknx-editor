@@ -1582,6 +1582,24 @@ msgstr "Szukaj w ustawieniach"
 msgid "No setting matches the search."
 msgstr "Żadne ustawienie nie pasuje do wyszukiwania."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Tej wartości nie można użyć i nie zostanie zapisana."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Plik ustawień {file} jest uszkodzony. Jego ustawienia mają znów wartości domyślne."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Uszkodzony plik zachowano jako {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Nie można odczytać pliku ustawień {file}. Jego ustawienia mają znów wartości domyślne."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Nie można zapisać ustawień w {folder}. Zmiany zostaną utracone po zamknięciu edytora."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Nie można odczytać ustawień chroniących magistralę, dlatego opcja „Blokuj zapisy na magistralę” jest włączona. Sprawdź ją oraz „Chronione Adresy Grupowe” w Ustawienia > Połączenie."
+
 msgid "General"
 msgstr "Ogólne"
 

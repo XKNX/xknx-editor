@@ -1582,6 +1582,24 @@ msgstr "Hledat v nastavení"
 msgid "No setting matches the search."
 msgstr "Hledání neodpovídá žádné nastavení."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Tuto hodnotu nelze použít a neuloží se."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Soubor nastavení {file} je poškozený. Jeho nastavení mají opět výchozí hodnoty."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Poškozený soubor byl zachován jako {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Soubor nastavení {file} nelze přečíst. Jeho nastavení mají opět výchozí hodnoty."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Nastavení nelze uložit do {folder}. Změny se po ukončení editoru ztratí."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Nastavení, která chrání sběrnici, nelze přečíst, proto je „Blokovat zápisy na sběrnici“ zapnuto. Zkontrolujte je i „Chráněné skupinové adresy“ v Nastavení > Připojení."
+
 msgid "General"
 msgstr "Všeobecně"
 

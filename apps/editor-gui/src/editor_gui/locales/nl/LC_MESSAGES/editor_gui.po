@@ -1639,6 +1639,24 @@ msgstr "Instellingen doorzoeken"
 msgid "No setting matches the search."
 msgstr "Geen instelling komt overeen met de zoekopdracht."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Deze waarde is niet bruikbaar en wordt niet opgeslagen."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Het instellingenbestand {file} is beschadigd. De instellingen ervan hebben weer de standaardwaarden."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Het beschadigde bestand is bewaard als {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Het instellingenbestand {file} kan niet worden gelezen. De instellingen ervan hebben weer de standaardwaarden."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Instellingen kunnen niet worden opgeslagen in {folder}. Wijzigingen gaan verloren als de editor wordt afgesloten."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "De instellingen die de bus beschermen, kunnen niet worden gelezen. Daarom staat ‘Schrijven naar de bus blokkeren’ aan. Controleer dit en de ‘Beschermde Groepsadressen’ in Instellingen > Verbinding."
+
 msgid "General"
 msgstr "Algemeen"
 

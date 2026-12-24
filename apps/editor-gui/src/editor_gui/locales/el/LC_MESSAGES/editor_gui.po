@@ -1579,6 +1579,24 @@ msgstr "Αναζήτηση ρυθμίσεων"
 msgid "No setting matches the search."
 msgstr "Καμία ρύθμιση δεν ταιριάζει με την αναζήτηση."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Αυτή η τιμή δεν μπορεί να χρησιμοποιηθεί και δεν αποθηκεύεται."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Το αρχείο ρυθμίσεων {file} είναι κατεστραμμένο. Οι ρυθμίσεις του επανήλθαν στις προεπιλογές."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Το κατεστραμμένο αρχείο διατηρήθηκε ως {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Δεν είναι δυνατή η ανάγνωση του αρχείου ρυθμίσεων {file}. Οι ρυθμίσεις του επανήλθαν στις προεπιλογές."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Δεν είναι δυνατή η αποθήκευση ρυθμίσεων στο {folder}. Οι αλλαγές χάνονται όταν κλείσει ο επεξεργαστής."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Δεν είναι δυνατή η ανάγνωση των ρυθμίσεων που προστατεύουν το bus, γι' αυτό ο «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργός. Ελέγξτε τον και τις «Προστατευμένες Διευθύνσεις Ομάδας» στις Ρυθμίσεις > Σύνδεση."
+
 msgid "General"
 msgstr "Γενικά"
 

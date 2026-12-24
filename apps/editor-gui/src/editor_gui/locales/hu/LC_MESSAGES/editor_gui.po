@@ -1651,6 +1651,24 @@ msgstr "Keresés a beállításokban"
 msgid "No setting matches the search."
 msgstr "Egyik beállítás sem felel meg a keresésnek."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Ez az érték nem használható, és nem lesz mentve."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "A(z) {file} beállításfájl sérült. A beállításai ismét az alapértelmezett értékek."
+
+msgid "The damaged file was kept as {file}."
+msgstr "A sérült fájl {file} néven megmaradt."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "A(z) {file} beállításfájl nem olvasható. A beállításai ismét az alapértelmezett értékek."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "A beállítások nem menthetők ide: {folder}. A módosítások a szerkesztő bezárásakor elvesznek."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "A buszt védő beállítások nem olvashatók, ezért a „Busz írásának tiltása” be van kapcsolva. Ellenőrizze ezt és a „Védett csoportcímek” beállítást itt: Beállítások > Kapcsolat."
+
 msgid "General"
 msgstr "Általános"
 

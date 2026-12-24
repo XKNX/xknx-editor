@@ -1582,6 +1582,24 @@ msgstr "Пошук у налаштуваннях"
 msgid "No setting matches the search."
 msgstr "Жодне налаштування не відповідає пошуку."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Це значення не можна використати, воно не зберігається."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Файл налаштувань {file} пошкоджено. Його налаштування знову мають типові значення."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Пошкоджений файл збережено як {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Не вдається прочитати файл налаштувань {file}. Його налаштування знову мають типові значення."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Не вдається зберегти налаштування в {folder}. Зміни буде втрачено після закриття редактора."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Не вдається прочитати налаштування, що захищають шину, тому «Блокувати запис на шину» увімкнено. Перевірте цей параметр і «Захищені Групові Адреси» в розділі Налаштування > Підключення."
+
 msgid "General"
 msgstr "Загальне"
 

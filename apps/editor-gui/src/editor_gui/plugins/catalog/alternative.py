@@ -128,7 +128,12 @@ class AlternativeSettings:
             base = server_url(str(raw.get("base_url", DEFAULT_URL)))
         except ValueError:
             return cls()
-        return cls(base, str(raw.get("user", "")), str(raw.get("password", "")))
+        user, password = raw.get("user"), raw.get("password")
+        return cls(
+            base,
+            user if isinstance(user, str) else "",
+            password if isinstance(password, str) else "",
+        )
 
 
 @dataclass(frozen=True)

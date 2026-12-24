@@ -1579,6 +1579,24 @@ msgstr "Hae asetuksista"
 msgid "No setting matches the search."
 msgstr "Mikään asetus ei vastaa hakua."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Tätä arvoa ei voi käyttää, eikä sitä tallenneta."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Asetustiedosto {file} on vioittunut. Sen asetukset ovat taas oletusarvoissaan."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Vioittunut tiedosto säilytettiin nimellä {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Asetustiedostoa {file} ei voi lukea. Sen asetukset ovat taas oletusarvoissaan."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Asetuksia ei voi tallentaa kansioon {folder}. Muutokset menetetään, kun editori suljetaan."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Väylää suojaavia asetuksia ei voi lukea, joten ”Estä kirjoitukset väylälle” on käytössä. Tarkista se ja ”Suojatut ryhmäosoitteet” kohdassa Asetukset > Yhteys."
+
 msgid "General"
 msgstr "Yleistä"
 

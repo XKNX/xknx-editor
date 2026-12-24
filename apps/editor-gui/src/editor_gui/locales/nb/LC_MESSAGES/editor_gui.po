@@ -1579,6 +1579,24 @@ msgstr "Søk i innstillinger"
 msgid "No setting matches the search."
 msgstr "Ingen innstilling samsvarer med søket."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Denne verdien kan ikke brukes og lagres ikke."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Innstillingsfilen {file} er skadet. Innstillingene i den er tilbake til standardverdiene."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Den skadede filen ble beholdt som {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Innstillingsfilen {file} kan ikke leses. Innstillingene i den er tilbake til standardverdiene."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Innstillinger kan ikke lagres i {folder}. Endringer går tapt når editoren avsluttes."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Innstillingene som beskytter bussen, kan ikke leses, så «Blokker skriving til bussen» er på. Kontroller den og «Beskyttede Gruppeadresser» i Innstillinger > Tilkobling."
+
 msgid "General"
 msgstr "Generelt"
 

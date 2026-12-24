@@ -1579,6 +1579,24 @@ msgstr "Kërko në cilësime"
 msgid "No setting matches the search."
 msgstr "Asnjë cilësim nuk përputhet me kërkimin."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Kjo vlerë nuk mund të përdoret dhe nuk ruhet."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Skedari i cilësimeve {file} është i dëmtuar. Cilësimet e tij janë kthyer në vlerat e parazgjedhura."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Skedari i dëmtuar u ruajt si {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Skedari i cilësimeve {file} nuk mund të lexohet. Cilësimet e tij janë kthyer në vlerat e parazgjedhura."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Cilësimet nuk mund të ruhen në {folder}. Ndryshimet humbasin kur mbyllet redaktori."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Cilësimet që mbrojnë bus-in nuk mund të lexohen, prandaj «Blloko shkrimet në bus» është aktiv. Kontrollojeni atë dhe «Adresa grupi të mbrojtura» te Cilësimet > Lidhja."
+
 msgid "General"
 msgstr "Të përgjithshme"
 

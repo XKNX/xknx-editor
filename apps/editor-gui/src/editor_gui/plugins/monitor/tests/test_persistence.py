@@ -323,7 +323,7 @@ def test_autosave_tick_skips_while_loading(tmp_path, monkeypatch) -> None:
 
 def test_set_persist_off_flushes_once(tmp_path, monkeypatch) -> None:
     plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-b", name="Haus B")
-    monkeypatch.setattr(plugin, "_save_persist_settings", lambda: None)
+    monkeypatch.setattr(plugin, "_save_setting", lambda *_: None)
     for record in _telegrams(5):
         log.append(record)
     plugin.set_persist(False)
@@ -334,7 +334,7 @@ def test_set_persist_off_flushes_once(tmp_path, monkeypatch) -> None:
 def test_enabling_persist_keeps_current_recording(tmp_path, monkeypatch) -> None:
     # Switching persistence on mid-session must persist the live telegrams, not wipe them.
     plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-c", name="Haus C")
-    monkeypatch.setattr(plugin, "_save_persist_settings", lambda: None)
+    monkeypatch.setattr(plugin, "_save_setting", lambda *_: None)
     plugin._persist = False  # start disabled
     for record in _telegrams(4):
         log.append(record)
