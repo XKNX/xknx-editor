@@ -106,6 +106,24 @@ msgstr "Sammenkæd gruppeadresse"
 msgid "Only fitting group addresses"
 msgstr "Kun passende gruppeadresser"
 
+msgid "Keep open after linking"
+msgstr "Hold åben efter sammenkædning"
+
+msgid "Linked just now: {addresses}"
+msgstr "Netop sammenkædet: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Ingen gruppeadresse passer til søgningen."
+
+msgid "No fitting group address matches the search."
+msgstr "Ingen passende gruppeadresse svarer til søgningen."
+
+msgid "Create & Link with This Name"
+msgstr "Opret & sammenkæd med dette navn"
+
+msgid "Close"
+msgstr "Luk"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objektet har {object_size}"
 

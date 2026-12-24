@@ -57,6 +57,7 @@ def closed(monkeypatch: pytest.MonkeyPatch) -> list[bool]:
     monkeypatch.setattr(
         widgets.imgui, "close_current_popup", lambda: closed.append(True)
     )
+    monkeypatch.setattr(widgets, "button_width", lambda _label: 60.0)
     monkeypatch.setattr(widgets, "tree_node", lambda _label: False)
     monkeypatch.setattr(widgets, "begin_dialog", lambda *_, **__: True)
     monkeypatch.setattr(widgets, "end_dialog", lambda: None)

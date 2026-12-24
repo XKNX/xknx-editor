@@ -106,6 +106,24 @@ msgstr "Связать с групповым адресом"
 msgid "Only fitting group addresses"
 msgstr "Только подходящие групповые адреса"
 
+msgid "Keep open after linking"
+msgstr "Не закрывать после связывания"
+
+msgid "Linked just now: {addresses}"
+msgstr "Только что связаны: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Нет групповых адресов, соответствующих поиску."
+
+msgid "No fitting group address matches the search."
+msgstr "Нет подходящих групповых адресов, соответствующих поиску."
+
+msgid "Create & Link with This Name"
+msgstr "Создать и связать с этим именем"
+
+msgid "Close"
+msgstr "Закрыть"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, размер объекта: {object_size}"
 

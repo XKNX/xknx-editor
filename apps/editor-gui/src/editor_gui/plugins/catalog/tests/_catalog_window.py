@@ -286,7 +286,7 @@ class CatalogWindow:
         for name in ("button", "begin_tab_item", "selectable", "menu_item"):
             patch(imgui, name, place)
 
-        def field(label: str, _hint: str, text: str) -> None:
+        def field(label: str, _hint: str, text: str, *_flags: int) -> None:
             place(label)
             self._fields[label] = text
 

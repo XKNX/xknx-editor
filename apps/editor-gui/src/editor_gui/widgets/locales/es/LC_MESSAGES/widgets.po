@@ -106,6 +106,24 @@ msgstr "Enlazar Dirección de Grupo"
 msgid "Only fitting group addresses"
 msgstr "Solo direcciones de grupo que encajan"
 
+msgid "Keep open after linking"
+msgstr "Mantener abierto tras enlazar"
+
+msgid "Linked just now: {addresses}"
+msgstr "Recién enlazados: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Ninguna dirección de grupo coincide con la búsqueda."
+
+msgid "No fitting group address matches the search."
+msgstr "Ninguna dirección de grupo que encaje coincide con la búsqueda."
+
+msgid "Create & Link with This Name"
+msgstr "Crear y Enlazar con Este Nombre"
+
+msgid "Close"
+msgstr "Cerrar"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, el objeto tiene {object_size}"
 

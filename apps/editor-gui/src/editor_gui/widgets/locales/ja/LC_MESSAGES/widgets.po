@@ -106,6 +106,24 @@ msgstr "グループ・アドレスをリンクする"
 msgid "Only fitting group addresses"
 msgstr "適合するグループ・アドレスのみ"
 
+msgid "Keep open after linking"
+msgstr "リンク後も開いたままにする"
+
+msgid "Linked just now: {addresses}"
+msgstr "今リンクしたもの: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "検索に一致するグループ・アドレスはありません。"
+
+msgid "No fitting group address matches the search."
+msgstr "検索に一致する適合グループ・アドレスはありません。"
+
+msgid "Create & Link with This Name"
+msgstr "この名前で作成＆リンク"
+
+msgid "Close"
+msgstr "閉じる"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}（オブジェクトは {object_size}）"
 

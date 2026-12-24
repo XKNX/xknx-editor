@@ -449,6 +449,8 @@ class ProjectPlugin:
             suggest_ga=self._suggest_ga_for_object,
             get_name_template=self.ga_name_template,
             set_name_template=self._set_ga_name_template,
+            get_keep_link_window=self._keep_link_window,
+            set_keep_link_window=self._set_keep_link_window,
             get_latest_value=get_latest_value,
             on_create_and_link=self._create_and_link_ga,
             group_style=lambda: api.project.group_address_style,
@@ -1264,6 +1266,20 @@ class ProjectPlugin:
 
         data = load_settings("app")
         data["ga_name_template"] = template
+        save_settings("app", data)
+
+    def _keep_link_window(self) -> bool:
+        """Whether the window for linking a group object stays open after a link
+        (``app.json``)."""
+        from editor_gui.settings import load_settings
+
+        return load_settings("app").get("keep_link_window") is True
+
+    def _set_keep_link_window(self, keep: bool) -> None:
+        from editor_gui.settings import load_settings, save_settings
+
+        data = load_settings("app")
+        data["keep_link_window"] = keep
         save_settings("app", data)
 
     def _device_space_fields(self, node_id: int) -> tuple[str, str, str]:

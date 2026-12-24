@@ -106,6 +106,24 @@ msgstr "Vincular Endereço de Grupo"
 msgid "Only fitting group addresses"
 msgstr "Apenas endereços de grupo compatíveis"
 
+msgid "Keep open after linking"
+msgstr "Manter aberto após vincular"
+
+msgid "Linked just now: {addresses}"
+msgstr "Vinculados agora: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Nenhum endereço de grupo corresponde à pesquisa."
+
+msgid "No fitting group address matches the search."
+msgstr "Nenhum endereço de grupo compatível corresponde à pesquisa."
+
+msgid "Create & Link with This Name"
+msgstr "Criar e Vincular com Este Nome"
+
+msgid "Close"
+msgstr "Fechar"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, o objeto tem {object_size}"
 

@@ -240,6 +240,17 @@ class VisibleRows:
             end = index + 1
         self._skip(count - end, height, spacing)
 
+    def scroll_to(self, index: int, height: float) -> None:
+        """Scroll the list just far enough that row ``index`` of the next ones, each ``height``
+        high, is in view."""
+        window = internal.get_current_window()
+        top = self._top + index * height
+        room = window.inner_rect.get_height()
+        if top < window.scroll.y:
+            imgui.set_scroll_y(top)
+        elif top + height > window.scroll.y + room:
+            imgui.set_scroll_y(top + height - room)
+
     def _skip(self, count: int, height: float, spacing: float) -> None:
         if count <= 0:
             return

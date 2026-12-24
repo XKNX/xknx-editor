@@ -106,6 +106,24 @@ msgstr "Зв'язати групову адресу"
 msgid "Only fitting group addresses"
 msgstr "Лише відповідні групові адреси"
 
+msgid "Keep open after linking"
+msgstr "Не закривати після зв'язування"
+
+msgid "Linked just now: {addresses}"
+msgstr "Щойно зв'язані: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Немає групових адрес, що відповідають пошуку."
+
+msgid "No fitting group address matches the search."
+msgstr "Немає відповідних групових адрес, що збігаються з пошуком."
+
+msgid "Create & Link with This Name"
+msgstr "Створити та зв'язати з цією назвою"
+
+msgid "Close"
+msgstr "Закрити"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, розмір об'єкта: {object_size}"
 

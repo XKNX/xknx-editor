@@ -115,6 +115,24 @@ msgstr "Csoportcím összekapcsolása"
 msgid "Only fitting group addresses"
 msgstr "Csak az illeszkedő csoportcímek"
 
+msgid "Keep open after linking"
+msgstr "Maradjon nyitva összekapcsolás után"
+
+msgid "Linked just now: {addresses}"
+msgstr "Most összekapcsolva: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Egyetlen csoportcím sem felel meg a keresésnek."
+
+msgid "No fitting group address matches the search."
+msgstr "Egyetlen illeszkedő csoportcím sem felel meg a keresésnek."
+
+msgid "Create & Link with This Name"
+msgstr "Létrehozás és összekapcsolás ezzel a névvel"
+
+msgid "Close"
+msgstr "Bezárás"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, az objektum mérete {object_size}"
 

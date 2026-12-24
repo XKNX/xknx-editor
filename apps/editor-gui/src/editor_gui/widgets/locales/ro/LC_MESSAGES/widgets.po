@@ -115,6 +115,24 @@ msgstr "Legare adresă de grup"
 msgid "Only fitting group addresses"
 msgstr "Doar adresele de grup potrivite"
 
+msgid "Keep open after linking"
+msgstr "Păstrează deschis după legare"
+
+msgid "Linked just now: {addresses}"
+msgstr "Tocmai legate: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Nicio adresă de grup nu corespunde căutării."
+
+msgid "No fitting group address matches the search."
+msgstr "Nicio adresă de grup potrivită nu corespunde căutării."
+
+msgid "Create & Link with This Name"
+msgstr "Creare și legare cu acest nume"
+
+msgid "Close"
+msgstr "Închidere"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, obiectul are {object_size}"
 

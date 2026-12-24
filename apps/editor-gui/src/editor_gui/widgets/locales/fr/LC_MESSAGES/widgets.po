@@ -106,6 +106,24 @@ msgstr "Lier l'Adresse de Groupe"
 msgid "Only fitting group addresses"
 msgstr "Seulement les adresses de groupe qui correspondent"
 
+msgid "Keep open after linking"
+msgstr "Garder ouvert après la liaison"
+
+msgid "Linked just now: {addresses}"
+msgstr "Liés à l'instant : {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Aucune adresse de groupe ne correspond à la recherche."
+
+msgid "No fitting group address matches the search."
+msgstr "Aucune adresse de groupe adaptée ne correspond à la recherche."
+
+msgid "Create & Link with This Name"
+msgstr "Créer & Lier avec ce nom"
+
+msgid "Close"
+msgstr "Fermer"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, l'objet a {object_size}"
 

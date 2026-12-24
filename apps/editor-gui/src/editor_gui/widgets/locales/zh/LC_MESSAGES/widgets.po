@@ -106,6 +106,24 @@ msgstr "链接组地址"
 msgid "Only fitting group addresses"
 msgstr "仅显示匹配的组地址"
 
+msgid "Keep open after linking"
+msgstr "链接后保持打开"
+
+msgid "Linked just now: {addresses}"
+msgstr "刚刚链接：{addresses}"
+
+msgid "No group address matches the search."
+msgstr "没有与搜索匹配的组地址。"
+
+msgid "No fitting group address matches the search."
+msgstr "没有与搜索匹配的适用组地址。"
+
+msgid "Create & Link with This Name"
+msgstr "以此名称创建并链接"
+
+msgid "Close"
+msgstr "关闭"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}，对象为 {object_size}"
 

@@ -145,7 +145,8 @@ def _link_and_undo(phone: Phone) -> Steps:
     (light,) = phone.project.group_addresses
     yield from phone.tap(f"##pick{com_object.db_id}_{light.id}")
     assert _links(phone) == ["1/1/1"]
-    # And a new one.
+    # And a new one. The window closed with the link.
+    yield from phone.tap("##add2")
     yield from phone.tap("Create & Link")
     assert _links(phone) == ["1/1/1", "0/0/1"]
     yield from _undo(phone)

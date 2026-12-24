@@ -85,10 +85,14 @@ class _Window:
         width: int = _WIDTH,
         folders: bool = True,
         size: str = "",
+        keep_open: bool = True,
+        **callbacks: Any,
     ) -> None:
         self.tree = _tree(count)
         self.linked: list[tuple[int, int]] = []
         self.links: list[int] = []
+        # The texts of group addresses created since.
+        self.names_of_new: dict[int, str] = {}
         self.drawn: dict[int, tuple[float, float]] = {}
         # The imgui id of every row drawn so far, and what is open.
         self.ids: dict[int, int] = {}
@@ -98,7 +102,7 @@ class _Window:
         self.names: Mapping[str, str] = {}
         self.texts: dict[int, list[tuple[str, imgui.ImVec2, int]]] = {}
         self.tooltip = ""
-        self.fitting_box = imgui.ImVec2(0, 0)
+        self.boxes: dict[str, imgui.ImVec2] = {}
         self._places: dict[int, imgui.ImVec2] = {}
         flat = [(n, f"{a.text}  {a.name}") for n in range(count) for a in [_address(n)]]
         self.table = widgets.GroupObjectsTable(
@@ -108,14 +112,22 @@ class _Window:
             get_ga_range_tree=(lambda: self.tree) if folders else None,
             dpt_names=lambda: self.names,
             type_size=datapoint_type_size,
+            get_keep_link_window=lambda: keep_open,
+            **callbacks,
         )
         table: Any = self.table
         self._record(monkeypatch)
         self.add(size)
         self._render = lambda: table._render_add_window(
-            lambda _object: [(0, ga, "", False) for ga in self.links], lambda: flat
+            lambda _object: [
+                (0, ga, self.names_of_new.get(ga) or flat[ga][1], False)
+                for ga in self.links
+            ],
+            lambda: flat,
         )
         imgui.get_io().display_size = imgui.ImVec2(width, height)
+        # Where the "+" was pressed.
+        imgui.get_io().add_mouse_pos_event(1, 1)
         self.frames(3)
 
     def add(self, size: str) -> None:
@@ -161,9 +173,8 @@ class _Window:
 
         def record_checkbox(label: str, value: bool) -> tuple[bool, bool]:
             result = checkbox(label, value)
-            assert label == S.GA_LINK_FITTING_ONLY
             low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
-            self.fitting_box = imgui.ImVec2(low.x + 5, (low.y + high.y) / 2)
+            self.boxes[label] = imgui.ImVec2(low.x + 5, (low.y + high.y) / 2)
             return result
 
         def record_tooltip(text: str) -> None:
@@ -176,6 +187,9 @@ class _Window:
         def record_node(label: str, *args: Any) -> bool:
             place = imgui.get_cursor_pos_x(), imgui.get_cursor_pos_y()
             opened = tree_node(label, *args)
+            if label == S.GA_NAME_TEMPLATE_PLACEHOLDERS:
+                # In the form below the list.
+                return opened
             row = int(label[-5:])
             note(row, place)
             self.open[row] = opened
@@ -231,7 +245,7 @@ class _Window:
         self._click(self._places[row])
 
     def click_fitting(self) -> None:
-        self._click(self.fitting_box)
+        self._click(self.boxes[S.GA_LINK_FITTING_ONLY])
 
     def _move(self, place: imgui.ImVec2) -> None:
         imgui.get_io().add_mouse_pos_event(place.x, place.y)
@@ -262,6 +276,8 @@ class _Window:
         return self.ids.get(imgui.get_current_context().nav_id)
 
     def search(self, text: str) -> None:
+        """Show what a search finds, without the keyboard in its field."""
+        internal.clear_active_id()
         self.table._picker_filter = text  # pyright: ignore[reportPrivateUsage]
         self.frames(3)
 
@@ -288,7 +304,7 @@ class _Window:
         tree_node = widgets.tree_node
 
         def opened(label: str, *args: Any) -> bool:
-            if int(label[-5:]) in groups:
+            if label[-5:].isdigit() and int(label[-5:]) in groups:
                 imgui.set_next_item_open(True)
             return tree_node(label, *args)
 

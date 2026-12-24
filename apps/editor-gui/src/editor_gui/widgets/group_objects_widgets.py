@@ -146,6 +146,9 @@ class _PickerRows:
     groups: list[_PickerGroup]
     addresses: list[_PickerAddress]
     texts: _PickerTexts
+    # The addresses the arrow keys go through, from top to bottom: what a search found (every
+    # group is open then), or a list without groups.
+    found: list[_PickerAddress]
 
 
 # Colour of the last value a group address was seen carrying, by what the object does with it
@@ -277,6 +280,8 @@ def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
 _PICKER_TYPE_SHARE = 0.4
 # Width of the group-address link picker: wide enough for "address + full name" without clipping.
 _PICKER_WIDTH = 460.0
+# The rows its list shows at least, however low the window is.
+_PICKER_ROWS = 5
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
 _PRIORITIES = ("Low", "High", "Alert")
 
@@ -348,10 +353,15 @@ class GroupObjectsTable:
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         type_size: TypeSize = lambda _main: None,
         row_drop: RowDrop | None = None,
+        get_keep_link_window: Callable[[], bool] = lambda: False,
+        set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
     ) -> None:
         """What was copied in another ``get_session`` is not pasted: its links are ids of that
         project. ``tell`` says so after Ctrl+V. ``dpt_names`` are the names of the datapoint types
-        by token, from the master data."""
+        by token, from the master data. ``get_keep_link_window`` and ``set_keep_link_window``
+        remember whether the window for linking stays open after a link."""
+        self._get_keep_link_window = get_keep_link_window
+        self._set_keep_link_window = set_keep_link_window
         self._dpt_names = dpt_names
         self._type_size = type_size
         self._row_drop = row_drop
@@ -429,6 +439,22 @@ class GroupObjectsTable:
         self._add_co: ComObject | None = None
         self._picker_rows: _PickerRows | None = None
         self._picker_view = VisibleRows()
+        # Whether the window stays open after a link (read when it opens), and the group addresses
+        # linked in it since, the newest first.
+        self._keep_open = False
+        self._just_linked: list[int] = []
+        # One-shot: the search field takes the keyboard; the list takes it from the search field.
+        self._focus_search = False
+        self._focus_list = False
+        # The address chosen with the arrow keys (None: none) and its place among those found,
+        # which is where the keys go on once it is linked and gone; one-shot: bring it into view.
+        self._chosen_id: int | None = None
+        self._chosen_at = -1
+        self._show_chosen = False
+        # How many addresses the list has drawn or left out so far in this frame.
+        self._listed = 0
+        # The height of the form for a new address as last drawn, None before that.
+        self._create_height: float | None = None
 
     def render(
         self,
@@ -1122,7 +1148,7 @@ class GroupObjectsTable:
         imgui.end_popup()
 
     def _render_create_new(self, device: Device, com_object: ComObject) -> None:
-        """Quick-create section at the top of the '+' popup: a recommended new group address (next
+        """Quick-create section at the bottom of the '+' window: a recommended new group address (next
         free address + name from room and object function), both editable, created and linked in
         one click. Reuses the project's next-free/create-and-link logic via injected callbacks."""
         if self._on_create_and_link is None:
@@ -1136,25 +1162,46 @@ class GroupObjectsTable:
         if name_changed:
             self._create_name_edited = True
         self._render_name_template(device, com_object)
-        # Share one row: Create fills the remaining width, Cancel keeps a fixed width so it stays
-        # inside the window (a full-width Create button pushed Cancel off the right edge).
-        cancel_w = px(90.0)
+        # Share one row: Create fills the remaining width, Close keeps a fixed width so it stays
+        # inside the window (a full-width Create button pushed it off the right edge).
+        close_w = max(px(90.0), button_width(S.GA_LINK_CLOSE))
         spacing = imgui.get_style().item_spacing.x
         create_w = max(
-            px(120.0), imgui.get_content_region_avail().x - cancel_w - spacing
+            px(120.0), imgui.get_content_region_avail().x - close_w - spacing
         )
         if imgui.button(S.GA_CREATE_BUTTON, imgui.ImVec2(create_w, 0)):
-            refused = self._on_create_and_link(
-                device, com_object, address, self._create_name
-            )
-            # Created and linked: close the dialog. Refused: another address can be entered.
-            self._add_open = refused is not None
+            self._create_and_link(device, com_object, address, self._create_name)
         imgui.same_line()
-        if imgui.button(
-            f"{S.GROUP_OBJECTS_BATCH_CANCEL}##newga_cancel", imgui.ImVec2(cancel_w, 0)
-        ):
+        if imgui.button(f"{S.GA_LINK_CLOSE}##newga_close", imgui.ImVec2(close_w, 0)):
             self._add_open = False
-        imgui.separator()
+
+    def _create_and_link(
+        self, device: Device, com_object: ComObject, address: str, name: str
+    ) -> bool:
+        """Create the group address and link it; whether it was done. Refused, the window stays open, so that another
+        address can be entered; kept open after a link, it suggests the next one."""
+        if (
+            self._on_create_and_link is None
+            or self._on_create_and_link(device, com_object, address, name) is not None
+        ):
+            return False
+        self._add_open = self._keep_open
+        if self._keep_open:
+            self._suggest_new_address(device, com_object)
+        return True
+
+    def _suggest_new_address(self, device: Device, com_object: ComObject) -> None:
+        """Fill the form for a new group address with the next free one and its name."""
+        self._sub_recompute_at = None
+        self._create_name_edited = False
+        if self._suggest_ga is None:
+            return
+        self._create_addr, self._create_name = self._suggest_ga(device, com_object)
+        parts = self._create_addr.split("/")
+        if len(parts) == 3 and all(p.strip().lstrip("-").isdigit() for p in parts):
+            self._create_main, self._create_middle, self._create_sub = (
+                p.strip() for p in parts
+            )
 
     def _render_name_template(self, device: Device, com_object: ComObject) -> None:
         """The always-visible 'Name template' editor for the program-wide auto-name template, with
@@ -1186,12 +1233,7 @@ class GroupObjectsTable:
         """Address entry for the new GA. In 3-level style three int fields (main/middle/sub) where
         changing main or middle auto-fills the next free sub; otherwise a single text field.
         Returns the assembled address string."""
-        three_level = (
-            self._group_style is not None
-            and self._next_free_sub is not None
-            and self._group_style() == GroupAddressStyle.THREE_LEVEL
-        )
-        if not three_level:
+        if not self._three_level():
             imgui.set_next_item_width(px(_PICKER_WIDTH))
             _, self._create_addr = imgui.input_text_with_hint(
                 "##newaddr", S.GA_CREATE_ADDR_HINT, self._create_addr
@@ -1220,7 +1262,6 @@ class GroupObjectsTable:
         )
         main = _clamp_int(self._create_main, 0, 31)
         middle = _clamp_int(self._create_middle, 0, 7)
-        sub = _clamp_int(self._create_sub, 0, 255)
         # Debounce: recompute the next free sub ~1 s after the last keystroke in main/middle (so
         # typing a multi-digit value doesn't recompute mid-entry). Editing the sub directly cancels
         # the pending recompute (respect the manual value). input_text reports ch_* per keystroke,
@@ -1237,6 +1278,22 @@ class GroupObjectsTable:
             sub = self._next_free_sub(main, middle)
             self._create_sub = str(sub)
             self._sub_recompute_at = None
+        return self._entered_address()
+
+    def _three_level(self) -> bool:
+        return (
+            self._group_style is not None
+            and self._next_free_sub is not None
+            and self._group_style() == GroupAddressStyle.THREE_LEVEL
+        )
+
+    def _entered_address(self) -> str:
+        """The address in the form for a new group address."""
+        if not self._three_level():
+            return self._create_addr
+        main = _clamp_int(self._create_main, 0, 31)
+        middle = _clamp_int(self._create_middle, 0, 7)
+        sub = _clamp_int(self._create_sub, 0, 255)
         return f"{main}/{middle}/{sub}"
 
     def _render_add(
@@ -1254,19 +1311,12 @@ class GroupObjectsTable:
             self._add_device = device
             self._add_co = com_object
             self._add_open = True
-            self._sub_recompute_at = None
-            self._create_name_edited = False
-            if self._suggest_ga is not None:
-                self._create_addr, self._create_name = self._suggest_ga(
-                    device, com_object
-                )
-                parts = self._create_addr.split("/")
-                if len(parts) == 3 and all(
-                    p.strip().lstrip("-").isdigit() for p in parts
-                ):
-                    self._create_main, self._create_middle, self._create_sub = (
-                        p.strip() for p in parts
-                    )
+            self._keep_open = self._get_keep_link_window()
+            self._just_linked = []
+            self._chosen_id, self._chosen_at = None, -1
+            self._focus_search = True
+            self._focus_list = False
+            self._suggest_new_address(device, com_object)
 
     def _render_add_window(
         self,
@@ -1274,7 +1324,8 @@ class GroupObjectsTable:
         get_all_group_addresses: GroupAddressCatalog,
     ) -> None:
         """Persistent, dockable 'link/create group address' window for the object last targeted by
-        a '+'. Stays open across clicks on other tabs until closed with its window close button."""
+        a '+': a search with the group addresses it finds, the form for a new one below. A link
+        closes it, unless it is kept open; clicks on other tabs do not."""
         if not self._add_open or self._add_co is None or self._add_device is None:
             return
         device, com_object = self._add_device, self._add_co
@@ -1285,36 +1336,185 @@ class GroupObjectsTable:
         title = (
             f"{S.GA_LINK_TITLE}: {com_object_display_name(com_object)}##addga_window"
         )
+        if self._focus_search:
+            # Also when it is open already, behind another tab.
+            imgui.set_next_window_focus()
         expanded, add_open = begin_tool_window(
             title, self._add_open, width=_PICKER_WIDTH + 24.0, height=560.0
         )
         self._add_open = bool(add_open)
         if expanded:
+            before = {ga_id: text for _aid, ga_id, text, _sending in get_links(db_id)}
+            self._render_picker(
+                device, com_object, db_id, before, get_all_group_addresses
+            )
+            top = imgui.get_cursor_pos_y()
             self._render_create_new(device, com_object)
-            already = {ga_id for _aid, ga_id, _text, _sending in get_links(db_id)}
-            self._picker_filter = filter_box(
-                "##ga_filter", S.SEARCH_HINT, self._picker_filter
-            )
-            _, self._picker_fitting = checkbox(
-                S.GA_LINK_FITTING_ONLY, self._picker_fitting
-            )
-            size = _known_size(com_object)
-            words = search_words(self._picker_filter)
-            if imgui.begin_child("##ga_list", imgui.ImVec2(0.0, 0.0)):
-                # The group-address folder tree (ranges), collapsed by default; a filter shows
-                # the matching folders open. Without a tree, the addresses alone.
-                rows = self._rows_to_pick(
-                    get_all_group_addresses,
-                    already,
-                    words,
-                    size if self._picker_fitting else None,
-                )
-                self._picker_view.begin()
-                for group in rows.groups:
-                    self._render_picker_group(group, db_id, size, searching=bool(words))
-                self._render_picker_addresses(rows.addresses, db_id, size)
-            imgui.end_child()
+            self._create_height = imgui.get_cursor_pos_y() - top
+            # A refused link is not among them: the user was told, and the window stays open.
+            new = [ga_id for _aid, ga_id, *_ in get_links(db_id) if ga_id not in before]
+            if new:
+                self._just_linked = [*reversed(new), *self._just_linked]
+                self._add_open = self._add_open and self._keep_open
         imgui.end()
+
+    def _render_picker(
+        self,
+        device: Device,
+        com_object: ComObject,
+        db_id: int,
+        linked: Mapping[int, str],
+        get_all_group_addresses: GroupAddressCatalog,
+    ) -> None:
+        """The search with the list of the group addresses to link, and below it what was
+        ``linked`` in the window just now. The keyboard stays in the search field: the arrow keys
+        choose an address, Enter links it."""
+        field = imgui.get_id("##ga_filter")
+        active = imgui.get_current_context().active_id
+        typing = active == field
+        pressed = _pressed_in_field(field) if typing else None
+        if imgui.is_key_pressed(imgui.Key.escape, False) and (
+            # In another field Escape takes back what was typed there.
+            not self._picker_filter
+            if typing
+            else active == 0
+            and imgui.is_window_focused(imgui.FocusedFlags_.root_and_child_windows)
+        ):
+            self._add_open = False
+        if self._focus_search:
+            imgui.set_keyboard_focus_here()
+            self._focus_search = False
+        self._picker_filter = filter_box(
+            "##ga_filter",
+            S.SEARCH_HINT,
+            self._picker_filter,
+            flags=imgui.InputTextFlags_.escape_clears_all,
+        )
+        _, self._picker_fitting = checkbox(S.GA_LINK_FITTING_ONLY, self._picker_fitting)
+        same_line_if_fits(checkbox_width(S.GA_LINK_KEEP_OPEN))
+        changed, self._keep_open = checkbox(S.GA_LINK_KEEP_OPEN, self._keep_open)
+        if changed:
+            self._set_keep_link_window(self._keep_open)
+        size = _known_size(com_object)
+        words = search_words(self._picker_filter)
+        # The group-address folder tree (ranges), collapsed by default; a filter shows
+        # the matching folders open. Without a tree, the addresses alone.
+        rows = self._rows_to_pick(
+            get_all_group_addresses,
+            set(linked),
+            words,
+            size if self._picker_fitting else None,
+        )
+        chosen = self._choose(rows, pressed)
+        just = [linked[ga_id] for ga_id in self._just_linked if ga_id in linked]
+        # The form for a new address is in sight below; in a low window the list keeps a few
+        # rows, and the window scrolls.
+        form = self._create_height
+        if form is None:
+            form = 8 * imgui.get_frame_height_with_spacing()
+        if just:
+            form += imgui.get_text_line_height_with_spacing()
+        height = max(
+            imgui.get_content_region_avail().y - form,
+            _PICKER_ROWS * imgui.get_text_line_height_with_spacing(),
+        )
+        if imgui.begin_child("##ga_list", imgui.ImVec2(0.0, float(int(height)))):
+            if words and not rows.groups and not rows.addresses:
+                self._render_nothing_found(device, com_object)
+            self._picker_view.begin()
+            self._listed = 0
+            if self._focus_list:
+                self._focus_first_row()
+            for group in rows.groups:
+                self._render_picker_group(
+                    group, db_id, size, chosen, searching=bool(words)
+                )
+            self._render_picker_addresses(rows.addresses, db_id, size, chosen)
+        imgui.end_child()
+        if just:
+            # Below the list, which would move away under the pointer otherwise.
+            text = S.GA_LINK_JUST_LINKED.format(addresses=", ".join(just))
+            text = text.replace("\n", " ")
+            shown = fit_text(text, imgui.get_content_region_avail().x)
+            imgui.text_unformatted(shown)
+            if shown != text and imgui.is_item_hovered():
+                wrapped_tooltip(text)
+        if pressed == imgui.Key.enter:
+            if chosen >= 0:
+                self._on_link(db_id, rows.found[chosen].id)
+            elif rows.found:
+                # Of several none is linked unseen: the first is chosen, the next Enter links it.
+                self._move_choice(rows.found, 1)
+            # Enter leaves the field; the next address is searched in it.
+            self._focus_search = True
+
+    def _choose(self, rows: _PickerRows, pressed: imgui.Key | None) -> int:
+        """Where the address chosen with the keyboard is among those found, -1 for none; the
+        only one a search found is chosen as it is. ``pressed`` is the arrow key pressed."""
+        found = rows.found
+        step = 0
+        if pressed == imgui.Key.down_arrow:
+            step = 1
+        elif pressed == imgui.Key.up_arrow:
+            step = -1
+        if step and not found and rows.groups and not rows.words:
+            # The groups are open and closed with the keyboard as before.
+            self._focus_list = step > 0
+        at = self._chosen_at
+        if self._chosen_id is not None and not (
+            0 <= at < len(found) and found[at].id == self._chosen_id
+        ):
+            # Another search, or the project changed.
+            now = next((i for i, a in enumerate(found) if a.id == self._chosen_id), -1)
+            if now >= 0:
+                self._chosen_at = now
+            else:
+                self._chosen_id = None
+        if step and found:
+            self._move_choice(found, step)
+        if self._chosen_id is not None:
+            return self._chosen_at
+        return 0 if rows.words and len(found) == 1 else -1
+
+    def _move_choice(self, found: list[_PickerAddress], step: int) -> None:
+        """Choose the next address (``step`` 1) or the one before (-1), round the list."""
+        at = self._chosen_at
+        if self._chosen_id is not None:
+            at += step
+        elif at < 0:
+            at = 0 if step > 0 else -1
+        elif step < 0:
+            # Below, the next one has taken the place of the one just linked.
+            at -= 1
+        self._chosen_at = at % len(found)
+        self._chosen_id = found[self._chosen_at].id
+        self._show_chosen = True
+
+    def _render_nothing_found(self, device: Device, com_object: ComObject) -> None:
+        """What stands in the list when nothing matches the search, with the offer to create the
+        address of the form below with the text searched as its name."""
+        imgui.push_text_wrap_pos(0.0)
+        imgui.text_disabled(
+            S.GA_LINK_NONE_FITTING if self._picker_fitting else S.GA_LINK_NONE_FOUND
+        )
+        imgui.pop_text_wrap_pos()
+        if self._on_create_and_link is None:
+            return
+        if imgui.button(S.GA_LINK_CREATE_SEARCHED):
+            name = self._picker_filter.strip()
+            address = self._entered_address()
+            if self._create_and_link(device, com_object, address, name):
+                self._picker_filter = ""
+
+    def _focus_first_row(self) -> None:
+        """Give the keyboard to the first row of the list, drawn next."""
+        if imgui.get_scroll_y() > 0:
+            # It may not be drawn yet.
+            imgui.set_scroll_y(0.0)
+            return
+        imgui.set_keyboard_focus_here()
+        imgui.set_nav_cursor_visible(True)
+        self._focus_list = False
 
     def _rows_to_pick(
         self,
@@ -1345,14 +1545,31 @@ class GroupObjectsTable:
                 texts = rows.texts if rows is not None and known else {}
                 read = _address_reader(names, self._type_size)
                 groups = _groups_to_pick(source, linked, words, texts, read, size)
+            found = _addresses_in(groups) if words else []
             rows = _PickerRows(
-                source, names, linked, words, size, groups, addresses, texts
+                source,
+                names,
+                linked,
+                words,
+                size,
+                groups,
+                addresses,
+                texts,
+                [*found, *addresses],
             )
+            if self._picker_rows is not None and self._picker_rows.words != words:
+                self._chosen_id, self._chosen_at = None, -1
             self._picker_rows = rows
         return rows
 
     def _render_picker_group(
-        self, group: _PickerGroup, db_id: int, size: str | None, *, searching: bool
+        self,
+        group: _PickerGroup,
+        db_id: int,
+        size: str | None,
+        chosen: int,
+        *,
+        searching: bool,
     ) -> None:
         """One group-range folder in the link picker, with its folders and group addresses."""
         # Ids of their own while searching, when every group is open: the groups are open or
@@ -1374,21 +1591,34 @@ class GroupObjectsTable:
         if not opened:
             return
         for child in group.groups:
-            self._render_picker_group(child, db_id, size, searching=searching)
-        self._render_picker_addresses(group.addresses, db_id, size)
+            self._render_picker_group(child, db_id, size, chosen, searching=searching)
+        self._render_picker_addresses(group.addresses, db_id, size, chosen)
         imgui.tree_pop()
 
     def _render_picker_addresses(
-        self, addresses: list[_PickerAddress], db_id: int, size: str | None
+        self,
+        addresses: list[_PickerAddress],
+        db_id: int,
+        size: str | None,
+        chosen: int,
     ) -> None:
         """The group addresses to link, one line each with its datapoint type; a click links.
-        Those of another size than the object (``size``) are gray, and say why."""
-        height = imgui.get_text_line_height() + imgui.get_style().item_spacing.y
-        for index in self._picker_view.rows(len(addresses), float(int(height))):
+        Those of another size than the object (``size``) are gray, and say why. ``chosen`` is the
+        place of the one chosen with the keyboard in the whole list."""
+        height = float(
+            int(imgui.get_text_line_height() + imgui.get_style().item_spacing.y)
+        )
+        chosen -= self._listed
+        self._listed += len(addresses)
+        if self._show_chosen and 0 <= chosen < len(addresses):
+            self._picker_view.scroll_to(chosen, height)
+            self._show_chosen = False
+        for index in self._picker_view.rows(len(addresses), height):
             address = addresses[index]
             start = imgui.get_cursor_screen_pos()
             room = imgui.get_content_region_avail().x
-            clicked = imgui.selectable(f"##pick{db_id}_{address.id}", False)[0]
+            row = f"##pick{db_id}_{address.id}"
+            clicked, _ = imgui.selectable(row, index == chosen)
             self._picker_view.drawn()
             fits = address.fits(size)
             whole = _draw_picker_address(address, start, room, gray=not fits)
@@ -1402,6 +1632,32 @@ class GroupObjectsTable:
                     wrapped_tooltip("\n".join(about))
             if clicked:
                 self._on_link(db_id, address.id)
+
+
+def _pressed_in_field(field: int) -> imgui.Key | None:
+    """Which key that chooses or links an address was pressed while the search ``field`` (its
+    imgui id) has the keyboard. The arrow keys are the field's, so that they do not move the
+    keyboard on to the next item."""
+    for key in (imgui.Key.down_arrow, imgui.Key.up_arrow):
+        internal.set_key_owner(key, field)
+        if imgui.is_key_pressed(key):
+            return key
+    # Held down it does not link one address after the other.
+    if any(
+        imgui.is_key_pressed(key, False)
+        for key in (imgui.Key.enter, imgui.Key.keypad_enter)
+    ):
+        return imgui.Key.enter
+    return None
+
+
+def _addresses_in(groups: Iterable[_PickerGroup]) -> list[_PickerAddress]:
+    """The addresses of the ``groups`` in the order they are listed."""
+    found: list[_PickerAddress] = []
+    for group in groups:
+        found += _addresses_in(group.groups)
+        found += group.addresses
+    return found
 
 
 def _known_size(com_object: ComObject) -> str | None:
