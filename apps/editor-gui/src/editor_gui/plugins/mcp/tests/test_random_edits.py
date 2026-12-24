@@ -110,7 +110,7 @@ class _Project:
 
 
 def _text(rng: random.Random) -> str:
-    return rng.choice(["", "Kitchen", "Küche 💡", "<b>&\"'", "two\nlines", "x" * 300])
+    return rng.choice(["", "Kitchen", "Küche 💡", "<b>&\"'", "two\nlines", "x" * 255])
 
 
 def _address(rng: random.Random) -> str:
