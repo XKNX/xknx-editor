@@ -196,7 +196,8 @@ class _Line:
     def _answer(
         self, control: tpci.TPCI, payload: apci.APCI | None = None, after: float = 0.0
     ) -> None:
-        self.free_at = max(self.clock() + after, self.free_at) + _FRAME
+        """Put a frame of the device on the line, ``after`` some seconds: until then the line is
+        free for others."""
         frame = CEMIFrame(
             code=CEMIMessageCode.L_DATA_IND,
             data=CEMILData(
@@ -207,9 +208,16 @@ class _Line:
                 payload=payload,
             ),
         )
-        asyncio.get_running_loop().call_at(
-            self.free_at, self.xknx.cemi_handler.handle_cemi_frame, frame
-        )
+        loop = asyncio.get_running_loop()
+
+        def put() -> None:
+            self.free_at = max(self.clock(), self.free_at) + _FRAME
+            loop.call_at(self.free_at, self.xknx.cemi_handler.handle_cemi_frame, frame)
+
+        if after:
+            loop.call_later(after, put)
+        else:
+            put()
 
     async def restart(self) -> tuple[bool, float]:
         """Restart the device right after it answered a request. Returns what the programmer
@@ -280,18 +288,45 @@ async def test_a_device_that_says_nothing_restarted_and_is_not_restarted_again(
     assert seconds < 0.9
 
 
-@pytest.mark.parametrize("keeps_running", [0.5, 2.0])
-async def test_a_device_that_goes_on_for_a_moment_is_not_restarted_again(
-    line: _Line, keeps_running: float
+@pytest.mark.parametrize("ack_after", [0.15, 0.2, 0.25, 0.3, 0.4, 0.45, 0.5])
+async def test_a_late_acknowledgement_is_not_taken_for_one_of_the_question(
+    line: _Line, ack_after: float
 ) -> None:
-    """Still connected, it acknowledges the question and does not answer it. It may as well have
-    lost its answer: that is not a failure, but not known either."""
-    line.keeps_running = keeps_running
+    """It has the same number: the device acknowledged the restart, and is gone."""
+    line.acknowledges_restart = True
+    line.ack_after = ack_after
     confirmed, seconds = await line.restart()
-    assert not confirmed
+    assert confirmed
     assert line.restarts == 1
     assert [name for name, _ in line.sent].count("Restart") == 1
-    assert seconds < 1.6
+    assert seconds < 2.6
+
+
+@pytest.mark.parametrize("ack_after", [0.0, 0.2, 0.4])
+async def test_a_device_still_there_after_an_acknowledgement_did_not_restart_for_sure(
+    line: _Line, ack_after: float
+) -> None:
+    """The restart and the answer to the question got lost: only the T_ACKs come, late too."""
+    line.lost_restarts = 1
+    line.ack_after = ack_after
+    line.answer_after = 4
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    assert line.restarts == 0
+
+
+@pytest.mark.parametrize(("keeps_running", "known"), [(0.5, True), (3.0, False)])
+async def test_a_device_that_goes_on_for_a_moment_is_not_restarted_again(
+    line: _Line, keeps_running: float, known: bool
+) -> None:
+    """Still connected, it acknowledges the question and does not answer it. While it does, it
+    may as well have lost its answer: that is not a failure, but not known either."""
+    line.keeps_running = keeps_running
+    confirmed, seconds = await line.restart()
+    assert confirmed is known
+    assert line.restarts == 1
+    assert [name for name, _ in line.sent].count("Restart") == 1
+    assert seconds < 2.2
 
 
 async def test_an_old_answer_is_not_taken_for_one_to_the_question(line: _Line) -> None:

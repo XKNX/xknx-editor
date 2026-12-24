@@ -178,7 +178,9 @@ async def _restart_taken(
     its descriptor, with the sequence number of the restart: only a device that waits for that
     number, as it never got the restart, answers. One that restarted has no connection any more,
     and one that still has it takes the question for a repetition (KNX v01.02.03 - Transport
-    Layer 03.03.04 - §5.4: E05, A3) and answers nothing.
+    Layer 03.03.04 - §5.4: E05, A3): it acknowledges it and answers nothing. When the T_ACK of
+    the restart comes late it looks the same, so the question follows once more: a device that
+    restarted meanwhile stays silent.
 
     Raises :class:`.RestartUnconfirmed` when that can't be told: the question could not be sent,
     the device is still there but does not answer, or it is silent and ``in_doubt`` tells that
@@ -187,21 +189,20 @@ async def _restart_taken(
     def connected() -> bool:
         return connection._connected  # pyright: ignore[reportPrivateUsage]
 
+    loop = asyncio.get_running_loop()
+    begun = loop.time()
     await asyncio.wait({ack}, timeout=_RESTART_ACK_WAIT)
     if _acknowledged(ack):
         return True
-    loop = asyncio.get_running_loop()
     check = _RestartCheck(loop.create_future(), refused=connected() and ack.done())
     _RESTART_CHECKS[id(connection)] = check
-    acknowledged = False
+    question = _numbered(connection, DeviceDescriptorRead(descriptor=0), sequence)
+    waits = [_RESTART_QUESTION_WAIT] * _RESTART_QUESTIONS
+    # Whether a question was acknowledged, and whether the one behind that was as well.
+    acknowledged = still_there = False
     try:
-        for _ in range(_RESTART_QUESTIONS):
-            if not connected():
-                break
+        while waits and connected() and not check.answer.done():
             ack = connection._ack_waiter = loop.create_future()  # pyright: ignore[reportPrivateUsage]
-            question = _numbered(
-                connection, DeviceDescriptorRead(descriptor=0), sequence
-            )
             try:
                 await connection.xknx.cemi_handler.send_telegram(question)
             except (ConfirmationError, CommunicationError) as exc:
@@ -209,20 +210,24 @@ async def _restart_taken(
                     raise RestartUnconfirmed(connection.address) from exc
             await asyncio.wait(
                 {ack, check.answer},
-                timeout=_RESTART_QUESTION_WAIT,
+                timeout=waits.pop(0),
                 return_when=asyncio.FIRST_COMPLETED,
             )
-            acknowledged = _acknowledged(ack)
+            if not _acknowledged(ack):
+                continue
             if acknowledged:
-                await asyncio.wait({check.answer}, timeout=_RESTART_ANSWER_WAIT)
-            if acknowledged or check.answer.done():
+                still_there = True
                 break
+            # Of the question, or late of the restart, whose number it has. No answer: a device
+            # that is still there acknowledges the question again, about as late as this time.
+            acknowledged = True
+            waits = [loop.time() - begun + _RESTART_QUESTION_WAIT]
+            await asyncio.wait({check.answer}, timeout=_RESTART_ANSWER_WAIT)
     finally:
         del _RESTART_CHECKS[id(connection)]
     if check.answer.done() and not check.answer.cancelled():
         return False
-    still_there = connected() and (acknowledged or check.refused)
-    if still_there or in_doubt():
+    if (connected() and (still_there or check.refused)) or in_doubt():
         raise RestartUnconfirmed(connection.address)
     return True
 
