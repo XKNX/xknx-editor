@@ -1,4 +1,5 @@
-"""The app's cache folder: parsed product data and documentation fetched for the AI tools.
+"""The app's cache folder: parsed product data, what an export computed from it, and
+documentation fetched for the AI tools.
 
 Everything in it is made again when needed (product data is parsed again from the catalog's
 product files, documentation downloaded again), so it can be cleared at any time; afterwards only
@@ -25,6 +26,12 @@ def cache_dir() -> Path:
 def product_cache_dir() -> Path:
     """Parsed application programs and master data, by the content they were parsed from."""
     return cache_dir() / "product-data"
+
+
+def repeat_index_dir() -> Path:
+    """What an export computed from the application programs (see
+    :mod:`xknxeditor.proj.core.repeat_index_cache`)."""
+    return cache_dir() / "repeat-indexes"
 
 
 def docs_cache_dir() -> Path:

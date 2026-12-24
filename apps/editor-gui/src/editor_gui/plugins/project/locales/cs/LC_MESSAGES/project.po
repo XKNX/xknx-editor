@@ -664,6 +664,9 @@ msgstr "Hesla se neshodují."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Projekt se zařízeními KNX Secure potřebuje heslo: chrání jejich klíče v projektu a v jeho exportech."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Historie tohoto projektu stále obsahuje klíče zařízení KNX Secure. Bez hesla by byly v souboru projektu čitelné."
+
 msgid "No project log entries"
 msgstr "Žádné záznamy v protokolu projektu"
 

@@ -664,6 +664,9 @@ msgstr "Fjalëkalimet nuk përputhen."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Një projekt me pajisje KNX Secure ka nevojë për fjalëkalim: ai mbron çelësat e tyre në projekt dhe në eksportet e tij."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Historiku i këtij projekti përmban ende çelësa të pajisjeve KNX Secure. Pa fjalëkalim, ata do të ishin të lexueshëm në skedarin e projektit."
+
 msgid "No project log entries"
 msgstr "Nuk ka hyrje në regjistrin e projektit"
 

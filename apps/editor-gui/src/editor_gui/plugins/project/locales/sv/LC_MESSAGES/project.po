@@ -664,6 +664,9 @@ msgstr "Lösenorden överensstämmer inte."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Ett projekt med KNX Secure-apparater behöver ett lösenord: det skyddar deras nycklar i projektet och i dess exporter."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Projektets historik innehåller fortfarande nycklar till KNX Secure-apparater. Utan lösenord skulle de vara läsbara i projektfilen."
+
 msgid "No project log entries"
 msgstr "Inga poster i projektloggen"
 

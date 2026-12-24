@@ -246,7 +246,8 @@ class CompactMixin(Declared):
 
     def _render_compact_result_modal(self) -> None:
         """Show the file size before and after Compact Project."""
-        if self._compact_result_requested:
+        # Opened once the worker (and its progress modal, which may only open now) is gone.
+        if self._compact_result_requested and self._bg_thread is None:
             imgui.open_popup(S.COMPACT_RESULT_TITLE)
             self._compact_result_requested = False
         if not begin_dialog(S.COMPACT_RESULT_TITLE, min_width=420.0):

@@ -5,7 +5,8 @@ and the evaluated parameters of the devices viewed last.
 A device whose application is still in memory opens at once; one whose application was dropped
 parses it again (seconds for a large one). A computer with much memory keeps all of a project's
 applications, a small one (a Raspberry Pi, a NAS) few. ``automatic`` sizes it from the memory that
-is free at the start; ``low`` and ``high`` choose it."""
+is free at the start, and lets it grow no further when less is free later (see
+:func:`applications_now`); ``low`` and ``high`` choose it."""
 
 from __future__ import annotations
 
@@ -44,6 +45,16 @@ def memory_use(mode: str, available: int | None) -> MemoryUse:
     applications = min(max(int(free * _SHARE), _LOW), _CEILING)
     devices = 1 if applications < 512 * _MB else 3 if applications < 2_000 * _MB else 6
     return MemoryUse(applications, devices)
+
+
+def applications_now(most: int) -> int:
+    """What ``automatic`` lets the parsed applications take together now, when they have taken
+    ``most`` at most so far: that much more than ``most`` as its share of the memory free now,
+    so they stop growing when other programs have taken it since the start."""
+    free = available_memory()
+    if free is None:
+        return _CEILING
+    return max(_LOW, most + int(free * _SHARE))
 
 
 def available_memory() -> int | None:
