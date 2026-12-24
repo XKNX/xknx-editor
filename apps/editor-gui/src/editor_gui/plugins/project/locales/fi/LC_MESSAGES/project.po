@@ -1105,8 +1105,11 @@ msgstr "Arviointi epäonnistui"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Vain luku -testi: vertaa sitä, mitä lataus kirjoittaisi, laitteen nykyiseen sisältöön. Laitteeseen ei kirjoiteta mitään."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Ei voida suorittaa: projektia on muutettu avaamisen jälkeen, eikä se ehkä enää vastaa laitetta. Kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Ei voida suorittaa: projektia on muutettu avaamisen jälkeen, ja tämän laitteen ohjelmointi odottaa vielä. Ohjelmoi se, kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Ei voida suorittaa: projektin avaamisen jälkeen tehty muutos voi koskea tätä laitetta, vaikka sen ohjelmointia ei ole merkitty odottavaksi. Tee täysi lataus, kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Ei voi suorittaa: ei KNX-yhteyttä. Yhdistä yhdyskäytävään ({menu}-valikko) ja varmista, että laite on tavoitettavissa yksilöllisessä osoitteessaan."

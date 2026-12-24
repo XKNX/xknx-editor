@@ -1102,8 +1102,11 @@ msgstr "評価に失敗しました"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "読み取り専用テスト：ダウンロードで書き込まれる内容とデバイス上の内容を比較します。デバイスには何も書き込まれません。"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "実行できません。プロジェクトは開いてから変更されており、デバイスと一致しない可能性があります。このセッションの変更を元に戻すか、プロジェクトを開き直してください。"
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "実行できません。プロジェクトは開いてから変更されており、このデバイスはまだ書き込み待ちです。書き込みを行うか、このセッションの変更を元に戻すか、プロジェクトを開き直してください。"
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "実行できません。このデバイスは書き込み待ちとは表示されていませんが、プロジェクトを開いてからの変更が関係している可能性があります。完全ダウンロードを実行するか、このセッションの変更を元に戻すか、プロジェクトを開き直してください。"
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "実行できません：KNX 接続がありません。ゲートウェイに接続し（［{menu}］メニュー）、デバイスがその個別アドレスで到達可能であることを確認してください。"

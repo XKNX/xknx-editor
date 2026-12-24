@@ -426,8 +426,11 @@ msgstr "Vonal eltávolítva: {number}"
 msgid "Line: {old} -> {new}"
 msgstr "Vonal: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nem futtatható: a projekt a megnyitása óta megváltozott, és lehet, hogy már nem felel meg az eszköznek. Vonja vissza a munkamenet módosításait, vagy nyissa meg újra a projektet."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nem futtatható: a projekt a megnyitása óta megváltozott, és ez az eszköz még programozásra vár. Programozza fel, vonja vissza a munkamenet módosításait, vagy nyissa meg újra a projektet."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nem futtatható: a projekt megnyitása óta végzett egyik módosítás érintheti ezt az eszközt, bár nincs programozásra várként megjelölve. Végezzen teljes programozást, vonja vissza a munkamenet módosításait, vagy nyissa meg újra a projektet."
 
 msgid "Duplicate"
 msgstr "Duplikálás"

@@ -425,8 +425,11 @@ msgstr "Lína {number} fjarlægð"
 msgid "Line: {old} -> {new}"
 msgstr "Lína: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Ekki hægt að keyra: verkefninu hefur verið breytt frá því það var opnað og það passar hugsanlega ekki lengur við tækið. Afturkallaðu breytingar þessarar lotu eða opnaðu verkefnið aftur."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Ekki hægt að keyra: verkefninu var breytt eftir að það var opnað og forritun þessa tækis er enn í bið. Forritaðu það, afturkallaðu breytingar þessarar lotu eða opnaðu verkefnið aftur."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Ekki hægt að keyra: breyting eftir að verkefnið var opnað getur varðað þetta tæki þótt forritun þess sé ekki merkt í bið. Keyrðu fulla niðurhleðslu, afturkallaðu breytingar þessarar lotu eða opnaðu verkefnið aftur."
 
 msgid "Duplicate"
 msgstr "Tvöfalda"

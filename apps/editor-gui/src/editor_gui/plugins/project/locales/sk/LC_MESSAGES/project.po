@@ -426,8 +426,11 @@ msgstr "Línia {number} odstránená"
 msgid "Line: {old} -> {new}"
 msgstr "Línia: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nedá sa spustiť: projekt bol od otvorenia zmenený a nemusí už zodpovedať zariadeniu. Vráťte zmeny tejto relácie alebo projekt znova otvorte."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nedá sa spustiť: projekt bol od otvorenia zmenený a toto zariadenie ešte čaká na naprogramovanie. Naprogramujte ho, vráťte späť zmeny tejto relácie alebo projekt znova otvorte."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nedá sa spustiť: niektorá zmena od otvorenia projektu sa môže týkať tohto zariadenia, hoci nie je označené ako čakajúce na naprogramovanie. Vykonajte úplné nahratie, vráťte späť zmeny tejto relácie alebo projekt znova otvorte."
 
 msgid "Duplicate"
 msgstr "Duplikovať"

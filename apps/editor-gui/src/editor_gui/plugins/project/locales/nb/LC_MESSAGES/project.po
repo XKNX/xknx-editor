@@ -1105,8 +1105,11 @@ msgstr "Evaluering mislyktes"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Skrivebeskyttet test: sammenligner det en nedlasting ville skrive, med det som er på enheten. Ingenting skrives til enheten."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Kan ikke kjøre: prosjektet er endret siden det ble åpnet og samsvarer kanskje ikke lenger med enheten. Angre endringene i denne økten, eller åpne prosjektet på nytt."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Kan ikke kjøre: Prosjektet er endret siden det ble åpnet, og denne enheten venter fortsatt på programmering. Programmer den, angre endringene i denne økten, eller åpne prosjektet på nytt."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Kan ikke kjøre: En endring siden prosjektet ble åpnet kan gjelde denne enheten, selv om den ikke er merket som ventende på programmering. Kjør en full nedlasting, angre endringene i denne økten, eller åpne prosjektet på nytt."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Kan ikke kjøres: ingen KNX-tilkobling. Koble til en gateway (menyen {menu}) og kontroller at enheten kan nås på sin individuelle adresse."

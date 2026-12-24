@@ -12,6 +12,7 @@ import structlog
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+from editor_gui import settings
 from editor_gui.log_file import set_session_log
 from editor_gui.widgets import dialog, limited_text, parameter_widgets
 
@@ -65,6 +66,13 @@ def _no_field_edited_before(monkeypatch: pytest.MonkeyPatch) -> None:
     own, but its field can have the same id."""
     monkeypatch.setattr(limited_text, "_edits", [])
     monkeypatch.setattr(limited_text, "_notices", [])
+
+
+@pytest.fixture(autouse=True)
+def _no_settings_problem_before(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A settings file an earlier test damaged would be told in the next one that shows toasts."""
+    monkeypatch.setattr(settings, "_problems", [])
+    monkeypatch.setattr(settings, "_told", set())
 
 
 @pytest.fixture(autouse=True)

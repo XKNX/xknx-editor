@@ -1108,8 +1108,11 @@ msgstr "Vyhodnocení selhalo"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Test pouze pro čtení: porovná, co by stahování zapsalo, s tím, co je v zařízení. Do zařízení se nic nezapíše."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nelze spustit: projekt byl od otevření změněn a nemusí již odpovídat zařízení. Vraťte změny této relace nebo projekt znovu otevřete."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nelze spustit: projekt byl od otevření změněn a toto zařízení ještě čeká na naprogramování. Naprogramujte jej, vraťte zpět změny této relace nebo projekt znovu otevřete."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nelze spustit: některá změna od otevření projektu se může týkat tohoto zařízení, i když není označeno jako čekající na naprogramování. Proveďte úplné nahrání, vraťte zpět změny této relace nebo projekt znovu otevřete."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Nelze spustit: žádné připojení KNX. Připojte se k bráně (nabídka {menu}) a ujistěte se, že je zařízení dosažitelné na své individuální adrese."

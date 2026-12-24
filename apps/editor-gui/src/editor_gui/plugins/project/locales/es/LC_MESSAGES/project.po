@@ -1108,8 +1108,11 @@ msgstr "Error en la evaluación"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Prueba de solo lectura: compara lo que escribiría una descarga con lo que hay en el dispositivo. No se escribe nada en el dispositivo."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "No se puede ejecutar: el proyecto ha cambiado desde que se abrió y puede no coincidir con el dispositivo. Deshaga los cambios de esta sesión o vuelva a abrir el proyecto."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "No se puede ejecutar: el proyecto se ha modificado desde que se abrió y este dispositivo aún tiene una programación pendiente. Prográmelo, deshaga los cambios de esta sesión o vuelva a abrir el proyecto."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "No se puede ejecutar: un cambio realizado desde que se abrió el proyecto puede afectar a este dispositivo, aunque no figure con una programación pendiente. Realice una programación completa, deshaga los cambios de esta sesión o vuelva a abrir el proyecto."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "No se puede ejecutar: no hay conexión KNX. Conéctese a una pasarela (menú {menu}) y asegúrese de que el dispositivo es accesible en su dirección individual."

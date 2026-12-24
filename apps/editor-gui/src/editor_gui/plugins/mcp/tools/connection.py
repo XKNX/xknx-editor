@@ -1572,7 +1572,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cancel it. A project switch or a change to the device's address or application before
         the operation starts prevents the preview. It never writes to the device.
 
-        Returns {node_id, result, project_changed, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
+        Returns {node_id, result, project_changed, not_downloaded, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
         changed_segments, changed_properties, load_states, not_loaded, not_compared, summary,
         locations}. ``result`` says what the test found as a whole: "match", "only_benign" (only
         differences without a meaning: the device carries the configuration), "different" (a
@@ -1580,7 +1580,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         them), "incomplete" (no configured difference, but ``not_compared`` lists what could not
         be compared) or "nothing_compared" (e.g. an unload scope). Only the first two say that
         the device carries the configuration. ``project_changed`` is true when the project was
-        changed while the test ran: the result may be outdated, run it again. ``not_compared``
+        changed while the test ran: the result may be outdated, run it again. ``not_downloaded`` is
+        null, or says why "Test Programming" in the editor refuses this device at the moment: the
+        project was edited since it was opened and the device may not hold those edits yet, so
+        differences can be your own edits, not a fault of the device. ``not_compared``
         lists the memory {memory, size, unread_bytes} the device did not return all bytes of and
         the properties {object, property, size, unread_bytes} it returned no value for, and the
         function properties {object, property, function_property: true} the download calls (object
@@ -1641,11 +1644,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # What classes the differences, of the project the test starts with: an edit meanwhile
         # must not turn a configured difference into a default. They read the device UI, so
         # they run on the UI thread.
-        runtime_addresses, driven_bits, state_key = ctx.run_locked(
+        runtime_addresses, driven_bits, state_key, not_downloaded = ctx.run_locked(
             lambda: (
                 runtime_managed_addresses(device),
                 parameter_driven_bits(device),
                 ctx.api.project.state_key(),
+                ctx.api.project.test_programming_refusal(device.node_id),
             )
         )
         queued = _run_queued(target, requested, timeout, test=True)
@@ -1679,6 +1683,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "node_id": device.node_id,
             "result": preflight_verdict(report, classes),
             "project_changed": ctx.run_locked(ctx.api.project.state_key) != state_key,
+            "not_downloaded": not_downloaded,
             "changed_bytes": report.total_changed_bytes,
             "config_bytes": classes.config_bytes,
             "default_bytes": classes.default_bytes,

@@ -274,6 +274,14 @@ def _bus_interface_group_addresses(
     }
 
 
+def is_powerline(device: Device) -> bool:
+    """Whether the device is one for powerline."""
+    return (
+        device.app is not None
+        and str(device.app.facts.mask_version).upper().removeprefix("MV-") == "17B0"
+    )
+
+
 class GroupLinksMixin(Declared):
     def _ensure_topology_cache(self) -> None:
         if (
@@ -777,11 +785,7 @@ class GroupLinksMixin(Declared):
     def _powerline_communication(
         self, device: Device
     ) -> tuple[int | None, bool, set[tuple[str, int]]]:
-        if (
-            self._pid is None
-            or device.app is None
-            or str(device.app.facts.mask_version).upper().removeprefix("MV-") != "17B0"
-        ):
+        if self._pid is None or device.app is None or not is_powerline(device):
             return None, False, set()
         rows = self._svc.devices(self._pid)
         row = next((r for r in rows if r.id == device.node_id), None)
