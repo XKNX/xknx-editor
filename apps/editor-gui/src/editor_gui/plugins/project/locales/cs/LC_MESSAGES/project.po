@@ -1836,6 +1836,15 @@ msgstr "Tabulky zabezpečení zařízení {device} toto propojení nepojmou."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabulky zabezpečení zařízení {device} nemají pro tuto změnu místo."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabulky KNX Secure jsou pro příští nahrání příliš malé:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: místa pro skupinové klíče: {places}, potřeba: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: místa pro odesílatele: {places}, potřeba: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopie „{device}“ potřebuje větší tabulky zabezpečení, než její aplikace dovoluje."
 
@@ -2419,6 +2428,15 @@ msgstr "Konfigurace pluginu"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Stiskněte „Číst sběrnici DALI“ pro výpis ECG na gatewayi."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Zařízení DALI teď mohou mít jiné adresy. Načtěte je znovu."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Prohledání může přidělit krátké adresy zařízením DALI, která žádnou nemají. Tuto akci nelze vrátit zpět. Prohledat sběrnici?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Zařízení DALI s krátkou adresou {old} dostane krátkou adresu {new}. Předtím a potom se prohledá sběrnice, což může přidělit krátké adresy zařízením, která žádnou nemají. Tuto akci nelze vrátit zpět. Změnit adresu?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Seznam zařízení DALI zobrazíte pomocí „Načíst ze zařízení“ nebo „Prohledat sběrnici“."
@@ -6062,6 +6080,45 @@ msgstr "Bude vytvořeno: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez místnosti: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Zařízení nebylo přesunuto, protože segment již neexistuje."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekt neobsahuje nastavení pluginu pro {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Změna neodpovídá uloženým nastavením pluginu pro {device}. Nic nebylo změněno."
+
+msgid "The change was not accepted: {error}"
+msgstr "Změna nebyla přijata: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Nastavení pluginu pro {device} nelze přečíst a nezobrazují se."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Tato hodnota zde není povolena. Nic nebylo změněno."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Seznam je plný. Nejprve odeberte některou položku."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Zařízení na této lince DALI by potřebovala více než 190 mA. Nejprve některé odeberte."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzory na této lince DALI by potřebovaly více než 64 adres. Nejprve některý odeberte."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} není platná skupinová adresa. Místo ní byly použity další volné adresy."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Nápovědu a obrázky pro {device} nelze načíst ze souboru produktu. Importujte produkt znovu."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulář pro hlášení chyby se nepodařilo otevřít v prohlížeči."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Zařízení nebylo přesunuto, protože linka nemá volnou individuální adresu."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Žádné zařízení není v programovacím režimu. Stiskněte programovací tlačítko zařízení a spusťte operaci znovu."

@@ -1836,6 +1836,15 @@ msgstr "Таблиці захисту {device} не можуть вмістит�
 msgid "The security tables of {device} have no room for this change."
 msgstr "У таблицях захисту {device} немає місця для цієї зміни."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Таблиці KNX Secure замалі для наступного завантаження:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: місць для групових ключів: {places}, потрібно: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: місць для відправників: {places}, потрібно: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Копії «{device}» потрібні більші таблиці захисту, ніж дозволяє її застосунок."
 
@@ -2419,6 +2428,15 @@ msgstr "Налаштування плагіна"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Натисніть «Прочитати шину DALI», щоб побачити ECG на шлюзі."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Пристрої DALI тепер можуть мати інші адреси. Прочитайте їх знову."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Сканування може призначити короткі адреси пристроям DALI, які їх не мають. Цю дію неможливо скасувати. Сканувати шину?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Пристрій DALI з короткою адресою {old} отримає коротку адресу {new}. До і після цього шина сканується, і пристрої без короткої адреси можуть її отримати. Цю дію неможливо скасувати. Змінити адресу?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Натисніть «Прочитати з пристрою» або «Сканувати шину», щоб побачити пристрої DALI."
@@ -6063,6 +6081,45 @@ msgstr "Буде створено: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Без кімнати: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Пристрій не переміщено, оскільки сегмент більше не існує."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Проєкт не має налаштувань плагіна для {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Зміна не відповідає збереженим налаштуванням плагіна для {device}. Нічого не змінено."
+
+msgid "The change was not accepted: {error}"
+msgstr "Зміну не прийнято: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Налаштування плагіна для {device} не вдається прочитати, їх не показано."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Це значення тут не дозволене. Нічого не змінено."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Список заповнений. Спочатку видаліть один запис."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Пристрої на цій лінії DALI потребували б понад 190 мА. Спочатку видаліть один із них."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Датчики на цій лінії DALI потребували б понад 64 адреси. Спочатку видаліть один із них."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} не є дійсною груповою адресою. Замість неї використано наступні вільні адреси."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Довідку та зображення для {device} не вдається прочитати з файлу продукту. Імпортуйте продукт знову."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Не вдалося відкрити у браузері форму звіту про помилку."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Пристрій не переміщено, оскільки на лінії немає вільної індивідуальної адреси."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Жоден пристрій не перебуває в режимі програмування. Натисніть кнопку програмування пристрою та запустіть операцію знову."

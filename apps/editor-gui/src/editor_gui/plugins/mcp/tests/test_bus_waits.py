@@ -40,7 +40,7 @@ class _Service:
         self.canceled: list[Future[Any]] = []
         self.refusal: str | None = None
 
-    def take_refusal(self) -> str | None:
+    def take_refusal(self, *, common: bool = False) -> str | None:
         refusal, self.refusal = self.refusal, None
         return refusal
 

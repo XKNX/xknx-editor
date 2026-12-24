@@ -1832,6 +1832,15 @@ msgstr "{device} cihazının güvenlik tabloları bu bağlantıyı alamıyor."
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device} cihazının güvenlik tablolarında bu değişiklik için yer yok."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure tabloları bir sonraki yükleme için çok küçük:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: grup anahtarları için yer: {places}, gereken: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: göndericiler için yer: {places}, gereken: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "“{device}” kopyası, uygulamasının izin verdiğinden daha büyük güvenlik tablolarına ihtiyaç duyuyor."
 
@@ -2414,6 +2423,15 @@ msgstr "Eklenti yapılandırması"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Ağ geçidindeki ECG'leri listelemek için «DALI veri yolunu oku»'ya basın."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI cihazlarının adresleri değişmiş olabilir. Cihazları yeniden okuyun."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Tarama, kısa adresi olmayan DALI cihazlarına kısa adres verebilir. Bu işlem geri alınamaz. Bus taransın mı?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Kısa adresi {old} olan DALI cihazı {new} kısa adresini alır. Bus öncesinde ve sonrasında taranır; bu, kısa adresi olmayan cihazlara kısa adres verebilir. Bu işlem geri alınamaz. Adres değiştirilsin mi?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "DALI cihazlarını listelemek için «Cihazdan Oku» veya «Bus'ı Tara» düğmesine basın."
@@ -5998,6 +6016,45 @@ msgstr "Oluşturulacak: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Odasız: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Segment artık bulunmadığı için cihaz taşınmadı."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projede {device} için eklenti ayarı yok."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Değişiklik, {device} için kayıtlı eklenti ayarlarına uymuyor. Hiçbir şey değiştirilmedi."
+
+msgid "The change was not accepted: {error}"
+msgstr "Değişiklik kabul edilmedi: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "{device} cihazının eklenti ayarları okunamıyor ve gösterilmiyor."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Bu değere burada izin verilmiyor. Hiçbir şey değiştirilmedi."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Liste dolu. Önce bir girdiyi kaldırın."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Bu DALI hattındaki cihazlar 190 mA'den fazlasına ihtiyaç duyar. Önce birini kaldırın."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Bu DALI hattındaki sensörler 64'ten fazla adrese ihtiyaç duyar. Önce birini kaldırın."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} geçerli bir grup adresi değil. Bunun yerine sonraki boş adresler kullanıldı."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "{device} cihazının yardımı ve resimleri ürün dosyasından okunamıyor. Ürünü yeniden içe aktarın."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Hata raporu formu tarayıcıda açılamadı."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Hatta boş bireysel adres olmadığı için cihaz taşınmadı."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Programlama modunda cihaz yok. Cihazın programlama düğmesine basın, ardından işlemi yeniden başlatın."

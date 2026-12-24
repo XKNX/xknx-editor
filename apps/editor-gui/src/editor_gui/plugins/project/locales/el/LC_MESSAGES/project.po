@@ -1832,6 +1832,15 @@ msgstr "Οι πίνακες ασφαλείας της συσκευής {device} 
 msgid "The security tables of {device} have no room for this change."
 msgstr "Οι πίνακες ασφαλείας της συσκευής {device} δεν έχουν χώρο για αυτή την αλλαγή."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Πίνακες KNX Secure πολύ μικροί για την επόμενη φόρτιση:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: θέσεις για κλειδιά ομάδας: {places}, απαιτούνται: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: θέσεις για αποστολείς: {places}, απαιτούνται: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Το αντίγραφο «{device}» χρειάζεται μεγαλύτερους πίνακες ασφαλείας από όσους επιτρέπει η εφαρμογή του."
 
@@ -2414,6 +2423,15 @@ msgstr "Ρύθμιση plugin"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Πατήστε «Ανάγνωση διαύλου DALI» για να εμφανιστούν τα ECG στο gateway."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Οι συσκευές DALI μπορεί να έχουν τώρα άλλες διευθύνσεις. Διαβάστε τις ξανά."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Η σάρωση μπορεί να δώσει σύντομες διευθύνσεις σε συσκευές DALI που δεν έχουν. Αυτό δεν μπορεί να αναιρεθεί. Σάρωση του bus;"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Η συσκευή DALI με τη σύντομη διεύθυνση {old} παίρνει τη σύντομη διεύθυνση {new}. Το bus σαρώνεται πριν και μετά, κάτι που μπορεί να δώσει σύντομες διευθύνσεις σε συσκευές που δεν έχουν. Αυτό δεν μπορεί να αναιρεθεί. Αλλαγή της διεύθυνσης;"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Πατήστε «Ανάγνωση από τη Συσκευή» ή «Σάρωση Bus» για να εμφανιστούν οι συσκευές DALI."
@@ -6001,6 +6019,45 @@ msgstr "Θα δημιουργηθούν: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Χωρίς δωμάτιο: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Η συσκευή δεν μετακινήθηκε, επειδή το τμήμα δεν υπάρχει πλέον."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Το έργο δεν έχει ρυθμίσεις plugin για τη συσκευή {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Η αλλαγή δεν ταιριάζει με τις αποθηκευμένες ρυθμίσεις plugin για τη συσκευή {device}. Δεν άλλαξε τίποτα."
+
+msgid "The change was not accepted: {error}"
+msgstr "Η αλλαγή δεν έγινε δεκτή: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Οι ρυθμίσεις plugin της συσκευής {device} δεν μπορούν να διαβαστούν και δεν εμφανίζονται."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Αυτή η τιμή δεν επιτρέπεται εδώ. Δεν άλλαξε τίποτα."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Η λίστα είναι πλήρης. Αφαιρέστε πρώτα μια καταχώριση."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Οι συσκευές σε αυτή τη γραμμή DALI θα χρειάζονταν πάνω από 190 mA. Αφαιρέστε πρώτα μία."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Οι αισθητήρες σε αυτή τη γραμμή DALI θα χρειάζονταν πάνω από 64 διευθύνσεις. Αφαιρέστε πρώτα έναν."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "Το {address} δεν είναι έγκυρη διεύθυνση ομάδας. Αντί γι' αυτό χρησιμοποιήθηκαν οι επόμενες ελεύθερες διευθύνσεις."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Η βοήθεια και οι εικόνες της συσκευής {device} δεν μπορούν να διαβαστούν από το αρχείο προϊόντος. Εισαγάγετε ξανά το προϊόν."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Δεν ήταν δυνατό το άνοιγμα της φόρμας αναφοράς σφάλματος σε πρόγραμμα περιήγησης."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Η συσκευή δεν μετακινήθηκε, επειδή η γραμμή δεν έχει ελεύθερη ατομική διεύθυνση."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Καμία συσκευή δεν είναι σε κατάσταση προγραμματισμού. Πατήστε το κουμπί προγραμματισμού της συσκευής και ξεκινήστε ξανά τη λειτουργία."

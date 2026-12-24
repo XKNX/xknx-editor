@@ -1832,6 +1832,15 @@ msgstr "Tabelat e sigurisë së {device} nuk mund ta mbajnë këtë lidhje."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabelat e sigurisë së {device} nuk kanë vend për këtë ndryshim."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabelat KNX Secure janë shumë të vogla për programimin e ardhshëm:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: vende për çelësa grupi: {places}, nevojiten: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: vende për dërgues: {places}, nevojiten: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopja “{device}” ka nevojë për tabela sigurie më të mëdha sesa lejon aplikacioni i saj."
 
@@ -2415,6 +2424,15 @@ msgstr "Konfigurimi i plugin-it"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Shtypni “Lexo busin DALI” për të listuar ECG-të në gateway."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Pajisjet DALI mund të kenë tani adresa të tjera. Lexojini përsëri."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Skanimi mund t'u japë adresa të shkurtra pajisjeve DALI që nuk kanë. Ky veprim nuk mund të zhbëhet. Të skanohet busi?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Pajisja DALI me adresën e shkurtër {old} merr adresën e shkurtër {new}. Busi skanohet para dhe pas, gjë që mund t'u japë adresa të shkurtra pajisjeve që nuk kanë. Ky veprim nuk mund të zhbëhet. Të ndryshohet adresa?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Shtypni “Lexo nga pajisja” ose “Skano busin” për të listuar pajisjet DALI."
 
@@ -2964,7 +2982,7 @@ msgid "Don't copy"
 msgstr "Mos kopjo"
 
 msgid "Keep"
-msgstr "Mbaj të njëjtat adresa"
+msgstr "Mbaj"
 
 msgid "Create new group address in middle group"
 msgstr "Krijo adresë të re grupi në grupin e mesëm"
@@ -3576,7 +3594,7 @@ msgid "Medium Configuration"
 msgstr "Konfigurimi i mediumit"
 
 msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
-msgstr "Programimi standard do të mbishkruante konfigurimin që kjo pajisje e ruan vetëm në plugin-in e prodhuesit (cilësimet e saj nuk kanë vend në memorien e pajisjes), prandaj pajisja do t'i humbiste. Programojeni në vend të kësaj me plugin-in e prodhuesit."
+msgstr "Programimi standard do të mbishkruante konfigurimin që kjo pajisje e ruan vetëm në plugin-in e prodhuesit (cilësimet e saj nuk kanë vend në memorien e pajisjes), prandaj pajisja do t'i humbiste. Programojeni me plugin-in e prodhuesit."
 
 msgid "Set Up Plugin"
 msgstr "Konfiguro plugin-in"
@@ -5442,13 +5460,13 @@ msgid "Importing product data… {done}/{total}"
 msgstr "Po importohen të dhënat e produktit… {done}/{total}"
 
 msgid "Written by Another Program"
-msgstr "E shkruar nga një program tjetër"
+msgstr "Shkruhet nga një program tjetër"
 
 msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
-msgstr "Një program tjetër (një vizualizim, Home Assistant) e shkruan këtë adresë grupi: Shëndeti e konsideron si me burim vlerash. Ruhet vetëm në projekt, nuk eksportohet."
+msgstr "Një program tjetër (p.sh. një vizualizim ose Home Assistant) shkruan vlera në këtë adresë grupi: paneli “Shëndeti” e konsideron si adresë me burim vlerash. Shënimi ruhet vetëm në projekt dhe nuk eksportohet."
 
 msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
-msgstr "Një program tjetër (një vizualizim, Home Assistant) shkruan adresat e grupit të këtij grupi, edhe ato të shtuara më vonë: Shëndeti i konsideron si me burim vlerash. Ruhet vetëm në projekt, nuk eksportohet."
+msgstr "Një program tjetër (p.sh. një vizualizim ose Home Assistant) shkruan vlera në adresat e këtij grupi, përfshirë edhe ato që shtohen më vonë: paneli “Shëndeti” i konsideron si adresa me burim vlerash. Shënimi ruhet vetëm në projekt dhe nuk eksportohet."
 
 msgid "Marked on the group '{name}'"
 msgstr "Shënuar në grupin '{name}'"
@@ -5457,19 +5475,19 @@ msgid "Mark group address as written by another program"
 msgstr "Shëno adresën e grupit si të shkruar nga një program tjetër"
 
 msgid "Mark group address as not written by another program"
-msgstr "Shëno adresën e grupit si jo të shkruar nga një program tjetër"
+msgstr "Shëno adresën e grupit si të pashkruar nga një program tjetër"
 
 msgid "Mark group as written by another program"
 msgstr "Shëno grupin si të shkruar nga një program tjetër"
 
 msgid "Mark group as not written by another program"
-msgstr "Shëno grupin si jo të shkruar nga një program tjetër"
+msgstr "Shëno grupin si të pashkruar nga një program tjetër"
 
 msgid "Target Line"
 msgstr "Linja e synuar"
 
 msgid "Line of each source device"
-msgstr "Linja e secilës pajisje burim"
+msgstr "Linja e çdo pajisjeje burimore"
 
 msgid "Associations"
 msgstr "Lidhjet"
@@ -5481,19 +5499,19 @@ msgid "Middle Groups"
 msgstr "Grupet e mesme"
 
 msgid "Lose"
-msgstr "Hiq"
+msgstr "Mos mbaj"
 
 msgid "Fixed"
 msgstr "Fikse"
 
 msgid "Keep central"
-msgstr "Mbaj qendroret"
+msgstr "Mbaj adresat qendrore"
 
 msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
-msgstr "Adresat e grupit të shënuara si qendrore (si ora, data ose fikja qendrore) mbeten të përbashkëta: çdo kopje lidh të njëjtat."
+msgstr "Adresat e grupeve të shënuara si qendrore (si ora, data ose fikja qendrore) mbeten të përbashkëta: çdo kopje lidhet me të njëjtat adresa."
 
 msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
-msgstr "Mbaj të njëjtat adresa: kopjet lidhin të njëjtat adresa grupi si burimi. Krijo: çdo kopje merr adresat e veta të reja të grupit. Hiq: kopjet nuk lidhin asgjë."
+msgstr "Mbaj: kopjet lidhen me të njëjtat adresa grupi si burimi. Krijo: çdo kopje merr adresat e veta të reja të grupeve. Mos mbaj: kopjet nuk lidhen me asnjë adresë grupi."
 
 msgid "Reuse existing main groups"
 msgstr "Ripërdor grupet kryesore ekzistuese"
@@ -5505,7 +5523,7 @@ msgid "Renaming"
 msgstr "Riemërtimi"
 
 msgid "Renaming Name and Description"
-msgstr "Riemërto emrin dhe përshkrimin"
+msgstr "Riemërtimi i emrit dhe i përshkrimit"
 
 msgid "Replace text"
 msgstr "Zëvendëso tekstin"
@@ -5562,19 +5580,19 @@ msgid "Source"
 msgstr "Burimi"
 
 msgid "First free address used"
-msgstr "U përdor adresa e parë e lirë"
+msgstr "Përdoret adresa e parë e lirë"
 
 msgid "Not created"
-msgstr "Nuk u krijua"
+msgstr "Nuk krijohet"
 
 msgid "Existing group used"
-msgstr "U përdor grupi ekzistues"
+msgstr "Përdoret grupi ekzistues"
 
 msgid "Linked by every copy: {addresses}"
-msgstr "E lidhur nga çdo kopje: {addresses}"
+msgstr "Çdo kopje lidhet me: {addresses}"
 
 msgid "Some associations get lost, because not all new group addresses could be created."
-msgstr "Disa lidhje humbasin, sepse jo të gjitha adresat e reja të grupit mund të krijoheshin."
+msgstr "Disa lidhje do të mungojnë, sepse nuk mund të krijohen të gjitha adresat e reja të grupeve."
 
 msgid "Do you want to continue?"
 msgstr "Doni të vazhdoni?"
@@ -5583,7 +5601,7 @@ msgid "Invalid regular expression: {error}"
 msgstr "Shprehje e rregullt e pavlefshme: {error}"
 
 msgid "Area of each source line"
-msgstr "Zona e çdo linje burim"
+msgstr "Zona e çdo linje burimore"
 
 msgid "Areas"
 msgstr "Zonat"
@@ -5595,22 +5613,22 @@ msgid "Building parts"
 msgstr "Pjesët e ndërtesës"
 
 msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
-msgstr "Kopjo disa herë pajisje, pjesë ndërtese, sektorë, zona, linja, segmente, grupe ose adresa grupi me përmbajtjen e tyre. Pajisjet e kopjuara ruajnë parametrat e tyre dhe lidhin të njëjtat adresa grupi si burimi, asnjë ose të reja të veta; vendet, numrat dhe emrat ndjekin opsionet më poshtë."
+msgstr "Kopjoni disa herë pajisje, pjesë ndërtese, sektorë, zona, linja, segmente, grupe ose adresa grupi, së bashku me përmbajtjen e tyre. Pajisjet e kopjuara ruajnë parametrat e tyre dhe mund të lidhen me të njëjtat adresa grupi si pajisja burimore, të mos lidhen me asnjë adresë grupi ose të lidhen me adresa të reja vetëm për to. Vendosja, numrat dhe emrat përcaktohen nga opsionet më poshtë."
 
 msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
-msgstr "Krijo: funksionet e kopjuara lidhin adresat e reja të grupit të kopjes së tyre kur krijohen lidhje, ato të burimit kur mbahen, dhe përndryshe të reja të veta. Hiq: nuk lidhin asnjë."
+msgstr "Krijo: kur lidhjet krijohen, funksionet e kopjuara lidhen me adresat e reja të krijuara për kopjen; kur lidhjet mbahen, me të njëjtat adresa grupi që përdorin funksionet burimore; përndryshe, me adresa të reja vetëm për to. Mos mbaj: nuk lidhen me asnjë adresë grupi."
 
 msgid "Functions"
 msgstr "Funksionet"
 
 msgid "Group Addresses of Functions"
-msgstr "Adresat e grupit të funksioneve"
+msgstr "Adresat e grupeve të funksioneve"
 
 msgid "Group Ranges"
 msgstr "Diapazonet e grupeve"
 
 msgid "Group of each source group address"
-msgstr "Grupi i çdo adrese grupi burim"
+msgstr "Grupi i çdo adrese grupi burimore"
 
 msgid "Group ranges"
 msgstr "Diapazonet e grupeve"
@@ -5619,19 +5637,19 @@ msgid "Keep: the copied devices go into the area, line or segment of their sourc
 msgstr "Mbaj: pajisjet e kopjuara shkojnë në zonën, linjën ose segmentin e burimit të tyre. Krijo: çdo kopje merr një vend të ri."
 
 msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
-msgstr "Mbaj: pajisjet e kopjuara shkojnë në pjesën e ndërtesës së burimit të tyre. Krijo: çdo kopje merr një kopje të re të asaj pjese ndërtese. Hiq: nuk shkojnë askund."
+msgstr "Mbaj: pajisjet e kopjuara shkojnë në pjesën e ndërtesës ku ndodhet burimi i tyre. Krijo: çdo kopje merr një kopje të re të asaj pjese ndërtese. Mos mbaj: nuk caktohen në asnjë pjesë ndërtese."
 
 msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
-msgstr "Mbaj: pajisjet e kopjuara shkojnë në sektorin e burimit të tyre. Hiq: nuk shkojnë askund."
+msgstr "Mbaj: pajisjet e kopjuara shkojnë në sektorin e burimit të tyre. Mos mbaj: nuk shtohen në asnjë sektor."
 
 msgid "Line of each source segment"
-msgstr "Linja e çdo segmenti burim"
+msgstr "Linja e çdo segmenti burimor"
 
 msgid "Lines"
 msgstr "Linjat"
 
 msgid "Main group of each source middle group"
-msgstr "Grupi kryesor i çdo grupi të mesëm burim"
+msgstr "Grupi kryesor i çdo grupi të mesëm burimor"
 
 msgid "Main groups"
 msgstr "Grupet kryesore"
@@ -5640,25 +5658,25 @@ msgid "Main or middle groups"
 msgstr "Grupet kryesore ose të mesme"
 
 msgid "Nothing of this kind in this project."
-msgstr "Asgjë e këtij lloji në këtë projekt."
+msgstr "Nuk ka asgjë të këtij lloji në këtë projekt."
 
 msgid "Segments"
 msgstr "Segmentet"
 
 msgid "Some areas get lost, because not all new areas could be created."
-msgstr "Disa zona humbasin, sepse jo të gjitha zonat e reja mund të krijoheshin."
+msgstr "Disa zona të reja nuk mund të krijohen."
 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
-msgstr "Disa pajisje do të humbasin, sepse objektet e tyre të grupit nuk mund të lidhen me adresa grupi të zgjeruara."
+msgstr "Disa pajisje nuk do të kopjohen, sepse objektet e tyre të grupit nuk mund të lidhen me adresa grupi të zgjeruara."
 
 msgid "Some devices will get lost, because their product data is missing."
 msgstr "Disa pajisje do të humbasin, sepse mungojnë të dhënat e tyre të produktit."
 
 msgid "Some lines get lost, because not all new lines could be created."
-msgstr "Disa linja humbasin, sepse jo të gjitha linjat e reja mund të krijoheshin."
+msgstr "Disa linja të reja nuk mund të krijohen."
 
 msgid "Some segments get lost, because not all new segments could be created."
-msgstr "Disa segmente humbasin, sepse jo të gjitha segmentet e reja mund të krijoheshin."
+msgstr "Disa segmente të reja nuk mund të krijohen."
 
 msgid "Source Type"
 msgstr "Lloji i burimit"
@@ -5694,10 +5712,10 @@ msgid "Target Trade"
 msgstr "Sektori i synuar"
 
 msgid "The copies cannot go to the chosen target."
-msgstr "Kopjet nuk mund të shkojnë te objektivi i zgjedhur."
+msgstr "Kopjet nuk mund të vendosen në destinacionin e zgjedhur."
 
 msgid "Top level"
-msgstr "Niveli i sipërm"
+msgstr "Niveli më i lartë"
 
 msgid "Without individual address"
 msgstr "Pa adresë individuale"
@@ -5715,22 +5733,22 @@ msgid "Save color temperature"
 msgstr "Ruaj temperaturën e ngjyrës"
 
 msgid "Write the project short addresses to the DALI gateway?"
-msgstr "Të shkruhen adresat e shkurtra të projektit në portën DALI?"
+msgstr "Të shkruhen adresat e shkurtra të projektit në gateway-in DALI?"
 
 msgid "Acceleration"
 msgstr "Përshpejtimi"
 
 msgid "Import Gateway XML…"
-msgstr "Importo XML-në e portës…"
+msgstr "Importo XML-në e gateway-it…"
 
 msgid "Export Gateway XML…"
-msgstr "Eksporto XML-në e portës…"
+msgstr "Eksporto XML-në e gateway-it…"
 
 msgid "Export Gateway Report…"
-msgstr "Eksporto raportin e portës…"
+msgstr "Eksporto raportin e gateway-it…"
 
 msgid "Replace the gateway configuration and object associations with the selected XML file?"
-msgstr "Të zëvendësohen konfigurimi i portës dhe lidhjet e objekteve me skedarin XML të zgjedhur?"
+msgstr "Të zëvendësohen konfigurimi i gateway-it dhe lidhjet e objekteve me skedarin XML të zgjedhur?"
 
 msgid "The XML contains individual battery emergency lights. These will be removed on import."
 msgstr "XML-ja përmban ndriçues emergjence me bateri individuale. Ata do të hiqen gjatë importimit."
@@ -5742,7 +5760,7 @@ msgid "Reset Configuration…"
 msgstr "Rivendos konfigurimin…"
 
 msgid "Reset all gateway settings and object associations?"
-msgstr "Të rivendosen të gjitha cilësimet e portës dhe lidhjet e objekteve?"
+msgstr "Të rivendosen të gjitha cilësimet e gateway-it dhe lidhjet e objekteve?"
 
 msgid "Delete the selected item and its assignments?"
 msgstr "Të fshihet elementi i zgjedhur dhe caktimet e tij?"
@@ -5751,10 +5769,10 @@ msgid "Hide assigned devices"
 msgstr "Fshih pajisjet e caktuara"
 
 msgid "Delete ECG Names…"
-msgstr "Fshi emrat ECG…"
+msgstr "Fshi emrat e ECG-ve…"
 
 msgid "Delete all ECG names?"
-msgstr "Të fshihen të gjithë emrat ECG?"
+msgstr "Të fshihen të gjithë emrat e ECG-ve?"
 
 msgid "The imported product archive is missing. Import the product again to open its help."
 msgstr "Arkivi i produktit të importuar mungon. Importojeni produktin përsëri për të hapur ndihmën."
@@ -5769,10 +5787,10 @@ msgid "Blink continuously"
 msgstr "Pulso vazhdimisht"
 
 msgid "Found ECGs"
-msgstr "Balastet e gjetura"
+msgstr "ECG të gjetura"
 
 msgid "New ECGs"
-msgstr "Balaste të reja"
+msgstr "ECG të reja"
 
 msgid "The files hold no SmartSensor character set."
 msgstr "Skedarët nuk përmbajnë asnjë grup karakteresh të SmartSensor."
@@ -5805,7 +5823,7 @@ msgid "The device is no Gira SmartSensor with a configuration the editor support
 msgstr "Pajisja nuk është një Gira SmartSensor me një konfigurim që editori e mbështet."
 
 msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
-msgstr "SmartSensor nuk ruan emrat, flamujt e përditësimit të objekteve, polaritetet e objekteve të gatishmërisë dhe të çelësit rrotullues, vlerën e ndriçimit, tekstet e maskës së fjalëkalimit dhe gjuhën e dytë të disa teksteve të ekranit: ato marrin vlerat e paracaktuara të plug-in-it."
+msgstr "SmartSensor nuk ruan emrat, flamujt e përditësimit të objekteve, polaritetet e objekteve të gatishmërisë dhe të butonit rrotullues, vlerën e ndriçimit, tekstet e maskës së fjalëkalimit dhe gjuhën e dytë të disa teksteve të ekranit: ato marrin vlerat e parazgjedhura të plugin-it."
 
 msgid "{unit}: {parameter} = {value}"
 msgstr "{unit}: {parameter} = {value}"
@@ -5820,19 +5838,19 @@ msgid "Exchange the configuration with the manufacturer's tool as a {extension} 
 msgstr "Shkëmbejeni konfigurimin me mjetin e prodhuesit si skedar {extension}, ose rindërtojeni nga një imazh memorieje i lexuar nga një pajisje ({image})."
 
 msgid "{message}. Create them, or import the file without its group addresses?"
-msgstr "{message}. T'i krijoj, apo ta importoj skedarin pa adresat e tij të grupit?"
+msgstr "{message}. Të krijohen apo të importohet skedari pa adresat e grupeve?"
 
 msgid "Create Group Addresses"
-msgstr "Krijo adresat e grupit"
+msgstr "Krijo adresat e grupeve"
 
 msgid "Import without Group Addresses"
-msgstr "Importo pa adresat e grupit"
+msgstr "Importo pa adresat e grupeve"
 
 msgid "Reset Settings…"
 msgstr "Rivendos cilësimet…"
 
 msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
-msgstr "Të gjitha të dhënat e konfiguruara të SmartSensor humbasin: ai merr vlerat e paracaktuara të plug-in-it dhe objektet e tij të grupit humbasin lidhjet. Të vazhdoj?"
+msgstr "Të gjitha të dhënat e konfiguruara të SmartSensor humbasin: ai merr vlerat e parazgjedhura të plugin-it dhe objektet e tij të grupit humbasin lidhjet. Të vazhdohet?"
 
 msgid "Resources"
 msgstr "Burimet"
@@ -5865,7 +5883,7 @@ msgid "The file holds no configuration of a Gira SmartSensor."
 msgstr "Skedari nuk përmban asnjë konfigurim të një Gira SmartSensor."
 
 msgid "{message}. Create them?"
-msgstr "{message}. T'i krijoj?"
+msgstr "{message}. Të krijohen?"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "Shkarkimi përfundoi me sukses, por projekti ose pajisja ndryshoi. Gjendja e shkarkimit nuk u ruajt."
@@ -6001,6 +6019,45 @@ msgstr "Do të krijohen: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Pa dhomë: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Pajisja nuk u zhvendos, sepse segmenti nuk ekziston më."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekti nuk ka cilësime plugin-i për {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Ndryshimi nuk përputhet me cilësimet e ruajtura të plugin-it për {device}. Nuk u ndryshua asgjë."
+
+msgid "The change was not accepted: {error}"
+msgstr "Ndryshimi nuk u pranua: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Cilësimet e plugin-it të {device} nuk mund të lexohen dhe nuk shfaqen."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Kjo vlerë nuk lejohet këtu. Nuk u ndryshua asgjë."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Lista është plot. Hiqni së pari një zë."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Pajisjeve në këtë linjë DALI do t'u duheshin më shumë se 190 mA. Hiqni së pari një."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Sensorëve në këtë linjë DALI do t'u duheshin më shumë se 64 adresa. Hiqni së pari një."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nuk është adresë e vlefshme grupi. Në vend të saj u përdorën adresat e lira pasuese."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ndihma dhe figurat e {device} nuk mund të lexohen nga skedari i produktit. Importojeni përsëri produktin."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulari për raportin e gabimit nuk mund të hapej në shfletues."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Pajisja nuk u zhvendos, sepse linja nuk ka adresë individuale të lirë."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Asnjë pajisje nuk është në modalitetin e programimit. Shtypni butonin e programimit të pajisjes dhe nisni përsëri veprimin."

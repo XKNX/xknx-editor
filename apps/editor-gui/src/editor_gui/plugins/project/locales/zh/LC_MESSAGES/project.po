@@ -1825,6 +1825,15 @@ msgstr "{device} 的安全表无法容纳此链接。"
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device} 的安全表没有空间容纳此更改。"
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure 表对于下次下载来说太小："
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}：组密钥位置：{places}，需要：{needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}：发送方位置：{places}，需要：{needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "副本“{device}”需要的安全表大于其应用程序所允许的大小。"
 
@@ -2406,6 +2415,15 @@ msgstr "插件配置"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "按下「读取 DALI 总线」以列出网关上的 ECG。"
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI 设备现在可能有其他地址。请重新读取。"
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "扫描可能会为没有短地址的 DALI 设备分配短地址。此操作无法撤消。是否扫描总线？"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "短地址为 {old} 的 DALI 设备将获得短地址 {new}。之前和之后都会扫描总线，这可能会为没有短地址的设备分配短地址。此操作无法撤消。是否更改地址？"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "按下「从设备读取」或「扫描总线」以列出 DALI 设备。"
@@ -5929,6 +5947,45 @@ msgstr "将创建：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "无房间：{count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "设备未移动，因为该网段已不存在。"
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "项目中没有 {device} 的插件设置。"
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "该更改与为 {device} 存储的插件设置不符。未作任何更改。"
+
+msgid "The change was not accepted: {error}"
+msgstr "更改未被接受：{error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "无法读取 {device} 的插件设置，因此不予显示。"
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "此处不允许使用该值。未作任何更改。"
+
+msgid "The list is full. Remove an entry first."
+msgstr "列表已满。请先删除一个条目。"
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "此 DALI 线路上的设备将需要超过 190 mA。请先移除一个。"
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "此 DALI 线路上的传感器将需要超过 64 个地址。请先移除一个。"
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} 不是有效的组地址。已改用接下来的空闲地址。"
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "无法从产品文件中读取 {device} 的帮助和图片。请重新导入该产品。"
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "无法在浏览器中打开错误报告表单。"
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "设备未移动，因为该线路没有空闲的物理地址。"
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "没有设备处于编程模式。请按下设备的编程按钮，然后重新开始操作。"

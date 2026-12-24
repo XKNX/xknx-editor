@@ -1837,6 +1837,15 @@ msgstr "As tabelas de segurança de {device} não comportam esta vinculação."
 msgid "The security tables of {device} have no room for this change."
 msgstr "As tabelas de segurança de {device} não têm espaço para esta alteração."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabelas KNX Secure demasiado pequenas para o próximo download:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: lugares para chaves de grupo: {places}, necessários: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: lugares para emissores: {places}, necessários: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "A cópia “{device}” precisa de tabelas de segurança maiores do que a sua aplicação permite."
 
@@ -2420,6 +2429,15 @@ msgstr "Configuração do plugin"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Prima «Ler bus DALI» para listar os ECG no gateway."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Os dispositivos DALI podem ter agora outros endereços. Leia-os novamente."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "A pesquisa pode atribuir endereços curtos a dispositivos DALI que não têm nenhum. Esta ação não pode ser anulada. Pesquisar o bus?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "O dispositivo DALI com o endereço curto {old} recebe o endereço curto {new}. O bus é pesquisado antes e depois, o que pode atribuir endereços curtos a dispositivos que não têm nenhum. Esta ação não pode ser anulada. Alterar o endereço?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Prima «Ler do Dispositivo» ou «Pesquisar Bus» para listar os dispositivos DALI."
@@ -6068,6 +6086,45 @@ msgstr "A criar: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Sem compartimento: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "O dispositivo não foi movido, porque o segmento já não existe."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "O projeto não tem definições de plugin para {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "A alteração não é compatível com as definições de plugin guardadas para {device}. Nada foi alterado."
+
+msgid "The change was not accepted: {error}"
+msgstr "A alteração não foi aceite: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "As definições de plugin de {device} não podem ser lidas e não são mostradas."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Este valor não é permitido aqui. Nada foi alterado."
+
+msgid "The list is full. Remove an entry first."
+msgstr "A lista está cheia. Remova primeiro uma entrada."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Os dispositivos nesta linha DALI precisariam de mais de 190 mA. Remova um primeiro."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Os sensores nesta linha DALI precisariam de mais de 64 endereços. Remova um primeiro."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} não é um endereço de grupo válido. Em vez disso, foram usados os próximos endereços livres."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "A ajuda e as imagens de {device} não podem ser lidas do ficheiro do produto. Importe novamente o produto."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Não foi possível abrir num navegador o formulário do relatório de erro."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "O dispositivo não foi movido, porque a linha não tem nenhum endereço individual livre."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Nenhum dispositivo está em modo de programação. Prima o botão de programação do dispositivo e inicie novamente a operação."

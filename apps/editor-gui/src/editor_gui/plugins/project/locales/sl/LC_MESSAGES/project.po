@@ -1729,6 +1729,15 @@ msgstr "Varnostne tabele naprave {device} ne morejo sprejeti te povezave."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Varnostne tabele naprave {device} nimajo prostora za to spremembo."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabele KNX Secure so premajhne za naslednje programiranje:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: mesta za skupinske ključe: {places}, potrebno: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: mesta za pošiljatelje: {places}, potrebno: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopija »{device}« potrebuje večje varnostne tabele, kot jih dovoljuje njena aplikacija."
 
@@ -2421,6 +2430,15 @@ msgstr "Branje vodila DALI iz objekta {object_index}…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Pritisnite »Preberi vodilo DALI«, da prikažete predstikalne naprave prehoda."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Naprave DALI imajo zdaj morda druge naslove. Znova jih preberite."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Iskanje lahko dodeli kratke naslove napravam DALI, ki ga nimajo. Tega ni mogoče razveljaviti. Želite preiskati vodilo?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Naprava DALI s kratkim naslovom {old} dobi kratki naslov {new}. Pred tem in po tem se preišče vodilo, kar lahko dodeli kratke naslove napravam, ki ga nimajo. Tega ni mogoče razveljaviti. Želite spremeniti naslov?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Pritisnite »Preberi iz naprave« ali »Preišči vodilo«, da prikažete naprave DALI."
@@ -6153,6 +6171,45 @@ msgstr "Ustvarjeno bo: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Brez prostora: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Naprava ni bila premaknjena, ker segment ne obstaja več."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekt nima nastavitev vtičnika za {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Sprememba se ne ujema s shranjenimi nastavitvami vtičnika za {device}. Nič ni bilo spremenjeno."
+
+msgid "The change was not accepted: {error}"
+msgstr "Sprememba ni bila sprejeta: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Nastavitev vtičnika za {device} ni mogoče prebrati in niso prikazane."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Ta vrednost tukaj ni dovoljena. Nič ni bilo spremenjeno."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Seznam je poln. Najprej odstranite kakšen vnos."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Naprave na tej liniji DALI bi potrebovale več kot 190 mA. Najprej eno odstranite."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzorji na tej liniji DALI bi potrebovali več kot 64 naslovov. Najprej enega odstranite."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} ni veljaven skupinski naslov. Namesto njega so bili uporabljeni naslednji prosti naslovi."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Pomoči in slik za {device} ni mogoče prebrati iz datoteke izdelka. Znova uvozite izdelek."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Obrazca za poročilo o napaki ni bilo mogoče odpreti v brskalniku."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Naprava ni bila premaknjena, ker linija nima prostega fizičnega naslova."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Nobena naprava ni v programirnem načinu. Pritisnite programirno tipko naprave in nato znova zaženite postopek."

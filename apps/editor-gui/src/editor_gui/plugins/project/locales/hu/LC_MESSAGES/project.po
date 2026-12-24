@@ -1721,6 +1721,15 @@ msgstr "A készülék biztonsági táblái nem tudják befogadni ezt az összeka
 msgid "The security tables of {device} have no room for this change."
 msgstr "A készülék biztonsági tábláiban nincs hely ehhez a módosításhoz: {device}"
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "A KNX Secure táblák túl kicsik a következő programozáshoz:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: helyek csoportkulcsoknak: {places}, szükséges: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: helyek küldőknek: {places}, szükséges: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "A másolatnak nagyobb biztonsági táblákra van szüksége, mint amit az alkalmazása megenged: „{device}”"
 
@@ -2411,6 +2420,15 @@ msgstr "A DALI-busz olvasása ebből az objektumból: {object_index}…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Az átjáró előtéteinek listázásához nyomja meg a „DALI-busz olvasása” gombot."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "A DALI-készülékeknek most más címük lehet. Olvassa be őket újra."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "A keresés rövid címet adhat azoknak a DALI-készülékeknek, amelyeknek nincs. Ez nem vonható vissza. Átvizsgálja a buszt?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "A(z) {old} rövid című DALI-készülék a(z) {new} rövid címet kapja. A program előtte és utána átvizsgálja a buszt, ami rövid címet adhat azoknak a készülékeknek, amelyeknek nincs. Ez nem vonható vissza. Módosítja a címet?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "A DALI-eszközök listázásához nyomja meg a „Kiolvasás a készülékből” vagy a „Busz átvizsgálása” gombot."
@@ -6026,6 +6044,45 @@ msgstr "Létrejön: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Helyiség nélkül: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Az eszköz nem lett áthelyezve, mert a szegmens már nem létezik."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "A projektben nincsenek beépülőmodul-beállítások a(z) {device} eszközhöz."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "A módosítás nem illik a(z) {device} eszközhöz tárolt beépülőmodul-beállításokhoz. Semmi sem változott."
+
+msgid "The change was not accepted: {error}"
+msgstr "A módosítás nem lett elfogadva: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "A(z) {device} beépülőmodul-beállításai nem olvashatók, ezért nem jelennek meg."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Ez az érték itt nem megengedett. Semmi sem változott."
+
+msgid "The list is full. Remove an entry first."
+msgstr "A lista megtelt. Először távolítson el egy bejegyzést."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Az ezen a DALI-vonalon lévő eszközöknek több mint 190 mA kellene. Először távolítson el egyet."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Az ezen a DALI-vonalon lévő érzékelőknek több mint 64 cím kellene. Először távolítson el egyet."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "A(z) {address} nem érvényes csoportcím. Helyette a következő szabad címek lettek felhasználva."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "A(z) {device} súgója és képei nem olvashatók ki a termékfájlból. Importálja újra a terméket."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "A hibajelentés űrlapját nem sikerült megnyitni böngészőben."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Az eszköz nem lett áthelyezve, mert a vonalon nincs szabad fizikai cím."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Egyetlen eszköz sincs programozási módban. Nyomja meg az eszköz programozógombját, majd indítsa újra a műveletet."

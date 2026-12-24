@@ -1718,6 +1718,15 @@ msgstr "De beveiligingstabellen van {device} kunnen deze koppeling niet bevatten
 msgid "The security tables of {device} have no room for this change."
 msgstr "De beveiligingstabellen van {device} hebben geen ruimte voor deze wijziging."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure-tabellen te klein voor de volgende download:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: plaatsen voor groepssleutels: {places}, nodig: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: plaatsen voor zenders: {places}, nodig: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "De kopie “{device}” heeft grotere beveiligingstabellen nodig dan de applicatie toestaat."
 
@@ -2413,6 +2422,15 @@ msgstr "DALI-bus wordt uit object {object_index} gelezen…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Klik op 'DALI-bus lezen' om de EVG's van de gateway op te sommen."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "De DALI-apparaten kunnen nu andere adressen hebben. Lees ze opnieuw."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "De scan kan korte adressen geven aan DALI-apparaten die er geen hebben. Dit kan niet ongedaan worden gemaakt. De bus scannen?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Het DALI-apparaat met het korte adres {old} krijgt het korte adres {new}. De bus wordt ervoor en erna gescand, wat korte adressen kan geven aan apparaten die er geen hebben. Dit kan niet ongedaan worden gemaakt. Het adres wijzigen?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Klik op 'Van apparaat lezen' of 'Bus scannen' om de DALI-apparaten op te sommen."
@@ -6032,6 +6050,45 @@ msgstr "Wordt aangemaakt: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Zonder kamer: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Het apparaat is niet verplaatst, omdat het segment niet meer bestaat."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Het project heeft geen plug-in-instellingen voor {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "De wijziging past niet bij de opgeslagen plug-in-instellingen van {device}. Er is niets gewijzigd."
+
+msgid "The change was not accepted: {error}"
+msgstr "De wijziging is niet geaccepteerd: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "De plug-in-instellingen van {device} kunnen niet worden gelezen en worden niet getoond."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Deze waarde is hier niet toegestaan. Er is niets gewijzigd."
+
+msgid "The list is full. Remove an entry first."
+msgstr "De lijst is vol. Verwijder eerst een item."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "De apparaten op deze DALI-lijn zouden meer dan 190 mA nodig hebben. Verwijder er eerst een."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "De sensoren op deze DALI-lijn zouden meer dan 64 adressen nodig hebben. Verwijder er eerst een."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} is geen geldig groepsadres. In plaats daarvan zijn de volgende vrije adressen gebruikt."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "De hulp en afbeeldingen van {device} kunnen niet uit het productbestand worden gelezen. Importeer het product opnieuw."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Het formulier voor het foutrapport kon niet in een browser worden geopend."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Het apparaat is niet verplaatst, omdat de lijn geen vrij individueel adres heeft."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Er is geen apparaat in programmeermodus. Druk op de programmeerknop van het apparaat en start de bewerking opnieuw."

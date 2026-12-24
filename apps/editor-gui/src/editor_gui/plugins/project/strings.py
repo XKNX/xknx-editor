@@ -4271,6 +4271,22 @@ class ProjectStrings:
     def SIEMENS_DALI2_NO_SCAN(self) -> str:
         return _("Press 'Read from Device' or 'Scan Bus' to list the DALI devices.")
 
+    @property
+    def SIEMENS_DALI2_OUTDATED(self) -> str:
+        return _("The DALI devices may have other addresses now. Read them again.")
+
+    @property
+    def SIEMENS_DALI2_CONFIRM_SCAN(self) -> str:
+        return _(
+            "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+        )
+
+    @property
+    def SIEMENS_DALI2_CONFIRM_ADDRESS(self) -> str:
+        return _(
+            "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+        )
+
     def SIEMENS_DALI_PRESENT_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} ECG present on line {line}",
@@ -7111,6 +7127,70 @@ class ProjectStrings:
         return _("Device changed while the operation was queued")
 
     @property
+    def REFUSED_LINE_FULL(self) -> str:
+        return _(
+            "The device was not moved, because the line has no free individual address."
+        )
+
+    @property
+    def REFUSED_SEGMENT_GONE(self) -> str:
+        return _("The device was not moved, because the segment no longer exists.")
+
+    @property
+    def PLUGIN_CONFIG_MISSING(self) -> str:
+        return _("The project has no plug-in settings for {device}.")
+
+    @property
+    def PLUGIN_CONFIG_NOT_CHANGED(self) -> str:
+        return _(
+            "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+        )
+
+    @property
+    def PLUGIN_CHANGE_REFUSED(self) -> str:
+        return _("The change was not accepted: {error}")
+
+    @property
+    def PLUGIN_SETTINGS_UNREADABLE(self) -> str:
+        return _("The plug-in settings of {device} cannot be read and are not shown.")
+
+    @property
+    def SIEMENS_VALUE_INVALID(self) -> str:
+        return _("This value is not allowed here. Nothing was changed.")
+
+    @property
+    def SIEMENS_LIST_FULL(self) -> str:
+        return _("The list is full. Remove an entry first.")
+
+    @property
+    def SIEMENS_LINE_CURRENT(self) -> str:
+        return _(
+            "The devices on this DALI line would need more than 190 mA. Remove one first."
+        )
+
+    @property
+    def SIEMENS_LINE_ADDRESSES(self) -> str:
+        return _(
+            "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+        )
+
+    @property
+    def GA_START_ADDRESS_INVALID(self) -> str:
+        return _(
+            "{address} is no valid group address. The next free addresses were used instead."
+        )
+
+    @property
+    def PRODUCT_HELP_UNAVAILABLE(self) -> str:
+        return _(
+            "The help and pictures of {device} cannot be read from its product file. Import the product again."
+        )
+
+    @property
+    def BUG_REPORT_NOT_OPENED(self) -> str:
+        return _("The form for the bug report could not be opened in a browser.")
+
+    @property
     def DOWNLOAD_NOT_RECORDED(self) -> str:
         return _(
             "The download succeeded, but the project or device changed. The download status was not saved."
@@ -7508,6 +7588,18 @@ class ProjectStrings:
     @property
     def SECURE_TABLES_NO_ROOM(self) -> str:
         return _("The security tables of {device} have no room for this change.")
+
+    @property
+    def SECURE_TABLES_TOO_SMALL(self) -> str:
+        return _("KNX Secure tables too small for the next download:")
+
+    @property
+    def SECURE_TABLES_KEYS_NEEDED(self) -> str:
+        return _("{device}: places for group keys: {places}, needed: {needed}")
+
+    @property
+    def SECURE_TABLES_SENDERS_NEEDED(self) -> str:
+        return _("{device}: places for senders: {places}, needed: {needed}")
 
     @property
     def SECURE_TABLES_COPY_NO_ROOM(self) -> str:

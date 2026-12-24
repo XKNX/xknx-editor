@@ -637,3 +637,78 @@ msgstr "ファイルを書き込めませんでした: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "デバイス {device} はプログラミング待ちまたはプログラミング中です。完了するまで待つか、操作をキャンセルしてください。"
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "バスに接続していません。先に「ゲートウェイ」メニューで接続してください。"
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "「バスへの書き込みをブロック」がオンのため、バスには何も書き込まれませんでした（設定 > 接続）。"
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "現在、エディターはこの DALI ゲートウェイの読み取りのみに対応しています。何も書き込まれませんでした。"
+
+msgid "The operation was not started, because the project was closed."
+msgstr "プロジェクトが閉じられたため、操作は開始されませんでした。"
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "バスで別の操作が実行中です。終了後にもう一度お試しください。"
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} には個別アドレスがありません。先に割り当ててください。"
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "{device} の現在の個別アドレスがありません。先に入力してください。"
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} はメーカーのプラグインでしかプログラムできません。"
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "個別アドレスのみのプログラミングはテストできません。"
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "デバイスまでの経路を準備できなかったため、操作は開始されませんでした：{error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "読み込まれたキーリングに {device} のキーがないため、KNX Secure なしでデバイスにアクセスします。セキュアに試運転されたデバイスの場合は、先にそのキーリングを読み込んでください。"
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "値は {address} に送信されませんでした：送信できるセキュアに試運転されたデバイスがありません。先に、このアドレスに送信するデバイスを試運転してください。"
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "{address} は読み取られませんでした：要求を送信できるセキュアに試運転されたデバイスがありません。先に、このアドレスに送信するデバイスを試運転してください。"
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "デバイス {sender} はセキュアテレグラムを {address} に送信しませんでした：{error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "テレグラムが破損しているため、送信されませんでした。"
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "グループアドレスが保護されているため、何も送信されませんでした（設定 > 接続）。"
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "インターフェイスがテレグラムを確認しませんでした。バスへの接続を確認してください。"
+
+msgid "The telegram was not sent: {error}"
+msgstr "テレグラムは送信されませんでした：{error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "DALI ゲートウェイ {address} は書き込まれた内容の一部を保持していません。操作をやり直してください。"
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "ゲートウェイのアドレスが設定されていません。入力するか、「ゲートウェイ」メニューでインターフェイスを選択してください。"
+
+msgid "Could not connect to {target}: {error}"
+msgstr "{target} に接続できませんでした：{error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "ネットワーク上に KNX インターフェイスが見つかりませんでした。電源が入っているか確認するか、「ゲートウェイ」メニューでアドレスを入力してください。"
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "KNX インターフェイスの検索に失敗しました：{error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "USB インターフェイス {interface} が接続されていません。接続するか、別の接続を選択してください。"
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} はグループアドレスではないため、保護されていません。設定 > 接続 で保護されたグループアドレスを修正してください。"

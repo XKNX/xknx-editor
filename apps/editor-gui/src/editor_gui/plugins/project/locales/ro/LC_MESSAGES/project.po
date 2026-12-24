@@ -1725,6 +1725,15 @@ msgstr "Tabelele de securitate ale {device} nu pot cuprinde această legătură.
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabelele de securitate ale {device} nu au loc pentru această modificare."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabele KNX Secure prea mici pentru următoarea programare:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: locuri pentru chei de grup: {places}, necesare: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: locuri pentru expeditori: {places}, necesare: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Copia „{device}” are nevoie de tabele de securitate mai mari decât permite aplicația sa."
 
@@ -2416,6 +2425,15 @@ msgstr "Se citește magistrala DALI din obiectul {object_index}…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Apăsați „Citire magistrală DALI” pentru a lista balasturile din gateway."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Dispozitivele DALI pot avea acum alte adrese. Citiți-le din nou."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Scanarea poate atribui adrese scurte dispozitivelor DALI care nu au niciuna. Operația nu poate fi anulată. Scanați magistrala?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Dispozitivul DALI cu adresa scurtă {old} primește adresa scurtă {new}. Magistrala este scanată înainte și după, ceea ce poate atribui adrese scurte dispozitivelor care nu au niciuna. Operația nu poate fi anulată. Modificați adresa?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Apăsați „Citire din dispozitiv” sau „Scanare magistrală” pentru a lista dispozitivele DALI."
@@ -6089,6 +6107,45 @@ msgstr "Se vor crea: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Fără cameră: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Dispozitivul nu a fost mutat, deoarece segmentul nu mai există."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Proiectul nu are setări de plugin pentru {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Modificarea nu se potrivește cu setările de plugin salvate pentru {device}. Nu s-a modificat nimic."
+
+msgid "The change was not accepted: {error}"
+msgstr "Modificarea nu a fost acceptată: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Setările de plugin ale {device} nu pot fi citite și nu sunt afișate."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Această valoare nu este permisă aici. Nu s-a modificat nimic."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Lista este plină. Eliminați mai întâi o intrare."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Dispozitivele de pe această linie DALI ar avea nevoie de peste 190 mA. Eliminați mai întâi unul."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzorii de pe această linie DALI ar avea nevoie de peste 64 de adrese. Eliminați mai întâi unul."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nu este o adresă de grup validă. În schimb, au fost folosite următoarele adrese libere."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ajutorul și imaginile pentru {device} nu pot fi citite din fișierul de produs. Importați din nou produsul."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formularul pentru raportul de eroare nu a putut fi deschis într-un browser."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Dispozitivul nu a fost mutat, deoarece linia nu are nicio adresă fizică liberă."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Niciun dispozitiv nu este în modul de programare. Apăsați butonul de programare al dispozitivului, apoi porniți din nou operația."

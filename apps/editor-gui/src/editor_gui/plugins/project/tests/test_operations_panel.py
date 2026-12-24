@@ -272,7 +272,7 @@ def _test_plugin(
             can_reach_bus=lambda: True,
             evaluate_device=evaluate_device,
             xknx=object(),
-            take_refusal=lambda: None,
+            take_refusal=lambda **_: None,
         ),
         project=SimpleNamespace(
             edits=frozenset,

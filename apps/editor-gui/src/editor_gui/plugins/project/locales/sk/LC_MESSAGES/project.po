@@ -1725,6 +1725,15 @@ msgstr "Tabuľky zabezpečenia zariadenia {device} toto prepojenie nepojmú."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabuľky zabezpečenia zariadenia {device} nemajú na túto zmenu miesto."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabuľky KNX Secure sú pre ďalšie nahratie príliš malé:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: miesta pre skupinové kľúče: {places}, potrebné: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: miesta pre odosielateľov: {places}, potrebné: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kópia „{device}“ potrebuje väčšie tabuľky zabezpečenia, než jej aplikácia dovoľuje."
 
@@ -2416,6 +2425,15 @@ msgstr "Číta sa zbernica DALI z objektu {object_index}…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Stlačením „Čítať zbernicu DALI“ zobrazíte predradníky na bráne."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Zariadenia DALI teraz môžu mať iné adresy. Načítajte ich znova."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Prehľadanie môže prideliť krátke adresy zariadeniam DALI, ktoré žiadnu nemajú. Túto akciu nie je možné vrátiť späť. Prehľadať zbernicu?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Zariadenie DALI s krátkou adresou {old} dostane krátku adresu {new}. Predtým a potom sa prehľadá zbernica, čo môže prideliť krátke adresy zariadeniam, ktoré žiadnu nemajú. Túto akciu nie je možné vrátiť späť. Zmeniť adresu?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Stlačením „Načítať zo zariadenia“ alebo „Prehľadať zbernicu“ zobrazíte zariadenia DALI."
@@ -6089,6 +6107,45 @@ msgstr "Vytvorí sa: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez miestnosti: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Zariadenie sa nepresunulo, pretože segment už neexistuje."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekt neobsahuje nastavenia pluginu pre {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Zmena nezodpovedá uloženým nastaveniam pluginu pre {device}. Nič sa nezmenilo."
+
+msgid "The change was not accepted: {error}"
+msgstr "Zmena nebola prijatá: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Nastavenia pluginu pre {device} sa nedajú prečítať a nezobrazujú sa."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Táto hodnota tu nie je povolená. Nič sa nezmenilo."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Zoznam je plný. Najprv odstráňte niektorú položku."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Zariadenia na tejto linke DALI by potrebovali viac ako 190 mA. Najprv niektoré odstráňte."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzory na tejto linke DALI by potrebovali viac ako 64 adries. Najprv niektorý odstráňte."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nie je platná skupinová adresa. Namiesto nej sa použili ďalšie voľné adresy."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Pomocníka a obrázky pre {device} nemožno načítať zo súboru produktu. Importujte produkt znova."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulár na nahlásenie chyby sa nepodarilo otvoriť v prehliadači."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Zariadenie sa nepresunulo, pretože línia nemá voľnú individuálnu adresu."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Žiadne zariadenie nie je v programovacom režime. Stlačte programovacie tlačidlo zariadenia a spustite operáciu znova."

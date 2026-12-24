@@ -1720,6 +1720,15 @@ msgstr "Öryggistöflur {device} rúma ekki þessa tengingu."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Öryggistöflur {device} hafa ekki pláss fyrir þessa breytingu."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure-töflur of litlar fyrir næstu niðurhleðslu:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: pláss fyrir hóplykla: {places}, þarf: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: pláss fyrir sendendur: {places}, þarf: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Afritið „{device}“ þarf stærri öryggistöflur en forrit þess leyfir."
 
@@ -2410,6 +2419,15 @@ msgstr "Les DALI-brautina frá hlut {object_index}…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Ýttu á 'Lesa DALI-braut' til að birta straumfestana á gáttinni."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI-tækin gætu nú verið með önnur vistföng. Lestu þau aftur."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Leitin getur gefið DALI-tækjum sem ekkert stutt vistfang hafa slíkt vistfang. Ekki er hægt að afturkalla þetta. Leita á brautinni?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "DALI-tækið með stutta vistfangið {old} fær stutta vistfangið {new}. Leitað er á brautinni á undan og eftir, sem getur gefið tækjum án stutts vistfangs slíkt vistfang. Ekki er hægt að afturkalla þetta. Breyta vistfanginu?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Ýttu á 'Lesa úr tæki' eða 'Leita á braut' til að birta DALI-tækin."
@@ -6024,6 +6042,45 @@ msgstr "Verður búið til: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Án herbergis: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Tækið var ekki fært því hlutinn er ekki lengur til."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Verkefnið hefur engar viðbótarstillingar fyrir {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Breytingin passar ekki við vistaðar viðbótarstillingar fyrir {device}. Engu var breytt."
+
+msgid "The change was not accepted: {error}"
+msgstr "Breytingin var ekki samþykkt: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Ekki er hægt að lesa viðbótarstillingar {device} og þær eru ekki sýndar."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Þetta gildi er ekki leyfilegt hér. Engu var breytt."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Listinn er fullur. Fjarlægðu fyrst færslu."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Tækin á þessari DALI-línu þyrftu meira en 190 mA. Fjarlægðu fyrst eitt þeirra."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Skynjararnir á þessari DALI-línu þyrftu meira en 64 vistföng. Fjarlægðu fyrst einn þeirra."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} er ekki gilt hópvistfang. Næstu lausu vistföng voru notuð í staðinn."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ekki er hægt að lesa hjálp og myndir fyrir {device} úr vöruskránni. Flyttu vöruna inn aftur."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Ekki tókst að opna eyðublaðið fyrir villuskýrsluna í vafra."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Tækið var ekki fært því línan hefur ekkert laust einstaklingsvistfang."
 
 msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
 msgstr "Ekkert tæki er í forritunarham. Ýttu á forritunarhnapp tækisins og byrjaðu aðgerðina aftur."

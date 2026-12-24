@@ -38,7 +38,11 @@ def plugin(monkeypatch: pytest.MonkeyPatch) -> Any:
     plugin._controller_ip = DEFAULT_CONTROLLER_IP
     plugin._multicast_group = "224.0.23.12"
     plugin._selected_gateway = None
-    plugin._api = SimpleNamespace(connection=SimpleNamespace(busmonitor_active=False))
+    plugin._api = SimpleNamespace(
+        connection=SimpleNamespace(
+            busmonitor_active=False, tell_user=lambda _text: False
+        )
+    )
     plugin._state = ConnectionState.DISCONNECTED
     plugin._session = 0
     plugin._operation_open = False

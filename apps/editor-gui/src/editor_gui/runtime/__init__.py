@@ -81,6 +81,12 @@ def build_runtime(
         request_project_password=hooks.request_project_password,
         request_vd_password=hooks.request_vd_password,
     )
+
+    def tell(text: str) -> None:
+        # Refusals and failures of the bus come from other threads too.
+        executor.submit(lambda: api.tell_refused(text))
+
+    connection.tell = tell
     api.operations = OperationsService(api)
     runtime = Runtime(api, executor, api.operations, project, connection, log)
     if master is not None:
