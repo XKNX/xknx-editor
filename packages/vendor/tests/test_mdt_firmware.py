@@ -24,6 +24,7 @@ from xknxeditor.vendor.mdt.firmware import (
     load_catalog,
     read_bsl_info,
     read_firmware,
+    reported_product,
     version_key,
 )
 
@@ -551,3 +552,108 @@ def test_versions_written_differently_are_the_same():
 def test_a_strange_version_is_refused_not_guessed(version):
     with pytest.raises(ValueError, match="Invalid firmware version"):
         version_key(version)
+
+
+# The two samples of real devices the repository has: an AKD-0424R.02 with firmware 4.10
+# (test_live_led_controller_identity_replies) and an AKH-0800 (recover, test_dossier.py).
+_LED = bytes.fromhex("213034323452ff020f4a")
+_HEATING = bytes.fromhex("2230383030ffff020f31")
+
+
+@pytest.mark.parametrize(
+    ("order", "reported"),
+    [
+        (_LED, "0424R"),
+        (_HEATING, "0800"),
+        (b"!0424RW\x02\x0f\x4a", "0424RW"),
+        # What is missing, empty or built in another way names nothing.
+        (None, None),
+        (b"", None),
+        (_LED[:9], None),
+        (_LED + b"\x00", None),
+        (bytes(8) + b"\x00\x4a", None),
+        (b"\xff" * 8 + b"\x00\x4a", None),
+        (b"\x00" + _LED[1:], None),
+        (b"\xff" + _LED[1:], None),
+        (b"AKD-0424R\x00", None),
+        (b"0424R\xff\xff\x02\x0f\x4a", None),
+        (b'"GT2TS\xff\x02\x0f\x4a', None),
+        (b"!0424\xffR\x02\x0f\x4a", None),
+        (b"!0424r\xff\x02\x0f\x4a", None),
+        (b"!04\xff\xff\xff\xff\x02\x0f\x4a", None),
+        (b"!0424R\xff\x00\x0f\x4a", None),
+        (b"!0424R\xff\xff\x0f\x4a", None),
+        (b"!0424RW1\x0f\x4a", None),
+    ],
+)
+def test_the_product_named_by_the_order_information(order, reported):
+    assert reported_product(order) == reported
+
+
+@pytest.mark.parametrize(
+    ("order", "product", "other"),
+    [
+        (_LED, "AKD-0424R.02", False),
+        (_LED, " akd-0424r.02 ", False),
+        # A newer hardware version, or a family of which only the code is known.
+        (_LED, "AKD-0424R.03", False),
+        (_LED, "AKD-0424R", False),
+        (_HEATING, "AKS-0800.03", False),
+        (_LED, "AKH-0800.03", True),
+        (_LED, " akh-0800.03 ", True),
+        (_HEATING, "AKD-0424R.02", True),
+        # Not in the firmware catalog, but the four digits differ.
+        (_LED, "AKS-1216.03", True),
+        (b"!1210\xff\xff\x02\x0f\x4a", "AKS-1216.03", True),
+        # Only letters differ: products of their own only when the catalog has both.
+        (_LED, "AKD-0424V.02", True),
+        (_LED, "AKD-0424W.02", False),
+        (b"!0424W\xff\x02\x0f\x4a", "AKD-0424R.02", False),
+        # Names built differently, such as those of colour variants.
+        (_LED, "BE-GT2TS.02", True),
+        (b"!1210\xff\xff\x02\x0f\x4a", "BE-GT2TS.02", False),
+        (b"!1600\xff\xff\x02\x0f\x4a", "BE-16000.01", False),
+        (b"!1210\xff\xff\x02\x0f\x4a", "BE-16000.01", False),
+        (_LED, "", False),
+        (_LED, "0424V", False),
+        (_LED, "My controller", False),
+        (None, "AKH-0800.03", False),
+        (bytes(8) + b"\x00\x4a", "AKH-0800.03", False),
+    ],
+)
+def test_another_product_is_only_told_when_it_is_clear(order, product, other):
+    info = FirmwareInfo(131, "4.10", order, None, None)
+    assert bundled_catalog().names_other_product(info, product) is other
+
+
+def test_another_order_number_of_the_same_hardware_is_the_same_product():
+    info = FirmwareInfo(131, "4.10", _LED, None, None)
+    catalog = bundled_catalog()
+    assert catalog.names_other_product(info, "AKH-0800.03", ["AKH-0600.03"])
+    assert not catalog.names_other_product(
+        info, "AKH-0800.03", ["AKH-0600.03", "AKD-0424R.02"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "other"),
+    [
+        # Of the AKD-0424R, as the order information says; unknown; of the project's
+        # AKH-0800; of a third product.
+        ("83000440", True),
+        ("01020304", True),
+        ("8300033a", False),
+        ("83000232", False),
+    ],
+)
+def test_an_identity_that_contradicts_the_order_information_is_not_clear(key, other):
+    info = FirmwareInfo(131, "4.10", _LED, None, None, bsl_info(key))
+    assert bundled_catalog().names_other_product(info, "AKH-0800.03") is other
+
+
+def test_a_hardware_both_products_have_is_not_clear():
+    base = bundled_catalog().for_product("AKD-0424R.02")[0]
+    info = FirmwareInfo(131, "4.10", _LED, None, None, bsl_info(base.hardware_key))
+    shared = FirmwareCatalog("test", (base, replace(base, product="AKH-0800.03")))
+    assert FirmwareCatalog("test", (base,)).names_other_product(info, "AKH-0800.03")
+    assert not shared.names_other_product(info, "AKH-0800.03")

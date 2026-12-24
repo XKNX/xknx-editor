@@ -206,6 +206,12 @@ def _damaged_catalog(editor):
     editor.store_catalog(b"{")
 
 
+def _another_product(editor):
+    """An AKH-0800.02 answers instead of the AKD-0424R.02."""
+    editor.device.properties[15] = bytes.fromhex("2230383030ffff020f31")
+    editor.device.identity = None
+
+
 @pytest.mark.parametrize(
     "prepare",
     [
@@ -214,6 +220,7 @@ def _damaged_catalog(editor):
         _identity_breaks_off,
         _without_version,
         _damaged_catalog,
+        _another_product,
     ],
 )
 async def test_a_read_over_mcp_gives_what_the_window_reads(
@@ -235,6 +242,9 @@ async def test_a_read_over_mcp_gives_what_the_window_reads(
         assert view == await _data(
             client, "project_get_mdt_firmware", device_address=ADDRESS
         )
+    other = prepare is _another_product
+    assert view["other_product"] is other
+    assert view["reported_product"] == ("0800" if other else None)
     # The time it was read is the only difference.
     assert view["read_at"] != by_window["read_at"]
     assert {**view, "read_at": None} == {**by_window, "read_at": None}

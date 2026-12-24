@@ -3982,6 +3982,9 @@ msgstr "Ikke fastslået"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Sammenligner enhedens hardware-/softwareidentitet med dette katalog. Installerer ikke firmware. Katalogimport: MDT Firmware Update .etsapp eller Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Et andet produkt svarede: enheden melder {reported}, projektet har {product}. Kontrollér den individuelle adresse og produktet."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Hardware-/softwareidentiteten kunne ikke fastslås. Læs enheden for at kontrollere kompatibiliteten."
 

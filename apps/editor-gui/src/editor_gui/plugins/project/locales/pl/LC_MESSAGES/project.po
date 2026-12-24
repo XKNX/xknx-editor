@@ -4043,6 +4043,9 @@ msgstr "Nie ustalono"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Porównuje identyfikator sprzętu/oprogramowania urządzenia z tym katalogiem. Nie instaluje oprogramowania układowego. Import katalogu: MDT Firmware Update .etsapp lub Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Odpowiedział inny produkt: urządzenie zgłasza {reported}, w projekcie jest {product}. Sprawdź adres indywidualny i produkt."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Nie udało się ustalić identyfikatora sprzętu/oprogramowania. Odczytaj urządzenie, aby sprawdzić zgodność."
 

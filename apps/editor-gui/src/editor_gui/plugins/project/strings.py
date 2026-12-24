@@ -856,6 +856,12 @@ class ProjectStrings:
         )
 
     @property
+    def MDT_FIRMWARE_OTHER_PRODUCT(self) -> str:
+        return _(
+            "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+        )
+
+    @property
     def MDT_FIRMWARE_STATUS(self) -> dict[str, str]:
         return {
             "hardware_identity_not_read": _(

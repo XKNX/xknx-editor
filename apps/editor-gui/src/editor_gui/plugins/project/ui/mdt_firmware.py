@@ -13,6 +13,7 @@ from editor_gui import file_dialogs
 from editor_gui.local_time import stamp_text
 from editor_gui.plugins.project.program_queue import OperationState
 from editor_gui.plugins.project.strings import S
+from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.vendor.mdt.firmware import MAX_ARCHIVE_SIZE
@@ -147,6 +148,14 @@ class MdtFirmwarePanel:
             imgui.text_wrapped(message)
         try:
             view = project.mdt_firmware(device.node_id)
+            if view["other_product"]:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(
+                    S.MDT_FIRMWARE_OTHER_PRODUCT.format(
+                        reported=view["reported_product"], product=view["product"]
+                    )
+                )
+                imgui.pop_style_color()
             for label, value in (
                 (S.CONFIGURE_ORDER_NUMBER, view["product"]),
                 (S.MDT_FIRMWARE_INSTALLED, view["installed_version"]),

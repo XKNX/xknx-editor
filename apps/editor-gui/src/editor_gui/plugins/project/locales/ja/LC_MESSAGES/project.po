@@ -3919,6 +3919,9 @@ msgstr "未確認"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "デバイスのハードウェア／ソフトウェア識別情報をこのカタログと比較します。ファームウェアはインストールしません。カタログのインポート: MDT Firmware Update .etsapp または Firmware.zip。"
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "別の製品が応答しました: デバイスの報告は {reported}、プロジェクトでは {product} です。個別アドレスと製品を確認してください。"
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "ハードウェア／ソフトウェア識別情報を確認できませんでした。互換性を確認するにはデバイスを読み取ってください。"
 

@@ -3982,6 +3982,9 @@ msgstr "I papërcaktuar"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Krahason identitetin e harduerit/softuerit të pajisjes me këtë katalog. Nuk instalon firmuer. Importi i katalogut: MDT Firmware Update .etsapp ose Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "U përgjigj një produkt tjetër: pajisja raporton {reported}, projekti ka {product}. Kontrolloni adresën individuale dhe produktin."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identiteti i harduerit/softuerit nuk mund të përcaktohej. Lexoni pajisjen për të kontrolluar përputhshmërinë."
 

@@ -4131,6 +4131,9 @@ msgstr "Ni določeno"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Primerja identiteto strojne/programske opreme naprave s tem katalogom. Ne namešča vdelane programske opreme. Uvoz kataloga: MDT Firmware Update .etsapp ali Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Odgovoril je drug izdelek: naprava sporoča {reported}, v projektu je {product}. Preverite fizični naslov in izdelek."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identitete strojne/programske opreme ni bilo mogoče določiti. Preberite napravo, da preverite združljivost."
 
