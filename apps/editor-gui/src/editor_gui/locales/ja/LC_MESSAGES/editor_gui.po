@@ -386,6 +386,14 @@ msgid "{count} more installation of the original file was not imported ({files})
 msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
 msgstr[0] "元のファイルにある他の{count}個のインストレーションはインポートされませんでした（{files}）。そのデバイスとグループアドレスは、ここにもエクスポートにも含まれません。元のファイルを保管しておいてください。"
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "元のファイルにある{count}台のデバイスはインポートされませんでした（{devices}）。ここにもエクスポートにも含まれません。元のファイルを保管しておいてください。"
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count}台のデバイスは、読み取れなかった一部のデータなしでインポートされました（{devices}）。プログラミングする前に確認してください。"
+
 msgid "For example: {examples}"
 msgstr "例：{examples}"
 
@@ -1768,6 +1776,9 @@ msgstr "{name} は開いているプロジェクトのファイルのため削�
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} を削除できませんでした: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} はここでは使用できません。別の名前を選択してください。"
 
 msgid "Delete File"
 msgstr "ファイルの削除"

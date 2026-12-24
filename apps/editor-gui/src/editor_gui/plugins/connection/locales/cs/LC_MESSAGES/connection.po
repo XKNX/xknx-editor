@@ -196,6 +196,18 @@ msgstr "Zastavit sběrnicový monitor"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Rozhraní vyžaduje KNX IP Secure, ale jeho hesla neobsahuje projekt ani načtený svazek klíčů."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Rozhraní není dostupné nebo neodpovídá."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Všechny tunely rozhraní jsou obsazené."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Rozhraní odmítlo připojení ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Rozhraní nepřijalo hesla pro KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Chyba: {error}"
 
@@ -214,8 +226,17 @@ msgstr "Verze jádra: {version}"
 msgid "Services: {services}"
 msgstr "Služby: {services}"
 
-msgid "Retry"
-msgstr "Zkusit znovu"
+msgid "Retry: {target}"
+msgstr "Zkusit znovu: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Toto nakonfigurované připojení bylo smazáno nebo byla změněna jeho adresa."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Toto připojení projektu bylo změněno nebo se již nepoužívá."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Rozhraní USB již není připojeno k počítači."
 
 msgid "Select Connection"
 msgstr "Vybrat připojení"
@@ -561,6 +582,24 @@ msgstr "Použít režim NAT"
 
 msgid "No configured connections yet."
 msgstr "Zatím žádná nakonfigurovaná připojení."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Toto je multicastová adresa. Žádné rozhraní ji nemůže mít."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Editor se nemůže připojit k adrese IPv6. Zadejte adresu IPv4 nebo název hostitele."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} bylo změněno i jinde, na {theirs}. OK ponechá položku tak, jak je zde."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} bylo jinde smazáno. OK položku znovu přidá."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} bylo zde smazáno, ale jinde změněno, proto je znovu v seznamu. OK položku ponechá."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekt už není otevřený. Připojení nebylo nastaveno jako jeho připojení."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adresa není IP adresa ani platný název hostitele."

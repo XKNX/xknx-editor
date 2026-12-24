@@ -10,6 +10,7 @@ can run in the background; the rest reads or writes a project's session.
 
 from __future__ import annotations
 
+import contextlib
 import io
 import zipfile
 from collections.abc import Collection, Iterable, Mapping
@@ -20,6 +21,8 @@ from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
     add_product_members,
     defined_programs,
+    is_manufacturer_file,
+    merge_manufacturer_xml,
     merge_members,
 )
 from xknxeditor.proj.core.product_prune import (
@@ -28,10 +31,13 @@ from xknxeditor.proj.core.product_prune import (
     describe_product_blob,
     product_blob_ids,
 )
+from xknxeditor.proj.core.zip_copy import join_members
 from xknxeditor.proj.models import ProductData
 
 # A row: the products of the program's hardware it has, and its members as a ZIP.
 Row = tuple[list[str], bytes]
+
+MASTER_XML = "knx_master.xml"
 
 
 def zip_members(members: Mapping[str, bytes]) -> bytes:
@@ -74,6 +80,54 @@ def stored_members(session: Session) -> dict[str, bytes]:
     ):
         members = merge_members(members, unzip_members(data))
     return members
+
+
+def stored_archive(session: Session, master_xml: bytes) -> bytes | None:
+    """The members of all rows (see :func:`stored_members`) with ``master_xml`` as their
+    ``knx_master.xml``, as :func:`zip_members` packs them; None without rows.
+
+    The rows are packed already, so what only one of them has, or all have alike (the application
+    programs, which are nearly all of the data), is copied as it is stored. Only the manufacturer
+    files that are merged from several rows, and the master, are packed here."""
+    blobs = [
+        data
+        for (data,) in session.query(ProductData.data).order_by(
+            ProductData.hardware2program_ref_id
+        )
+    ]
+    with contextlib.ExitStack() as stack:
+        rows = [
+            stack.enter_context(zipfile.ZipFile(io.BytesIO(data)))
+            for data in blobs
+            if data
+        ]
+        holders: dict[str, list[zipfile.ZipFile]] = {}
+        for row in rows:
+            for info in row.infolist():
+                if not info.is_dir():
+                    holders.setdefault(info.filename, []).append(row)
+        if not holders:
+            return None
+        packed: dict[str, bytes] = {}
+        if MASTER_XML not in holders:
+            packed[MASTER_XML] = master_xml
+        for name, having in holders.items():
+            if len(having) == 1 or not is_manufacturer_file(name):
+                continue
+            first = having[0].read(name)
+            merged = first
+            for row in having[1:]:
+                merged = merge_manufacturer_xml(merged, row.read(name))
+            if merged != first:
+                packed[name] = merged
+        new = stack.enter_context(zipfile.ZipFile(io.BytesIO(zip_members(packed))))
+        archive = join_members(
+            (new if name in packed else holders[name][0], name)
+            for name in sorted(holders.keys() | packed.keys())
+        )
+    if archive is not None:
+        return archive
+    return zip_members({MASTER_XML: master_xml, **stored_members(session)})
 
 
 def missing_programs(

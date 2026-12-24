@@ -196,6 +196,18 @@ msgstr "Programozatlan készülék (gyári alapértelmezett cím: 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Az interfész KNX IP Secure-t igényel, de sem a projekt, sem egy betöltött kulcskarika nem tartalmazza a jelszavait."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Az interfész nem érhető el, vagy nem válaszol."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Az interfész összes alagútja használatban van."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Az interfész elutasította a kapcsolatot ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Az interfész nem fogadta el a KNX IP Secure jelszavait."
+
 msgid "Error: {error}"
 msgstr "Hiba: {error}"
 
@@ -214,8 +226,17 @@ msgstr "Core verzió: {version}"
 msgid "Services: {services}"
 msgstr "Szolgáltatások: {services}"
 
-msgid "Retry"
-msgstr "Újra"
+msgid "Retry: {target}"
+msgstr "Újra: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Ezt a konfigurált kapcsolatot törölték, vagy megváltozott a címe."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "A projektnek ez a kapcsolata megváltozott, vagy már nincs használatban."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Az USB-interfész már nincs csatlakoztatva a számítógéphez."
 
 msgid "Select Connection"
 msgstr "Kapcsolat kiválasztása"
@@ -559,6 +580,24 @@ msgstr "NAT mód használata"
 
 msgid "No configured connections yet."
 msgstr "Még nincsenek konfigurált kapcsolatok."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Ez egy multicast cím. Egyetlen interfésznek sem lehet ilyen címe."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "A szerkesztő nem tud IPv6-címhez csatlakozni. Adjon meg egy IPv4-címet vagy gépnevet."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "A(z) {mine} máshol is módosult, erre: {theirs}. Az OK az itteni állapotában tartja meg a bejegyzést."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "A(z) {mine} máshol törölve lett. Az OK újra hozzáadja."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "A(z) {theirs} itt törölve lett, de máshol módosult, ezért ismét szerepel a listában. Az OK megtartja."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "A projekt már nincs megnyitva. A kapcsolat nem lett beállítva a projekt kapcsolataként."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "A cím sem nem IP-cím, sem nem érvényes állomásnév."

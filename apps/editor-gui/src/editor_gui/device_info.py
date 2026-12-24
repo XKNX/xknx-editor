@@ -244,6 +244,10 @@ def is_system_b(mask_version: int | None) -> bool:
     return mask_version is not None and mask_version & 0x0FFF == 0x07B0
 
 
+# The tables a device's links are in, as the lists of unread parts name them.
+_LINK_TABLES = ("group address table", "association table")
+
+
 async def _group_communication_tables(
     manager: ConnectionManager,
     programmer: DeviceProgrammer,
@@ -363,7 +367,13 @@ async def read_device_info(
                 info.group_communication_error = str(exc) or type(exc).__name__
             else:
                 info.group_objects = group_objects(tables)
-                info.group_objects_read = True
+                # Without its links, the device would seem to have no group address.
+                missing = [name for name in tables.unread if name in _LINK_TABLES]
+                info.group_objects_read = not missing
+                if missing:
+                    info.group_communication_error = (
+                        f"the device did not give its {' and '.join(missing)}"
+                    )
     finally:
         with contextlib.suppress(Exception):
             await manager.close()

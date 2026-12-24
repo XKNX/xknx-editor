@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 from collections.abc import Collection, Iterable, Iterator, Mapping
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.project.project_diff import (
@@ -25,13 +26,43 @@ _Link = tuple[str, bool, bool]
 _FLAGS = ("read", "write", "communication", "transmit", "update", "read_on_init")
 
 
+@dataclass(frozen=True)
+class ProjectRead:
+    """A project read once for a comparison: its ``snapshot``, and what its devices are compared
+    in detail from, so that a device that differs needs no reads of its own."""
+
+    snapshot: ProjectSnapshot
+    # The database row of each device by its id.
+    rows: Mapping[int, Any]
+    # The (group address id, is sending) of each link, by the group object's database id.
+    links: Mapping[int, list[tuple[int, bool]]]
+    # Each group address as it is shown, by its id.
+    addresses: Mapping[int, str]
+
+    def links_of(self, com_object_id: int) -> list[tuple[int, bool]]:
+        return self.links.get(com_object_id, [])
+
+    def address(self, group_address_id: int) -> str:
+        """The group address as it is shown, "" for one the project does not have."""
+        return self.addresses.get(group_address_id, "")
+
+
 def read_project_snapshot(svc: ProjectService, pid: str, name: str) -> ProjectSnapshot:
     """The devices and group addresses of the project ``pid`` as compared."""
+    return read_project(svc, pid, name).snapshot
+
+
+def read_project(svc: ProjectService, pid: str, name: str) -> ProjectRead:
+    """The project ``pid`` as compared, with what its devices are compared in detail from."""
     gas = svc.group_addresses(pid)
     address = {g.id: g.text for g in gas}
     acknowledged = svc.acknowledged_links(pid)
     links: dict[int, list[_Link]] = {}
+    link_ids: dict[int, list[tuple[int, bool]]] = {}
     for link in svc.device_links(pid):
+        link_ids.setdefault(link.com_object_id, []).append(
+            (link.group_address_id, link.is_sending)
+        )
         links.setdefault(link.com_object_id, []).append(
             (
                 address.get(link.group_address_id, ""),
@@ -40,12 +71,10 @@ def read_project_snapshot(svc: ProjectService, pid: str, name: str) -> ProjectSn
             )
         )
     flags_set = svc.com_object_flags_set(pid)
-    devices = tuple(
-        _device(svc, pid, row, links, flags_set)
-        for row in svc.devices(pid, with_contents=True)
-    )
+    rows = svc.devices(pid, with_contents=True)
+    devices = tuple(_device(svc, pid, row, links, flags_set) for row in rows)
     keys = svc.group_key_digests(pid)
-    return ProjectSnapshot(
+    snapshot = ProjectSnapshot(
         name=name,
         devices=devices,
         group_addresses={
@@ -66,6 +95,7 @@ def read_project_snapshot(svc: ProjectService, pid: str, name: str) -> ProjectSn
         },
         project_id=svc.project(pid).id,
     )
+    return ProjectRead(snapshot, {row.id: row for row in rows}, link_ids, address)
 
 
 def _datapoint_type(stored: str | None) -> str:

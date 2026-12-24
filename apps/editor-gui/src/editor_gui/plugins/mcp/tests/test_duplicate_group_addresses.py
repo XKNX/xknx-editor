@@ -72,7 +72,11 @@ async def test_every_tool_names_the_group_address_that_has_the_address(
             "name": "Pair",
         }
         linked = await _data(client, "project_link_com_objects", pairs=[pair])
-        assert linked == {"linked": 0, "errors": [f"Pair: {in_use}"]}
+        assert linked == {
+            "linked": 0,
+            "errors": [f"Pair: {in_use}"],
+            "already_linked": [],
+        }
         # In a batch, also after an operation that worked.
         batch = await _data(
             client, "project_batch", operations=[_create("1/1/1"), _create("1/1/3")]
@@ -223,4 +227,5 @@ async def test_two_pairs_with_one_address_name_the_group_address(
             "errors": [
                 f"B: group address 1/1/3 is already in use by 'A' (id {made.id})"
             ],
+            "already_linked": [],
         }

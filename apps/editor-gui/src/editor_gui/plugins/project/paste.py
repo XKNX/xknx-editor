@@ -23,6 +23,7 @@ from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import ProjectService as CoreService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.coupler_rules import PlacementRules
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.medium import MAX_LINES, MediumError
 from xknxeditor.proj.core.paste import (
@@ -75,6 +76,10 @@ CopyDevice = Callable[[Device, int | None, int | None, int | None], int | None]
 # Lets the plug-in data of the copy (by id) of a device hold the group addresses the copy links:
 # by the id of one the source links that of the copy.
 CopyGroups = Callable[[Device, int, Mapping[int, int]], None]
+# Whether the product data a copy of the device is made with is there.
+HasProductData = Callable[[Device], bool]
+# What decides where a device of the hardware program (its ref id) may go.
+RulesOf = Callable[[str | None], PlacementRules]
 
 # The fields a copy takes over from its source, per kind.
 _DEVICE_FIELDS = (
@@ -170,6 +175,7 @@ class PasteError(Exception):
     topology does not allow it, ``medium`` says how), or for an Extended Copy whose losses were
     not accepted "lost_group_addresses" (not every new group address finds an address, the
     copies would not link those), "lost_devices" (on Powerline, a group address a copy would link is too high),
+    "lost_product_data" (that of a device is missing, it cannot be copied),
     "lost_segments" (a line has room for no further segment), "lost_lines" or "lost_areas"
     (no line or area number left). "target": the elements may not go there, ``text`` says why."""
 
@@ -196,6 +202,8 @@ def paste_error_text(error: PasteError) -> str:
         return S.COPY_LOST_ASSOCIATIONS
     if error.reason == "lost_devices":
         return S.COPY_LOST_DEVICES
+    if error.reason == "lost_product_data":
+        return S.COPY_LOST_PRODUCT_DATA
     if error.reason == "lost_segments":
         return S.COPY_LOST_SEGMENTS
     if error.reason == "lost_lines":
@@ -217,7 +225,9 @@ class Paster:
     """Makes the copies of one paste (see the module) through the project service ``core``.
     ``pid`` is the open project, ``installation`` its installation, ``style`` its group
     address style; ``copy_device`` makes a device (see :data:`CopyDevice`), ``copy_groups``
-    completes it once it is linked (see :data:`CopyGroups`)."""
+    completes it once it is linked (see :data:`CopyGroups`); ``has_product_data`` and
+    ``placement_rules`` tell beforehand what becomes of a copy, ``ip_routers`` which devices are
+    KNXnet/IP routers."""
 
     def __init__(
         self,
@@ -228,6 +238,9 @@ class Paster:
         style: GroupAddressStyle,
         copy_device: CopyDevice,
         copy_groups: CopyGroups,
+        has_product_data: HasProductData,
+        placement_rules: RulesOf,
+        ip_routers: Callable[[], set[int]],
     ) -> None:
         self._core = core
         self._pid = pid
@@ -237,6 +250,9 @@ class Paster:
         self._style = style
         self._copy_device = copy_device
         self._copy_groups = copy_groups
+        self.has_product_data = has_product_data
+        self.placement_rules = placement_rules
+        self.ip_routers = ip_routers
 
     @functools.cached_property
     def _early_flags(self) -> dict[int, set[str]]:
