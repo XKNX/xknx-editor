@@ -180,7 +180,7 @@ from xknxeditor.proj.core.events import (
     stored_completion_status,
 )
 from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
-from xknxeditor.proj.core.function_detect import LinkedObject, detect_loads
+from xknxeditor.proj.core.function_detect import LinkedObject, detect_loads, may_be_load
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.ga_export import (
     GaExport,
@@ -219,6 +219,7 @@ from xknxeditor.proj.core.ip_settings import (
     check_values,
     parse_ipv4,
 )
+from xknxeditor.proj.core.knxproj_export import relidref
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
     defined_programs,
@@ -244,6 +245,7 @@ from xknxeditor.proj.core.medium import (
     sub_segment_media,
 )
 from xknxeditor.proj.core.modified import project_timestamp, stamp_project
+from xknxeditor.proj.core.object_tree import group_object_channels
 from xknxeditor.proj.core.paste import Allocation, place_range
 from xknxeditor.proj.core.product_data import (
     Row,
@@ -498,10 +500,9 @@ class FunctionInfo:
 
 @dataclass(frozen=True)
 class GroupObjectFacts:
-    """What the application says about a group object. The project stores most of it for the linked
-    objects of an imported device only, not for the others nor for a device added in the editor."""
+    """What the application says about a group object. The project stores it for the linked objects
+    of an imported device only, not for the others nor for a device added in the editor."""
 
-    channel_id: str | None
     datapoint_type: str | None
     communication: bool
     read: bool
@@ -812,6 +813,7 @@ class DeviceLinkInfo:
 
 def _linked_object(
     row: ComObject,
+    channel_id: str | None,
     links: tuple[tuple[int, str | None, bool], ...],
     facts: Mapping[int, GroupObjectFacts],
 ) -> LinkedObject:
@@ -826,8 +828,7 @@ def _linked_object(
     number = re.search(r"O-([\d-]*\d)", row.ref_id)
     return LinkedObject(
         device_id=row.device_id,
-        # The application's first: an import stores it for some objects of a channel only.
-        channel_id=(known.channel_id if known else None) or row.channel_id,
+        channel_id=channel_id,
         order=(*map(int, number.group(1).split("-")),) if number else (),
         datapoint_type=row.datapoint_type_override
         or (known.datapoint_type if known else None),
@@ -3110,12 +3111,15 @@ class ProjectService:
         installation: int,
         facts: Mapping[int, GroupObjectFacts] | None = None,
         not_rail_mounted: Collection[int] = (),
+        read_channels: Callable[[int], Mapping[int, str]] | None = None,
     ) -> list[FunctionCandidate]:
         """The lights and blinds the actuator channels control, as building functions to create
         (see :mod:`.function_detect` for what counts as one). ``facts`` are those of the
-        application by group object id: its channels, and the flags and datapoint types the
-        project does not store;
-        ``not_rail_mounted`` the devices known not to be made for a DIN rail.
+        application by group object id, for what the project does not store;
+        ``not_rail_mounted`` the devices known not to be made for a DIN rail. ``read_channels``
+        gives the channels of a device (by id) from its application, by group object id, relative
+        to the application. That can take long: it is only asked for a device that may control a
+        load and has linked objects whose channel the project does not know.
 
         The room is that of the devices that send the commands, a push button mostly. An actuator
         that is not made for a DIN rail counts with its own room as well, a device in a cabinet
@@ -3153,21 +3157,60 @@ class ProjectService:
             links.setdefault(link.com_object_id, []).append(
                 (ga.id, ga.datapoint_type, link.is_sending)
             )
-        objects = [
-            _linked_object(row, tuple(links.get(row.id, ())), facts or {})
-            for row in session.query(ComObject)
+        devices = {
+            device.id: device
+            for device in session.query(Device).options(selectinload(Device.space))
+        }
+        by_device: dict[int, list[tuple[int, LinkedObject]]] = {}
+        # The devices with a linked object whose channel is not known.
+        unknown: set[int] = set()
+        trees: dict[int, dict[str, str | None]] = {}
+        for row in (
+            session.query(ComObject)
             .filter(ComObject.device_id.in_(in_installation))
             .order_by(ComObject.id)
-        ]
+        ):
+            channel_id = row.channel_id
+            if not channel_id:
+                # An import stores it for some objects only; the tree of the device has all.
+                if row.device_id not in trees:
+                    trees[row.device_id] = group_object_channels(
+                        devices[row.device_id].group_object_tree
+                    )
+                instance = row.instance_ref_id or relidref(row.ref_id)
+                channel_id = trees[row.device_id].get(instance)
+                if row.id in links and instance not in trees[row.device_id]:
+                    unknown.add(row.device_id)
+            by_device.setdefault(row.device_id, []).append(
+                (
+                    row.id,
+                    _linked_object(
+                        row, channel_id, tuple(links.get(row.id, ())), facts or {}
+                    ),
+                )
+            )
+        objects: list[LinkedObject] = []
+        # By program, so that each application is loaded once.
+        for device_id, own in sorted(
+            by_device.items(),
+            key=lambda item: devices[item[0]].hardware2program_ref_id or "",
+        ):
+            channels: Mapping[int, str] = {}
+            if (
+                read_channels is not None
+                and device_id in unknown
+                and any(may_be_load(obj) for _id, obj in own)
+            ):
+                channels = read_channels(device_id)
+            objects.extend(
+                replace(obj, channel_id=channels.get(object_id, obj.channel_id))
+                for object_id, obj in own
+            )
         # The devices sending on each group address, with the channel they do it from.
         senders: dict[int, set[tuple[int, str | None]]] = {}
         for obj in objects:
             if obj.sends and (ga_id := obj.sending_address) is not None:
                 senders.setdefault(ga_id, set()).add((obj.device_id, obj.channel_id))
-        devices = {
-            device.id: device
-            for device in session.query(Device).options(selectinload(Device.space))
-        }
 
         def room_of(device_id: int) -> CandidateRoom | None:
             space = devices[device_id].space

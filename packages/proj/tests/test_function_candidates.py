@@ -140,6 +140,51 @@ def test_a_light_with_a_colour_temperature() -> None:
     ]
 
 
+def _tunable_white(**linked: int) -> list[LinkedObject]:
+    """The channel of a tunable white lamp in OpenKNX's LED module, linked as ``linked`` says. Its
+    lock is typed as a state, and both listens and sends."""
+    objects = [
+        ("switch", SWITCH, COMMAND),
+        ("at_once", SWITCH, COMMAND),
+        ("boost", SWITCH, COMMAND),
+        ("state", STATE, TELLS),
+        ("lock", STATE, TOGGLE),
+        ("lock_state", STATE, TELLS),
+        ("value", PERCENT, COMMAND),
+        ("dim", DIM, COMMAND),
+        ("value_state", PERCENT, TELLS),
+        ("temperature", "DPST-7-600", COMMAND),
+        ("dim_temperature", DIM, COMMAND),
+        ("temperature_state", "DPST-7-600", TELLS),
+        ("night", SWITCH, COMMAND),
+        ("scene", "DPST-17-1", COMMAND),
+    ]
+    return [
+        _object(linked.get(name), dpt, flags, order=order)
+        for order, (name, dpt, flags) in enumerate(objects)
+    ]
+
+
+def test_a_tunable_white_lamp_with_a_lock() -> None:
+    light = (
+        FT_DIM,
+        {
+            1: "SwitchOnOff",
+            2: "DimmingValue",
+            3: "InfoOnOff",
+            4: "InfoDimmingValue",
+        },
+    )
+    links = {"switch": 1, "value": 2, "state": 3, "value_state": 4}
+    assert _found(*_tunable_white(**links)) == [light]
+    # Its lock is none of them, linked or not.
+    assert _found(*_tunable_white(**links, lock=8, lock_state=9, night=7)) == [light]
+    # The state of the lock alone is not that of the lamp.
+    assert _found(*_tunable_white(switch=1, lock_state=9)) == [
+        (FT_SWITCH, {1: "SwitchOnOff"})
+    ]
+
+
 def test_a_blind() -> None:
     assert _found(
         _object(1, MOVE, COMMAND),
@@ -211,6 +256,10 @@ def test_a_blind() -> None:
             id="push button for a blind with its lock first",
         ),
         pytest.param(
+            [_object(9, SWITCH, COMMAND), _object(1, MOVE, TELLS, order=1)],
+            id="push button for a blind that can be read, with its lock first",
+        ),
+        pytest.param(
             [_object(1, SWITCH, COMMAND), _object(2, PERCENT, TELLS)],
             id="heating valve",
         ),
@@ -231,9 +280,10 @@ def test_a_blind() -> None:
         ),
         pytest.param(
             [
-                _object(1, SWITCH, COMMAND),
-                _object(2, STATE, TELLS),
-                _object(3, STATE, TELLS),
+                _object(1, SWITCH, COMMAND, order=0),
+                _object(2, STATE, TELLS, order=1),
+                _object(3, SWITCH, COMMAND, order=2),
+                _object(4, STATE, TELLS, order=3),
             ],
             id="several lights",
         ),
@@ -525,23 +575,81 @@ def test_window_contact_and_push_button_give_no_function(project: _Project) -> N
     assert project.candidates() == []
 
 
+def _objects_of(project: _Project, device_id: int) -> list[ComObject]:
+    session = project.svc._state(project.pid).session
+    return session.query(ComObject).filter_by(device_id=device_id).all()
+
+
 def test_facts_of_the_application_fill_what_the_project_lacks(
     project: _Project,
 ) -> None:
     light = project.ga("1/0/1", "Light")
-    actuator = project.device([(light, "DPT-1", None)], space=None, channel=None)
+    actuator = project.device([(light, "DPT-1", None)], space=None)
     assert project.candidates() == []
-    session = project.svc._state(project.pid).session
-    com_object = session.query(ComObject).filter_by(device_id=actuator).one()
+    (com_object,) = _objects_of(project, actuator)
     facts = GroupObjectFacts(
-        "CH-7", SWITCH, communication=True, read=False, write=True, transmit=False
+        SWITCH, communication=True, read=False, write=True, transmit=False
     )
-    (found,) = project.candidates(facts={com_object.id: facts})
-    assert found.channel_id == "CH-7"
+    assert len(project.candidates(facts={com_object.id: facts})) == 1
     # What the project stores goes first.
     com_object.transmit_flag = True
-    session.commit()
+    project.svc._state(project.pid).session.commit()
     assert project.candidates(facts={com_object.id: facts}) == []
+
+
+def test_channels_come_from_the_tree_of_the_device(project: _Project) -> None:
+    """An import stores the channel for some objects only, the tree lists all of them."""
+    light, state = project.ga("1/0/1", "Light"), project.ga("1/0/2", "State")
+    device_id = project.device(
+        [(light, SWITCH, COMMAND), (state, SWITCH, TELLS)], space=None, channel=None
+    )
+    session = project.svc._state(project.pid).session
+    device = session.get(Device, device_id)
+    assert device is not None
+    device.group_object_tree = (
+        '<GroupObjectTree><Nodes><Node Type="Channel" RefId="CH-1" '
+        'GroupObjectInstances="O-0_R-1"><Nodes><Node Type="Folder" RefId="PB-1" '
+        'GroupObjectInstances="O-1_R-1" /></Nodes></Node></Nodes></GroupObjectTree>'
+    )
+    _objects_of(project, device_id)[1].channel_id = "CH-1"
+    session.commit()
+
+    def never(_device_id: int) -> dict[int, str]:
+        raise AssertionError("the channels are known")
+
+    (found,) = project.candidates(read_channels=never)
+    assert found.channel_id == "CH-1"
+    assert found.roles == ["SwitchOnOff", "InfoOnOff"]
+
+    # Objects listed outside a channel are in none, which is known as well.
+    _objects_of(project, device_id)[1].channel_id = None
+    device.group_object_tree = (
+        '<GroupObjectTree GroupObjectInstances="O-0_R-1 O-1_R-1" />'
+    )
+    session.commit()
+    assert project.candidates(read_channels=never) == []
+
+
+def test_the_application_is_only_asked_for_what_may_be_a_load(
+    project: _Project,
+) -> None:
+    light, state = project.ga("1/0/1", "Light"), project.ga("1/0/2", "State")
+    actuator = project.device(
+        [(light, SWITCH, COMMAND), (state, SWITCH, TELLS)], space=None, channel=None
+    )
+    project.device([(light, SWITCH, BUTTON)], space=None, channel=None)
+    known = project.device([(state, SWITCH, COMMAND)], space=None)
+    asked: list[int] = []
+
+    def read(device_id: int) -> dict[int, str]:
+        asked.append(device_id)
+        return {o.id: "CH-7" for o in _objects_of(project, device_id)}
+
+    (found,) = project.candidates(read_channels=read)
+    assert (found.device_id, found.channel_id) == (actuator, "CH-7")
+    assert found.roles == ["SwitchOnOff", "InfoOnOff"]
+    assert asked == [actuator]
+    assert known not in asked
 
 
 def test_the_number_of_an_object_says_which_is_first(project: _Project) -> None:
@@ -559,27 +667,6 @@ def test_the_number_of_an_object_says_which_is_first(project: _Project) -> None:
     )
     session.commit()
     assert project.candidates() == []
-
-
-def test_the_channel_of_the_application_goes_first(project: _Project) -> None:
-    """An import stores the channel for some objects only, and writes it differently."""
-    light, state = project.ga("1/0/1", "Light"), project.ga("1/0/2", "State")
-    device = project.device(
-        [(light, SWITCH, COMMAND), (state, SWITCH, TELLS)], space=None, channel="CH-1"
-    )
-    session = project.svc._state(project.pid).session
-    first, second = session.query(ComObject).filter_by(device_id=device)
-    second.channel_id = None
-    session.commit()
-    (found,) = project.candidates()
-    assert found.roles == ["SwitchOnOff"]
-
-    channel = GroupObjectFacts(
-        "M-1_CH-1", SWITCH, communication=False, read=False, write=False, transmit=False
-    )
-    (found,) = project.candidates(facts={first.id: channel, second.id: channel})
-    assert found.channel_id == "M-1_CH-1"
-    assert found.roles == ["SwitchOnOff", "InfoOnOff"]
 
 
 def test_an_address_marked_central_in_the_project(project: _Project) -> None:

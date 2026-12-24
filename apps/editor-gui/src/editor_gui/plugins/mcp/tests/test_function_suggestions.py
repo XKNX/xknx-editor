@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_gui.device import Device as EditorDevice
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
@@ -340,9 +341,11 @@ async def test_devices_not_for_a_din_rail_are_told_from_the_catalog(
         seen: list[set[int]] = []
         original = project._svc.function_candidates
 
-        def spy(pid: str, installation: int, facts: Any, not_rail: set[int]) -> Any:
+        def spy(
+            pid: str, installation: int, facts: Any, not_rail: set[int], read: Any
+        ) -> Any:
             seen.append(not_rail)
-            return original(pid, installation, facts, not_rail)
+            return original(pid, installation, facts, not_rail, read)
 
         monkeypatch.setattr(project._svc, "function_candidates", spy)
         project.function_candidates()
@@ -359,7 +362,7 @@ async def test_an_actuator_added_in_the_editor(tmp_path: Path) -> None:
         await _link(client, _ref(1, 0), "1/0/8", "Lamp")
         (item,) = (await _data(client, _SUGGEST))["items"]
         assert item["name"] == "Lamp"
-        assert item["channel_id"] == f"{_PROGRAM}_MD-1_M-100_MI-1_CH-1"
+        assert item["channel_id"] == "MD-1_M-100_MI-1_CH-1"
 
         await _import_again(client, tmp_path)
         assert [i["name"] for i in (await _data(client, _SUGGEST))["items"]] == ["Lamp"]
@@ -368,9 +371,15 @@ async def test_an_actuator_added_in_the_editor(tmp_path: Path) -> None:
         assert [i["name"] for i in (await _data(client, _SUGGEST))["items"]] == ["Lamp"]
 
 
+def _never(_node_id: int) -> dict[int, str]:
+    raise AssertionError("the channels are stored")
+
+
 async def test_an_imported_push_button_linked_with_the_state_only(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """Its channels are stored with it: its application is not needed for them, which would take
+    long in a big project."""
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
@@ -378,22 +387,24 @@ async def test_an_imported_push_button_linked_with_the_state_only(
         await _link(client, _ref(1, 1), "1/0/9", "Scene LED")
         assert project.function_candidates() == []
         await _import_again(client, tmp_path)
-        assert project.function_candidates() == []
+        with monkeypatch.context() as patch:
+            patch.setattr(project, "_read_channels", _never)
+            assert project.function_candidates() == []
 
 
 async def test_a_device_whose_channels_cannot_be_read_does_not_hide_the_others(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.project.service_mixins import functions
-
-    def broken(_device: object) -> dict[str, str]:
+    def broken(_device: EditorDevice) -> list[Any]:
         raise LookupError("product data missing")
 
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:
         house = _House(client, project)
         await house.build(tmp_path)
-        monkeypatch.setattr(functions, "_channels", broken)
+        monkeypatch.setattr(EditorDevice, "get_ui", broken)
+        assert project._read_channels(house.button) == {}
+        assert project._read_channels(9999) == {}
         assert len(await house.suggested()) == 2
 
 

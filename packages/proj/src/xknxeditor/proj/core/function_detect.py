@@ -2,12 +2,11 @@
 
 An actuator's channel is recognised by two things about its group objects for commands (switching,
 dimming, up/down). The first of them only listens, that of a push button or a window contact
-sends. And one that sends tells the state: it does not listen, and on a channel that is only
-switched it can be read. Neither is enough alone: a push button that can be read and shows the
-state has the flags of an actuator, and a presence detector may have the object that locks it
-before its output. That a channel has the
-object it is for first, and those for the state after it, is how products are made and not a rule
-of KNX. The datapoint type says which command it is, and with the direction it gives the role of
+sends. And on a channel that is only switched, one that sends tells the state: it can be read and
+does not listen. Neither is enough alone: a push button that can be read and shows the state has
+the flags of an actuator, and a presence detector may have the object that locks it before its
+output. That a channel has the object it is for first, and those for the state after it, is how
+products are made and not a rule of KNX. The datapoint type says which command it is, and with the direction it gives the role of
 each group address in the function (see :mod:`.function_roles`).
 
 Lights and blinds only, and in doubt nothing: a flag or a datapoint type that is not known, or a
@@ -32,7 +31,9 @@ _VALUE = frozenset({(5, 1)})
 _MOVE = frozenset({(1, 8)})
 _STEP = frozenset({(1, 7), (1, 10)})
 _BLIND_CONTROL = frozenset({(3, 8)})
-_COMMANDS = _SWITCH | _DIM | _VALUE | _MOVE | _STEP | _BLIND_CONTROL
+# Those only an actuator receives: they have no state of the same type.
+_ACTUATOR = _DIM | _MOVE | _STEP | _BLIND_CONTROL
+_COMMANDS = _SWITCH | _VALUE | _ACTUATOR
 # The state of a switched output: "switch" or "state".
 _SWITCH_STATE = frozenset({(1, 1), (1, 11)})
 
@@ -139,19 +140,22 @@ def _channel(
     def received(types: frozenset[tuple[int, int]]) -> list[LinkedObject]:
         return [o for o in objects if o.only_receives and o.has_type(types)]
 
-    # No push button and no detector receives these.
     dims = received(_DIM)
-    actuator = bool(dims) or bool(received(_MOVE | _STEP | _BLIND_CONTROL))
-    for obj in objects:
-        if not obj.sends:
-            continue
-        # A state is not listened to, and mostly it can be read. The output of a presence detector
-        # cannot, and its lock may come before it.
-        command = obj.has_type(_COMMANDS)
-        if obj.write and (command or obj.has_type(_SWITCH_STATE)):
-            return None
-        if command and obj.read is False and not actuator:
-            return None
+    if not received(_ACTUATOR):
+        # Only switched, or set to a value: a push button or a detector can look the same when an
+        # object that locks it comes before its output. What it sends has to be a state, which can
+        # be read and does not listen.
+        for obj in objects:
+            if not obj.sends:
+                continue
+            command = obj.has_type(_COMMANDS)
+            if command and (obj.write or obj.read is False or obj.has_type(_ACTUATOR)):
+                return None
+            if obj.write and obj.links and obj.has_type(_SWITCH_STATE):
+                return None
+
+    def tells(types: frozenset[tuple[int, int]]) -> list[LinkedObject]:
+        return [o for o in objects if o.sends and not o.write and o.has_type(types)]
 
     def linked(found: list[LinkedObject]) -> list[LinkedObject]:
         return [o for o in found if o.links][:1]
@@ -163,12 +167,7 @@ def _channel(
     switch = linked(received(_SWITCH))
     value = main(received(_VALUE))
     move, control = linked(received(_MOVE)), linked(received(_BLIND_CONTROL))
-    switched = [
-        ga
-        for o in objects
-        if o.sends and o.has_type(_SWITCH_STATE) and (ga := o.sending_address)
-    ]
-    percent = [o.sending_address for o in objects if o.sends and o.has_type(_VALUE)]
+    percent = [o.sending_address for o in tells(_VALUE)]
     if move or control:
         # A blind and a light on one channel, or several blinds: not one load.
         if switch or dims or len(percent) > 2:
@@ -193,9 +192,18 @@ def _channel(
                 if ga is not None
             ],
         )
-    if len(switched) > 1:
+    switched = tells(_SWITCH_STATE)
+    if not dims and all(
+        sum(bool(o.links) for o in found) > 1 for found in (received(_SWITCH), switched)
+    ):
+        # Several lights. A lamp that is dimmed has more of them of its own (a lock, a night light).
         return None
-    states = [("InfoOnOff", ga) for ga in switched]
+    # The next state may be that of a lock.
+    states = [
+        ("InfoOnOff", ga)
+        for o in main(switched)
+        if (ga := o.sending_address) is not None
+    ]
     shown = percent[0] if percent else None
     dim = main(dims)
     if dim or (switch and (value or (dims and shown is not None))):
@@ -218,6 +226,11 @@ def _channel(
             device_id, channel_id, FT_SWITCH, [("SwitchOnOff", switch[0])], states
         )
     return None
+
+
+def may_be_load(obj: LinkedObject) -> bool:
+    """Whether ``obj`` can be what commands a light or blind, whatever its channel is."""
+    return bool(obj.links) and obj.only_receives and obj.has_type(_COMMANDS)
 
 
 def detect_loads(

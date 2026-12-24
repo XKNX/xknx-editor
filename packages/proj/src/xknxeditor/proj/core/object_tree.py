@@ -53,6 +53,29 @@ def _fill(
         _fill(sub, child, texts)
 
 
+def group_object_channels(stored: str) -> dict[str, str | None]:
+    """The channel of each object the stored tree lists, by its relative id: the nearest one above
+    it, None for an object in none."""
+    if not stored:
+        return {}
+    try:
+        root = ET.fromstring(stored)
+    except ET.ParseError:
+        return {}
+    channels: dict[str, str | None] = {}
+
+    def walk(element: ET.Element, channel: str | None) -> None:
+        if element.get("Type") == "Channel":
+            channel = element.get("RefId")
+        for instance in (element.get("GroupObjectInstances") or "").split():
+            channels.setdefault(instance, channel)
+        for child in element:
+            walk(child, channel)
+
+    walk(root, None)
+    return channels
+
+
 def _stored_texts(stored: str) -> dict[tuple[str, str], str]:
     """The ``Text`` of each node of the stored tree, by type and id."""
     if not stored:
