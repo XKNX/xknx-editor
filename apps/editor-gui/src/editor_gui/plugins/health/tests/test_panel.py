@@ -45,7 +45,7 @@ class _Service:
         self.hidden: set[str] = set()
         self.exported: list[Finding] | None = None
 
-    def findings(self) -> list[Finding]:
+    def findings(self, *, late: bool = False) -> list[Finding]:
         return self._findings
 
     def hidden_checks(self) -> frozenset[str]:

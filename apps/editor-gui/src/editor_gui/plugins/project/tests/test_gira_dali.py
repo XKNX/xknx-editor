@@ -601,6 +601,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _joint_devices=lambda device: [device],
         _render_native_confirmation=lambda _device: None,
         _ready=lambda _device: True,
+        _object_jump=None,
         _ui_derived_tables=lambda _ui: (0, []),
         _render_dali=None,
         _render_siemens_dali=None,

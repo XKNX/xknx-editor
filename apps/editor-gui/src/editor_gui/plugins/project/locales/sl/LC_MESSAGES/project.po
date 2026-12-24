@@ -1089,6 +1089,9 @@ msgstr "Proizvajalec to napravo konfigurira s svojim pogovornim oknom vtičnika;
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Proizvajalec to napravo programira s svojim vtičnikom; tukaj se uporablja standardno programiranje."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Proizvajalec to napravo programira s svojim vtičnikom, ki lahko vanjo zapiše več kot standardno programiranje. Standardno programiranje zadostuje samo, če je bila naprava že programirana z vtičnikom in od takrat ni bila izpraznjena."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Proizvajalec del podatkov te naprave upravlja s svojim vtičnikom, ki tukaj ni na voljo."
 
@@ -1568,6 +1571,9 @@ msgstr "Gesli se ne ujemata."
 
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Projekt z napravami KNX Secure potrebuje geslo: ščiti njihove ključe v projektu in v njegovih izvozih."
+
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Zgodovina tega projekta še vedno vsebuje ključe naprav KNX Secure. Brez gesla bi bili berljivi v projektni datoteki."
 
 msgid "The other project is protected with a password. Enter it to compare:"
 msgstr "Drugi projekt je zaščiten z geslom. Vnesite ga za primerjavo:"
@@ -3033,6 +3039,13 @@ msgstr "Ni več prostega skupinskega naslova."
 
 msgid "The project has no such group object."
 msgstr "Projekt nima tega komunikacijskega objekta."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} povezava ni bila ustvarjena:"
+msgstr[1] "{count} povezavi nista bili ustvarjeni:"
+msgstr[2] "{count} povezave niso bile ustvarjene:"
+msgstr[3] "{count} povezav ni bilo ustvarjenih:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -6136,6 +6149,15 @@ msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere na
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Ponovni zagon je bil poslan, vendar ga naprava ni potrdila. Nekatere naprave ta ukaz prezrejo, druge se znova zaženejo brez potrditve, zato preverite napravo. Če se naprava ni znova zagnala, uporabite »{button}«."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Ponovni zagon je bil poslan, vendar je bila povezava motena. Preverite, ali se je naprava znova zagnala, in če se ni, jo znova zaženite."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Postopek je končan, vendar je bila povezava ob ponovnem zagonu naprave motena. Preverite, ali se je naprava znova zagnala. Če se ni, uporabite »{button}«."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Postopek je končan, vendar naprava ni izvedla ponovnega zagona in deluje naprej kot prej. Uporabite »{button}«. Če to ne pomaga, napravo za trenutek odklopite z vodila."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Naprava je zavrnila ponastavitev (koda napake {code})."
 
@@ -6160,6 +6182,9 @@ msgstr "Lokalna kopija urejevalnika za {home} je poškodovana, zato je bila odpr
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ni dosegljiva. Namesto nje je bila odprta lokalna kopija urejevalnika."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Urejevalnik ne more pisati v mapo {path}, zato lahko dela samo z lokalno kopijo projekta. Vaše spremembe ostanejo v tej kopiji, dokler v mapo ne bo mogoče pisati. Če želite projekt shraniti drugam, uporabite ukaz {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projekta ni bilo mogoče zapisati v {home}: {error}\nVaše spremembe ostanejo v lokalni kopiji urejevalnika. Za nov poskus odprite projekt in ga zaprite."
 
@@ -6172,20 +6197,14 @@ msgstr "Povezano: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pari, ki že imajo skupen skupinski naslov, se izpustijo, razen če vnesete novega."
 
-msgid "Switch Programming LED On"
-msgstr "Vklopi LED za programiranje"
+msgid "Switch Programming Mode On"
+msgstr "Vklopi način programiranja"
 
-msgid "Switch Programming LED Off"
-msgstr "Izklopi LED za programiranje"
+msgid "Switch Programming Mode Off"
+msgstr "Izklopi način programiranja"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Pokaže, katera od več naprav je ta. Dokler LED za programiranje sveti, je naprava v načinu programiranja. LED ugasne sama po 10 minutah, pred prenosom ter ko prekinete povezavo, zaprete projekt ali program."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Najprej se izklopi LED za programiranje naprave {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "LED za programiranje sveti in ugasne čez {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Naprava je v načinu programiranja, njena LED za programiranje sveti. Konča se čez {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če še sveti, lahko naprava prevzame naslednji dodeljeni fizični naslov. Preverite LED na napravi."
@@ -6195,12 +6214,6 @@ msgstr "LED za programiranje naprave {device} sveti in je ni bilo mogoče izklop
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED za programiranje naprave {address} od tukaj ni mogoče preklopiti: urejevalnik ne ve, kako se to naredi pri tej vrsti naprave ({mask}). Namesto tega pritisnite tipko za programiranje na napravi."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Ni mogoče, dokler se operacija na vodilu izvaja ali čaka"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Vklopljeno je »Blokiraj pisanje na vodilo« (Nastavitve > Povezava)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena, in lahko prevzame naslov, namenjen drugi napravi. Preverite LED na napravi in poskusite znova."
@@ -6258,6 +6271,83 @@ msgstr "Ustvarjeno bo: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Brez prostora: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Premik {count} skupinskega naslova"
+msgstr[1] "Premik {count} skupinskih naslovov"
+msgstr[2] "Premik {count} skupinskih naslovov"
+msgstr[3] "Premik {count} skupinskih naslovov"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Odstranitev {count} skupinskega naslova"
+msgstr[1] "Odstranitev {count} skupinskih naslovov"
+msgstr[2] "Odstranitev {count} skupinskih naslovov"
+msgstr[3] "Odstranitev {count} skupinskih naslovov"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Nastavitev podatkovnega tipa {count} skupinskega naslova"
+msgstr[1] "Nastavitev podatkovnega tipa {count} skupinskih naslovov"
+msgstr[2] "Nastavitev podatkovnega tipa {count} skupinskih naslovov"
+msgstr[3] "Nastavitev podatkovnega tipa {count} skupinskih naslovov"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskega naslova:"
+msgstr[1] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskih naslovov:"
+msgstr[2] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskih naslovov:"
+msgstr[3] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskih naslovov:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinski naslov"
+msgstr[1] "{count} skupinska naslova"
+msgstr[2] "{count} skupinski naslovi"
+msgstr[3] "{count} skupinskih naslovov"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Izbran {count} skupinski naslov"
+msgstr[1] "Izbrana {count} skupinska naslova"
+msgstr[2] "Izbrani {count} skupinski naslovi"
+msgstr[3] "Izbranih {count} skupinskih naslovov"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Želite izbrisati {count} izbrani skupinski naslov? To je mogoče razveljaviti."
+msgstr[1] "Želite izbrisati {count} izbrana skupinska naslova? To je mogoče razveljaviti."
+msgstr[2] "Želite izbrisati {count} izbrane skupinske naslove? To je mogoče razveljaviti."
+msgstr[3] "Želite izbrisati {count} izbranih skupinskih naslovov? To je mogoče razveljaviti."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Odstrani se tudi {count} povezava s komunikacijskim objektom."
+msgstr[1] "Odstranita se tudi {count} povezavi s komunikacijskimi objekti."
+msgstr[2] "Odstranijo se tudi {count} povezave s komunikacijskimi objekti."
+msgstr[3] "Odstrani se tudi {count} povezav s komunikacijskimi objekti."
+
+msgid "Add to Selection"
+msgstr "Dodaj k izboru"
+
+msgid "Remove from Selection"
+msgstr "Odstrani iz izbora"
+
+msgid "Select Up to Here"
+msgstr "Izberi do sem"
+
+msgid "Set Data Type"
+msgstr "Nastavi podatkovni tip"
+
+msgid "Set Data Type…"
+msgstr "Nastavi podatkovni tip…"
+
+msgid "Delete Group Addresses"
+msgstr "Brisanje skupinskih naslovov"
+
+msgid "None of them is linked with a group object."
+msgstr "Nobeden od njih ni povezan s komunikacijskim objektom."
 
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Naprava ni bila premaknjena, ker segment ne obstaja več."
@@ -6340,6 +6430,9 @@ msgstr "Naslov {address} je bil zapisan, vendar tam ni dosegljiva nobena naprava
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Naprava je dobila naslov {address}, po ponovnem zagonu pa ni več odgovorila. Iz njene aplikacije ni bilo nič zapisano. Programiranje zaženite znova, ko naprava deluje."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Naprava z naslovom {address} ni izvedla ponovnega zagona in deluje naprej kot prej. Znova zaženite postopek. Če spet ne uspe, napravo za trenutek odklopite z vodila."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Naprava z naslovom {address} se ne odziva več. Znova zaženite postopek."
 
@@ -6388,5 +6481,63 @@ msgstr "Sporočilo proizvajalca: »{text}«."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Morda je tudi zaščitena s KNX Secure: takrat odgovarja le s svojim ključem. V tem primeru dodajte njen certifikat naprave v projekt ali naložite zbirko ključev, ki vsebuje njen Tool Key."
 
+msgid "Show Group Object"
+msgstr "Prikaži komunikacijski objekt"
+
+msgid "Remove Link"
+msgstr "Odstrani povezavo"
+
+msgid "Remove Links…"
+msgstr "Odstrani povezave…"
+
+msgid "Remove Links"
+msgstr "Odstrani povezave"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Želite odstraniti {count} izbrano povezavo s komunikacijskim objektom? To je mogoče razveljaviti."
+msgstr[1] "Želite odstraniti {count} izbrani povezavi s komunikacijskimi objekti? To je mogoče razveljaviti."
+msgstr[2] "Želite odstraniti {count} izbrane povezave s komunikacijskimi objekti? To je mogoče razveljaviti."
+msgstr[3] "Želite odstraniti {count} izbranih povezav s komunikacijskimi objekti? To je mogoče razveljaviti."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezave:"
+msgstr[1] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezav:"
+msgstr[2] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezav:"
+msgstr[3] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezav:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Odstranitev {count} povezave komunikacijskega objekta"
+msgstr[1] "Odstranitev {count} povezav komunikacijskih objektov"
+msgstr[2] "Odstranitev {count} povezav komunikacijskih objektov"
+msgstr[3] "Odstranitev {count} povezav komunikacijskih objektov"
+
+msgid "Only without a link"
+msgstr "Samo brez povezave"
+
+msgid "Every group address is linked with a group object."
+msgstr "Vsak skupinski naslov je povezan s komunikacijskim objektom."
+
+msgid "Used elsewhere"
+msgstr "Uporabljeno drugje"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunel ali vrata USB naprave {device}"
+
+msgid "Building function {name}"
+msgstr "Funkcija stavbe {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} od njih se uporablja drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."
+msgstr[1] "{count} od njih se uporabljata drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."
+msgstr[2] "{count} od njih se uporabljajo drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."
+msgstr[3] "{count} od njih se uporablja drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Povezava z vmesnikom je bila prekinjena. Obnovite jo in poskusite znova."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Urejevalnik pozna le to, kar je v projektu. Drug program, na primer vizualizacija, lahko še vedno uporablja katerega od teh naslovov."

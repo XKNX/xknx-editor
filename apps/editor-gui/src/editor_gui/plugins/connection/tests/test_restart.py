@@ -1,4 +1,4 @@
-"""Restarting a device secured with its Tool Key."""
+"""Restarting a device, also one secured with its Tool Key."""
 
 from __future__ import annotations
 
@@ -8,13 +8,17 @@ from unittest.mock import MagicMock
 
 import pytest
 from xknx import XKNX
-from xknx.telegram import IndividualAddress
+from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
+from xknx.exceptions import CommunicationError
+from xknx.telegram import IndividualAddress, tpci
+from xknx.telegram.apci import Restart
 
+from editor_gui.cemi_diagnostics import DiagnosticCEMIHandler
 from editor_gui.device import Device
 from editor_gui.plugins.connection.service import ConnectionService
 from xknxeditor.download import management_transport, secure_session
 from xknxeditor.download.data_secure import DeviceSecurity
-from xknxeditor.download.errors import ConnectionNotTaken
+from xknxeditor.download.errors import ConnectionNotTaken, RestartUnconfirmed
 
 from .simulated_device import SimulatedDevice
 
@@ -32,20 +36,24 @@ def _no_pauses(monkeypatch: pytest.MonkeyPatch) -> None:
 class _Setup:
     """A service connected to a bus with one device secured with its Tool Key."""
 
-    def __init__(self, **device: Any) -> None:
+    def __init__(self, *, secured: bool = True, **device: Any) -> None:
         self.xknx = XKNX()
         self.xknx.current_address = IndividualAddress("1.1.250")
-        self.device = SimulatedDevice(self.xknx, _ADDRESS, tool_key=_TOOL_KEY, **device)
+        self.device = SimulatedDevice(
+            self.xknx, _ADDRESS, tool_key=_TOOL_KEY if secured else None, **device
+        )
         self.service = ConnectionService()
         self.service.set_logger(MagicMock())
         self.service.set_connection(self.xknx, asyncio.get_running_loop())
-        security = DeviceSecurity(IndividualAddress(_ADDRESS), _TOOL_KEY)
+        security = (
+            DeviceSecurity(IndividualAddress(_ADDRESS), _TOOL_KEY) if secured else None
+        )
         self.service._security_for = lambda device: security  # type: ignore[method-assign]
 
-    async def restart(self) -> None:
+    async def restart(self) -> Any:
         future = self.service.restart_device(_DEVICE)
         assert future is not None
-        await asyncio.wrap_future(future)
+        return await asyncio.wrap_future(future)
 
     def assert_nothing_left_open(self) -> None:
         assert self.service.busy_operation is None
@@ -77,4 +85,49 @@ async def test_a_missing_secured_device_can_be_restarted_again() -> None:
     # Back on the bus, it is restarted.
     setup.device.present = True
     await setup.restart()
+    await setup.assert_restarted()
+
+
+@pytest.mark.parametrize("secured", [True, False])
+async def test_an_interface_that_restarts_itself_did_not_fail(
+    monkeypatch: pytest.MonkeyPatch, secured: bool
+) -> None:
+    """The device is the interface of the connection, which goes away with it."""
+    setup = _Setup(secured=secured)
+    send = setup.device.send_cemi
+
+    async def send_cemi(cemi: CEMIFrame) -> None:
+        if setup.device.restarts:
+            raise CommunicationError("The connection is lost")
+        await send(cemi)
+
+    monkeypatch.setattr(setup.device, "send_cemi", send_cemi)
+    assert isinstance(await setup.restart(), RestartUnconfirmed)
+    await setup.assert_restarted()
+    log: Any = setup.service._log  # pyright: ignore[reportPrivateUsage]
+    log.error.assert_not_called()
+    log.warning.assert_called_once()
+
+
+async def test_an_interface_that_acknowledged_its_restart_and_is_gone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#390: it restarts before it confirms the frame, and the lost connection is noticed."""
+    setup = _Setup(secured=False)
+    setup.xknx.cemi_handler = DiagnosticCEMIHandler(setup.xknx, mode="", target="")
+    device = setup.device
+    send = device.send_cemi
+
+    async def send_cemi(cemi: CEMIFrame) -> None:
+        data = cemi.data
+        if isinstance(data, CEMILData) and isinstance(data.payload, Restart):
+            assert isinstance(data.tpci, tpci.TDataConnected)
+            device.restarts += 1
+            device._send(tpci.TAck(data.tpci.sequence_number))  # pyright: ignore[reportPrivateUsage]
+        if device.restarts:
+            raise CommunicationError("The connection is lost")
+        await send(cemi)
+
+    monkeypatch.setattr(device, "send_cemi", send_cemi)
+    assert await setup.restart() is None
     await setup.assert_restarted()

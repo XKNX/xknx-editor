@@ -140,7 +140,10 @@ def _link_and_undo(phone: Phone) -> Steps:
     # One the project has, chosen in the list of all of them.
     yield from phone.tap("1  Main group 1")
     yield from phone.tap("1/1  Middle group 1/1")
-    yield from phone.tap("1/1/1  Light")
+    # Its texts are drawn over the row, so the row is found by its id.
+    (com_object,) = _device(phone, "Kitchen").com_objects
+    (light,) = phone.project.group_addresses
+    yield from phone.tap(f"##pick{com_object.db_id}_{light.id}")
     assert _links(phone) == ["1/1/1"]
     # And a new one.
     yield from phone.tap("Create & Link")
@@ -204,6 +207,34 @@ def test_a_lost_connection_drops_nothing_and_leaves_no_button_pressed(
     tmp_path: Path,
 ) -> None:
     _run(tmp_path, _drag_and_lose_the_connection)
+
+
+def _find_a_room_in_the_palette(phone: Phone) -> Steps:
+    """With the Buildings closed: they show again, in front, with the room selected."""
+    from imgui_bundle import hello_imgui
+
+    yield from _open_project(phone)
+    docking = hello_imgui.get_runner_params().docking_params
+    (buildings,) = [
+        w for w in docking.dockable_windows if w.label.endswith("###buildings")
+    ]
+    buildings.is_visible = False
+    yield 10
+    assert phone.find("tab:buildings") is None
+    phone.app._open_palette()  # pyright: ignore[reportPrivateUsage]
+    yield 10
+    phone.send(t="text", s="house room")
+    yield 10
+    yield from phone.tap("Room")
+    yield from phone.wait("tab:buildings")
+    (building,) = phone.project.get_space_tree()
+    room = building.children[0]
+    yield from phone.wait(f"Room##sp{room.id}")
+    assert phone.project.selected_space_id == room.id
+
+
+def test_a_room_found_in_the_palette_shows_in_the_buildings(tmp_path: Path) -> None:
+    _run(tmp_path, _find_a_room_in_the_palette)
 
 
 def _filter_the_monitor(phone: Phone) -> Steps:

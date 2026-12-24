@@ -43,6 +43,12 @@ msgstr "Bu konum bir ağ sürücüsünde:\n{home}\n\nKNX proje dosyaları, ağ p
 msgid "Use a Local Copy"
 msgstr "Yerel Kopya Kullan"
 
+msgid "Folder Not Writable"
+msgstr "Klasör Yazılabilir Değil"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Düzenleyici bu klasöre yazamıyor:\n{folder}\n\nProje için başka bir klasör seçin."
+
 msgid "Two Versions of the Project"
 msgstr "Projenin İki Sürümü"
 
@@ -1657,8 +1663,13 @@ msgstr "Diğer Temalar…"
 msgid "Panels"
 msgstr "Paneller"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Komut, ayar, panel, cihaz ve grup adresi ara"
+msgid "Search commands, settings, panels and the project"
+msgstr "Komutlarda, ayarlarda, panellerde ve projede ara"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} eşleşme daha"
+msgstr[1] "{count} eşleşme daha"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Ürün verilerinin metinleri (parametreler, grup nesneleri) de {language} dilinde gösterilsin mi?"

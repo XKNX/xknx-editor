@@ -18,6 +18,7 @@ from editor_gui.device_snapshot import (
     snapshot_key,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from xknxeditor.prod import Application
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.proj import (
     ProjectWriteError,
@@ -273,6 +274,7 @@ class ProductDataMixin(Declared):
                     return False
                 finally:
                     self.build_cancelled = None
+            self._load_ahead_anew(kept_apps.values())
         return True
 
     def forget_deleted_product(
@@ -284,15 +286,30 @@ class ProductDataMixin(Declared):
         programs = set(deletion.removed_programs)
         apps = {a for a in deletion.program_applications.values() if a is not None}
         with self._io_lock:
+            dropped: list[Application] = []
             for key, app in list(self._app_cache.items()):
                 if key in programs or key in apps or app.id in apps:
-                    del self._app_cache[key]
+                    dropped.append(self._app_cache.pop(key))
             for ref in programs:
                 self._plugin_cache.pop(ref, None)
             self._source_cache.clear()
             self._bump()
             if rebuild:
                 _ = self.devices
+            self._load_ahead_anew(dropped)
+
+    @io_guarded(frozenset[str])
+    def product_data_in_use(self) -> frozenset[str]:
+        """The ids of the hardware programs and application programs the devices of the open
+        project use."""
+        if self._pid is None:
+            return frozenset()
+        return frozenset(
+            ref
+            for row in self._svc.devices(self._pid)
+            for ref in (row.hardware2program_ref_id, row.application_program_ref_id)
+            if ref
+        )
 
     @io_guarded(int)
     def count_devices_losing_product(self, deletion: "ProductDeletion") -> int:

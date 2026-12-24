@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui import cache, main
+from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
@@ -171,6 +174,103 @@ def test_the_window_names_what_is_removed_and_tells_the_result(
     assert app.press(S.COMPACT_CLOSE)
     app.frames()
     assert not _popup_open()
+
+
+class _TaskApp(_CompactApp):
+    """The app with its own background tasks behind the progress window. A task has done its work
+    before the frame it was started in goes on (a small project); its thread ends then too, or
+    only when the test says so (``end``)."""
+
+    def __init__(self, folder: Path, clicks: Clicks) -> None:
+        super().__init__(folder, clicks)
+        self._progress_requested = self._progress_running = False
+        self._export_failure = None
+        self._export_failure_requested = False
+        self.end = threading.Event()
+        self.end.set()
+
+    def _run_bg(self, text: str, fn: Callable[[], None], **options: Any) -> None:
+        done = threading.Event()
+
+        def work() -> None:
+            fn()
+            done.set()
+            self.end.wait(20)
+
+        KnxGuiApp._run_bg(self, text, work, **options)
+        assert done.wait(20)
+        if self.end.is_set() and self._bg_thread is not None:
+            self._bg_thread.join(20)
+
+    def frames(self, count: int = 3) -> None:
+        for _ in range(count):
+            self.shown.clear()
+            imgui.new_frame()
+            imgui.begin("Window")
+            self._poll_bg()
+            self._render_progress_modal()
+            self._render_export_failure_modal()
+            self._render_compact_modal()
+            self._render_compact_result_modal()
+            imgui.end()
+            imgui.end_frame()
+
+
+@pytest.fixture
+def task_app(
+    app: _CompactApp, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> Iterator[_TaskApp]:
+    params = SimpleNamespace(fps_idling=SimpleNamespace(fps_idle=0.0, fps_max=0.0))
+    monkeypatch.setattr(
+        "editor_gui.app.background.hello_imgui.get_runner_params", lambda: params
+    )
+    folder = tmp_path / "tasks"
+    folder.mkdir()
+    made = _TaskApp(folder, app.clicks)
+    made.shown = app.shown  # what the fixture of ``app`` records
+    yield made
+    made.end.set()
+    made._project_service.close()
+
+
+@pytest.mark.parametrize("ending", [False, True], ids=["over", "ending"])
+def test_the_result_of_a_task_over_at_once_stays(
+    task_app: _TaskApp, ending: bool
+) -> None:
+    """The result came before the progress window had opened, which then took its place."""
+    app = task_app
+    app.remove(2)
+    app._start_compact_analysis()
+    app.frames()
+    if ending:
+        app.end.clear()
+    assert app.press(S.COMPACT_CONFIRM)
+    app.frames()
+    app.end.set()
+    if app._bg_thread is not None:
+        app._bg_thread.join(20)
+    app.frames()
+    assert app.stored == {1, 3}
+    assert S.COMPACT_RESULT_TEXT in app.shown
+    assert app.press(S.COMPACT_CLOSE)
+    app.frames()
+    assert not _popup_open()
+
+
+def test_an_export_that_fails_at_once_says_so(task_app: _TaskApp) -> None:
+    """As for the result of Compact Project: its worker ends the progress itself."""
+    app = task_app
+    app._begin_progress("Exporting")
+    app._show_export_failure("house.knxproj", "the disk is full")
+    app._progress_running = False
+    # Drawn after the dialog that started the export, in the same frame.
+    imgui.new_frame()
+    imgui.begin("Window")
+    app._render_export_failure_modal()
+    imgui.end()
+    imgui.end_frame()
+    app.frames()
+    assert "the disk is full" in app.shown
 
 
 def test_cancel_in_the_window_changes_nothing(app: _CompactApp) -> None:

@@ -745,6 +745,12 @@ msgstr "Toto umiestnenie je na sieťovej jednotke:\n{home}\n\nSúbory projektov 
 msgid "Use a Local Copy"
 msgstr "Použiť lokálnu kópiu"
 
+msgid "Folder Not Writable"
+msgstr "Do priečinka sa nedá zapisovať"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editor nemôže zapisovať do tohto priečinka:\n{folder}\n\nVyberte pre projekt iný priečinok."
+
 msgid "Two Versions of the Project"
 msgstr "Dve verzie projektu"
 
@@ -1732,8 +1738,14 @@ msgstr "Ďalšie motívy…"
 msgid "Panels"
 msgstr "Panely"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Hľadať príkazy, nastavenia, panely, zariadenia a skupinové adresy"
+msgid "Search commands, settings, panels and the project"
+msgstr "Hľadať príkazy, nastavenia, panely a v projekte"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} ďalšia zhoda"
+msgstr[1] "{count} ďalšie zhody"
+msgstr[2] "{count} ďalších zhôd"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Zobrazovať texty produktových údajov (parametre, skupinové objekty) aj v jazyku {language}?"

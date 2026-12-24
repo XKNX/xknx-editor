@@ -342,3 +342,30 @@ msgid_plural "%(count)d devices were added without the parts that could not be r
 msgstr[0] "%(count)d dispositivo foi adicionado sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."
 msgstr[1] "%(count)d de dispositivos foram adicionados sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."
 msgstr[2] "%(count)d dispositivos foram adicionados sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Dispositivos que não responderam (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "O projeto contém estes dispositivos, mas nada respondeu nos seus endereços. Motivos possíveis: sem alimentação, não ligados ao bus, um endereço diferente do projeto ou um acoplador intermédio que não encaminha os telegramas."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Segundo o projeto, nunca foi programado com este endereço: ainda não pode responder nele"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Dispositivos que não puderam ser lidos (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Um dispositivo reagiu nestes endereços, mas não foi possível ler os seus dados."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Apenas uma parte do intervalo foi pesquisada. Nada se sabe sobre os outros endereços."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "A ligação à interface foi interrompida durante a pesquisa. Os endereços que não responderam a partir daí não são listados."

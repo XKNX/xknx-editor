@@ -1810,7 +1810,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``read_only`` tells why every change would fail when the project file was write-protected
         as it was opened, else null. ``local_copy``: the project's file is on a network drive (or
         in a folder that cannot be written), so the editor works on a copy on its own computer and
-        writes it back when the project is closed. Most project_* tools need an open project."""
+        writes it back when the project is closed. While the folder cannot be written, the changes
+        stay in that copy. Most project_* tools need an open project."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
@@ -1860,10 +1861,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         ``password`` is required for a password-protected project.
 
-        A project on a network drive is opened as a local copy (``local_copy`` in
-        project_status). When only one of the two changed since they were last the same, that one
-        is opened. When both changed, the call fails with "LocalCopyConflict", changes nothing and
-        keeps the current project open. Ask the user which version to go on with, then call again
+        A project on a network drive, or in a folder that cannot be written, is opened as a local
+        copy (``local_copy`` in project_status). When only one of the two changed since they were
+        last the same, that one is opened. When both changed, the call fails with
+        "LocalCopyConflict", changes nothing and keeps the current project open. Ask the user which
+        version to go on with, then call again
         with ``on_conflict``: "local" (the copy on the editor host) or "network" (the file on the
         drive). The other version is kept as a separate file, named in ``notices``. When only the
         local copy changed but is damaged, and the file on the drive is intact, that file is
@@ -2310,7 +2312,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the drive cannot be reached or written, or the local copy is damaged and did not replace
         the file). After the last two the changes are only in the local copy; project_open finds
         them there, or keeps a damaged copy as a separate file. ``notices`` are the messages about local copies
-        the user sees, e.g. where the other version of a project is kept."""
+        the user sees, e.g. where the other version of a project is kept, or that the folder
+        cannot be written and changes stay in the local copy."""
         network_file: str | None = None
 
         def _close() -> None:
@@ -3344,6 +3347,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_range: str | None = None,
         dpt: str | None = None,
         compact: bool = False,
+        without_link: bool = False,
     ) -> dict[str, Any]:
         """List project group addresses, optionally filtering names by a case-insensitive substring.
         Returns {items, count}; each item has {id, address, name, datapoint_type, description,
@@ -3364,7 +3368,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         or middle group, its middle groups included. ``dpt`` keeps the addresses of that datapoint
         type, as a dotted code ("16.001") or a token ("DPST-16-1"); a main type alone ("16" or
         "DPT-16") also matches its subtypes, and "none" keeps the addresses without a type.
-        Filters combine. ``compact`` gives each item only id, address, name and datapoint_type."""
+        ``without_link`` keeps only the addresses no group object is linked with, and gives each
+        item ``used_by``: what else uses it, [{kind, name}] (empty for nothing known). kind is
+        "home_assistant" (told only inside Home Assistant), "tunnel" (a tunnel or USB port of the
+        device ``name``), "function" (a building function, ``name`` with its room) or
+        "another_program" (marked as written by another program, ``name`` the group marked, "" for
+        the address itself). Ask the user before you remove one that has any.
+        Filters combine. ``compact`` gives each item only id, address, name and datapoint_type
+        (and used_by with without_link)."""
 
         if group_range_id is not None and group_range is not None:
             raise ToolError("pass group_range_id or group_range, not both")
@@ -3411,6 +3422,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 rows = [g for g in rows if g.id in in_range]
             if wanted_dpt is not None:
                 rows = [g for g in rows if _dpt_matches(g.datapoint_type, wanted_dpt)]
+            if without_link:
+                unlinked = project.group_addresses_without_link()
+                rows = [g for g in rows if g.id in unlinked]
             not_found: list[int | str] = []
             if listed:
                 ids = set(group_address_ids or ())
@@ -3426,6 +3440,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if compact:
                 keys = ("id", "address", "name", "datapoint_type")
                 items = [{k: d[k] for k in keys} for d in items]
+            if without_link:
+                uses = project.group_address_uses()
+                for item, g in zip(items, rows, strict=True):
+                    item["used_by"] = [use._asdict() for use in uses.get(g.id, ())]
             result = _items(items)
             if listed:
                 result["not_found"] = not_found
@@ -3470,7 +3488,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Returns {items, count}; each item has
         {id, com_object_db_id, group_address_id, is_sending, node_id, individual_address,
-        com_object_ref_id, com_object_name}. Device/object details are null when unresolved.
+        com_object_ref_id, com_object_number, com_object_name}. Device/object details are null when
+        unresolved.
         Pass id as assignment_id to project_unlink_com_object, or use node_id with com_object_ref_id
         for object tools. This reads project links without checking the bus."""
 
@@ -3495,6 +3514,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "node_id": dev.node_id if dev else None,
                         "individual_address": dev.individual_address if dev else None,
                         "com_object_ref_id": co.id if co else None,
+                        "com_object_number": co.number if co else None,
                         "com_object_name": com_object_display_name(co) if co else None,
                     }
                 )
@@ -5529,6 +5549,104 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
+    def _group_address_ids_of(
+        group_address_ids: list[int] | None, group_addresses: list[str] | None
+    ) -> list[int]:
+        """The ids of the group addresses given in both forms, each once."""
+        require_project(ctx)
+        ids = [
+            *(_require_group_address_id(i, None) for i in group_address_ids or ()),
+            *(_require_group_address_id(None, a) for a in group_addresses or ()),
+        ]
+        if not ids:
+            raise ToolError("pass group_address_ids or group_addresses")
+        return list(dict.fromkeys(ids))
+
+    @tool("write")
+    def project_move_group_addresses(
+        group_range_id: int,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Move several group addresses into another group in one undo step, as dragging the
+        selected ones in the Group Addresses tree does; each as project_move_group_address does,
+        in the order given (those given by id first). Either all are moved or none: when some
+        cannot be (no free address left, KNX Data Secure, a linked device being programmed), the
+        error names them and why. Those already in the group stay as they are. Pass
+        ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
+        (printed addresses like "10/1/2"). Undoable with project_undo. Returns
+        {group_addresses: [{id, address}]} with the new addresses."""
+
+        def _move() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            _find_group_range(group_range_id)
+            reason = project.move_group_addresses(ids, group_range_id)
+            if reason:
+                raise ToolError(reason)
+            addresses = {g.id: g.address for g in project.group_addresses}
+            return {
+                "group_addresses": [{"id": i, "address": addresses[i]} for i in ids]
+            }
+
+        return ctx.run_locked(_move, timeout=_SLOW)
+
+    def _find_group_range(group_range_id: int) -> None:
+        if all(r["id"] != group_range_id for r in _group_ranges()):
+            raise ToolError(f"no group range with id {group_range_id}")
+
+    @tool("destructive")
+    def project_remove_group_addresses(
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Remove several project group addresses with their links in one undo step, as "Delete"
+        on the selected ones in the Group Addresses tree does. Either all are removed or none
+        (when a linked device is being programmed). Pass ``group_address_ids`` (ids from
+        project_list_group_addresses) and/or ``group_addresses`` (printed addresses like
+        "10/1/2"). project_list_group_addresses with without_link tells what else uses an address.
+        Undoable with project_undo; program affected devices to remove links on the
+        bus. Returns {removed_group_address_ids, removed_links}, the latter the number of group
+        object links removed with them."""
+
+        def _remove() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            links = project.group_address_link_count(ids)
+            reason = project.remove_group_addresses(ids)
+            if reason:
+                raise ToolError(reason)
+            return {"removed_group_address_ids": ids, "removed_links": links}
+
+        return ctx.run_locked(_remove, timeout=_SLOW)
+
+    @tool("write")
+    def project_set_group_addresses_dpt(
+        dpt: str | None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Set the datapoint type of several project group addresses in one undo step, or clear it
+        with dpt=null, as "Set Data Type" on the selected ones in the Group Addresses tree does.
+        Either all get it or none. dpt as for project_set_group_address_dpt. Pass
+        ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
+        (printed addresses like "10/1/2"). Undoable with project_undo. Returns
+        {updated_group_address_ids, datapoint_type} with the stored token."""
+
+        def _set() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            try:
+                check_datapoint_type(ctx, dpt)
+            except ValueError as e:
+                raise ToolError(str(e)) from e
+            reason = project.set_group_addresses_dpt(ids, dpt)
+            if reason:
+                raise ToolError(reason)
+            return {
+                "updated_group_address_ids": ids,
+                "datapoint_type": normalize_datapoint_type(dpt),
+            }
+
+        return ctx.run_locked(_set)
+
     @tool("write")
     def project_link_com_object(
         com_object_ref_id: str,
@@ -5687,6 +5805,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_unlink)
+
+    @tool("destructive")
+    def project_unlink_com_objects(assignment_ids: list[int]) -> dict[str, Any]:
+        """Remove several links between group objects and group addresses in one undo step, as
+        "Remove Links" on the selected objects of a group address does in the GUI. Pass
+        ``assignment_ids`` as project_unlink_com_object takes them (ids from
+        project_get_ga_assignments or project_get_com_object_links). Either all are removed or
+        none: when some cannot be (a device being programmed), the error names them and why.
+        Undoable with project_undo; program the affected devices to apply it on the bus. Returns
+        {removed_assignment_ids}; security_tables_too_small as for project_remove_device."""
+        require_project(ctx)
+
+        def _unlink() -> dict[str, Any]:
+            link_ids = list(dict.fromkeys(assignment_ids))
+            if not link_ids:
+                raise ToolError("pass assignment_ids")
+            unknown = [i for i in link_ids if not project.has_link(i)]
+            if unknown:
+                raise ToolError(
+                    f"no link with id {unknown}; see project_get_com_object_links or "
+                    "project_get_ga_assignments"
+                )
+            with project.noticing_outgrown() as outgrown:
+                reason = project.remove_links(link_ids)
+            if reason:
+                raise ToolError(reason)
+            return {"removed_assignment_ids": link_ids, **outgrown_tables(outgrown)}
+
+        return ctx.run_locked(_unlink, timeout=_SLOW)
 
     # --- undo / redo / history --------------------------------------------
 
