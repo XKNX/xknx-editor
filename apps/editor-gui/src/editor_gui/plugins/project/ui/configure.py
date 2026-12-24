@@ -120,6 +120,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.group_objects_widgets import (
     GroupAddressCatalog,
     GroupLinkResolver,
+    RowDrop,
 )
 from editor_gui.widgets.icons import Icon, Picture
 from editor_gui.widgets.markdown import render_markdown
@@ -393,6 +394,7 @@ class ConfigurePanel:
         next_free_sub: Callable[[int, int], int] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
+        object_drop: RowDrop | None = None,
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
         on_param_change_channels: Callable[[Device, str, str], None] | None = None,
@@ -559,6 +561,7 @@ class ConfigurePanel:
             get_latest_value=get_latest_value,
             dpt_names=dpt_names,
             type_size=datapoint_type_size,
+            row_drop=object_drop,
         )
         self._name_buffer: str = ""
         self._original_name = ""

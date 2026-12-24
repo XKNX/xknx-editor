@@ -2996,6 +2996,10 @@ msgstr "空いているグループアドレスはもうありません。"
 msgid "The project has no such group object."
 msgstr "プロジェクトにこのグループ・オブジェクトはありません。"
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} 件のリンクを作成できませんでした:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} 個のオブジェクトにグループ・アドレスが割り当てられませんでした:"

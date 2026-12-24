@@ -3030,6 +3030,11 @@ msgstr "Nincs több szabad csoportcím."
 msgid "The project has no such group object."
 msgstr "A projektben nincs ilyen kommunikációs objektum."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} kapcsolat nem jött létre:"
+msgstr[1] "{count} kapcsolat nem jött létre:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} objektum nem kapott csoportcímet:"

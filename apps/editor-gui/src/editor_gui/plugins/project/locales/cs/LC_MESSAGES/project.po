@@ -3008,6 +3008,12 @@ msgstr "Není už žádná volná skupinová adresa."
 msgid "The project has no such group object."
 msgstr "Projekt takový skupinový objekt nemá."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} propojení nebylo vytvořeno:"
+msgstr[1] "{count} propojení nebyla vytvořena:"
+msgstr[2] "{count} propojení nebylo vytvořeno:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} objekt nedostal skupinovou adresu:"

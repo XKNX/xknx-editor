@@ -6420,6 +6420,11 @@ class ProjectStrings:
     def GA_RENUMBER_FAILED(self) -> str:
         return _("Invalid address or already in use.")
 
+    def GA_DROP_NOT_LINKED(self, count: int) -> str:
+        return _.plural(
+            "{count} link was not made:", "{count} links were not made:", count
+        )
+
     def GA_CREATE_NOT_LINKED(self, count: int) -> str:
         return _.plural(
             "{count} object got no group address:",

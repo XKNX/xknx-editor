@@ -3003,6 +3003,11 @@ msgstr "Boş grup adresi kalmadı."
 msgid "The project has no such group object."
 msgstr "Projede bu grup nesnesi yok."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} bağlantı oluşturulmadı:"
+msgstr[1] "{count} bağlantı oluşturulmadı:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} nesne grup adresi almadı:"

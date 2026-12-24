@@ -3035,6 +3035,12 @@ msgstr "Nu mai există nicio adresă de grup liberă."
 msgid "The project has no such group object."
 msgstr "Proiectul nu are acest obiect de comunicare."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} legătură nu a fost creată:"
+msgstr[1] "{count} legături nu au fost create:"
+msgstr[2] "{count} de legături nu au fost create:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} obiect nu a primit o adresă de grup:"

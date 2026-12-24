@@ -3003,6 +3003,11 @@ msgstr "Nuk ka mbetur asnjë adresë grupi e lirë."
 msgid "The project has no such group object."
 msgstr "Projekti nuk e ka këtë objekt grupi."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} lidhje nuk u krijua:"
+msgstr[1] "{count} lidhje nuk u krijuan:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} objekt nuk mori adresë grupi:"

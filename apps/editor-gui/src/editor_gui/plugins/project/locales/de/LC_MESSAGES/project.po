@@ -3127,6 +3127,11 @@ msgstr "Es ist keine Gruppenadresse mehr frei."
 msgid "The project has no such group object."
 msgstr "Das Projekt enthält dieses Kommunikationsobjekt nicht."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} Verknüpfung wurde nicht erstellt:"
+msgstr[1] "{count} Verknüpfungen wurden nicht erstellt:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} Objekt hat keine Gruppenadresse bekommen:"

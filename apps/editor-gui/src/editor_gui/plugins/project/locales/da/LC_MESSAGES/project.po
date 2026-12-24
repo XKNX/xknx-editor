@@ -3003,6 +3003,11 @@ msgstr "Der er ingen ledig gruppeadresse tilbage."
 msgid "The project has no such group object."
 msgstr "Projektet har ikke dette gruppeobjekt."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} sammenkædning blev ikke oprettet:"
+msgstr[1] "{count} sammenkædninger blev ikke oprettet:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} objekt fik ingen gruppeadresse:"
