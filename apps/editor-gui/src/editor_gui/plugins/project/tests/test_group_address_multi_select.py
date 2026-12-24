@@ -283,7 +283,12 @@ def test_what_the_filter_hides_is_left_alone(user: TreeUser, action: str) -> Non
 def test_the_data_type_is_set_for_all_selected(
     user: TreeUser, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    user.project.set_group_address_dpt(_ga(user, "One"), "DPST-5-1")
+    for name, token in (
+        ("One", "DPST-5-1"),
+        ("Two", "DPST-7-1"),
+        ("Three", "DPST-9-1"),
+    ):
+        user.project.set_group_address_dpt(_ga(user, name), token)
     names = {"DPT-1": "1.xxx", "DPST-1-1": "switch", "DPST-5-1": "percentage"}
     panel = user.panel("group addresses")
     monkeypatch.setattr(panel._data_type_question, "_dpt_names", lambda: names)
@@ -321,7 +326,8 @@ def test_the_data_type_is_set_for_all_selected(
 # -- all or none -------------------------------------------------------------------------------
 
 
-def test_none_is_moved_when_the_group_has_no_room(user: TreeUser) -> None:
+@pytest.mark.parametrize("cut", [False, True])
+def test_none_is_moved_when_the_group_has_no_room(user: TreeUser, cut: bool) -> None:
     project = user.project
     with project.one_undo_step():
         for number in (0, *range(2, 255)):
@@ -329,7 +335,11 @@ def test_none_is_moved_when_the_group_has_no_room(user: TreeUser) -> None:
     state, steps = user.state(), user.steps()
     user.mark("One", "Two", "Three")
     # One place is left: 2/1/255.
-    user.menu("One", S.SPACES_MOVE_TO, "##mvgr5")
+    if cut:
+        user.menu("One", S.CONTEXT_CUT)
+        user.menu(_MIDDLE_21, S.CONTEXT_PASTE)
+    else:
+        user.menu("One", S.SPACES_MOVE_TO, "##mvgr5")
     assert (user.state(), user.steps()) == (state, steps)
     (told,) = user.told
     assert told.splitlines() == [
@@ -436,13 +446,16 @@ def test_the_question_closes_when_all_are_gone(user: TreeUser) -> None:
     user.project.remove_group_range(2)
     user.frames(3)
     assert S.CONTEXT_DELETE not in user.drawn
+    # Nor does it stay open unseen, taking every click.
+    assert not imgui.get_current_context().open_popup_stack
 
 
 def test_another_project_starts_without_a_selection(
     user: TreeUser, tmp_path: Path
 ) -> None:
     user.mark("One", "Two")
-    user.hit(KEY.delete)
+    # Asked for right before: the ids and places are the same in the other project.
+    user.panel("group addresses")._delete_gas((_ga(user, "One"), _ga(user, "Two")))
     user.project.new(tmp_path / "other.xknx")
     for number in (1, 2):
         user.project.create_group_address(f"1/1/{number}", f"Other{number}")

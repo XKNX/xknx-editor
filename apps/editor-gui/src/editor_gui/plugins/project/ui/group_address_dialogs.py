@@ -75,22 +75,18 @@ class DeleteQuestion(_Question):
         self._count_links = count_links
         self._on_delete = on_delete
         # Of these group addresses in this tree: counting goes through all links.
-        self._links: tuple[object, list[int], int] | None = None
+        self._links: tuple[object, int] | None = None
 
     def render(self, tree: list[GroupRangeInfo], *, real: bool) -> None:
         ga_ids = self._begin(S.GA_DELETE_SEVERAL, tree, real=real)
         if not ga_ids:
             self._links = None
             return
-        if real and (
-            self._links is None
-            or self._links[0] is not tree
-            or self._links[1] != ga_ids
-        ):
-            self._links = (tree, ga_ids, self._count_links(ga_ids))
+        if real and (self._links is None or self._links[0] is not tree):
+            self._links = (tree, self._count_links(ga_ids))
         count = len(ga_ids)
         imgui.text_wrapped(S.GA_DELETE_SEVERAL_CONFIRM(count).format(count=count))
-        links = self._links[2] if self._links is not None else 0
+        links = self._links[1] if self._links is not None else 0
         imgui.text_wrapped(
             S.GA_DELETE_SEVERAL_LINKS(links).format(count=links)
             if links

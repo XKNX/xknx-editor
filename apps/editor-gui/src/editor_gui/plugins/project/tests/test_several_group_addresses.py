@@ -118,6 +118,9 @@ def test_what_is_in_the_group_already_stays(proj: ProjectService) -> None:
     addresses = {ga.id: ga.address for ga in proj.group_addresses}
     # Each keeps its number when it is free, in the order given.
     assert [addresses[i] for i in ids] == ["2/1/0", "2/1/2", "2/1/3", "2/1/1"]
+    # The history counts only those moved.
+    entries = {entry.id: entry.display_text for entry in proj.history()}
+    assert entries[max(entries)] == S.HISTORY_EV_MOVE_GROUP_ADDRESSES(3).format(count=3)
 
 
 def test_a_refused_move_puts_back_what_was_undone_before(proj: ProjectService) -> None:
