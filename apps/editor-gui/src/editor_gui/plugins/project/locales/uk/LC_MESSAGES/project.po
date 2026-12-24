@@ -6366,3 +6366,6 @@ msgstr "Повідомлення виробника: «{text}»."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Можливо також, що він захищений за допомогою KNX Secure: тоді він відповідає лише зі своїм ключем. У такому разі додайте сертифікат пристрою до проєкту або завантажте в'язку ключів, у якій є його Tool Key."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "З'єднання з інтерфейсом перервано. Відновіть його та повторіть спробу."

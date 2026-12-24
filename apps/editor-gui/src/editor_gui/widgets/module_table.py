@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
 from imgui_bundle import imgui
@@ -85,39 +85,43 @@ class _Group:
         return re.sub(r"\s+", " ", raw).strip(" ,-:")
 
 
+def _module_parameters(
+    children: Iterable[UiNode], titles: tuple[str, ...]
+) -> Iterator[tuple[UiParameter, re.Match[str], tuple[str, ...]]]:
+    """The module instances' parameters below ``children``, each with its parsed id and the
+    titles of the sections it is in. Not a function nested in its caller: one calling itself is
+    a reference cycle, which would keep the device's parameters (see xknxeditor.prod.gc_pause)."""
+    for node in children:
+        if isinstance(node, UiTab | UiParameterBlock):
+            # Accumulate the ancestor section titles, ignoring templated per-instance ones
+            # ("ECG {{ECG_NO}}") so only stable human section names ("D1-Groups") remain.
+            text = node.text or node.name or ""
+            child_titles = (*titles, text) if text and "{{" not in text else titles
+            yield from _module_parameters(node.children, child_titles)
+        elif isinstance(node, UiParameter):
+            match = _MI_RE.match(node.ref_id)
+            if match is not None:
+                yield node, match, titles
+
+
 def build_module_tables(nodes: list[UiNode] | tuple[UiNode, ...]) -> list[ModuleTable]:
     """Group a device's UI parameters into one table per repeating module (>= 2 instances)."""
     groups: dict[str, _Group] = {}
     order: list[str] = []
 
-    def walk(
-        children: tuple[UiNode, ...] | list[UiNode], titles: tuple[str, ...]
-    ) -> None:
-        for node in children:
-            if isinstance(node, UiTab | UiParameterBlock):
-                # Accumulate the ancestor section titles, ignoring templated per-instance ones
-                # ("ECG {{ECG_NO}}") so only stable human section names ("D1-Groups") remain.
-                text = node.text or node.name or ""
-                child_titles = (*titles, text) if text and "{{" not in text else titles
-                walk(node.children, child_titles)
-            elif isinstance(node, UiParameter):
-                match = _MI_RE.match(node.ref_id)
-                if match is None:
-                    continue
-                key = match.group("mod")
-                idx = int(match.group("idx"))
-                slot = match.group("slot")
-                group = groups.get(key)
-                if group is None:
-                    group = groups[key] = _Group(title_path=titles)
-                    order.append(key)
-                if slot not in group.labels:
-                    group.slots.append(slot)
-                    group.labels[slot] = []
-                group.labels[slot].append(node.label)
-                group.rows.setdefault(idx, {})[slot] = node
-
-    walk(nodes, ())
+    for node, match, titles in _module_parameters(nodes, ()):
+        key = match.group("mod")
+        idx = int(match.group("idx"))
+        slot = match.group("slot")
+        group = groups.get(key)
+        if group is None:
+            group = groups[key] = _Group(title_path=titles)
+            order.append(key)
+        if slot not in group.labels:
+            group.slots.append(slot)
+            group.labels[slot] = []
+        group.labels[slot].append(node.label)
+        group.rows.setdefault(idx, {})[slot] = node
 
     tables: list[ModuleTable] = []
     for key in order:

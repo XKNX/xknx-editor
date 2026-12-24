@@ -6319,3 +6319,6 @@ msgstr "Skilaboð frá framleiðandanum: „{text}“."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Það gæti líka verið varið með KNX Secure: þá svarar það aðeins með lykli sínum. Bættu þá tækjaskírteini þess við verkefnið eða hlaðdu lyklakippunni sem hefur Tool Key þess."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Tengingin við viðmótið rofnaði. Komdu henni aftur á og reyndu aftur."

@@ -6296,3 +6296,6 @@ msgstr "Μήνυμα του κατασκευαστή: «{text}»."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Μπορεί επίσης να είναι ασφαλισμένη με KNX Secure: τότε απαντά μόνο με το κλειδί της. Σε αυτή την περίπτωση προσθέστε το πιστοποιητικό συσκευής της στο έργο ή φορτώστε το keyring που έχει το Tool Key της."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Η σύνδεση με τη διεπαφή διακόπηκε. Αποκαταστήστε την και δοκιμάστε ξανά."
