@@ -201,6 +201,7 @@ from xknxeditor.proj.core.ga_security import (
     group_address_security,
     is_secured,
     linked_devices,
+    loaded_key_devices,
     modes_changed_by_move,
     project_security,
     secure_commissioned,
@@ -5046,6 +5047,10 @@ class ProjectService:
     def secure_commissioned_devices(self, project_id: str) -> set[int]:
         """The ids of the devices commissioned securely (KNX Data Secure)."""
         return commissioned_devices(self._state(project_id).session)
+
+    def loaded_key_devices(self, project_id: str) -> set[int]:
+        """The ids of the devices that hold a Tool Key of the project (``@LoadedToolKey``)."""
+        return loaded_key_devices(self._state(project_id).session)
 
     def secure_commissioning_impact(
         self,

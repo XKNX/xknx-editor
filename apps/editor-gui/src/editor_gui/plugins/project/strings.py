@@ -5722,6 +5722,21 @@ class ProjectStrings:
             count,
         )
 
+    @property
+    def TOPOLOGY_DELETE_CONFIRM(self) -> str:
+        return _("Delete '{name}' and every device in it? This can be undone.")
+
+    def DELETE_LOADED_KEYS(self, count: int) -> str:
+        return _.plural(
+            "This also deletes the KNX Secure key of {count} device that was downloaded "
+            "securely. Without its key, the device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset the device first.",
+            "This also deletes the KNX Secure keys of {count} devices that were downloaded "
+            "securely. Without its key, a device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset these devices first.",
+            count,
+        )
+
     def HISTORY_EV_REMOVE_DEVICES(self, count: int) -> str:
         return _.plural(
             "Remove {count} device",
