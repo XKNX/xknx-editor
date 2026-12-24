@@ -1880,6 +1880,18 @@ msgstr "Groepen programmeren…"
 msgid "Scenes"
 msgstr "Scènes"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Alleen aangevinkte waarden worden geprogrammeerd. De gateway behoudt alle andere zoals ze zijn."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Waarden van groepen zonder lamp worden niet geprogrammeerd: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "De scan vond bij deze nummers een andere lamp of geen. De groepswijzigingen ervan zijn verworpen: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "De lampen hebben nu mogelijk nieuwe adressen. Scan de bus voordat u de groepen programmeert."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Wijs de ECG's hierboven aan groepen toe om scènes te definiëren."
 

@@ -1934,6 +1934,18 @@ msgstr "グループをプログラム…"
 msgid "Scenes"
 msgstr "シーン"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "チェックした値だけが書き込まれます。その他の値はゲートウェイ内でそのまま保持されます。"
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "照明のないグループの値は書き込まれません: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "スキャンの結果、これらの番号には別の照明があるか、照明がありませんでした。グループの変更は破棄されました: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "照明のアドレスが変わった可能性があります。グループを書き込む前にバスをスキャンしてください。"
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "シーンを定義するには、上でECGをグループに割り当ててください。"
 

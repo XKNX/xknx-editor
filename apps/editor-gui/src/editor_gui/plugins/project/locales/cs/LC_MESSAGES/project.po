@@ -1940,6 +1940,18 @@ msgstr "Programovat skupiny…"
 msgid "Scenes"
 msgstr "Scény"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Programují se jen zaškrtnuté hodnoty. Všechny ostatní zůstanou v bráně beze změny."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Hodnoty skupin bez svítidla se neprogramují: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Prohledání našlo u těchto čísel jiné svítidlo nebo žádné. Jejich změny skupin byly zahozeny: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Svítidla teď mohou mít nové adresy. Před programováním skupin prohledejte sběrnici."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Pro definování scén přiřaďte předřadníky výše do skupin."
 

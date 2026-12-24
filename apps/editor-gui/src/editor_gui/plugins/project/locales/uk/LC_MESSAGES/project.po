@@ -1940,6 +1940,18 @@ msgstr "Програмувати групи…"
 msgid "Scenes"
 msgstr "Сцени"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Програмуються лише позначені значення. Усі інші залишаються в шлюзі без змін."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Значення груп без світильників не програмуються: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Під час сканування за цими номерами знайдено інший світильник або жодного. Їхні зміни груп відкинуто: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Тепер світильники можуть мати нові адреси. Проскануйте шину перед програмуванням груп."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Щоб визначити сцени, призначте ЕПРА групам вище."
 
