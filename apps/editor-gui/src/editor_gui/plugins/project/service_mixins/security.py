@@ -1428,7 +1428,8 @@ class SecurityMixin(Declared):
     def set_project_password(self, password: str | None) -> None:
         """Set or change the project password, or remove it with ``None``. The project's secrets
         are encrypted again with it, so this is not an undo step. A project with KNX Secure data
-        keeps its password (see :meth:`project_needs_password`)."""
+        keeps its password (see :meth:`project_needs_password` and
+        :meth:`history_needs_password`)."""
         if self._pid is None:
             return
         if not password and self.project_needs_password():
@@ -1459,6 +1460,13 @@ class SecurityMixin(Declared):
         """Whether the project holds KNX Secure data, whose keys an export protects only with the
         project password."""
         return self._pid is not None and self._svc.has_secure_data(self._pid)
+
+    @io_guarded(lambda: True)
+    @revision_cached
+    def history_needs_password(self) -> bool:
+        """Whether the undo history holds KNX Secure keys, e.g. of a removed device: without the
+        project password they would be in the project file in the clear."""
+        return self._pid is not None and self._svc.history_has_secure_data(self._pid)
 
     def device_keys(self, device: Device | UnloadedDevice) -> "DeviceKeys | None":
         """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""

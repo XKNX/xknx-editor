@@ -1,11 +1,14 @@
 """Project name and password: the name is an undoable edit, the password protects the project and
 the project folder of an export."""
 
+import base64
 import io
 import json
+import re
 import sqlite3
 import zipfile
 import zlib
+from collections.abc import Callable
 from contextlib import closing
 from pathlib import Path
 
@@ -26,6 +29,7 @@ from xknxeditor.proj.core.knxproj_protect import (
     protected_folder_zip,
 )
 from xknxeditor.proj.core.knxproj_signing import verify_directory_signature
+from xknxeditor.proj.models import Event, GroupRange
 
 _FILES = {"project.xml": b"<KNX/>", "0.xml": b"<KNX>" + b"x" * 5000 + b"</KNX>"}
 
@@ -187,4 +191,136 @@ def test_has_secure_data(tmp_path: Path) -> None:
         db.execute("UPDATE group_addresses SET data_secure = 1")
     pid = svc.open(path)
     assert svc.has_secure_data(pid)
+    svc.close(pid)
+
+
+def _nowhere_in_the_clear(path: Path, key: bytes) -> None:
+    with closing(sqlite3.connect(path)) as db:
+        text = "\n".join(db.iterdump())
+    assert base64.b64encode(key).decode() not in text
+
+
+def _secured(svc: ProjectService, pid: str) -> int:
+    """A device commissioned securely, and downloaded."""
+    segment = svc.topology(pid, 0).areas[0].lines[0].segments[0].id
+    device = svc.add_device(
+        pid, segment, "M-1_H-1_P-1", address=5, secure_commissioning=True
+    )
+    keys = svc.device_keys(pid, device)
+    assert keys is not None and keys.tool_key is not None
+    svc.set_tool_key_loaded(pid, device, keys.tool_key)
+    return device
+
+
+def _undone(svc: ProjectService, pid: str) -> None:
+    _secured(svc, pid)
+    while svc.undo(pid):
+        pass
+
+
+def _removed(svc: ProjectService, pid: str) -> None:
+    svc.remove_device(pid, _secured(svc, pid))
+
+
+def _switched_off(svc: ProjectService, pid: str) -> None:
+    """The device never took its key: only the history has it."""
+    device = _secured(svc, pid)
+    svc.set_secure_commissioning(pid, device, False)
+    svc.set_tool_key_unloaded(pid, device)
+
+
+@pytest.mark.parametrize("past", [_undone, _removed, _switched_off])
+def test_the_password_stays_while_the_history_holds_keys(
+    tmp_path: Path, past: Callable[[ProjectService, str], None]
+) -> None:
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-1234")
+    svc.set_project_password(pid, "geheim")
+    past(svc, pid)
+    # The project itself has none any more.
+    assert not svc.has_secure_data(pid)
+    assert svc.history_has_secure_data(pid)
+    with pytest.raises(ValueError, match="history"):
+        svc.set_project_password(pid, None)
+    assert svc.project_password(pid) == "geheim"
+    svc.set_project_password(pid, "anders")
+    svc.close(pid)
+    with closing(sqlite3.connect(path)) as db:
+        text = "\n".join(db.iterdump())
+    assert "enc1:" in text
+    assert re.search(r'(ToolKey=\\?"|tool_key": ")(?!enc1:)', text) is None
+    pid = svc.open(path, "anders")
+    assert svc.history_has_secure_data(pid)
+    svc.close(pid)
+
+
+def test_a_password_change_leaves_no_key_in_the_clear(tmp_path: Path) -> None:
+    """The keys of a whole main group are in its step by the ids of the group addresses."""
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-1234")
+    svc.set_project_password(pid, "geheim")
+    svc.create_group_address(pid, 0, 0x0801, "GA One")
+    groups = svc._state(pid).session.query(GroupRange)
+    group = groups.filter(GroupRange.parent_id.is_(None)).one().id
+    svc.set_group_range_security(pid, group, "On")
+    key = svc.group_keys(pid)[0x0801]
+    for password in ("anders", "noch anders"):
+        svc.set_project_password(pid, password)
+        _nowhere_in_the_clear(path, key)
+    # Undo and redo bring the same key back.
+    assert svc.undo(pid) and svc.redo(pid)
+    assert svc.group_keys(pid)[0x0801] == key
+    _nowhere_in_the_clear(path, key)
+    assert svc.undo(pid)
+    with pytest.raises(ValueError):
+        svc.set_project_password(pid, None)
+
+    # What an earlier version left in the clear needs the password too, and is encrypted with
+    # the next one.
+    session = svc._state(pid).session
+    step = session.query(Event).order_by(Event.id.desc()).first()
+    assert step is not None and list(step.data["keys"]) != []
+    text = base64.b64encode(key).decode()
+    step.data = {**step.data, "keys": dict.fromkeys(step.data["keys"], text)}
+    session.commit()
+    assert svc.history_has_secure_data(pid)
+    svc.set_project_password(pid, "geheim")
+    _nowhere_in_the_clear(path, key)
+    assert svc.redo(pid)
+    assert svc.group_keys(pid)[0x0801] == key
+    svc.close(pid)
+
+
+def test_the_password_can_go_once_the_history_holds_no_key(tmp_path: Path) -> None:
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-1234")
+    svc.set_project_password(pid, "geheim")
+    _undone(svc, pid)
+    # A new step drops the undone ones.
+    svc.create_group_address(pid, 0, 0x0801, "GA One")
+    assert not svc.history_has_secure_data(pid)
+    svc.set_project_password(pid, None)
+    assert not svc.is_password_protected(pid)
+    svc.close(pid)
+
+
+def test_the_access_key_in_the_history_does_not_need_the_password(
+    tmp_path: Path,
+) -> None:
+    """As in the project itself: it is no KNX Secure key."""
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-1234")
+    svc.create_group_address(pid, 0, 0x0801, "GA One")
+    session = svc._state(pid).session
+    (step,) = session.query(Event)
+    step.data = {**step.data, "old": {"BCUKey": "1234", "note": "Key"}}
+    session.commit()
+    svc.set_project_password(pid, "geheim")
+    assert "enc1:" in str(step.data)
+    assert not svc.history_has_secure_data(pid)
+    svc.set_project_password(pid, None)
+    assert step.data["old"]["BCUKey"] == "1234"
     svc.close(pid)
