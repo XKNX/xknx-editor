@@ -43,6 +43,7 @@ from editor_gui.plugins.mcp.context import (
     change_project,
     make_tool,
     require_project,
+    writing,
 )
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.project.code_page import code_page_text
@@ -2241,7 +2242,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target = Path(dest)
         if target.suffix.lower() != ".knxkeys":
             target = target.with_suffix(".knxkeys")
-        devices = ctx.run_locked(lambda: project.export_keyring(target, password))
+
+        def _export() -> int:
+            with writing(target):
+                return project.export_keyring(target, password)
+
+        devices = ctx.run_locked(_export)
         return {"path": str(target), "devices": devices}
 
     @tool("write")
@@ -2292,14 +2298,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _export() -> GaCsvExport:
             if not project.group_addresses:
                 raise ToolError("the project has no group addresses to export")
-            if file_format == "xml":
-                return GaCsvExport(project.export_ga_export(target))
-            return project.export_ga_csv(
-                target,
-                layout=csv_layout,
-                separator=CSV_SEPARATORS[csv_separator],
-                header=csv_header,
-            )
+            with writing(target):
+                if file_format == "xml":
+                    return GaCsvExport(project.export_ga_export(target))
+                return project.export_ga_csv(
+                    target,
+                    layout=csv_layout,
+                    separator=CSV_SEPARATORS[csv_separator],
+                    header=csv_header,
+                )
 
         written = ctx.run_locked(_export, timeout=_SLOW)
         out: dict[str, Any] = {
@@ -2356,21 +2363,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if source is None:
                 raise ToolError("no project is open")
             inputs = project.export_inputs()
-            result = export_knxproj(
-                source,
-                Path(dest),
-                schema=export_schema(),
-                password=project.project_password,
-                catalog_sources=partial(
-                    catalog_export_sources, catalog=ctx.api.catalog
-                ),
-                # The current signed master, cached with the app's master data.
-                fetch_master=True,
-                master_cache_dir=config_dir(),
-                module_arguments=inputs.module_arguments,
-                group_object_trees=inputs.group_object_trees,
-                binary_data_transform=binary_data_for_export,
-            )
+            with writing(dest):
+                result = export_knxproj(
+                    source,
+                    Path(dest),
+                    schema=export_schema(),
+                    password=project.project_password,
+                    catalog_sources=partial(
+                        catalog_export_sources, catalog=ctx.api.catalog
+                    ),
+                    # The current signed master, cached with the app's master data.
+                    fetch_master=True,
+                    master_cache_dir=config_dir(),
+                    module_arguments=inputs.module_arguments,
+                    group_object_trees=inputs.group_object_trees,
+                    binary_data_transform=binary_data_for_export,
+                )
             import_notes.extend(notes_data(result.import_notes))
             long_names.extend(
                 {

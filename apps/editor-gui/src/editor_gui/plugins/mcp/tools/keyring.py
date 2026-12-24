@@ -7,7 +7,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.context import McpContext, make_tool, writing
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -31,7 +31,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         password with the same key material. Requires a loaded keyring. An existing destination
         file is overwritten; this cannot be undone with project_undo. Returns {exported: true, path}.
         This writes a file without changing keys on bus devices."""
-        keyring.export(Path(path), password)
+        with writing(path):
+            keyring.export(Path(path), password)
         return {"exported": True, "path": path}
 
     @tool("destructive")
