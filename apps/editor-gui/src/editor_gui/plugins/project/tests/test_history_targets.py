@@ -337,12 +337,12 @@ def test_a_parameter_edit_names_the_field_as_shown(tmp_path: Path) -> None:
     proj.set_param(device, _shown(device, "Seconds"), "9")
     text = "Set 1.1.1 Button: General > Seconds = '9'"
     assert proj.history()[0].display_text == text
-    key = proj._history_key()
+    key = proj.edits()
     assert proj.undo()
     assert proj.history()[0].display_text == text
     assert proj.redo()
     assert proj.history()[0].display_text == text
-    assert proj._history_key() == key
+    assert proj.edits() == key
     proj.close()
 
 

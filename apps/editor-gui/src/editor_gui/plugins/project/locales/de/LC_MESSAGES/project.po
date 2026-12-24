@@ -459,8 +459,11 @@ msgstr "Linie {number} entfernt"
 msgid "Line: {old} -> {new}"
 msgstr "Linie: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Kann nicht ausgeführt werden: Das Projekt wurde seit dem Öffnen geändert und passt eventuell nicht mehr zum Gerät. Machen Sie die Änderungen dieser Sitzung rückgängig oder öffnen Sie das Projekt erneut."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Kann nicht ausgeführt werden: Das Projekt wurde seit dem Öffnen geändert, und für dieses Gerät steht noch eine Programmierung aus. Programmieren Sie es, machen Sie die Änderungen dieser Sitzung rückgängig oder öffnen Sie das Projekt erneut."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Kann nicht ausgeführt werden: Eine Änderung seit dem Öffnen des Projekts kann dieses Gerät betreffen, obwohl für es keine Programmierung aussteht. Programmieren Sie es vollständig, machen Sie die Änderungen dieser Sitzung rückgängig oder öffnen Sie das Projekt erneut."
 
 msgid "Duplicate"
 msgstr "Duplizieren"
@@ -4027,6 +4030,30 @@ msgstr "Die vollständige Standardbibliothek ist diesem Projekt nicht beigefügt
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Das Projekt wurde während der Dateiauswahl geändert. Bitte die Bibliothek erneut importieren."
 
+msgid "This is not an MDT device."
+msgstr "Dies ist kein MDT-Gerät."
+
+msgid "The device at this address is not from MDT."
+msgstr "Das Gerät an dieser Adresse ist nicht von MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Das Gerät wurde während des Auslesens geändert. Bitte erneut auslesen."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Dieses Gerät stellt seine Hardware-/Software-Kennung nicht bereit."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Das Gerät hat mit einer ungültigen Hardware-/Software-Kennung geantwortet."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Das Gerät hat nicht mehr geantwortet, bevor seine Hardware-/Software-Kennung ausgelesen war. Bitte erneut auslesen."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Der im Projekt gespeicherte Firmware-Katalog ist beschädigt. Bis wieder einer importiert wird, wird der Katalog des Editors verwendet."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Diese Datei enthält keinen gültigen Firmware-Katalog. Wählen Sie die MDT Firmware Update .etsapp oder Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Symbole vom Gerät lesen"
 
@@ -4083,6 +4110,9 @@ msgstr "Nicht ermittelt"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Vergleicht die Hardware-/Software-Kennung des Geräts mit diesem Katalog. Installiert keine Firmware. Katalogimport: MDT Firmware Update .etsapp oder Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Ein anderes Produkt hat geantwortet: Das Gerät meldet {reported}, im Projekt steht {product}. Physikalische Adresse und Produkt prüfen."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Die Hardware-/Software-Kennung konnte nicht ermittelt werden. Gerät auslesen, um die Kompatibilität zu prüfen."

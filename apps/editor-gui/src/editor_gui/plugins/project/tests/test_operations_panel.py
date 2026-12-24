@@ -275,7 +275,8 @@ def _test_plugin(
             take_refusal=lambda **_: None,
         ),
         project=SimpleNamespace(
-            edited_since_open=lambda: False,
+            edits=frozenset,
+            test_programming_refusal=lambda _n: None,
             download_generation=1,
             is_open=True,
             revision=1,
@@ -398,6 +399,65 @@ def test_two_requests_for_the_same_test_stay_one() -> None:
     assert [i.scope for i in plugin.program_queue.queued] == [DownloadScope.PARAMETERS]
 
 
+def test_an_edit_the_device_does_not_hold_refuses_its_test() -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [True], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    project: Any = plugin._api.project  # pyright: ignore[reportPrivateUsage]
+    device = project.find_device_by_node_id(1)
+    refusal: list[str | None] = ["edited"]
+    project.test_programming_refusal = lambda _n: refusal[0]
+    refused = ("error", "1.1.5  Dimmer", S.SCOPE_FULL, "edited")
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    assert shown == [refused]
+    assert plugin.program_queue.queued == []
+
+    # Edited while the test waits for the bus.
+    refusal[0] = None
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    refusal[0] = "edited"
+    busy[0] = False
+    plugin.program_queue.tick()
+    assert evaluations == []
+    assert shown == [refused, refused]
+
+
+def test_an_mcp_client_can_preview_its_edits() -> None:
+    from editor_gui.plugins.project.program_queue import ORIGIN_MCP, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [False], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    project: Any = plugin._api.project  # pyright: ignore[reportPrivateUsage]
+    project.test_programming_refusal = lambda _n: "edited"
+    item = QueueItem(
+        1, "1.1.5", "Dimmer", DownloadScope.FULL, origin=ORIGIN_MCP, test=True
+    )
+    device = project.find_device_by_node_id(1)
+    assert plugin.operations._start_test(item, device) is evaluations[0]  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_result_of_an_edited_project_is_outdated_by_the_next_edit() -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [False], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    project: Any = plugin._api.project  # pyright: ignore[reportPrivateUsage]
+    # Edited and downloaded before the test.
+    project.edits = lambda: frozenset({1})
+    device = project.find_device_by_node_id(1)
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    evaluations[0].set_result("report")
+    changed: Any = shown[0][-1]
+    assert changed() is False
+    project.revision += 1
+    assert changed() is False
+    project.revision += 1
+    project.edits = lambda: frozenset({1, 2})
+    assert changed() is True
+
+
 @pytest.mark.parametrize(
     "change", ["edit", "undo", "save", "other project", "closed", "download", "restart"]
 )
@@ -417,7 +477,7 @@ def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
 
     def edit(edited: bool, key: str = "edited") -> None:
         project.revision += 1
-        project.edited_since_open = lambda: edited
+        project.edits = lambda: frozenset({1} if edited else ())
         project.state_key = lambda: key
 
     match change:
@@ -432,7 +492,7 @@ def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
             edit(False, key="")
             assert changed() is False
             project.state_key = lambda: "edited"
-            project.edited_since_open = lambda: True
+            project.edits = lambda: frozenset({1})
         case "other project":
             project.download_generation += 1
         case "closed":

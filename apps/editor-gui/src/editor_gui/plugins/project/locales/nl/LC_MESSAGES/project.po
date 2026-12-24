@@ -937,8 +937,11 @@ msgstr "CSV"
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Kan niet worden uitgevoerd: geen KNX-verbinding. Maak verbinding met een gateway (menu {menu}) en zorg dat het apparaat bereikbaar is op zijn individuele adres."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Kan niet uitvoeren: het project is sinds het openen gewijzigd en komt mogelijk niet meer overeen met het apparaat. Maak de wijzigingen van deze sessie ongedaan of open het project opnieuw."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Kan niet worden uitgevoerd: het project is gewijzigd sinds het is geopend en dit apparaat moet nog worden geprogrammeerd. Programmeer het, maak de wijzigingen van deze sessie ongedaan of open het project opnieuw."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Kan niet worden uitgevoerd: een wijziging sinds het openen van het project kan dit apparaat betreffen, hoewel niet is aangegeven dat programmering vereist is. Voer een volledige download uit, maak de wijzigingen van deze sessie ongedaan of open het project opnieuw."
 
 msgid "Changed"
 msgstr "Gewijzigd"
@@ -3932,6 +3935,30 @@ msgstr "De volledige standaardbibliotheek is niet bij dit project gevoegd."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Het project is gewijzigd tijdens het kiezen van de bibliotheek. Importeer deze opnieuw."
 
+msgid "This is not an MDT device."
+msgstr "Dit is geen MDT-apparaat."
+
+msgid "The device at this address is not from MDT."
+msgstr "Het apparaat op dit adres is niet van MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Het apparaat is tijdens het uitlezen gewijzigd. Lees het opnieuw uit."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Dit apparaat geeft zijn hardware-/software-identiteit niet door."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Het apparaat antwoordde met een ongeldige hardware-/software-identiteit."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Het apparaat antwoordde niet meer voordat de hardware-/software-identiteit was uitgelezen. Lees het opnieuw uit."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "De firmwarecatalogus in het project is beschadigd. De eigen catalogus van de editor wordt gebruikt totdat er opnieuw een wordt geïmporteerd."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Dit bestand bevat geen geldige firmwarecatalogus. Kies de .etsapp van MDT Firmware Update of Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Symbolen van apparaat lezen"
 
@@ -3988,6 +4015,9 @@ msgstr "Niet bepaald"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Vergelijkt de hardware-/software-identiteit van het apparaat met deze catalogus. Installeert geen firmware. Catalogusimport: MDT Firmware Update .etsapp of Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Een ander product heeft geantwoord: het apparaat meldt {reported}, het project bevat {product}. Controleer het fysieke adres en het product."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "De hardware-/software-identiteit kon niet worden bepaald. Lees het apparaat uit om de compatibiliteit te controleren."
