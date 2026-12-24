@@ -185,6 +185,9 @@ class _PendingRequests(Generic[_K, _V]):  # noqa: UP046
         finally:
             if self._futures.get(key) is future:
                 del self._futures[key]
+            if future.done() and not future.cancelled():
+                # failed while the request was still being sent: nobody awaits it
+                future.exception()
 
     def resolve(self, key: _K, answer: _V) -> bool:
         """Pass an answer to the request waiting for it. Return whether one did."""

@@ -4,6 +4,7 @@ ends with a message and with everything closed, and the same interface is connec
 from __future__ import annotations
 
 import asyncio
+import gc
 import sys
 import threading
 from collections.abc import AsyncIterator, Callable
@@ -252,6 +253,34 @@ async def test_unplugged_at_every_step_after_a_reset(
         await until(lambda: _state(xknx) is CONNECTED)
         await tunnel.disconnect()
         assert interface.handles == 0
+
+
+async def test_unplugged_while_a_request_after_a_reset_is_sent(
+    interface: FakeInterface, xknx: XKNX, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The request fails before it waits for its answer: no error is left unnoticed."""
+    tunnel = _tunnel(xknx)
+    await tunnel.connect()
+    write = HIDDevice.write
+    sending = asyncio.Event()
+
+    async def write_until_unplugged(self: HIDDevice, report: bytes) -> None:
+        if tunnel._setup_task is not None:
+            sending.set()
+            await asyncio.Event().wait()
+        await write(self, report)
+
+    monkeypatch.setattr(HIDDevice, "write", write_until_unplugged)
+    interface.reset()
+    async with asyncio.timeout(5):
+        await sending.wait()
+    interface.unplugged.set()
+    await until(lambda: interface.handles == 0)
+    interface.unplugged.clear()
+    await until(lambda: _state(xknx) is CONNECTED)
+    await tunnel.disconnect()
+    # an error nobody took is reported when its future is collected
+    gc.collect()
 
 
 async def test_unplugged_while_the_setup_after_a_reset_waits(
