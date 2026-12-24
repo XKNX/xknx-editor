@@ -1176,6 +1176,12 @@ class OperationsService:
         future = self._start_queued(item)
         if future is None and (reason := connection.take_refusal()) is not None:
             item.message = reason
+        elif (
+            future is None
+            and not item.message
+            and self._api.project.find_device_by_node_id(item.node_id) is None
+        ):
+            item.message = S.DEVICE_CHANGED
         return future
 
     def _start_queued(self, item: QueueItem) -> "Future[Any] | None":
@@ -1304,7 +1310,8 @@ class OperationsService:
             )
 
             error = None if f.cancelled() else f.exception()
-            if isinstance(error, SerialNumberTakenOver):
+            # Canceled right after the answer: nothing was written, and nothing starts again.
+            if isinstance(error, SerialNumberTakenOver) and not item.canceled_by_user:
                 if self._held_by_other(item, error):
                     item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
                         device=self.serial_owner(item.node_id, error.serial_number)

@@ -121,6 +121,9 @@ async def test_operations_show_the_queue_and_the_bus_operation(tmp_path: Path) -
             "text": "Recover Project from Bus 1.0.1..1.0.20",
             "progress": [3, 20],
         }
+        connection._on_memory_progress(100, 200)  # pyright: ignore[reportPrivateUsage]
+        state = await _data(client, "connection_operations")
+        assert state["bus_operation"]["progress_bytes"] == [100, 200]
         connection.end_operation()
 
         assert await _data(client, "connection_clear_operations_history") == {
@@ -155,6 +158,99 @@ async def test_cancel_operations_of_devices_or_all(tmp_path: Path) -> None:
         assert await _data(
             client, "connection_cancel_operations", node_ids=[first]
         ) == {"canceled": 0}
+
+
+async def test_cancel_all_starts_none_of_the_waiting_ones(tmp_path: Path) -> None:
+    _ctx, mcp, plugin, started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        nodes = await _devices(client, tmp_path, "1.1.5", "1.1.6", "1.1.7")
+        for number, node_id in enumerate(nodes):
+            plugin.program_queue.enqueue(_item(node_id, f"1.1.{5 + number}"))
+        # The running one ends at once here.
+        assert await _data(client, "connection_cancel_operations", node_ids=nodes) == {
+            "canceled": 3
+        }
+        assert list(started) == nodes[:1]
+        assert plugin.program_queue.active == []
+
+
+async def test_an_empty_list_cancels_nothing(tmp_path: Path) -> None:
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        plugin.program_queue.enqueue(_item(node_id, "1.1.5"))
+        for empty in ({"node_ids": []}, {"device_addresses": []}):
+            assert await _data(client, "connection_cancel_operations", **empty) == {
+                "canceled": 0
+            }
+        assert len(plugin.program_queue.active) == 1
+
+
+@pytest.mark.parametrize("by_address", [True, False])
+async def test_operations_of_a_deleted_device_can_be_canceled(
+    tmp_path: Path, by_address: bool
+) -> None:
+    """The panel still shows them with the address they had, and so does the tool."""
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        await _devices(client, tmp_path, "1.1.5")
+        queue = plugin.program_queue
+        queue.enqueue(_item(998, "1.1.8"))
+        queue.enqueue(_item(999, "1.1.9"))
+        target: dict[str, Any] = (
+            {"device_addresses": ["1.1.9"]} if by_address else {"node_ids": [999]}
+        )
+        assert await _data(client, "connection_cancel_operations", **target) == {
+            "canceled": 1
+        }
+        assert [i.node_id for i in queue.active] == [998]
+        with pytest.raises(ToolError, match="no device"):
+            await client.call_tool("connection_cancel_operations", target)
+
+
+async def test_a_canceled_download_takes_no_answer(tmp_path: Path) -> None:
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        item = _item(node_id, "1.1.5")
+        queue = plugin.program_queue
+        queue._cancel = lambda _future: None  # it takes a while to stop  # pyright: ignore[reportPrivateUsage]
+        queue.enqueue(item)
+        overwrite: Future[bool] = Future()
+        serial: Future[bool] = Future()
+        item.full_download_question = overwrite
+        item.serial_number_question = serial
+        item.serial_number_asked = (b"123456", b"654321")
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["awaiting_overwrite_answer"]
+        assert "awaiting_serial_number_answer" in entry
+        await _data(client, "connection_cancel_operations")
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["awaiting_overwrite_answer"] is False
+        assert "awaiting_serial_number_answer" not in entry
+        for tool, answer in (
+            ("connection_answer_overwrite", "overwrite"),
+            ("connection_answer_serial_number", "take_over"),
+        ):
+            with pytest.raises(ToolError, match="no download of this device"):
+                await client.call_tool(tool, {answer: True, "node_id": node_id})
+        assert not overwrite.done() and not serial.done()
+
+
+async def test_force_stop_leaves_the_waiting_operations(tmp_path: Path) -> None:
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        first, second = await _devices(client, tmp_path, "1.1.5", "1.1.6")
+        run = ScriptRun(button=cast(Any, None))
+        queue = plugin.program_queue
+        queue.enqueue(_item(first, "1.1.5", script=run))
+        queue.enqueue(_item(second, "1.1.6"))
+        run.cancel_requested_at = time.monotonic() - 11
+        assert await _data(client, "connection_cancel_operations", force=True) == {
+            "canceled": 1
+        }
+        assert run.abort.requested
+        assert [i.node_id for i in queue.queued] == [second]
 
 
 @pytest.mark.parametrize("unconfirmed", [True, False])
