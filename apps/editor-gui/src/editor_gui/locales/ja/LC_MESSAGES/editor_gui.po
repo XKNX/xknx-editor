@@ -1310,6 +1310,15 @@ msgstr "別のインスタンスを起動"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "そのXKNX Editorはすでに終了しています。"
 
+msgid "That XKNX Editor does not answer."
+msgstr "そのXKNX Editorは応答しません。"
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "バス上の操作が終了すると、{name}が開きます。"
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "同時に開けるプロジェクトは1つだけのため、開きませんでした: {names}"
+
 msgid "Project Already Open"
 msgstr "プロジェクトはすでに開かれています"
 

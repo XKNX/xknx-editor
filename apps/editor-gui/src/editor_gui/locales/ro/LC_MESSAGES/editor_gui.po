@@ -1384,6 +1384,15 @@ msgstr "Pornire încă unul"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Acel XKNX Editor s-a închis între timp."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Acel XKNX Editor nu răspunde."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se va deschide după încheierea operațiilor de pe magistrală."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nu s-a deschis, deoarece un singur proiect poate fi deschis la un moment dat: {names}"
+
 msgid "Project Already Open"
 msgstr "Proiect deja deschis"
 
