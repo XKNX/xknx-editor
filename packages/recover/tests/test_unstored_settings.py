@@ -464,7 +464,7 @@ async def test_recover_device_links_the_channel_objects(
     async def memory(*_args: Any, **_kwargs: Any) -> dict[str, bytes]:
         return segments
 
-    async def properties(*_args: Any) -> dict[Any, bytes]:
+    async def properties(*_args: Any, **_kwargs: Any) -> dict[Any, bytes]:
         return {}
 
     async def dossier(*_args: Any) -> DeviceDossier:

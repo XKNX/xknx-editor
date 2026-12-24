@@ -362,3 +362,12 @@ msgstr "Teksti është më i gjerë se fusha: ekrani e pret nga të dyja anët."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Teksti ka më shumë karaktere nga sa mund të shfaqë ekrani në këtë fushë: pjesën tjetër e pret."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Gjatësia maksimale: {limit}. Teksti u shkurtua."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Tepër i gjatë: {length}/{limit}. Shkurtoni tekstin për ta ruajtur."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Nuk u ndryshua, teksti ishte ende tepër i gjatë: {length}/{limit}."

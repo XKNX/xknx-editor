@@ -37,6 +37,7 @@ from editor_gui.plugins.project.ui import (
     project_info,
     topology,
 )
+from editor_gui.plugins.project.ui.mdt_dca import _LayoutState  # pyright: ignore[reportPrivateUsage]
 from editor_gui.plugins.project.ui.paste_special import ShortcutRow
 from editor_gui.plugins.project.ui.tree_drag import Dragged
 from editor_gui.runtime import RuntimeHooks, build_runtime
@@ -863,3 +864,18 @@ def test_connection_finds_the_device_in_the_current_project(editor: Editor) -> N
     assert first is not None and first is editor.project.devices[0]
     editor.open("B")
     assert lookup("1.1.1") is editor.project.devices[0] is not first
+
+
+def test_unsaved_mdt_pages_of_a_deleted_device_are_dropped_with_no_device_shown(
+    editor: Editor,
+) -> None:
+    """In the frame after the deletion, before a new device can get its id."""
+    panel = editor.plugin._mdt_dca_panel
+    device = editor.project.devices[0]
+    panel.tick(editor.project)
+    panel._layouts[device.node_id] = _LayoutState()
+    _frames(editor.plugin.render_overlays, 1)
+    assert device.node_id in panel._layouts
+    editor.project.remove_device(device.node_id)
+    _frames(editor.plugin.render_overlays, 1)
+    assert panel._layouts == {}

@@ -47,6 +47,7 @@ from xknxeditor.proj.core.address_writes import AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
+    check_topology_number,
     format_ga,
     format_group_range,
     format_ia,
@@ -202,6 +203,7 @@ from xknxeditor.proj.core.ga_security import (
     group_address_security,
     is_secured,
     linked_devices,
+    loaded_key_devices,
     modes_changed_by_move,
     project_security,
     secure_commissioned,
@@ -271,6 +273,7 @@ from xknxeditor.proj.core.space_rules import (
     check_child,
     holds_devices,
 )
+from xknxeditor.proj.core.used_addresses import UsedAddresses
 from xknxeditor.proj.db import (
     ProjectWriteError,
     WriteProblem,
@@ -321,6 +324,7 @@ class _Open:
     session: Session
     store: EventStore
     address_writes: AddressWrites
+    used_addresses: UsedAddresses
     # The key of a password-protected project and its password (needed by the export), held only
     # while the project is open; ``None`` for an unprotected project.
     cipher: ProjectCipher | None = None
@@ -977,6 +981,11 @@ def _moved_line_domain(
     return new_domain_address(medium, used)
 
 
+def _check_group_address(address: int) -> None:
+    if not is_group_address(address):
+        raise ValueError(f"group address {address} is not between 1 and 65535")
+
+
 def _free_number(used: set[int], count: int, wanted: int | None) -> int | None:
     """``wanted`` when it is one of ``0..count-1`` and not ``used``, without one the lowest such
     number not used; None when there is none."""
@@ -1540,8 +1549,9 @@ class ProjectService:
         medium_type: str | None = None,
     ) -> int:
         """Add the area ``address``; with ``medium_type`` also its main line (``x.0``) of that
-        medium, in the same undo step. Raises ``ValueError`` for an address in use,
-        ``MediumError`` for a medium the rules refuse (nothing is added then)."""
+        medium, in the same undo step. Raises ``ValueError`` for an address in use or not from
+        0 to 15, ``MediumError`` for a medium the rules refuse (nothing is added then)."""
+        check_topology_number("area", address)
         state = self._state(project_id)
         inst = self._installation(state, installation)
         clash = (
@@ -1579,8 +1589,13 @@ class ProjectService:
     ) -> int:
         """Add the line ``address`` to an area, of ``medium_type`` (by default the medium a new
         line there gets, see :func:`_new_line_medium`), in one undo step. Raises ``ValueError``
-        for an address in use, ``MediumError`` for a medium the rules refuse."""
+        for an address in use or not from 0 to 15, ``MediumError`` for a medium the rules
+        refuse, ``KeyError`` for an unknown area."""
+        check_topology_number("line", address)
         state = self._state(project_id)
+        area = state.session.get(Area, area_id)
+        if area is None:
+            raise KeyError(f"No area with id {area_id}")
         clash = (
             state.session.query(Line)
             .filter_by(area_id=area_id, address=address)
@@ -1592,9 +1607,6 @@ class ProjectService:
             )
         medium, domain_address = _new_line_medium(state.session, area_id, address)
         if medium_type is not None and medium_type != medium:
-            area = state.session.get(Area, area_id)
-            if area is None:
-                raise KeyError(f"No area with id {area_id}")
             self.check_new_line(
                 project_id, area.installation.index, area.address, address, medium_type
             )
@@ -1618,8 +1630,10 @@ class ProjectService:
     ) -> list[str]:
         """The media an empty new line ``line_address`` of the area ``area_address`` can have
         as the medium rules allow them (line 0 of an area not there yet: the main line of a new
-        area), in the order lines offer them."""
+        area), in the order lines offer them; none for a number that is not from 0 to 15."""
         allowed: list[str] = []
+        if not (0 <= area_address <= 15 and 0 <= line_address <= 15):
+            return allowed
         for medium in MEDIUM_NAMES:
             try:
                 self.check_new_line(
@@ -2110,7 +2124,9 @@ class ProjectService:
         self, project_id: str, installation: int, address: int, name: str
     ) -> int:
         """Create the group address ``address`` with the groups it belongs in and return its id.
-        Raises :class:`GroupAddressInUseError` when the installation has it."""
+        Raises ``ValueError`` for a number no group address has (1 to 65535),
+        :class:`GroupAddressInUseError` when the installation has it."""
+        _check_group_address(address)
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         self._require_unused_group_address(state, installation_id, address)
@@ -2123,7 +2139,8 @@ class ProjectService:
                 state, self._installation(state, installation).id, levels
             ),
         )
-        state.store.append(event)
+        with state.used_addresses.adding(installation_id, address):
+            state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
 
@@ -2274,7 +2291,9 @@ class ProjectService:
     ) -> int:
         """Create the group address ``address`` in the group range ``range_id`` (which must hold
         it) and return its id. Raises ``KeyError`` for an unknown range, ``ValueError`` when the
-        address is outside it, :class:`GroupAddressInUseError` when the installation has it."""
+        address is outside it or none a group address can have (1 to 65535; an imported range
+        may start at 0), :class:`GroupAddressInUseError` when the installation has it."""
+        _check_group_address(address)
         state = self._state(project_id)
         group_range = state.session.get(GroupRange, range_id)
         if group_range is None:
@@ -2293,7 +2312,8 @@ class ProjectService:
             name=name,
             levels=[[r.range_start, r.range_end, r.name] for r in chain],
         )
-        state.store.append(event)
+        with state.used_addresses.adding(group_range.installation_id, address):
+            state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
 
@@ -5159,6 +5179,10 @@ class ProjectService:
         """The ids of the devices commissioned securely (KNX Data Secure)."""
         return commissioned_devices(self._state(project_id).session)
 
+    def loaded_key_devices(self, project_id: str) -> set[int]:
+        """The ids of the devices that hold a Tool Key of the project (``@LoadedToolKey``)."""
+        return loaded_key_devices(self._state(project_id).session)
+
     def secure_commissioning_impact(
         self,
         project_id: str,
@@ -5588,9 +5612,11 @@ class ProjectService:
                     or self._sends_nowhere(session, com_object_id),
                 ).apply(session)
                 session.flush()
-            security = project_security(session)
+            security = project_security(session, for_tables=True)
             if device_ids is None:
                 device_ids = sorted(security.commissioned)
+            elif not security.commissioned.issuperset(device_ids):
+                security = project_security(session)
             linked: dict[int, dict[int, int]] = {}
             for device_id, ga_id, address in (
                 session.query(
@@ -7048,6 +7074,13 @@ class ProjectService:
         with self._state(project_id).store.keep_security_tables():
             yield
 
+    @contextlib.contextmanager
+    def keep_used_addresses(self, project_id: str) -> Generator[None]:
+        """For many edits in a row: :meth:`next_free_group_address` reads the group addresses in
+        use only once, unless an edit other than the creation of one changes them."""
+        with self._state(project_id).used_addresses.keep():
+            yield
+
     def redo_branch(self, project_id: str) -> list[HistoryEntry]:
         """The undone steps ``redo`` would make again (see :meth:`restore_redo`)."""
         return self._state(project_id).store.redo_branch()
@@ -7407,6 +7440,47 @@ class ProjectService:
             .order_by(ComObjectLink.id)
             .all()
         )
+
+    def com_object_links_with_device(
+        self, project_id: str, com_object_id: int, whole_devices: Collection[int]
+    ) -> tuple[int | None, dict[int, list[LinkInfo]]]:
+        """The device of a com-object and, by com-object, the links as :meth:`com_object_links`
+        gives them, read in one query: those of all com-objects of the device when it is one of
+        ``whole_devices``, else only those of this one. ``None`` and nothing for an unknown id."""
+        whole = (
+            select(ComObject.device_id)
+            .where(ComObject.id == com_object_id)
+            .where(ComObject.device_id.in_(whole_devices))
+            .scalar_subquery()
+        )
+        rows = (
+            self._state(project_id)
+            .session.query(
+                ComObject.device_id,
+                ComObject.id,
+                ComObjectLink.id,
+                ComObjectLink.group_address_id,
+                ComObjectLink.is_sending,
+            )
+            .outerjoin(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+            .filter(or_(ComObject.id == com_object_id, ComObject.device_id == whole))
+            .order_by(ComObjectLink.id)
+            .all()
+        )
+        links: dict[int, list[LinkInfo]] = {}
+        for _device_id, object_id, link_id, ga_id, sending in rows:
+            of_object = links.setdefault(object_id, [])
+            # A com-object without links has one row without a link.
+            if cast(int | None, link_id) is not None:
+                of_object.append(
+                    LinkInfo(
+                        id=link_id,
+                        com_object_id=object_id,
+                        group_address_id=ga_id,
+                        is_sending=sending,
+                    )
+                )
+        return (rows[0][0] if rows else None), links
 
     def group_address_links(
         self, project_id: str, group_address_id: int
@@ -7849,13 +7923,10 @@ class ProjectService:
         """Lowest free group-address value (>= ``start``) in the installation. Since address 0 is
         reserved, allocation starts at 1."""
         state = self._state(project_id)
-        inst = self._installation(state, installation)
-        used = {
-            address
-            for (address,) in state.session.query(GroupAddress.address)
-            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
-            .filter(GroupRange.installation_id == inst.id)
-        }
+        installation_id = self._installation(state, installation).id
+        used = state.used_addresses.get(
+            installation_id, lambda: self.used_group_addresses(project_id, installation)
+        )
         address = max(1, start)
         while address in used:
             address += 1
@@ -8162,6 +8233,7 @@ class ProjectService:
                 ),
             ),
             AddressWrites(engine),
+            UsedAddresses(engine),
             cipher,
             password,
         )
@@ -8272,6 +8344,8 @@ class ProjectService:
         address: int,
         exclude: int | None = None,
     ) -> None:
+        if not 0 <= address <= 255:
+            raise ValueError(f"device number {address} is not between 0 and 255")
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")

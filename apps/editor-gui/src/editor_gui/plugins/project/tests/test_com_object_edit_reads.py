@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gc
+import threading
 from collections.abc import Callable, Iterator
 from dataclasses import astuple
 from pathlib import Path
@@ -93,6 +94,16 @@ def _other_objects(proj: ProjectService) -> list[tuple[object, ...]]:
     ]
 
 
+def _wait_for_product_data(proj: ProjectService) -> None:
+    """Let the background sync of the product data end and store what it read. A clearing edit asks
+    for a sync: that takes two statements, but none while the sync of an earlier edit runs."""
+    while proj._product_running or proj._product_results or proj._product_again:
+        for thread in threading.enumerate():
+            if thread.name == "product-data":
+                thread.join()
+        proj.take_product_data()
+
+
 def _statements(proj: ProjectService, edit: Edit) -> int:
     statements = 0
 
@@ -101,6 +112,7 @@ def _statements(proj: ProjectService, edit: Edit) -> int:
         statements += 1
 
     device, ref = _ids(proj)
+    _wait_for_product_data(proj)
     assert proj.pid is not None
     engine = proj._svc._state(proj.pid).engine
     # The session reads a row nobody uses again once it was collected. Only before the edit, so

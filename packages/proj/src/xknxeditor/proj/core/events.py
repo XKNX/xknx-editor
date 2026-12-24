@@ -1326,8 +1326,7 @@ class SyncDeviceComObjects(Event):
             new_cos.append(co)
         session.flush()
         session.expire(device, ["com_objects"])
-        if not self.added_ids:
-            self.added_ids = [co.id for co in new_cos]
+        self.added_ids = [co.id for co in new_cos]
 
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -1522,7 +1521,11 @@ class SetParameter(Event):
             param = Parameter(
                 device_id=self.device_id, ref_id=self.ref_id, value=self.value
             )
-            if self.parameter_id is not None:
+            # On redo, a value calculated since the undo, stored as no step, may have the id.
+            if (
+                self.parameter_id is not None
+                and session.get(Parameter, self.parameter_id) is None
+            ):
                 param.id = self.parameter_id
             session.add(param)
             session.flush()

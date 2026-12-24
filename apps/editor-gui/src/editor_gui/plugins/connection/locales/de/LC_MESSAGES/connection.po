@@ -196,6 +196,18 @@ msgstr "Unprogrammiertes Gerät (Werkseinstellungsadresse 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Die Schnittstelle erfordert KNX IP Secure, aber weder das Projekt noch ein geladener Keyring enthält ihre Passwörter."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Die Schnittstelle ist nicht erreichbar oder antwortet nicht."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Alle Tunnel der Schnittstelle sind belegt."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Die Schnittstelle hat die Verbindung abgelehnt ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Die Schnittstelle hat die Passwörter für KNX IP Secure nicht akzeptiert."
+
 msgid "Error: {error}"
 msgstr "Fehler: {error}"
 
@@ -214,8 +226,17 @@ msgstr "Core-Version: {version}"
 msgid "Services: {services}"
 msgstr "Dienste: {services}"
 
-msgid "Retry"
-msgstr "Wiederholen"
+msgid "Retry: {target}"
+msgstr "Wiederholen: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Diese konfigurierte Verbindung wurde gelöscht oder ihre Adresse wurde geändert."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Diese Verbindung des Projekts wurde geändert oder wird nicht mehr verwendet."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Die USB-Schnittstelle ist nicht mehr eingesteckt."
 
 msgid "Select Connection"
 msgstr "Verbindung auswählen"
@@ -559,6 +580,24 @@ msgstr "NAT-Modus verwenden"
 
 msgid "No configured connections yet."
 msgstr "Noch keine konfigurierten Verbindungen."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Das ist eine Multicast-Adresse. Keine Schnittstelle kann sie haben."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Der Editor kann sich nicht mit einer IPv6-Adresse verbinden. Geben Sie eine IPv4-Adresse oder einen Hostnamen ein."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} wurde auch an anderer Stelle geändert, in {theirs}. OK behält den Eintrag so, wie er hier ist."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} wurde an anderer Stelle gelöscht. OK fügt den Eintrag wieder hinzu."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} wurde hier gelöscht, aber an anderer Stelle geändert und steht deshalb wieder in der Liste. OK behält den Eintrag."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Das Projekt ist nicht mehr geöffnet. Die Verbindung wurde nicht als dessen Verbindung gesetzt."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Die Adresse ist weder eine IP-Adresse noch ein gültiger Hostname."

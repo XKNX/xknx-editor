@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING
+from weakref import WeakKeyDictionary
 
 from imgui_bundle import hello_imgui, imgui
 
@@ -27,6 +28,7 @@ from editor_gui.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
     QueueItem,
+    answer_question,
     operation_progress,
 )
 from editor_gui.plugins.project.strings import S
@@ -35,7 +37,7 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import human_size
-from editor_gui.widgets.tree import label_offset, tree_node
+from editor_gui.widgets.tree import label_offset, row_height, tree_node
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
@@ -73,6 +75,13 @@ class ProgramQueuePanel:
             None  # tab to bring to the front: True Active, False History
         )
         self._was_active = False
+        # How high each entry was when last drawn, for the ones scrolled out of view: in the
+        # Active tab (True), where it has a cancel button, and in the History tab.
+        self._heights: dict[bool, WeakKeyDictionary[QueueItem, float]] = {
+            True: WeakKeyDictionary(),
+            False: WeakKeyDictionary(),
+        }
+        self._heights_font_size = 0.0
 
     def select_active(self) -> None:
         """Bring the Active tab to the front on the next frame."""
@@ -113,8 +122,7 @@ class ProgramQueuePanel:
         if imgui.begin_child("##active_list"):
             if bus_operation is not None:
                 self._render_bus_operation(*bus_operation)
-            for item in items:
-                self._render_item(item, active=True)
+            self._render_items(items, active=True)
         imgui.end_child()
 
     def _render_bus_operation(self, kind: str, address: str) -> None:
@@ -135,9 +143,39 @@ class ProgramQueuePanel:
             imgui.text_disabled(S.OPERATIONS_NONE)
             return
         if imgui.begin_child("##history_list"):
-            for item in items:
-                self._render_item(item, active=False)
+            self._render_items(items, active=False)
         imgui.end_child()
+
+    def _render_items(self, items: list[QueueItem], *, active: bool) -> None:
+        """Draw the entries in view, and one more on each side for the arrow keys to move to.
+        The others only take their room: the height they had when last drawn (an open entry is
+        higher), or that of a closed one."""
+        font_size = imgui.get_font_size()
+        if font_size != self._heights_font_size:
+            for known in self._heights.values():
+                known.clear()
+            self._heights_font_size = font_size
+        heights = self._heights[active]
+        closed = _closed_entry_height(active)
+        top = imgui.get_scroll_y() - closed
+        bottom = imgui.get_scroll_y() + imgui.get_window_height() + closed
+        y = imgui.get_cursor_pos_y()
+        drawn_to = y
+        for item in items:
+            height = heights.get(item, closed)
+            if y + height < top or y > bottom:
+                y += height
+                continue
+            if y != drawn_to:
+                imgui.set_cursor_pos_y(y)
+            self._render_item(item, active=active)
+            drawn_to = imgui.get_cursor_pos_y()
+            heights[item] = drawn_to - y
+            y = drawn_to
+        if y != drawn_to:
+            # Only an item makes the list as long as all entries.
+            imgui.set_cursor_pos_y(y - imgui.get_style().item_spacing.y)
+            imgui.dummy(imgui.ImVec2(0.0, 0.0))
 
     def _render_item(self, item: QueueItem, *, active: bool) -> None:
         imgui.push_id(str(id(item)))
@@ -216,22 +254,34 @@ class ProgramQueuePanel:
             busy_bar("##bus_busy", bar)
 
 
+def _closed_entry_height(active: bool) -> float:
+    """The height of an entry with its details closed: its name (beside the cancel button when
+    ``active``), its state and the separator."""
+    name = (
+        imgui.get_frame_height_with_spacing()
+        if active
+        else imgui.get_text_line_height_with_spacing()
+    )
+    separator = 1.0 + imgui.get_style().item_spacing.y
+    return name + row_height() + separator
+
+
 def _render_full_download_question(item: QueueItem) -> None:
-    question = item.full_download_question
-    if question is None or question.done():
+    question = item.open_overwrite_question
+    if question is None:
         return
     imgui.text_wrapped(S.FULL_DOWNLOAD_DIFFERENT)
     imgui.text_wrapped(S.FULL_DOWNLOAD_QUESTION)
     if imgui.button(f"{S.BTN_YES}##full_download_yes"):
-        question.set_result(True)
+        answer_question(question, True)
     imgui.same_line()
     if imgui.button(f"{S.BTN_NO}##full_download_no"):
-        question.set_result(False)
+        answer_question(question, False)
 
 
 def _render_serial_number_question(item: QueueItem) -> None:
-    question = item.serial_number_question
-    if question is None or question.done() or item.serial_number_asked is None:
+    question = item.open_serial_number_question
+    if question is None or item.serial_number_asked is None:
         return
     found, stored = item.serial_number_asked
     at_address = item.serial_number_at_address
@@ -255,10 +305,10 @@ def _render_serial_number_question(item: QueueItem) -> None:
         S.SERIAL_NUMBER_QUESTION_AT_ADDRESS if at_address else S.SERIAL_NUMBER_QUESTION
     )
     if imgui.button(f"{S.BTN_YES}##serial_number_yes"):
-        question.set_result(True)
+        answer_question(question, True)
     imgui.same_line()
     if imgui.button(f"{S.BTN_NO}##serial_number_no"):
-        question.set_result(False)
+        answer_question(question, False)
 
 
 def _message_color(item: QueueItem) -> imgui.ImVec4:

@@ -17,12 +17,14 @@ from fastmcp import Context
 from fastmcp.exceptions import ToolError
 from xknx.io.connection import ConnectionType
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.device import address_order
 from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.mcp.context import (
     McpContext,
     ProjectBusyError,
     make_tool,
+    no_connection,
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
@@ -95,6 +97,8 @@ _OPERATION_NAMES: dict[str, str] = {
 }
 # How long a timed-out operation may take to unwind after it was canceled.
 _UNWIND_TIMEOUT = 10.0
+# A Gira DALI command first releases the lock of its line, for up to 10 s.
+GIRA_UNWIND_TIMEOUT = 15.0
 _RECORD_TIMEOUT = 30.0
 # How often a progress-reporting wait wakes to poll the running download and update the client.
 _PROGRESS_POLL = 0.5
@@ -165,7 +169,11 @@ def not_started(service: ConnectionService, what: str) -> ToolError:
             "wait until it has ended"
         )
     if service.xknx is None:
-        return ToolError(f"{what} could not start (no KNX connection)")
+        return no_connection(
+            service,
+            f"{what} could not start (no KNX connection)",
+            f"{what} could not start: ",
+        )
     return ToolError(f"{what} could not start; see the editor log (project_log)")
 
 
@@ -175,10 +183,12 @@ def await_operation(
     timeout: float,
     what: str,
     on_tick: Callable[[], None] | None = None,
+    *,
+    unwind: float = _UNWIND_TIMEOUT,
 ) -> Any:
     """The operation's result. One that does not end within ``timeout`` s is canceled and given
-    a moment to unwind, so it does not keep the bus from later operations. ``on_tick`` (if given)
-    runs every poll interval while waiting, to push a progress update to the client."""
+    ``unwind`` s to tidy up, so it does not keep the bus from later operations. ``on_tick`` (if
+    given) runs every poll interval while waiting, to push a progress update to the client."""
     try:
         return _await_result(future, timeout, on_tick)
     except TimeoutError as exc:
@@ -192,10 +202,16 @@ def await_operation(
                 ) from own
         service.cancel_operation(future)
         # Canceled: it no longer holds the bus. One that ended all the same tells how.
-        with contextlib.suppress(Exception):
-            return future.result(timeout=_UNWIND_TIMEOUT)
+        hint = ""
+        try:
+            return future.result(timeout=unwind)
+        except CanceledWithHint as canceled:
+            hint = f". {canceled}"
+        except Exception as own:
+            if left := gira_lock_hint(own):
+                hint = f". {left}"
         raise ToolError(
-            f"{what} did not finish within {timeout} s and was canceled"
+            f"{what} did not finish within {timeout} s and was canceled{hint}"
         ) from exc
 
 
@@ -240,6 +256,7 @@ def wait_for_operation(
             return ended
         if unwind:
             from editor_gui.plugins.project.program_queue import OperationState
+            from editor_gui.plugins.project.strings import S
 
             try:
                 last = item.ended.result(timeout=unwind)
@@ -253,6 +270,11 @@ def wait_for_operation(
             # Failed: it ran to its end, but could not be recorded in the project.
             if last.state is not OperationState.CANCELED:
                 return last
+            hint = (last.message or "").removeprefix(S.OPERATION_CANCELED_BY_USER)
+            if hint := hint.strip():
+                raise ToolError(
+                    f"the operation did not finish within {timeout} s and was canceled. {hint}"
+                ) from exc
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
         ) from exc
@@ -288,6 +310,8 @@ def run_queued_action(
     if item is None or item.ended is None:
         raise ToolError(f"no device with node_id {node_id}")
     unwind = _UNWIND_TIMEOUT if kind == "reset" else 0.0
+    if kind == "gira_dali" and options.get("writes"):
+        unwind = GIRA_UNWIND_TIMEOUT
     return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
 
 
@@ -390,6 +414,8 @@ def start_connect(
     def begin() -> ConnectionState:
         state = ctx.api.connection.state
         if state.can_connect:
+            if ctx.api.connection.busmonitor_active:
+                raise no_connection(ctx.api.connection, "")
             start()
         elif state != ConnectionState.CONNECTING:
             check_target()
@@ -406,7 +432,10 @@ def start_connect(
 def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
     state = ctx.api.connection.wait_for_connect(timeout)
     if state != ConnectionState.CONNECTED:
-        raise ToolError(f"connect failed (state: {state.value})")
+        reason = ctx.run_on_ui(lambda: ctx.connection_plugin.connect_error)
+        raise ToolError(
+            f"connect failed (state: {state.value})" + (f": {reason}" if reason else "")
+        )
     return {
         "state": state.value,
         "connected": True,
@@ -424,9 +453,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Without an open connection the editor connects through the backbone's Bus
         # Connection (project_set_backbone), else the user selects one in the editor.
         if not ctx.api.connection.can_reach_bus():
-            raise ToolError(
+            raise no_connection(
+                service,
                 "no KNX connection; connect first with connection_connect (configured gateway) "
-                "or connection_scan + connection_connect_gateway / connection_connect_usb"
+                "or connection_scan + connection_connect_gateway / connection_connect_usb",
             )
 
     def _device(node_id: int | None, device_address: str | None) -> Device:
@@ -586,6 +616,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself, and ``interrupted`` is false again. Routing has no link that could be lost: it is
         always false there.
 
+        ``error`` is why the last connect failed, while ``state`` is "error", else null.
+        ``retry`` {target, refused} is then what connection_retry connects to, as the Gateway
+        menu names it (``refused``: why it cannot, e.g. a configured connection deleted since,
+        else null); null while nothing failed.
+
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
         itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
@@ -622,6 +657,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
+            "error": conn.connect_error,
+            "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
+            if conn.retry_target is not None
+            else None,
         }
         gateway = conn.gateway_info if connected else None
         if gateway is not None:
@@ -772,6 +811,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             conn.connect()
 
         return start_connect(ctx, timeout, start, conn.matches_settings)
+
+    @tool("write", open_world=True)
+    def connection_retry(timeout: float = 15.0) -> dict[str, Any]:
+        """Try the connection that failed again, as Retry in the Gateway menu does: the same
+        interface over the same connection type, with its settings and passwords as they are now
+        (``retry`` of connection_status names it). Only while ``state`` is "error". Fails without
+        connecting to anything else when the interface is not plugged in any more, or when the
+        configured connection or the project's connection it came from is gone or leads to another
+        address. Waits for the result."""
+
+        def start() -> None:
+            state = ctx.api.connection.state
+            if conn.retry_target is None:
+                raise ToolError(f"no connect has failed; state: {state.value}")
+            refusal = conn.retry_refusal
+            if refusal is not None:
+                raise ToolError(refusal)
+            conn.retry()
+
+        ctx.run_on_ui(start)
+        return _await_connect(ctx, timeout)
 
     @tool("write", open_world=True)
     def connection_connect_gateway(
@@ -934,7 +994,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address ``individual_address`` (e.g. "1.1.250"), as the "Address Free?" button of
         Gateway menu > USB Interface… does: a connection and a device descriptor read
         to it (NM_IndividualAddress_Check). Returns ``{individual_address, free}``; ``free`` is
-        true when no device answered."""
+        true when no device acknowledged: one that acknowledges, but does not answer, is there."""
         try:
             future = ctx.run_on_ui(
                 lambda: conn.check_usb_interface_address(individual_address)
@@ -1134,7 +1194,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Disconnect from the bus. Returns the resulting connection state. Refused while bus
         operations run or wait (see connection_operations), where the editor asks the user;
         ``interrupt_operation`` true disconnects all the same, e.g. when an operation hangs. That
-        cuts a running download off partway and can leave its device partially loaded."""
+        cuts a running download off partway and can leave its device partially loaded.
+
+        A lamp or sensor that a DALI identify tool or the editor made blink is stopped first, on
+        the connection still open; ``state`` stays "disconnecting" meanwhile, a few seconds at
+        most when its gateway does not answer (the log then names it)."""
 
         def disconnect() -> ConnectionState:
             _refuse_during_operation(interrupt_operation)

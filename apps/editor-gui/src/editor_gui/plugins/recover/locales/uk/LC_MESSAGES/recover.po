@@ -274,8 +274,17 @@ msgstr "Завантажити дані продукту для версії %(v
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Інша версія застосунку: пристрій %(installed)s, відновлення %(used)s. Не додається до проєкту автоматично."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Повторне читання не вдалося, попередній результат збережено: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Повторне читання дало неповний результат, попередній повний результат збережено."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Не замінено в проєкті: доданий раніше пристрій видалено або змінено його адресу чи продукт. «Додати до відкритого проєкту» додає результат як новий пристрій."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Не замінено в проєкті: пристрій завантажено захищено, і разом із ним було б видалено його ключ KNX Secure. Новий результат зберігається тут."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "Проєкт %(name)s відкрито, тому він не замінюється. Виберіть іншу назву."

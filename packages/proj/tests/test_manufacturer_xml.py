@@ -12,6 +12,7 @@ from xknxeditor.proj.core.manufacturer_xml import (
     defined_programs,
     merge_members,
     missing_product_devices,
+    sort_manufacturer_xml,
 )
 
 _NS = "http://knx.org/xml/project/23"
@@ -230,3 +231,60 @@ def test_merged_members_add_what_the_base_lacks() -> None:
     )
     assert merged[_app("10")[0]] == _OWN[_app("10")[0]]
     assert set(merged) == set(_SOURCE)
+
+
+def _order(xml: bytes) -> list[str]:
+    return [e.get("Id") or e.get("RefId") or "" for e in ET.fromstring(xml).iter()]
+
+
+def test_a_sorted_file_does_not_show_what_was_merged_first() -> None:
+    first = {f"{_M}/Hardware.xml": _hardware(("3", "C", ["30"]), ("1", "A", ["11"]))}
+    second = {
+        f"{_M}/Hardware.xml": _hardware(("2", "B", ["20"]), ("1", "A", ["10", "11"]))
+    }
+    one, other = (
+        sort_manufacturer_xml(merge_members(a, b)[f"{_M}/Hardware.xml"])
+        for a, b in ((first, second), (second, first))
+    )
+    assert one == other
+    assert [ref for ref in _order(one) if "_HP-" in ref] == [
+        f"{_M}_H-1_HP-10",
+        f"{_M}_H-1_HP-11",
+        f"{_M}_H-2_HP-20",
+        f"{_M}_H-3_HP-30",
+    ]
+    assert sort_manufacturer_xml(one) == one
+
+
+def test_sorting_keeps_the_order_that_has_a_meaning() -> None:
+    """The first application of a hardware program counts, and the schema wants the sections of a
+    catalog section before its items."""
+    program = _xml(
+        '<Hardware><Hardware2Program Id="HP"><ApplicationProgramRef RefId="B"/>'
+        '<ApplicationProgramRef RefId="A"/></Hardware2Program></Hardware>'
+    )
+    assert _order(sort_manufacturer_xml(program))[-2:] == ["B", "A"]
+    catalog = _xml(
+        '<Catalog><CatalogSection Id="S"><CatalogItem Id="I2"/><CatalogItem Id="I1"/>'
+        '<CatalogSection Id="S2"/><CatalogSection Id="S1"/></CatalogSection></Catalog>'
+    )
+    assert _order(sort_manufacturer_xml(catalog))[-4:] == ["S1", "S2", "I1", "I2"]
+
+
+def test_sorting_changes_no_text_and_no_attribute() -> None:
+    xml = _xml(
+        '<Hardware><Hardware Id="2" Name="Gerät &amp; Größe"><Note> a  b </Note></Hardware>'
+        '<Hardware Id="1" Name="Zwei"/></Hardware>'
+    )
+    before, after = (
+        {
+            (
+                e.tag,
+                tuple(sorted(e.attrib.items())),
+                (e.text or "").strip(" \n") and e.text,
+            )
+            for e in ET.fromstring(data).iter()
+        }
+        for data in (xml, sort_manufacturer_xml(xml))
+    )
+    assert before == after

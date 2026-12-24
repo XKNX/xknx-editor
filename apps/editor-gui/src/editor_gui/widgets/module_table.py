@@ -169,11 +169,13 @@ def render_module_tables(
     on_change: Callable[[Device, str, str], None],
     filter_text: str = "",
     get_icon: Callable[[str], Icon | None] | None = None,
+    differing_refs: frozenset[str] = frozenset(),
 ) -> None:
     """Render each module as an editable imgui table (one row per instance); ``get_icon`` loads
-    the device's icons (of enumeration entries)."""
+    the device's icons (of enumeration entries). ``differing_refs``: the parameters whose value
+    differs between the devices edited together."""
     with device_images(get_icon):
-        _render_tables(device, tables, on_change, filter_text)
+        _render_tables(device, tables, on_change, filter_text, differing_refs)
 
 
 # What the search of the tables shows.
@@ -185,6 +187,7 @@ def _render_tables(
     tables: list[ModuleTable],
     on_change: Callable[[Device, str, str], None],
     filter_text: str,
+    differing_refs: frozenset[str],
 ) -> None:
     needle = filter_text.lower().strip()
     _hits.start(device.node_id, needle)
@@ -222,23 +225,39 @@ def _render_tables(
         for col in table.columns:
             imgui.table_setup_column(col.label or col.slot)
         data_table_headers()
-        for row in rows:
-            imgui.table_next_row()
-            imgui.table_next_column()
-            imgui.text(str(row.index))
-            for col in table.columns:
-                imgui.table_next_column()
-                param = row.params.get(col.slot)
-                if param is None:
-                    continue
-                imgui.set_next_item_width(-1)
-                widget_id = f"mt_{table.key}_{row.index}_{col.slot}"
-                render_param_widget(
-                    param,
-                    widget_id,
-                    lambda value, ref=param.ref_id: on_change(device, ref, value),
-                )
+        # Only the rows in view (and the one being edited) are drawn.
+        clipper = imgui.ListClipper()
+        clipper.begin(len(rows))
+        while clipper.step():
+            for row in rows[clipper.display_start : clipper.display_end]:
+                _render_row(device, table, row, on_change, differing_refs)
         imgui.end_table()
+
+
+def _render_row(
+    device: Device,
+    table: ModuleTable,
+    row: ModuleRow,
+    on_change: Callable[[Device, str, str], None],
+    differing_refs: frozenset[str],
+) -> None:
+    imgui.table_next_row()
+    imgui.table_next_column()
+    imgui.text(str(row.index))
+    for col in table.columns:
+        imgui.table_next_column()
+        param = row.params.get(col.slot)
+        if param is None:
+            continue
+        imgui.set_next_item_width(-1)
+        # With the device: a text being typed stays out of the same field of another one.
+        widget_id = f"mt_{device.node_id}_{table.key}_{row.index}_{col.slot}"
+        render_param_widget(
+            param,
+            widget_id,
+            lambda value, ref=param.ref_id: on_change(device, ref, value),
+            differs=param.ref_id in differing_refs,
+        )
 
 
 def _row_matches(row: ModuleRow, needle: str) -> bool:
