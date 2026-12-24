@@ -2415,6 +2415,15 @@ msgstr "Eklenti yapılandırması"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Ağ geçidindeki ECG'leri listelemek için «DALI veri yolunu oku»'ya basın."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI cihazlarının adresleri değişmiş olabilir. Cihazları yeniden okuyun."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Tarama, kısa adresi olmayan DALI cihazlarına kısa adres verebilir. Bu işlem geri alınamaz. Bus taransın mı?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Kısa adresi {old} olan DALI cihazı {new} kısa adresini alır. Bus öncesinde ve sonrasında taranır; bu, kısa adresi olmayan cihazlara kısa adres verebilir. Bu işlem geri alınamaz. Adres değiştirilsin mi?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "DALI cihazlarını listelemek için «Cihazdan Oku» veya «Bus'ı Tara» düğmesine basın."
 

@@ -2420,6 +2420,15 @@ msgstr "Налаштування плагіна"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Натисніть «Прочитати шину DALI», щоб побачити ECG на шлюзі."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Пристрої DALI тепер можуть мати інші адреси. Прочитайте їх знову."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Сканування може призначити короткі адреси пристроям DALI, які їх не мають. Цю дію неможливо скасувати. Сканувати шину?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Пристрій DALI з короткою адресою {old} отримає коротку адресу {new}. До і після цього шина сканується, і пристрої без короткої адреси можуть її отримати. Цю дію неможливо скасувати. Змінити адресу?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Натисніть «Прочитати з пристрою» або «Сканувати шину», щоб побачити пристрої DALI."
 

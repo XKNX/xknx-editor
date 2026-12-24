@@ -2420,6 +2420,15 @@ msgstr "Configuración del plugin"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Pulsa «Leer bus DALI» para listar los ECG en la pasarela."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Es posible que los dispositivos DALI tengan ahora otras direcciones. Vuelva a leerlos."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "El escaneo puede asignar direcciones cortas a los dispositivos DALI que no tienen ninguna. Esto no se puede deshacer. ¿Escanear el bus?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "El dispositivo DALI con la dirección corta {old} recibe la dirección corta {new}. El bus se escanea antes y después, lo que puede asignar direcciones cortas a los dispositivos que no tienen ninguna. Esto no se puede deshacer. ¿Cambiar la dirección?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Pulse «Leer del Dispositivo» o «Escanear Bus» para listar los dispositivos DALI."
 

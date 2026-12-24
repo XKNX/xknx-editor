@@ -21,6 +21,7 @@ from editor_gui.plugins.project.strings import S
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from editor_gui.dali_lamps import LampNumbers
     from editor_gui.device import Device
     from editor_gui.programming_siemens_dali2 import (
         Action,
@@ -69,6 +70,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from editor_gui.programming_siemens_dali2 import (
             GuardedOperation,
             prepare_operation,
+            with_lamp_numbers,
         )
         from xknxeditor.dali.siemens_dali2 import (
             ColorTemperatureState,
@@ -76,7 +78,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             RgbwState,
         )
 
-        def prepare() -> tuple[Device, Operation, Target, IdentificationControl]:
+        def prepare() -> tuple[
+            Device, Operation, Target, IdentificationControl, LampNumbers, int
+        ]:
             device = require_device(ctx.api.project, node_id, device_address)
             if not device.individual_address:
                 raise ValueError("Device has no individual address")
@@ -102,9 +106,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 line,
                 sensors,
             )
-            return device, operation, target, service.siemens_dali2_identification
+            lamps = ctx.api.project.dali_lamps
+            return (
+                device,
+                operation,
+                target,
+                service.siemens_dali2_identification,
+                lamps,
+                lamps.version(device.node_id, operation.inventory),
+            )
 
-        device, operation, target, control = ctx.run_locked(prepare)
+        device, operation, target, control, lamps, version = ctx.run_locked(prepare)
         if action == "stop" and operation.legacy:
             stopping = control.stop(target)
             if stopping is not None:
@@ -148,12 +160,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if session is not None:
             operation = dataclasses.replace(operation, session=session)
 
+        numbered = with_lamp_numbers(lamps, device.node_id, operation, version)
+
         async def execute(programmer: Any) -> Result:
             error: BaseException | None = None
             if session is not None:
                 session.started.set()
             try:
-                return await operation(programmer)
+                return (await numbered(programmer))[0]
             except BaseException as exc:
                 error = exc
                 raise
@@ -165,7 +179,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         guarded = GuardedOperation(
             ctx.api.project,
             target,
-            execute if session is not None else operation,
+            execute,
             operation.identifies,
         )
         try:
@@ -253,9 +267,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         sensors: bool = False,
         timeout: float = 300,
     ) -> dict[str, Any]:
-        """CHANGES THE DEVICE: discover Siemens DALI-2 gear or inputs; may assign addresses.
+        """CHANGES THE DEVICE: discover Siemens DALI-2 gear or inputs; may give short addresses
+        to devices that have none, which project undo cannot reverse. The tab asks before it, so
+        get the user's consent first.
         Select by node_id OR device_address. Zero-based line; sensors=True selects inputs.
         Returns the same inventory as connection_siemens_dali2_read after discovery completes.
+        Lists read before are out of date then, and an action for a short address that waited
+        in the queue meanwhile is refused: use the inventory returned here.
         Restores gateway polling afterward. Does not write the saved KNX configuration.
         """
         return run("discover", node_id, device_address, line, sensors, timeout)
@@ -280,6 +298,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Version 01 inputs support blink/stop only; gear also supports on/off.
         Versions 02/03/30 use gateway identification with a two-second interval until stop.
         Returns node_id, line, sensors, address and action after command acknowledgement.
+        Refused, as every action for a short address, when a discovery or a change of address
+        ran while it waited in the queue, here or in the tab: read the inventory again then.
         """
         return run(
             action,
@@ -403,11 +423,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 300,
     ) -> dict[str, Any]:
         """CHANGES THE DEVICE: move a Siemens DALI-2 physical device to a free short address.
+        Its scans may also give short addresses to devices that have none. The tab asks before
+        it, so get the user's consent first.
         Select by node_id OR device_address; zero-based line; sensors=True selects inputs.
         address/new_address are distinct 0..63 values; random_address is the nonzero 24-bit
         identity from discovery. Fresh scans check identity, conflicts and the final address.
         Returns the verified inventory like connection_siemens_dali2_read. Does not change
         saved KNX parameter mappings. Project undo cannot reverse this bus operation.
+        Refused when a discovery or another change of address ran while it waited in the queue.
         """
         return run(
             "address",

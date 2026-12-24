@@ -2420,6 +2420,15 @@ msgstr "Konfigurace pluginu"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Stiskněte „Číst sběrnici DALI“ pro výpis ECG na gatewayi."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Zařízení DALI teď mohou mít jiné adresy. Načtěte je znovu."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Prohledání může přidělit krátké adresy zařízením DALI, která žádnou nemají. Tuto akci nelze vrátit zpět. Prohledat sběrnici?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Zařízení DALI s krátkou adresou {old} dostane krátkou adresu {new}. Předtím a potom se prohledá sběrnice, což může přidělit krátké adresy zařízením, která žádnou nemají. Tuto akci nelze vrátit zpět. Změnit adresu?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Seznam zařízení DALI zobrazíte pomocí „Načíst ze zařízení“ nebo „Prohledat sběrnici“."
 

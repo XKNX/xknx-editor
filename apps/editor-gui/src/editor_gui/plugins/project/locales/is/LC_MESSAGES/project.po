@@ -2411,6 +2411,15 @@ msgstr "Les DALI-brautina frá hlut {object_index}…"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Ýttu á 'Lesa DALI-braut' til að birta straumfestana á gáttinni."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI-tækin gætu nú verið með önnur vistföng. Lestu þau aftur."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Leitin getur gefið DALI-tækjum sem ekkert stutt vistfang hafa slíkt vistfang. Ekki er hægt að afturkalla þetta. Leita á brautinni?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "DALI-tækið með stutta vistfangið {old} fær stutta vistfangið {new}. Leitað er á brautinni á undan og eftir, sem getur gefið tækjum án stutts vistfangs slíkt vistfang. Ekki er hægt að afturkalla þetta. Breyta vistfanginu?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Ýttu á 'Lesa úr tæki' eða 'Leita á braut' til að birta DALI-tækin."
 

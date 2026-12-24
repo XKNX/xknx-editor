@@ -4271,6 +4271,22 @@ class ProjectStrings:
     def SIEMENS_DALI2_NO_SCAN(self) -> str:
         return _("Press 'Read from Device' or 'Scan Bus' to list the DALI devices.")
 
+    @property
+    def SIEMENS_DALI2_OUTDATED(self) -> str:
+        return _("The DALI devices may have other addresses now. Read them again.")
+
+    @property
+    def SIEMENS_DALI2_CONFIRM_SCAN(self) -> str:
+        return _(
+            "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+        )
+
+    @property
+    def SIEMENS_DALI2_CONFIRM_ADDRESS(self) -> str:
+        return _(
+            "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+        )
+
     def SIEMENS_DALI_PRESENT_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} ECG present on line {line}",
