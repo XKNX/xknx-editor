@@ -7,7 +7,7 @@ through the project service, one undo step each."""
 from __future__ import annotations
 
 from collections.abc import Callable, Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
@@ -17,6 +17,7 @@ import structlog
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.plugins.project.service import RemovesLinks
 from editor_gui.plugins.project.smarttouch import error_text, is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.bidi import visual_order
@@ -24,6 +25,7 @@ from editor_gui.widgets.checkbox import checkbox, checkbox_text_indent, radio_bu
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    close_dialogs_here,
     dialog_buttons,
     dialog_room,
     end_dialog,
@@ -92,6 +94,18 @@ _KINDS = {
 }
 _PAGES = ("homepage", "room_page")
 _BUILDING_HEIGHT = 260.0
+_LINKS_HEIGHT = 200.0
+
+
+@dataclass(frozen=True)
+class _Question:
+    """A change that removes group address links, made only when the user confirms it: the
+    links as shown and the project's revision they were read at."""
+
+    call: Callable[[], object]
+    select: bool
+    links: list[str]
+    revision: int
 
 
 @dataclass
@@ -118,6 +132,8 @@ class _State:
     rename: tuple[int, str] | None = None
     rename_error: str = ""
     open_rename: bool = False
+    # What the name dialog was opened for (see ``_named``).
+    rename_of: tuple[object, ...] | None = None
     rename_favourite: bool = False
     # The dialog names a favourite control to be kept of the control ``rename[0]``.
     new_favourite: bool = False
@@ -127,6 +143,7 @@ class _State:
     place: tuple[str, int] | None = None
     # What was copied or cut: (item id, cut).
     clipboard: tuple[int, bool] | None = None
+    clipboard_of: tuple[object, ...] | None = None
     import_data: bytes | None = None
     import_assignments: bool = False
     open_import: bool = False
@@ -136,6 +153,8 @@ class _State:
     chosen: set[int] = field(default_factory=set[int])
     open_mounting: bool = False
     vertical: bool = False
+    question: _Question | None = None
+    open_question: bool = False
 
 
 def _sections(panel: dict[str, Any]) -> list[tuple[int, str, str]]:
@@ -201,6 +220,32 @@ def _index(state: _State, panel: dict[str, Any]) -> None:
     )
     state.rooms_used = sum(1 for e in entries.values() if e.kind == "room")
     state.panel = panel
+    if state.clipboard is not None and state.clipboard_of != _sort(
+        entries.get(state.clipboard[0])
+    ):
+        # Its item is gone; another one may have got its id.
+        state.clipboard = None
+
+
+def _sort(entry: _Entry | None) -> tuple[object, ...] | None:
+    """What an item stays as long as it is the same one: its kind, and a control its type (a
+    function may be given another one)."""
+    if entry is None:
+        return None
+    control = entry.kind == "control"
+    return entry.kind, entry.item["function_code"] if control else None
+
+
+def _named(state: _State, number: int, favourite: bool) -> tuple[object, ...] | None:
+    """The item (or favourite control) ``number`` as the name dialog shows it; None: gone."""
+    if favourite:
+        items = (state.panel or {}).get("favourites", ())
+        return next(
+            ((f["name"], f["function_code"]) for f in items if f["index"] == number),
+            None,
+        )
+    entry = state.entries.get(number)
+    return None if entry is None else (entry.item["name"], _sort(entry))
 
 
 def _label(item: dict[str, Any]) -> str:
@@ -305,20 +350,32 @@ class SmartTouchPanel:
         self._export = b""
         # The project generation and device a file dialog is for.
         self._file_target: tuple[int, int] | None = None
+        # The project generation and device shown, and whether the panel is set up: the open
+        # dialogs are about them.
+        self._shown: tuple[int, int, bool] | None = None
+
+    def _show(self, shown: tuple[int, int, bool] | None) -> None:
+        """Close the open dialogs when something else is shown than what they are about."""
+        if self._shown is not None and self._shown != shown:
+            close_dialogs_here()
+        self._shown = shown
 
     def render(self, device: Device, project: ProjectService) -> None:
         if not is_smarttouch(device):
+            self._show(None)
             return
         if self._generation != project.generation:
             self._states.clear()
             self._generation = project.generation
-        self._poll(project)
         state = self._states.setdefault(device.node_id, _State())
         try:
             panel = project.smarttouch(device.node_id)
         except ValueError as exc:
+            self._show(None)
             imgui.text_wrapped(error_text(exc))
             return
+        self._show((project.generation, device.node_id, panel["has_main_homepage"]))
+        self._poll(project)
         imgui.push_id("smarttouch")
         try:
             if not panel["has_main_homepage"]:
@@ -342,7 +399,7 @@ class SmartTouchPanel:
                     ]
                 )
                 if chosen is not None:
-                    self._run(state, chosen)
+                    self._run(state, project, chosen)
                 self._error(state)
             else:
                 _index(state, panel)
@@ -353,6 +410,7 @@ class SmartTouchPanel:
                 self._clear_dialog(state, device, project)
                 self._building_dialog(state, device, project)
                 self._mounting_dialog(state, device, project)
+                self._question_dialog(state, project)
             self._import_dialog(state, device, project)
         finally:
             imgui.pop_id()
@@ -475,7 +533,7 @@ class SmartTouchPanel:
         chosen = _buttons(actions)
         imgui.pop_id()
         if chosen is not None:
-            self._run(state, chosen, select=True)
+            self._run(state, project, chosen, select=True)
         imgui.separator()
 
     def _choose_import(self, project: ProjectService, node_id: int) -> None:
@@ -571,6 +629,7 @@ class SmartTouchPanel:
             def run() -> None:
                 assert item_id is not None
                 state.clipboard = (item_id, cut)
+                state.clipboard_of = _sort(entry)
                 state.place = None
                 if kind == "control":
                     # A free cell's click pastes it then, not move the control.
@@ -633,11 +692,29 @@ class SmartTouchPanel:
             state.control = None
 
     @staticmethod
-    def _run(state: _State, call: Callable[[], object], select: bool = False) -> None:
+    def _run(
+        state: _State,
+        project: ProjectService,
+        call: Callable[[], object],
+        select: bool = False,
+        confirmed: bool = False,
+    ) -> None:
         """Run a change of the service; its refusal or failure is shown, and so is a text it
-        returns. ``select``: select the item it returns (an added one)."""
+        returns. ``select``: select the item it returns (an added one). A change that removes
+        group address links is made only once the user has ``confirmed`` it."""
         try:
-            result = call()
+            with nullcontext() if confirmed else project.refuse_removed_links():
+                result = call()
+        except RemovesLinks as exc:
+            state.error = ""
+            state.question = _Question(
+                call,
+                select,
+                [f"{link.group_object}: {link.group_address}" for link in exc.links],
+                project.revision,
+            )
+            state.open_question = True
+            return
         except Exception as exc:
             state.error = _failure(exc)
             return
@@ -720,6 +797,7 @@ class SmartTouchPanel:
                     self._row(state, device, project, page)
                 self._add_row(
                     state,
+                    project,
                     S.SMARTTOUCH_BTN_ADD_HOMEPAGE,
                     _limit(free_page and len(homepages) < limits["homepages"]),
                     lambda: project.smarttouch_add_page(node, ROOT),
@@ -770,6 +848,7 @@ class SmartTouchPanel:
         with _beside_nodes():
             self._add_row(
                 state,
+                project,
                 S.SMARTTOUCH_BTN_ADD_ROOM,
                 _limit(state.rooms_used < limits["rooms"]),
                 lambda: project.smarttouch_add_room(node, ROOT),
@@ -785,6 +864,7 @@ class SmartTouchPanel:
                 with _beside_nodes():
                     self._add_row(
                         state,
+                        project,
                         S.SMARTTOUCH_BTN_ADD_ROOM,
                         _limit(self._room_fits(state, panel, floor)),
                         partial(project.smarttouch_add_room, node, floor["id"]),
@@ -794,6 +874,7 @@ class SmartTouchPanel:
         with _beside_nodes():
             self._add_row(
                 state,
+                project,
                 S.SMARTTOUCH_BTN_ADD_FLOOR,
                 _limit(len(panel["floors"]) < limits["floors"]),
                 lambda: project.smarttouch_add_floor(node),
@@ -842,6 +923,7 @@ class SmartTouchPanel:
                 self._row(state, device, project, page)
             self._add_row(
                 state,
+                project,
                 S.SMARTTOUCH_BTN_ADD_PAGE,
                 _limit(self._page_fits(state, panel, room)),
                 lambda: project.smarttouch_add_page(device.node_id, room["id"]),
@@ -876,6 +958,7 @@ class SmartTouchPanel:
     def _add_row(
         self,
         state: _State,
+        project: ProjectService,
         label: str,
         why: str | None,
         add: Callable[[], int],
@@ -887,7 +970,7 @@ class SmartTouchPanel:
         imgui.end_disabled()
         _why_disabled(why)
         if clicked:
-            self._run(state, add, select=True)
+            self._run(state, project, add, select=True)
 
     def _section(
         self,
@@ -916,6 +999,7 @@ class SmartTouchPanel:
                 if changed:
                     self._run(
                         state,
+                        project,
                         lambda: project.smarttouch_set_alarms_enabled(node, value),
                     )
             if enabled:
@@ -923,6 +1007,7 @@ class SmartTouchPanel:
                     self._row(state, device, project, item)
                 self._add_row(
                     state,
+                    project,
                     S.SMARTTOUCH_BTN_ADD_FUNCTION[key],
                     _limit(len(items) < limit),
                     lambda: project.smarttouch_add_function(node, key),
@@ -956,7 +1041,7 @@ class SmartTouchPanel:
                     imgui.end_popup()
                     if chosen is not None:
                         self._select(state, selection)
-                        self._run(state, chosen)
+                        self._run(state, project, chosen)
         imgui.tree_pop()
 
     def _favourite_actions(
@@ -998,7 +1083,7 @@ class SmartTouchPanel:
         imgui.end_popup()
         if chosen is not None:
             self._select(state, ("item", item_id))
-            self._run(state, chosen, select=True)
+            self._run(state, project, chosen, select=True)
 
     def _actions(
         self, state: _State, device: Device, project: ProjectService, item_id: int
@@ -1089,7 +1174,7 @@ class SmartTouchPanel:
             chosen = _buttons(self._favourite_actions(state, device, project, item))
             imgui.pop_id()
             if chosen is not None:
-                self._run(state, chosen)
+                self._run(state, project, chosen)
             self._error(state)
             return
         if kind == "channel":
@@ -1113,7 +1198,7 @@ class SmartTouchPanel:
         chosen = _buttons(self._actions(state, device, project, number))
         imgui.pop_id()
         if chosen is not None:
-            self._run(state, chosen, select=True)
+            self._run(state, project, chosen, select=True)
             if not self._refresh(state, project, node):
                 return
         self._error(state)
@@ -1153,6 +1238,7 @@ class SmartTouchPanel:
                 nodes,
                 lambda d, ref, value: self._run(
                     state,
+                    project,
                     lambda: project.smarttouch_set_parameter(d.node_id, ref, value),
                 ),
             )
@@ -1191,7 +1277,9 @@ class SmartTouchPanel:
         elif state.control is not None:
             moving = state.control
             self._run(
-                state, lambda: project.smarttouch_move_control(node, moving, value)
+                state,
+                project,
+                lambda: project.smarttouch_move_control(node, moving, value),
             )
         elif state.place is not None and state.place[0] == "paste":
             item_id = state.place[1]
@@ -1206,11 +1294,12 @@ class SmartTouchPanel:
                     state.place = None
                 return pasted
 
-            self._run(state, paste)
+            self._run(state, project, paste)
         elif state.place is not None:
             index = state.place[1]
             self._run(
                 state,
+                project,
                 lambda: project.smarttouch_place_favourite(
                     node, index, page["id"], value
                 ),
@@ -1218,6 +1307,7 @@ class SmartTouchPanel:
         else:
             self._run(
                 state,
+                project,
                 lambda: project.smarttouch_add_control(
                     node, page["id"], state.add_type, value
                 ),
@@ -1343,7 +1433,7 @@ class SmartTouchPanel:
                 project.smarttouch_resize_control, node, control_id, size[0], size[1]
             )
         if chosen is not None:
-            self._run(state, chosen)
+            self._run(state, project, chosen)
 
     @staticmethod
     def _grid(
@@ -1453,6 +1543,7 @@ class SmartTouchPanel:
     ) -> None:
         """Open the name dialog for an item (``favourite``: for a favourite control)."""
         state.rename = (number, name)
+        state.rename_of = _named(state, number, favourite)
         state.rename_favourite = favourite
         state.new_favourite = False
         state.rename_title = ""
@@ -1473,6 +1564,13 @@ class SmartTouchPanel:
             end_dialog()
             return
         item_id, name = state.rename
+        if _named(state, item_id, state.rename_favourite) != state.rename_of:
+            # Changed or deleted meanwhile; another item may have got its id.
+            state.rename = None
+            state.error = S.SMARTTOUCH_CHANGED_MEANWHILE
+            imgui.close_current_popup()
+            end_dialog()
+            return
         imgui.text(S.SMARTTOUCH_NAME)
         focus_when_appearing()
         imgui.set_next_item_width(-1.0)
@@ -1498,9 +1596,47 @@ class SmartTouchPanel:
                 done = True
         elif clicked == 1 and state.new_favourite:
             # Cancelled, it is kept with its default name, as in the configuration tool.
-            self._run(state, lambda: project.smarttouch_add_favourite(node, item_id))
+            self._run(
+                state, project, lambda: project.smarttouch_add_favourite(node, item_id)
+            )
         if done:
             state.rename = None
+            imgui.close_current_popup()
+        end_dialog()
+
+    # -- links a change removes ------------------------------------------------------------
+
+    def _question_dialog(self, state: _State, project: ProjectService) -> None:
+        """Ask before a change that removes group address links."""
+        title = f"{S.CONFIG_INCLUDE_LINKS}###smarttouch_links"
+        if state.open_question:
+            state.open_question = False
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=480):
+            return
+        question = state.question
+        clicked: int | None = 1
+        if question is not None and question.revision != project.revision:
+            state.error = S.SMARTTOUCH_CHANGED_MEANWHILE
+        elif question is not None:
+            imgui.text_wrapped(S.SMARTTOUCH_REMOVES_LINKS)
+            line = imgui.get_text_line_height_with_spacing()
+            height = min(
+                px(_LINKS_HEIGHT), dialog_room(80.0), line * (len(question.links) + 1)
+            )
+            if imgui.begin_child(
+                "##links", imgui.ImVec2(0.0, height), imgui.ChildFlags_.borders
+            ):
+                for link in question.links:
+                    imgui.text_wrapped(link)
+            imgui.end_child()
+            clicked = dialog_buttons(S.DALI_CONTINUE, S.BTN_CANCEL)
+            if clicked == 0:
+                self._run(
+                    state, project, question.call, question.select, confirmed=True
+                )
+        if clicked is not None:
+            state.question = None
             imgui.close_current_popup()
         end_dialog()
 
@@ -1555,7 +1691,7 @@ class SmartTouchPanel:
                     skipped=counts["not_linked"],
                 )
 
-            self._run(state, run)
+            self._run(state, project, run)
             clicked = 1
         if clicked == 1:
             state.import_data = None
@@ -1582,7 +1718,7 @@ class SmartTouchPanel:
                 state.clipboard = None
                 state.place = None
 
-            self._run(state, run)
+            self._run(state, project, run)
         if clicked is not None:
             imgui.close_current_popup()
         end_dialog()
@@ -1623,7 +1759,7 @@ class SmartTouchPanel:
                 state.clipboard = None
                 state.place = None
 
-            self._run(state, run)
+            self._run(state, project, run)
         if clicked is not None:
             imgui.close_current_popup()
         end_dialog()
@@ -1683,7 +1819,7 @@ class SmartTouchPanel:
                     text = f"{text} {skipped}"
                 return text
 
-            self._run(state, run)
+            self._run(state, project, run)
         if clicked is not None:
             imgui.close_current_popup()
         end_dialog()

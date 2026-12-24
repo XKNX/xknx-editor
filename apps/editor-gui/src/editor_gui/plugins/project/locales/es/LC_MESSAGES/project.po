@@ -1045,6 +1045,12 @@ msgstr[0] "Sin cambios en {count} canal: {channels}"
 msgstr[1] "Sin cambios en {count} de canales: {channels}"
 msgstr[2] "Sin cambios en {count} canales: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Sin cambios en {count} dispositivo: {devices}"
+msgstr[1] "Sin cambios en {count} de dispositivos: {devices}"
+msgstr[2] "Sin cambios en {count} dispositivos: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "No se encontró el parámetro correspondiente en otros canales"
 
@@ -1940,6 +1946,18 @@ msgstr "Programar Grupos…"
 msgid "Scenes"
 msgstr "Escenas"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Solo se programan los valores marcados. La pasarela conserva todos los demás sin cambios."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Los valores de los grupos sin luminaria no se programan: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "El escaneo encontró otra luminaria o ninguna en estos números. Se descartaron sus cambios de grupo: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Las luminarias pueden tener ahora direcciones nuevas. Escanee el bus antes de programar los grupos."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Asigne los ECG a grupos arriba para definir escenas."
 
@@ -2086,6 +2104,9 @@ msgstr "Añadir segmento"
 
 msgid "Create group address {address}"
 msgstr "Crear dirección de grupo {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Crear dirección de grupo {address} y enlazar {target}"
 
 msgid "Import group addresses"
 msgstr "Importar direcciones de grupo"
@@ -2395,6 +2416,15 @@ msgstr "La aplicación no tiene parámetros estáticos."
 
 msgid "Program DCA State"
 msgstr "Programar estado de DCA"
+
+msgid "Program DCA State…"
+msgstr "Programar estado de DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "¿Programar {device}? Su configuración DALI se reemplaza por la guardada en el proyecto."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "El proyecto cambió mientras la pregunta estaba abierta. No se programó nada. Inténtelo de nuevo."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Envía los ajustes de los dispositivos DALI a la pasarela como valores de propiedades."
@@ -3152,6 +3182,9 @@ msgstr "El dispositivo no respondió ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "El dispositivo con la dirección {address} rechazó la conexión. Es posible que otro programa esté conectado a él. Inténtelo de nuevo en un momento."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Un dispositivo con la dirección {address} confirma la recepción, pero no responde, así que la dirección no está libre. Compruebe qué dispositivo es y reinícielo, o use otra dirección. Después, inténtelo de nuevo."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Un dispositivo ya usa la dirección {address}, pero no se puede programar ({detail}). Compruebe qué dispositivo es."
 
@@ -3328,6 +3361,15 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} dirección de grupo añadida a '{target}'."
 msgstr[1] "{count} de direcciones de grupo añadidas a '{target}'."
 msgstr[2] "{count} direcciones de grupo añadidas a '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "¿Eliminar '{name}' y todos los dispositivos que contiene? Esto se puede deshacer."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Esto también elimina la clave KNX Secure de {count} dispositivo que se programó de forma segura. Sin su clave, el dispositivo solo puede volver a usarse tras un restablecimiento manual. Conserve una copia del proyecto, o desprograme o restablezca antes el dispositivo."
+msgstr[1] "Esto también elimina las claves KNX Secure de {count} de dispositivos que se programaron de forma segura. Sin su clave, un dispositivo solo puede volver a usarse tras un restablecimiento manual. Conserve una copia del proyecto, o desprograme o restablezca antes estos dispositivos."
+msgstr[2] "Esto también elimina las claves KNX Secure de {count} dispositivos que se programaron de forma segura. Sin su clave, un dispositivo solo puede volver a usarse tras un restablecimiento manual. Conserve una copia del proyecto, o desprograme o restablezca antes estos dispositivos."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3741,6 +3783,18 @@ msgstr "Color"
 
 msgid "Transparency"
 msgstr "Transparencia"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Aún sin guardar: {pages}. Estos cambios se pierden al cerrar el proyecto o el editor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "La página guardada cambió entretanto. Sobrescríbela con tus cambios o descártalos para verla."
+
+msgid "Overwrite Stored Page"
+msgstr "Sobrescribir página guardada"
+
+msgid "Discard Changes"
+msgstr "Descartar cambios"
 
 msgid "Program Symbols…"
 msgstr "Programar símbolos…"
@@ -4698,6 +4752,12 @@ msgstr "El modo de direccionamiento central está activo. Las asignaciones de gr
 msgid "Gateway commissioning is currently busy."
 msgstr "La puesta en marcha de la pasarela está ocupada en este momento."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Es posible que la línea DALI siga bloqueada. Cuando se pueda acceder a la pasarela, vuelva a ejecutar el comando: libera el bloqueo al terminar."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "La búsqueda ha terminado, pero la pasarela no indicó cuántos dispositivos encontró. El escaneo muestra lo que hay."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "El ID de proyecto del bus difiere del proyecto guardado. Confirme antes de sobrescribir."
 
@@ -5150,6 +5210,12 @@ msgstr "¿Restablecer todos los parámetros del panel a sus valores predetermina
 
 msgid "The panel is repaired."
 msgstr "El panel se ha reparado."
+
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "El cambio elimina estos enlaces de direcciones de grupo. Deshacer los restaura."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "El panel ha cambiado mientras tanto. Inténtelo de nuevo."
 
 msgid "There was nothing to repair."
 msgstr "No había nada que reparar."
@@ -5866,3 +5932,9 @@ msgstr "No se ha podido escribir el proyecto en {home}: {error}\nSus cambios se 
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} se modificó en otro lugar mientras el proyecto estaba abierto, por lo que no se ha sobrescrito. Sus cambios se conservan en la copia local del editor. Vuelva a abrir el proyecto para elegir entre las dos versiones."
+
+msgid "Linked: {addresses}"
+msgstr "Enlazados: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Los pares que ya comparten una dirección de grupo se omiten, salvo que introduzca una nueva."

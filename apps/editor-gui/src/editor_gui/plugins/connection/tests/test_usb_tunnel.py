@@ -1373,11 +1373,18 @@ class TestDiscovery:
         ]
         tunnel = USBTunnel(XKNX(), cemi_received_callback=Mock())
         assert tunnel._find_device().path == b"usb-1"
-        tunnel.device_info = USBDeviceInfo(0x16DE, 0x008E, b"usb-2")
-        assert tunnel._find_device().path == b"usb-2"
-        # gone: another identical one
-        fake_hid.enumeration.pop()
+        tunnel.device_info = USBDeviceInfo(0x16DE, 0x008E, b"usb-1")
+        fake_hid.enumeration.reverse()
         assert tunnel._find_device().path == b"usb-1"
+        # gone: not the other one, which was plugged in beside it
+        fake_hid.enumeration.pop()
+        with pytest.raises(CommunicationError, match="No KNX USB interface found"):
+            tunnel._find_device()
+        # back on another port
+        fake_hid.enumeration.append(
+            {**SPACELOGIC_ENUMERATION, "path": b"usb-3", "serial_number": None}
+        )
+        assert tunnel._find_device().path == b"usb-3"
         fake_hid.enumeration.clear()
         with pytest.raises(CommunicationError, match="No KNX USB interface found"):
             tunnel._find_device()

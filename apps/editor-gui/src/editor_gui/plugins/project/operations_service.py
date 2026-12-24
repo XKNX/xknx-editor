@@ -2,9 +2,10 @@
 
 import asyncio
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine, Iterable
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.canceled_operation import gira_lock_hint
 from editor_gui.device import device_label
 from editor_gui.device_info import (
     application_of_id,
@@ -48,6 +49,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device
     from editor_gui.device_info import DeviceInfo
+    from editor_gui.identifying import Gateway, OnMainThread
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.download.errors import SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
@@ -179,7 +181,7 @@ class OperationsService:
             submit=api.main_thread.submit if api.main_thread is not None else None,
             connection=self._connection_label,
             on_finished=self._on_operation_finished,
-            describe_error=self._describe_program_error,
+            describe_error=self._describe_error,
             error_text=self.program_error_text,
         )
         api.project.set_programming_guard(
@@ -477,7 +479,7 @@ class OperationsService:
             if future is not None:
                 item.address = current.individual_address or ""
             elif conn.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = conn.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
             return future
 
         def start_action() -> Future[Any] | None:
@@ -764,7 +766,9 @@ class OperationsService:
         if future is not None:
             item.address = device.individual_address or ""
         elif self._api.connection.xknx is None:
-            item.message = S.SCRIPT_NOT_CONNECTED
+            item.message = (
+                self._api.connection.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
+            )
         return future
 
     def _wait_for_button(self, item: QueueItem) -> None:
@@ -903,6 +907,7 @@ class OperationsService:
             SecureSystemBroadcastBlocked,
         )
         from xknxeditor.download.errors import (
+            AddressNotAnswering,
             AddressUsedByOtherDevice,
             DeviceBusyError,
             MasterDataRequired,
@@ -927,6 +932,8 @@ class OperationsService:
             )
         if isinstance(error, DeviceBusyError):
             return S.DEVICE_BUSY.format(address=error.address)
+        if isinstance(error, AddressNotAnswering):
+            return S.ADDRESS_NOT_ANSWERING.format(address=error.address)
         if isinstance(error, AddressUsedByOtherDevice):
             return S.ADDRESS_USED_BY_OTHER_DEVICE.format(
                 address=error.address, detail=error.reason
@@ -958,6 +965,14 @@ class OperationsService:
                 coupler=str(error.coupler), detail=error.reason
             )
         return None
+
+    def _describe_error(self, item: QueueItem, error: BaseException) -> str | None:
+        """What to add to the message of a failed operation: what to check, and what it may
+        have left behind."""
+        hints = [self._describe_program_error(item, error)]
+        if item.action is not None and item.action.kind == "gira_dali":
+            hints.append(gira_lock_hint(error))
+        return " ".join(hint for hint in hints if hint) or None
 
     def _describe_program_error(
         self, item: QueueItem, error: BaseException
@@ -1176,6 +1191,12 @@ class OperationsService:
         future = self._start_queued(item)
         if future is None and (reason := connection.take_refusal()) is not None:
             item.message = reason
+        elif (
+            future is None
+            and not item.message
+            and self._api.project.find_device_by_node_id(item.node_id) is None
+        ):
+            item.message = S.DEVICE_CHANGED
         return future
 
     def _start_queued(self, item: QueueItem) -> "Future[Any] | None":
@@ -1276,7 +1297,10 @@ class OperationsService:
                     else S.PLUGIN_DOWNLOAD_REQUIRED
                 )
             elif self._api.connection.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = (
+                    self._api.connection.no_connection_reason()
+                    or S.SCRIPT_NOT_CONNECTED
+                )
             self._api.log.debug(
                 "program: cannot start, not connected",
                 plugin="project",
@@ -1304,7 +1328,8 @@ class OperationsService:
             )
 
             error = None if f.cancelled() else f.exception()
-            if isinstance(error, SerialNumberTakenOver):
+            # Canceled right after the answer: nothing was written, and nothing starts again.
+            if isinstance(error, SerialNumberTakenOver) and not item.canceled_by_user:
                 if self._held_by_other(item, error):
                     item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
                         device=self.serial_owner(item.node_id, error.serial_number)
@@ -1445,7 +1470,62 @@ class OperationsService:
     def _on_project_closing(self) -> None:
         """The project closes while a download to one of its devices runs (the editor ends, or
         another project is opened): how it ends can't be recorded any more, and the device may
-        be left partially loaded."""
+        be left partially loaded. What was started to find a device is stopped."""
+        self._record_cut_download()
+        self.stop_identifying()
+
+    def stop_identifying(self) -> None:
+        """Stop the lamps and sensors the editor made blink, before the project or the editor
+        closes. It never keeps them from closing, and waits only for a short time (see
+        :data:`editor_gui.identifying.STOP_TIMEOUT`)."""
+        try:
+            failed = self._api.connection.identifying.stop_all(
+                self._api.connection, self._api.project.find_device_by_node_id
+            )
+        except Exception as exc:
+            self._api.log.error(
+                "could not stop the identification", plugin="project", error=str(exc)
+            )
+            return
+        self._warn_still_identifying(failed)
+
+    def stop_identifying_first(
+        self, on_main_thread: "OnMainThread"
+    ) -> Coroutine[Any, Any, None] | None:
+        """What the bus loop awaits before it closes the open connection, so that nothing the
+        editor made blink is left behind; None when there is nothing to stop on it. See
+        :meth:`editor_gui.identifying.Identifying.stop_before_disconnect`."""
+        stopping = self._api.connection.identifying.stop_before_disconnect(
+            self._api.connection,
+            self._api.project.find_device_by_node_id,
+            on_main_thread,
+        )
+        if stopping is None:
+            return None
+
+        async def stop() -> None:
+            try:
+                failed = await stopping
+            except Exception as exc:
+                self._api.log.error(
+                    "could not stop the identification",
+                    plugin="project",
+                    error=str(exc),
+                )
+                return
+            self._warn_still_identifying(failed)
+
+        return stop()
+
+    def _warn_still_identifying(self, gateways: "Iterable[Gateway]") -> None:
+        for gateway in gateways:
+            self._api.log.warning(
+                "could not stop the identification, a lamp or sensor may go on blinking",
+                plugin="project",
+                address=gateway.address,
+            )
+
+    def _record_cut_download(self) -> None:
         item = self.program_queue.current
         if item is not None and item.finish_download is not None and not item.test:
             try:
@@ -1506,7 +1586,10 @@ class OperationsService:
         )
         if future is None:
             if self._api.connection.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = (
+                    self._api.connection.no_connection_reason()
+                    or S.SCRIPT_NOT_CONNECTED
+                )
             return None
         item.address = device.individual_address or ""
         if item.origin is None:

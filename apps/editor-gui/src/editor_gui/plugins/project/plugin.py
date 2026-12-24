@@ -67,6 +67,7 @@ from editor_gui.plugins.project.service import (
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
+    object_history_target,
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
@@ -84,7 +85,10 @@ from editor_gui.plugins.project.ui import (
     name_focus,
 )
 from editor_gui.plugins.project.ui.comment import CommentPanel
-from editor_gui.plugins.project.ui.configure import edit_being_stored
+from editor_gui.plugins.project.ui.configure import (
+    edit_being_stored,
+    leave_text_field,
+)
 from editor_gui.plugins.project.ui.device_certificate import (
     CertificateState,
     DeviceCertificateDialog,
@@ -129,6 +133,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.siemens_generic import (
     GenericView,
     Sources,
@@ -174,6 +179,10 @@ _REMOVED_LINKS_SHOWN = 5
 _SECURITY_SETTINGS = "security"
 # The key in ``app.json`` of the Extended Copy options used last.
 _EXTENDED_COPY_SETTING = "extended_copy"
+
+
+class _NotLinked(Exception):
+    """Abort "Create & Link", with the reason to tell the user."""
 
 
 class _BulkEditFailed(Exception):
@@ -298,6 +307,7 @@ class ProjectPlugin:
             on_select_devices=self._on_select_devices,
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_delete_device=self._on_delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             on_copy_config=self._on_copy_config,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
@@ -349,6 +359,8 @@ class ProjectPlugin:
         self._focus_tools = False
         # Whose details the Device tab showed last (see _render_device).
         self._details_shown: tuple[str, object] | None = None
+        # The project session (``ProjectService.download_generation``) it was shown in.
+        self._details_session = 0
 
         group_bus = GroupValueBus(
             connected=api.connection.can_reach_bus,
@@ -573,6 +585,7 @@ class ProjectPlugin:
                 trade_id, "number", number
             ),
             get_bus_load=api.project.bus_load_texts,
+            get_session=lambda: api.project.download_generation,
             dpt_names=lambda: cached_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -589,6 +602,7 @@ class ProjectPlugin:
             line_choices=api.project.line_choices,
             get_current_line=api.project.current_line,
             on_set_current_line=api.project.set_space_default_line,
+            get_session=lambda: api.project.download_generation,
         )
         self._spaces_panel = SpacesPanel(
             get_buildings_view=api.project.buildings_view,
@@ -630,6 +644,7 @@ class ProjectPlugin:
             one_undo_step=api.project.one_undo_step,
             paste_dialog=self._paste_dialog("buildings"),
             on_delete_device=self._delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             group_style=lambda: api.project.group_address_style,
             on_create_ga_in=api.project.create_group_address_in,
             get_selected_element=lambda: api.project.selected_element,
@@ -675,6 +690,7 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             get_links_for_co=api.project.get_links_for_com_object,
             get_session=lambda: api.project.download_generation,
+            is_loading=lambda: api.project.loading,
         )
 
         self._tools_panel = ToolsPanel(
@@ -698,6 +714,7 @@ class ProjectPlugin:
             get_copy_sources=api.project.extended_copy_sources,
             get_copy_targets=api.project.extended_copy_targets,
             get_copy_level=api.project.extended_copy_level,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             load_copy_options=self.extended_copy_options,
             save_copy_options=self.remember_extended_copy_options,
         )
@@ -1123,7 +1140,8 @@ class ProjectPlugin:
         default template reproduces "Flur-Taster-TW 1-Switch"."""
         address = self._api.project.next_free_group_address() or ""
         values = self._ga_name_values(device, com_object)
-        return address, render_name_template(self.ga_name_template(), values)
+        name = render_name_template(self.ga_name_template(), values)
+        return address, name[:MAX_NAME]
 
     def _ga_name_values(self, device: "Device", com_object: Any) -> dict[str, object]:
         """Placeholder values for the group-address name template (see :mod:`ga_name_template`),
@@ -1231,28 +1249,51 @@ class ProjectPlugin:
         self, device: "Device", com_object: Any, address: str, name: str
     ) -> str | None:
         """Create a single group address (given address or auto) with the object's DPT and link it
-        to ``com_object`` (sending when the object has no sending link yet). The reason the
-        address was refused, which the user was told, or None."""
+        to ``com_object`` (sending when the object has no sending link yet), as one undo step.
+        The reason the address or the link was refused, which the user was told, or None; when
+        refused, nothing is created."""
         if com_object.db_id is None:
             return None
-        try:
-            ga_id = self._api.project.create_group_address(
-                address.strip() or None, name.strip() or com_object.name
+        project = self._api.project
+        ga_id: int | None = None
+
+        def label() -> str:
+            ga = project.get_group_address(ga_id) if ga_id is not None else None
+            return S.HISTORY_EV_CREATE_AND_LINK_GA.format(
+                address=ga.address if ga is not None else address,
+                target=object_history_target(device, com_object),
             )
+
+        # A device being programmed refuses the link: told below, like the other reasons.
+        token = raise_on_refusal.set(True)
+        try:
+            with project.one_undo_step(label, atomic=True, structural=False):
+                ga_id = project.create_group_address(
+                    address.strip() or None,
+                    (name.strip() or com_object.name)[:MAX_NAME],
+                )
+                if ga_id is None:
+                    raise _NotLinked(S.GA_RENUMBER_FAILED)
+                dpt = self._dpt_token(com_object.dpt)
+                if dpt is not None:
+                    project.set_group_address_dpt(ga_id, dpt)
+                existing = project.get_links_for_com_object(com_object.db_id)
+                reasons: list[str] = []
+                link_id = project.link_com_object_to_ga(
+                    com_object.db_id,
+                    ga_id,
+                    is_sending=not any(link.is_sending for link in existing),
+                    on_refused=reasons.append,
+                )
+                if link_id is None:
+                    raise _NotLinked(*reasons)
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
-        if ga_id is None:
-            self._api.tell_refused(S.GA_RENUMBER_FAILED)
-            return S.GA_RENUMBER_FAILED
-        token = self._dpt_token(com_object.dpt)
-        if token is not None:
-            self._api.project.set_group_address_dpt(ga_id, token)
-        existing = self._api.project.get_links_for_com_object(com_object.db_id)
-        self._api.project.link_com_object_to_ga(
-            com_object.db_id,
-            ga_id,
-            is_sending=not any(link.is_sending for link in existing),
-        )
+        except (_NotLinked, ValueError) as error:
+            self._api.tell_refused(str(error))
+            return str(error)
+        finally:
+            raise_on_refusal.reset(token)
         self._api.log.info(
             "group address created and linked",
             plugin="project",
@@ -1358,8 +1399,8 @@ class ProjectPlugin:
             functools.partial(
                 self.handle_param_change, raise_on_error=True, tell_removed_links=True
             ),
-            self.add_plugin_collection_item,
-            self.remove_plugin_collection_item,
+            functools.partial(self.add_plugin_collection_item, raise_on_error=True),
+            functools.partial(self.remove_plugin_collection_item, raise_on_error=True),
             self._handle_program_dca,
             _on_setup_display=self._handle_setup_display,
             _on_import_prj=self._handle_import_prj,
@@ -1370,6 +1411,7 @@ class ProjectPlugin:
             ),
             _generation=lambda: api.project.generation,
             _revision=lambda: api.project.revision,
+            _refuse_links=api.project.refuse_removed_links,
             _mapping_for=api.project.plugin_mapping,
             _sections_for=api.project.plugin_sections,
             _e64_write=api.project.edit_e64pro,
@@ -1390,10 +1432,11 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = True,
-    ) -> None:
+    ) -> "QueueItem | None":
         """Queue a DALI commissioning coroutine named ``text``; ``ended`` once it has ended.
-        ``writes``: whether it changes something (all but a scan)."""
-        self.operations.enqueue_action(
+        ``writes``: whether it changes something (all but a scan). Returns its entry in the
+        queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "dali",
             op=op,
@@ -1402,6 +1445,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _persist_dali_backup(
         self,
@@ -1440,9 +1486,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Gira DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Gira DALI operation; call ``ended`` once it has ended. Returns its entry in
+        the queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "gira_dali",
             op=op,
@@ -1450,6 +1497,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
         """Render the commissioning panel matching the Siemens application."""
@@ -1867,9 +1917,12 @@ class ProjectPlugin:
         binding: "CollectionBinding",
         type_id: str,
         name: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         """Generic Add dispatcher. Picks the vendor-specific writer based on the active
-        row's ref_id prefix (``siemens_blob:`` for N141/03 today)."""
+        row's ref_id prefix (``siemens_blob:`` for N141/03 today). ``raise_on_error``: raise
+        ``ValueError`` with the reason when it is refused."""
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
             add_item,
@@ -1893,6 +1946,8 @@ class ProjectPlugin:
         try:
             data = add_item(entry.data, binding, type_id, name)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "add collection item rejected",
                 plugin="project",
@@ -1916,6 +1971,8 @@ class ProjectPlugin:
         device: "Device",
         binding: "CollectionBinding",
         item_id: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
@@ -1940,6 +1997,8 @@ class ProjectPlugin:
         try:
             data = remove_item(entry.data, binding, item_id)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "remove collection item rejected",
                 plugin="project",
@@ -2186,6 +2245,7 @@ class ProjectPlugin:
                     address=start_address,
                 )
         created = 0
+        cut = False
         for i, co in enumerate(com_objects):
             if co.db_id is None:
                 continue
@@ -2195,7 +2255,7 @@ class ProjectPlugin:
                 co.name or f"{device.name} {co.number}"
             )
             address = format_ga(base + i, style) if base is not None else None
-            ga_id = self._api.project.create_group_address(address, name)
+            ga_id = self._api.project.create_group_address(address, name[:MAX_NAME])
             if ga_id is None:
                 continue
             token = self._dpt_token(co.dpt)
@@ -2206,6 +2266,9 @@ class ProjectPlugin:
                 co.db_id, ga_id, is_sending=not existing
             )
             created += 1
+            cut = cut or len(name) > MAX_NAME
+        if cut:
+            self._api.tell_refused(WIDGET_S.TEXT_CUT.format(limit=MAX_NAME))
         self._api.log.info(
             "auto-created group addresses",
             plugin="project",
@@ -2248,11 +2311,12 @@ class ProjectPlugin:
                 errors.append(f"{co.name}: already linked")
                 continue
             # First *sending* link only: keep an existing sender rather than adding a second.
+            reasons: list[str] = []
             link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not has_sender
+                co.db_id, ga_id, is_sending=not has_sender, on_refused=reasons.append
             )
             if link_id is None:
-                errors.append(f"{co.name}: link failed")
+                errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
                 continue
             linked_addresses.add(ga_id)
             if not has_sender:
@@ -2269,12 +2333,14 @@ class ProjectPlugin:
     def mass_link_objects(
         self,
         specs: list[tuple[ComObject, ComObject, str, str]],
+        on_refused: Callable[[int, str], None] | None = None,
     ) -> tuple[int, list[str]]:
         """Mass Linker: for each (source, target, address, name) spec, create the group address and
         link both objects to it (source sending, target receiving). ``address`` (a group-address
         string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
-        suggestion + editable override), matching the bulk linker's object<->object tab."""
-        count, errors = link_object_pairs(self._api.project, specs)
+        suggestion + editable override), matching the bulk linker's object<->object tab.
+        ``on_refused`` gets the index of each pair that was left out and the reason."""
+        count, errors = link_object_pairs(self._api.project, specs, on_refused)
         self._api.log.info(
             "mass link object<->object",
             plugin="project",
@@ -2907,7 +2973,9 @@ class ProjectPlugin:
                 )
             return
         if param_id.startswith("siemens_blob:"):
-            self._apply_siemens_blob_edit(device, param_id, new_value)
+            self._apply_siemens_blob_edit(
+                device, param_id, new_value, raise_on_error=raise_on_error
+            )
             return
         if param_id.startswith("dali_backup:"):
             try:
@@ -2975,7 +3043,12 @@ class ProjectPlugin:
         show("\n".join(lines))
 
     def _apply_siemens_blob_edit(
-        self, device: "Device", ref_id: str, new_value: str
+        self,
+        device: "Device",
+        ref_id: str,
+        new_value: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
@@ -2998,6 +3071,8 @@ class ProjectPlugin:
         try:
             new_blob = apply_edit(entry.data, ref_id, new_value)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "siemens blob edit rejected",
                 plugin="project",
@@ -3123,12 +3198,23 @@ class ProjectPlugin:
     def _handle_param_change_all(
         self, device: "Device", param_id: str, new_value: str
     ) -> None:
+        left_out: list[int] = []
         with self._api.project.collect_removed_links() as removed:
-            n = self._api.project.set_param_on_matching(device, param_id, new_value)
+            n = self._api.project.set_param_on_matching(
+                device, param_id, new_value, left_out=left_out
+            )
         self._tell_removed_links(removed)
+        self._tell_left_out(left_out)
         self._api.log.info(
             "multi-fill parameter", plugin="project", param=param_id, devices=n
         )
+
+    def _tell_left_out(self, node_ids: list[int]) -> None:
+        """Tell which of several devices did not take the value of a parameter edit."""
+        devices = [self._api.project.find_device_by_node_id(n) for n in node_ids]
+        names = [device_label(d) for d in devices if d is not None]
+        if names:
+            self._api.tell_refused(S.DEVICES_LEFT_OUT(names))
 
     def _handle_param_change_channels(
         self, device: "Device", param_id: str, new_value: str
@@ -3170,9 +3256,13 @@ class ProjectPlugin:
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str
     ) -> None:
+        left_out: list[int] = []
         with self._api.project.collect_removed_links() as removed:
-            n = self._api.project.set_param_on_selected(node_ids, param_id, new_value)
+            n = self._api.project.set_param_on_selected(
+                node_ids, param_id, new_value, left_out=left_out
+            )
         self._tell_removed_links(removed)
+        self._tell_left_out(left_out)
         self._api.log.info(
             "multi-edit parameter", plugin="project", param=param_id, devices=n
         )
@@ -3618,13 +3708,14 @@ class ProjectPlugin:
                 serial=serial_text(fdsk.serial_number) or ""
             )
         try:
-            self._api.project.add_device_certificate(code)
+            with self._api.project.one_undo_step(structural=False):
+                self._api.project.add_device_certificate(code)
+                if serial is None:
+                    self.operations.set_serial_number(device, fdsk.serial_number)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
         except ValueError as exc:
             return str(exc)
-        if serial is None:
-            self.operations.set_serial_number(device, fdsk.serial_number)
         self._certificate_device = None
         return None
 
@@ -3672,7 +3763,8 @@ class ProjectPlugin:
             self._preflight_result.submit_error(
                 label,
                 scope_label(scope),
-                S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
+                self._api.connection.no_connection_reason()
+                or S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
             )
             return
         # The test validates our image generation against the device's programmed state, which
@@ -3738,14 +3830,19 @@ class ProjectPlugin:
 
     def _render_device(self) -> None:
         target = self._details_target()
-        shown = self._details_shown
+        session = self._api.project.download_generation
+        # In another project the ids are those of other elements: what was typed is dropped.
+        shown = self._details_shown if self._details_session == session else None
+        self._details_session = session
         # A field of the details stores its edit when it loses the focus, which it learns a
         # frame later. When that happens by selecting another element, the details shown so far
-        # stay for that frame, so the edit goes to their element, not the one selected now.
+        # stay for that frame, so the edit goes to their element, not the one selected now. When
+        # it was selected without a click (MCP, a link in another window), the field still has the
+        # focus and is left here.
         if (
             shown is not None
             and shown != target
-            and edit_being_stored()
+            and (edit_being_stored() or leave_text_field())
             and self._render_details(shown)
         ):
             return
@@ -3848,6 +3945,7 @@ class ProjectPlugin:
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
         self._group_addresses_panel.render_import()

@@ -196,6 +196,18 @@ msgstr "Зупинити монітор шини"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Інтерфейс вимагає KNX IP Secure, але ні проєкт, ні завантажена в'язка ключів не містять його паролів."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Інтерфейс недоступний або не відповідає."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Усі тунелі інтерфейсу зайняті."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Інтерфейс відхилив з'єднання ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Інтерфейс не прийняв паролі для KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Помилка: {error}"
 
@@ -214,8 +226,17 @@ msgstr "Версія ядра: {version}"
 msgid "Services: {services}"
 msgstr "Служби: {services}"
 
-msgid "Retry"
-msgstr "Повторити спробу"
+msgid "Retry: {target}"
+msgstr "Повторити спробу: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Це налаштоване з'єднання видалено, або його адресу змінено."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Це з'єднання проєкту змінено, або воно більше не використовується."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB-інтерфейс більше не підключений до комп'ютера."
 
 msgid "Select Connection"
 msgstr "Виберіть з'єднання"
@@ -561,6 +582,24 @@ msgstr "Використовувати режим NAT"
 
 msgid "No configured connections yet."
 msgstr "Налаштованих з'єднань ще немає."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Це multicast-адреса. Жоден інтерфейс не може її мати."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Редактор не може підключитися до адреси IPv6. Введіть адресу IPv4 або ім'я хоста."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Запис {mine} змінено також в іншому місці, на {theirs}. OK збереже запис таким, яким він є тут."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Запис {mine} видалено в іншому місці. OK додасть його знову."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Запис {theirs} видалено тут, але змінено в іншому місці, тому він знову у списку. OK збереже його."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Проєкт більше не відкрито. З'єднання не було встановлено як його з'єднання."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Адреса не є ні IP-адресою, ні дійсним ім'ям хоста."

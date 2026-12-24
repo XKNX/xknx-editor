@@ -88,7 +88,12 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
             node_id=node_id,
             template_node_id=template,
         )
-        assert replaced == {"replaced": True, "mapped": 0, "errors": []}
+        assert replaced == {
+            "replaced": True,
+            "mapped": 0,
+            "errors": [],
+            "devices_with_loaded_key": [],
+        }
         assert project.find_device_by_node_id(node_id) is None
         await _error(
             client,
@@ -152,7 +157,12 @@ async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
             node_id=newest,
             template_node_id=template,
         )
-        assert result == {"replaced": True, "mapped": 0, "errors": []}
+        assert result == {
+            "replaced": True,
+            "mapped": 0,
+            "errors": [],
+            "devices_with_loaded_key": [],
+        }
         assert project.find_device_by_node_id(newest) is None
         assert {d.individual_address for d in project.devices} == {"1.1.10", "1.1.20"}
 
@@ -446,7 +456,7 @@ async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> Non
                 }
             ],
         )
-        assert linked == {"linked": 1, "errors": []}
+        assert linked == {"linked": 1, "errors": [], "already_linked": []}
         links = (await _data(client, "project_list_links"))["items"]
         pair = {
             link["node_id"]
@@ -460,6 +470,42 @@ async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> Non
             "needs source_node_id",
             pairs=[{"source_node_id": source}],
         )
+
+
+async def test_mass_link_reports_pairs_linked_already(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        nodes = [await _device(client) for _ in range(3)]
+        ref = next(
+            co["ref_id"]
+            for co in (
+                await _data(client, "project_list_com_objects", node_id=nodes[0])
+            )["items"]
+            if co["linkable"]
+        )
+
+        def pair(source: int, target: int) -> dict[str, object]:
+            return {
+                "source_node_id": nodes[source],
+                "source_com_object_ref_id": ref,
+                "target_node_id": nodes[target],
+                "target_com_object_ref_id": ref,
+            }
+
+        first = await _data(client, "project_link_com_objects", pairs=[pair(0, 1)])
+        assert first == {"linked": 1, "errors": [], "already_linked": []}
+        shared = [ga.id for ga in project.group_addresses]
+        # Linked all the same, the other way round too; a new pair is not reported.
+        again = await _data(
+            client, "project_link_com_objects", pairs=[pair(0, 2), pair(1, 0)]
+        )
+        assert again == {
+            "linked": 2,
+            "errors": [],
+            "already_linked": [{"index": 1, "group_address_ids": shared}],
+        }
+        assert len(project.group_addresses) == 3
 
 
 async def test_mass_link_rolls_back_on_locked_target(tmp_path: Path) -> None:
@@ -1782,6 +1828,7 @@ async def test_a_replacement_and_copies_keep_the_object_settings(
             "replaced": True,
             "mapped": 1,
             "errors": [S.TOOLS_REPLACE_CHANNEL_NAMES],
+            "devices_with_loaded_key": [],
         }
         (new,) = (d.node_id for d in project.devices if d.node_id != template)
         assert priority(new) == "High"

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -10,21 +11,36 @@ from editor_gui.plugins.health.service import Severity
 
 
 class _Project:
-    """The parts of the project service the rows read; ``loading`` like a background task."""
+    """The parts of the project service the rows read; ``loading`` like a background task, which
+    holds the lock."""
 
     is_open = True
     revision = 7
 
     def __init__(self) -> None:
-        self.loading = False
+        self.io_lock = threading.Lock()
         self._devices = [
             SimpleNamespace(
                 node_id=1,
                 individual_address="1.1.2",
                 display_name="Switch Actuator",
                 description="",
+                has_application=True,
             )
         ]
+        self._busy = False
+
+    @property
+    def loading(self) -> bool:
+        return self._busy
+
+    @loading.setter
+    def loading(self, busy: bool) -> None:
+        if busy:
+            self.io_lock.acquire()
+        else:
+            self.io_lock.release()
+        self._busy = busy
 
     @property
     def devices(self) -> list[Any]:
@@ -32,6 +48,9 @@ class _Project:
         return [] if self.loading else self._devices
 
     def get_device_infos(self) -> dict[int, Any]:
+        return {}
+
+    def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return {}
 
 
