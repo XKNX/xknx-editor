@@ -3848,6 +3848,7 @@ class ProjectPlugin:
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
         self._group_addresses_panel.render_import()

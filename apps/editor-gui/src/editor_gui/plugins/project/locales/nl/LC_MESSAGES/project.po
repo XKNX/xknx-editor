@@ -3731,6 +3731,18 @@ msgstr "Kleur"
 msgid "Transparency"
 msgstr "Transparantie"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Nog niet opgeslagen: {pages}. Deze wijzigingen gaan verloren wanneer het project of de editor wordt gesloten."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "De opgeslagen pagina is intussen gewijzigd. Overschrijf deze met uw wijzigingen of verwerp ze om de pagina te zien."
+
+msgid "Overwrite Stored Page"
+msgstr "Opgeslagen pagina overschrijven"
+
+msgid "Discard Changes"
+msgstr "Wijzigingen verwerpen"
+
 msgid "Program Symbols…"
 msgstr "Symbolen programmeren…"
 

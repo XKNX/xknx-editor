@@ -3758,6 +3758,18 @@ msgstr "Kolor"
 msgid "Transparency"
 msgstr "Przezroczystość"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Jeszcze niezapisane: {pages}. Te zmiany przepadną po zamknięciu projektu lub edytora."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Zapisana strona zmieniła się w międzyczasie. Zastąp ją swoimi zmianami albo odrzuć je, aby ją zobaczyć."
+
+msgid "Overwrite Stored Page"
+msgstr "Zastąp zapisaną stronę"
+
+msgid "Discard Changes"
+msgstr "Odrzuć zmiany"
+
 msgid "Program Symbols…"
 msgstr "Zaprogramuj symbole…"
 

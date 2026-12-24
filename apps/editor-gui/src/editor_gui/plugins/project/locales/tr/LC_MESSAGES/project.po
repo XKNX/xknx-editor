@@ -3700,6 +3700,18 @@ msgstr "Renk"
 msgid "Transparency"
 msgstr "Saydamlık"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Henüz kaydedilmedi: {pages}. Proje veya düzenleyici kapatıldığında bu değişiklikler kaybolur."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Kayıtlı sayfa bu arada değişti. Üzerine kendi değişikliklerinizi yazın veya sayfayı görmek için değişikliklerinizi atın."
+
+msgid "Overwrite Stored Page"
+msgstr "Kayıtlı Sayfanın Üzerine Yaz"
+
+msgid "Discard Changes"
+msgstr "Değişiklikleri at"
+
 msgid "Program Symbols…"
 msgstr "Sembolleri Programla…"
 

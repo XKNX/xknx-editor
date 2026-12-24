@@ -3758,6 +3758,18 @@ msgstr "Barva"
 msgid "Transparency"
 msgstr "Průhlednost"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Dosud neuloženo: {pages}. Tyto změny se po zavření projektu nebo editoru ztratí."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Uložená stránka se mezitím změnila. Přepište ji svými změnami, nebo je zahoďte a zobrazí se."
+
+msgid "Overwrite Stored Page"
+msgstr "Přepsat uloženou stránku"
+
+msgid "Discard Changes"
+msgstr "Zahodit změny"
+
 msgid "Program Symbols…"
 msgstr "Naprogramovat symboly…"
 

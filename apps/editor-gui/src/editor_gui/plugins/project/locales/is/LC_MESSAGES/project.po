@@ -3726,6 +3726,18 @@ msgstr "Litur"
 msgid "Transparency"
 msgstr "Gagnsæi"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ekki enn vistað: {pages}. Þessar breytingar glatast þegar verkefninu eða ritlinum er lokað."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Vistaða síðan breyttist í millitíðinni. Skrifaðu yfir hana með breytingunum þínum eða fleygðu þeim til að sjá hana."
+
+msgid "Overwrite Stored Page"
+msgstr "Skrifa yfir vistaða síðu"
+
+msgid "Discard Changes"
+msgstr "Fleygja breytingum"
+
 msgid "Program Symbols…"
 msgstr "Forrita tákn…"
 
