@@ -19,7 +19,7 @@ from xknx.telegram.apci import (
     PropertyValueWrite,
 )
 
-from xknxeditor.download.errors import DownloadError
+from xknxeditor.download.errors import CompareMismatch, DownloadError
 from xknxeditor.download.log_text import data_text, payload_text, without_keys
 from xknxeditor.download.programmer import DeviceProgrammer
 
@@ -156,3 +156,18 @@ def test_the_text_of_other_telegrams_is_unchanged() -> None:
 def test_data_text() -> None:
     assert data_text(56, KEY) == "<16 octets>"
     assert data_text(5, KEY) == KEY.hex()
+
+
+@pytest.mark.parametrize("name", SECRET_PROPERTIES)
+def test_a_mismatch_shows_no_key(name: str) -> None:
+    property_id, key = SECRET_PROPERTIES[name]
+    device = bytes(byte ^ 0xFF for byte in key)
+    error = CompareMismatch(
+        "x", object_index=4, property_id=property_id, expected=key, read=device
+    )
+    hidden = f"<{len(key)} octets>"
+    assert error.expected_text == error.read_text == hidden
+    assert error.details == (
+        f"The device reports property {property_id} of object 4 {hidden}, "
+        f"the application expects {hidden}."
+    )

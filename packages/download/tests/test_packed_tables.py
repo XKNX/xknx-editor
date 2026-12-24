@@ -16,7 +16,7 @@ from typing import cast
 import pytest
 from xknx.telegram.apci import MemoryWrite, PropertyValueWrite
 
-from xknxeditor.download.errors import ImageError
+from xknxeditor.download.errors import TooManyEntries
 from xknxeditor.download.image import (
     DownloadImage,
     GroupCommunication,
@@ -196,7 +196,7 @@ def test_packed_tables_ignore_max_entries_while_they_fit() -> None:
     segments = _segments("MV-0705", max_entries=0)
     association = next(segment for segment in segments if segment.address == 0x4005)
     assert association.data == bytes.fromhex("010101")
-    with pytest.raises(ImageError, match="MaxEntries=0"):
+    with pytest.raises(TooManyEntries, match="MaxEntries=0"):
         _segments("MV-0705", dynamic=False, max_entries=0)
 
 

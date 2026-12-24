@@ -1925,3 +1925,6 @@ msgstr "Não foi guardado como {path}: entretanto, o projeto foi fechado ou foi 
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Não foi exportado para {path}: entretanto, o projeto foi fechado ou foi aberto outro."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} não confirmou que o seu LED de programação está apagado. Se sair agora, pode ficar aceso e o dispositivo pode ficar com o próximo endereço individual atribuído."

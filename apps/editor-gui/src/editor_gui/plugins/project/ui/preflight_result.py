@@ -1,16 +1,18 @@
 """A result window for a device pre-flight (dry run).
 
-Shows whether the device already matches the configuration and, per memory segment / property,
-how many bytes would change. The pre-flight runs on a background thread; its result is handed in via
+Shows whether the device already matches the configuration, what differs (the settings, links and
+group objects with the device's and the project's value) and, per memory segment / property, how
+many bytes would change. The pre-flight runs on a background thread; its result is handed in via
 :meth:`submit_result` / :meth:`submit_error` (thread-safe) and picked up on the next UI frame. The
-window can export the current (Ist) and planned (Soll) bytes of every location to a text file.
+window can export both, with the current (Ist) and planned (Soll) bytes of every location, to a
+text file.
 """
 
 from __future__ import annotations
 
 import re
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -19,6 +21,16 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.device_info_view import load_state_text
+from editor_gui.plugins.project.preflight_names import (
+    Differences,
+    TestedProject,
+    explain,
+)
+from editor_gui.plugins.project.preflight_text import (
+    DifferenceRow,
+    difference_rows,
+    location_text,
+)
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming import (
     PREFLIGHT_CONFIG,
@@ -36,11 +48,13 @@ from editor_gui.programming import (
     preflight_segment_category,
     preflight_verdict,
 )
+from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import begin_tool_window
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_COPY, icon_button
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.download.preflight import LoadablePart
 from xknxeditor.proj.core.whole_file import write_whole_text
 
@@ -64,6 +78,9 @@ _CAT_RUNTIME = PREFLIGHT_RUNTIME
 _CAT_NOT_READ = PREFLIGHT_NOT_READ
 _CAT_MATCH = "match"
 
+# A value longer than this is cut in the window (a picture's bytes); the export has all of it.
+_SHOWN_CHARACTERS = 200
+
 
 @dataclass(frozen=True, slots=True)
 class _Submitted:
@@ -78,6 +95,7 @@ class _Submitted:
     powertool: bool = False
     changed: Callable[[], bool] | None = None
     canceled: bool = False
+    project: TestedProject = field(default_factory=TestedProject)
 
 
 @dataclass(frozen=True, slots=True)
@@ -91,6 +109,7 @@ class _Contents:
     segments: tuple[tuple[SegmentDiff, int, str], ...]
     properties: tuple[tuple[PropertyDiff, int, str], ...]
     function_calls: tuple[FunctionCall, ...]
+    differences: Differences
 
 
 def _part_text(part: LoadablePart, state: LoadState | None) -> str:
@@ -132,6 +151,11 @@ class PreflightResultWindow:
         # (the device holds an older value), which is benign, not a configured change.
         self._driven: Mapping[int, int] = {}
         self._powertool = False
+        # The project as the test started with it, which names the differences.
+        self._project = TestedProject()
+        # The differences in words, made once per result and language.
+        self._rows: tuple[DifferenceRow, ...] = ()
+        self._rows_locale: str | None = None
         self._show = False
         # The export's file dialog while it is open, and the text it saves: another result can
         # come in meanwhile.
@@ -149,9 +173,11 @@ class PreflightResultWindow:
         driven_bits: Mapping[int, int] | None = None,
         powertool: bool = False,
         changed: Callable[[], bool] | None = None,
+        project: TestedProject | None = None,
     ) -> None:
         """Show ``report``. ``changed`` is asked in every frame whether the project or the
-        device was changed since, so that the result may be outdated."""
+        device was changed since, so that the result may be outdated. ``project`` names the
+        differences."""
         with self._lock:
             self._pending = _Submitted(
                 label,
@@ -163,6 +189,7 @@ class PreflightResultWindow:
                 driven=driven_bits if driven_bits is not None else {},
                 powertool=powertool,
                 changed=changed,
+                project=project or TestedProject(),
             )
 
     def submit_error(self, label: str, scope: str, error: str) -> None:
@@ -205,8 +232,12 @@ class PreflightResultWindow:
         if not pending.canceled:
             self._show = True
         self._contents = None
+        self._project = pending.project
+        self._rows, self._rows_locale = (), None
         if self._report is not None:
             self._contents = self._contents_of(self._report)
+            # Only the names of group addresses are looked up from here on.
+            self._project = replace(pending.project, fields=None, view=())
 
     def _contents_of(self, report: PreflightReport) -> _Contents:
         segments = tuple(
@@ -223,7 +254,16 @@ class PreflightResultWindow:
             segments,
             properties,
             report.function_calls,
+            explain(report, self._runtime, self._driven, self._project),
         )
+
+    def _difference_rows(self, contents: _Contents) -> tuple[DifferenceRow, ...]:
+        """The differences in words, in the current language."""
+        locale = get_locale()
+        if self._rows_locale != locale:
+            self._rows = tuple(difference_rows(contents.differences, self._project))
+            self._rows_locale = locale
+        return self._rows
 
     def _render_body(self) -> None:
         self._outdated = self._changed is not None and self._changed()
@@ -370,7 +410,102 @@ class PreflightResultWindow:
             imgui.text_wrapped(self._export_error)
             imgui.pop_style_color()
         imgui.separator()
-        self._render_table(contents)
+        rows = self._difference_rows(contents)
+        if not rows:
+            self._render_table(contents)
+        elif begin_tab_bar("##preflight_tabs"):
+            # The count is no part of the id: the tab stays open when another result comes in.
+            label = S.PREFLIGHT_TAB_DIFFERENCES.format(count=len(rows))
+            if imgui.begin_tab_item(f"{label}###preflight_differences")[0]:
+                self._render_differences(rows + self._not_compared_rows(contents))
+                imgui.end_tab_item()
+            count = (
+                len(contents.segments)
+                + len(contents.properties)
+                + len(contents.function_calls)
+            )
+            label = S.PREFLIGHT_TAB_MEMORY.format(count=count)
+            if imgui.begin_tab_item(f"{label}###preflight_memory")[0]:
+                self._render_table(contents)
+                imgui.end_tab_item()
+            imgui.end_tab_bar()
+
+    @staticmethod
+    def _not_compared_rows(contents: _Contents) -> tuple[DifferenceRow, ...]:
+        """What the test did not compare, shown below the differences: they are not all there
+        may be."""
+        return (
+            *(
+                DifferenceRow(
+                    location_text(diff),
+                    S.PREFLIGHT_STATUS_NOT_READ,
+                    "-",
+                    unassigned=True,
+                )
+                for diff, _, _ in (*contents.segments, *contents.properties)
+                if diff.unread_bytes
+            ),
+            *(
+                DifferenceRow(
+                    S.PREFLIGHT_FUNCTION_LABEL.format(
+                        object=call.object_label, property=call.property_id
+                    ),
+                    S.PREFLIGHT_STATUS_NOT_COMPARED,
+                    "-",
+                    S.PREFLIGHT_FUNCTION_TOOLTIP,
+                    unassigned=True,
+                )
+                for call in contents.function_calls
+            ),
+        )
+
+    def _render_differences(self, rows: tuple[DifferenceRow, ...]) -> None:
+        flags = (
+            imgui.TableFlags_.row_bg
+            | imgui.TableFlags_.borders_inner_h
+            | imgui.TableFlags_.scroll_y
+            | imgui.TableFlags_.resizable
+        )
+        avail = imgui.get_content_region_avail()
+        if not begin_data_table(
+            "##preflight_differences", 3, flags, imgui.ImVec2(avail.x, avail.y)
+        ):
+            return
+        imgui.table_setup_scroll_freeze(0, 1)
+        stretch = imgui.TableColumnFlags_.width_stretch
+        imgui.table_setup_column(S.PREFLIGHT_COL_SETTING, stretch, 2.0)
+        imgui.table_setup_column(S.PREFLIGHT_COL_DEVICE, stretch, 1.0)
+        imgui.table_setup_column(S.PREFLIGHT_COL_PROJECT, stretch, 1.0)
+        data_table_headers()
+        # A device with another configuration differs in thousands of settings.
+        clipper = imgui.ListClipper()
+        clipper.begin(len(rows))
+        while clipper.step():
+            for index in range(clipper.display_start, clipper.display_end):
+                self._render_difference(rows[index])
+        imgui.end_table()
+
+    @staticmethod
+    def _render_difference(row: DifferenceRow) -> None:
+        imgui.table_next_row()
+        for column, text in enumerate((row.name, row.device, row.project)):
+            imgui.table_set_column_index(column)
+            # One line per row, as the clipper needs it.
+            shown = " ".join(text.split())
+            if len(shown) > _SHOWN_CHARACTERS:
+                shown = f"{shown[:_SHOWN_CHARACTERS]}…"
+            note = row.note if column == 1 else ""
+            if note:
+                shown += " (?)"
+            cut = imgui.calc_text_size(shown).x > imgui.get_content_region_avail().x
+            if row.unassigned:
+                imgui.text_colored(status_color("warning"), shown)
+            else:
+                imgui.text(shown)
+            if (cut or note) and imgui.is_item_hovered():
+                imgui.set_tooltip(
+                    "\n\n".join(part for part in (shown if cut else "", note) if part)
+                )
 
     def _render_table(self, contents: _Contents) -> None:
         flags = (
@@ -443,13 +578,7 @@ class PreflightResultWindow:
     def _segment_location(segment: SegmentDiff) -> str:
         """The segment's location column: its address, marked when in the user memory or in
         a coupler's filter table."""
-        if segment.filter_table:
-            label = S.PREFLIGHT_FILTER_TABLE_LABEL
-        elif segment.user_memory:
-            label = S.PREFLIGHT_USER_MEM_LABEL
-        else:
-            label = S.PREFLIGHT_MEM_LABEL
-        return label.format(address=f"{segment.address:#06x}")
+        return location_text(segment)
 
     @staticmethod
     def _property_category(prop: PropertyDiff) -> str:
@@ -567,6 +696,16 @@ class PreflightResultWindow:
             report.summary(),
             "",
         ]
+        contents = self._contents
+        if contents is not None and (rows := self._difference_rows(contents)):
+            lines.append(f"## differences ({len(rows)})")
+            for row in rows:
+                lines.append(row.name)
+                lines.append(f"  device   : {row.device}")
+                lines.append(f"  generated: {row.project}")
+                if row.note:
+                    lines.append(f"  note     : {row.note}")
+            lines.append("")
         for segment in report.segments:
             lines.append(
                 f"## {segment.space} {segment.address:#06x} ({len(segment.planned)}B) "

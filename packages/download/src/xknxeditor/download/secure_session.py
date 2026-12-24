@@ -34,12 +34,16 @@ from xknx.telegram.apci import (
 from .data_secure import (
     CemiSecurer,
     DeviceSecurity,
+    KeysNotAccepted,
     SecureManagement,
-    SecureProgrammingError,
     ToolKeyCemiSecure,
     remove_securer,
 )
-from .errors import ConnectionEndedUnanswered, ManagementAckTimeout
+from .errors import (
+    ConnectionEndedUnanswered,
+    DeviceStoppedAnswering,
+    ManagementAckTimeout,
+)
 from .session import connect
 
 if TYPE_CHECKING:
@@ -204,9 +208,10 @@ class SecureConnectionManager:
             except ManagementAckTimeout as exc:
                 if not count:
                     raise
-                raise ManagementConnectionError(
+                raise DeviceStoppedAnswering(
                     f"The device at {self._address} stopped responding while its key was looked "
-                    f"for: {exc}"
+                    f"for: {exc}",
+                    self._address,
                 ) from exc
             logger.warning(
                 "S-A_Sync response not received from %s (key %d of %d, attempt %d/%d)",
@@ -216,7 +221,7 @@ class SecureConnectionManager:
                 count + 1,
                 tries,
             )
-        raise SecureProgrammingError(
+        raise KeysNotAccepted(
             "no S-A_Sync response received - the device answered none of the known keys "
             "(Tool Key, FDSK); check the device address and the device certificate"
         )

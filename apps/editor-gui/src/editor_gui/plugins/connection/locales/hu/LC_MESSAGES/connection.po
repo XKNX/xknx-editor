@@ -641,3 +641,78 @@ msgstr "A fájl nem írható: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "A(z) {device} eszköz programozásra vár, vagy a programozása már folyamatban van. Várja meg a programozás végét, vagy szakítsa meg a műveletet."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Nincs kapcsolat a busszal. Először csatlakozzon az Átjáró menüben."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Semmi sem lett a buszra írva, mert a „Busz írásának tiltása” be van kapcsolva (Beállítások > Kapcsolat)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "A szerkesztő ezt a DALI-átjárót egyelőre csak olvasni tudja. Semmi sem lett ráírva."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "A művelet nem indult el, mert a projektet bezárták."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "A buszon egy másik művelet fut. Próbálja újra, ha az befejeződött."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "A(z) {device} eszköznek nincs fizikai címe. Először adjon neki egyet."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Hiányzik a(z) {device} eszköz jelenlegi fizikai címe. Először adja meg."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "A(z) {device} csak a gyártó beépülő moduljával programozható."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Csak a fizikai cím programozása nem tesztelhető."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "A művelet nem indult el, mert az eszközhöz vezető utat nem sikerült előkészíteni: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "A betöltött kulcstartóban nincs kulcs a(z) {device} eszközhöz, ezért az eszköz elérése KNX Secure nélkül történik. Ha biztonságosan helyezték üzembe, először töltse be a hozzá tartozó kulcstartót."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Az érték nem lett elküldve ide: {address}. Egyetlen biztonságosan üzembe helyezett eszköz sem tudja elküldeni. Először helyezzen üzembe egy erre a címre küldő eszközt."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "A(z) {address} cím nem lett kiolvasva: egyetlen biztonságosan üzembe helyezett eszköz sem tudja elküldeni a kérést. Először helyezzen üzembe egy erre a címre küldő eszközt."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "A(z) {sender} eszköz nem küldte el a védett táviratot ide: {address}. {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "A távirat sérült, ezért nem lett elküldve."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Semmi sem lett elküldve, mert a csoportcím védett (Beállítások > Kapcsolat)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Az interfész nem igazolta vissza a táviratot. Ellenőrizze a kapcsolatot a busszal."
+
+msgid "The telegram was not sent: {error}"
+msgstr "A távirat nem lett elküldve: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "A(z) {address} DALI-átjáró nem őrzött meg mindent, amit ráírtak. Ismételje meg a műveletet."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Nincs beállítva átjárócím. Adjon meg egyet, vagy válasszon interfészt az Átjáró menüben."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Nem sikerült csatlakozni ehhez: {target}. {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Nem található KNX-interfész a hálózaton. Ellenőrizze, hogy be van-e kapcsolva, vagy adja meg a címét az Átjáró menüben."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "A KNX-interfészek keresése sikertelen: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "A(z) {interface} USB-interfész nincs csatlakoztatva. Csatlakoztassa, vagy válasszon másik kapcsolatot."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "A(z) {entry} nem csoportcím, ezért nem védett. Javítsa a védett csoportcímeket itt: Beállítások > Kapcsolat."
