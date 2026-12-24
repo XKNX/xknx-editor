@@ -18,7 +18,7 @@ from xknx.telegram.apci import (
 )
 
 from xknxeditor.download.data_secure import SECURE_APDU_OVERHEAD
-from xknxeditor.download.errors import InsufficientApduLength
+from xknxeditor.download.errors import DownloadError, InsufficientApduLength
 from xknxeditor.download.image import DownloadImage
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.secure_config import (
@@ -322,6 +322,42 @@ async def test_the_security_mode_stays_off_when_the_tool_key_does_not_fit(
     assert device.writes == []
     # Nothing to tell the user to repair.
     assert not runner.state_mutated
+
+
+# The standard service, whose answer carries no elements either way, and the extended one.
+@pytest.mark.parametrize("apdu", [21, 50])
+@pytest.mark.parametrize("active_key", [_FDSK, _KEY_A])
+async def test_a_refused_tool_key_does_not_count_as_loaded(
+    apdu: int, active_key: bytes
+) -> None:
+    """The device answers with the key it had: the project must not give that one up."""
+
+    class Manager(_Manager):
+        def change_tool_key(self, key: bytes) -> None:
+            self.changes.append(key)
+
+    device = _SecurityDevice()
+    manager = Manager(device, active_key)
+    runner = LoadProcedureRunner(
+        _application(),
+        DownloadImage(segments=(), properties=()),
+        connection_manager=manager,
+        max_apdu_length=apdu,
+        controls=[
+            *commissioning_controls(_TOOL_KEY),
+            *table_controls(_tables()),
+            LdCtrlRestart(),
+        ],
+        object_types=device.object_types,
+    )
+    with pytest.raises(DownloadError, match="did not take its new Tool Key"):
+        await runner.run()
+    assert manager.changes == [_TOOL_KEY]
+    assert not runner.tool_key_loaded
+    # Whether it did after all stays open: the new one is kept as well.
+    assert runner.tool_key_sent
+    assert all(w[1] == 56 for w in device.writes)
+    assert not device.restarted
 
 
 def test_p2p_partners_join_the_address_table() -> None:
