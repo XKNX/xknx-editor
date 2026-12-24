@@ -832,6 +832,7 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
     ctx.api.queue_action = queue_action
     async with Client(mcp) as client:
         restarted = await _data(client, "connection_restart_device", node_id=7)
+        first = restarted.pop("operation_id")
         assert restarted == {"status": "restarted", "node_id": 7}
         reset = await _data(
             client,
@@ -850,7 +851,8 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
             client, "connection_dali_installation", node_id=7, installation="new"
         )
         programmed = await _data(client, "connection_siemens_dali_program", node_id=9)
-        assert programmed == {"node_id": 9, "writes": 4}
+        # Five operations were queued in between.
+        assert programmed == {"node_id": 9, "writes": 4, "operation_id": first + 6}
         outcome.update(
             state=OperationState.FAILED, message="The device did not respond"
         )

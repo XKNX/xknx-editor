@@ -13,7 +13,12 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    note_operation,
+    require_project,
+)
 from editor_gui.plugins.mcp.tools.project import hidden_block, require_device
 
 if TYPE_CHECKING:
@@ -117,6 +122,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from editor_gui.plugins.mcp.tools.operations import item_dict
         from editor_gui.plugins.project.program_queue import OperationState
 
+        note_operation(item)
         assert item.ended is not None and item.script is not None
         run = item.script
         with contextlib.suppress(FutureTimeout):
@@ -140,7 +146,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def project_press_button(
         button_id: str,
         node_id: int | None = None,
