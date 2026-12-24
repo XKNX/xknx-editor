@@ -296,6 +296,22 @@ class AddressNotAnswering(AddressInUseError):
         self.address = address
 
 
+class ProgrammingModeLeftOn(ProgrammingModeError):
+    """An address download ended early, and the device it had to switch to programming mode may
+    still be in it: it could not be switched off again. What ended it is the exception's cause (``__cause__``), an
+    ``asyncio.CancelledError`` when it was canceled."""
+
+    def __init__(self, reason: str, *addresses: IndividualAddress) -> None:
+        where = " or ".join(map(str, addresses))
+        super().__init__(
+            f"{reason.rstrip('.')}. The device at {where} may still be in programming mode, as "
+            "it could not be switched off again. Check its programming LED and press its "
+            "programming button if the LED is on, or it may take the next address that is "
+            "downloaded."
+        )
+        self.addresses = addresses
+
+
 class SerialNumberNotFoundError(DownloadError):
     """No device answers to the serial number an address download is addressed to."""
 

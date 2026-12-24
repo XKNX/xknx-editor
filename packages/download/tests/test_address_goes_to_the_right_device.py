@@ -28,6 +28,7 @@ from xknxeditor.download.errors import (
     AddressNotAnswering,
     DownloadError,
     ProgrammingModeError,
+    ProgrammingModeLeftOn,
     SerialNumberDeclined,
     SerialNumberMismatchError,
     SerialNumberNotFoundError,
@@ -211,6 +212,28 @@ _WAYS: dict[str, _Way] = {
         ],
         options={"current_address": _CURRENT},
     ),
+    "secured overwrite": _Way(
+        lambda: Device(_CURRENT, _SERIAL, key=_KEY, security_mode=True),
+        download=[
+            *_NOBODY_THERE,
+            *_to(_CURRENT, "sync", _READ_MASK, _switch(True), secured=True),
+            ("broadcast", _READ_BUTTON),
+            ("broadcast", _WRITE),
+            *_to(
+                _ADDRESS,
+                "sync",
+                _READ_MASK,
+                _READ_SERIAL,
+                apci.Restart(),
+                secured=True,
+            ),
+        ],
+        options={
+            "current_address": _CURRENT,
+            "current_security": _security(_CURRENT, _KEY),
+            "security": _security(_ADDRESS, _KEY),
+        },
+    ),
     "RF, button": _Way(
         lambda: Device(
             FACTORY, _SERIAL, programming_mode=True, domain=_FACTORY_RF_DOMAIN
@@ -344,6 +367,7 @@ _WAYS: dict[str, _Way] = {
             ("broadcast", _READ_BUTTON),
             ("system broadcast", _domain_by_serial(_MULTICAST)),
             ("broadcast", _FIND),
+            *_NOBODY_THERE,
             ("broadcast", _WRITE_BY_SERIAL),
             ("broadcast", _FIND),
         ],
@@ -476,11 +500,23 @@ async def test_what_is_sent_and_who_gets_the_address(way: _Way, assign: Assign) 
     )
 
 
-@pytest.mark.parametrize("failure", ["cancel", "lost connection"])
+# These switch the device to programming mode, and off again when they end early.
+_SWITCHING_OFF = [
+    "overwrite",
+    "overwrite, programming mode in memory",
+    "secured overwrite",
+]
+_OVERWRITE = pytest.mark.parametrize(
+    "way", [pytest.param(_WAYS[name], id=name) for name in _SWITCHING_OFF]
+)
+
+
+@pytest.mark.parametrize("failure", ["cancel", "lost connection", "lost frame"])
 @_EVERY_WAY
 async def test_ended_at_every_step(way: _Way, assign: Assign, failure: str) -> None:
-    """Canceled, or the connection lost, at each frame: nothing else is written than what was
-    going to be, and the device has its new address only once that was sent."""
+    """Canceled, or the connection lost, at each frame, for good or for this frame only:
+    nothing else is written than what was going to be, and the device has its new address only
+    once that was sent."""
     bus, _ = way.bus(*_bystanders(way.domain))
     await assign(bus.xknx, _ADDRESS, **way.options)
     frames, writes = bus.frames, bus.writes()
@@ -504,6 +540,8 @@ async def test_ended_at_every_step(way: _Way, assign: Assign, failure: str) -> N
             def lose(number: int, step: int = step, bus: AddressBus = bus) -> None:
                 if number == step:
                     bus.lose_the_connection()
+                elif failure == "lost frame":
+                    bus.lost = False
 
             bus.before = lose
         (result,) = await asyncio.gather(task, return_exceptions=True)
@@ -534,13 +572,20 @@ async def test_ended_at_every_step(way: _Way, assign: Assign, failure: str) -> N
             for what in sent
         )
         assert device.domain == (way.domain if got_domain else old[0][2]), where
-        # The programming mode it was switched to stays on until it is restarted.
+        # The programming mode it was switched to stays on until it is restarted, or switched
+        # off again.
         switched = _switch(True) in sent or any(
             isinstance(what, apci.MemoryWrite) for what in sent
         )
-        assert device.in_programming_mode is (
-            (pressed or switched) and not device.restarts
-        ), where
+        on = (pressed or switched) and not device.restarts
+        if way not in [_WAYS[name] for name in _SWITCHING_OFF]:
+            assert device.in_programming_mode is on, where
+        elif failure != "lost connection":
+            assert not device.in_programming_mode, where
+        else:
+            assert device.in_programming_mode is on, where
+            if on:
+                assert isinstance(result, ProgrammingModeLeftOn), where
 
 
 # With the programming button
@@ -654,18 +699,256 @@ async def test_another_device_in_programming_mode_during_an_overwrite() -> None:
     assert device.state == ("1.1.9", False)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="stays in programming mode, see #1116", raises=AssertionError
-)
-async def test_the_same_with_a_tp_device() -> None:
-    way = _WAYS["overwrite"]
+def _switch_off(way: _Way, at: IndividualAddress = _CURRENT) -> list[Sent]:
+    """What switches the device of ``way`` at ``at`` off again."""
+    if way is _WAYS["overwrite, programming mode in memory"]:
+        return _to(
+            at,
+            _READ_MASK,
+            apci.MemoryRead(address=0x60, count=1),
+            apci.MemoryWrite(address=0x60, data=b"\x00"),
+        )
+    if "security" in way.options:
+        return _to(at, "sync", _READ_MASK, _switch(False), secured=True)
+    return _to(at, _READ_MASK, _switch(False))
+
+
+def _sent_up_to(way: _Way, last: object) -> list[Sent]:
+    """What the download ``way`` sends up to ``last``."""
+    whats = [what for _to, what in way.download]
+    return way.download[: whats.index(last) + 1]
+
+
+@_OVERWRITE
+async def test_the_same_with_a_tp_device(way: _Way) -> None:
     other = Device(FACTORY, _OTHER_SERIAL, programming_mode=True)
     bus, device = way.bus(other)
-    with pytest.raises(ProgrammingModeError, match="More than one"):
+    with pytest.raises(ProgrammingModeError, match="More than one") as error:
         await download_individual_address(bus.xknx, _ADDRESS, **way.options)
-    if bus.writes() or other.state != ("15.15.255", True):
-        raise RuntimeError("an address was written")
+    await bus.assert_closed()
+    assert not isinstance(error.value, ProgrammingModeLeftOn)
+    assert bus.sent == [*_sent_up_to(way, _READ_BUTTON), *_switch_off(way)]
+    assert other.state == ("15.15.255", True)
     assert device.state == ("1.1.9", False)
+
+
+@_OVERWRITE
+@pytest.mark.parametrize("instead", [True, False])
+async def test_the_device_that_was_switched_does_not_answer_in_programming_mode(
+    way: _Way, instead: bool
+) -> None:
+    """Another one does, or none."""
+    other = Device(FACTORY, _OTHER_SERIAL, programming_mode=instead)
+    bus, device = way.bus(other)
+
+    def miss(_number: int) -> None:
+        # It does not get the frame after a T_Disconnect: the question who is in programming mode.
+        device.domain = b"\x00" if bus.sent[-1][1] == "disconnect" else None
+
+    bus.after = miss
+    match = "instead of 1.1.9" if instead else "No device is in programming mode"
+    with pytest.raises(ProgrammingModeError, match=match):
+        await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    assert bus.sent == [*_sent_up_to(way, _READ_BUTTON), *_switch_off(way)]
+    assert not device.in_programming_mode
+    assert other.state == ("15.15.255", instead)
+
+
+@_OVERWRITE
+async def test_a_device_that_does_not_take_its_new_address_is_switched_off(
+    way: _Way,
+) -> None:
+    bus, device = way.bus()
+    device.takes_addresses = False
+    with pytest.raises(ManagementConnectionError, match="after the address write"):
+        await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    # It is asked for, as it may have either address.
+    assert bus.sent[-len(_switch_off(way)) - 1 :] == [
+        ("broadcast", _READ_BUTTON),
+        *_switch_off(way),
+    ]
+    assert device.state == ("1.1.9", False)
+
+
+@_OVERWRITE
+async def test_a_device_canceled_after_the_address_write_is_switched_off(
+    way: _Way,
+) -> None:
+    bus, device = way.bus()
+    task = asyncio.ensure_future(
+        download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    )
+
+    def cancel(_number: int) -> None:
+        if bus.sent[-1][1] == _WRITE:
+            task.cancel()
+
+    bus.after = cancel
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    await bus.assert_closed()
+    assert bus.sent == [
+        *_sent_up_to(way, _WRITE),
+        ("broadcast", _READ_BUTTON),
+        *_switch_off(way, _ADDRESS),
+    ]
+    assert device.state == ("1.1.5", False)
+
+
+@pytest.mark.parametrize("canceled", [True, False])
+@_OVERWRITE
+async def test_a_device_that_cannot_be_switched_off(way: _Way, canceled: bool) -> None:
+    """The message says so, with what went wrong before."""
+    other = Device(FACTORY, _OTHER_SERIAL, programming_mode=True)
+    bus, device = way.bus(other)
+    task = asyncio.ensure_future(
+        download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    )
+
+    def fail(_number: int) -> None:
+        if bus.sent[-1][1] == _READ_BUTTON:
+            device.acknowledges = False
+            if canceled:
+                task.cancel()
+
+    bus.after = fail
+    reason = "was canceled" if canceled else "More than one"
+    with pytest.raises(ProgrammingModeLeftOn, match=rf"{reason}.* 1\.1\.9 ") as error:
+        await task
+    await bus.assert_closed()
+    cause = asyncio.CancelledError if canceled else ProgrammingModeError
+    assert isinstance(error.value.__cause__, cause)
+    assert bus.writes() == []
+    assert device.state == ("1.1.9", True)
+
+
+@pytest.mark.parametrize("failed_before", [True, False])
+@_OVERWRITE
+async def test_a_cancel_ends_the_switching_off(way: _Way, failed_before: bool) -> None:
+    """Also after an error it is said that the device was left in programming mode, and why."""
+    others = [Device(FACTORY, _OTHER_SERIAL, programming_mode=True)]
+    bus, device = way.bus(*(others if failed_before else []))
+    task = asyncio.ensure_future(
+        download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    )
+
+    def cancel(_number: int) -> None:
+        if bus.sent[-1][1] == _READ_BUTTON:
+            device.acknowledges = False
+            if not failed_before:
+                task.cancel()
+        elif not device.acknowledges and bus.sent[-1][1] != "disconnect":
+            task.cancel()
+
+    bus.after = cancel
+    reason = "More than one" if failed_before else "was canceled"
+    with pytest.raises(ProgrammingModeLeftOn, match=rf"{reason}.* 1\.1\.9 "):
+        await task
+    await bus.assert_closed()
+    # The first frame to switch it off was the last one, apart from the end of the connection.
+    assert bus.sent[: len(_sent_up_to(way, _READ_BUTTON)) + 1] == [
+        *_sent_up_to(way, _READ_BUTTON),
+        ("1.1.9", "connect"),
+    ]
+    assert len(bus.sent) <= len(_sent_up_to(way, _READ_BUTTON)) + 3
+    assert device.state == ("1.1.9", True)
+
+
+@_OVERWRITE
+@pytest.mark.parametrize("missed", [1, 2])
+async def test_a_device_that_misses_the_question_after_the_address_write(
+    way: _Way, missed: int
+) -> None:
+    """Without a restart no answer does not say that it is off: it is asked twice."""
+    bus, device = way.bus()
+    task = asyncio.ensure_future(
+        download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    )
+    asked = 0
+
+    def cancel(_number: int) -> None:
+        nonlocal asked
+        if bus.sent[-1][1] == _WRITE:
+            task.cancel()
+            device.domain = b"\x00"
+        elif bus.writes() and bus.sent[-1][1] == _READ_BUTTON:
+            asked += 1
+            if asked == missed:
+                device.domain = None
+
+    bus.after = cancel
+    if missed == 1:
+        with pytest.raises(asyncio.CancelledError):
+            await task
+    else:
+        # It may have either address.
+        with pytest.raises(ProgrammingModeLeftOn, match=r"1\.1\.9 or 1\.1\.5"):
+            await task
+    await bus.assert_closed()
+    assert asked == 2
+    assert device.state == ("1.1.5", missed == 2)
+
+
+@_OVERWRITE
+async def test_a_device_silent_after_the_address_write(way: _Way) -> None:
+    bus, device = way.bus()
+
+    def fail(_number: int) -> None:
+        if bus.writes():
+            device.domain = b"\x00"
+
+    bus.after = fail
+    with pytest.raises(
+        ProgrammingModeLeftOn, match=r"No device answered.*1\.1\.9 or 1\.1\.5"
+    ):
+        await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    assert device.state == ("1.1.5", True)
+
+
+@_OVERWRITE
+async def test_a_restart_that_was_not_sent_is_no_restart(way: _Way) -> None:
+    bus, device = way.bus()
+    lost = 0
+
+    def lose(_number: int) -> None:
+        nonlocal lost
+        # The acknowledgement of the serial number and the restart, in either order.
+        bus.lost = bus.sent[-1:] == way.download[-3:-2] and lost < 2
+        lost += bus.lost
+        if bus.lost:
+            device.domain = b"\x00"
+
+    bus.before = lose
+    with pytest.raises(ProgrammingModeLeftOn, match=r"1\.1\.9 or 1\.1\.5"):
+        await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    assert lost == 2
+    assert device.restarts == 0
+    assert device.state == ("1.1.5", True)
+
+
+async def test_a_device_that_refuses_to_be_switched_off(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    way = _WAYS["overwrite"]
+    bus, device = way.bus(Device(FACTORY, _OTHER_SERIAL, programming_mode=True))
+    value = AddressBus._value  # pyright: ignore[reportPrivateUsage]
+
+    def refuse(at: Device, payload: apci.APCI, *, secured: bool) -> apci.APCI | None:
+        if payload == _switch(False):
+            return apci.PropertyValueResponse(
+                object_index=0, property_id=54, count=0, start_index=1, data=b""
+            )
+        return value(at, payload, secured=secured)
+
+    monkeypatch.setattr(AddressBus, "_value", staticmethod(refuse))
+    with pytest.raises(ProgrammingModeLeftOn, match="More than one"):
+        await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    assert device.state == ("1.1.9", True)
 
 
 def _addresses_sent(bus: AddressBus) -> list[Any]:
@@ -686,8 +969,6 @@ _OCCUPANTS: dict[str, dict[str, Any]] = {
     "busy": {"busy": True},
     "slow": {"delay": 2.5},
 }
-# Ways that ask who is at the address, all but the unsecured IP device (see below).
-_ASKING = [name for name in _WAYS if name != "IP, serial number"]
 
 
 def _sent_until_refused(name: str) -> list[Sent]:
@@ -703,7 +984,7 @@ def _sent_until_refused(name: str) -> list[Sent]:
 
 
 @pytest.mark.parametrize("occupant", _OCCUPANTS)
-@pytest.mark.parametrize("name", _ASKING)
+@pytest.mark.parametrize("name", _WAYS)
 async def test_an_address_another_device_uses(name: str, occupant: str) -> None:
     way = _WAYS[name]
     other = Device(_ADDRESS, _OTHER_SERIAL, domain=way.domain, **_OCCUPANTS[occupant])
@@ -762,7 +1043,7 @@ async def test_a_device_that_answers_too_late_is_taken_for_nobody() -> None:
     assert device.state == other.state == ("1.1.5", False)
 
 
-@pytest.mark.parametrize("name", _ASKING)
+@pytest.mark.parametrize("name", _WAYS)
 async def test_a_device_that_only_acknowledges_uses_the_address(name: str) -> None:
     """As a full download takes it (``AddressUsedByOtherDevice``)."""
     way = _WAYS[name]
@@ -807,7 +1088,7 @@ async def test_the_slow_device_in_programming_mode_keeps_its_address(
 
 
 @pytest.mark.parametrize(
-    "name", [name for name in _ASKING if "serial_number" in _WAYS[name].options]
+    "name", [name for name, way in _WAYS.items() if "serial_number" in way.options]
 )
 async def test_the_silent_device_with_the_serial_number_keeps_its_address(
     name: str,
@@ -823,15 +1104,17 @@ async def test_the_silent_device_with_the_serial_number_keeps_its_address(
     assert device.state == ("1.1.5", False)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="not asked for, see #1116", raises=pytest.fail.Exception
-)
 async def test_an_unsecured_ip_device_gets_no_address_in_use() -> None:
     way = _WAYS["IP, serial number"]
     other = Device(_ADDRESS, _OTHER_SERIAL, mask=0x57B0, domain=_MULTICAST)
-    bus, _device = way.bus(other)
+    bus, device = way.bus(other)
     with pytest.raises(AddressInUseError):
         await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    # It has its multicast address by then, as a secured one: only so it can be asked.
+    assert bus.writes() == [("system broadcast", _domain_by_serial(_MULTICAST))]
+    assert device.state == ("15.15.255", False)
+    assert other.state == ("1.1.5", False)
 
 
 # A device of another type
@@ -1116,6 +1399,7 @@ async def test_a_full_download_refuses_another_type_at_the_address() -> None:
 _SECURED = [
     "RF, secured",
     "IP, secured",
+    "secured overwrite",
     "RF, secured overwrite",
     "IP, secured overwrite",
 ]
@@ -1188,10 +1472,6 @@ async def test_no_key_for_a_backbone_key(assign: Assign) -> None:
     assert _states([device]) == before
 
 
-def _secured_tp_device() -> Device:
-    return Device(_CURRENT, _SERIAL, key=_KEY, security_mode=True)
-
-
 @pytest.mark.parametrize(
     ("key", "error"),
     [(_OTHER_KEY, SecureProgrammingError), (None, UnsupportedProcedureError)],
@@ -1199,8 +1479,7 @@ def _secured_tp_device() -> Device:
 async def test_the_overwrite_of_a_secured_tp_device_without_its_key(
     key: bytes | None, error: type[Exception]
 ) -> None:
-    device = _secured_tp_device()
-    bus = AddressBus(device)
+    bus, device = _WAYS["secured overwrite"].bus()
     with pytest.raises(error):
         await download_individual_address(
             bus.xknx,
@@ -1213,19 +1492,28 @@ async def test_the_overwrite_of_a_secured_tp_device_without_its_key(
     assert device.state == ("1.1.9", False)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="cannot be switched, see #1116", raises=DownloadError
-)
-async def test_the_overwrite_of_a_secured_tp_device() -> None:
-    device = _secured_tp_device()
-    bus = AddressBus(device)
-    await download_individual_address(
-        bus.xknx,
-        _ADDRESS,
-        current_address=_CURRENT,
-        current_security=_security(_CURRENT, _KEY),
-        security=_security(_ADDRESS, _KEY),
-    )
+@pytest.mark.parametrize("mask", [0x07B0, 0x17B0, 0x57B0])
+async def test_the_overwrite_of_a_secured_tp_device(mask: int) -> None:
+    way = _WAYS["secured overwrite"]
+    bus, device = way.bus()
+    device.mask = mask
+    await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    assert device.state == ("1.1.5", False)
+
+
+@pytest.mark.parametrize("security", [None, _security(_ADDRESS, _OTHER_KEY)])
+async def test_the_overwrite_of_a_secured_tp_device_with_the_key_of_its_old_address(
+    security: DeviceSecurity | None,
+) -> None:
+    """It keeps its key, whatever is known for the new address: else it could not be restarted
+    there and would stay in programming mode."""
+    way = _WAYS["secured overwrite"]
+    bus, device = way.bus()
+    options = {**way.options, "security": security}
+    await download_individual_address(bus.xknx, _ADDRESS, **options)
+    await bus.assert_closed()
+    assert bus.sent == way.download
     assert device.state == ("1.1.5", False)
 
 

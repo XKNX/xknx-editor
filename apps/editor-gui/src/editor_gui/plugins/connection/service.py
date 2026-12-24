@@ -2194,7 +2194,10 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            from xknxeditor.download.errors import PartialDownloadError
+            from xknxeditor.download.errors import (
+                PartialDownloadError,
+                ProgrammingModeLeftOn,
+            )
             from xknxeditor.download.timeouts import confirmation_timed_out
 
             # The operations history shows the failure (with what to do), so these records
@@ -2206,6 +2209,15 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.warning(
                     "Programming canceled after it had begun to write the device, which may "
                     "now be partially loaded. Program it again to restore a working state.",
+                    shown=SHOWN_IN_OPERATIONS,
+                )
+                return
+            if isinstance(exc, ProgrammingModeLeftOn) and isinstance(
+                exc.__cause__, asyncio.CancelledError
+            ):
+                self._log.warning(
+                    "Programming canceled",
+                    error=str(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
                 return
