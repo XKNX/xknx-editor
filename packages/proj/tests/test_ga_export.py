@@ -110,7 +110,7 @@ def test_read_detects_free_style(tmp_path: Path) -> None:
 def test_import_builds_mirrored_tree(tmp_path: Path) -> None:
     source = _write(tmp_path, "e.xml", _EXPORT)
     dest = tmp_path / "p.xknx"
-    pid = import_ga_export(source, dest)
+    pid = import_ga_export(source, dest).project_id
 
     engine = make_engine(url_for(dest))
     try:
@@ -156,7 +156,7 @@ def test_import_overwrites_existing_dest(tmp_path: Path) -> None:
     source = _write(tmp_path, "e.xml", _EXPORT)
     dest = tmp_path / "p.xknx"
     dest.write_text("stale", encoding="utf-8")
-    pid = import_ga_export(source, dest)
+    pid = import_ga_export(source, dest).project_id
     engine = make_engine(url_for(dest))
     try:
         with Session(engine) as session:
@@ -203,21 +203,16 @@ def test_read_skips_what_is_no_group_address(tmp_path: Path, kind: str) -> None:
     assert export.invalid == tuple(refused)
 
 
-def test_a_new_project_from_a_file_logs_what_it_leaves_out(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture
-) -> None:
-    """This way of opening a file shows no result, so the log has the only notice."""
+def test_a_new_project_from_a_file_tells_what_it_leaves_out(tmp_path: Path) -> None:
     text = _EXPORT.replace('Address="1/0/3"', 'Address="32/0/1"')
-    import_ga_export(_write(tmp_path, "e.xml", text), tmp_path / "p.xknx")
-    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
-    assert len(warnings) == 1
-    assert "'32/0/1'" in warnings[0]
+    made = import_ga_export(_write(tmp_path, "e.xml", text), tmp_path / "p.xknx")
+    assert (made.added, made.invalid, made.repeated) == (4, ("32/0/1",), ())
 
 
 def test_import_places_address_in_leaf_on_equal_width_tie(tmp_path: Path) -> None:
     source = _write(tmp_path, "eq.xml", _EQUAL_WIDTH_EXPORT)
     dest = tmp_path / "p.xknx"
-    pid = import_ga_export(source, dest)
+    pid = import_ga_export(source, dest).project_id
     engine = make_engine(url_for(dest))
     try:
         with Session(engine) as session:
@@ -233,7 +228,7 @@ def test_import_uses_project_name_over_dest_stem(tmp_path: Path) -> None:
     source = _write(tmp_path, "e.xml", _EXPORT)
     # The dest is a throwaway temp name; the facade passes the real project name separately.
     dest = tmp_path / "p.import-1234.tmp"
-    pid = import_ga_export(source, dest, project_name="Haus Mueller")
+    pid = import_ga_export(source, dest, project_name="Haus Mueller").project_id
     engine = make_engine(url_for(dest))
     try:
         with Session(engine) as session:
@@ -247,7 +242,7 @@ def test_import_uses_project_name_over_dest_stem(tmp_path: Path) -> None:
 def test_import_falls_back_to_dest_stem_without_project_name(tmp_path: Path) -> None:
     source = _write(tmp_path, "e.xml", _EXPORT)
     dest = tmp_path / "Buero.xknx"
-    pid = import_ga_export(source, dest)
+    pid = import_ga_export(source, dest).project_id
     engine = make_engine(url_for(dest))
     try:
         with Session(engine) as session:

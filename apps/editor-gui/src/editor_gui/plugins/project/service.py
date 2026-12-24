@@ -15,7 +15,6 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from collections import Counter
 from collections.abc import (
     Callable,
     Collection,
@@ -262,7 +261,7 @@ from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
     TreeRow,
 )
-from xknxeditor.proj.core.ga_export import GaCsvExport
+from xknxeditor.proj.core.ga_export import GaCsvExport, NewGaProject
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -2838,8 +2837,9 @@ class ProjectService(
         *,
         cancel: threading.Event | None = None,
         committing: Callable[[], None] | None = None,
-    ) -> None:
-        """Import a GA export (``ga-export/01`` XML) into a new project at ``dest`` and open it.
+    ) -> NewGaProject:
+        """Import a GA export (XML or CSV) into a new project at ``dest`` and open it. Returns
+        how many addresses were taken over and which were not (see the core).
 
         A GA export carries only the group-address tree (no devices, topology or product
         data), so there is no catalog ingest and no password - unlike import_knxproj. The
@@ -2857,7 +2857,12 @@ class ProjectService(
             try:
                 # Name the project after the user-chosen dest, not the temp file we build into.
                 check_cancelled(cancel)
-                _import_ga_export(source, tmp, project_name=dest.stem)
+                made = _import_ga_export(
+                    source,
+                    tmp,
+                    project_name=dest.stem,
+                    range_names=self._svc.range_names(),
+                )
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
@@ -2865,6 +2870,18 @@ class ProjectService(
             finally:
                 Path(tmp).unlink(missing_ok=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
+        self._log_left_out(source, made.invalid)
+        return made
+
+    def _log_left_out(self, source: Path, invalid: Collection[str]) -> None:
+        """The result dialog names the first addresses left out, the log has all of them."""
+        if invalid:
+            self._log.warning(
+                "group addresses left out, as they are not valid",
+                file=source.name,
+                addresses=", ".join(invalid),
+                shown=True,
+            )
 
     def export_ga_export(self, dest: Path) -> int:
         """Write the open project's group-address tree to ``dest`` as a ga-export .xml.
@@ -6340,7 +6357,10 @@ class ProjectService(
         project, and for one whose Security the devices linked to its group addresses cannot take:
         nothing of it is imported then."""
         from xknxeditor.proj import GroupAddressSecurityError
-        from xknxeditor.proj.core.ga_export import read_group_address_file
+        from xknxeditor.proj.core.ga_export import (
+            read_group_address_file,
+            repeated_addresses,
+        )
 
         if self._pid is None:
             raise ValueError("No project is open.")
@@ -6389,22 +6409,13 @@ class ProjectService(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        if export.invalid:
-            # The dialog names the first ones, the log has all of them.
-            self._log.warning(
-                "group addresses left out, as they are not valid",
-                file=path.name,
-                addresses=", ".join(export.invalid),
-                shown=True,
-            )
-        rows = Counter(ga.address for ga in export.addresses)
-        repeated = [format_ga(a, export.style) for a, n in rows.items() if n > 1]
+        self._log_left_out(path, export.invalid)
         return (
             event.added,
             event.updated,
             event.skipped,
             list(export.invalid),
-            repeated,
+            repeated_addresses(export),
         )
 
     def remove_group_range(self, range_id: int) -> None:
