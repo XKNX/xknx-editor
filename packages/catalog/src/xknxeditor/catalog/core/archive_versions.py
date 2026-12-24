@@ -6,7 +6,7 @@ import would change the catalog, and which product versions an imported file lis
 from __future__ import annotations
 
 import io
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from xml.etree import ElementTree as ET
 
 from xknxeditor.prod import Archive
@@ -15,11 +15,18 @@ from xknxeditor.prod import Archive
 @dataclass(frozen=True, slots=True)
 class ArchiveVersions:
     """The catalog items and hardware programs of a product archive, and its product versions
-    (product and hardware program of each catalog item)."""
+    (product and hardware program of each catalog item). ``loadable`` are the hardware programs
+    whose application program the archive holds. ``uncataloged`` are those of ``versions``
+    no ``Catalog.xml`` tells of and whose application program the archive holds, with the name of
+    the product."""
 
     items: frozenset[str]
     programs: frozenset[str]
     versions: frozenset[tuple[str, str]]
+    loadable: frozenset[str] = frozenset()
+    uncataloged: dict[tuple[str, str], str | None] = field(
+        default_factory=dict[tuple[str, str], str | None]
+    )
 
 
 def _elements(xml: bytes, name: str) -> list[dict[str, str]]:
@@ -31,30 +38,93 @@ def _elements(xml: bytes, name: str) -> list[dict[str, str]]:
     return found
 
 
-def _hardware_versions(xml: bytes) -> tuple[set[str], set[tuple[str, str]]]:
-    """The program ids and each product with each program of the same hardware."""
-    all_programs: set[str] = set()
-    versions: set[tuple[str, str]] = set()
+@dataclass(frozen=True, slots=True)
+class _HardwareVersions:
+    """The hardware programs of a ``Hardware.xml`` with the application programs each names, and
+    each product (with its name) with each program of the same hardware."""
+
+    programs: dict[str, list[str]]
+    versions: dict[tuple[str, str], str | None]
+
+
+def _hardware_versions(xml: bytes) -> _HardwareVersions:
+    all_programs: dict[str, list[str]] = {}
+    versions: dict[tuple[str, str], str | None] = {}
     for _event, element in ET.iterparse(io.BytesIO(xml)):
         name = element.tag.rpartition("}")[2]
         if name == "Hardware2Program" and (ident := element.get("Id")) is not None:
-            all_programs.add(ident)
+            all_programs[ident] = [
+                ref
+                for child in element.iter()
+                if child.tag.rpartition("}")[2] == "ApplicationProgramRef"
+                and (ref := child.get("RefId"))
+            ]
         # the list of hardware is called "Hardware" too, without an Id
         if name != "Hardware" or "Id" not in element.attrib:
             continue
-        products: list[str] = []
+        products: dict[str, str | None] = {}
         programs: list[str] = []
         for child in element.iter():
             name = child.tag.rpartition("}")[2]
             if (ident := child.get("Id")) is None:
                 continue
             if name == "Product":
-                products.append(ident)
+                products[ident] = child.get("Text")
             elif name == "Hardware2Program":
                 programs.append(ident)
-        versions.update((p, h) for p in products for h in programs)
+        versions.update(
+            ((product, program), name)
+            for product, name in products.items()
+            for program in programs
+        )
         element.clear()
-    return all_programs, versions
+    return _HardwareVersions(all_programs, versions)
+
+
+def _loadable(hardware: _HardwareVersions, applications: set[str]) -> set[str]:
+    """The programs of ``hardware`` that name one of ``applications``. A project's hardware list
+    names every program of the hardware, but the project only brings the application programs it
+    uses."""
+    return {
+        program
+        for program, named in hardware.programs.items()
+        if not applications.isdisjoint(named)
+    }
+
+
+def _uncataloged(
+    hardware: _HardwareVersions, applications: set[str]
+) -> dict[tuple[str, str], str | None]:
+    """The versions of ``hardware`` that can be loaded with ``applications``."""
+    loadable = _loadable(hardware, applications)
+    return {
+        version: name
+        for version, name in hardware.versions.items()
+        if version[1] in loadable
+    }
+
+
+def _application_ids(archive: Archive) -> set[str]:
+    return {
+        app_id
+        for manufacturer_id in archive.manufacturer_ids
+        for app_id in archive.application_ids(manufacturer_id)
+    }
+
+
+def uncataloged_versions(path: str) -> dict[tuple[str, str], str | None]:
+    """Only :attr:`ArchiveVersions.uncataloged` of the archive at ``path``: quicker, as a
+    manufacturer with a ``Catalog.xml`` is not read."""
+    uncataloged: dict[tuple[str, str], str | None] = {}
+    with Archive(path, require_catalog=False) as archive:
+        applications = _application_ids(archive)
+        for manufacturer_id in sorted(archive.manufacturer_ids):
+            if archive.has_hardware(manufacturer_id) and not archive.has_catalog(
+                manufacturer_id
+            ):
+                hardware = _hardware_versions(archive.get_hardware_xml(manufacturer_id))
+                uncataloged.update(_uncataloged(hardware, applications))
+    return uncataloged
 
 
 def archive_versions(
@@ -69,19 +139,20 @@ def archive_versions(
     items: set[str] = set()
     programs: set[str] = set()
     versions: set[tuple[str, str]] = set()
+    loadable: set[str] = set()
+    uncataloged: dict[tuple[str, str], str | None] = {}
     with Archive(content, require_catalog=require_catalog) as archive:
+        applications = _application_ids(archive)
         for manufacturer_id in sorted(archive.manufacturer_ids):
             if not archive.has_hardware(manufacturer_id):
                 continue
-            hardware = archive.get_hardware_xml(manufacturer_id)
+            hardware = _hardware_versions(archive.get_hardware_xml(manufacturer_id))
+            programs.update(hardware.programs)
+            loadable.update(_loadable(hardware, applications))
             if not archive.has_catalog(manufacturer_id):
-                hardware_programs, hardware_versions = _hardware_versions(hardware)
-                programs.update(hardware_programs)
-                versions.update(hardware_versions)
+                versions.update(hardware.versions)
+                uncataloged.update(_uncataloged(hardware, applications))
                 continue
-            programs.update(
-                a["Id"] for a in _elements(hardware, "Hardware2Program") if "Id" in a
-            )
             catalog = archive.get_catalog_xml(manufacturer_id)
             for item in _elements(catalog, "CatalogItem"):
                 program = item.get("Hardware2ProgramRefId")
@@ -90,4 +161,10 @@ def archive_versions(
                 items.add(item["Id"])
                 if product := item.get("ProductRefId"):
                     versions.add((product, program))
-    return ArchiveVersions(frozenset(items), frozenset(programs), frozenset(versions))
+    return ArchiveVersions(
+        frozenset(items),
+        frozenset(programs),
+        frozenset(versions),
+        frozenset(loadable),
+        uncataloged,
+    )

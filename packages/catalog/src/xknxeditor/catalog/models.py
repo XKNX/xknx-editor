@@ -172,6 +172,22 @@ class CatalogSectionProduct(Base):
     name: Mapped[str | None] = mapped_column(Text)
 
 
+class UncatalogedProduct(Base):
+    """A product with a hardware program that came without a catalog item: from a project, whose
+    product data has no ``Catalog.xml``. The catalog's list shows it next to the catalog items.
+
+    Without foreign keys: an older editor on the same catalog does not know this table and could not
+    delete a hardware program a row here refers to. A row whose program is gone is not listed."""
+
+    __tablename__ = "uncataloged_products"
+
+    product_ref_id: Mapped[str] = mapped_column(String, primary_key=True)
+    hardware_program_id: Mapped[str] = mapped_column(
+        String, primary_key=True, index=True
+    )
+    name: Mapped[str | None] = mapped_column(Text)
+
+
 class CatalogMarker(Base):
     """A one-time change of the catalog that is done, by name (e.g. its store rewritten)."""
 
