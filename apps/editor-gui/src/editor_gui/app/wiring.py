@@ -497,14 +497,14 @@ class WiringMixin(Declared):
         self._operations = rt.operations
         self._master_info = rt.master_info
         self._master_loader = rt.master_loader
-        # When the user last moved the mouse, clicked or typed (see note_input).
-        self._last_input = 0.0
-        self._project_service.ui_busy = self._ui_busy
         project = self._project_service
         self._late_views = LateViews(
             lambda: (project.generation, project.revision), wake_frame
         )
         self._plugin_api.late_view = self._late_views.turn
+        # When the user last moved the mouse, clicked or typed (see note_input).
+        self._last_input = 0.0
+        self._project_service.ui_busy = self._ui_busy
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
