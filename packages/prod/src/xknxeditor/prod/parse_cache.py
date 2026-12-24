@@ -143,7 +143,9 @@ def _maker(
     values = ", ".join(f"v{i}" for i in range(len(names)))
     code = [f"def make({values}):", " obj = new(cls)", *lines, " return obj"]
     exec("\n".join(code), space)
-    return space["make"]
+    # Taken out of its own globals: a reference cycle otherwise, and an application's load is
+    # left out of the collections (see gc_pause).
+    return space.pop("make")
 
 
 class _Layout:

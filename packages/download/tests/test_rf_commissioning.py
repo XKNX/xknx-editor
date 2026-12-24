@@ -22,8 +22,10 @@ import xknxeditor.download.session as session
 from xknxeditor.download.communication_path import BroadcastPath, KnxMedium
 from xknxeditor.download.errors import (
     AddressInUseError,
+    OtherDeviceInProgrammingMode,
     ProgrammingModeError,
     SerialNumberNotFoundError,
+    SerialNumberNotReadable,
 )
 
 from .conftest import FakeDevice
@@ -242,8 +244,9 @@ async def test_domain_address_by_serial_number(
         * 2
     )
     answers.extend([None, None])
-    with pytest.raises(SerialNumberNotFoundError):
+    with pytest.raises(SerialNumberNotFoundError) as raised:
         await rf.domain_address_serial_number_write(xknx, _SERIAL, DOMAIN_ADDRESS)
+    assert raised.value.serial_number == bytes.fromhex("00837AA2039C")
 
 
 def _commissioning_bus(
@@ -403,13 +406,17 @@ async def test_an_rf_overwrite(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _without_routing(calls)[:2] == [("check", _NEW), ("switch", (current, True))]
     # another device in programming mode: switched back, refused
     calls = _commissioning_bus(monkeypatch, found=_FACTORY)
-    with pytest.raises(ProgrammingModeError, match=r"instead of 1\.2\.9"):
+    with pytest.raises(
+        OtherDeviceInProgrammingMode, match=r"instead of 1\.2\.9"
+    ) as raised:
         await commissioning.download_individual_address(
             cast("XKNX", None),
             _NEW,
             current_address=current,
             domain_address=DOMAIN_ADDRESS,
         )
+    assert str(raised.value.found) == "15.15.255"
+    assert str(raised.value.expected) == "1.2.9"
     assert _without_routing(calls)[-1] == ("switch", (current, False))
 
 
@@ -543,10 +550,12 @@ async def test_the_serial_number_of_the_device_to_overwrite(
     current = IndividualAddress("1.2.9")
     read = commissioning._read_serial_number  # pyright: ignore[reportPrivateUsage]
     assert await read(cast("XKNX", None), current, cast(Any, None)) == _SERIAL
-    with pytest.raises(SerialNumberNotFoundError, match="could not be read"):
+    with pytest.raises(SerialNumberNotReadable, match="could not be read") as raised:
         await read(cast("XKNX", None), current, cast(Any, None))
-    with pytest.raises(SerialNumberNotFoundError, match="no serial number"):
+    assert str(raised.value.address) == "1.2.9"
+    with pytest.raises(SerialNumberNotReadable, match="no serial number") as raised:
         await read(cast("XKNX", None), current, cast(Any, None))
+    assert str(raised.value.address) == "1.2.9"
     assert opened == ["closed"] * 3
 
 

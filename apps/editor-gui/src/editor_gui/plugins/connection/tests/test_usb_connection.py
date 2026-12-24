@@ -146,6 +146,7 @@ def _plugin() -> Any:
         connection=SimpleNamespace(
             use_serial_number=True,
             busmonitor_active=False,
+            tell_user=lambda _text: False,
             interrupted_for=None,
             busy_operation=None,
             block_bus_writes=False,
@@ -1082,6 +1083,7 @@ class TestConnectionTypeSetting:
                 state=ConnectionState.DISCONNECTED,
                 use_serial_number=True,
                 busmonitor_active=False,
+                tell_user=lambda _text: False,
                 busy_operation=None,
             )
         )

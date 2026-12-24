@@ -28,6 +28,7 @@ from editor_gui import host
 from editor_gui.cemi_diagnostics import DiagnosticCEMIHandler
 from editor_gui.color import color_u32
 from editor_gui.device_info import application_version_text
+from editor_gui.error_text import without_credentials
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.attempt import ConnectAttempt
@@ -73,10 +74,14 @@ from editor_gui.plugins.connection.ip_server import (
 )
 from editor_gui.plugins.connection.local_network import local_network_hint
 from editor_gui.plugins.connection.service import (
+    LOG_ONLY,
+    SHOWN_IN_WINDOW,
+    TOLD,
     BusmonitorState,
     LinkInfo,
     LocalDevice,
     SecureTunnel,
+    refusals_shown,
 )
 from editor_gui.plugins.connection.service import (
     ConnectionState as ConnectionState,
@@ -962,7 +967,11 @@ class ConnectionPlugin:
             and self._connection_type == ConnectionType.ROUTING
         )
         if not routing and not self._controller_ip.strip():
-            self._log.warning("connect refused: no gateway address is set")
+            self._tell(
+                self._log.warning,
+                "connect refused: no gateway address is set",
+                S.NO_GATEWAY_ADDRESS,
+            )
             return
         self._chosen_connection(startup)
         self._chosen_configured = configured
@@ -1148,7 +1157,9 @@ class ConnectionPlugin:
             return
         refusal = self.retry_refusal
         if refusal is not None:
-            self._log.warning("not connected again", reason=refusal)
+            self._tell(
+                self._log.warning, "not connected again", refusal, reason=refusal
+            )
             return
         connection_type = self._retry_type(attempt)
         configured = self._configured_now(attempt)
@@ -1509,22 +1520,31 @@ class ConnectionPlugin:
         """Start the KNXnet/IP server again with its settings, or stop it when it is off."""
         try:
             await self._ip_server.stop()
-            await self._start_ip_server()
+            await self._start_ip_server(asked_for=True)
             if self._ip_settings.enabled and not self._ip_server.running:
                 raise ConnectionError(self._ip_server.error or "")
         finally:
             self._ip_busy = False
 
-    async def _start_ip_server(self) -> None:
+    async def _start_ip_server(self, *, asked_for: bool = False) -> None:
         """Start the KNXnet/IP server on the open connection, when it is on and can run; why it
-        does not is its ``error``."""
+        does not is its ``error``, told to the user unless it was ``asked_for`` just now, where
+        the caller shows it."""
+
+        def failed(log: Callable[..., None], reason: str) -> None:
+            event = "KNXnet/IP server not started"
+            if asked_for:
+                log(event, reason=reason, shown=SHOWN_IN_WINDOW)
+            else:
+                self._tell(log, event, reason, reason=reason)
+
         settings = self._ip_settings
         xknx = self._xknx
         if not settings.enabled or xknx is None:
             return
         if (reason := self.ip_server_refusal()) is not None:
             self._ip_server.fail(reason)
-            self._log.warning("KNXnet/IP server not started", reason=reason)
+            failed(self._log.warning, reason)
             return
         try:
             addresses = await self._on_main_thread(
@@ -1532,7 +1552,7 @@ class ConnectionPlugin:
             )
         except ValueError as err:
             self._ip_server.fail(str(err))
-            self._log.warning("KNXnet/IP server not started", reason=str(err))
+            failed(self._log.warning, str(err))
             return
         if await self._ip_server.start(xknx, settings, addresses):
             self._log.info(
@@ -1542,9 +1562,7 @@ class ConnectionPlugin:
                 tunnel_addresses=" ".join(str(a) for a in addresses),
             )
         else:
-            self._log.error(
-                "KNXnet/IP server not started", reason=self._ip_server.error or ""
-            )
+            failed(self._log.error, self._ip_server.error or "")
 
     def ip_server_status_text(self) -> str | None:
         """The KNXnet/IP server as the status bar and the Gateway menu show it while it runs."""
@@ -1638,6 +1656,7 @@ class ConnectionPlugin:
                     "individual address check failed",
                     address=str(address),
                     error=str(err),
+                    shown=SHOWN_IN_WINDOW,
                 )
                 self._usb_address_error = S.USB_ADDRESS_CHECK_FAILED.format(error=err)
                 return
@@ -1732,7 +1751,7 @@ class ConnectionPlugin:
             return self._usb_target.label
         if self._connection_type == ConnectionType.ROUTING:
             return f"{self._multicast_group} (routing)"
-        return self._controller_ip
+        return without_credentials(self._controller_ip)
 
     @property
     def _has_target(self) -> bool:
@@ -1765,7 +1784,11 @@ class ConnectionPlugin:
     async def _open_connection(self, reopen: bool) -> None:
         if not self._has_target:
             # An empty host would be this computer.
-            self._log.warning("not connected: no gateway address is set")
+            self._tell(
+                self._log.warning,
+                "not connected: no gateway address is set",
+                S.NO_GATEWAY_ADDRESS,
+            )
             self._state = ConnectionState.DISCONNECTED
             return
         session = self._session
@@ -2126,12 +2149,23 @@ class ConnectionPlugin:
         return failures[1].setdefault(self._connection_target, set())
 
     def _log_failure(self, error: str) -> None:
-        self._log.error(
+        target = self._connection_target
+        self._tell(
+            self._log.error,
             "connection failed",
-            target=self._connection_target,
+            S.CONNECT_FAILED.format(target=target, error=error),
+            target=target,
             mode=self._mode_name,
-            error=error,
+            error=without_credentials(error),
         )
+
+    def _tell(
+        self, log: Callable[..., None], event: str, text: str, **fields: Any
+    ) -> None:
+        """Log ``event`` and tell the user ``text`` instead of the technical entry."""
+        if self._api.connection.tell_user(text):
+            fields["shown"] = TOLD
+        log(event, **fields)
 
     @property
     def _mode_name(self) -> str:
@@ -2872,7 +2906,11 @@ class ConnectionPlugin:
         """Refuse ``op`` while the bus monitor connection runs."""
         if not self.busmonitor_active:
             return False
-        self._log.warning(f"{op} refused: the bus monitor is running")
+        self._tell(
+            self._log.warning,
+            f"{op} refused: the bus monitor is running",
+            S.STATUS_BUSMONITOR_BLOCKED,
+        )
         return True
 
     def _operation_blocks(self, op: str) -> bool:
@@ -2880,8 +2918,11 @@ class ConnectionPlugin:
         operation = self.operation_on_connection
         if operation is None:
             return False
-        self._log.warning(
-            f"{op} refused: a bus operation uses the connection", operation=operation
+        self._tell(
+            self._log.warning,
+            f"{op} refused: a bus operation uses the connection",
+            S.OPERATION_ON_CONNECTION.format(operation=operation),
+            operation=operation,
         )
         return True
 
@@ -2922,7 +2963,7 @@ class ConnectionPlugin:
         await self._still_open_after(stopping, self._session)
         gateway_ip, port = self._endpoint()
         link = self._link_info()
-        target = self._busmonitor_target
+        target = without_credentials(self._busmonitor_target)
         self._log.info("starting bus monitor", target=target, port=port)
         if self._interface is not None or self._xknx is not None:
             try:
@@ -2932,6 +2973,7 @@ class ConnectionPlugin:
                 self._log.warning(
                     "disconnect before the bus monitor failed",
                     error=f"{type(err).__name__}: {err}",
+                    shown=LOG_ONLY,
                 )
         monitor: BusmonitorConnection | UsbBusmonitorConnection
         if self._usb_target is not None:
@@ -2956,7 +2998,8 @@ class ConnectionPlugin:
             self._log.error(
                 "bus monitor connection rejected",
                 target=target,
-                error=f"{type(err).__name__}: {err}",
+                error=without_credentials(f"{type(err).__name__}: {err}"),
+                shown=SHOWN_IN_WINDOW,
             )
             service.set_busmonitor_state(BusmonitorState.OFF, error=reason)
             await self._restore_connection()
@@ -2989,7 +3032,10 @@ class ConnectionPlugin:
             try:
                 await monitor.disconnect()
             except Exception as err:
-                self._log.warning("bus monitor disconnect failed", error=str(err))
+                # Closed all the same, only not acknowledged.
+                self._log.warning(
+                    "bus monitor disconnect failed", error=str(err), shown=LOG_ONLY
+                )
         service.busmonitor_link = None
         service.set_busmonitor_state(BusmonitorState.OFF)
         self._log.info("bus monitor stopped")
@@ -3184,7 +3230,11 @@ class ConnectionPlugin:
                     self.connect_to_gateway(target, startup=True)
                 return
 
-            self._log.warning("no gateways found on the network")
+            self._tell(
+                self._log.warning,
+                "no gateways found on the network",
+                S.NO_INTERFACE_FOUND,
+            )
             address = fallback_ip(
                 preferred_ip=self._preferred_gateway_ip,
                 controller_ip=self._controller_ip,
@@ -3192,7 +3242,8 @@ class ConnectionPlugin:
             retry_from = ConnectionState.DISCONNECTED
             if address and not self.busmonitor_active:
                 self._log.info(
-                    "no gateways discovered, trying configured IP", ip=address
+                    "no gateways discovered, trying configured IP",
+                    ip=without_credentials(address),
                 )
                 self._controller_ip = address
                 self.connect(startup=True)
@@ -3207,7 +3258,12 @@ class ConnectionPlugin:
                     )
                 )
         except Exception as e:
-            self._log.error("gateway scan failed", error=f"{type(e).__name__}: {e}")
+            self._tell(
+                self._log.error,
+                "gateway scan failed",
+                S.SCAN_FAILED.format(error=str(e) or type(e).__name__),
+                error=f"{type(e).__name__}: {e}",
+            )
         finally:
             self._scanning = False
 
@@ -3215,7 +3271,12 @@ class ConnectionPlugin:
         """Connect the USB interface last used at startup, when it is plugged in."""
         device = next((d for d in self._usb_devices if target.matches(d)), None)
         if device is None:
-            self._log.warning("USB interface not plugged in", interface=target.label)
+            self._tell(
+                self._log.warning,
+                "USB interface not plugged in",
+                S.USB_NOT_PLUGGED_IN.format(interface=target.label),
+                interface=target.label,
+            )
             return
         if self._state != ConnectionState.DISCONNECTED or self.busmonitor_active:
             return
@@ -3370,9 +3431,13 @@ class ConnectionPlugin:
         frame (the same direct cross-thread assignment the gateway scan uses)."""
         if self._progmode_scanning:
             return
-        future = self._api.connection.scan_programming_mode()
+        connection = self._api.connection
+        with refusals_shown():  # in the window
+            future = connection.scan_programming_mode()
         if future is None:
-            return  # not connected / bus busy — the service already logged why
+            self._progmode_results = []
+            self._progmode_error = connection.take_refusal(common=True)
+            return
         self._progmode_scanning = True
         self._progmode_error = None
 
@@ -3382,13 +3447,17 @@ class ConnectionPlugin:
             try:
                 self._progmode_results = f.result()
             except ConfirmationError as e:  # interface did not ack the broadcast
-                self._log.error("programming-mode scan failed", error=str(e))
+                self._log.error(
+                    "programming-mode scan failed", error=str(e), shown=SHOWN_IN_WINDOW
+                )
                 self._progmode_results = []
                 self._progmode_error = S.PROGMODE_NO_CONFIRM
             except (
                 Exception
             ) as e:  # bus timeout / xknx error (also logged by the service)
-                self._log.error("programming-mode scan failed", error=str(e))
+                self._log.error(
+                    "programming-mode scan failed", error=str(e), shown=SHOWN_IN_WINDOW
+                )
                 self._progmode_results = []
                 self._progmode_error = S.PROGMODE_SCAN_FAILED.format(error=str(e))
 
@@ -4486,7 +4555,12 @@ class ConnectionPlugin:
             try:
                 kept.append(parse_protected_entry(item).text)
             except ValueError:
-                self._log.warning("protected group address left out", entry=item)
+                self._tell(
+                    self._log.warning,
+                    "protected group address left out",
+                    S.PROTECTED_LEFT_OUT.format(entry=item),
+                    entry=item,
+                )
         set_protected(kept)
 
     def _render_protected(self) -> None:

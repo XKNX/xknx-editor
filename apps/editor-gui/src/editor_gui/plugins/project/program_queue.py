@@ -37,6 +37,7 @@ from editor_gui.plugins.connection.service import (
     EndedBusOperation,
     OperationNotStarted,
 )
+from editor_gui.plugins.project.preflight_names import TestedProject
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import (
     PartialDownloadError,
@@ -140,7 +141,8 @@ class BusAction:
 @dataclass(frozen=True, slots=True)
 class TestView:
     """The project as a test was started with it: what tells the classes of the differences
-    found (``runtime_managed_addresses``, ``parameter_driven_bits``), and its state's key."""
+    found (``runtime_managed_addresses``, ``parameter_driven_bits``), its state's key, and what
+    names the differences."""
 
     # Not a test case, whatever pytest makes of the name.
     __test__: ClassVar[bool] = False
@@ -148,6 +150,7 @@ class TestView:
     runtime: set[int]
     driven: Mapping[int, int]
     state_key: str
+    project: TestedProject = field(default_factory=TestedProject)
 
 
 class OperationState(Enum):
@@ -196,6 +199,8 @@ class QueueItem:
     )
     # Confirmed to program a device whose hardware needs the manufacturer's plugin.
     without_plugin: bool = False
+    # The device supports KNX Secure and is addressed without a key.
+    without_key: bool = False
     # The device's current address, for an individual address overwrite.
     current_address: str | None = None
     # Address the device by its serial number instead of programming mode.
@@ -892,7 +897,9 @@ def _outcome(
     if stopped and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
         hint = ""
-        if isinstance(error, CanceledWithHint | ProgrammingModeLeftOn):
+        if isinstance(error, ProgrammingModeLeftOn):
+            hint = (error_text(error) if error_text is not None else None) or str(error)
+        elif isinstance(error, CanceledWithHint):
             hint = str(error)
         elif item.action is not None and item.action.kind == "gira_dali":
             hint = gira_lock_hint(error)

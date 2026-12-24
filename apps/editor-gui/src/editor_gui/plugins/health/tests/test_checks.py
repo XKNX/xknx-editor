@@ -12,6 +12,7 @@ from typing import Any, cast
 import pytest
 from xknx.telegram import IndividualAddress
 
+from editor_gui.csv_file import separator
 from editor_gui.plugins.health.service import (
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
@@ -244,7 +245,9 @@ def test_the_export_has_a_row_per_finding_with_device_and_group_address() -> Non
     findings.append(
         Finding(Severity.INFO, "catalog", "=1+2", check=CHECK_MISSING_APPLICATION)
     )
-    rows = list(csv.reader(io.StringIO(health.export_csv(findings))))
+    rows = list(
+        csv.reader(io.StringIO(health.export_csv(findings)), delimiter=separator())
+    )
     assert rows == [
         [
             S.EXPORT_SEVERITY,

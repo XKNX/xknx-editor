@@ -19,8 +19,11 @@ msgstr "Keine Probleme gefunden"
 msgid "{device}: no individual address"
 msgstr "{device}: keine physikalische Adresse"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Doppelte physikalische Adresse {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Doppelte physikalische Adresse {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (zusätzliche Adresse {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Ungültige physikalische Adresse {address} ({device})"

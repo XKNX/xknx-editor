@@ -19,8 +19,11 @@ msgstr "Проблем не знайдено"
 msgid "{device}: no individual address"
 msgstr "{device}: немає індивідуальної адреси"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Повторювана індивідуальна адреса {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Повторювана індивідуальна адреса {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (додаткова адреса {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Неприпустима індивідуальна адреса {address} ({device})"

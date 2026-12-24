@@ -460,3 +460,53 @@ def test_an_interface_is_no_longer_secured(site: _Site) -> None:
     device.extra_subtrees = subtrees
     session.commit()
     assert _tables(session).get(site.devices["S"]) != before
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2, 3, 4, 5, 7, 8])
+def test_every_table_a_step_makes_larger_is_collected(
+    project: tuple[ProjectService, str], seed: int
+) -> None:
+    rng = random.Random(seed)
+    svc, pid = project
+    areas = _random_project(svc, pid, rng, secure=rng.choice([0.6, 0.9]))
+    session = _session(svc, pid)
+    store: EventStore = svc._state(pid).store  # type: ignore[attr-defined]
+    set_security_context(session, _Asked())
+    larger, none = 0, 0
+    for _ in range(40):
+        before = svc.security_table_sizes(pid)
+        with svc.grown_security_tables(pid) as all_steps:
+            with svc.grown_security_tables(pid) as grown:
+                event = _random_event(session, rng, areas)
+                text = repr(event)
+                try:
+                    store.append(event)
+                except (IntegrityError, SAWarning):
+                    continue  # it needs what is gone
+            # A step made inside another one's collection is in both.
+            assert grown <= all_steps
+        after = svc.security_table_sizes(pid)
+        grew = {
+            device_id
+            for device_id, size in after.items()
+            if any(
+                new > old
+                for new, old in zip(size, before.get(device_id, (0, 0)), strict=True)
+            )
+        }
+        assert grew <= grown, text
+        larger += bool(grew)
+        none += not grown
+    assert larger and none
+
+
+def test_a_table_that_only_loses_entries_is_not_collected(site: _Site) -> None:
+    svc, pid = site.svc, site.pid
+    a, b = site.add("A", 1), site.add("B", 2)
+    site.link("A", "G1")
+    link = site.link("B", "G1")
+    assert svc.security_table_sizes(pid) == {a: (1, 1), b: (1, 1)}
+    with svc.grown_security_tables(pid) as grown:
+        svc.unlink_com_object(pid, link)
+    assert svc.security_table_sizes(pid) == {a: (1, 0), b: (0, 0)}
+    assert not grown
