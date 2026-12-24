@@ -388,6 +388,18 @@ msgstr[0] "Ще {count} інсталяцію з початкового файл�
 msgstr[1] "Ще {count} інсталяції з початкового файлу не імпортовано ({files}). Їхні пристрої та групові адреси відсутні тут і в кожному експорті. Збережіть початковий файл."
 msgstr[2] "Ще {count} інсталяцій з початкового файлу не імпортовано ({files}). Їхні пристрої та групові адреси відсутні тут і в кожному експорті. Збережіть початковий файл."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} пристрій з початкового файлу не імпортовано ({devices}). Він відсутній тут і в кожному експорті. Збережіть початковий файл."
+msgstr[1] "{count} пристрої з початкового файлу не імпортовано ({devices}). Вони відсутні тут і в кожному експорті. Збережіть початковий файл."
+msgstr[2] "{count} пристроїв з початкового файлу не імпортовано ({devices}). Вони відсутні тут і в кожному експорті. Збережіть початковий файл."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} пристрій імпортовано без частини даних, яку не вдалося прочитати ({devices}). Перевірте його перед програмуванням."
+msgstr[1] "{count} пристрої імпортовано без частини даних, яку не вдалося прочитати ({devices}). Перевірте їх перед програмуванням."
+msgstr[2] "{count} пристроїв імпортовано без частини даних, яку не вдалося прочитати ({devices}). Перевірте їх перед програмуванням."
+
 msgid "For example: {examples}"
 msgstr "Наприклад: {examples}"
 
@@ -1803,6 +1815,9 @@ msgstr "{name} належить до відкритого проєкту і не
 
 msgid "{name} could not be deleted: {error}"
 msgstr "Не вдалося видалити {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Назву {name} тут не можна використати. Виберіть іншу назву."
 
 msgid "Delete File"
 msgstr "Видалення файлу"

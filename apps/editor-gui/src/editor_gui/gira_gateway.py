@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Coroutine, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from copy import copy
 from dataclasses import dataclass, replace
 from datetime import date
@@ -15,6 +15,7 @@ from xknx.dpt.payload import DPTBinary
 from xknx.telegram import GroupAddress
 
 from editor_gui.dpt import transcoder_for
+from editor_gui.identifying import Identifies, IdentifyingOperation
 from xknxeditor.dali import gira_xml
 from xknxeditor.dali.gira_gateway import (
     GiraGateway,
@@ -194,12 +195,17 @@ def set_name_decision(project: ProjectService, key: str, answer: bool | None) ->
     _name_decisions[project] = (project.generation, decisions)
 
 
+# The bus actions that may give the lamps other ECG numbers.
+RENUMBERING = frozenset({"search", "program_addresses", "reset"})
+
+
 @dataclass(frozen=True)
 class GiraGatewayOperation:
     execute: Callable[[GiraGateway], Awaitable[object]]
     messages: Mapping[int, str]
     profile: GiraGatewayProfile
     requires_session: bool = False
+    identifies: Identifies | None = None
 
     async def __call__(self, programmer: DeviceProgrammer) -> object:
         return await self.execute(
@@ -710,7 +716,7 @@ def start_selection_test(
     data: int,
 ) -> tuple[
     GiraGatewaySelectionTest,
-    Callable[[DeviceProgrammer], Coroutine[object, object, object]],
+    IdentifyingOperation[DeviceProgrammer, object],
 ]:
     """Prepare an indefinite ECG test; the normal bus runner owns its connection."""
     values = configuration(device)
@@ -737,7 +743,7 @@ def start_selection_test(
         )
         return None
 
-    return session, run
+    return session, IdentifyingOperation(run, Identifies(until_canceled=True))
 
 
 def parameter_number(ref_id: str) -> int:
@@ -2118,4 +2124,8 @@ def prepare_bus_operation(
         device_profile(device),
         requires_session=action == "effect_start"
         or (action == "group_dim" and bool(value & 1)),
+        # It blinks for a time and is stopped then.
+        identifies=Identifies(until_canceled=True)
+        if action in ("identify", "emergency_identify")
+        else None,
     )

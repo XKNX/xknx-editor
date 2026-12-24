@@ -551,5 +551,20 @@ class WidgetStrings(BaseStrings):
             "More characters than the display shows in this field: it cuts the rest off."
         )
 
+    # A name field: what was typed or pasted beyond the limit was left out.
+    @property
+    def TEXT_CUT(self) -> str:
+        return _("Maximum length: {limit}. The text was shortened to fit.")
+
+    # A name field with a text that was too long before (from an import), while it is edited.
+    @property
+    def TEXT_TOO_LONG(self) -> str:
+        return _("Too long: {length}/{limit}. Shorten the text to store it.")
+
+    # The same field was left while its text was still too long.
+    @property
+    def TEXT_NOT_STORED(self) -> str:
+        return _("Not changed, the text was still too long: {length}/{limit}.")
+
 
 S = WidgetStrings()

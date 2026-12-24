@@ -10,8 +10,8 @@ import pytest
 from sqlalchemy.orm import Session
 
 from editor_gui import export_snapshot, main
-from editor_gui.tests.app_patch import patch_app_global
-from xknxeditor.proj import ExportInputs
+from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
@@ -91,12 +91,17 @@ def test_store_export_uses_snapshot_during_live_edit(
             working_path=source,
             download_generation=1,
             program_refs=lambda: {},
-            export_inputs=ExportInputs,
+            capture_model_snapshot=NoDevices,
+            unloaded_devices=[],
             project_password=None,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _projectstore_format=store_format,
+        _progress_running=False,
+        _begin_progress=Mock(),
+        set_progress=Mock(),
         _myknx_thread=None,
+        _ui_executor=MainThreadExecutor(),
         _log=Mock(),
     )
     patch_app_global(
@@ -173,12 +178,19 @@ def _native_app(tmp_path, monkeypatch):
     from editor_gui.plugins.project.tests.test_powertool import current, native_project
 
     project, nid = native_project(tmp_path, monkeypatch)
+    # The copy the export evaluates is another service, with the same products.
+    for name in ("_second_application_source", "_resolve_app", "_application_source"):
+        monkeypatch.setattr(
+            type(project), name, staticmethod(getattr(project, name)), raising=True
+        )
     project.setup_plugin(current(project, nid))
     return SimpleNamespace(
         _project_service=project,
         _catalog_service=SimpleNamespace(io_lock=project._io_lock),
         _projectstore_format=StoreFormat.ETS6,
+        _progress_running=False,
         _myknx_thread=None,
+        _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
         _ets_is5=False,
@@ -461,12 +473,17 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
             working_path=source,
             download_generation=1,
             program_refs=lambda: set(),
-            export_inputs=ExportInputs,
+            capture_model_snapshot=NoDevices,
+            unloaded_devices=[],
             project_password=password,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _projectstore_format=StoreFormat.ETS6,
+        _progress_running=False,
+        _begin_progress=Mock(),
+        set_progress=Mock(),
         _myknx_thread=None,
+        _ui_executor=MainThreadExecutor(),
         _log=Mock(),
     )
     capture = main.capture_export

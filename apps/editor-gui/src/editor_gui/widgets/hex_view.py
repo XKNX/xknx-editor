@@ -82,6 +82,10 @@ class HexView:
         ascii_x0 = hex_x(self.cols) + px(_TEXT_GAP) if self.show_ascii else 0.0
         n_rows = (n + self.cols - 1) // self.cols
 
+        # The data can get shorter while it is shown: no selection past its end.
+        if max(self._sel_anchor or 0, self._sel_cursor or 0) >= n:
+            self._sel_anchor = self._sel_cursor = None
+
         # Diff stats
         n_diffs = 0
         if ref is not None:
@@ -133,6 +137,9 @@ class HexView:
 
         io = imgui.get_io()
         mouse = io.mouse_pos
+        # Not a row's hidden part below the area, nor one under a popup: the buttons there would
+        # select the byte behind them.
+        area_hovered = imgui.is_window_hovered()
         self._hover_addr = None
 
         fmt_b = "{:02X}" if self.uppercase else "{:02x}"
@@ -175,9 +182,13 @@ class HexView:
                     c_min = imgui.ImVec2(cx, top)
                     c_max = imgui.ImVec2(cx + char_w, bottom)
                     in_row = top <= mouse.y < bottom
-                    is_hov = in_row and (
-                        p_min.x <= mouse.x < p_max.x
-                        or (self.show_ascii and cx <= mouse.x < c_max.x)
+                    is_hov = (
+                        area_hovered
+                        and in_row
+                        and (
+                            p_min.x <= mouse.x < p_max.x
+                            or (self.show_ascii and cx <= mouse.x < c_max.x)
+                        )
                     )
                     in_sel = (
                         sel_lo is not None

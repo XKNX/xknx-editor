@@ -30,7 +30,9 @@ from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga, parse_ga
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.skeleton import DEFAULT_INSTALLATION, seed_new_project
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import GroupAddress, GroupRange, Installation, Project
 
@@ -417,9 +419,11 @@ def import_ga_export(
             )
             collected: list[GroupRange] = []
             _graft_ranges(installation, export.ranges, None, collected)
+            # A folder with the same start and end as its parent takes the addresses.
+            search = GroupRangeSearch(collected, last_of_equal=True)
             placed = 0
             for addr in export.addresses:
-                group_range = _range_for(collected, addr.address)
+                group_range = search.find(addr.address)
                 if group_range is None:
                     continue  # a GA outside every range would violate the schema; skip it
                 group_range.group_addresses.append(
@@ -492,7 +496,7 @@ def write_ga_export(source: Path | str, dest: Path | str) -> int:
     body = ET.tostring(root_el, encoding="unicode")
     declaration = '<?xml version="1.0" encoding="utf-8" standalone="yes"?>'
     text = f"{declaration}\n{body}".replace("\n", "\r\n")
-    Path(dest).write_bytes(b"\xef\xbb\xbf" + text.encode())
+    write_whole(dest, b"\xef\xbb\xbf" + text.encode())
     logger.info("ga-export write done: addresses=%d -> %s", count, dest)
     return count
 
@@ -579,7 +583,7 @@ def write_ga_csv(
         for row in out
     ]
     text = "".join(line + "\r\n" for line in lines)
-    Path(dest).write_bytes(text.encode(_CSV_ENCODING, errors="replace"))
+    write_whole(dest, text.encode(_CSV_ENCODING, errors="replace"))
     logger.info(
         "ga csv write done: addresses=%d lossy=%d -> %s", count, len(lossy), dest
     )
@@ -777,19 +781,3 @@ def _graft_ranges(
         installation.group_ranges.append(gr)
         collected.append(gr)
         _graft_ranges(installation, r.children, gr, collected)
-
-
-def _range_for(ranges: list[GroupRange], address: int) -> GroupRange | None:
-    """The smallest (leaf) range that contains ``address``.
-
-    ``ranges`` is in pre-order (parent before its children), so on an equal-width tie the
-    later entry is the deeper one; ``<=`` keeps it, placing the address in the leaf.
-    """
-    best: GroupRange | None = None
-    for gr in ranges:
-        if gr.range_start <= address <= gr.range_end and (
-            best is None
-            or (gr.range_end - gr.range_start) <= (best.range_end - best.range_start)
-        ):
-            best = gr
-    return best

@@ -7,7 +7,8 @@ touch screen where the mouse has nothing alike.
   started in (up and down, or sideways); sideways on a tab bar it moves the tabs. Where nothing
   scrolls that way, or the finger is on a scroll bar, a window's title or something that shows a
   resize pointer (a splitter, a column border), it drags like the mouse (also a slider moved
-  sideways). On a menu that has nothing to scroll it does nothing.
+  sideways). A list inside a panel that scrolls too gives the swipe to the panel once it is at
+  its end. On a menu that has nothing to scroll it does nothing.
 - Holding the finger still for a moment (the page tells when) and lifting it is a right-click,
   for the context menus; holding and then moving drags like the mouse (drag and drop, selecting
   text).
@@ -67,13 +68,15 @@ class TouchUi(Protocol):
         """No pointer over the app (nothing stays hovered after a finger lifts)."""
         ...
 
-    def scroll_target(self, vertical: bool) -> str | None:
+    def scroll_target(self, vertical: bool, moved: float = 0.0) -> str | None:
         """The window that a swipe at the pointer scrolls in that direction, as seen in the last
-        frame; None where the finger drags something (or nothing scrolls)."""
+        frame; None where the finger drags something (or nothing scrolls). ``moved`` is how far
+        the finger went: below 0 up or left."""
         ...
 
     def cancel_press(self) -> None:
-        """Forget a press, so that releasing the button does not click."""
+        """Forget a press, so that releasing the button neither clicks nor drops what is
+        dragged."""
         ...
 
     def scroll(self, target: str, dx: float, dy: float) -> bool:
@@ -138,6 +141,8 @@ class TouchGestures:
         if phase == "down":
             # The next finger comes before the last tap's release: release it now.
             self._release_tap(away=False)
+            # The last finger's end never came: nothing of it stays pressed.
+            self.cancel()
             self._flinging = False
             self._target = None
             self._pending = (0.0, 0.0)
@@ -150,7 +155,7 @@ class TouchGestures:
             if self._state == "touched" and self._beyond_slop(event):
                 dx, dy = x - self._start[0], y - self._start[1]
                 self._vertical = abs(dy) >= abs(dx)
-                target = ui.scroll_target(self._vertical)
+                target = ui.scroll_target(self._vertical, dy if self._vertical else dx)
                 if target is None:
                     self._drag(x, y)
                 else:
@@ -205,12 +210,17 @@ class TouchGestures:
             self._state = "idle"
             return
         if phase == "cancel":
-            if self._state == "drag":
-                ui.cancel_press()
-                ui.button(0, False)
-            if self._state != "idle":
-                ui.leave()
-            self._state = "idle"
+            self.cancel()
+
+    def cancel(self) -> None:
+        """End the finger's gesture without its effect: a second finger came, or the page that
+        would tell its end is gone."""
+        if self._state == "drag":
+            self._ui.cancel_press()
+            self._ui.button(0, False)
+        if self._state != "idle":
+            self._ui.leave()
+        self._state = "idle"
 
     def step(self, now: float) -> None:
         """Once per frame (``now`` in seconds, any clock): release a tap, scroll by the finger's
@@ -286,6 +296,13 @@ def _room(window: imgui.internal.Window, vertical: bool) -> float:
     return window.scroll_max.x if flags & sideways else 0.0
 
 
+def _can_follow(window: imgui.internal.Window, vertical: bool, moved: float) -> bool:
+    """Whether a window that scrolls in that direction is not at the end the finger moves its
+    content to (``moved`` as in :meth:`TouchUi.scroll_target`)."""
+    scroll = window.scroll.y if vertical else window.scroll.x
+    return scroll > 0.0 if moved > 0.0 else scroll < _room(window, vertical)
+
+
 _TAB_BAR = "tab bar:"
 
 
@@ -332,6 +349,9 @@ class ImGuiTouchUi:
 
     def __init__(self, io: imgui.IO) -> None:
         self._io = io
+        # Where the last scrolling wanted each window (by name and direction): imgui scrolls by
+        # whole pixels, and a slow finger moves by less from frame to frame.
+        self._wanted: dict[tuple[str, bool], float] = {}
 
     def frame(self) -> int:
         return imgui.get_frame_count()
@@ -347,7 +367,7 @@ class ImGuiTouchUi:
     def leave(self) -> None:
         self._io.add_mouse_pos_event(-3.4e38, -3.4e38)
 
-    def scroll_target(self, vertical: bool) -> str | None:
+    def scroll_target(self, vertical: bool, moved: float = 0.0) -> str | None:
         internal = imgui.internal
         g = imgui.get_current_context()
         # The bindings type these as non-optional, but they can be None.
@@ -372,6 +392,8 @@ class ImGuiTouchUi:
                     and tab_bar.curr_frame_visible >= imgui.get_frame_count() - 1
                 ):
                     return target if _tab_bar_room(tab_bar) > 0.0 else None
+        # The innermost window that scrolls, taken when none around it can follow the finger.
+        at_its_end: str | None = None
         while window is not None:  # pyright: ignore[reportUnnecessaryComparison]
             if hovered and hovered in (
                 internal.get_window_scrollbar_id(window, internal.Axis.x),
@@ -385,19 +407,23 @@ class ImGuiTouchUi:
             ):
                 return None
             if _room(window, vertical) > 0.0:
-                return window.name
+                if _can_follow(window, vertical, moved):
+                    return window.name
+                at_its_end = at_its_end or window.name
             # A menu with nothing to scroll: the swipe does nothing. It neither scrolls the menu
             # a submenu opened from (imgui makes a submenu a child window of it) nor drags over
             # the items, which would pick the one it ends on.
             if window.flags & imgui.WindowFlags_.child_menu:
                 return window.name
             if not window.flags & imgui.WindowFlags_.child_window:
-                return None
+                return at_its_end
             window = window.parent_window
-        return None
+        return at_its_end
 
     def cancel_press(self) -> None:
         imgui.internal.clear_active_id()
+        # ImGui drops on whatever is under the pointer when the button goes up.
+        imgui.internal.clear_drag_drop()
 
     def pointer_window(self) -> int:
         window = imgui.get_current_context().hovered_window
@@ -427,10 +453,14 @@ class ImGuiTouchUi:
             room = _room(window, vertical)
             if not delta or room <= 0.0:
                 continue
-            now = window.scroll.y if vertical else window.scroll.x
+            shown = window.scroll.y if vertical else window.scroll.x
+            now = self._wanted.get((target, vertical), shown)
+            if abs(now - shown) >= 1.0:
+                now = shown  # scrolled otherwise meanwhile
             value = min(max(now - delta, 0.0), room)
             if value != now:
                 moved = True
+                self._wanted = {(target, vertical): value}
                 if vertical:
                     internal.set_scroll_y(window, value)
                 else:

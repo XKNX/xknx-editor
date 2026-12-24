@@ -52,6 +52,9 @@ class WriteProblem(Enum):
     IN_USE = auto()  # another program holds the file
     FAILED = auto()  # the disk or the connection to it fails
     CHANGED = auto()  # another editor has changed the project since it was opened
+    # The Tool Key a download gave a device has no place any more: another editor has removed the
+    # device, or changed its key and the project password.
+    KEY_NOT_STORED = auto()
 
 
 class ProjectWriteError(ProjectStorageError):
@@ -65,6 +68,13 @@ class ProjectWriteError(ProjectStorageError):
 
 def write_error_text(problem: WriteProblem, path: Path) -> str:
     """The English message of a :class:`ProjectWriteError`."""
+    if problem is WriteProblem.KEY_NOT_STORED:
+        return (
+            f"The Tool Key the device has now could not be stored in the project file {path}: "
+            "during the download, another editor has removed the device, or changed its key and "
+            "the project password. Undo this there. Otherwise the device can only be reached "
+            "after a factory reset."
+        )
     reason = {
         WriteProblem.MOVED: "it was renamed, moved or deleted",
         WriteProblem.READ_ONLY: "the file or its folder is write-protected",
