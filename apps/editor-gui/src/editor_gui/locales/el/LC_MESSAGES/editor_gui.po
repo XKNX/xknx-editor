@@ -1657,8 +1657,13 @@ msgstr "Περισσότερα Θέματα…"
 msgid "Panels"
 msgstr "Πλαίσια"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Αναζήτηση εντολών, ρυθμίσεων, πλαισίων, συσκευών και διευθύνσεων ομάδας"
+msgid "Search commands, settings, panels and the project"
+msgstr "Αναζήτηση σε εντολές, ρυθμίσεις, πλαίσια και στο έργο"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} ακόμη αποτέλεσμα"
+msgstr[1] "{count} ακόμη αποτελέσματα"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Να εμφανίζονται και τα κείμενα των δεδομένων προϊόντος (παράμετροι, αντικείμενα ομάδας) σε {language};"

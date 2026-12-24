@@ -1660,8 +1660,14 @@ msgstr "Altri temi…"
 msgid "Panels"
 msgstr "Pannelli"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Cerca comandi, impostazioni, pannelli, dispositivi e indirizzi di gruppo"
+msgid "Search commands, settings, panels and the project"
+msgstr "Cerca in comandi, impostazioni, pannelli e nel progetto"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} altro risultato"
+msgstr[1] "{count} di altri risultati"
+msgstr[2] "{count} altri risultati"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Mostrare anche i testi dei dati di prodotto (parametri, oggetti di gruppo) in {language}?"

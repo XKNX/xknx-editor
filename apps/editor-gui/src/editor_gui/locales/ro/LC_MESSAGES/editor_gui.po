@@ -1732,8 +1732,14 @@ msgstr "Mai multe teme…"
 msgid "Panels"
 msgstr "Panouri"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Căutare comenzi, setări, panouri, dispozitive și adrese de grup"
+msgid "Search commands, settings, panels and the project"
+msgstr "Căutare în comenzi, setări, panouri și proiect"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "încă {count} rezultat"
+msgstr[1] "încă {count} rezultate"
+msgstr[2] "încă {count} de rezultate"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Se afișează și textele datelor de produs (parametri, obiecte de grup) în {language}?"

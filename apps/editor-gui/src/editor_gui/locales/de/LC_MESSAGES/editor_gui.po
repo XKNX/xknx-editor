@@ -1811,8 +1811,13 @@ msgstr "Weitere Designs…"
 msgid "Panels"
 msgstr "Fenster"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Befehle, Einstellungen, Fenster, Geräte und Gruppenadressen suchen"
+msgid "Search commands, settings, panels and the project"
+msgstr "Befehle, Einstellungen, Fenster und das Projekt durchsuchen"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} weiterer Treffer"
+msgstr[1] "{count} weitere Treffer"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Sollen die Texte der Produktdaten (Parameter, Kommunikationsobjekte) ebenfalls auf {language} angezeigt werden?"

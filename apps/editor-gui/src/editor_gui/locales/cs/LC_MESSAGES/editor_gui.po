@@ -1660,8 +1660,14 @@ msgstr "Další motivy…"
 msgid "Panels"
 msgstr "Panely"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Hledat příkazy, nastavení, panely, zařízení a skupinové adresy"
+msgid "Search commands, settings, panels and the project"
+msgstr "Hledat příkazy, nastavení, panely a v projektu"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} další shoda"
+msgstr[1] "{count} další shody"
+msgstr[2] "{count} dalších shod"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Zobrazovat texty produktových dat (parametry, skupinové objekty) také v jazyce {language}?"

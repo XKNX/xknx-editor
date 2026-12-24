@@ -1657,8 +1657,13 @@ msgstr "Lisää teemoja…"
 msgid "Panels"
 msgstr "Paneelit"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Hae komentoja, asetuksia, paneeleja, laitteita ja ryhmäosoitteita"
+msgid "Search commands, settings, panels and the project"
+msgstr "Hae komennoista, asetuksista, paneeleista ja projektista"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} osuma lisää"
+msgstr[1] "{count} osumaa lisää"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Näytetäänkö myös tuotetietojen tekstit (parametrit, ryhmäobjektit) kielellä {language}?"

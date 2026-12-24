@@ -1657,8 +1657,13 @@ msgstr "Flere temaer…"
 msgid "Panels"
 msgstr "Paneler"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Søk i kommandoer, innstillinger, paneler, enheter og gruppeadresser"
+msgid "Search commands, settings, panels and the project"
+msgstr "Søk i kommandoer, innstillinger, paneler og prosjektet"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} treff til"
+msgstr[1] "{count} treff til"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Vise også tekstene i produktdata (parametere, gruppeobjekter) på {language}?"

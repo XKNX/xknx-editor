@@ -1660,8 +1660,14 @@ msgstr "Więcej motywów…"
 msgid "Panels"
 msgstr "Panele"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Szukaj poleceń, ustawień, paneli, urządzeń i adresów grupowych"
+msgid "Search commands, settings, panels and the project"
+msgstr "Szukaj w poleceniach, ustawieniach, panelach i projekcie"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "jeszcze {count} trafienie"
+msgstr[1] "jeszcze {count} trafienia"
+msgstr[2] "jeszcze {count} trafień"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Czy wyświetlać również teksty danych produktu (parametry, obiekty grupowe) w języku {language}?"

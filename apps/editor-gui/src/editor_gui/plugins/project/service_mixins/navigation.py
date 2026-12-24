@@ -40,6 +40,8 @@ class _NavigationState:
     requested_ga_id: int | None = None
     focus_editor_requested: bool = False
     focus_group_addresses_requested: bool = False
+    requested_building_element: tuple[str, int] | None = None
+    focus_buildings_requested: bool = False
     focus_bus_diagram_requested: bool = False
     bus_diagram_request: tuple[int, str] | None = None
     focus_catalog_requested: bool = False
@@ -159,6 +161,28 @@ class NavigationMixin(Declared):
         """One-shot: whether the Group Addresses tab was asked to focus, then cleared."""
         requested = self._navigation.focus_group_addresses_requested
         self._navigation.focus_group_addresses_requested = False
+        return requested
+
+    def request_building_element(self, kind: str, element_id: int) -> None:
+        """Ask the Buildings panel to show and select a building part (``kind`` "space") or a
+        function ("function")."""
+        self._navigation.requested_building_element = (kind, element_id)
+
+    def take_requested_building_element(self) -> tuple[str, int] | None:
+        """One-shot: the kind and id of the element the Buildings panel was asked to select, then
+        cleared."""
+        requested = self._navigation.requested_building_element
+        self._navigation.requested_building_element = None
+        return requested
+
+    def focus_buildings(self) -> None:
+        """Ask the Buildings tab to come to the front."""
+        self._navigation.focus_buildings_requested = True
+
+    def take_focus_buildings(self) -> bool:
+        """One-shot: whether the Buildings tab was asked to focus, then cleared."""
+        requested = self._navigation.focus_buildings_requested
+        self._navigation.focus_buildings_requested = False
         return requested
 
     def show_in_bus_diagram(self, node_id: int, channel: str = "") -> None:

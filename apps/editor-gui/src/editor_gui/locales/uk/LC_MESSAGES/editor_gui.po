@@ -1660,8 +1660,14 @@ msgstr "Інші теми…"
 msgid "Panels"
 msgstr "Панелі"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Пошук команд, налаштувань, панелей, пристроїв і групових адрес"
+msgid "Search commands, settings, panels and the project"
+msgstr "Пошук у командах, налаштуваннях, панелях і проєкті"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "ще {count} збіг"
+msgstr[1] "ще {count} збіги"
+msgstr[2] "ще {count} збігів"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Показувати також тексти даних продукту (параметри, групові об'єкти) мовою {language}?"

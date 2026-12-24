@@ -1729,8 +1729,13 @@ msgstr "Fleiri þemu…"
 msgid "Panels"
 msgstr "Spjöld"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Leita í skipunum, stillingum, spjöldum, tækjum og hópvistföngum"
+msgid "Search commands, settings, panels and the project"
+msgstr "Leita í skipunum, stillingum, spjöldum og verkefninu"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} niðurstaða í viðbót"
+msgstr[1] "{count} niðurstöður í viðbót"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Sýna einnig texta vörugagna (færibreytur, hópahluti) á {language}?"

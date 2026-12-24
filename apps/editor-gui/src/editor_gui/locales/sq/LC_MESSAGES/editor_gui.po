@@ -1657,8 +1657,13 @@ msgstr "Më shumë tema…"
 msgid "Panels"
 msgstr "Panelet"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Kërko komanda, cilësime, panele, pajisje dhe adresa grupi"
+msgid "Search commands, settings, panels and the project"
+msgstr "Kërko në komanda, cilësime, panele dhe projekt"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "edhe {count} rezultat"
+msgstr[1] "edhe {count} rezultate"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Të shfaqen edhe tekstet e të dhënave të produktit (parametrat, objektet e grupit) në {language}?"

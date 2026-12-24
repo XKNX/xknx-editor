@@ -1654,8 +1654,12 @@ msgstr "更多主题…"
 msgid "Panels"
 msgstr "面板"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "搜索命令、配置、面板、设备和组地址"
+msgid "Search commands, settings, panels and the project"
+msgstr "搜索命令、配置、面板和项目"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "另有 {count} 个匹配项"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "是否也以{language}显示产品数据的文本（参数、组对象）？"

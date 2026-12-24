@@ -1657,8 +1657,13 @@ msgstr "Diğer Temalar…"
 msgid "Panels"
 msgstr "Paneller"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Komut, ayar, panel, cihaz ve grup adresi ara"
+msgid "Search commands, settings, panels and the project"
+msgstr "Komutlarda, ayarlarda, panellerde ve projede ara"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} eşleşme daha"
+msgstr[1] "{count} eşleşme daha"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Ürün verilerinin metinleri (parametreler, grup nesneleri) de {language} dilinde gösterilsin mi?"

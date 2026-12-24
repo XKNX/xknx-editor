@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from typing import Any
 
     from editor_gui import file_dialogs
-    from editor_gui.app.palette import PaletteItem
+    from editor_gui.app.palette_search import PaletteItem, PaletteSearch
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
     from editor_gui.concurrency import MainThreadExecutor
     from editor_gui.dock_proportions import SectionProportions
@@ -205,7 +205,8 @@ class Declared:
         _palette_focus: bool
         _palette_index: int
         _palette_open: bool
-        _palette_project_items: tuple[tuple[int, int], list[PaletteItem]]
+        _palette_project_items: tuple[tuple[int, int, str], list[PaletteItem]]
+        _palette_search: PaletteSearch
         _palette_query: str
         _password_prompt_requested: bool
         _pending_store: tuple[Path, int] | None
