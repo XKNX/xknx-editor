@@ -472,6 +472,7 @@ def test_powertool_preflight_explains_comparison_scope(monkeypatch):
     monkeypatch.setattr(ui, "status_color", lambda _: None)
     w = PreflightResultWindow()
     monkeypatch.setattr(w, "_render_table", lambda _: None)
+    monkeypatch.setattr(ui, "begin_tab_bar", lambda _: False)
     for powertool in (True, False):
         for changed in (True, False):
             report = PreflightReport(

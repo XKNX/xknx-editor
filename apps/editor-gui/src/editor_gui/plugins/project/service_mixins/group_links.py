@@ -967,7 +967,7 @@ class GroupLinksMixin(Declared):
                 return None
             outdated = self.couplers_needing_download()
             try:
-                with self.noticing_unsecured():
+                with self.noticing_unsecured(), self.noticing_outgrown():
                     marked = step()
             except GroupAddressSecurityError as exc:
                 self._refuse_edit(self._new_place_refused(exc))

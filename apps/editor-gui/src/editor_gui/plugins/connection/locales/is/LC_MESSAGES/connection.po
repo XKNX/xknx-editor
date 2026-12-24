@@ -641,3 +641,78 @@ msgstr "Ekki tókst að skrifa skrána: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Tækið {device} bíður í röð eftir forritun eða er í forritun. Bíddu þar til forritun lýkur eða hættu við aðgerðina."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Engin tenging við busann. Tengstu fyrst í valmyndinni Gátt."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Ekkert var skrifað á busann því „Loka á skrif á bus“ er virkt (Stillingar > Tenging)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Ritillinn getur enn sem komið er aðeins lesið þessa DALI-gátt. Ekkert var skrifað á hana."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Aðgerðin var ekki ræst því verkefninu var lokað."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Önnur aðgerð er í gangi á busnum. Reyndu aftur þegar henni er lokið."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} hefur ekkert einstaklingsvistfang. Gefðu tækinu það fyrst."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Núverandi einstaklingsvistfang {device} vantar. Sláðu það fyrst inn."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "Aðeins er hægt að forrita {device} með viðbót framleiðandans."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Ekki er hægt að prófa forritun á einstaklingsvistfanginu einu."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Aðgerðin var ekki ræst því ekki tókst að undirbúa leiðina að tækinu: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Hlaðna lyklakippan hefur engan lykil fyrir {device}, svo tækið er notað án KNX Secure. Ef það var tekið í notkun með öryggi skaltu fyrst hlaða lyklakippu þess."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Gildið var ekki sent á {address}: ekkert tæki sem tekið var í notkun með öryggi getur sent það. Taktu fyrst í notkun tæki sem sendir á þetta vistfang."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "{address} var ekki lesið: ekkert tæki sem tekið var í notkun með öryggi getur sent beiðnina. Taktu fyrst í notkun tæki sem sendir á þetta vistfang."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Tækið {sender} sendi ekki örugga skeytið á {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Skeytið er skemmt og var ekki sent."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Ekkert var sent því hópvistfangið er varið (Stillingar > Tenging)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Skilin staðfestu ekki skeytið. Athugaðu tenginguna við busann."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Skeytið var ekki sent: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "DALI-gáttin {address} geymdi ekki allt sem var skrifað. Endurtaktu aðgerðina."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Ekkert gáttarvistfang er stillt. Sláðu það inn eða veldu skil í valmyndinni Gátt."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Ekki tókst að tengjast {target}: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Engin KNX-skil fundust á netinu. Athugaðu hvort kveikt er á þeim eða sláðu vistfang þeirra inn í valmyndinni Gátt."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "Leit að KNX-skilum mistókst: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "USB-skilin {interface} eru ekki í sambandi. Stingdu þeim í samband eða veldu aðra tengingu."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} er ekki hópvistfang og er ekki varið. Leiðréttu vörðu hópvistföngin í Stillingar > Tenging."

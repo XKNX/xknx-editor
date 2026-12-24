@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import contextlib
 import time
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp import Context
@@ -29,6 +30,7 @@ from editor_gui.plugins.mcp.context import (
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
+from xknxeditor.download.preflight import PropertyDiff
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -40,10 +42,11 @@ if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugin_providers import PluginCapabilities
     from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.preflight_names import Differences, TestedProject
     from editor_gui.plugins.project.program_queue import DownloadTarget, QueueItem
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.master_reset import MasterResetResult
-    from xknxeditor.download.preflight import ByteRange, PreflightReport
+    from xknxeditor.download.preflight import ByteRange, PreflightReport, SegmentDiff
 
 # Download scopes (schema enum); maps to xknxeditor.download.scope.DownloadScope in _resolve_scope.
 Scope = Literal[
@@ -88,6 +91,8 @@ _OPERATION_NAMES: dict[str, str] = {
     "scan_progmode": "a programming mode scan",
     "restart": "a restart",
     "reset": "a Master Reset",
+    "programming_led_on": "switching a programming LED",
+    "programming_led_off": "switching a programming LED",
     "device_info": "a device info read",
     "dali": "a DALI operation",
     "siemens_dali": "a DALI operation",
@@ -212,10 +217,13 @@ def await_operation(
         except CanceledWithHint as canceled:
             hint = f". {canceled}"
         except Exception as own:
+            from editor_gui.plugins.project.download_error_text import (
+                download_error_text,
+            )
             from xknxeditor.download.errors import ProgrammingModeLeftOn
 
             if isinstance(own, ProgrammingModeLeftOn):
-                hint = f". {own}"
+                hint = f". {download_error_text(own) or own}"
             elif left := gira_lock_hint(own):
                 hint = f". {left}"
         raise ToolError(
@@ -423,6 +431,91 @@ def preflight_locations(
             }
         )
     return locations
+
+
+def _octets_place(location: SegmentDiff | PropertyDiff) -> dict[str, Any]:
+    """A location as ``preflight_locations`` names it."""
+    if isinstance(location, PropertyDiff):
+        return {"object": location.object_label, "property": location.property_id}
+    return {
+        "memory": f"{location.address:#06x}",
+        **({"user_memory": True} if location.user_memory else {}),
+        **({"filter_table": True} if location.filter_table else {}),
+    }
+
+
+def preflight_differences(
+    differences: Differences, project: TestedProject
+) -> dict[str, list[dict[str, Any]]]:
+    """The configured differences by what they are, as the pre-flight window names them: the
+    settings, the links, the group objects, and the bytes that belong to none of them."""
+    from editor_gui.plugins.project.preflight_text import flags_text, setting_values
+
+    def link_state(sending: bool | None) -> str:
+        return (
+            "not_linked" if sending is None else "sending" if sending else "receiving"
+        )
+
+    settings: list[dict[str, Any]] = []
+    for setting in differences.settings:
+        device_text, project_text = setting_values(setting)
+        settings.append(
+            {
+                "ref_id": setting.parameter.ref_id,
+                "label": setting.parameter.label,
+                "path": list(setting.path),
+                "device_value": setting.device_value,
+                "project_value": setting.project_value,
+                "device_text": device_text,
+                "project_text": project_text,
+                **({} if setting.reason is None else {"reason": setting.reason}),
+                **({} if setting.shown else {"hidden": True}),
+                **({"shared_memory": True} if setting.shared else {}),
+            }
+        )
+    links: list[dict[str, Any]] = []
+    for link in differences.links:
+        address: dict[str, Any] = {
+            "group_address": project.address(link.group_address),
+            "group_address_name": project.address_names.get(link.group_address, ""),
+        }
+        if link.number is None:
+            only = "device" if link.in_project is None else "project"
+            links.append({**address, "only_in": only})
+            continue
+        links.append(
+            {
+                "object_number": link.number,
+                "object_name": link.name,
+                **address,
+                "device": link_state(link.in_device),
+                "project": link_state(link.in_project),
+                **({"only_in": "device"} if link.in_project is None else {}),
+                **({"only_in": "project"} if link.in_device is None else {}),
+            }
+        )
+    return {
+        "settings": settings,
+        "links": links,
+        "group_objects": [
+            {
+                "object_number": item.number,
+                "object_name": item.name,
+                "device": flags_text(item.device, read_on_init=item.read_on_init),
+                "project": flags_text(item.project, read_on_init=item.read_on_init),
+            }
+            for item in differences.objects
+        ],
+        "unassigned": [
+            {
+                **_octets_place(octets.location),
+                "offset": octets.offset,
+                "current": octets.current.hex(),
+                "planned": octets.planned.hex(),
+            }
+            for octets in differences.unassigned
+        ],
+    }
 
 
 def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
@@ -695,8 +788,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
         true first if only reads may be sent, then ``connect_at_startup`` true or false. That
         applies from the next start on; to connect now, use connection_scan and
-        connection_connect_gateway or connection_connect_usb."""
+        connection_connect_gateway or connection_connect_usb.
+
+        ``programming_led`` {node_id, address, name, seconds_left, unconfirmed} is the device whose
+        programming LED the editor has switched on (connection_switch_programming_led), else null.
+        ``unconfirmed`` true: the device did not confirm that its LED went off, so it may still be
+        in programming mode; tell the user which device it is. ``node_id`` is null when that was in
+        a project closed since."""
         return ctx.run_on_ui(_status)
+
+    def _programming_led() -> dict[str, Any] | None:
+        led = service.programming_led.led
+        if led is None:
+            return None
+        return {
+            "node_id": led.node_id,
+            "address": led.address,
+            "name": led.name,
+            "seconds_left": led.seconds_left,
+            "unconfirmed": led.unconfirmed,
+        }
 
     def _status() -> dict[str, Any]:
         from xknx.knxip.knxip_enum import KNXMedium
@@ -726,6 +837,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
+            "programming_led": _programming_led(),
             "error": conn.connect_error,
             "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
             if conn.retry_target is not None
@@ -1613,6 +1725,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the parts with a known state other than "loaded". Both are empty for an unload scope and a
         device without load states. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.
+        ``differences`` tells what the config_bytes mean, as the pre-flight window does; look here
+        first, before a download overwrites a value changed at the device:
+        - settings: {ref_id, label, path (its channel and pages), device_value, project_value,
+          device_text, project_text (as shown, with the unit)} per parameter with another value.
+          device_value is null where the device tells none, with the reason: "invalid" (its bits
+          are no value of the parameter), "partly" (they are only a part of the value; for both
+          device_text has them in hex) or "not_read" (it returned nothing there).
+          hidden: true for one the parameter view does not show, shared_memory:
+          true when other settings use the same memory: a device set up differently holds one of
+          theirs there. ref_id is that of project_get_parameter.
+        - links: {object_number, object_name ("" when not known), group_address,
+          group_address_name, device, project} with device and project "sending", "receiving" or
+          "not_linked", and only_in: "device" or "project" for a link of only one of them. An entry
+          without object_number is an address of the group address table without a link.
+        - group_objects: {object_number, object_name, device, project} per group object with other
+          flags, priority or length, in the letters of the Group Objects tab.
+        - unassigned: {memory or object and property, offset, current, planned} (hex) per run of
+          bytes that belongs to none of these as far as the editor knows.
         ``locations`` lists every changed location, as the pre-flight window does: a memory segment
         as {memory: "0x4400", ...} (with user_memory: true in the user memory and
         filter_table: true in a coupler's filter table, each an address space of its own) or a property write as {object: "5" (index) or "type 40960"
@@ -1634,6 +1764,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         resolved = parts.scope
         if resolved.individual_address_only:
             raise ToolError("an individual address download cannot be evaluated")
+        from editor_gui.plugins.project.preflight_names import (
+            TestedProject,
+            explain,
+            project_tested_with,
+        )
         from editor_gui.programming import (
             classify_preflight,
             parameter_driven_bits,
@@ -1644,12 +1779,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # What classes the differences, of the project the test starts with: an edit meanwhile
         # must not turn a configured difference into a default. They read the device UI, so
         # they run on the UI thread.
-        runtime_addresses, driven_bits, state_key, not_downloaded = ctx.run_locked(
-            lambda: (
-                runtime_managed_addresses(device),
-                parameter_driven_bits(device),
-                ctx.api.project.state_key(),
-                ctx.api.project.test_programming_refusal(device.node_id),
+        runtime_addresses, driven_bits, state_key, tested, not_downloaded = (
+            ctx.run_locked(
+                lambda: (
+                    runtime_managed_addresses(device),
+                    parameter_driven_bits(device),
+                    ctx.api.project.state_key(),
+                    project_tested_with(ctx.api.project, device),
+                    ctx.api.project.test_programming_refusal(device.node_id),
+                )
             )
         )
         queued = _run_queued(target, requested, timeout, test=True)
@@ -1660,6 +1798,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 runtime_addresses = queued.test_view.runtime
                 driven_bits = queued.test_view.driven
                 state_key = queued.test_view.state_key
+                tested = queued.test_view.project
+                # The list of operations does not hold on to it.
+                queued.test_view = replace(queued.test_view, project=TestedProject())
         else:
             # Run evaluate_device under the lock on the UI thread: its synchronous security
             # lookup reads the non-thread-safe project session and must not run on this MCP
@@ -1698,6 +1839,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "not_loaded": [p.part.value for p in report.not_loaded],
             "not_compared": preflight_not_compared(report),
             "summary": report.summary(),
+            "differences": preflight_differences(
+                explain(report, runtime_addresses, driven_bits, tested), tested
+            ),
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
         }
 
@@ -1793,6 +1937,63 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise _not_started("the restart")
             _await(future, timeout, "the restart")
         return {"status": "restarted", "node_id": device.node_id}
+
+    @tool("destructive", open_world=True, queued=True)
+    def connection_switch_programming_led(
+        on: bool,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        timeout: float = 30.0,
+    ) -> dict[str, Any]:
+        """Switch the programming LED of a device on or off over the bus, so the user can see which
+        of several devices it is. Identify it by ``node_id`` OR ``device_address`` (its individual
+        address like "1.0.30"); pass exactly one. Needs an open connection and the device's
+        individual address.
+
+        While the LED is on, the device is in programming mode. So only one is on at a time
+        (switching one on switches the one before off first), and the editor switches it off by
+        itself: after 10 minutes, before every download and address assignment, and when the user
+        disconnects, closes the project or exits. This is therefore NOT a way to put a device into
+        programming mode for connection_assign_individual_address; to change the address of a
+        device that has one, use connection_program_device with scope OVERWRITE_INDIVIDUAL_ADDRESS.
+        Switch it off yourself once the user has found the device.
+
+        ``on`` true is refused while a bus operation runs or waits (connection_operations) and with
+        Block Bus Writes. A securely commissioned device is switched with its Tool Key. ``on`` false switches off what this tool or the user in the editor switched on, not
+        a device whose programming button was pressed. When the device does not confirm it, this is
+        an error and the LED may still be on: connection_status tells it as ``programming_led``.
+
+        It runs in the editor's Operations queue and shows in its history. Returns {status: "on" or
+        "off", node_id, programming_led} with ``programming_led`` as in connection_status."""
+        _ensure_connected()
+        device = _device(node_id, device_address)
+
+        def noted() -> bool:
+            led = service.programming_led.led
+            return led is not None and led.is_at(device)
+
+        if on or noted():
+            kind = "programming_led_on" if on else "programming_led_off"
+            address = device.individual_address
+            if (
+                run_queued_action(ctx, device.node_id, kind, timeout, address=address)
+                is None
+            ):
+                future = ctx.run_locked(
+                    lambda: (
+                        service.switch_programming_led_on(device)
+                        if on
+                        else service.switch_programming_led_off()
+                    )
+                )
+                if future is None:
+                    raise _not_started("switching the programming LED")
+                _await(future, timeout, "switching the programming LED")
+        return {
+            "status": "on" if on else "off",
+            "node_id": device.node_id,
+            "programming_led": _programming_led(),
+        }
 
     @tool("destructive", open_world=True, queued=True)
     def connection_master_reset_device(

@@ -159,7 +159,9 @@ def _plugin(gateway: Any, *, routing: bool = False, **connection: Any) -> Any:
     plugin._controller_ip = "192.0.2.1"
     plugin._multicast_group = "224.0.23.12"
     plugin._api = SimpleNamespace(
-        connection=SimpleNamespace(busmonitor_active=False, **connection),
+        connection=SimpleNamespace(
+            busmonitor_active=False, tell_user=lambda _text: False, **connection
+        ),
         project=SimpleNamespace(is_open=False),
     )
     plugin._credentials_error = None

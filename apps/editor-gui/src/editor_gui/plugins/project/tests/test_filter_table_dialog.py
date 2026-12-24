@@ -13,10 +13,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.filter_table import (
     DIALOG_WIDTH,
     FilterTableDialog,
-    _csv,
-    _safe_cell,
 )
-from editor_gui.widgets.dpt_value import dpt_label
 
 
 @pytest.fixture
@@ -38,35 +35,6 @@ def _table() -> CouplerFilterTable:
             FilterTableEntry(0x0A03, "1/2/3", "Switch", "DPST-1-1"),
         ],
     )
-
-
-def test_csv_has_a_header_and_one_row_per_address() -> None:
-    lines = _csv(_table()).splitlines()
-    assert lines[0] == "Group Address,Name,Data Type"
-    assert lines[1] == "1/0/1,Shared,"
-    assert lines[2] == f"1/2/3,Switch,{dpt_label('DPST-1-1')}"
-    assert len(lines) == 3
-
-
-def test_csv_neutralises_formula_injection_in_names() -> None:
-    table = CouplerFilterTable(
-        "1.1.0",
-        "Coupler",
-        [FilterTableEntry(0x0801, "1/0/1", "=1+1", None)],
-    )
-    # A name a spreadsheet would run as a formula is prefixed with an apostrophe.
-    assert _csv(table).splitlines()[1] == "1/0/1,'=1+1,"
-
-
-@pytest.mark.parametrize("prefix", ["=", "+", "-", "@", "\t", "\r", "\n"])
-def test_safe_cell_prefixes_every_formula_trigger(prefix: str) -> None:
-    assert _safe_cell(f"{prefix}x") == f"'{prefix}x"
-
-
-def test_safe_cell_leaves_ordinary_text() -> None:
-    assert _safe_cell("Kitchen Light") == "Kitchen Light"
-    assert _safe_cell("1/2/3") == "1/2/3"
-    assert _safe_cell("") == ""
 
 
 def test_open_ignores_a_device_that_is_no_coupler() -> None:

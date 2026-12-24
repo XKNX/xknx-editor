@@ -22,7 +22,9 @@ from xknx.telegram import IndividualAddress, Telegram, TelegramDirection, apci, 
 
 from xknxeditor.download import management_transport
 from xknxeditor.download.errors import (
+    ConnectionDisturbed,
     ConnectionEndedUnanswered,
+    FrameNotSent,
     ManagementAckTimeout,
     MemoryWriteNotAcknowledged,
 )
@@ -292,7 +294,7 @@ async def test_repeated_nak_exhausts_the_same_transport_budget() -> None:
     peer = _Peer()
     connection = await peer.connect()
     peer.on_data = lambda _: peer.receive(tpci.TNak(0))
-    with pytest.raises(ManagementConnectionError, match="repeated NAK"):
+    with pytest.raises(ConnectionDisturbed, match="repeated NAK"):
         await connection.send_data(_WRITE)
     assert peer.sequences == [0, 0, 0, 0]
     await _assert_closed(peer, connection)
@@ -561,7 +563,7 @@ async def test_send_failure_closes_connection(wait_for_ack: bool) -> None:
         raise CommunicationError("interface unavailable")
 
     peer.on_data = fail
-    with pytest.raises(ManagementConnectionError, match="interface unavailable"):
+    with pytest.raises(FrameNotSent, match="interface unavailable"):
         await connection.send_data(_WRITE, wait_for_ack=wait_for_ack)
     await _assert_closed(peer, connection)
 

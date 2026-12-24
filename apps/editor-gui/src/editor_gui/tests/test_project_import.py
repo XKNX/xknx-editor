@@ -25,6 +25,7 @@ from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.test_project_switch_dialogs import _App, _FileDialog
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
+from xknxeditor.prod import parse_cache
 from xknxeditor.proj.core import knxproj_import
 from xknxeditor.proj.core.import_notes import (
     INCOMPLETE_DEVICES,
@@ -356,6 +357,28 @@ def test_a_file_that_cannot_be_imported_changes_nothing(
     assert reason in told
     assert not app.asks
     assert (dest.read_bytes() if dest.exists() else None) == before
+    app.assert_nothing_changed()
+
+
+@pytest.mark.parametrize("part", ["Hardware.xml", "_A-"], ids=["hardware", "program"])
+def test_damage_found_ahead_is_told_once(
+    app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, part: str
+) -> None:
+    """The helper processes that parse the programs meanwhile come across it before the import."""
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    read = knxproj_import._parse_checked
+
+    def read_later(*args: Any, **kwargs: Any) -> Any:
+        for thread in threading.enumerate():
+            if thread.name == "parse-ahead":
+                thread.join(60)
+                assert not thread.is_alive()
+        return read(*args, **kwargs)
+
+    monkeypatch.setattr(knxproj_import, "_parse_checked", read_later)
+    app.import_file(_half(part)(tmp_path), tmp_path / "new.xknx")
+    (told,) = app.told
+    assert "damaged or incomplete" in told
     app.assert_nothing_changed()
 
 

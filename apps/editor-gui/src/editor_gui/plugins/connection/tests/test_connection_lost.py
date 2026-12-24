@@ -1,0 +1,187 @@
+"""An operation that ends because the connection to the interface is lost or closed says so, instead
+of blaming a device that did not respond. Against a tunnelling server on this computer and the
+simulated USB interface."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import AsyncIterator, Callable, Iterator
+from concurrent.futures import Future
+from typing import Any
+
+import pytest
+from xknx import XKNX
+from xknx.cemi.cemi_frame import CEMIFrame
+from xknx.dpt import DPTBinary
+from xknx.exceptions import CommunicationError, ManagementConnectionError
+from xknx.io.connection import ConnectionType
+from xknx.telegram import GroupAddress, IndividualAddress, Telegram
+from xknx.telegram.apci import DeviceDescriptorRead, GroupValueWrite
+
+from editor_gui import programming
+from editor_gui.device import Device
+from editor_gui.plugins.base import Logger
+from editor_gui.plugins.connection import usb as usb_module
+from editor_gui.plugins.connection.lost_connection import (
+    InterfaceConnectionLost,
+    connection_lost,
+)
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.usb import UsbTarget
+from editor_gui.plugins.connection.xknx_usb import USBTunnel
+from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.operations_service import OperationsService
+from editor_gui.plugins.project.strings import S as PROJECT_S
+from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_timeouts
+
+from .conftest import FakeHIDModule, until
+from .test_interrupted import _real_service_plugin, _tunnelling_server
+from .test_usb_connection import _DEVICE as _USB_DEVICE
+
+_ACTUATOR = Device(node_id=1, name="Actuator", app=None, individual_address="1.1.9")
+_GROUP_WRITE = Telegram(
+    destination_address=GroupAddress("1/2/3"), payload=GroupValueWrite(DPTBinary(1))
+)
+
+
+async def _ask_device(xknx: XKNX, device: Device, *_: Any, **_options: Any) -> None:
+    """Stands in for a download and its test: one request to the device."""
+    address = IndividualAddress(device.individual_address)
+    async with xknx.management.connection(address, rate_limit=0) as connection:
+        await connection.request(DeviceDescriptorRead())
+
+
+_OPERATIONS: dict[str, Callable[[ConnectionService], Future[Any] | None]] = {
+    "download": lambda service: service.program_device(_ACTUATOR),
+    "test": lambda service: service.evaluate_device(_ACTUATOR),
+    "device info": lambda service: service.device_info(
+        _ACTUATOR, group_communication=False, resolve_application=lambda _app: None
+    ),
+}
+
+
+@pytest.fixture(autouse=True)
+def short_waits(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setattr(programming, "download_device", _ask_device)
+    monkeypatch.setattr(programming, "eval_device", _ask_device)
+    before = bus_timeouts()
+    set_bus_timeouts(BusTimeouts(acknowledgement=0.1, response=0.1))
+    yield
+    set_bus_timeouts(before)
+
+
+class _Editor:
+    """The connection plugin and its service, with the log, connected to a server that confirms
+    every frame, though no device is there."""
+
+    def __init__(self, server: Any, transport: ConnectionType) -> None:
+        self.server = server
+        self.log = LogService()
+        self.plugin = _real_service_plugin()
+        self.plugin._connection_type = transport
+        self.plugin._controller_ip = f"127.0.0.1:{server.port}"
+        self.service: ConnectionService = self.plugin._api.connection
+        self.service.set_logger(Logger(self.log, "connection"))
+
+    async def fails(self, future: Future[Any] | None) -> BaseException:
+        assert future is not None
+        async with asyncio.timeout(10):
+            with pytest.raises(ManagementConnectionError) as caught:
+                await asyncio.wrap_future(future)
+        return caught.value
+
+    def logged(self) -> str:
+        return "\n".join(record.full_text for record in self.log.get_records())
+
+
+@pytest.fixture(params=[ConnectionType.TUNNELING, ConnectionType.TUNNELING_TCP])
+async def editor(request: pytest.FixtureRequest) -> AsyncIterator[_Editor]:
+    server = await _tunnelling_server()
+    editor = _Editor(server, request.param)
+    await editor.plugin._connect_async()
+    assert editor.plugin.connected, editor.plugin._error_message
+    yield editor
+    await editor.plugin._disconnect_async()
+    await server.stop()
+
+
+@pytest.mark.parametrize("operation", _OPERATIONS)
+@pytest.mark.parametrize("interface_gone", [False, True])
+async def test_a_connection_that_ends_meanwhile_is_told(
+    editor: _Editor, operation: str, interface_gone: bool
+) -> None:
+    future = _OPERATIONS[operation](editor.service)
+    await asyncio.sleep(0.05)
+    if interface_gone:
+        await editor.server.stop()
+        await until(lambda: editor.service.interrupted)
+    # xknx waits for the interface to come back, until the connection is closed.
+    await editor.plugin._disconnect_async()
+    error = await editor.fails(future)
+
+    assert connection_lost(error)
+    assert OperationsService.program_error_text(error) == PROJECT_S.CONNECTION_LOST
+    logged = editor.logged()
+    assert "The connection to the KNX interface was lost" in logged
+    assert "respond" not in logged
+
+
+@pytest.mark.parametrize("operation", _OPERATIONS)
+async def test_a_silent_device_is_no_lost_connection(
+    editor: _Editor, operation: str
+) -> None:
+    error = await editor.fails(_OPERATIONS[operation](editor.service))
+    assert not connection_lost(error)
+    logged = editor.logged()
+    assert "respond" in logged
+    assert "The connection to the KNX interface was lost" not in logged
+
+
+@pytest.mark.parametrize("operation", _OPERATIONS)
+async def test_a_connection_that_ends_while_a_frame_is_confirmed(
+    editor: _Editor, operation: str
+) -> None:
+    """The interface has the frame, but its confirmation never comes back."""
+    editor.server.xknx.knxip_interface._interface.confirm = False
+    set_bus_timeouts(BusTimeouts(confirmation=0.5, acknowledgement=0.1, response=0.1))
+    future = _OPERATIONS[operation](editor.service)
+    await asyncio.sleep(0.1)
+    await editor.plugin._disconnect_async()
+    error = await editor.fails(future)
+    assert OperationsService.program_error_text(error) == PROJECT_S.CONNECTION_LOST
+
+
+async def test_a_frame_an_open_interface_does_not_confirm(editor: _Editor) -> None:
+    editor.server.xknx.knxip_interface._interface.confirm = False
+    set_bus_timeouts(BusTimeouts(confirmation=0.1, acknowledgement=0.1, response=0.1))
+    error = await editor.fails(_OPERATIONS["test"](editor.service))
+    assert not connection_lost(error)
+
+
+async def test_a_usb_interface_unplugged_or_refusing_a_frame(
+    fake_hid: FakeHIDModule, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(usb_module, "_RECONNECT_SECONDS", 0.05)
+    plugin = _real_service_plugin()
+    plugin._usb_target = UsbTarget.of(_USB_DEVICE)
+    await plugin._connect_async()
+    assert plugin.connected, plugin._error_message
+    send = plugin._xknx.cemi_handler.send_telegram
+
+    async def refuse(_self: USBTunnel, _cemi: CEMIFrame) -> None:
+        raise CommunicationError("Can't send this through an EMI1 interface")
+
+    try:
+        # The interface is there, it only does not take this frame.
+        with monkeypatch.context() as refusing:
+            refusing.setattr(USBTunnel, "send_cemi", refuse)
+            with pytest.raises(CommunicationError, match="EMI1") as refused:
+                await send(_GROUP_WRITE)
+        assert not connection_lost(refused.value)
+
+        fake_hid.interface.unplugged.set()
+        await until(lambda: plugin._api.connection.interrupted)
+        with pytest.raises(InterfaceConnectionLost, match="not connected"):
+            await send(_GROUP_WRITE)
+    finally:
+        await plugin._disconnect_async()

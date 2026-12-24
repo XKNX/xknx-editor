@@ -8,13 +8,18 @@ import struct
 import threading
 import zlib
 from collections.abc import Iterator
+from concurrent.futures import Future
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from xknx.exceptions import ManagementConnectionError
 
 from editor_gui.device import ComObjectFlags
+from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.recover.service import (
     RecoverEntry,
     RecoverService,
@@ -405,6 +410,23 @@ def test_devices_read_are_not_added_to_the_open_project_at_first(
     service.poll()
     assert project.add_calls == 0
     assert entry.applied is not True
+
+
+def test_a_scan_that_loses_the_connection_says_so() -> None:
+    connection = ConnectionService()
+    api = _FakeAPI(_FakeProject(refs=[]))
+    api.connection = connection  # type: ignore[assignment]
+    service = RecoverService(api)  # type: ignore[arg-type]
+    assert connection.begin_operation("recover", "1.1.0")
+    error = ManagementConnectionError("Error while sending Telegram")
+    error.__cause__ = InterfaceConnectionLost("KNX/IP interface not connected")
+    service._pending = Future()
+    service._pending.set_exception(error)
+    service.phase = "scanning"
+    service.poll()
+    assert service.error == PROJECT_S.CONNECTION_LOST
+    (ended,) = connection.take_ended_operations()
+    assert (ended.outcome, ended.message) == ("failed", PROJECT_S.CONNECTION_LOST)
 
 
 def test_auto_apply_tries_a_device_once(application) -> None:  # type: ignore[no-untyped-def]
