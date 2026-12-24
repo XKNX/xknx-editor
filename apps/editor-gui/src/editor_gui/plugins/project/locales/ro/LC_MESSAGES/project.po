@@ -1086,6 +1086,9 @@ msgstr "Producătorul configurează acest dispozitiv cu propriul dialog de plugi
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Producătorul programează acest dispozitiv cu propriul plugin; aici se folosește programarea standard."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Producătorul programează acest dispozitiv cu propriul plugin, care poate scrie în el mai mult decât programarea standard. Programarea standard este suficientă numai dacă dispozitivul a fost deja programat cu plugin-ul și nu a mai fost dezinstalat de atunci."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Producătorul gestionează o parte din datele acestui dispozitiv cu propriul plugin, care nu este disponibil aici."
 

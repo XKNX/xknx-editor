@@ -1599,6 +1599,9 @@ msgstr "厂家使用其自有的插件对话框配置此设备；在该对话框
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "厂家使用其自有的插件对此设备编程；此处使用标准下载。"
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "厂家使用其自有的插件对此设备编程，该插件写入设备的内容可能多于标准下载。仅当设备已用该插件编程过且此后未被卸载时，标准下载才足够。"
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "厂家使用其自有的插件管理此设备的部分数据，而此处没有该插件。"
 

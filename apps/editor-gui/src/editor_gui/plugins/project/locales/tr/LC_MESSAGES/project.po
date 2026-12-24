@@ -1605,6 +1605,9 @@ msgstr "Üretici bu cihazı kendi eklenti iletişim kutusuyla yapılandırır; o
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Üretici bu cihazı kendi eklentisiyle programlar; burada standart yükleme kullanılır."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Üretici bu cihazı kendi eklentisiyle programlar; bu eklenti cihaza standart yüklemeden daha fazlasını yazabilir. Standart yükleme yalnızca cihaz daha önce eklentiyle programlandıysa ve o zamandan beri boşaltılmadıysa yeterlidir."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Üretici bu cihazın verilerinin bir kısmını burada mevcut olmayan kendi eklentisiyle yönetir."
 

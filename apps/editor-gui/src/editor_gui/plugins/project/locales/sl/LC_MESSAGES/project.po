@@ -1089,6 +1089,9 @@ msgstr "Proizvajalec to napravo konfigurira s svojim pogovornim oknom vtičnika;
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Proizvajalec to napravo programira s svojim vtičnikom; tukaj se uporablja standardno programiranje."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Proizvajalec to napravo programira s svojim vtičnikom, ki lahko vanjo zapiše več kot standardno programiranje. Standardno programiranje zadostuje samo, če je bila naprava že programirana z vtičnikom in od takrat ni bila izpraznjena."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Proizvajalec del podatkov te naprave upravlja s svojim vtičnikom, ki tukaj ni na voljo."
 

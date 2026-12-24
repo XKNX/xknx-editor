@@ -6768,6 +6768,14 @@ class ProjectStrings:
         )
 
     @property
+    def PLUGIN_DOWNLOAD_INCOMPLETE(self) -> str:
+        return _(
+            "The manufacturer programs this device with its own plugin, which may write more to it "
+            "than the standard download. The standard download is enough only if the device has "
+            "already been programmed with the plugin and has not been unloaded since."
+        )
+
+    @property
     def PLUGIN_DATA_HANDLER(self) -> str:
         return _(
             "The manufacturer keeps part of this device's data with its own plugin, which is not available here."

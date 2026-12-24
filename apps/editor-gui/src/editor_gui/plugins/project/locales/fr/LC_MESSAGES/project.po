@@ -1608,6 +1608,9 @@ msgstr "Le fabricant configure ce participant avec sa propre boîte de dialogue 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Le fabricant programme ce participant avec son propre plugin ; le téléchargement standard est utilisé ici."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Le fabricant programme ce participant avec son propre plugin, qui peut y écrire plus que le téléchargement standard. Le téléchargement standard ne suffit que si le participant a déjà été programmé avec le plugin et n'a pas été déchargé depuis."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Le fabricant gère une partie des données de ce participant avec son propre plugin, qui n'est pas disponible ici."
 

@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from enum import Enum, auto
 from typing import TYPE_CHECKING
 
 from editor_gui.native_pages import native_pages
@@ -90,22 +91,37 @@ class DevicePlugins:
 
 
 def parameters_in_plugin(device: Device) -> bool:
-    """Whether `device`'s parameters are actually written by the manufacturer's plugin — a UI-only
-    plugin writes to the standard parameter DOM, so its values can be edited here and reach the
-    device via a normal download. Only a plugin that performs its own device write (download /
-    data-handler plugin, or hardware that refuses a download without one) truly keeps values out
-    of the standard pages."""
+    """Whether `device`'s parameters are set in the manufacturer's plugin and not on the standard
+    pages, so that a value edited here would not reach the device.
+
+    A plugin that only shows a dialog writes to the standard parameters, which can be edited here
+    and reach the device with a normal download. A plugin that only programs the device (as for
+    the Merten ARGUS 6306xx) has no dialog: the parameters are edited on the standard pages in ETS
+    too, and a normal download writes those with a memory or property location. A plugin that does
+    both, a data handler, or hardware that refuses a download without its plugin keeps the values
+    out of the standard pages.
+
+    One location is enough to tell a product whose plugin builds the whole image itself: there no
+    parameter has any, while every product has some without one (e.g. selectors, captions)."""
     plugins = device_plugins(device)
-    return plugins.download or plugins.data_handler or plugins.download_required
+    if plugins.data_handler or plugins.download_required:
+        return True
+    if not plugins.download:
+        return False
+    program = device.app.program if device.app is not None else None
+    extension = getattr(getattr(program, "static", None), "extension", None)
+    # Not plugins.user_interface: that is off for a dialog the editor shows pages of its own for.
+    dialog = bool(getattr(extension, "ets_ui_plugin", None))
+    return dialog or not _parameters_stored(program)
 
 
 def download_overwrites_plugin_config(device: Device) -> bool:
-    """Whether a standard download would overwrite configuration that lives only in the
+    """Whether a standard download could overwrite configuration that lives only in the
     manufacturer's plugin, destroying the device's settings.
 
-    True for an application with a download or data-handler plugin whose parameters have no
-    memory or property location: converted from the pre-ETS4 format
-    (``ConvertedFromPreEts4Data``), or without a parameter that has one. The standard download
+    True for an application with a download or data-handler plugin that was converted from the
+    pre-ETS4 format (``ConvertedFromPreEts4Data``), where the parameters usually have no memory or
+    property location, or without a parameter that has one. The standard download
     then carries no real configuration, yet its load procedures still rewrite the memory the
     plugin owns (e.g. the Busch-Jaeger 6108 writes the application segment with zeros, an
     Ingenium device the application id and its tables). Unlike the hardware's
@@ -123,6 +139,27 @@ def download_overwrites_plugin_config(device: Device) -> bool:
     return bool(
         getattr(program, "converted_from_pre_ets4_data", False)
     ) or not _parameters_stored(program)
+
+
+class PluginConfirmation(Enum):
+    """Why a standard download must be confirmed (see ``download_needs_plugin_confirmation``)."""
+
+    # The hardware must only be programmed with the plugin (NoDownloadWithoutPlugin).
+    HARDWARE = auto()
+    # The configuration is only in the plugin: the download would overwrite it.
+    CONFIGURATION = auto()
+    # The download writes the parameters, but the plugin may write more, e.g. the program itself
+    # (Merten ARGUS 6306xx).
+    INCOMPLETE = auto()
+
+
+def plugin_confirmation(device: Device) -> PluginConfirmation:
+    """Why a standard download of `device`, which needs one, must be confirmed."""
+    if not download_overwrites_plugin_config(device):
+        return PluginConfirmation.HARDWARE
+    if parameters_in_plugin(device):
+        return PluginConfirmation.CONFIGURATION
+    return PluginConfirmation.INCOMPLETE
 
 
 def _parameters_stored(program: object) -> bool:
@@ -151,8 +188,7 @@ def download_needs_plugin_confirmation(
     *,
     read_capabilities: Callable[[Device], PluginCapabilities | None] | None = None,
 ) -> bool:
-    """Whether a standard download must be confirmed because the hardware requires its plugin
-    or programming would overwrite plugin-owned configuration."""
+    """Whether a standard download must be confirmed; ``plugin_confirmation`` says why."""
     if read_capabilities is None:
         from editor_gui.plugin_providers import provider_for
 

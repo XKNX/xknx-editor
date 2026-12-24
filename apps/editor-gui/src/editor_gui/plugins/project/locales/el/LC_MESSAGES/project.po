@@ -1605,6 +1605,9 @@ msgstr "Ο κατασκευαστής διαμορφώνει αυτή τη συ�
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Ο κατασκευαστής προγραμματίζει αυτή τη συσκευή με το δικό του plugin· εδώ χρησιμοποιείται η τυπική φόρτιση."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Ο κατασκευαστής προγραμματίζει αυτή τη συσκευή με το δικό του plugin, το οποίο μπορεί να γράψει σε αυτήν περισσότερα από την τυπική φόρτιση. Η τυπική φόρτιση αρκεί μόνο αν η συσκευή έχει ήδη προγραμματιστεί με το plugin και δεν έχει αποφορτιστεί από τότε."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Ο κατασκευαστής διαχειρίζεται μέρος των δεδομένων αυτής της συσκευής με το δικό του plugin, το οποίο δεν είναι διαθέσιμο εδώ."
 

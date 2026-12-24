@@ -1608,6 +1608,9 @@ msgstr "Producent konfiguruje to urządzenie we własnym oknie wtyczki; dokonane
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Producent programuje to urządzenie własną wtyczką; tutaj używane jest standardowe programowanie."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Producent programuje to urządzenie własną wtyczką, która może zapisać w nim więcej niż standardowe programowanie. Standardowe programowanie wystarcza tylko wtedy, gdy urządzenie zostało już zaprogramowane za pomocą wtyczki i od tego czasu nie zostało rozprogramowane."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Producent zarządza częścią danych tego urządzenia za pomocą własnej wtyczki, która nie jest tu dostępna."
 

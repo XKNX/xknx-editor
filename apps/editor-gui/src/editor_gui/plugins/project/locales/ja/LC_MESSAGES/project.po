@@ -1600,6 +1600,9 @@ msgstr "メーカーはこのデバイスを独自のプラグイン・ダイア
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "メーカーはこのデバイスを独自のプラグインでプログラムします。ここでは標準のダウンロードが使用されます。"
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "メーカーはこのデバイスを独自のプラグインでプログラムします。プラグインは標準のダウンロードより多くのデータを書き込む場合があります。標準のダウンロードで十分なのは、デバイスがすでにプラグインでプログラムされ、その後アンロードされていない場合だけです。"
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "メーカーはこのデバイスのデータの一部を独自のプラグインで管理していますが、ここではそのプラグインを利用できません。"
 
