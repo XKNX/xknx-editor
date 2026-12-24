@@ -2126,6 +2126,9 @@ msgstr "Adăugare segment"
 msgid "Create group address {address}"
 msgstr "Creare adresa de grup {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Creare adresa de grup {address} și legare {target}"
+
 msgid "Import group addresses"
 msgstr "Import adrese de grup"
 
