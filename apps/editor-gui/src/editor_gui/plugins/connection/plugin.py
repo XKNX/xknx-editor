@@ -2885,6 +2885,10 @@ class ConnectionPlugin:
         await self._scan_async(auto_connect=True, connect_from=retry_from)
 
     def shutdown(self) -> None:
+        # Its last telegrams, while the project and the connection are still open.
+        operations = getattr(self._api, "operations", None)
+        if operations is not None:
+            operations.stop_identifying()
         if self._busmonitor is not None:
             self._run_async(self._stop_busmonitor_async(restore=False))
         if self._interface is not None:

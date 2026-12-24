@@ -20,11 +20,13 @@ from imgui_bundle import imgui
 
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import Device
+from editor_gui.identifying import IdentifyingOperation
 from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming_dali import (
     GuardedDaliOperation,
     TemplateReadback,
+    blink_identifies,
     compare_gateway_templates,
     reading_gateway_scenes,
     saved_dali_backup,
@@ -167,6 +169,14 @@ def _scenes_from(scene_edits: dict[int, dict[int, int]]) -> list[Scene]:
     return out
 
 
+def _blink(slot: int, start: bool) -> IdentifyingOperation[MdtDaliCommissioner, None]:
+    """What the Blink or Stop button of an ECG sends."""
+    return IdentifyingOperation(
+        lambda commissioner: commissioner.blink_ecg(slot, start),
+        blink_identifies("ecg", slot, start),
+    )
+
+
 @dataclass
 class _Programmed:
     scan: DaliBusState
@@ -283,6 +293,8 @@ class DaliCommissioningPanel:
         wrapped = self._wrap(state, label, op, store_scan, programmed)
         if isinstance(op, GuardedDaliOperation):
             wrapped = replace(op, execute=wrapped)
+        elif isinstance(op, IdentifyingOperation):
+            wrapped = IdentifyingOperation(wrapped, op.identifies)
         generation = self._generation()
 
         def ended() -> None:
@@ -817,7 +829,7 @@ class DaliCommissioningPanel:
                     device,
                     "blink",
                     S.DALI_BLINK,
-                    lambda c, s=ecg.slot: c.blink_ecg(s, True),
+                    _blink(ecg.slot, True),
                 )
             imgui.same_line()
             if imgui.button(f"{S.DALI_STOP}##stop{ecg.slot}"):
@@ -825,7 +837,7 @@ class DaliCommissioningPanel:
                     device,
                     "blink-stop",
                     S.DALI_STOP,
-                    lambda c, s=ecg.slot: c.blink_ecg(s, False),
+                    _blink(ecg.slot, False),
                 )
             imgui.end_disabled()
         imgui.end_table()

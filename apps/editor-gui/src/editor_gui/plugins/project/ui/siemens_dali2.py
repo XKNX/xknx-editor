@@ -199,7 +199,7 @@ class SiemensDali2Panel:
         try:
             self._run(
                 device,
-                GuardedOperation(self._project, target, execute)
+                GuardedOperation(self._project, target, execute, operation.identifies)
                 if self._project
                 else execute,
                 label,
