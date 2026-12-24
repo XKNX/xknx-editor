@@ -841,6 +841,19 @@ def test_a_file_without_descriptions_shows_why(lacking, monkeypatch, tmp_path):
     assert not (tmp_path / DESCRIPTIONS_FILE).exists()
 
 
+def test_a_damaged_file_does_not_end_the_tab(lacking, monkeypatch, tmp_path):
+    panel = AbbIbusPanel(lambda *args: None, _folder=lambda: tmp_path)
+
+    def damaged(path):
+        raise IndexError("no such section")
+
+    _load(monkeypatch, panel, device(), damaged)
+    assert panel._loading.failed and "no such section" in panel._loading.message
+    # Another file can be chosen.
+    _load(monkeypatch, panel, device(), lambda path: _files(lacking.definition))
+    assert missing_descriptions(lacking) is None
+
+
 def test_descriptions_of_other_devices_are_kept_but_named(
     lacking, monkeypatch, tmp_path
 ):
