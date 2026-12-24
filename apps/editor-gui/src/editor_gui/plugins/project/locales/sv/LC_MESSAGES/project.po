@@ -6293,3 +6293,27 @@ msgstr "Meddelande från tillverkaren: ”{text}”."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan också vara säkrad med KNX Secure: då svarar den bara med sin nyckel. Lägg i så fall till dess enhetscertifikat i projektet eller läs in nyckelringen som har dess Tool Key."
+
+msgid "Remove Link"
+msgstr "Ta bort koppling"
+
+msgid "Remove Links…"
+msgstr "Ta bort kopplingar…"
+
+msgid "Remove Links"
+msgstr "Ta bort kopplingar"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Ta bort {count} vald koppling till ett gruppobjekt? Detta kan ångras."
+msgstr[1] "Ta bort de {count} valda kopplingarna till gruppobjekt? Detta kan ångras."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Inget togs bort, eftersom {count} koppling inte kan tas bort:"
+msgstr[1] "Inget togs bort, eftersom {count} kopplingar inte kan tas bort:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Ta bort {count} koppling till ett gruppobjekt"
+msgstr[1] "Ta bort {count} kopplingar till gruppobjekt"

@@ -6392,3 +6392,30 @@ msgstr "Správa výrobcu: „{text}“."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Môže byť tiež zabezpečené pomocou KNX Secure: vtedy odpovedá len so svojím kľúčom. V tom prípade pridajte jeho certifikát zariadenia do projektu alebo načítajte zväzok kľúčov, ktorý obsahuje jeho Tool Key."
+
+msgid "Remove Link"
+msgstr "Odstrániť prepojenie"
+
+msgid "Remove Links…"
+msgstr "Odstrániť prepojenia…"
+
+msgid "Remove Links"
+msgstr "Odstrániť prepojenia"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Odstrániť {count} vybrané prepojenie so skupinovým objektom? Túto akciu je možné vrátiť späť."
+msgstr[1] "Odstrániť {count} vybrané prepojenia so skupinovými objektmi? Túto akciu je možné vrátiť späť."
+msgstr[2] "Odstrániť {count} vybraných prepojení so skupinovými objektmi? Túto akciu je možné vrátiť späť."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Nič sa neodstránilo, pretože nemožno odstrániť {count} prepojenie:"
+msgstr[1] "Nič sa neodstránilo, pretože nemožno odstrániť {count} prepojenia:"
+msgstr[2] "Nič sa neodstránilo, pretože nemožno odstrániť {count} prepojení:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Odstrániť {count} prepojenie skupinového objektu"
+msgstr[1] "Odstrániť {count} prepojenia skupinových objektov"
+msgstr[2] "Odstrániť {count} prepojení skupinových objektov"

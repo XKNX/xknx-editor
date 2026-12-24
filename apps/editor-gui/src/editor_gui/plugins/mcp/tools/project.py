@@ -3470,7 +3470,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Returns {items, count}; each item has
         {id, com_object_db_id, group_address_id, is_sending, node_id, individual_address,
-        com_object_ref_id, com_object_name}. Device/object details are null when unresolved.
+        com_object_ref_id, com_object_number, com_object_name}. Device/object details are null when
+        unresolved.
         Pass id as assignment_id to project_unlink_com_object, or use node_id with com_object_ref_id
         for object tools. This reads project links without checking the bus."""
 
@@ -3495,6 +3496,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "node_id": dev.node_id if dev else None,
                         "individual_address": dev.individual_address if dev else None,
                         "com_object_ref_id": co.id if co else None,
+                        "com_object_number": co.number if co else None,
                         "com_object_name": com_object_display_name(co) if co else None,
                     }
                 )
@@ -5784,6 +5786,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_unlink)
+
+    @tool("destructive")
+    def project_unlink_com_objects(assignment_ids: list[int]) -> dict[str, Any]:
+        """Remove several links between group objects and group addresses in one undo step, as
+        "Remove Links" on the selected objects of a group address does in the GUI. Pass
+        ``assignment_ids`` as project_unlink_com_object takes them (ids from
+        project_get_ga_assignments or project_get_com_object_links). Either all are removed or
+        none: when some cannot be (a device being programmed), the error names them and why.
+        Undoable with project_undo; program the affected devices to apply it on the bus. Returns
+        {removed_assignment_ids}; security_tables_too_small as for project_remove_device."""
+        require_project(ctx)
+
+        def _unlink() -> dict[str, Any]:
+            link_ids = list(dict.fromkeys(assignment_ids))
+            if not link_ids:
+                raise ToolError("pass assignment_ids")
+            unknown = [i for i in link_ids if not project.has_link(i)]
+            if unknown:
+                raise ToolError(
+                    f"no link with id {unknown}; see project_get_com_object_links or "
+                    "project_get_ga_assignments"
+                )
+            with project.noticing_outgrown() as outgrown:
+                reason = project.remove_links(link_ids)
+            if reason:
+                raise ToolError(reason)
+            return {"removed_assignment_ids": link_ids, **outgrown_tables(outgrown)}
+
+        return ctx.run_locked(_unlink, timeout=_SLOW)
 
     # --- undo / redo / history --------------------------------------------
 

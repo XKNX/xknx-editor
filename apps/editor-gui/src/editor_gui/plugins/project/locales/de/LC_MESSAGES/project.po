@@ -6424,3 +6424,27 @@ msgstr "Meldung des Herstellers: „{text}“."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Es kann auch mit KNX Secure gesichert sein: Dann antwortet es nur mit seinem Schlüssel. Fügen Sie in diesem Fall sein Gerätezertifikat zum Projekt hinzu oder laden Sie den Schlüsselbund, der seinen Tool Key enthält."
+
+msgid "Remove Link"
+msgstr "Verbindung entfernen"
+
+msgid "Remove Links…"
+msgstr "Verbindungen entfernen…"
+
+msgid "Remove Links"
+msgstr "Verbindungen entfernen"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "{count} ausgewählte Verbindung mit einem Kommunikationsobjekt entfernen? Dies kann rückgängig gemacht werden."
+msgstr[1] "Die {count} ausgewählten Verbindungen mit Kommunikationsobjekten entfernen? Dies kann rückgängig gemacht werden."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Es wurde nichts entfernt, da {count} Verbindung nicht entfernt werden kann:"
+msgstr[1] "Es wurde nichts entfernt, da {count} Verbindungen nicht entfernt werden können:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "{count} Verbindung eines Kommunikationsobjekts entfernen"
+msgstr[1] "{count} Verbindungen von Kommunikationsobjekten entfernen"

@@ -103,6 +103,7 @@ from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
@@ -581,6 +582,11 @@ class ProjectPlugin:
             count_links=api.project.group_address_link_count,
             on_set_dpt=api.project.set_group_addresses_dpt,
             dpt_names=lambda: cached_master_names(api.connection.master),
+            link_actions=LinkActions(
+                remove=api.project.remove_links,
+                send=api.project.set_com_object_sending,
+                can_send=api.project.sending_can_be_chosen,
+            ),
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home

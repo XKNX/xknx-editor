@@ -6464,3 +6464,33 @@ msgstr "Sporočilo proizvajalca: »{text}«."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Morda je tudi zaščitena s KNX Secure: takrat odgovarja le s svojim ključem. V tem primeru dodajte njen certifikat naprave v projekt ali naložite zbirko ključev, ki vsebuje njen Tool Key."
+
+msgid "Remove Link"
+msgstr "Odstrani povezavo"
+
+msgid "Remove Links…"
+msgstr "Odstrani povezave…"
+
+msgid "Remove Links"
+msgstr "Odstrani povezave"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Želite odstraniti {count} izbrano povezavo s komunikacijskim objektom? To je mogoče razveljaviti."
+msgstr[1] "Želite odstraniti {count} izbrani povezavi s komunikacijskimi objekti? To je mogoče razveljaviti."
+msgstr[2] "Želite odstraniti {count} izbrane povezave s komunikacijskimi objekti? To je mogoče razveljaviti."
+msgstr[3] "Želite odstraniti {count} izbranih povezav s komunikacijskimi objekti? To je mogoče razveljaviti."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezave:"
+msgstr[1] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezav:"
+msgstr[2] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezav:"
+msgstr[3] "Nič ni bilo odstranjeno, ker ni mogoče odstraniti {count} povezav:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Odstranitev {count} povezave komunikacijskega objekta"
+msgstr[1] "Odstranitev {count} povezav komunikacijskih objektov"
+msgstr[2] "Odstranitev {count} povezav komunikacijskih objektov"
+msgstr[3] "Odstranitev {count} povezav komunikacijskih objektov"

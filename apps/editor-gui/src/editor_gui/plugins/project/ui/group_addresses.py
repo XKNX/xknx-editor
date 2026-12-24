@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
-from editor_gui.color import sending_green, themed
+from editor_gui.color import themed
 from editor_gui.device import com_object_display_name
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.strings import S
@@ -39,6 +39,11 @@ from editor_gui.plugins.project.ui.group_address_selection import (
     shown_addresses,
 )
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.linked_objects import (
+    LinkActions,
+    LinkedObjectsList,
+    ObjectNames,
+)
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
 from editor_gui.plugins.project.ui.paste_special import (
     PasteSpecialDialog,
@@ -68,7 +73,6 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
-from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import GroupValueBus, dpt_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
@@ -79,8 +83,6 @@ from editor_gui.widgets.project_session import (
     never_busy,
     one_session,
 )
-from editor_gui.widgets.tables import begin_data_table, table_header, table_header_menu
-from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -291,6 +293,7 @@ class GroupAddressesPanel:
         count_links: Callable[[Sequence[int]], int] = lambda _i: 0,
         on_set_dpt: Callable[[Sequence[int], str], str | None] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
+        link_actions: LinkActions | None = None,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -306,7 +309,8 @@ class GroupAddressesPanel:
         ``on_move_gas`` and ``on_remove_gas`` do for several group addresses what
         ``on_move_ga`` and ``on_remove_ga`` do for one, ``on_set_dpt`` sets the data type
         (one of ``dpt_names``, or "") of one or several; each gives the reason it cannot, and
-        changes none of them then. ``count_links`` is how many links several have."""
+        changes none of them then. ``count_links`` is how many links several have.
+        ``link_actions``: the menu of the linked objects listed below the tree."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._is_open = is_open
@@ -325,7 +329,14 @@ class GroupAddressesPanel:
         # The group range selected in this tree: highlighted instead of the group address until a
         # group address is selected again.
         self._selected_range_id: int | None = None
-        self._get_assignments_for_ga = get_assignments_for_ga
+        self._linked_objects = LinkedObjectsList(
+            get_assignments_for_ga,
+            self._com_object_names,
+            on_select_device_id,
+            link_actions,
+            reading,
+            notify,
+        )
         # The linked objects of the group address under the pointer, cached by the project's
         # revision and its id so the hover tooltip reads them once per hovered row, not every frame
         # (the getter is a DB query).
@@ -338,7 +349,6 @@ class GroupAddressesPanel:
         self._on_create_ga_in = on_create_ga_in
         self._on_remove_range = on_remove_range
         self._group_style = group_style
-        self._on_select_device_id = on_select_device_id
         self._bus = bus
         self._on_import = on_import
         self._on_export = on_export
@@ -364,7 +374,7 @@ class GroupAddressesPanel:
         # rename changes a device in place) and the identity of the device list, so it is not
         # rebuilt over every device + com-object each frame while a GA is selected.
         self._com_names_key: tuple[int, int] | None = None
-        self._com_names_cache: dict[int, tuple[str, str, int, tuple[int, int]]] = {}
+        self._com_names_cache: dict[int, ObjectNames] = {}
         # When set (from an external navigation request), the tree force-opens the ancestor folders
         # of this GA and scrolls to it for one frame, then clears it.
         self._reveal_ga_id: int | None = None
@@ -412,6 +422,7 @@ class GroupAddressesPanel:
             self._data_type_question.cancel()
         self._selected_range_id = None
         self._selection = GroupAddressSelection()
+        self._linked_objects.forget_project()
         self._detailed_ga_id = None
         self._selected_ga_named = None
         self._selected_ga_text = ""
@@ -482,6 +493,7 @@ class GroupAddressesPanel:
         self._adder.render()
         self._render_delete_range_popup()
         self._delete_question.render(tree, real=real)
+        self._linked_objects.render_question()
         if self._data_type_question is not None:
             self._data_type_question.render(tree, real=real)
         if self._paste_dialog is not None:
@@ -1666,71 +1678,7 @@ class GroupAddressesPanel:
         if self._selected_ga_comment:
             imgui.text_wrapped(f"{S.GA_COMMENT}: {self._selected_ga_comment}")
 
-        names = self._com_object_names()
-        unknown = (len(names), 0)
-        assignments = sorted(
-            self._get_assignments_for_ga(lead),
-            key=lambda a: (
-                names[a.com_object_id][3] if a.com_object_id in names else unknown
-            ),
-        )
-        flags = (
-            imgui.TableFlags_.borders_inner
-            | imgui.TableFlags_.sizing_stretch_prop
-            | imgui.TableFlags_.resizable
-            | imgui.TableFlags_.reorderable
-            # Fills the rest of the panel and scrolls under its header row.
-            | imgui.TableFlags_.scroll_y
-        )
-        if not begin_data_table("##ga_assignments", 3, flags):
-            return
-        imgui.table_setup_column(
-            S.GA_COL_DEVICE, imgui.TableColumnFlags_.width_stretch, 0.5
-        )
-        imgui.table_setup_column(
-            S.GA_COL_OBJECT, imgui.TableColumnFlags_.width_stretch, 0.4
-        )
-        imgui.table_setup_column(
-            S.GA_COL_SENDING, imgui.TableColumnFlags_.width_fixed, px(20.0)
-        )
-        # Manual header row so the terse "S" column can carry an explanatory tooltip.
-        imgui.table_next_row(imgui.TableRowFlags_.headers)
-        for col in range(3):
-            imgui.table_set_column_index(col)
-            table_header(imgui.table_get_column_name(col) or "")
-            if col == 2 and imgui.is_item_hovered():
-                imgui.set_tooltip(S.GA_COL_SENDING_TOOLTIP)
-        table_header_menu()
-        for a in assignments:
-            entry = names.get(a.com_object_id)
-            if entry is None:
-                device_label, co_name, node_id = "?", "?", None
-            else:
-                device_label, co_name, node_id, _order = entry
-            imgui.table_next_row()
-            imgui.table_set_column_index(0)
-            # Clicking a row opens the owning device in the editor (Configure panel).
-            if node_id is not None and self._on_select_device_id is not None:
-                if row_selectable(
-                    f"{device_label}##ga_asg{a.com_object_id}",
-                    False,
-                    imgui.SelectableFlags_.span_all_columns,
-                )[0]:
-                    self._on_select_device_id(node_id)
-                if imgui.is_item_hovered():
-                    imgui.set_tooltip(S.GA_OBJECT_OPEN_TOOLTIP)
-            else:
-                text_clipped_tooltip(device_label)
-            imgui.table_set_column_index(1)
-            text_clipped_tooltip(co_name, disabled=True)
-            imgui.table_set_column_index(2)
-            if a.is_sending:
-                # Font-safe accent marker (XKNX Sans has no U+2192 arrow glyph).
-                # The sending marker, in the Group Objects table's colour.
-                imgui.text_colored(sending_green(), "»")
-                if imgui.is_item_hovered():
-                    imgui.set_tooltip(S.GA_COL_SENDING_TOOLTIP)
-        imgui.end_table()
+        self._linked_objects.render(lead)
 
     def _hover_object_lines(self, ga_id: int) -> list[str]:
         """The group address's linked objects as ``device — object`` lines (sending ones marked),
@@ -1740,17 +1688,11 @@ class GroupAddressesPanel:
         if key == self._hover_key:
             return self._hover_objects
         names = self._com_object_names()
-        unknown = (len(names), 0)
-        assignments = sorted(
-            self._get_assignments_for_ga(ga_id),
-            key=lambda a: (
-                names[a.com_object_id][3] if a.com_object_id in names else unknown
-            ),
-        )
+        assignments = self._linked_objects.sorted_links(ga_id)
         lines: list[str] = []
         for a in assignments[:_HOVER_OBJECT_LIMIT]:
             entry = names.get(a.com_object_id)
-            device_label, co_name = (entry[0], entry[1]) if entry else ("?", "?")
+            device_label, co_name = (entry.device, entry.name) if entry else ("?", "?")
             marker = "» " if a.is_sending else ""
             lines.append(f"{marker}{device_label}  —  {co_name}")
         if len(assignments) > _HOVER_OBJECT_LIMIT:
@@ -1758,14 +1700,14 @@ class GroupAddressesPanel:
         self._hover_key, self._hover_objects = key, lines
         return lines
 
-    def _com_object_names(self) -> dict[int, tuple[str, str, int, tuple[int, int]]]:
-        """Per com-object db id: device label, object name, device node id and the row's sort
-        key (device order, object number). Cached by revision and device-list identity."""
+    def _com_object_names(self) -> dict[int, ObjectNames]:
+        """Every com-object, by its db id, as the lists name it. Cached by revision
+        and device-list identity."""
         devices = self._get_devices()
         key = (self._get_revision(), id(devices))
         if key == self._com_names_key:
             return self._com_names_cache
-        names: dict[int, tuple[str, str, int, tuple[int, int]]] = {}
+        names: dict[int, ObjectNames] = {}
         for index, device in enumerate(devices):
             # Imported devices are often unnamed; fall back to the product name (as the
             # Topology tree does), and prefix the individual address for context.
@@ -1774,7 +1716,7 @@ class GroupAddressesPanel:
             label = f"{ia}  {primary}" if ia else primary
             for co in device.com_objects:
                 if co.db_id is not None:
-                    names[co.db_id] = (
+                    names[co.db_id] = ObjectNames(
                         label,
                         com_object_display_name(co),
                         device.node_id,

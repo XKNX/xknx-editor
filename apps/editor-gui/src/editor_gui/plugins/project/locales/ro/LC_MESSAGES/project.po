@@ -6392,3 +6392,30 @@ msgstr "Mesajul producătorului: „{text}”."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Poate fi și securizat cu KNX Secure: atunci răspunde numai cu cheia sa. În acest caz, adăugați certificatul dispozitivului în proiect sau încărcați keyring-ul care conține Tool Key a acestuia."
+
+msgid "Remove Link"
+msgstr "Eliminare legătură"
+
+msgid "Remove Links…"
+msgstr "Eliminare legături…"
+
+msgid "Remove Links"
+msgstr "Eliminare legături"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Eliminați {count} legătură selectată cu un obiect de comunicare? Operația poate fi anulată."
+msgstr[1] "Eliminați {count} legături selectate cu obiecte de comunicare? Operația poate fi anulată."
+msgstr[2] "Eliminați {count} de legături selectate cu obiecte de comunicare? Operația poate fi anulată."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Nu s-a eliminat nimic, deoarece {count} legătură nu poate fi eliminată:"
+msgstr[1] "Nu s-a eliminat nimic, deoarece {count} legături nu pot fi eliminate:"
+msgstr[2] "Nu s-a eliminat nimic, deoarece {count} de legături nu pot fi eliminate:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Eliminare {count} legătură a unui obiect de comunicare"
+msgstr[1] "Eliminare {count} legături ale obiectelor de comunicare"
+msgstr[2] "Eliminare {count} de legături ale obiectelor de comunicare"

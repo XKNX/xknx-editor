@@ -1036,7 +1036,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           dpt_mismatch?, hidden?}; the object sends on this linked group address from then on, as
           project_set_com_object_sending.
         - unlink_com_object: assignment_id, or device, com_object_ref_id, ga (the linked pair) ->
-          {assignment_id}.
+          {assignment_id}. For several links in one undo step use project_unlink_com_objects.
         - change_bus_interface_group_addresses: device, interface, action ("add" or "remove"),
           group_address_ids | group_addresses | group_range_ids | group_ranges (one or more) ->
           {node_id, changed, needs_download, bus_interface}; the group addresses of a tunnel, as

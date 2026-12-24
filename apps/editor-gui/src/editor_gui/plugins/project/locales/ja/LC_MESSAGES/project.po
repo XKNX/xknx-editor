@@ -6217,3 +6217,24 @@ msgstr "メーカーからのメッセージ: 「{text}」"
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure で保護されている可能性もあります。その場合、デバイスは自身のキーを使ったときにのみ応答します。デバイス証明書をプロジェクトに追加するか、その Tool Key を含むキーリングを読み込んでください。"
+
+msgid "Remove Link"
+msgstr "リンクを削除"
+
+msgid "Remove Links…"
+msgstr "リンクを削除…"
+
+msgid "Remove Links"
+msgstr "リンクを削除"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "選択したグループオブジェクトとのリンク{count}件を削除しますか? 元に戻すことができます。"
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "{count}件のリンクを削除できないため、何も削除しませんでした:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "グループオブジェクトのリンク{count}件を削除"

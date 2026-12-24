@@ -4760,6 +4760,39 @@ class ProjectStrings:
         )
 
     @property
+    def GA_LINK_REMOVE(self) -> str:
+        return _("Remove Link")
+
+    @property
+    def GA_LINKS_REMOVE(self) -> str:
+        return _("Remove Links…")
+
+    @property
+    def GA_LINKS_REMOVE_TITLE(self) -> str:
+        return _("Remove Links")
+
+    def GA_LINKS_REMOVE_CONFIRM(self, count: int) -> str:
+        return _.plural(
+            "Remove the {count} selected link with a group object? This can be undone.",
+            "Remove the {count} selected links with group objects? This can be undone.",
+            count,
+        )
+
+    def GA_NONE_REMOVED(self, count: int) -> str:
+        return _.plural(
+            "Nothing was removed, as {count} link cannot be removed:",
+            "Nothing was removed, as {count} links cannot be removed:",
+            count,
+        )
+
+    def HISTORY_EV_REMOVE_LINKS(self, count: int) -> str:
+        return _.plural(
+            "Remove {count} link of a group object",
+            "Remove {count} links of group objects",
+            count,
+        )
+
+    @property
     def GA_OBJECT_OPEN_TOOLTIP(self) -> str:
         return _("Click to open this device in the editor")
 
