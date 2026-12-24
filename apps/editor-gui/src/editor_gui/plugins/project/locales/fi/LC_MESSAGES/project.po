@@ -1943,6 +1943,18 @@ msgstr "Ohjelmoi ryhmät…"
 msgid "Scenes"
 msgstr "Tilanteet"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Vain valitut arvot ohjelmoidaan. Kaikki muut säilyvät yhdyskäytävässä ennallaan."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Ilman valaisinta olevien ryhmien arvoja ei ohjelmoida: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Skannaus löysi näistä numeroista toisen valaisimen tai ei yhtään. Niiden ryhmämuutokset hylättiin: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Valaisimilla voi nyt olla uudet osoitteet. Skannaa väylä ennen ryhmien ohjelmointia."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Kohdista liitäntälaitteet yllä ryhmiin tilanteiden määrittämiseksi."
 
@@ -2397,6 +2409,15 @@ msgstr "Sovelluksella ei ole staattisia parametreja."
 
 msgid "Program DCA State"
 msgstr "Ohjelmoi DCA-tila"
+
+msgid "Program DCA State…"
+msgstr "Ohjelmoi DCA-tila…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Ohjelmoidaanko {device}? Laitteen DALI-määritys korvataan projektiin tallennetulla."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekti muuttui kysymyksen ollessa avoinna. Mitään ei ohjelmoitu. Yritä uudelleen."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Lähettää DALI-laitteiden asetukset yhdyskäytävälle ominaisuusarvoina."
@@ -3311,6 +3332,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} ryhmäosoite lisätty kohteeseen '{target}'."
 msgstr[1] "{count} ryhmäosoitetta lisätty kohteeseen '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Poistetaanko '{name}' ja kaikki siinä olevat laitteet? Tämän voi kumota."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimen. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta laite ensin."
+msgstr[1] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimet. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta nämä laitteet ensin."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Poista {count} laite"
@@ -3687,6 +3716,18 @@ msgstr "Väri"
 
 msgid "Transparency"
 msgstr "Läpinäkyvyys"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ei vielä tallennettu: {pages}. Nämä muutokset menetetään, kun projekti tai editori suljetaan."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Tallennettu sivu muuttui sillä välin. Korvaa se omilla muutoksillasi tai hylkää ne nähdäksesi sen."
+
+msgid "Overwrite Stored Page"
+msgstr "Korvaa tallennettu sivu"
+
+msgid "Discard Changes"
+msgstr "Hylkää muutokset"
 
 msgid "Program Symbols…"
 msgstr "Ohjelmoi symbolit…"
@@ -5093,6 +5134,12 @@ msgstr "Palautetaanko paneelin kaikki parametrit oletusarvoihinsa? Laitteen kaik
 msgid "The panel is repaired."
 msgstr "Paneeli on korjattu."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Muutos poistaa nämä ryhmäosoitelinkit. Peru palauttaa ne."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Paneeli on muuttunut sillä välin. Yritä uudelleen."
+
 msgid "There was nothing to repair."
 msgstr "Korjattavaa ei ollut."
 
@@ -5519,6 +5566,9 @@ msgstr "Osa alueista menetetään, koska kaikkia uusia alueita ei voitu luoda."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Osa laitteista menetetään, koska niiden ryhmäobjekteja ei voi liittää laajennettuihin ryhmäosoitteisiin."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Osa laitteista menetetään, koska niiden tuotetiedot puuttuvat."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Osa linjoista menetetään, koska kaikkia uusia linjoja ei voitu luoda."
 
@@ -5803,3 +5853,9 @@ msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi sä
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} muuttui muualla projektin ollessa auki, joten sitä ei korvattu. Muutoksesi säilyvät editorin paikallisessa kopiossa. Avaa projekti uudelleen ja valitse toinen versioista."
+
+msgid "Linked: {addresses}"
+msgstr "Linkitetty: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."

@@ -7,7 +7,16 @@ merge must return the base blob **verbatim** unless a real cross-source merge fo
 
 from __future__ import annotations
 
-from editor_gui.plugins.project.knxproj_manufacturer import _merge_masters
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from editor_gui.plugins.project.knxproj_manufacturer import (
+    _merge_masters,
+    read_manufacturer_bundle,
+)
 
 _NS = "http://knx.org/xml/project/20"
 
@@ -49,3 +58,30 @@ def test_real_merge_blanks_signature() -> None:
 
 def test_empty_returns_none() -> None:
     assert _merge_masters([]) is None
+
+
+def test_a_master_several_sources_share_is_read_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    shared = _master(["M-0001"], "SIG-BASE")
+    other = _master(["M-0002"], "SIG-OTHER")
+    needed: dict[str, set[str]] = {}
+    for number, master in enumerate([shared, other, shared, shared]):
+        path = tmp_path / f"{number}.knxprod"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("knx_master.xml", master)
+        needed[str(path)] = {"M-0001"}
+    # In the order of their content.
+    expected = [_merge_masters([shared, other]), _merge_masters([other, shared])]
+    parsed: list[bytes] = []
+    parse = ET.fromstring
+
+    def counted(xml: bytes) -> ET.Element:
+        parsed.append(xml)
+        return parse(xml)
+
+    monkeypatch.setattr(ET, "fromstring", counted)
+    bundle = read_manufacturer_bundle(needed)
+
+    assert sorted(parsed) == sorted([shared, other])
+    assert bundle.master_xml in expected

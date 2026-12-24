@@ -362,3 +362,12 @@ msgstr "Leveämpi kuin kenttä: näyttö leikkaa tekstin molemmilta puolilta."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Enemmän merkkejä kuin näyttö tässä kentässä näyttää: loput leikataan pois."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Enimmäispituus: {limit}. Teksti lyhennettiin."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Liian pitkä: {length}/{limit}. Lyhennä tekstiä, jotta se tallennetaan."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Ei muutettu, teksti oli yhä liian pitkä: {length}/{limit}."

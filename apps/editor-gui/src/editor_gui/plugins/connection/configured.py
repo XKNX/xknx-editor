@@ -11,11 +11,14 @@ address and port are; protocol, NAT and name don't count. They are exported and 
 from __future__ import annotations
 
 import ipaddress
+import itertools
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Collection, Iterable, Sequence
+from dataclasses import dataclass, field, replace
 from typing import Literal
+
+from editor_gui.plugins.connection.strings import S
 
 DEFAULT_PORT = 3671
 Protocol = Literal["Auto", "Udp", "Tcp"]
@@ -26,19 +29,23 @@ _MAX_HOST = 255
 _LABEL = re.compile(r"(?!-)[A-Za-z0-9-]{1,63}(?<!-)")
 # A value is written in quotes when it holds any of these (or nothing at all).
 _NEEDS_QUOTES = re.compile(r"""[\s"';=\x00-\x1f]""")
+_keys = itertools.count()
 
 
 @dataclass(frozen=True, slots=True)
 class ConfiguredConnection:
     """A KNXnet/IP tunnelling interface: its name, IP address or host name, port, protocol
     (``Auto``: TCP when the interface offers it, else UDP) and whether the tunnel goes through
-    NAT (UDP only)."""
+    NAT (UDP only). ``key`` tells the entries of the list apart while the editor runs: it stays
+    when an entry is changed (``dataclasses.replace``), is not stored and does not count when
+    two connections are compared."""
 
     name: str
     host: str
     port: int = DEFAULT_PORT
     protocol: Protocol = "Auto"
     use_nat: bool = False
+    key: int = field(default_factory=_keys.__next__, compare=False, repr=False)
 
     @property
     def endpoint(self) -> str:
@@ -141,9 +148,41 @@ def parse_parameter(text: str) -> ConfiguredConnection | None:
     )
 
 
+def host_error(host: str) -> str | None:
+    """Why no interface can have ``host`` as its address; None when one can."""
+    if host_valid(host):
+        return None
+    if _is_ipv6(host):
+        return S.CONFIGURED_HOST_IPV6
+    return (
+        S.CONFIGURED_HOST_MULTICAST
+        if _is_multicast(host)
+        else S.CONFIGURED_HOST_INVALID
+    )
+
+
+def _is_ipv6(host: str) -> bool:
+    """Whether ``host`` is an IPv6 address, also in brackets (``[fe80::1]:3700``)."""
+    text = host.strip()
+    if text.startswith("["):
+        text = text[1:].partition("]")[0]
+    try:
+        return ipaddress.ip_address(text).version == 6
+    except ValueError:
+        return False
+
+
+def _is_multicast(host: str) -> bool:
+    try:
+        return ipaddress.ip_address(host.strip()).is_multicast
+    except ValueError:
+        return False
+
+
 def host_valid(host: str) -> bool:
     """Whether ``host`` is an IPv4 address an interface can have (not 0.0.0.0, not
-    255.255.255.255) or a valid host name."""
+    255.255.255.255, no multicast address) or a valid host name. No IPv6 address: KNXnet/IP
+    writes the addresses into its frames as IPv4, and xknx connects over IPv4 only."""
     text = host.strip()
     if not text or len(text) > _MAX_HOST:
         return False
@@ -152,7 +191,12 @@ def host_valid(host: str) -> bool:
     except ValueError:
         pass
     else:
-        return str(address) not in ("0.0.0.0", "255.255.255.255")
+        if address.version == 6:
+            return False
+        return not address.is_multicast and str(address) not in (
+            "0.0.0.0",
+            "255.255.255.255",
+        )
     if re.fullmatch(r"[0-9.]+", text):
         return False  # a broken IPv4 address, no host name
     labels = text.rstrip(".").split(".")
@@ -198,7 +242,7 @@ def import_xml(data: bytes) -> list[ConfiguredConnection]:
     left out). Raises ``ValueError`` for a file that is no XML."""
     try:
         root = ET.fromstring(data)
-    except ET.ParseError as error:
+    except (ET.ParseError, LookupError) as error:  # LookupError: an unknown encoding
         raise ValueError(str(error)) from error
     found: list[ConfiguredConnection] = []
     for element in root.iter():
@@ -232,3 +276,53 @@ def merge_imported(
         merged.append(connection)
         added += 1
     return merged, added
+
+
+@dataclass(frozen=True, slots=True)
+class Conflict:
+    """An entry changed in a draft (``mine``; None: deleted there) and differently in the stored
+    list meanwhile (``theirs``; None: deleted there)."""
+
+    mine: ConfiguredConnection | None
+    theirs: ConfiguredConnection | None
+
+
+def merge_changes(
+    before: Sequence[ConfiguredConnection],
+    draft: Sequence[ConfiguredConnection],
+    stored: Sequence[ConfiguredConnection],
+    used: Collection[int] = (),
+) -> tuple[list[ConfiguredConnection], list[Conflict]]:
+    """The ``draft`` edited from ``before``, with what changed in the ``stored`` list meanwhile,
+    and the entries changed in both. Of those the draft's version is kept; one deleted in the
+    draft but changed in the stored list is there again. The entries whose keys are in ``used``
+    count as changed in the draft: they are not left out when deleted in the stored list."""
+    old = {c.key: c for c in before}
+    edited = {c.key: c for c in draft}
+    merged: list[ConfiguredConnection] = []
+    conflicts: list[Conflict] = []
+    for theirs in stored:
+        was, mine = old.get(theirs.key), edited.get(theirs.key)
+        if was is None or mine == was:
+            merged.append(theirs)
+        elif mine is None:
+            if theirs != was:
+                merged.append(theirs)
+                conflicts.append(Conflict(None, theirs))
+        else:
+            merged.append(mine)
+            if theirs not in (was, mine):
+                conflicts.append(Conflict(mine, theirs))
+    kept = {c.key for c in stored}
+    added = [c for c in stored if c.key not in old]
+    for mine in draft:
+        if mine.key in kept:
+            continue
+        was = old.get(mine.key)
+        if was is None:
+            if mine not in added:  # else the same was added in both
+                merged.append(mine)
+        elif mine != was or mine.key in used:
+            merged.append(mine)
+            conflicts.append(Conflict(mine, None))
+    return merged, conflicts

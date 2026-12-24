@@ -179,7 +179,7 @@ msgid ">="
 msgstr ">="
 
 msgid "AND"
-msgstr "DHE"
+msgstr "AND"
 
 msgid "ASCII-text with feedback"
 msgstr "Tekst ASCII me konfirmim"
@@ -194,7 +194,7 @@ msgid "Accept modification of the basic temperature setpoint value permanently"
 msgstr "Ruaj përgjithmonë ndryshimin e vlerës së dëshiruar të temperaturës bazë"
 
 msgid "Access control"
-msgstr "Kontrolli i aksesit"
+msgstr "Kontrolli i qasjes"
 
 msgid "Acknowledge of alarm via"
 msgstr "Konfirmimi i alarmit me"
@@ -203,7 +203,7 @@ msgid "Acoustic signal"
 msgstr "Sinjal akustik"
 
 msgid "Activated without operation within time."
-msgstr "Aktivizohet nëse nuk përdoret brenda një kohe."
+msgstr "Aktivizohet nëse nuk përdoret brenda kohës së caktuar."
 
 msgid "Activated"
 msgstr "Aktivizuar"
@@ -629,7 +629,7 @@ msgid "Each input event"
 msgstr "Çdo ngjarje në hyrje"
 
 msgid "Edit"
-msgstr "Redakto"
+msgstr "Ndrysho"
 
 msgid "Electronic heating (4 K / 100 min)"
 msgstr "Ngrohje elektrike (4 K / 100 min)"
@@ -653,7 +653,7 @@ msgid "Evaluated bit"
 msgstr "Biti që vlerësohet"
 
 msgid "ExOR"
-msgstr "OSE ekskluzive"
+msgstr "XOR"
 
 msgid "External probe"
 msgstr "Sensori i jashtëm"
@@ -668,7 +668,7 @@ msgid "Floor heating (5 K / 240 min)"
 msgstr "Ngrohje nëpër dysheme (5 K / 240 min)"
 
 msgid "Forced action"
-msgstr "Kontroll i detyruar"
+msgstr "Funksionim i detyruar"
 
 msgid "Frost alarm"
 msgstr "Alarmi i ngricës"
@@ -1166,7 +1166,7 @@ msgid "ON"
 msgstr "NDEZ"
 
 msgid "OR"
-msgstr "OSE"
+msgstr "OR"
 
 msgid "Object type"
 msgstr "Lloji i objektit"
@@ -1247,7 +1247,7 @@ msgid "Password change via object value"
 msgstr "Ndryshimi i fjalëkalimit përmes vlerës së objektit"
 
 msgid "Password demand at leaving"
-msgstr "Kërkimi i fjalëkalimit gjatë daljes"
+msgstr "Kërkesa për fjalëkalim gjatë daljes"
 
 msgid "Password for display levels (4 digits)"
 msgstr "Fjalëkalimi për nivelet e ekranit (4 shifra)"
@@ -1265,7 +1265,7 @@ msgid "Permit single-surface operation"
 msgstr "Lejo përdorimin me një sipërfaqe"
 
 msgid "Polarity (1..12), 1=lowest"
-msgstr "Përparësia (1..12), 1=më e ulëta"
+msgstr "Prioriteti (1..12), 1=më i ulëti"
 
 msgid "Polarity blocking object"
 msgstr "Polariteti i objektit të bllokimit"
@@ -1382,10 +1382,10 @@ msgid "Representation text for '1' (language 2)"
 msgstr "Teksti i shfaqjes për “1” (gjuha 2)"
 
 msgid "Representation text for 'Forced position OFF' (language 1)"
-msgstr "Teksti i shfaqjes për “Kontrolli i detyruar FIKUR” (gjuha 1)"
+msgstr "Teksti i shfaqjes për “Funksionimi i detyruar FIKUR” (gjuha 1)"
 
 msgid "Representation text for 'Forced position OFF' (language 2)"
-msgstr "Teksti i shfaqjes për “Kontrolli i detyruar FIKUR” (gjuha 2)"
+msgstr "Teksti i shfaqjes për “Funksionimi i detyruar FIKUR” (gjuha 2)"
 
 msgid "Representation text for 'Forced positioned OFF' (language 1)"
 msgstr "Teksti i shfaqjes për “I detyruar FIKUR” (gjuha 1)"
@@ -1601,7 +1601,7 @@ msgid "Start/stop runthrough"
 msgstr "Nis/ndalo kalimin"
 
 msgid "State"
-msgstr "Kërkesë statusi"
+msgstr "Kërkesë gjendjeje"
 
 msgid "Status byte"
 msgstr "Bajti i gjendjes"
@@ -1706,7 +1706,7 @@ msgid "Telegram repetition"
 msgstr "Përsëritja e telegramit"
 
 msgid "Temperature registration"
-msgstr "Regjistrimi i temperaturës"
+msgstr "Matja e temperaturës"
 
 msgid "Temperature value (0..40) * 1°C"
 msgstr "Vlera e temperaturës (0..40) * 1°C"
@@ -2006,7 +2006,7 @@ msgid "value (0..65535)"
 msgstr "Vlera (0..65535)"
 
 msgid "Invalid input.\nPlease input a digit between 1 and 32767."
-msgstr "Vendosje e pavlefshme.\nVendosni një numër nga 1 deri në 32767."
+msgstr "Vlerë e pavlefshme.\nVendosni një numër nga 1 deri në 32767."
 
 msgid "Internal group already exists."
 msgstr "Grupi i brendshëm ekziston tashmë."

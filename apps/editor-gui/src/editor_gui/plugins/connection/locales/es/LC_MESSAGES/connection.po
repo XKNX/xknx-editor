@@ -196,6 +196,18 @@ msgstr "Detener Monitor del Bus"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "La interfaz requiere KNX IP Secure, pero ni el proyecto ni un keyring cargado contienen sus contraseñas."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "No se puede acceder a la interfaz o no responde."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Todos los túneles de la interfaz están en uso."
+
+msgid "The interface refused the connection ({code})."
+msgstr "La interfaz rechazó la conexión ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "La interfaz no aceptó las contraseñas de KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Error: {error}"
 
@@ -561,6 +573,24 @@ msgstr "Usar modo NAT"
 
 msgid "No configured connections yet."
 msgstr "Aún no hay conexiones configuradas."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Esta es una dirección multicast. Ninguna interfaz puede tenerla."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "El editor no puede conectarse a una dirección IPv6. Introduzca una dirección IPv4 o un nombre de host."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} también se modificó en otro lugar, a {theirs}. OK conserva la entrada tal como está aquí."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} se eliminó en otro lugar. OK la añade de nuevo."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} se eliminó aquí, pero se modificó en otro lugar, por lo que vuelve a estar en la lista. OK la conserva."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "El proyecto ya no está abierto. La conexión no se estableció como su conexión."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "La dirección no es una dirección IP ni un nombre de host válido."

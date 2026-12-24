@@ -1947,6 +1947,18 @@ msgstr "Programar Grupos…"
 msgid "Scenes"
 msgstr "Cenas"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Só são programados os valores assinalados. O gateway mantém todos os outros como estão."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Os valores de grupos sem luminária não são programados: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "A pesquisa encontrou outra luminária ou nenhuma nestes números. As respetivas alterações de grupo foram descartadas: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "As luminárias podem ter agora novos endereços. Pesquise o barramento antes de programar os grupos."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Atribua os ECG acima a grupos para definir cenas."
 
@@ -2402,6 +2414,15 @@ msgstr "A aplicação não tem parâmetros estáticos."
 
 msgid "Program DCA State"
 msgstr "Programar estado DCA"
+
+msgid "Program DCA State…"
+msgstr "Programar estado DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programar {device}? A sua configuração DALI é substituída pela guardada no projeto."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "O projeto foi alterado enquanto a pergunta estava aberta. Nada foi programado. Tente novamente."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Envia as definições dos dispositivos DALI para o gateway como valores de propriedades."
@@ -3336,6 +3357,15 @@ msgstr[0] "{count} endereço de grupo adicionado a '{target}'."
 msgstr[1] "{count} de endereços de grupo adicionados a '{target}'."
 msgstr[2] "{count} endereços de grupo adicionados a '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Apagar '{name}' e todos os dispositivos que contém? Esta ação pode ser anulada."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Isto também apaga a chave KNX Secure de {count} dispositivo que foi programado de forma segura. Sem a sua chave, o dispositivo só pode voltar a ser usado após uma reposição manual. Guarde uma cópia do projeto, ou desprograme ou reponha primeiro o dispositivo."
+msgstr[1] "Isto também apaga as chaves KNX Secure de {count} de dispositivos que foram programados de forma segura. Sem a sua chave, um dispositivo só pode voltar a ser usado após uma reposição manual. Guarde uma cópia do projeto, ou desprograme ou reponha primeiro estes dispositivos."
+msgstr[2] "Isto também apaga as chaves KNX Secure de {count} dispositivos que foram programados de forma segura. Sem a sua chave, um dispositivo só pode voltar a ser usado após uma reposição manual. Guarde uma cópia do projeto, ou desprograme ou reponha primeiro estes dispositivos."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Remover {count} dispositivo"
@@ -3750,6 +3780,18 @@ msgstr "Cor"
 
 msgid "Transparency"
 msgstr "Transparência"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ainda não guardado: {pages}. Estas alterações perdem-se ao fechar o projeto ou o editor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "A página guardada foi alterada entretanto. Substitua-a pelas suas alterações ou descarte-as para a ver."
+
+msgid "Overwrite Stored Page"
+msgstr "Substituir página guardada"
+
+msgid "Discard Changes"
+msgstr "Descartar alterações"
 
 msgid "Program Symbols…"
 msgstr "Programar símbolos…"
@@ -5158,6 +5200,12 @@ msgstr "Repor todos os parâmetros do painel nos valores predefinidos? Todas as 
 msgid "The panel is repaired."
 msgstr "O painel foi reparado."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "A alteração remove estas ligações de endereços de grupo. Anular restaura-as."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "O painel foi alterado entretanto. Tente novamente."
+
 msgid "There was nothing to repair."
 msgstr "Não havia nada para reparar."
 
@@ -5586,6 +5634,9 @@ msgstr "Algumas áreas perdem-se, porque não foi possível criar todas as novas
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Alguns dispositivos perdem-se, porque os seus objetos de grupo não podem ser associados a endereços de grupo alargados."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Alguns dispositivos perdem-se, porque faltam os seus dados de produto."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Algumas linhas perdem-se, porque não foi possível criar todas as novas linhas."
 
@@ -5870,3 +5921,9 @@ msgstr "Não foi possível escrever o projeto em {home}: {error}\nAs suas altera
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} foi alterado noutro local enquanto o projeto estava aberto, por isso não foi substituído. As suas alterações são mantidas na cópia local do editor. Abra o projeto novamente para escolher entre as duas versões."
+
+msgid "Linked: {addresses}"
+msgstr "Vinculados: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Os pares que já partilham um endereço de grupo são omitidos, a menos que introduza um novo."
