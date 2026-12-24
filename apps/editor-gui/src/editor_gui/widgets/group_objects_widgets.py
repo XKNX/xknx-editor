@@ -383,7 +383,7 @@ class GroupObjectsTable:
             self._selected.clear()
             self._batch_open = False
         self._render_module_filter(device)
-        if self._module_ids is not None:
+        if self._module_ids is not None and device.modules_known:
             visible = {
                 co.id for co in device.get_filtered_com_objects(list(self._module_ids))
             }
@@ -523,6 +523,14 @@ class GroupObjectsTable:
         table_header_menu()
 
     def _render_module_filter(self, device: Device) -> None:
+        if not device.modules_known:
+            # The device still loads: the filter's place, so the table does not move when it does.
+            imgui.set_next_item_width(max(px(80), imgui.get_content_region_avail().x))
+            imgui.begin_disabled()
+            if begin_combo("##module_filter", S.GROUP_OBJECTS_ALL_MODULES):
+                end_combo()
+            imgui.end_disabled()
+            return
         groups = device.get_com_object_modules()
         if not any(groups) and self._module_ids is None:
             return

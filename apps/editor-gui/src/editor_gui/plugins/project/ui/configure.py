@@ -1,4 +1,5 @@
 import threading
+import time
 from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import dataclass
@@ -339,6 +340,13 @@ def _timestamp_field(stamp: str | None) -> None:
     imgui.text_unformatted(stamp_text(stamp))
 
 
+# The ids of the two tabs whose content is known, or follows, while a device loads.
+_PARAMETERS_TAB = "###editor_tab_params"
+_GROUP_OBJECTS_TAB = "###editor_tab_gos"
+# The notice that a device loads is shown after this time (seconds).
+_LOADING_NOTICE_AFTER = 0.15
+
+
 def _render_loading_application() -> None:
     """Shown while the device's application loads in the background."""
     imgui.spacing()
@@ -639,6 +647,10 @@ class ConfigurePanel:
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
+        # The tab open in the editor ("" for another than these two), and the device that is
+        # loading with the time it began.
+        self._tab = _PARAMETERS_TAB
+        self._loading_since: tuple[int, float] | None = None
         self._param_filter: str = ""
         self._module_filter: str = ""  # "Channels" tab (module-instance table) filter
         self._lv_seq: int = 0  # per-frame counter for unique _render_label_value ids
@@ -1479,8 +1491,10 @@ class ConfigurePanel:
         # Each is asked for: those selected together are compared, so all their parameters are
         # needed.
         if not all([self._ready(d) for d in joint]):
-            _render_loading_application()
+            self._render_while_loading(device)
             return
+        self._loading_since = None
+        self._tab = ""
 
         if begin_tab_bar("##editor_tabs"):
             ui_nodes = device.get_ui()
@@ -1489,8 +1503,9 @@ class ConfigurePanel:
             # parameter edit changes a tab's count-bearing label; a bare label folds the count into
             # the ImGui id, so the tab would lose identity and the bar would jump on every change.
             if imgui.begin_tab_item(
-                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}###editor_tab_params"
+                f"{S.EDITOR_TAB_PARAMETERS.format(count=param_count)}{_PARAMETERS_TAB}"
             )[0]:
+                self._tab = _PARAMETERS_TAB
                 self._render_smarttouch_hint(device)
                 if (
                     parameters_in_plugin(device)
@@ -1535,8 +1550,9 @@ class ConfigurePanel:
 
             visible_cos = device.get_visible_com_objects()
             if imgui.begin_tab_item(
-                f"{S.EDITOR_TAB_GROUP_OBJECTS.format(count=len(visible_cos))}###editor_tab_gos"
+                f"{S.EDITOR_TAB_GROUP_OBJECTS.format(count=len(visible_cos))}{_GROUP_OBJECTS_TAB}"
             )[0]:
+                self._tab = _GROUP_OBJECTS_TAB
                 self._group_objects_table.render(
                     device, visible_cos, self._get_links, self._get_all_gas
                 )
@@ -1636,6 +1652,39 @@ class ConfigurePanel:
                 imgui.end_tab_item()
 
             imgui.end_tab_bar()
+
+    def _render_while_loading(self, device: Device) -> None:
+        """What is known of a device without its application: its group objects with their links.
+        Its parameters follow once they are loaded and evaluated, in the same tabs. With another
+        tab open (which the device may have, too) only the notice that it loads."""
+        now = time.monotonic()
+        if self._loading_since is None or self._loading_since[0] != device.node_id:
+            self._loading_since = (device.node_id, now)
+        # At once it would only flash for most devices.
+        slow = now - self._loading_since[1] >= _LOADING_NOTICE_AFTER
+        objects = device.known_com_objects
+        if objects is None or self._tab not in (_PARAMETERS_TAB, _GROUP_OBJECTS_TAB):
+            if slow:
+                _render_loading_application()
+            return
+        if not begin_tab_bar("##editor_tabs"):
+            return
+        if imgui.begin_tab_item(
+            f"{S.EDITOR_TAB_PARAMETERS.format(count='…')}{_PARAMETERS_TAB}"
+        )[0]:
+            self._tab = _PARAMETERS_TAB
+            if slow:
+                _render_loading_application()
+            imgui.end_tab_item()
+        if imgui.begin_tab_item(
+            f"{S.EDITOR_TAB_GROUP_OBJECTS.format(count=len(objects))}{_GROUP_OBJECTS_TAB}"
+        )[0]:
+            self._tab = _GROUP_OBJECTS_TAB
+            self._group_objects_table.render(
+                device, objects, self._get_links, self._get_all_gas
+            )
+            imgui.end_tab_item()
+        imgui.end_tab_bar()
 
     def _has_plugin_tab(self, device: Device) -> bool:
         return (
