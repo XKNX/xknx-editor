@@ -87,6 +87,9 @@ class _FakeProject:
         # The product of the device added last.
         self.product: tuple[str, str | None] = ("", None)
 
+    def loaded_key_ids(self) -> frozenset[int]:
+        return frozenset()
+
     @property
     def cursor(self) -> int:
         return len(self.history)

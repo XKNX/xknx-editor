@@ -171,6 +171,9 @@ async def test_an_online_button_runs_in_the_operations_queue(
             client, "project_press_button", button_id=ONLINE, node_id=node_id
         )
     assert [i.origin for i in started] == ["MCP"]
+    # Tied to the device as it was when the button was pressed.
+    target = started[0].download_target
+    assert target is not None and target.matches(ctx.api.project)
     assert (result["state"], result["online"]) == ("finished", "ConnectionOriented")
     assert result["changed_parameters"][0] | {"label": None} == {
         "ref_id": _ref(3),

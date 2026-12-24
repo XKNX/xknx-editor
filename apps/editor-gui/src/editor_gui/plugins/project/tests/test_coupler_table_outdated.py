@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 import pytest
@@ -313,12 +314,13 @@ def test_an_exported_coupler_needs_a_download_exactly_as_in_the_project(
     archive = tmp_path / "p.knxproj"
     snapshot = capture_export(project, project.io_lock, project.download_generation)
     try:
+        inputs = snapshot.evaluate(Event(), lambda _fraction, _text: None)
         export_knxproj(
             snapshot.source,
             archive,
-            module_arguments=snapshot.module_arguments,
-            group_object_trees=snapshot.group_object_trees,
-            outdated_couplers=snapshot.outdated_couplers,
+            module_arguments=inputs.module_arguments,
+            group_object_trees=inputs.group_object_trees,
+            outdated_couplers=inputs.outdated_couplers,
         )
     finally:
         snapshot.cleanup()

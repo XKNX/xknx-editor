@@ -57,6 +57,7 @@ def _device() -> RecoveredDevice:
         },
         effort=RecoveryEffort.MAXIMUM,
         object_indices={(9, 0): 9, (50001, 1): 41},
+        unread=("group object table",),
     )
 
 
@@ -125,6 +126,15 @@ def test_a_snapshot_without_object_indices_still_reads() -> None:
     (device,) = devices_from_snapshot(json.dumps(document))
     assert device.object_indices == {}
     assert device.property_values == _device().property_values
+
+
+def test_a_snapshot_without_the_unread_parts_still_reads() -> None:
+    # Written before the parts that could not be read were kept.
+    document = json.loads(snapshots_json([_device()]))
+    for record in document["devices"]:
+        del record["unread"]
+    (device,) = devices_from_snapshot(json.dumps(document))
+    assert device == replace(_device(), unread=())
 
 
 @pytest.mark.parametrize(

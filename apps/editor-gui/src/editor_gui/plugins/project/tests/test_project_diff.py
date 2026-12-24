@@ -162,6 +162,40 @@ def test_progress_counts_the_devices_compared_in_detail():
     assert calls == [(0, 2), (1, 2), (2, 2)]
 
 
+def test_devices_of_one_application_are_compared_one_after_the_other():
+    """Their entries stay in the order of the devices, also of those that share an address."""
+
+    def project(name: str, value: str) -> ProjectSnapshot:
+        return _snap(
+            name,
+            [
+                DeviceSnap(
+                    "",
+                    f"Device {i}",
+                    "P",
+                    "O",
+                    source_id=f"DI-{i}",
+                    application=application,
+                    settings=_set(value),
+                )
+                for i, application in enumerate(("A-2", "A-1", "A-2", "A-1"))
+            ],
+            [],
+        )
+
+    asked: list[str] = []
+
+    def details(b: DeviceSnap, _o: DeviceSnap) -> list[DetailRow]:
+        asked.append(b.name)
+        return [DetailRow("parameter", b.name, "changed", "a", "b")]
+
+    result = diff_projects(project("A", "a"), project("B", "b"), details)
+    assert asked == ["Device 1", "Device 3", "Device 0", "Device 2"]
+    assert [(e.key, e.rows[0].label) for e in result.devices] == [
+        ("-", f"Device {i}") for i in range(4)
+    ]
+
+
 def test_a_comparison_can_be_stopped():
     import pytest
 

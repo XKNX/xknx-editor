@@ -7,7 +7,7 @@ shared health checks."""
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -15,6 +15,7 @@ from editor_gui.device import address_order
 from editor_gui.local_time import stamp_text
 from editor_gui.plugins.cockpit.strings import S
 from editor_gui.plugins.health.service import HealthService, Severity
+from editor_gui.plugins.project.commissioning import LOADED_PARTS
 from editor_gui.strings import get_locale
 
 _SEVERITY_RANK = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
@@ -36,7 +37,8 @@ class CockpitRow:
     order_number: str
     commissioning: str = ""  # short "loaded" label for the Loaded column
     commissioning_tooltip: str = ""  # per-flag detail + serial / last download
-    loaded_count: int = -1  # loaded commissioning flags, -1 without device info
+    # Loaded commissioning flags; -1 without device info or without an application to load.
+    loaded_count: int = -1
     issues: list[tuple[Severity, str]] = field(
         default_factory=list[tuple[Severity, str]]
     )
@@ -105,16 +107,24 @@ def sort_rows(
     )
 
 
-def _commissioning(info: DeviceInfo | None) -> tuple[str, str, int]:
-    """Return a short "loaded" label, a detailed tooltip and the number of loaded flags."""
+def _commissioning(
+    info: DeviceInfo | None, pending: Collection[str] = ()
+) -> tuple[str, str, int]:
+    """Return a short "loaded" label, a detailed tooltip and the number of loaded flags.
+    ``pending``: the parts the device needs a download for (``pending_downloads``). A coupler
+    needs its communication part, although it is marked as loaded, while it holds an outdated
+    filter table."""
     if info is None:
         return "", "", -1
     flags = [
-        (S.COCKPIT_LOADED_TOOLTIP_IA, info.individual_address_loaded),
-        (S.COCKPIT_LOADED_TOOLTIP_APP, info.application_program_loaded),
-        (S.COCKPIT_LOADED_TOOLTIP_COMM, info.communication_part_loaded),
-        (S.COCKPIT_LOADED_TOOLTIP_MEDIUM, info.medium_config_loaded),
-        (S.COCKPIT_LOADED_TOOLTIP_PARAMS, info.parameters_loaded),
+        (label, getattr(info, flag) and LOADED_PARTS[flag] not in pending)
+        for label, flag in (
+            (S.COCKPIT_LOADED_TOOLTIP_IA, "individual_address_loaded"),
+            (S.COCKPIT_LOADED_TOOLTIP_APP, "application_program_loaded"),
+            (S.COCKPIT_LOADED_TOOLTIP_COMM, "communication_part_loaded"),
+            (S.COCKPIT_LOADED_TOOLTIP_MEDIUM, "medium_config_loaded"),
+            (S.COCKPIT_LOADED_TOOLTIP_PARAMS, "parameters_loaded"),
+        )
     ]
     done = sum(1 for _, v in flags if v)
     if done == 0:
@@ -143,22 +153,27 @@ class CockpitService:
         self._cache_key: tuple[int, int, str] | None = None
 
     def skipped_count(self) -> int:
-        """Devices dropped from the view because their application is not in the catalog."""
-        return len(self._project.missing_program_refs())
+        """Devices dropped from the view because their application could not be loaded."""
+        return len(self._project.unloaded_devices)
 
     def rows(self) -> list[CockpitRow]:
         """One row per device, built again only when the project or the language changed.
 
         While a background task holds the project (opening it, rebuilding the devices) its reads
         are empty placeholders, so the last rows stay until it is done: built from them, the
-        table stayed empty until the next edit."""
-        if self._project.loading:
+        table stayed empty until the next edit. The lock is held for the whole build, so that no
+        task starts between two reads: every device would count as OK until the next edit."""
+        lock = self._project.io_lock
+        if not lock.acquire(blocking=False):
             return self._cache or []
-        key = (self._project.revision, id(self._project.devices), get_locale())
-        if self._cache is None or self._cache_key != key:
-            self._cache = self._build()
-            self._cache_key = key
-        return self._cache
+        try:
+            key = (self._project.revision, id(self._project.devices), get_locale())
+            if self._cache is None or self._cache_key != key:
+                self._cache = self._build()
+                self._cache_key = key
+            return self._cache
+        finally:
+            lock.release()
 
     def _build(self) -> list[CockpitRow]:
         if not self._project.is_open:
@@ -171,10 +186,14 @@ class CockpitService:
                 )
         devices = self._project.devices
         infos = self._project.get_device_infos()
+        pending = self._project.pending_downloads()
         rows: list[CockpitRow] = []
         for d in devices:
             info = infos.get(d.node_id)
-            label, tooltip, loaded_count = _commissioning(info)
+            # A product without an application program (a power supply) is never downloaded.
+            label, tooltip, loaded_count = _commissioning(
+                info if d.has_application else None, pending.get(d.node_id, ())
+            )
             rows.append(
                 CockpitRow(
                     node_id=d.node_id,

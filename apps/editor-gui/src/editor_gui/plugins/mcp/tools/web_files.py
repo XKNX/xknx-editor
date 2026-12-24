@@ -45,7 +45,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "name": entry.name,
                 "size": entry.size,
                 "modified": datetime.fromtimestamp(entry.modified, UTC).isoformat(),
-                "in_use": bool(in_use and in_use(hub.files.path(entry.name))),
+                "in_use": bool(in_use and in_use(hub.files.root / entry.name)),
             }
             for entry in hub.files.files()
         ]

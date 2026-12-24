@@ -3,6 +3,7 @@ a ``.knxproj``, then re-import it (real xknxproject parse) and check topology/GA
 
 import io
 import json
+import os
 import re
 import threading
 import zipfile
@@ -2109,6 +2110,24 @@ def test_cancelled_export_leaves_the_existing_file(tmp_path: Path, after: int) -
     assert not [t for t in threading.enumerate() if t.name.startswith("export-pack")]
 
 
+@pytest.mark.skipif(
+    hasattr(os, "geteuid") and os.geteuid() == 0,
+    reason="permissions do not stop this user from writing",
+)
+def test_export_over_a_write_protected_file_is_refused(tmp_path: Path) -> None:
+    src = _empty_project(tmp_path)
+    out = tmp_path / "out.knxproj"
+    out.write_bytes(b"previous export")
+    out.chmod(0o444)
+    try:
+        with pytest.raises(PermissionError):
+            export_knxproj(src, out)
+    finally:
+        out.chmod(0o644)
+    assert out.read_bytes() == b"previous export"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["out.knxproj", "src.xknx"]
+
+
 def test_export_replaces_the_file_only_when_complete(tmp_path: Path) -> None:
     src = _empty_project(tmp_path)
     out = tmp_path / "out.knxproj"
@@ -2258,6 +2277,10 @@ def test_export_batches_device_contents(tmp_path: Path) -> None:
         assert param is not None and param.get("Value") == str(i)
         assert obj is not None and obj.get("Links") == "GA-1"
 
+    # The names that are too long are looked for once, however many devices there are.
+    lengths = [sql for sql in reads if "length(" in sql]
+    assert sum("FROM com_objects WHERE" in sql for sql in lengths) == 1
+    reads = [sql for sql in reads if sql not in lengths]
     # At most one read per collection for two assigned batches and one unassigned.
     for table in (
         "parameters",

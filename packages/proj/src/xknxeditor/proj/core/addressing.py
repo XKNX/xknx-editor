@@ -77,6 +77,13 @@ def format_ia(area: int, line: int, device: int) -> str:
     return f"{area}.{line}.{device}"
 
 
+def check_topology_number(kind: str, number: object) -> None:
+    """Raise ``ValueError`` unless an area or a line (``kind`` "area" or "line") can have the
+    ``number``: 0 to 15."""
+    if type(number) is not int or not 0 <= number <= 15:
+        raise ValueError(f"{kind} number {number!r} is not a number from 0 to 15")
+
+
 def parse_ia(text: str) -> tuple[int, int, int]:
     """Split an ``area.line.device`` string into its three numbers.
 

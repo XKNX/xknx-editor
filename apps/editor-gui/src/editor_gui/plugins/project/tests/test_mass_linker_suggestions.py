@@ -1,6 +1,6 @@
 """Regression tests for the Mass Linker frame and Link All paths."""
 
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from editor_gui.device import ComObject, ComObjectFlags
 from editor_gui.dpt import DPT_UNKNOWN
@@ -22,7 +22,7 @@ def _panel(tree: list[GroupRangeInfo]) -> mass_linker.MassLinkerPanel:
         lambda: tree,
         lambda: True,
         lambda _: (0, []),
-        lambda _: (0, []),
+        lambda _pairs, _refused: (0, []),
         lambda: None,
         lambda: GroupAddressStyle.THREE_LEVEL,
     )
@@ -86,7 +86,7 @@ def test_link_all_reads_current_rows_and_inputs() -> None:
     with patch.object(panel, "_on_link_co_co", return_value=(1, [])) as link:
         panel._do_link_co_co()
     link.assert_called_once_with(
-        [(second.co, second.target_co, "0/0/8", "Second link")]
+        [(second.co, second.target_co, "0/0/8", "Second link")], ANY
     )
 
 
