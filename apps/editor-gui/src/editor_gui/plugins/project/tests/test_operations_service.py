@@ -9,6 +9,7 @@ import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
 
 from editor_gui.device_info import serial_to_project
+from editor_gui.identifying import Identifying
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import DeviceCertificateRequired
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -40,7 +41,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
     project.get_device_info.return_value = None
     project.find_device_by_node_id.return_value = device
     project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
-    connection = Mock()
+    connection = Mock(identifying=Identifying())
     connection.busy_for_queue.return_value = False
     connection.take_refusal.return_value = None
     connection.take_ended_operations.return_value = []
@@ -164,6 +165,7 @@ def test_waiting_downloads_say_that_the_connection_is_lost() -> None:
     third = service.queue_device_info(7, True)
     assert first is not None and second is not None and third is not None
     connection.xknx = None
+    connection.no_connection_reason.return_value = None
     connection.device_info.return_value = None
     running.set_exception(ConnectionError("connection lost"))
     # None is left waiting, and each says why.

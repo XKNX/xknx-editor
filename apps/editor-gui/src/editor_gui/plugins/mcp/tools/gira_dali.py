@@ -11,11 +11,14 @@ from fastmcp.exceptions import ToolError
 from editor_gui.gira_dali import (
     MAX_ECGS_HIGH_GROUP,
     GiraConfiguredSingleDevice,
+    GiraIdentification,
+    GiraIdentified,
     GiraLineConfig,
     assign_single_device_sa,
     device_type_label,
     edit_ecg_groups,
     edit_group_members,
+    gira_identifies,
     group_scope_label,
     instance_type_label,
     move_or_swap_project_ecg,
@@ -30,7 +33,8 @@ from editor_gui.gira_dali import (
     single_device_type_label,
     sync_bus_to_project,
 )
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.identifying import Identifies, IdentifyingOperation
+from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 from editor_gui.plugins.mcp.tools.connection import (
     await_operation,
     not_started,
@@ -318,7 +322,7 @@ def _run_bus_op[T](
 ) -> T:
     service = ctx.api.connection
     if not service.can_reach_bus():
-        raise ToolError("No KNX connection")
+        raise no_connection(service, "No KNX connection")
     ended = run_queued_action(
         ctx,
         device.node_id,
@@ -986,13 +990,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             return None
 
+        identifies: Identifies | None = None
+        if action not in ("on", "off"):
+            kind: GiraIdentification = (
+                "sensor"
+                if sensors
+                else "ecg"
+                if action in ("blink", "stop")
+                else "emergency"
+            )
+            what: list[GiraIdentified] = [(kind, line, sa) for sa in targets]
+            identifies = (
+                gira_identifies(start=what)
+                if action in ("blink", "emergency_ident")
+                else gira_identifies(stop=what)
+            )
+
         res = _run_bus_op(
             ctx,
             device,
             text=S.GIRA_DALI_IDENTIFY,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=IdentifyingOperation(_execute, identifies),
         )
         payload: dict[str, Any] = {
             "node_id": device.node_id,
@@ -1353,7 +1373,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=ctx.api.project.dali_lamps.renumbering(
+                device.node_id, line, _execute
+            ),
         )
 
         def _after_search() -> tuple[
@@ -1438,6 +1460,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         device, sensors_supported, project_line = ctx.run_locked(prepare)
         project_id = generate_project_id() if update_project_id else None
+        lamps = ctx.api.project.dali_lamps
+        planned = lamps.version(device.node_id, line)
 
         async def _execute(programmer: Any) -> GiraDaliBusLine:
             if mode == "groups":
@@ -1473,7 +1497,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            # The groups are written by short address.
+            execute=lamps.expecting(device.node_id, line, planned, _execute)
+            if mode == "groups"
+            else lamps.renumbering(device.node_id, line, _execute),
         )
 
         def _after_program() -> tuple[
@@ -1569,7 +1596,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=_execute
+            if target == "groups"
+            else ctx.api.project.dali_lamps.renumbering(device.node_id, line, _execute),
         )
 
         def _names() -> tuple[dict[int, str], dict[int, str], dict[int, str]]:
@@ -1774,7 +1803,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             session = selection_test(ctx.api.project, device)
             if action == "start":
                 if not ctx.api.connection.can_reach_bus():
-                    raise ValueError("No KNX connection")
+                    raise no_connection(ctx.api.connection, "No KNX connection")
                 session, operation = start_selection_test(
                     ctx.api.project, device, numbers or [], function=function, data=data
                 )
@@ -2055,6 +2084,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from dataclasses import asdict
 
         from editor_gui.gira_gateway import (
+            RENUMBERING,
             configuration,
             discovery_callback,
             finish_commissioning,
@@ -2066,6 +2096,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         from xknxeditor.dali.gira_gateway import GiraGatewayBusState
         from xknxeditor.dali.gira_gateway_model import GiraGatewaySceneValue
+
+        lamps = ctx.api.project.dali_lamps
 
         def prepare() -> tuple[Device, int, dict[int, str], Any]:
             device = require_device(ctx.api.project, node_id, device_address)
@@ -2092,8 +2124,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-        async def execute(programmer: Any) -> object:
-            return await operation(programmer)
+        execute = operation
+        if action in RENUMBERING:
+            execute = lamps.renumbering(device.node_id, 0, operation)
+        elif action == "program_groups":  # they are written by ECG number
+            execute = lamps.expecting(
+                device.node_id, 0, lamps.version(device.node_id, 0), operation
+            )
 
         session = ctx.run_locked(lambda: selection_test(ctx.api.project, device))
         if session is not None and not session.finished:
@@ -2122,7 +2159,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 text=S.GIRA_DALI_COMMISSIONING,
                 timeout=660,
                 writes=action != "scan",
-                execute=execute,
+                execute=IdentifyingOperation(execute, operation.identifies),
             )
         if isinstance(result, GiraGatewayBusState):
             changes = 0

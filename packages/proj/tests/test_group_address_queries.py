@@ -210,3 +210,62 @@ def test_bus_interface_links_are_read_without_loading_the_group_addresses(
         assert loaded == 0
     finally:
         svc.close(pid)
+
+
+def test_the_bus_interfaces_of_all_devices_are_read_together(tmp_path: Path) -> None:
+    svc, pid, _ = _project(tmp_path, 3)
+    try:
+        state = svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+        first = state.session.query(Device).one()
+        assert first.segment_id is not None
+        first_id = first.id
+        second, third, unplaced = (
+            svc.add_device(
+                pid, segment, "M-1_H-1_P-1", address=address, additional_addresses=count
+            )
+            for segment, address, count in (
+                (first.segment_id, 2, 3),
+                (first.segment_id, 3, 0),
+                (None, None, 1),
+            )
+        )
+        svc.set_additional_address(pid, second, 2, None)
+        for ga in state.session.query(GroupAddress):
+            ga.source_id = f"P-1-0_GA-{ga.address}"
+        interfaces = (
+            '<BusInterfaces><BusInterface RefId="BI-1"><Connectors>'
+            '<Connector GroupAddressRefId="P-1-0_GA-{}" />'
+            "</Connectors></BusInterface></BusInterfaces>"
+        )
+        for device_id, address in ((second, 0x0802), (third, 0x0801), (first_id, 7)):
+            state.session.get_one(Device, device_id).extra_subtrees = {
+                "BusInterfaces": interfaces.format(address)
+            }
+        state.session.commit()
+        state.session.expunge_all()
+        queries: list[str] = []
+
+        def record(*args: object) -> None:
+            queries.append(str(args[2]))
+
+        event.listen(state.engine, "after_cursor_execute", record)
+        try:
+            assigned = svc.all_bus_interface_group_addresses(pid)
+            in_use = svc.additional_addresses_in_use(pid)
+        finally:
+            event.remove(state.engine, "after_cursor_execute", record)
+        # The first device's is to an unknown group address.
+        assert assigned == {second: {"BI-1": [0x0802]}, third: {"BI-1": [0x0801]}}
+        assert in_use == {second: {1, 3}}
+        assert len(queries) == 3
+        for device in (first_id, second, third, unplaced):
+            assert svc.bus_interface_group_addresses(pid, device) == assigned.get(
+                device, {}
+            )
+            assert {
+                entry.index
+                for entry in svc.additional_addresses(pid, device)
+                if entry.address is not None
+            } == in_use.get(device, set())
+    finally:
+        svc.close(pid)

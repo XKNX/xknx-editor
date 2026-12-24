@@ -15,7 +15,7 @@ from functools import cache
 
 from imgui_bundle import imgui
 
-from editor_gui.local_time import DATE_TOKEN, format_date
+from editor_gui.local_time import DATE_TOKEN, format_date, month_abbreviations
 from editor_gui.regional import RegionalFormat, regional_format
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.strings import S
@@ -79,7 +79,8 @@ def parse_date(
     """``YYYY-MM-DD`` for an entered date; None if invalid.
 
     Accepts the short date pattern and ``YYYY-MM-DD``; without a shown year the day-and-month
-    pattern or the short date pattern without its year, keeping the year of ``stored``."""
+    pattern or the short date pattern without its year. What the pattern does not show (the year,
+    the century of a two-digit year) is kept from ``stored``."""
     if year_shown:
         patterns = (regional.short_date, ISO_DATE)
     else:
@@ -93,35 +94,41 @@ def parse_date(
         match = _date_regex(pattern, regional.months).fullmatch(text)
         if match is None:
             continue
+        if not any(match.groupdict().values()):
+            continue  # a pattern that shows nothing of the date
+        before = _date_of(stored)
+        year, month, day = before.year, before.month, before.day
         if match["y"]:
             year = int(match["y"])
-        elif match["yy"]:
+        elif match["yy"] and int(match["yy"]) != year % 100:
             year = 2000 + int(match["yy"])
-        else:
-            year = _date_of(stored).year
-        if name := match["name"] or match["abbr"]:
-            names = regional.months
-            if match["abbr"] and len(name) <= 3:
-                names = tuple(m[:3] for m in names)
+        if name := (match["name"] or match["abbr"] or "").casefold():
+            both = zip(
+                regional.months, month_abbreviations(regional.months), strict=True
+            )
             matches = [
-                i for i, m in enumerate(names, 1) if m.casefold() == name.casefold()
+                i
+                for i, names in enumerate(both, 1)
+                if name in (names[0].casefold(), names[1].casefold())
             ]
             if len(matches) != 1:
                 return None
             month = matches[0]
-        else:
+        elif match["m"]:
             month = int(match["m"])
+        if match["d"]:
+            day = int(match["d"])
         try:
-            return datetime.date(year, month, int(match["d"])).isoformat()
+            return datetime.date(year, month, day).isoformat()
         except ValueError:
             return None
     return None
 
 
 @cache
-def _date_regex(pattern: str, months: Sequence[str]) -> re.Pattern[str]:
+def _date_regex(pattern: str, months: tuple[str, ...]) -> re.Pattern[str]:
     names = "|".join(re.escape(name) for name in months)
-    abbreviations = "|".join(re.escape(name[:3]) for name in months)
+    abbreviations = "|".join(map(re.escape, month_abbreviations(months)))
     groups = {
         "yyyy": r"(?P<y>\d{4})",
         "yy": r"(?P<yy>\d{2})",
@@ -133,17 +140,24 @@ def _date_regex(pattern: str, months: Sequence[str]) -> re.Pattern[str]:
         "d": r"(?P<d>\d{1,2})",
     }
     parts: list[str] = []
+    used: set[str] = set()
     position = 0
     for token in DATE_TOKEN.finditer(pattern):
         parts.append(re.escape(pattern[position : token.start()]))
         if token[0].startswith("'"):
             parts.append(re.escape(token[0][1:-1]))
         else:
-            parts.append(groups.get(token[0], r"\S*"))
+            # Of a weekday no digit, which would be missing in the day after it.
+            group = groups.get(token[0], r"[^\s\d]*")
+            name = group[: group.find(">") + 1]
+            # Of a part that is shown twice, the first counts.
+            repeated = name and name in used
+            parts.append(group.replace(name, "(?:") if repeated else group)
+            used.add(name)
         position = token.end()
     parts.append(re.escape(pattern[position:]))
-    regex = "".join(parts).replace(r"\ ", r"\s*")
-    for name in ("y", "yy", "name", "abbr", "m"):
+    regex = re.sub(r"\\?\s", lambda _: r"\s*", "".join(parts))
+    for name in ("y", "yy", "name", "abbr", "m", "d"):
         if f"(?P<{name}>" not in regex:
             regex += f"(?P<{name}>)"
     return re.compile(regex, re.IGNORECASE)
@@ -155,7 +169,8 @@ def render_color_param(
     """A hex colour entry filled with its colour, with an arrow that opens the colour picker."""
     width = imgui.calc_item_width()
     arrow = imgui.get_frame_height()
-    rgb = int(value[1:], 16) if not differs and parse_color(value) else None
+    color = None if differs else parse_color(value)
+    rgb = int(color[1:], 16) if color else None
     imgui.set_next_item_width(max(px(40.0), width - arrow))
     if rgb is not None:
         imgui.push_style_color(imgui.Col_.frame_bg, _vec4(rgb))

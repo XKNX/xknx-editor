@@ -50,13 +50,12 @@ class Statistics:
 def _ranked(
     counts: dict[int, int], names: dict[int, tuple[str, str, str]]
 ) -> list[AddressCount]:
-    """Turn raw counts into :class:`AddressCount`s, most frequent first, then by address."""
-    items = [
-        AddressCount(names[raw][0], names[raw][1], names[raw][2], count)
-        for raw, count in counts.items()
+    """Turn raw counts into :class:`AddressCount`s, most frequent first, then by address
+    (1/2/9 before 1/2/10)."""
+    return [
+        AddressCount(*names[raw], count)
+        for raw, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     ]
-    items.sort(key=lambda item: (-item.count, item.address))
-    return items
 
 
 def compute(records: Sequence[MonitorRecord], index: ProjectIndex) -> Statistics:
@@ -103,9 +102,9 @@ def _aggregate(groups: Iterable[GroupSample], index: ProjectIndex) -> Statistics
     last_ticks = 0
     for ticks, source, destination in groups:
         total += 1
-        if first_ticks is None:
-            first_ticks = ticks
-        last_ticks = ticks
+        # Not always in order: the clock may be set back while it is recorded.
+        first_ticks = ticks if first_ticks is None else min(first_ticks, ticks)
+        last_ticks = max(last_ticks, ticks)
         minute = ticks // ticks_per_minute
         minute_counts[minute] = minute_counts.get(minute, 0) + 1
         source_counts[source] = source_counts.get(source, 0) + 1

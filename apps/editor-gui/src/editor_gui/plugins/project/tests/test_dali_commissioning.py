@@ -14,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.plugins.project.ui.dali_commissioning import (
     DaliCommissioningPanel,
     _assignments_from,
@@ -182,13 +183,13 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
         channel=0, ecgs=[EcgState(slot=0, present=True, group_index=1, ets_ecg_index=0)]
     )
     state.group_edits = {0: 5}
-    state.scene_edits = {2: {4: 128}}
+    state.scene_edits = {2: {5: 128}}
     if operation == "groups":
         panel._start_program_groups(device, key)
     else:
         panel._start_program_scenes(device, key)
     state.group_edits[0] = 9
-    state.scene_edits[2][4] = 200
+    state.scene_edits[2][5] = 200
 
     async def write_scenes(scenes, *, levels_only):
         assert levels_only
@@ -210,7 +211,7 @@ def test_persistence_uses_only_completed_operation_snapshot(operation):
         assert assignments == []
         assert scenes[0].values[0].level == 128
     assert state.group_edits == {0: 9}
-    assert state.scene_edits == {2: {4: 200}}
+    assert state.scene_edits == {2: {5: 200}}
     assert not state.persist_pending
 
 
@@ -334,7 +335,7 @@ def test_assignments_from_applies_group_edits() -> None:
 
 
 def test_scenes_from_builds_sorted_values_and_skips_empty() -> None:
-    scenes = _scenes_from({0: {5: 254, 2: 100}, 1: {}})
+    scenes = _scenes_from({0: {5: 254, 2: 100, 7: 3}, 1: {}, 2: {7: 3}}, [2, 5])
     assert scenes == [
         Scene(
             index=0,
@@ -344,7 +345,7 @@ def test_scenes_from_builds_sorted_values_and_skips_empty() -> None:
                 SceneValue(scene=0, target_index=5, level=254),
             ],
         )
-    ]  # scene 1 (empty) dropped, values sorted by group
+    ]  # scene 1 (empty) and the levels of group 7 dropped, values sorted by group
 
 
 def test_new_scan_clears_stale_group_edits() -> None:
@@ -559,6 +560,7 @@ def _gateway(app_id: str) -> Any:
 
 def _blob_project(device: Any, blob: bytes | None, saved: list[bytes]) -> Any:
     return SimpleNamespace(
+        dali_lamps=LampNumbers(),
         find_device_by_node_id=lambda node_id: device,
         device_binary_data=lambda device, name: blob,
         get_project_metadata=lambda: SimpleNamespace(name="Project"),
@@ -661,7 +663,7 @@ def test_the_tab_saves_the_gateway_scenes_of_a_new_blob() -> None:
     )
     key = panel._key(device)
     state = panel._state(key, 0)
-    state.scan = DaliBusState(channel=0)
+    state.scan = DaliBusState(channel=0, ecgs=[EcgState(0, True, group_index=4)])
     state.scene_edits = {2: {4: 128}}
     panel._start_program_scenes(device, key)
 

@@ -5,7 +5,7 @@ from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_LZMA, ZipFile
 
 import pytest
 from xknx.exceptions import ManagementConnectionError
@@ -163,6 +163,35 @@ def test_import_keeps_only_metadata_and_requires_blacklist():
     ):
         with pytest.raises(ValueError):
             import_catalog(bad, "bad")
+
+
+@pytest.mark.parametrize("method", [ZIP_DEFLATED, ZIP_LZMA])
+@pytest.mark.parametrize(
+    "member", ["Databases/firmware_cache.xml", "Databases/blacklist_cache.xml"]
+)
+@pytest.mark.parametrize("in_app", [False, True])
+def test_damaged_compressed_catalog_is_reported(method, member, in_app):
+    """A compressed block that cannot be read is an error of its own in ``zlib`` and
+    ``lzma``, not one of the ZIP archive."""
+
+    def packed(data):
+        return archive([("Firmware.zip", data)]) if in_app else data
+
+    output = BytesIO()
+    with (
+        ZipFile(BytesIO(metadata_archive())) as source,
+        ZipFile(output, "w", method) as target,
+    ):
+        for name in source.namelist():
+            target.writestr(name, source.read(name))
+        start = target.getinfo(member).header_offset + 30 + len(member)
+    data = bytearray(output.getvalue())
+    assert len(import_catalog(packed(bytes(data)), "good").releases) == 1
+    # LZMA has a header of nine bytes in front.
+    start += 9 if method == ZIP_LZMA else 0
+    data[start : start + 12] = b"\xff" * 12
+    with pytest.raises(ValueError, match="Invalid firmware metadata"):
+        import_catalog(packed(bytes(data)), "damaged")
 
 
 def test_catalog_matching_blacklist_and_numeric_version_order():
