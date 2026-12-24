@@ -229,6 +229,18 @@ msgstr "Ni mogoče zagnati: ni povezave KNX. Povežite se s prehodom (meni {menu
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ni naloženo: naprava ne izvaja te konfiguracije, tudi če se njen pomnilnik ujema. Popolno programiranje naloži te dele:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Nič ni bilo primerjano, zato preizkus ne more povedati, ali se naprava ujema."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Vsega ni bilo mogoče primerjati. Primerjani podatki ne kažejo nobene nastavljene razlike."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekt ali naprava se je po začetku tega preizkusa spremenila. Za trenutni rezultat znova zaženite preizkus."
+
+msgid "Not fully read"
+msgstr "Ni v celoti prebrano"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Ujemanje: vsi primerjani pomnilniški bajti in lastnosti se ujemajo z napravo."
 
@@ -841,6 +853,13 @@ msgstr[0] "Ni spremenjeno v {count} kanalu: {channels}"
 msgstr[1] "Ni spremenjeno v {count} kanalih: {channels}"
 msgstr[2] "Ni spremenjeno v {count} kanalih: {channels}"
 msgstr[3] "Ni spremenjeno v {count} kanalih: {channels}"
+
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Ni spremenjeno v {count} napravi: {devices}"
+msgstr[1] "Ni spremenjeno v {count} napravah: {devices}"
+msgstr[2] "Ni spremenjeno v {count} napravah: {devices}"
+msgstr[3] "Ni spremenjeno v {count} napravah: {devices}"
 
 msgid "No matching parameter found in other channels"
 msgstr "V drugih kanalih ni ustreznega parametra"
@@ -1882,6 +1901,18 @@ msgstr "Programiraj skupine…"
 msgid "Scenes"
 msgstr "Scene"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Programirajo se samo označene vrednosti. Prehod vse druge ohrani nespremenjene."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Vrednosti skupin brez svetilke se ne programirajo: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Iskanje je pri teh številkah našel drugo svetilko ali nobene. Njihove spremembe skupin so bile zavržene: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Svetilke imajo zdaj morda nove naslove. Pred programiranjem skupin preiščite vodilo."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Za določitev scen zgoraj dodelite predstikalne naprave skupinam."
 
@@ -2128,6 +2159,9 @@ msgstr "Dodajanje segmenta"
 
 msgid "Create group address {address}"
 msgstr "Ustvarjanje skupinskega naslova {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Ustvarjanje skupinskega naslova {address} in povezava z {target}"
 
 msgid "Import group addresses"
 msgstr "Uvoz skupinskih naslovov"
@@ -2425,6 +2459,15 @@ msgstr "Kanal {n}"
 
 msgid "Program DCA State"
 msgstr "Programiraj stanje DCA"
+
+msgid "Program DCA State…"
+msgstr "Programiraj stanje DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programiram {device}? Konfiguracija DALI v napravi se zamenja s tisto, ki je shranjena v projektu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt se je spremenil, medtem ko je bilo vprašanje odprto. Nič ni bilo programirano. Poskusite znova."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Pošlje nastavitve naprav DALI prehodu kot vrednosti lastnosti."
@@ -3182,6 +3225,9 @@ msgstr "Naprava se ni odzvala ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Naprava na naslovu {address} je zavrnila povezavo. Morda je z njo povezan drug program. Poskusite znova čez trenutek."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Naprava na naslovu {address} potrjuje prejem, vendar ne odgovarja, zato naslov ni prost. Preverite, katera naprava je to, in jo znova zaženite ali uporabite drug naslov. Nato poskusite znova."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Naslov {address} že uporablja naprava, ki je ni mogoče programirati ({detail}). Preverite, katera naprava je to."
 
@@ -3378,6 +3424,16 @@ msgstr[0] "{count} skupinski naslov dodan v »{target}«."
 msgstr[1] "{count} skupinska naslova dodana v »{target}«."
 msgstr[2] "{count} skupinski naslovi dodani v »{target}«."
 msgstr[3] "{count} skupinskih naslovov dodanih v »{target}«."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Želite izbrisati »{name}« in vse naprave v tem elementu? To je mogoče razveljaviti."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "S tem se izbriše tudi ključ KNX Secure {count} naprave, ki je bila naložena varno. Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi. Shranite kopijo projekta ali napravo najprej izpraznite ali ponastavite."
+msgstr[1] "S tem se izbrišejo tudi ključi KNX Secure {count} naprav, ki so bile naložene varno. Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi. Shranite kopijo projekta ali te naprave najprej izpraznite ali ponastavite."
+msgstr[2] "S tem se izbrišejo tudi ključi KNX Secure {count} naprav, ki so bile naložene varno. Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi. Shranite kopijo projekta ali te naprave najprej izpraznite ali ponastavite."
+msgstr[3] "S tem se izbrišejo tudi ključi KNX Secure {count} naprav, ki so bile naložene varno. Brez svojega ključa je napravo mogoče znova uporabiti šele po ročni ponastavitvi. Shranite kopijo projekta ali te naprave najprej izpraznite ali ponastavite."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3823,6 +3879,18 @@ msgstr "Barva"
 
 msgid "Transparency"
 msgstr "Prosojnost"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Še ni shranjeno: {pages}. Te spremembe se izgubijo, ko se projekt ali urejevalnik zapre."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Shranjena stran se je medtem spremenila. Prepiši jo s svojimi spremembami ali jih zavrzi, da jo vidiš."
+
+msgid "Overwrite Stored Page"
+msgstr "Prepiši shranjeno stran"
+
+msgid "Discard Changes"
+msgstr "Zavrzi spremembe"
 
 msgid "Program Symbols…"
 msgstr "Programiraj simbole…"
@@ -4778,6 +4846,12 @@ msgstr "Aktiviran je način centralnega naslavljanja. Dodelitve skupin in posame
 msgid "Gateway commissioning is currently busy."
 msgstr "Zagon prehoda je trenutno zaseden."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Linija DALI je morda še vedno zaklenjena. Ko bo prehod dosegljiv, znova zaženite ukaz: ob koncu sprosti zaklep."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Iskanje je končano, vendar prehod ni sporočil, koliko naprav je našel. Pregled pokaže, kaj je na liniji."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "ID projekta na vodilu se razlikuje od shranjenega projekta. Potrdite pred prepisom."
 
@@ -5233,6 +5307,12 @@ msgstr "Ali želite vse parametre plošče ponastaviti na privzete vrednosti? Vs
 msgid "The panel is repaired."
 msgstr "Plošča je popravljena."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Sprememba odstrani te povezave skupinskih naslovov. Razveljavi jih obnovi."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Plošča se je medtem spremenila. Poskusite znova."
+
 msgid "There was nothing to repair."
 msgstr "Ničesar ni bilo treba popraviti."
 
@@ -5661,6 +5741,9 @@ msgstr "Nekatera področja se izgubijo, ker vseh novih področij ni bilo mogoče
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Nekatere naprave se izgubijo, ker njihovih komunikacijskih objektov ni mogoče povezati z razširjenimi skupinskimi naslovi."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Nekatere naprave se izgubijo, ker ni njihovih podatkov izdelka."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Nekatere linije se izgubijo, ker vseh novih linij ni bilo mogoče ustvariti."
 
@@ -5907,6 +5990,9 @@ msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Sprememba ni bila shranjena: drug urejevalnik je spremenil projekt {path}, odkar je bil odprt tukaj. Znova odprite projekt, da nadaljujete z njegovim trenutnim stanjem."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Ključa Tool Key, ki ga ima naprava zdaj, ni bilo mogoče shraniti v projekt {path}: med prenosom je drug urejevalnik odstranil napravo ali spremenil njen ključ in geslo projekta. Razveljavite to tam. Sicer bo naprava dosegljiva šele po ponastavitvi na tovarniške nastavitve."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."
 
@@ -5945,3 +6031,9 @@ msgstr "Projekta ni bilo mogoče zapisati v {home}: {error}\nVaše spremembe ost
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Datoteka {home} je bila med odprtim projektom spremenjena drugje, zato ni bila prepisana. Vaše spremembe ostanejo v lokalni kopiji urejevalnika. Znova odprite projekt in izberite eno od obeh različic."
+
+msgid "Linked: {addresses}"
+msgstr "Povezano: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Pari, ki že imajo skupen skupinski naslov, se izpustijo, razen če vnesete novega."

@@ -228,6 +228,8 @@ class MonitorService:
 
     def on_busmonitor_cemi(self, raw_cemi: bytes) -> None:
         """A frame of the bus monitor connection (L_Busmon.ind)."""
+        if not raw_cemi:
+            return
         channel = self.channels[MonitorKind.BUS]
         record = MonitorRecord(
             kind=RecordKind.TELEGRAM, ticks=self._clock(), raw=raw_cemi
@@ -693,9 +695,9 @@ class MonitorService:
             return False
         return self._send(address, GroupValueWrite(knx_value))
 
-    def send_payload(self, address: str, payload: DPTBinary | DPTArray) -> None:
-        """Send an already encoded value as a GroupValueWrite."""
-        self._send(address, GroupValueWrite(payload))
+    def send_payload(self, address: str, payload: DPTBinary | DPTArray) -> bool:
+        """Send an already encoded value as a GroupValueWrite; False when it was refused."""
+        return self._send(address, GroupValueWrite(payload))
 
     def send_read(self, address: str) -> None:
         self._send(address, GroupValueRead())

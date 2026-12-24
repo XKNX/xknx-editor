@@ -418,6 +418,18 @@ msgstr[0] "{count} altă instalație din fișierul original nu a fost importată
 msgstr[1] "{count} alte instalații din fișierul original nu au fost importate ({files}). Dispozitivele și adresele lor de grup lipsesc aici și din orice export. Păstrați fișierul original."
 msgstr[2] "{count} de alte instalații din fișierul original nu au fost importate ({files}). Dispozitivele și adresele lor de grup lipsesc aici și din orice export. Păstrați fișierul original."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} dispozitiv din fișierul original nu a fost importat ({devices}). Lipsește aici și din orice export. Păstrați fișierul original."
+msgstr[1] "{count} dispozitive din fișierul original nu au fost importate ({devices}). Lipsesc aici și din orice export. Păstrați fișierul original."
+msgstr[2] "{count} de dispozitive din fișierul original nu au fost importate ({devices}). Lipsesc aici și din orice export. Păstrați fișierul original."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} dispozitiv a fost importat fără o parte din datele sale, care nu a putut fi citită ({devices}). Verificați-l înainte de a-l programa."
+msgstr[1] "{count} dispozitive au fost importate fără o parte din datele lor, care nu a putut fi citită ({devices}). Verificați-le înainte de a le programa."
+msgstr[2] "{count} de dispozitive au fost importate fără o parte din datele lor, care nu a putut fi citită ({devices}). Verificați-le înainte de a le programa."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Dispozitive fără loc în fișierul original, care au fost omise: {count}."
 
@@ -1875,6 +1887,9 @@ msgstr "{name} aparține proiectului deschis și nu este șters."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} nu a putut fi șters: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} nu poate fi folosit aici. Alegeți alt nume."
 
 msgid "Delete File"
 msgstr "Ștergere fișier"

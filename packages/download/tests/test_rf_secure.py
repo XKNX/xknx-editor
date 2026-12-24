@@ -196,17 +196,17 @@ async def test_the_address_it_has_is_not_written_again(
 async def test_an_address_in_use_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
     xknx, device = _bus(monkeypatch, TOOL_KEY, [_DEVICE])
 
-    async def in_use() -> bool:
-        return True
+    async def in_use() -> AddressInUseError:
+        return AddressInUseError("in use")
 
-    with pytest.raises(AddressInUseError):
+    with pytest.raises(AddressInUseError, match="in use"):
         await rf.secure_addresses_by_serial_number(
             xknx,
             SERIAL,
             _NEW,
             _security(TOOL_KEY),
             domain_address=DOMAIN_ADDRESS,
-            address_in_use=in_use,
+            in_use=in_use,
         )
     assert device.received == [
         apci.DomainAddressSerialNumberWrite(

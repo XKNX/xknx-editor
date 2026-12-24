@@ -129,16 +129,19 @@ def test_link_all_creates_the_previewed_pairs_in_one_undo_step(
     target, first, second = [
         co for co in proj.devices[0].get_visible_com_objects() if co.db_id is not None
     ][:3]
+    node = proj.devices[0].node_id
     assert proj.create_group_address("0/0/1", "Hall") is not None
     panel._name_template = "Hall"  # pyright: ignore[reportPrivateUsage]
     panel._rows2.extend(  # pyright: ignore[reportPrivateUsage]
         [
-            _Row("Device", first, target_co=target),
-            _Row("Device", target),
+            _Row("Device", first, target_co=target, node_id=node, target_node=node),
+            _Row("Device", target, node_id=node),
             _Row(
                 "Device",
                 second,
                 target_co=target,
+                node_id=node,
+                target_node=node,
                 ga_addr="0/0/2",
                 ga_name="Landing",
             ),
@@ -147,7 +150,7 @@ def test_link_all_creates_the_previewed_pairs_in_one_undo_step(
     hints: list[str] = []
     begin_tab_item = imgui.begin_tab_item
 
-    def field(_id: str, hint: str, value: str) -> tuple[bool, str]:
+    def field(_id: str, hint: str, value: str, *_args: object) -> tuple[bool, str]:
         hints.append(value or hint)
         return False, value
 

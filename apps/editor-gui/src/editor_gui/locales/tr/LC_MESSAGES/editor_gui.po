@@ -387,6 +387,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "Orijinal dosyadaki {count} kurulum daha içe aktarılmadı ({files}). Bu kurulumun cihazları ve grup adresleri burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
 msgstr[1] "Orijinal dosyadaki {count} kurulum daha içe aktarılmadı ({files}). Bu kurulumların cihazları ve grup adresleri burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "Orijinal dosyadaki {count} cihaz içe aktarılmadı ({devices}). Burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
+msgstr[1] "Orijinal dosyadaki {count} cihaz içe aktarılmadı ({devices}). Burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} cihaz, okunamayan bazı verileri olmadan içe aktarıldı ({devices}). Programlamadan önce kontrol edin."
+msgstr[1] "{count} cihaz, okunamayan bazı verileri olmadan içe aktarıldı ({devices}). Programlamadan önce kontrol edin."
+
 msgid "For example: {examples}"
 msgstr "Örneğin: {examples}"
 
@@ -1784,6 +1794,9 @@ msgstr "{name} açık projeye ait olduğundan silinmez."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} silinemedi: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} burada kullanılamaz. Başka bir ad seçin."
 
 msgid "Delete File"
 msgstr "Dosyayı Sil"

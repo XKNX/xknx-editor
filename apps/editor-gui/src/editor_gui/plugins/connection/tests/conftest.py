@@ -94,6 +94,17 @@ class FakeInterface:
         self.written: list[USBTransferFrame] = []
         self.unplugged = threading.Event()
         self.open_count = 0
+        # handles open at the moment
+        self.handles = 0
+        # why the operating system doesn't let the interface be opened (None: it does), and
+        # whether it lets only one program have it open
+        self.open_error: Exception | None = None
+        self.exclusive = False
+        # set while opening and closing go on (cleared: they wait in their worker thread)
+        self.open_gate = threading.Event()
+        self.open_gate.set()
+        self.close_gate = threading.Event()
+        self.close_gate.set()
         self._incoming: queue.Queue[bytes] = queue.Queue()
         self._assembler = ReportAssembler()
 
@@ -294,7 +305,13 @@ class FakeHIDDevice:
         interface = self._module.interfaces.get(path)
         if interface is None or interface.unplugged.is_set():
             raise OSError("open failed")
+        interface.open_gate.wait(5)
+        if interface.open_error is not None:
+            raise interface.open_error
+        if interface.exclusive and interface.handles:
+            raise OSError("open failed")
         interface.open_count += 1
+        interface.handles += 1
         self._interface = interface
 
     def read(self, max_length: int, timeout_ms: int = 0) -> list[int]:
@@ -312,6 +329,10 @@ class FakeHIDDevice:
         if self._module.close_error:
             raise OSError("close failed")
         self._module.closed += 1
+        interface, self._interface = self._interface, None
+        if interface is not None:
+            interface.close_gate.wait(5)
+            interface.handles -= 1
 
 
 class FakeHIDDeviceWithOutputReport(FakeHIDDevice):
@@ -398,3 +419,5 @@ def fake_hid(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeHIDModule]:
     yield module
     for interface in module.interfaces.values():
         interface.unplugged.set()
+        interface.open_gate.set()
+        interface.close_gate.set()

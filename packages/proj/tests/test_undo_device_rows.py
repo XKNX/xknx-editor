@@ -1,6 +1,6 @@
 """Undo and redo of a step that changes the group objects, module instances or parameters of a
 device more than once. The events of a step share one transaction, so each has to see the rows as
-the event before it left them."""
+the event before it left them. Also the redo of a step whose row ids others have taken since."""
 
 # pyright: reportPrivateUsage=false
 
@@ -193,3 +193,70 @@ def test_a_step_that_changes_device_rows_twice_is_undone_and_redone(
         assert project.rows() == after
     else:
         alternate()
+
+
+@pytest.mark.parametrize("count", [1, 2], ids=["one parameter", "two in one step"])
+@pytest.mark.parametrize("number", [9, 2], ids=["another value", "the same value"])
+def test_new_parameters_are_redone_after_calculated_values_took_their_ids(
+    project: _Project, count: int, number: int
+) -> None:
+    def values() -> dict[str, str]:
+        rows = project.rows()["parameters"]
+        return {row["ref_id"]: row["value"] for row in rows}
+
+    before = values()
+    entered = {f"{_APP}_P-{n}_R-{n}": "1" for n in range(2, 2 + count)}
+    start = project.svc.cursor(project.pid)
+    for ref_id, value in entered.items():
+        project.svc.set_parameter(project.pid, project.device, ref_id, value)
+    project.svc.group_since(project.pid, start, "Both")
+    assert project.store.undo()
+
+    # What an undo calculates anew is stored as no step, under the ids that are free now.
+    calculated = {f"{_APP}_P-{number}_R-{number}": "7"}
+    project.svc.store_calculated_parameters(
+        project.pid,
+        project.device,
+        [(ref_id, None, value) for ref_id, value in calculated.items()],
+    )
+    for _ in range(2):
+        assert project.store.redo()
+        assert values() == before | calculated | entered
+        # Takes its own rows and values back, not the calculated one.
+        assert project.store.undo()
+        assert values() == before | calculated
+
+
+def test_a_step_leaves_the_group_object_a_calculation_added_since(
+    project: _Project,
+) -> None:
+    def refs() -> list[str]:
+        return [row["ref_id"] for row in project.rows()["com_objects"]]
+
+    target: list[tuple[str, str | None]] = [
+        (f"{_APP}_O-{n}_R-{n}", None) for n in (1, 2, 3)
+    ]
+    project.svc.set_parameters(
+        project.pid,
+        project.device,
+        [(f"{_APP}_P-2_R-2", "1")],
+        com_object_target=target,
+        app_program_id=_APP,
+    )
+    assert project.store.undo()
+    # The calculation takes the ids of the step's parameter and of its group object.
+    project.svc.store_calculated_parameters(
+        project.pid,
+        project.device,
+        [(f"{_APP}_P-9_R-9", None, "7")],
+        com_object_target=target,
+        app_program_id=_APP,
+    )
+    after = [ref for ref, _ in target]
+    assert refs() == after
+    for _ in range(2):
+        assert project.store.redo()
+        assert refs() == after
+        # The step added no group object this time.
+        assert project.store.undo()
+        assert refs() == after
