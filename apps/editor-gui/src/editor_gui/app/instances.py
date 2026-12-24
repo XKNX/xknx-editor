@@ -330,7 +330,14 @@ class InstancesMixin(Declared):
         below it."""
         title = f"{S.EXIT_PENDING_TITLE}{_EXIT_QUESTION}"
         pending = self._operations_pending()
-        self._exit_requested = self._exit_requested and pending
+        if self._exit_requested and not pending:
+            self._exit_requested = False
+            update = self._take_finish_update()
+            if update is not None:
+                update(False)
+                self._log.warning(
+                    "update not installed, as bus operations were running; it can be now"
+                )
         if self._exit_requested and _in_topmost_dialog(_EXIT_QUESTION):
             imgui.open_popup(title)
         if not begin_dialog(title, width=480.0):
@@ -344,9 +351,12 @@ class InstancesMixin(Declared):
         if imgui.is_window_appearing():
             # The Enter that chose File > Exit in this frame does not answer the question.
             clicked = None
-        if clicked == 0:
-            hello_imgui.get_runner_params().app_shall_exit = True
         if clicked is not None or not pending:
             self._exit_requested = False
+            update = self._take_finish_update()
+            if update is not None:
+                update(clicked == 0)
+            elif clicked == 0:
+                hello_imgui.get_runner_params().app_shall_exit = True
             imgui.close_current_popup()
         end_dialog()

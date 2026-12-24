@@ -1813,6 +1813,9 @@ msgstr "{name} належить до відкритого проєкту і не
 msgid "{name} could not be deleted: {error}"
 msgstr "Не вдалося видалити {name}: {error}"
 
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Назву {name} тут не можна використати. Виберіть іншу назву."
+
 msgid "Delete File"
 msgstr "Видалення файлу"
 

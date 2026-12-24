@@ -444,11 +444,13 @@ class CarelMixin(Declared):
     ) -> int:
         """Import a variable file (``.2cf``) with its translations (``.2ct``, None without):
         every datapoint is deleted (asks first when there are any), the crosstable (1..5,
-        None: none chosen) moves addresses of a file that asks for one. The number of
-        variables imported."""
+        None: none chosen) moves addresses of a file that asks for one. A file without
+        variables is refused. The number of variables imported."""
         self._carel_device(node_id)
         try:
             file = parse_2cf(variables_file)
+            if not file.variables:
+                raise ValueError("The .2cf file has no variables")
             languages = (
                 parse_2ct(translations_file)
                 if translations_file is not None
@@ -456,8 +458,12 @@ class CarelMixin(Declared):
             )
         except ValueError as exc:
             raise ValueError(S.FILE_UNREADABLE.format(error=exc)) from exc
-        if self.carel(node_id).datapoints:
-            self._carel_confirm(confirmed, S.WARNING, S.CONFIRM_IMPORT)
+        if points := self.carel(node_id).datapoints:
+            device = self._carel_device(node_id)
+            question = S.CONFIRM_IMPORT
+            if any(self._carel_links(device, p.number) for p in points):
+                question = f"{S.CONFIRM_REMOVE_LINKS}\n\n{question}"
+            self._carel_confirm(confirmed, S.WARNING, question)
 
         def change(
             plan: gateway.Plan, count: int

@@ -160,10 +160,14 @@ async def test_the_connection_is_closed_before_the_decoding(
     async def read(*_args: Any, **_kwargs: Any) -> Any:
         events.append("read")
         return SimpleNamespace(
-            device_address=None, group_addresses=[], links=[], group_objects={}
+            device_address=None,
+            group_addresses=[],
+            links=[],
+            group_objects={},
+            unread=(),
         )
 
-    async def read_properties(*_args: Any) -> dict[Any, bytes]:
+    async def read_properties(*_args: Any, **_kwargs: Any) -> dict[Any, bytes]:
         events.append("read")
         return {}
 
@@ -203,10 +207,14 @@ async def test_addin_read_finishes_before_disconnect_and_survives_search(monkeyp
 
     async def read(*args, **_kwargs):
         return SimpleNamespace(
-            device_address=None, group_addresses=[], links=[], group_objects={}
+            device_address=None,
+            group_addresses=[],
+            links=[],
+            group_objects={},
+            unread=(),
         )
 
-    async def properties(*args):
+    async def properties(*args, **_kwargs):
         return {}
 
     async def descriptor(self):
@@ -262,10 +270,14 @@ async def test_the_factory_image_is_searched_with_and_kept_to_search_again(
 
     async def read(*_args: Any, **_kwargs: Any) -> Any:
         return SimpleNamespace(
-            device_address=None, group_addresses=[], links=[], group_objects={}
+            device_address=None,
+            group_addresses=[],
+            links=[],
+            group_objects={},
+            unread=(),
         )
 
-    async def read_properties(*_args: Any) -> dict[Any, bytes]:
+    async def read_properties(*_args: Any, **_kwargs: Any) -> dict[Any, bytes]:
         return {(52, None, 51, 0): b""}
 
     async def read_indices(*_args: Any) -> dict[tuple[int, int], int]:

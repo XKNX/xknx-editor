@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import time
+from collections.abc import Callable, Generator, Iterable
 from threading import Event
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp.exceptions import ToolError
 
@@ -18,7 +20,12 @@ from editor_gui.plugins.home_assistant.imports import (
     HomeAssistantSpace,
 )
 from editor_gui.plugins.home_assistant.service import EntityRow
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    ProjectBusyError,
+    make_tool,
+    require_project,
+)
 from xknxeditor.proj.core.addressing import format_ga
 from xknxeditor.proj.core.xknxproject_formats import (
     INSTALLED_VERSION,
@@ -45,6 +52,15 @@ def _items(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return {"items": rows, "count": len(rows)}
 
 
+def _refuse_unknown[K: (int, str)](
+    wanted: Iterable[K] | None, known: Iterable[K], what: str
+) -> None:
+    """Raise a ToolError naming the ``wanted`` ones that are not ``known``."""
+    unknown = sorted(set(wanted or ()) - set(known))
+    if unknown:
+        raise ToolError(f"{what}: {', '.join(map(str, unknown))}")
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
 
@@ -52,6 +68,56 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not host.home_assistant() or ctx.home_assistant is None:
             raise ToolError("the editor does not run inside Home Assistant")
         return ctx.home_assistant
+
+    def wait[A](
+        generation: int, answer: Callable[[HomeAssistantService], A | None]
+    ) -> A:
+        """What ``answer`` returns once it is not None, asked again and again; ``generation``
+        is the connection (``link_generation``) the request was sent over."""
+
+        def ask() -> A | None:
+            ha = service()
+            # A request of a lost connection is forgotten, which must not look like an answer.
+            if ha.link_generation != generation:
+                raise ToolError(
+                    "the connection to Home Assistant was lost before it answered; it may "
+                    "have done it nevertheless"
+                )
+            return answer(ha)
+
+        deadline = time.monotonic() + _SEND_TIMEOUT
+        while time.monotonic() < deadline:
+            # The request is sent already: a busy project only delays the answer.
+            with contextlib.suppress(ProjectBusyError):
+                if (found := ctx.run_locked(ask)) is not None:
+                    return found
+            time.sleep(_POLL_SECONDS)
+        raise ToolError("Home Assistant did not answer in time")
+
+    @contextlib.contextmanager
+    def listening(
+        name: Literal["on_history", "on_areas_applied", "on_entities_created"],
+        take: Callable[[Any], None],
+    ) -> Generator[None]:
+        """Call ``take`` with what the service tells ``name``, besides the window that listens
+        there, until the tool ends, also with an error."""
+        ha = service()
+        previous: Callable[[Any], None] | None = getattr(ha, name)
+
+        def both(value: Any) -> None:
+            if previous is not None:
+                previous(value)
+            take(value)
+
+        def stop() -> None:
+            if getattr(ha, name) is both:
+                setattr(ha, name, previous)
+
+        ctx.run_on_ui(lambda: setattr(ha, name, both))
+        try:
+            yield
+        finally:
+            ctx.run_on_ui(stop)
 
     def status() -> dict[str, Any]:
         ha = service()
@@ -114,27 +180,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         returns the state as home_assistant_status does."""
         require_project(ctx)
 
-        def _send() -> bool:
-            return service().send_now()
+        def _send() -> int | None:
+            ha = service()
+            return ha.link_generation if ha.send_now() else None
 
-        if not ctx.run_locked(_send):
+        generation = ctx.run_locked(_send)
+        if generation is None:
             current = ctx.run_locked(status)
             if current["unsupported"] is not None:
                 raise ToolError(current["unsupported"])
             raise ToolError(
                 f"the project cannot be sent now (state: {current['state']})"
             )
-        deadline = time.monotonic() + _SEND_TIMEOUT
-        while time.monotonic() < deadline:
-            current = ctx.run_locked(status)
-            if current["state"] not in ("building", "sending"):
-                if current["state"] == "failed":
-                    raise ToolError(
-                        f"Home Assistant did not take the project: {current['error']}"
-                    )
-                return current
-            time.sleep(_POLL_SECONDS)
-        raise ToolError("Home Assistant did not answer in time")
+
+        def _sent(_ha: HomeAssistantService) -> dict[str, Any] | None:
+            current = status()
+            return None if current["state"] in ("building", "sending") else current
+
+        current = wait(generation, _sent)
+        if current["state"] == "failed":
+            raise ToolError(
+                f"Home Assistant did not take the project: {current['error']}"
+            )
+        return current
 
     @tool("read")
     def home_assistant_group_address_usage(
@@ -180,35 +248,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("hours must be at least 1")
         loaded: list[int] = []
 
-        def _ask() -> bool:
+        def _ask() -> int:
             ha = service()
-            previous = ha.on_history
+            if not ha.request_history(hours):
+                raise ToolError(
+                    "Home Assistant cannot be asked now (not connected, or busy)"
+                )
+            return ha.link_generation
 
-            def take(telegrams: list[dict[str, Any]]) -> None:
-                if previous is not None:
-                    previous(telegrams)
-                loaded.append(len(telegrams))
-                ha.on_history = previous
+        def _loaded(ha: HomeAssistantService) -> int | None:
+            if ha.history_error is not None:
+                raise ToolError(
+                    f"the telegrams could not be loaded: {ha.history_error}"
+                )
+            return loaded[0] if loaded else None
 
-            ha.on_history = take
-            if ha.request_history(hours):
-                return True
-            ha.on_history = previous
-            return False
-
-        if not ctx.run_locked(_ask):
-            raise ToolError(
-                "Home Assistant cannot be asked now (not connected, or busy)"
-            )
-        deadline = time.monotonic() + _SEND_TIMEOUT
-        while time.monotonic() < deadline:
-            if loaded:
-                return {"loaded": loaded[0]}
-            error = ctx.run_locked(lambda: service().history_error)
-            if error is not None:
-                raise ToolError(f"the telegrams could not be loaded: {error}")
-            time.sleep(_POLL_SECONDS)
-        raise ToolError("Home Assistant did not answer in time")
+        with listening("on_history", lambda telegrams: loaded.append(len(telegrams))):
+            return {"loaded": wait(ctx.run_locked(_ask), _loaded)}
 
     def area_row(row: AreaRow) -> dict[str, Any]:
         planned = row.planned
@@ -252,46 +308,40 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         applied: list[int] = []
 
-        def _apply() -> bool:
+        def _apply() -> int:
             ha = service()
+            all_rows = ha.area_rows()
+            _refuse_unknown(
+                space_ids,
+                (r.planned.space_id for r in all_rows),
+                "no floor or area of home_assistant_areas has the space_id",
+            )
             rows = [
                 r
-                for r in ha.area_rows()
+                for r in all_rows
                 if r.state is not AreaState.LINKED
                 and (space_ids is None or r.planned.space_id in space_ids)
             ]
             if not rows:
                 raise ToolError("nothing to apply: every space is linked as it is here")
-            previous = ha.on_areas_applied
-
-            def take(changed: int) -> None:
-                applied.append(changed)
-                ha.on_areas_applied = previous
-                if previous is not None:
-                    previous(changed)
-
-            ha.on_areas_applied = take
-            if ha.apply_areas(rows):
-                return True
-            ha.on_areas_applied = previous
-            return False
-
-        if not ctx.run_locked(_apply):
-            raise ToolError(
-                "Home Assistant cannot be asked now (not connected, or busy)"
-            )
-        deadline = time.monotonic() + _SEND_TIMEOUT
-        while time.monotonic() < deadline:
-            if applied:
-                rows = ctx.run_locked(
-                    lambda: [area_row(r) for r in service().area_rows()]
+            if not ha.apply_areas(rows):
+                raise ToolError(
+                    "Home Assistant cannot be asked now (not connected, or busy)"
                 )
-                return {"changed": applied[0], **_items(rows)}
-            error = ctx.run_locked(lambda: service().areas_error)
-            if error is not None:
-                raise ToolError(f"Home Assistant did not take them: {error}")
-            time.sleep(_POLL_SECONDS)
-        raise ToolError("Home Assistant did not answer in time")
+            return ha.link_generation
+
+        def _applied(ha: HomeAssistantService) -> dict[str, Any] | None:
+            if ha.areas_error is not None:
+                raise ToolError(f"Home Assistant did not take them: {ha.areas_error}")
+            if not applied:
+                return None
+            return {
+                "changed": applied[0],
+                **_items([area_row(r) for r in ha.area_rows()]),
+            }
+
+        with listening("on_areas_applied", applied.append):
+            return wait(ctx.run_locked(_apply), _applied)
 
     def space_to_add(space: HomeAssistantSpace) -> dict[str, Any]:
         return {
@@ -339,9 +389,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _add() -> dict[str, Any]:
             ha = service()
-            spaces = [
-                s for s in ha.spaces_to_add() if ha_ids is None or s.ha_id in ha_ids
-            ]
+            missing = ha.spaces_to_add()
+            _refuse_unknown(
+                ha_ids,
+                (s.ha_id for s in missing),
+                "not among those of home_assistant_spaces_to_add",
+            )
+            spaces = [s for s in missing if ha_ids is None or s.ha_id in ha_ids]
             if not spaces:
                 raise ToolError(
                     "nothing to add: the project has a space for each of them"
@@ -394,9 +448,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ha = service()
             style = ctx.api.project.group_address_style
             wanted = set(group_addresses) if group_addresses is not None else None
+            missing = ha.addresses_to_add()
+            _refuse_unknown(
+                wanted,
+                (format_ga(a.raw, style) for a in missing),
+                "not among those of home_assistant_group_addresses_to_add",
+            )
             addresses = [
                 a
-                for a in ha.addresses_to_add()
+                for a in missing
                 if wanted is None or format_ga(a.raw, style) in wanted
             ]
             if not addresses:
@@ -518,23 +578,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     def checked_rows() -> list[EntityRow]:
         """The rows once Home Assistant has checked them."""
-        deadline = time.monotonic() + _SEND_TIMEOUT
 
-        def ask() -> list[EntityRow] | None:
-            ha = service()
+        def checked(ha: HomeAssistantService) -> list[EntityRow] | None:
             rows = ha.entity_rows()
             # Those of Home Assistant's suggestions once they are there.
             if not ha.function_suggestions_pending:
                 ha.check_entities(rows)
                 if not rows or ha.entities_checked(rows):
                     return rows
+                if not ha.connected:
+                    raise ToolError("Home Assistant's integration is not connected")
             return None
 
-        while time.monotonic() < deadline:
-            if (rows := ctx.run_locked(ask)) is not None:
-                return rows
-            time.sleep(_POLL_SECONDS)
-        raise ToolError("Home Assistant did not answer in time")
+        return wait(ctx.run_locked(lambda: service().link_generation), checked)
+
+    def refuse_unknown_functions(
+        function_ids: list[int] | None, rows: list[EntityRow]
+    ) -> None:
+        _refuse_unknown(
+            function_ids,
+            (r.candidate.function_id for r in rows),
+            "home_assistant_entities has no entity for the function_id",
+        )
 
     @tool("read", open_world=True)
     def home_assistant_entities() -> dict[str, Any]:
@@ -553,7 +618,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         existing_entity_ids, reason, source ("home_assistant" or "editor": who made it),
         unmatched (what of the function Home Assistant could not use)}. state: "new" (Home
         Assistant takes it), "existing" (an entity uses its address already), "created"
-        (entity_id), "not_possible" (reason). suggestions: {source (of the items), supported
+        (entity_id), "changed" (created, but its function has other group addresses now:
+        home_assistant_update_entities), "changed_not_downloaded" (the same, and devices of the
+        function have links to download first), "not_possible" (reason). suggestions: {source (of the items), supported
         (the KNX integration has function suggestions), hints (what it says about the
         functions, e.g. {state: "ok"}), error (why its suggestions could not be read)}."""
         require_project(ctx)
@@ -573,9 +640,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and the rows as home_assistant_entities gives them, with a reason for each one that was
         not created."""
         require_project(ctx)
+        checked = checked_rows()
+        refuse_unknown_functions(function_ids, checked)
         rows = [
             r
-            for r in checked_rows()
+            for r in checked
             if r.check == ""
             and r.created is None
             and not r.existing
@@ -585,49 +654,53 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("nothing to create: no new entity among them")
         done: list[int] = []
 
-        def _create() -> bool:
+        def _create() -> int:
             ha = service()
-            previous = ha.on_entities_created
+            if not ha.create_entities(rows):
+                raise ToolError(
+                    "Home Assistant cannot be asked now (not connected, or busy)"
+                )
+            return ha.link_generation
 
-            def take(count: int) -> None:
-                done.append(count)
-                ha.on_entities_created = previous
-                if previous is not None:
-                    previous(count)
+        def _created(ha: HomeAssistantService) -> dict[str, Any] | None:
+            if not done:
+                return None
+            # The request as a whole failed.
+            if (error := ha.entity_errors.get("")) is not None:
+                raise ToolError(f"Home Assistant did not create them: {error}")
+            current = ha.entity_rows()
+            items = [entity_row(r) for r in current]
+            for item, row in zip(items, current, strict=True):
+                if (error := ha.entity_errors.get(row.candidate.key)) is not None:
+                    item["reason"] = error
+            return {"created": done[0], **_items(items)}
 
-            ha.on_entities_created = take
-            if ha.create_entities(rows):
-                return True
-            ha.on_entities_created = previous
-            return False
+        with listening("on_entities_created", done.append):
+            return wait(ctx.run_locked(_create), _created)
 
-        if not ctx.run_locked(_create):
-            raise ToolError(
-                "Home Assistant cannot be asked now (not connected, or busy)"
-            )
-        deadline = time.monotonic() + _SEND_TIMEOUT
-        while time.monotonic() < deadline:
-            if done:
-                errors = ctx.run_locked(lambda: dict(service().entity_errors))
-                current = ctx.run_locked(lambda: service().entity_rows())
-                items = [entity_row(r) for r in current]
-                for item, row in zip(items, current, strict=True):
-                    if (error := errors.get(row.candidate.key)) is not None:
-                        item["reason"] = error
-                return {"created": done[0], **_items(items)}
-            time.sleep(_POLL_SECONDS)
-        raise ToolError("Home Assistant did not answer in time")
+    def request(ask: Callable[[HomeAssistantService], bool]) -> None:
+        """Send a follow-up request with ``ask`` and wait until Home Assistant answered it;
+        raises its error."""
 
-    def wait_for_requests() -> None:
-        """Until Home Assistant answered the follow-up requests; raises its error."""
-        deadline = time.monotonic() + _SEND_TIMEOUT
-        while time.monotonic() < deadline:
-            if not ctx.run_locked(lambda: service().requesting):
-                if error := ctx.run_locked(lambda: service().request_error):
-                    raise ToolError(f"Home Assistant: {error}")
-                return
-            time.sleep(_POLL_SECONDS)
-        raise ToolError("Home Assistant did not answer in time")
+        def send() -> int:
+            ha = service()
+            # Not the error of an earlier request.
+            ha.request_error = None
+            if not ask(ha):
+                raise ToolError(
+                    ha.request_error
+                    or "Home Assistant cannot be asked now (not connected)"
+                )
+            return ha.link_generation
+
+        def answered(ha: HomeAssistantService) -> bool | None:
+            if ha.requesting:
+                return None
+            if ha.request_error:
+                raise ToolError(f"Home Assistant: {ha.request_error}")
+            return True
+
+        wait(ctx.run_locked(send), answered)
 
     @tool("write", open_world=True)
     def home_assistant_update_entities(
@@ -640,10 +713,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         them. Their names and the rest stay. Returns the rows as home_assistant_entities."""
         require_project(ctx)
 
-        def _update() -> bool:
+        def _update(ha: HomeAssistantService) -> bool:
+            current = ha.entity_rows()
+            refuse_unknown_functions(function_ids, current)
             rows = [
                 r
-                for r in service().entity_rows()
+                for r in current
                 if r.changed
                 and r.downloaded
                 and (function_ids is None or r.candidate.function_id in function_ids)
@@ -652,11 +727,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     "nothing to update: no changed entity with downloaded devices"
                 )
-            return service().update_entities(rows)
+            return ha.update_entities(rows)
 
-        if not ctx.run_locked(_update):
-            raise ToolError("Home Assistant cannot be asked now (not connected)")
-        wait_for_requests()
+        request(_update)
         return _items(
             [entity_row(r) for r in ctx.run_locked(lambda: service().entity_rows())]
         )
@@ -675,15 +748,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Functions…, Entities of Removed Functions); only those. Returns the orphans left."""
         require_project(ctx)
 
-        def _remove() -> bool:
-            keys = [key for key, eid in service().orphans() if eid in entity_ids]
+        def _remove(ha: HomeAssistantService) -> bool:
+            removable = ha.orphans()
+            _refuse_unknown(
+                entity_ids,
+                (eid for _key, eid in removable),
+                "no entity of a removed function",
+            )
+            keys = [key for key, eid in removable if eid in entity_ids]
             if not keys:
-                raise ToolError("none of them is an entity of a removed function")
-            return service().remove_entities(keys)
+                raise ToolError("pass at least one entity id")
+            return ha.remove_entities(keys)
 
-        if not ctx.run_locked(_remove):
-            raise ToolError("Home Assistant cannot be asked now (not connected)")
-        wait_for_requests()
+        request(_remove)
         orphans = ctx.run_locked(lambda: service().orphans())
         return _items([{"entity_id": entity_id} for _key, entity_id in orphans])
 
@@ -714,9 +791,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "date": date_address,
             "datetime": datetime_address,
         }
-        if not ctx.run_locked(lambda: service().set_time_server(addresses)):
-            raise ToolError("Home Assistant cannot be asked now (not connected)")
-        wait_for_requests()
+        request(lambda ha: ha.set_time_server(addresses))
         return served()
 
     @tool("destructive", open_world=True)
@@ -727,18 +802,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         holds that connection's keys). Returns {sent: true}."""
         require_project(ctx)
 
-        def _send() -> bool:
-            ha = service()
+        def _send(ha: HomeAssistantService) -> bool:
             if ha.keyring_refused is not None:
                 raise ToolError(ha.keyring_refused)
             return ha.send_keys()
 
-        if not ctx.run_locked(_send):
-            error = ctx.run_locked(lambda: service().request_error)
-            raise ToolError(
-                error or "Home Assistant cannot be asked now (not connected)"
-            )
-        wait_for_requests()
+        request(_send)
         return {"sent": True}
 
     @tool("read")

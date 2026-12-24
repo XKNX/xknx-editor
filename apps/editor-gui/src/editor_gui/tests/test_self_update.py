@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import io
 import re
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, ClassVar
 
 import pytest
@@ -118,3 +120,130 @@ def test_only_https_is_downloaded(tmp_path: Path):
     asset = ReleaseAsset("x.exe", "http://example.org/x.exe")
     with pytest.raises(ValueError):
         self_update.download(asset, tmp_path / "x.exe")
+
+
+_USER, _MACHINE = "HKCU", "HKLM"
+
+
+def _windows(
+    monkeypatch: pytest.MonkeyPatch,
+    folder: Path,
+    installed: dict[str, object],
+    *,
+    platform: str = "win32",
+    frozen: bool = True,
+) -> None:
+    """The app in ``folder``, with what each registry hive says about an installation."""
+
+    class Key:
+        def __init__(self, hive: str) -> None:
+            self.hive = hive
+
+        def __enter__(self) -> str:
+            return self.hive
+
+        def __exit__(self, *args: object) -> None: ...
+
+    def open_key(hive: str, path: str) -> Key:
+        assert path.endswith(f"{self_update.APP_ID}_is1")
+        if hive not in installed:
+            raise FileNotFoundError
+        return Key(hive)
+
+    def query(hive: str, name: str) -> tuple[object, int]:
+        assert name == "InstallLocation"
+        return installed[hive], 1
+
+    registry = SimpleNamespace(
+        HKEY_CURRENT_USER=_USER,
+        HKEY_LOCAL_MACHINE=_MACHINE,
+        OpenKey=open_key,
+        QueryValueEx=query,
+    )
+    monkeypatch.setitem(sys.modules, "winreg", registry)
+    executable = str(folder / "XKNX-Editor.exe")
+    fake = SimpleNamespace(platform=platform, frozen=frozen, executable=executable)
+    monkeypatch.setattr(self_update, "sys", fake)
+
+
+@pytest.mark.parametrize(
+    ("hives", "scope"),
+    [
+        ([_USER], "user"),
+        ([_MACHINE], "machine"),
+        ([], None),
+    ],
+)
+def test_an_installation_is_told_by_its_registry_key(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    hives: list[str],
+    scope: str | None,
+):
+    (tmp_path / "unins000.exe").touch()
+    _windows(monkeypatch, tmp_path, dict.fromkeys(hives, f"{tmp_path}/"))
+    assert self_update.installed_scope() == scope
+
+
+def test_a_key_of_another_folder_is_not_this_installation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    (tmp_path / "unins000.exe").touch()
+    other = str(tmp_path / "other")
+    _windows(monkeypatch, tmp_path, {_USER: other, _MACHINE: str(tmp_path)})
+    assert self_update.installed_scope() == "machine"
+    _windows(monkeypatch, tmp_path, {_USER: other, _MACHINE: 1})
+    assert self_update.installed_scope() is None
+
+
+@pytest.mark.parametrize(
+    ("platform", "frozen", "uninstaller"),
+    [
+        ("darwin", True, True),
+        ("linux", True, True),
+        ("win32", False, True),
+        ("win32", True, False),
+    ],
+    ids=["macOS", "Linux", "source run", "portable"],
+)
+def test_only_a_windows_installation_updates_itself(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    platform: str,
+    frozen: bool,
+    uninstaller: bool,
+):
+    if uninstaller:
+        (tmp_path / "unins000.exe").touch()
+    _windows(
+        monkeypatch,
+        tmp_path,
+        {_USER: str(tmp_path)},
+        platform=platform,
+        frozen=frozen,
+    )
+    assert self_update.installed_scope() is None
+
+
+@pytest.mark.parametrize("platform", ["win32", "darwin", "linux"])
+def test_the_installer_is_started_on_windows_only(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, platform: str
+):
+    runs: list[list[str]] = []
+
+    def popen(command: list[str], **_options: object) -> None:
+        runs.append(command)
+
+    fake = SimpleNamespace(
+        Popen=popen, DETACHED_PROCESS=8, CREATE_NEW_PROCESS_GROUP=512
+    )
+    monkeypatch.setattr(self_update, "subprocess", fake)
+    monkeypatch.setattr(self_update, "sys", SimpleNamespace(platform=platform))
+    setup = tmp_path / "setup.exe"
+    if platform == "win32":
+        self_update.start_installer(setup, ["/SILENT"])
+        assert runs == [[str(setup), "/SILENT"]]
+    else:
+        with pytest.raises(OSError):
+            self_update.start_installer(setup, ["/SILENT"])
+        assert runs == []
