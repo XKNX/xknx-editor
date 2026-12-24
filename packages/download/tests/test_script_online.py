@@ -28,8 +28,16 @@ from xknx.telegram.tpci import TConnect, TDataIndividual
 from xknxeditor.download import script_online
 from xknxeditor.download.connectionless import ConnectionlessManager
 from xknxeditor.download.script_online import OnlineHost, OnlineSession
-from xknxeditor.prod.script import AbortToken
-from xknxeditor.prod.script.errors import AbortRequested, HostError
+from xknxeditor.prod.script import AbortToken, ScriptContext
+from xknxeditor.prod.script.errors import (
+    COR_E_EXCEPTION,
+    COR_E_INVALIDOPERATION,
+    E_FAIL,
+    E_NOINTERFACE,
+    E_NOTIMPL,
+    AbortRequested,
+    HostError,
+)
 
 from .conftest import FakeDevice
 
@@ -388,3 +396,244 @@ def test_locate_uses_declared_objects_then_scans(
         host.read_function_property(255, 255, 0)
     assert err.value.number == -2147467262
     assert "System.Int32" in err.value.message
+
+
+class _EncodingDevice(FakeDevice):
+    """Encodes each request first, as the bus would: what does not fit is refused there."""
+
+    def __init__(self) -> None:
+        super().__init__(object_types={0: 0, 1: 6, 2: 6}, descriptor=0x07B0)
+        self.properties[(1, 60)] = b"\x01\x02"
+        self.memory.update({0x100: 5, 0x101: 6})
+
+    async def send_data(self, payload: APCI, wait_for_ack: bool = True) -> None:
+        payload.to_knx()
+        await super().send_data(payload, wait_for_ack)
+
+    async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+        payload.to_knx()
+        return await super().request(payload, expected)
+
+
+def _script(host: OnlineHost, call: str) -> str:
+    """What ``call`` gives a script: its result, or the number and text of its error."""
+    context = ScriptContext(
+        script="function f(online) { try { var r = "
+        + call
+        + '; return "ok " + r; } catch (e) { return e.number + " " + e.message; } }',
+        host=host.functions(),
+    )
+    return context.invoke("f", [{"$host": "online"}]).value
+
+
+@pytest.mark.parametrize(
+    ("call", "result"),
+    [
+        ("online.connect()", "ok undefined"),
+        ("online.readDeviceDescriptor0()", f"ok {0x07B0}"),
+        ("online.getMaxApduLength()", "ok 15"),
+        ("online.locateInterfaceObject(6, 2)", "ok 2"),
+        ("online.readProperty(1, 60, 0, 1, 1)", "ok 1,2"),
+        ('online.readProperty("1", "60", 0, "1", "1")', "ok 1,2"),
+        ("online.writeProperty(1, 60, 0, 1, 1, [7, 8], true)", "ok 7,8"),
+        ("online.writeProperty(1, 60, 0, 1, 1, [7, 264], false)", "ok 7,8"),
+        ("online.readMemory(256, 2)", "ok 5,6"),
+        ("online.readMemory(256, 0)", "ok "),
+        ("online.writeMemory(256, [9], true)", "ok undefined"),
+        ("online.writeMemory(256, [9], false)", "ok undefined"),
+        ("online.readUserMemory(256, 2)", "ok 5,6"),
+        ("online.writeUserMemory(256, [9], true)", "ok undefined"),
+        ("online.writeUserMemory(256, [9], false)", "ok undefined"),
+        ("online.readFunctionProperty(160, 1, [3])", "ok 0"),
+        ("online.invokeFunctionProperty(160, 1, [3])", "ok 0,3"),
+        ("online.invokeFunctionProperty(160, 1, null)", "ok 0"),
+        ("online.restart()", "ok undefined"),
+        ("online.disconnect()", "ok undefined"),
+    ],
+)
+def test_each_function_of_a_script(
+    loop: asyncio.AbstractEventLoop,
+    monkeypatch: pytest.MonkeyPatch,
+    call: str,
+    result: str,
+) -> None:
+    device = _EncodingDevice()
+    host, manager = _host(loop, monkeypatch, device)
+    if call != "online.connect()":
+        host.connect()
+    assert _script(host, call) == result
+    assert manager.opened == 1
+    if "Memory(256, [9]" in call:
+        assert device.memory[0x100] == 9
+    if "writeProperty" in call:
+        assert device.properties[(1, 60)] == b"\x07\x08"
+    if "restart" in call:
+        assert device.restarted
+    # A restart ends the connection, as the device drops it.
+    assert manager.closed == (call in ("online.restart()", "online.disconnect()"))
+
+
+_CAST = "Unable to cast object of type '{}' to type 'System.Byte[]'."
+_NO_COAP = "CoAP Operations can only be performed for IoT Devices."
+
+
+@pytest.mark.parametrize(
+    ("call", "error"),
+    [
+        ('writeProperty(1, 60, 0, 1, 1, "ab", true)', _CAST.format("System.String")),
+        ("writeMemory(256, 5, true)", _CAST.format("System.Int32")),
+        ("writeUserMemory(256, true, true)", _CAST.format("System.Boolean")),
+        ("readFunctionProperty(160, 1, 1.5)", _CAST.format("System.Double")),
+        ("invokeFunctionProperty(160, 1, {})", _CAST.format("System.Object")),
+        ('coapReadCollection("a")', _NO_COAP),
+        ('coapGet("a")', _NO_COAP),
+        ('coapPut("a", 1)', _NO_COAP),
+        ('coapPost("a", 1)', _NO_COAP),
+        # Only that it is an error a script can catch: no text of the reference tool is known.
+        ('readProperty("x", 60, 0, 1, 1)', None),
+        ("readProperty(null, 60, 0, 1, 1)", None),
+        ("readProperty(1, NaN, 0, 1, 1)", None),
+        ("readProperty(1, 300, 0, 1, 1)", None),
+        ("writeProperty(1, 60, 0, 1, 0, [1], true)", None),
+        ('writeProperty(1, 60, 0, 1, 1, ["x"], true)', None),
+        ('locateInterfaceObject("x", 1)', None),
+        ("readMemory(-1, 4)", None),
+        ("readMemory(256, -4)", None),
+        ("readMemory(16777216, 4)", None),
+        ("writeMemory(-5, [1], false)", None),
+        ("writeMemory(16777216, [1], false)", None),
+        ('readUserMemory("x", 1)', None),
+        ("writeUserMemory(16777216, [1], true)", None),
+        ("readFunctionProperty(160, 300, [1])", None),
+        ("invokeFunctionProperty(160, 300, [1])", None),
+        # The number of arguments.
+        ("readMemory(256)", "Invalid procedure call or argument"),
+        (
+            "readMemory(256, 1, 2)",
+            "Wrong number of arguments or invalid property assignment",
+        ),
+    ],
+)
+def test_wrong_arguments_send_nothing(
+    loop: asyncio.AbstractEventLoop,
+    monkeypatch: pytest.MonkeyPatch,
+    call: str,
+    error: str | None,
+) -> None:
+    device = _EncodingDevice()
+    memory, properties = dict(device.memory), dict(device.properties)
+    host, _ = _host(loop, monkeypatch, device)
+    host.connect()
+    sent = len(device.sent)
+    result = _script(host, f"online.{call}")
+    number, _, message = result.partition(" ")
+    if error is None:
+        assert (int(number), bool(message)) == (E_FAIL, True)
+    else:
+        assert message == error
+    if error is not None and error.startswith("Unable"):
+        assert int(number) == E_NOINTERFACE
+    if error == _NO_COAP:
+        assert int(number) == E_NOTIMPL
+    assert len(device.sent) == sent
+    assert (device.memory, device.properties) == (memory, properties)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "locateInterfaceObject(6, 1)",
+        "readFunctionProperty(160, 1, [])",
+        "invokeFunctionProperty(160, 1, [])",
+        "readProperty(1, 60, 0, 1, 1)",
+        "writeProperty(1, 60, 0, 1, 1, [1], true)",
+        "readMemory(256, 1)",
+        "writeMemory(256, [1], true)",
+        "readUserMemory(256, 1)",
+        "writeUserMemory(256, [1], true)",
+        "restart()",
+    ],
+)
+def test_after_disconnect_no_function_reaches_the_device(
+    loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch, call: str
+) -> None:
+    device = _EncodingDevice()
+    host, _ = _host(loop, monkeypatch, device)
+    host.connect()
+    host.disconnect()
+    sent = len(device.sent)
+    assert _script(host, f"online.{call}") == f"{COR_E_INVALIDOPERATION} Not connected"
+    assert len(device.sent) == sent
+
+
+def test_a_missing_object_is_an_error(
+    loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host, _ = _host(loop, monkeypatch, _EncodingDevice())
+    host.connect()
+    number, _, _text = _script(host, "online.locateInterfaceObject(6, 3)").partition(
+        " "
+    )
+    assert int(number) == COR_E_EXCEPTION
+
+
+def test_a_call_canceled_elsewhere_has_a_text(
+    loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Canceling(_EncodingDevice):
+        async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+            if isinstance(payload, PropertyValueRead) and payload.property_id == 60:
+                raise asyncio.CancelledError
+            return await super().request(payload, expected)
+
+    host, _ = _host(loop, monkeypatch, Canceling())
+    host.connect()
+    result = _script(host, "online.readProperty(1, 60, 0, 1, 1)")
+    assert result == f"{E_FAIL} The operation was canceled."
+
+
+def test_disconnect_waits_until_a_stopped_connect_has_closed(
+    loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The next operation starts after disconnect(), so the connection has to be closed then."""
+    closing = threading.Event()
+
+    async def run() -> tuple[bool, bool]:
+        opened, close = asyncio.Event(), asyncio.Event()
+        closed = False
+
+        class Slow(_EncodingDevice):
+            async def request(
+                self, payload: APCI, expected: type[APCI] | None
+            ) -> Telegram:
+                opened.set()
+                await asyncio.Event().wait()
+                raise AssertionError
+
+        class Manager(_Manager):
+            async def close(self) -> None:
+                nonlocal closed
+                closing.set()
+                await close.wait()
+                closed = True
+
+        manager = Manager(Slow())
+        monkeypatch.setattr(
+            script_online, "management_session", lambda *a, **k: manager
+        )
+        session = OnlineSession(None, DEVICE)  # type: ignore[arg-type]
+        connecting = asyncio.create_task(session.connect())
+        await opened.wait()
+        connecting.cancel()
+        while not closing.is_set():
+            await asyncio.sleep(0)
+        ending = asyncio.create_task(session.disconnect())
+        for _ in range(5):
+            await asyncio.sleep(0)
+        early = ending.done()
+        close.set()
+        await ending
+        return early, closed
+
+    result = asyncio.run_coroutine_threadsafe(run(), loop).result(30)
+    assert result == (False, True)
