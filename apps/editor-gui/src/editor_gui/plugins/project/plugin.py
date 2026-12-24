@@ -29,7 +29,6 @@ from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.extended_copy import (
-    MAX_NAME,
     CopyOptionsError,
     ExtendedCopyOptions,
     SourceKind,
@@ -130,6 +129,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.siemens_generic import (
     GenericView,
     Sources,
@@ -1128,7 +1128,8 @@ class ProjectPlugin:
         default template reproduces "Flur-Taster-TW 1-Switch"."""
         address = self._api.project.next_free_group_address() or ""
         values = self._ga_name_values(device, com_object)
-        return address, render_name_template(self.ga_name_template(), values)
+        name = render_name_template(self.ga_name_template(), values)
+        return address, name[:MAX_NAME]
 
     def _ga_name_values(self, device: "Device", com_object: Any) -> dict[str, object]:
         """Placeholder values for the group-address name template (see :mod:`ga_name_template`),
@@ -1242,7 +1243,8 @@ class ProjectPlugin:
             return None
         try:
             ga_id = self._api.project.create_group_address(
-                address.strip() or None, name.strip() or com_object.name
+                address.strip() or None,
+                (name.strip() or com_object.name)[:MAX_NAME],
             )
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
@@ -2199,6 +2201,7 @@ class ProjectPlugin:
                     address=start_address,
                 )
         created = 0
+        cut = False
         for i, co in enumerate(com_objects):
             if co.db_id is None:
                 continue
@@ -2219,6 +2222,9 @@ class ProjectPlugin:
                 co.db_id, ga_id, is_sending=not existing
             )
             created += 1
+            cut = cut or len(name) > MAX_NAME
+        if cut:
+            self._api.tell_refused(WIDGET_S.TEXT_CUT.format(limit=MAX_NAME))
         self._api.log.info(
             "auto-created group addresses",
             plugin="project",

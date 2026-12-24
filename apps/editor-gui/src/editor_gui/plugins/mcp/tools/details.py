@@ -43,6 +43,7 @@ from xknxeditor.proj.core.rich_text import (
     plain_text,
     rich_text_rtf_like,
 )
+from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -93,7 +94,7 @@ Status = Literal[
 Priority = Literal["Low", "High", "Alert"]
 BackboneMedium = Literal["IP", "TP"]
 # The project's name; the KNX project schema allows it fewer characters than the others.
-ProjectName = Annotated[str, Field(max_length=50)]
+ProjectName = Annotated[str, Field(max_length=MAX_PROJECT_NAME)]
 # The network latencies of the backbone's IP routing, in milliseconds.
 Latency = Literal[400, 1000, 2000, 4000, 8000]
 _MEDIA: dict[str, str] = {name: medium for medium, name in MEDIUM_NAMES.items()}

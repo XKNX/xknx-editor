@@ -47,7 +47,6 @@ from editor_gui.plugins.mcp.context import (
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
-from editor_gui.plugins.project.extended_copy import MAX_NAME
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
@@ -70,6 +69,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SpaceRuleError
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
@@ -2326,13 +2326,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         product data only exists for a newer ETS than the export format is for: that ETS rejects
         the whole project. Remove them or export for the newer ETS.
         ``import_notes`` (only when not empty) lists what the import of the project could not take
-        over, as in project_import_knxproj: the export can lack it too."""
+        over, as in project_import_knxproj: the export can lack it too.
+        ``long_names`` (only when not empty) lists {kind, element_id, name, length, limit} of the
+        names (also numbers, roles and texts) longer than a KNX project allows, e.g. kind "device
+        name" (element_id is null for the project's own); they are exported unchanged, and ETS may
+        not accept them. Shorten them."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
         unsigned_files: list[str] = []
         incompatible_devices: list[dict[str, Any]] = []
         import_notes: list[dict[str, Any]] = []
+        long_names: list[dict[str, Any]] = []
 
         def _export() -> None:
             from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -2362,6 +2367,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 binary_data_transform=binary_data_for_export,
             )
             import_notes.extend(notes_data(result.import_notes))
+            long_names.extend(
+                {
+                    "kind": text.kind,
+                    "element_id": text.element_id,
+                    "name": text.text,
+                    "length": len(text.text),
+                    "limit": text.limit,
+                }
+                for text in result.long_texts
+            )
+            if long_names:
+                warnings.append("the long_names are longer than a KNX project allows")
             if result.unverifiable_folders:
                 warnings.append(
                     "folders without a verifiable signature: "
@@ -2404,6 +2421,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             out["incompatible_devices"] = incompatible_devices
         if import_notes:
             out["import_notes"] = import_notes
+        if long_names:
+            out["long_names"] = long_names
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out

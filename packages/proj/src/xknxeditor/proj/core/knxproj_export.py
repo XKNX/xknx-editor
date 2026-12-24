@@ -122,6 +122,7 @@ from xknxeditor.proj.core.schema_attributes import (
     PROJECT_INFORMATION,
     known,
 )
+from xknxeditor.proj.core.text_limits import LongText, long_texts
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
     UNDEFINED_STATUS,
@@ -142,6 +143,11 @@ from xknxeditor.proj.models import (
 )
 
 logger = logging.getLogger(__name__)
+
+# The project schemas whose lines have segments.
+_SEGMENT_SCHEMAS = frozenset({"22", "23"})
+# How many of the names that are too long the message of an export has.
+_LONG_TEXTS_SHOWN = 5
 
 # A certificate signer turns the freshly computed folder signature into a project certificate.
 # Args: (pid, folder_signature_b64_bytes, project_name); returns the ``{pid}.certificate`` bytes,
@@ -227,7 +233,8 @@ class ExportResult:
     the KNX master-data version written. ``area_count``/``line_count`` describe the topology,
     ``com_object_link_count`` the group-object links written, ``floor_count``/``room_count`` the
     location spaces below buildings, and ``function_count`` the building functions.
-    ``product_prune`` reports the product data left out by ``remove_unused_products``.
+    ``product_prune`` reports the product data left out by ``remove_unused_products``. ``long_texts``
+    are the names longer than the project schema allows; they are written as they are.
     """
 
     schema: str
@@ -255,6 +262,7 @@ class ExportResult:
     room_count: int = 0
     function_count: int = 0
     product_prune: ProductPruneReport | None = None
+    long_texts: list[LongText] = field(default_factory=list[LongText])
 
     def __str__(
         self,
@@ -1068,6 +1076,7 @@ def export_knxproj(
             com_object_link_count = session.query(ComObjectLink).count()
             function_count = session.query(Function).count()
             project_name_out = project.name
+            too_long = long_texts(session, project, segments=schema in _SEGMENT_SCHEMAS)
             created_by, tool_version = _SCHEMA_TOOLS[schema]
             audit, missing_refs, signed, certificate = _Writer(
                 ns,
@@ -1113,6 +1122,17 @@ def export_knxproj(
             "export references %s, which is not in the bundled manufacturer data; ETS will reject "
             "the import (the device's product data is missing from the catalog bundle)",
             ref,
+        )
+    if too_long:
+        # Nobody's text is cut without asking: they are written as they are and named here.
+        texts = [str(text) for text in too_long]
+        more = len(texts) - _LONG_TEXTS_SHOWN
+        logger.warning(
+            "names longer than a KNX project allows were exported unchanged, ETS may not accept "
+            "them; shorten them: %s%s",
+            ", ".join(texts[:_LONG_TEXTS_SHOWN]),
+            f" and {more} more (see the log)" if more > 0 else "",
+            extra={"names": "; ".join(texts)} if more > 0 else None,
         )
     logger.debug(
         "export_knxproj done: %s (signed=%d unverifiable=%d missing_refs=%d)",
@@ -1164,6 +1184,7 @@ def export_knxproj(
         room_count=room_count,
         function_count=function_count,
         product_prune=prune_report,
+        long_texts=too_long,
     )
 
 
@@ -1843,7 +1864,7 @@ class _Writer:
         # differs from the written schema (a cross-schema export), only the captured device
         # attributes the written schema defines are written. Defaults to the written schema (all).
         self._source_schema = schema
-        self._uses_segments = schema in {"22", "23"}
+        self._uses_segments = schema in _SEGMENT_SCHEMAS
         # Trade@Context only exists from project/20 onward; the v10-v14 Trade_t binding has no such
         # attribute, so emitting it produces XML that fails schema-14 validation on re-read.
         self._trade_has_context = schema in {"20", "21", "22", "23"}

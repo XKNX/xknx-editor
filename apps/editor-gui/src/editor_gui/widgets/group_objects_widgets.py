@@ -33,6 +33,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
+from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import (
@@ -45,6 +46,7 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.tree import VisibleRows, row_height, tree_node
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 # One com-object → group-address link: (assignment_id, group_address_id, text, is_sending).
 GroupLink = tuple[int, int, str, bool]
@@ -1018,8 +1020,8 @@ class GroupObjectsTable:
         imgui.text_disabled(S.GA_CREATE_NEW)
         address = self._render_address_inputs()
         imgui.set_next_item_width(-1.0)
-        name_changed, self._create_name = imgui.input_text_with_hint(
-            "##newname", S.GA_CREATE_NAME_HINT, self._create_name
+        name_changed, self._create_name = limited_input(
+            "##newname", self._create_name, MAX_NAME, S.GA_CREATE_NAME_HINT
         )
         if name_changed:
             self._create_name_edited = True

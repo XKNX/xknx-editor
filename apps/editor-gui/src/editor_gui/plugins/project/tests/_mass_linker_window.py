@@ -94,7 +94,9 @@ class MassLinkerWindow:
 
         monkeypatch.setattr(imgui, "input_text", input_text)
 
-        def field(label: str, hint: str, value: str, *, result: Any) -> None:
+        def field(
+            label: str, hint: str, value: str, *_args: Any, result: Any, **_kwargs: Any
+        ) -> None:
             place(label)
             show(result[1] or hint)
             # By the cell too, as the id of a field says nothing about its row.

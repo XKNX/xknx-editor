@@ -150,7 +150,7 @@ def test_link_all_creates_the_previewed_pairs_in_one_undo_step(
     hints: list[str] = []
     begin_tab_item = imgui.begin_tab_item
 
-    def field(_id: str, hint: str, value: str) -> tuple[bool, str]:
+    def field(_id: str, hint: str, value: str, *_args: object) -> tuple[bool, str]:
         hints.append(value or hint)
         return False, value
 

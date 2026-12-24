@@ -42,11 +42,13 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import tree_node
 from editor_gui.widgets.x_button import x_button
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from editor_gui.device import ComObject, Device
@@ -1002,15 +1004,16 @@ class MassLinkerPanel:
                 )
             except (KeyError, IndexError, ValueError, AttributeError, TypeError):
                 base = row.co.name or f"GA {slot + 1}"
+            base = base[:MAX_NAME]
             # Make the name unique vs existing GAs AND earlier batch rows: suffix "(2)", "(3)",
             # ... and skip any suffix that is itself already taken (e.g. an existing "Foo (2)").
             if base.strip().lower() not in name_counts:
                 name = base
             else:
                 n = 2
-                while f"{base} ({n})".strip().lower() in name_counts:
+                while _numbered(base, n).strip().lower() in name_counts:
                     n += 1
-                name = f"{base} ({n})"
+                name = _numbered(base, n)
             name_counts[name.strip().lower()] = (
                 1  # reserve the chosen name for later rows
             )
@@ -1101,9 +1104,12 @@ class MassLinkerPanel:
         sees the address/name that will be created and can override it. Disabled until paired."""
         imgui.set_next_item_width(-1)
         imgui.begin_disabled(row.target_co is None or not enabled)
-        changed, value = imgui.input_text_with_hint(
-            ident, suggestion, getattr(row, attr)
-        )
+        if attr == "ga_name":
+            changed, value = limited_input(ident, row.ga_name, MAX_NAME, suggestion)
+        else:
+            changed, value = imgui.input_text_with_hint(
+                ident, suggestion, getattr(row, attr)
+            )
         if changed:
             setattr(row, attr, value)
         imgui.end_disabled()
@@ -1516,6 +1522,12 @@ def _guide(intro: str, steps: list[str]) -> None:
         imgui.text_wrapped(step)
     imgui.pop_style_color()
     imgui.spacing()
+
+
+def _numbered(name: str, number: int) -> str:
+    """``name`` with a number to tell it from others, no longer than a name may be."""
+    suffix = f" ({number})"
+    return name[: MAX_NAME - len(suffix)] + suffix
 
 
 def _button_names() -> dict[str, str]:
