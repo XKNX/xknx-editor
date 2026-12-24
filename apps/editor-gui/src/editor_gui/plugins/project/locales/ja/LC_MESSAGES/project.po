@@ -6285,3 +6285,23 @@ msgstr "インターフェースとの接続が切断されました。接続を
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "エディターが把握しているのはプロジェクトの内容だけです。可視化ソフトなど、別のプログラムがこれらのアドレスを使用している可能性があります。"
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "フラグ {flag} をオン: {count}件のグループ・オブジェクト"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "フラグ {flag} をオフ: {count}件のグループ・オブジェクト"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "優先を設定: {count}件のグループ・オブジェクト → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "優先をリセット: {count}件のグループ・オブジェクト"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "フラグがロックされているため、{count}件のグループ・オブジェクトを除外しました。"

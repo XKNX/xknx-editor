@@ -6366,3 +6366,28 @@ msgstr "Forbindelsen til grensesnittet ble brutt. Gjenopprett den og prøv igjen
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "Editoren kjenner bare det som er i prosjektet. Et annet program, for eksempel en visualisering, kan fortsatt bruke en av disse adressene."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Slå på flagg {flag} for {count} gruppeobjekt"
+msgstr[1] "Slå på flagg {flag} for {count} gruppeobjekter"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Slå av flagg {flag} for {count} gruppeobjekt"
+msgstr[1] "Slå av flagg {flag} for {count} gruppeobjekter"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Angi prioritet for {count} gruppeobjekt til {value}"
+msgstr[1] "Angi prioritet for {count} gruppeobjekter til {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Tilbakestill prioritet for {count} gruppeobjekt"
+msgstr[1] "Tilbakestill prioritet for {count} gruppeobjekter"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} gruppeobjekt ble utelatt fordi flagget er låst."
+msgstr[1] "{count} gruppeobjekter ble utelatt fordi flagget deres er låst."
