@@ -54,7 +54,7 @@ def test_every_directly_stored_value_changes_the_digest(tmp_path: Path) -> None:
     svc.ensure_ip_secrets(pid, device, [_BUS_INTERFACE])
     assert changed()
     # What a download leaves in the device: without it the project is locked out of the device.
-    svc.set_tool_key_loaded(pid, device)
+    svc.set_tool_key_loaded(pid, device, bytes(range(16)))
     assert changed()
     svc.set_device_sequence_number(pid, device, 42)
     assert changed()

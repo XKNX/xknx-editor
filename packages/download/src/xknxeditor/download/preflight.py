@@ -35,7 +35,8 @@ def _changed_ranges(current: bytes, planned: bytes) -> tuple[ByteRange, ...]:
     The device's length is authoritative: beyond it, a planned octet counts as a
     change only when it is non-zero. Trailing zero padding (a property carried at
     its maximum element size while the device stores a shorter value) is therefore
-    not reported as a change. Memory diffs read the same length and are unaffected.
+    not reported as a change. Memory the device did not return is told by
+    :attr:`SegmentDiff.unread_bytes`.
     """
     ranges: list[ByteRange] = []
     run_start: int | None = None
@@ -118,6 +119,15 @@ class SegmentDiff:
     relative_address: tuple[int, int] | None = None
 
     @property
+    def unread_bytes(self) -> int:
+        """Number of planned octets the device returned nothing for (a segment smaller than the
+        planned data, or none at all): they were not compared, also where ``planned`` is zero
+        and so shows no change. A step of the procedure tells nothing either way."""
+        if self.procedure_step:
+            return 0
+        return max(0, len(self.planned) - len(self.current))
+
+    @property
     def space(self) -> str:
         """The address space the write is in, as plain text for a summary or an export."""
         if self.filter_table:
@@ -185,6 +195,14 @@ class PropertyDiff:
         return str(self.object_index)
 
     @property
+    def unread_bytes(self) -> int:
+        """Number of planned octets not compared because the device returned no value at all: it
+        answers a property it lacks, or keeps to itself, with no elements. A shorter value is
+        compared (see :func:`_changed_ranges`), and a step of the procedure tells nothing
+        either way."""
+        return 0 if self.current or self.procedure_step else len(self.planned)
+
+    @property
     def changed_ranges(self) -> tuple[ByteRange, ...]:
         """Contiguous runs (element offset) that would change."""
         return _changed_ranges(self.current, self.planned)
@@ -237,6 +255,26 @@ class PreflightReport:
     # The parts the full download loads, with the load state the device tells. Empty for an
     # unload, and for a device without load states (BCU 1).
     load_states: tuple[PartLoadState, ...] = ()
+
+    @property
+    def nothing_compared(self) -> bool:
+        """Whether no octet at all was compared: no sign of a match."""
+        return not any(diff.current for diff in (*self.segments, *self.properties))
+
+    @property
+    def unread_segments(self) -> tuple[SegmentDiff, ...]:
+        """The memory writes the device did not return all octets of."""
+        return tuple(s for s in self.segments if s.unread_bytes)
+
+    @property
+    def unread_properties(self) -> tuple[PropertyDiff, ...]:
+        """The property writes the device did not return the property for."""
+        return tuple(p for p in self.properties if p.unread_bytes)
+
+    @property
+    def incomplete(self) -> bool:
+        """Whether some of what the download writes was not compared."""
+        return bool(self.unread_segments or self.unread_properties)
 
     @property
     def not_loaded(self) -> tuple[PartLoadState, ...]:
@@ -298,6 +336,18 @@ class PreflightReport:
         if self.load_state_unknown:
             unknown = ", ".join(part.label for part in self.load_state_unknown)
             lines.append(f"  load state unknown: {unknown}")
+        if self.nothing_compared:
+            lines.append("  nothing was compared")
+        for segment in self.unread_segments:
+            lines.append(
+                f"  not compared: {segment.unread_bytes}/{len(segment.planned)} of "
+                f"{segment.space} {segment.address:#06x}, not read from the device"
+            )
+        for prop in self.unread_properties:
+            lines.append(
+                f"  not compared: object {prop.object_label} property "
+                f"{prop.property_id}, not read from the device"
+            )
         for segment in changed_segments:
             lines.append(
                 f"  {segment.space} {segment.address:#06x}: "
@@ -316,8 +366,9 @@ class PreflightReport:
                     else ""
                 )
             )
-        unchanged = (len(self.segments) - len(changed_segments)) + (
-            len(self.properties) - len(changed_properties)
+        unchanged = sum(
+            not diff.changed and not diff.unread_bytes
+            for diff in (*self.segments, *self.properties)
         )
         if unchanged:
             lines.append(f"  ({unchanged} unchanged location(s) omitted)")

@@ -33,6 +33,7 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
+from xknxeditor.proj.core.whole_file import write_whole_text
 from xknxeditor.vendor.ibus import missing_descriptions, read_descriptions
 from xknxeditor.vendor.ibus.bus import Programmer
 from xknxeditor.vendor.ibus.model import (
@@ -517,7 +518,7 @@ class AbbIbusPanel:
             if path:
                 path = file_dialogs.with_extension(path, ".txt")
                 try:
-                    Path(path).write_text(saving.text, encoding="utf-8")
+                    write_whole_text(path, saving.text)
                 except OSError as exc:
                     saving.message = S.REPORT_FAILED.format(error=exc)
                     saving.failed = True

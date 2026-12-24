@@ -140,7 +140,8 @@ def _title(page: str) -> str:
 class ExtendedCopyTab:
     """The tab's state and rendering (see the module). ``on_copy(ids, options,
     accept_losses)`` copies, ``on_preview(ids, options)`` returns what would be created (see
-    :func:`~editor_gui.plugins.project.extended_copy.plan_summary`) or None with the reason.
+    :func:`~editor_gui.plugins.project.extended_copy.plan_summary`) or None with the reason; its
+    ``is_current()``, when there, tells whether the project is still as it was then.
     ``get_sources(kind)`` lists what can be copied as a kind other than devices,
     ``get_targets(kind, ids)`` where it can go, ``get_level(kind, ids)`` the level of group
     ranges."""
@@ -179,6 +180,8 @@ class ExtendedCopyTab:
         self.preview: Preview | None = None
         self._preview_key: tuple[Any, ...] | None = None
         self.error = ""
+        # Why the last preview could not be made, and what it was asked for.
+        self._refused: tuple[tuple[Any, ...], str] | None = None
         self._confirm = False
         self._open_confirm = False
         self._confirm_text = ""
@@ -243,10 +246,14 @@ class ExtendedCopyTab:
         self._follow(style)
         status: str | None = None
         ids = self.source_ids(devices)
-        if self._preview_key is not None and self._preview_key != self._key(ids):
+        if self._preview_key is not None and (
+            self._preview_key != self._key(ids) or not self._is_current()
+        ):
             # Changed since: the preview no longer shows what a copy makes.
             self.preview = None
             self._preview_key = None
+        if self._refused is not None and self._refused[0] != self._key(ids):
+            self._refused = None
         level = self._get_level(self.kind, ids)
         self._render_count_and_target(ids, level)
         effective = self.options.effective()
@@ -261,11 +268,14 @@ class ExtendedCopyTab:
             imgui.push_id(page)
             self._render_page(page, style)
             imgui.pop_id()
-        self.error = self._options_error()
+        invalid = self._options_error()
+        self.error = invalid or (self._refused[1] if self._refused is not None else "")
         if self.error:
+            imgui.push_text_wrap_pos(0.0)
             imgui.text_colored(status_color("error"), self.error)
+            imgui.pop_text_wrap_pos()
         imgui.spacing()
-        imgui.begin_disabled(not ids or bool(self.error))
+        imgui.begin_disabled(not ids or bool(invalid))
         width = (
             imgui.get_content_region_avail().x - imgui.get_style().item_spacing.x
         ) / 2
@@ -281,6 +291,11 @@ class ExtendedCopyTab:
         if self.preview is not None:
             self._render_preview(self.preview)
         return status
+
+    def _is_current(self) -> bool:
+        """Whether the project is still as it was when the preview was made."""
+        is_current = (self.preview or {}).get("is_current")
+        return is_current is None or is_current()
 
     def _options_error(self) -> str:
         try:
@@ -606,6 +621,7 @@ class ExtendedCopyTab:
         self.preview = preview
         self._preview_key = self._key(ids) if preview is not None else None
         self.error = "; ".join(errors)
+        self._refused = (self._key(ids), self.error) if errors else None
 
     def copy(self, ids: list[int]) -> str | None:
         """Copy, or first ask when not everything can be created; the status text."""
@@ -623,6 +639,14 @@ class ExtendedCopyTab:
                         for d in preview["devices"]
                         if d.get("lost") == "group_addresses"
                     ],
+                ),
+                (
+                    S.COPY_LOST_PRODUCT_DATA,
+                    [d for d in preview["devices"] if d.get("lost") == "product_data"],
+                ),
+                (
+                    S.PASTE_NO_RANGE_ROOM,
+                    [r for r in preview["group_ranges"] if not r["reused"]],
                 ),
                 (S.COPY_LOST_SEGMENTS, preview.get("segments", [])),
                 (S.COPY_LOST_LINES, preview.get("lines", [])),
@@ -661,7 +685,12 @@ class ExtendedCopyTab:
         status: str | None = None
         if clicked == 0:
             imgui.close_current_popup()
-            status = self._run(ids, accept_losses=True)
+            # Changed while the question was open: other losses than those accepted may follow.
+            status = (
+                self.copy(ids)
+                if self.preview is None
+                else self._run(ids, accept_losses=True)
+            )
         elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()

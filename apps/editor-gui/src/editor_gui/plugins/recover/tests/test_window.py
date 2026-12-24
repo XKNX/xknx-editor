@@ -254,7 +254,9 @@ def test_a_device_that_holds_a_loaded_key_stays_and_the_row_says_why(
     (device,) = window.project.devices
     window.project.set_project_password("test")
     assert window.project.set_secure_commissioning(device, True)
-    window.project.set_tool_key_loaded(device)
+    stored = window.project.device_keys(device)
+    assert stored is not None and stored.tool_key is not None
+    window.project.set_tool_key_loaded(device, stored.tool_key)
 
     def search(device: RecoveredDevice, *_args: Any, **_kwargs: Any) -> RecoveredDevice:
         return dataclasses.replace(device, parameters=RecoveredParameters({}, []))

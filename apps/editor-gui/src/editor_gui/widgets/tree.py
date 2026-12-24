@@ -4,7 +4,7 @@ their context menu is open. Section headers with their title close to the arrow.
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 
 from imgui_bundle import imgui
@@ -148,24 +148,102 @@ def _find_rows_in_use() -> None:
     focused row for an arrow key, which may be scrolled away), the first and last ones then too
     (Page Down stops at the last one, Shift+Tab goes from the first to the last), and the one
     whose context menu is open (the menu closes when its row is not drawn)."""
-    _rows_in_use.clear()
+    _rows_in_use[:] = _rows_moved_to()
+    menu = _open_menu_row()
+    if menu is not None:
+        _rows_in_use.append((menu.min.y, menu.max.y))
+
+
+def _rows_moved_to() -> list[tuple[float, float]]:
+    """The parts of the window being drawn (top and bottom on the screen) where a pressed key looks
+    for the row to move to, and its first and last rows then too; none without such a key."""
     window = internal.get_current_window()
     context = imgui.get_current_context()
     focused = context.nav_window
     if (
-        context.nav_move_scoring_items
-        and focused is not None  # pyright: ignore[reportUnnecessaryComparison]
-        and focused.id_ == window.id_
+        not context.nav_move_scoring_items
+        or focused is None  # pyright: ignore[reportUnnecessaryComparison]
+        or focused.id_ != window.id_
     ):
-        target = context.nav_scoring_rect
-        first = window.pos.y - window.scroll.y
-        last = first + window.content_size.y
-        _rows_in_use.extend(
-            ((target.min.y, target.max.y), (first, first), (last, last))
+        return []
+    target = context.nav_scoring_rect
+    first = window.pos.y - window.scroll.y
+    last = first + window.content_size.y
+    return [(target.min.y, target.max.y), (first, first), (last, last)]
+
+
+class VisibleRows:
+    """Draws only the rows needed of a list whose rows have known heights: those in view, those a
+    pressed key looks at and the one the keyboard is on, wherever the list is scrolled; the others
+    take their room empty. For a list of several kinds of rows (groups and what is in them), where
+    ``imgui.ListClipper`` does not fit. Heights are in whole pixels, from one row to the next.
+
+    Keep one per list. Call :meth:`begin` in the list's window before its first row and
+    :meth:`drawn` after each row drawn."""
+
+    def __init__(self) -> None:
+        self._parts: list[tuple[float, float]] = []
+        # Where the next row is in the content: imgui rounds a height with a fraction up instead of
+        # down above the screen, which would move the rows by a pixel as the list scrolls.
+        self._top = 0.0
+        # The row the keyboard was on when last drawn: its imgui id, top and bottom in the content.
+        self._focused: tuple[int, float, float] | None = None
+
+    def begin(self) -> None:
+        window = internal.get_current_window()
+        clip = window.clip_rect
+        self._top = imgui.get_cursor_pos_y()
+        self._parts = [(clip.min.y, clip.max.y), *_rows_moved_to()]
+        if self._focused is not None:
+            ident, top, bottom = self._focused
+            if ident == imgui.get_current_context().nav_id:
+                start = window.pos.y - window.scroll.y
+                self._parts.append((start + top, start + bottom))
+
+    def drawn(self) -> None:
+        """Note the row just drawn if the keyboard is on it."""
+        ident = imgui.get_item_id()
+        if ident != 0 and ident == imgui.get_current_context().nav_id:
+            window = internal.get_current_window()
+            start = window.pos.y - window.scroll.y
+            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+            self._focused = (ident, low.y - start, high.y - start)
+
+    def rows(
+        self, count: int, height: float, spacing: float | None = None
+    ) -> Iterator[int]:
+        """The rows to draw of the next ``count``, each ``height`` high; the room of the others is
+        taken in between. ``spacing``: how much of the height is the room below a row, which the
+        last row of a list does without (default: the item spacing; 0 for :func:`tree_node`)."""
+        if spacing is None:
+            spacing = imgui.get_style().item_spacing.y
+        window = internal.get_current_window()
+        top = window.pos.y - window.scroll.y + self._top
+        needed: set[int] = set()
+        for low, high in self._parts:
+            first = int((low - top) // height) - _ROWS_AROUND
+            last = int((high - top) // height) + _ROWS_AROUND
+            needed.update(range(max(first, 0), min(last + 1, count)))
+        end = 0
+        for index in sorted(needed):
+            self._skip(index - end, height, spacing)
+            imgui.set_cursor_pos_y(self._top)
+            self._top += height
+            yield index
+            end = index + 1
+        self._skip(count - end, height, spacing)
+
+    def _skip(self, count: int, height: float, spacing: float) -> None:
+        if count <= 0:
+            return
+        across = imgui.get_style().item_spacing.x
+        imgui.push_style_var(
+            imgui.StyleVar_.item_spacing, imgui.ImVec2(across, spacing)
         )
-    menu = _open_menu_row()
-    if menu is not None:
-        _rows_in_use.append((menu.min.y, menu.max.y))
+        imgui.set_cursor_pos_y(self._top)
+        imgui.dummy(imgui.ImVec2(1.0, count * height - spacing))
+        imgui.pop_style_var()
+        self._top += count * height
 
 
 def _row_room() -> float:

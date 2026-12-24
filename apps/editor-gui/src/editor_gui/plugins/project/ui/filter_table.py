@@ -26,6 +26,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.service import CouplerFilterTable
@@ -131,10 +132,9 @@ class FilterTableDialog:
         path = self._save.result()
         self._save = None
         if path and self._table is not None:
-            from pathlib import Path
-
             try:
-                Path(path).write_text(_csv(self._table), encoding="utf-8", newline="")
+                write_whole_text(path, _csv(self._table), newline="")
+                self._error = ""
             except OSError as exc:
                 self._error = str(exc)
 

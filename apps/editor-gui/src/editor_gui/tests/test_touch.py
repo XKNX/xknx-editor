@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
 import pytest
@@ -43,7 +44,7 @@ class FakeUi:
     def leave(self) -> None:
         self.calls.append(("leave",))
 
-    def scroll_target(self, vertical: bool) -> str | None:
+    def scroll_target(self, vertical: bool, moved: float = 0.0) -> str | None:
         self.calls.append(("target", vertical))
         return self.target
 
@@ -236,6 +237,73 @@ def test_second_finger_cancels_a_drag() -> None:
     finger(g, ui, "cancel")
     assert ui.calls[-3:] == [("cancel",), ("button", 0, False), ("leave",)]
     assert not g.active
+
+
+def test_a_finger_whose_end_was_lost_leaves_nothing_pressed() -> None:
+    """The next finger comes while the last one still drags: its button goes up, without a
+    click, before the new finger does anything."""
+    ui = FakeUi(target=None)
+    g = TouchGestures(ui)
+    finger(g, ui, "down", 0, 0)
+    finger(g, ui, "move", 30, 0)
+    ui.target = "list"
+    finger(g, ui, "down", 200, 200)
+    assert ui.calls[-4:] == [
+        ("cancel",),
+        ("button", 0, False),
+        ("leave",),
+        ("move", 200, 200),
+    ]
+    # It swipes: it would never have released the button of the one before.
+    finger(g, ui, "move", 200, 100)
+    finger(g, ui, "up", 200, 100)
+    assert ui.buttons() == [("button", 0, True), ("button", 0, False)]
+
+
+def test_events_without_a_finger_do_nothing() -> None:
+    for phase in ("move", "hold", "up", "cancel", "", None):
+        ui = FakeUi(target=None)
+        g = TouchGestures(ui)
+        g.handle({"t": "touch", "p": phase, "x": 90, "y": 90}, 0.0)
+        g.step(0.0)
+        assert ui.calls == []
+        assert not g.active
+
+
+def test_a_hold_that_comes_late_changes_nothing() -> None:
+    """The page's timer ran out just as the finger began to move."""
+    for target, buttons in (("list", []), (None, [("button", 0, True)])):
+        ui = FakeUi(target=target)
+        g = TouchGestures(ui)
+        finger(g, ui, "down", 0, 0)
+        finger(g, ui, "move", 0, 40, ms=16)
+        finger(g, ui, "hold", 0, 40)
+        finger(g, ui, "move", 0, 80, ms=32)
+        assert ui.buttons() == buttons
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_no_order_of_events_leaves_a_button_pressed(seed: int) -> None:
+    """Events in any order, also lost ones: a button never goes down twice, and none is down
+    once the last finger lifted or was canceled."""
+    choose = random.Random(seed)
+    ui = FakeUi()
+    g = TouchGestures(ui)
+    for step in range(200):
+        ui.target = choose.choice(["list", None])
+        ui.window = choose.choice([1, 2])
+        phase = choose.choice(["down", "move", "move", "hold", "up", "cancel"])
+        x, y = choose.randrange(100), choose.randrange(100)
+        finger(g, ui, phase, x, y, ms=16 * step)
+        if choose.random() < 0.5:
+            _frames(g, ui, 1)
+        down = 0
+        for _, _button, pressed in ui.buttons():
+            down += 1 if pressed else -1
+            assert down in (0, 1)
+        if phase in ("up", "cancel"):
+            _frames(g, ui, 3)
+            assert sum(1 if c[2] else -1 for c in ui.buttons()) == 0
 
 
 def test_cancel_before_anything_presses_nothing() -> None:
