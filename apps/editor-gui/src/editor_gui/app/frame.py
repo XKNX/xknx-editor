@@ -349,6 +349,7 @@ class FrameMixin(Declared):
         self._project_service.take_rechecked_devices()
         self._project_service.take_calculated_values()
         self._project_service.take_product_data()
+        self._restore_hidden_tabs()
         self._sync_device_section()
         self._sync_project_log()
         self._keep_selected_tab()

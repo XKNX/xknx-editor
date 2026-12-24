@@ -45,6 +45,15 @@ def _style_text(style: str) -> str:
     return names.get(style, style)
 
 
+def _label(text: str) -> None:
+    """The gray label of a row, wrapped in its column."""
+    imgui.push_style_color(
+        imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+    )
+    imgui.text_wrapped(text)
+    imgui.pop_style_color()
+
+
 class ProjectInfoPanel:
     def __init__(
         self,
@@ -123,6 +132,19 @@ class ProjectInfoPanel:
             *(label for label, _value in rows),
         ]
         label_w = max(imgui.calc_text_size(label).x for label in labels) + px(12)
+        # The labels wrap where the buttons beside them would be cut off (a large font).
+        buttons = max(
+            button_width(label)
+            for label in (
+                S.PROJECT_SET_PASSWORD,
+                S.PROJECT_CHANGE_PASSWORD,
+                S.PROJECT_REMOVE_PASSWORD,
+                S.PROJECT_CERTIFICATES_MANAGE,
+            )
+        )
+        available = imgui.get_content_region_avail().x
+        room = available - buttons - 4 * imgui.get_style().cell_padding.x
+        label_w = min(label_w, max(room, available * 0.25))
         if not imgui.begin_table("##project_info", 2):
             return
         imgui.table_setup_column("", imgui.TableColumnFlags_.width_fixed, label_w)
@@ -136,7 +158,7 @@ class ProjectInfoPanel:
             imgui.table_next_row()
             imgui.table_set_column_index(0)
             imgui.align_text_to_frame_padding()
-            imgui.text_disabled(label)
+            _label(label)
             imgui.table_set_column_index(1)
             imgui.align_text_to_frame_padding()
             imgui.text_wrapped(value or "-")
@@ -148,7 +170,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        imgui.text_disabled(S.PROJECT_INFO_NAME)
+        _label(S.PROJECT_INFO_NAME)
         imgui.table_set_column_index(1)
         if self._on_rename is None:
             imgui.text_wrapped(info.name or "-")
@@ -170,7 +192,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        imgui.text_disabled(S.STATUS)
+        _label(S.STATUS)
         imgui.table_set_column_index(1)
         chosen = status_combo("##project_status", status)
         if chosen is not None:
@@ -181,7 +203,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        imgui.text_disabled(S.PROJECT_INFO_CODE_PAGE)
+        _label(S.PROJECT_INFO_CODE_PAGE)
         imgui.table_set_column_index(1)
         if self._on_set_code_page is None:
             imgui.text_wrapped(code_page_text(info.code_page))
@@ -203,11 +225,11 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        imgui.text_disabled(S.PROJECT_INFO_CERTIFICATES)
+        _label(S.PROJECT_INFO_CERTIFICATES)
         imgui.table_set_column_index(1)
         imgui.align_text_to_frame_padding()
         imgui.text(str(len(self._get_certificates())))
-        imgui.same_line()
+        same_line_if_fits(button_width(S.PROJECT_CERTIFICATES_MANAGE))
         if imgui.button(S.PROJECT_CERTIFICATES_MANAGE):
             self._certificates_open = True
 
@@ -262,7 +284,7 @@ class ProjectInfoPanel:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
         imgui.align_text_to_frame_padding()
-        imgui.text_disabled(S.PROJECT_INFO_PASSWORD)
+        _label(S.PROJECT_INFO_PASSWORD)
         imgui.table_set_column_index(1)
         imgui.align_text_to_frame_padding()
         imgui.text(
