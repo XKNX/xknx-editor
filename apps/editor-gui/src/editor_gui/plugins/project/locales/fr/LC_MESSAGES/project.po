@@ -664,6 +664,9 @@ msgstr "Les mots de passe ne correspondent pas."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Un projet comportant des participants KNX Secure nécessite un mot de passe : il protège leurs clés dans le projet et dans ses exportations."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "L'historique de ce projet contient encore des clés de participants KNX Secure. Sans mot de passe, elles seraient lisibles dans le fichier du projet."
+
 msgid "No project log entries"
 msgstr "Aucune entrée dans le journal du projet"
 

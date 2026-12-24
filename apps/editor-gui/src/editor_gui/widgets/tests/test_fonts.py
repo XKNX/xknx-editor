@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ctypes
+import tracemalloc
 from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
@@ -123,6 +124,22 @@ def test_shared_cjk_sources_survive_language_and_dpi_rebuilds(
     fonts.load_fonts()
     assert _cjk_sources(atlas) == japanese_sources
     _assert_cjk_glyphs(atlas, 21.0, 2.0)
+
+
+def test_the_fallback_fonts_are_not_read_into_memory(
+    atlas: imgui.ImFontAtlas, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """They have 26 MB, of which a project shows a few characters at most."""
+    monkeypatch.setattr(fonts, "get_locale", lambda: "en")
+    fonts._fallback_font_data.cache_clear()  # pyright: ignore[reportPrivateUsage]
+    tracemalloc.start()
+    try:
+        fonts.load_fonts()
+        _assert_cjk_glyphs(atlas, 14.0, 1.0)
+        _needed, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert peak < 1_000_000
 
 
 def test_cjk_falls_back_to_hello_imgui_when_the_capsule_is_refused(

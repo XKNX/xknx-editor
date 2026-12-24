@@ -664,6 +664,9 @@ msgstr "Las contraseñas no coinciden."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Un proyecto con dispositivos KNX Secure necesita una contraseña: protege sus claves en el proyecto y en sus exportaciones."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "El historial de este proyecto todavía contiene claves de dispositivos KNX Secure. Sin contraseña serían legibles en el archivo del proyecto."
+
 msgid "No project log entries"
 msgstr "No hay entradas en el registro del proyecto"
 
