@@ -283,3 +283,40 @@ msgstr "%(name)s er opna verkefnið og er ekki skipt út. Veldu annað heiti."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Ekki tókst að búa til verkefnið: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Endurheimt (hlutar ólesnir)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Ekki tókst að lesa: %(what)s"
+
+msgid "group addresses"
+msgstr "hópvistföng"
+
+msgid "links of the group objects"
+msgstr "tengingar samskiptahluta"
+
+msgid "flags of the group objects"
+msgstr "flögg samskiptahluta"
+
+msgid "settings in memory area %(name)s"
+msgstr "stillingar á minnissvæði %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "stillingar í eiginleika %(property)s á hlut %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "stillingar í eiginleika %(property)s á hlutategund %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (að hluta)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d hluti til viðbótar"
+msgstr[1] "%(count)d hlutar til viðbótar"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d tæki var bætt við án þeirra hluta sem ekki tókst að lesa; þeir eru taldir upp í dálkinum „Niðurstaða“."
+msgstr[1] "%(count)d tækjum var bætt við án þeirra hluta sem ekki tókst að lesa; þeir eru taldir upp í dálkinum „Niðurstaða“."

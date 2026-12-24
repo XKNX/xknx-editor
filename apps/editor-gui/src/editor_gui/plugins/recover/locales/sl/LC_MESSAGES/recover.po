@@ -311,3 +311,44 @@ msgstr "%(name)s je odprti projekt in se ne zamenja. Izberite drugo ime."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projekta ni bilo mogoče ustvariti: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Obnovljeno (deli niso prebrani)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Ni bilo mogoče prebrati: %(what)s"
+
+msgid "group addresses"
+msgstr "skupinski naslovi"
+
+msgid "links of the group objects"
+msgstr "povezave komunikacijskih objektov"
+
+msgid "flags of the group objects"
+msgstr "zastavice komunikacijskih objektov"
+
+msgid "settings in memory area %(name)s"
+msgstr "nastavitve v pomnilniškem območju %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "nastavitve v lastnosti %(property)s objekta %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "nastavitve v lastnosti %(property)s vrste objekta %(type)s, št. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (delno)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "še %(count)d del"
+msgstr[1] "še %(count)d dela"
+msgstr[2] "še %(count)d deli"
+msgstr[3] "še %(count)d delov"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "Dodana je %(count)d naprava brez delov, ki jih ni bilo mogoče prebrati; navedeni so v stolpcu »Rezultat«."
+msgstr[1] "Dodani sta %(count)d napravi brez delov, ki jih ni bilo mogoče prebrati; navedeni so v stolpcu »Rezultat«."
+msgstr[2] "Dodane so %(count)d naprave brez delov, ki jih ni bilo mogoče prebrati; navedeni so v stolpcu »Rezultat«."
+msgstr[3] "Dodanih je %(count)d naprav brez delov, ki jih ni bilo mogoče prebrati; navedeni so v stolpcu »Rezultat«."

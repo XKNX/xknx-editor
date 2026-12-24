@@ -244,7 +244,7 @@ def test_an_interrupted_write_leaves_no_file_under_its_name(
         patch.setattr(Path, "replace", killed)
         with pytest.raises(OSError, match="killed"):
             svc.import_knxprod(_FIXTURE.read_bytes())
-    assert [f.suffix for f in store.iterdir()] == [".tmp"]
+    assert list(store.iterdir()) == []
     assert svc.list_products() == []  # nothing committed
 
     stored = svc.import_knxprod(_FIXTURE.read_bytes())

@@ -142,7 +142,9 @@ def test_a_running_editor_gets_the_password_file_not_the_password(
     sent: list[dict[str, Any]] = []
     patch_app_global(monkeypatch, "allow_foreground", lambda _pid: None)
     patch_app_global(
-        monkeypatch, "request", lambda _other, command: sent.append(command) or {}
+        monkeypatch,
+        "request",
+        lambda _other, command: sent.append(command) or {"ok": True},
     )
     other = SimpleNamespace(pid=1, mode="desktop", url="")
     assert KnxGuiApp._switch_to(  # type: ignore[arg-type]
@@ -162,6 +164,7 @@ def test_a_running_editor_gets_the_password_file_not_the_password(
         _project_service=SimpleNamespace(path=None),
         _bg_thread=None,
         _import_thread=None,
+        _can_open_sent_file=lambda: True,
         _do_open_project=lambda path, **options: opened.append((path, options)),
     )
     KnxGuiApp._handle_editor_requests(stub)  # type: ignore[arg-type]

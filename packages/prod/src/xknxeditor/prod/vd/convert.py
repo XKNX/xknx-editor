@@ -79,7 +79,15 @@ def convert_with_report(
             result = AppConverter(ctx, row).convert()
         except ConversionError:
             raise
-        except (KeyError, IndexError, ValueError, AssertionError) as error:
+        except (
+            ArithmeticError,
+            AssertionError,
+            AttributeError,
+            LookupError,
+            RecursionError,
+            TypeError,
+            ValueError,
+        ) as error:
             ctx.errors.append(
                 f"ApplicationProgramConversionFailed: Unable to convert ApplicationProgram with "
                 f"Id = {row['PROGRAM_ID']}, name = {row['PROGRAM_NAME']}: {error!r}"

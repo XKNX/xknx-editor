@@ -7,12 +7,12 @@ import datetime
 import hashlib
 import logging
 import os
+import threading
 import time
 import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 from sqlalchemy import select, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -46,9 +46,6 @@ from xknxeditor.catalog.models import (
 from xknxeditor.prod import DeviceProgram, Registry, load
 from xknxeditor.prod.errors import ArchiveError, check_cancelled
 from xknxeditor.prod.parse_cache import CacheReference
-
-if TYPE_CHECKING:
-    import threading
 
 logger = logging.getLogger(__name__)
 
@@ -328,9 +325,9 @@ def _in_catalog(
 def write_stored(path: Path, content: bytes) -> os.stat_result | None:
     """Store ``content`` at ``path`` unless it is there already.
 
-    Written to ``<name>.<pid>.tmp`` and renamed, so the file under its name is always complete. A
-    file of the name with another size (cut short by an older version that wrote it in place) is
-    written again: the name is the content's hash, so its size is known. A file that is there
+    Written to ``<name>.<pid>-<thread>.tmp`` and renamed, so the file under its name is always
+    complete. A file of the name with another size (cut short by an older version that wrote it in
+    place) is written again: the name is the content's hash, so its size is known. A file that is there
     already is dated now, so the store's tidying (which removes unreferenced files by their age)
     does not remove it while the import that uses it is not committed yet. Returns the stat of
     a file written by this call, or None when using the existing file."""
@@ -340,10 +337,16 @@ def write_stored(path: Path, content: bytes) -> os.stat_result | None:
                 os.utime(path)
             return None
     path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    partial.write_bytes(content)
-    stat = partial.stat()
-    partial.replace(path)
+    # Its own file per thread: a download is imported while another import may run.
+    partial = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")
+    try:
+        partial.write_bytes(content)
+        stat = partial.stat()
+        partial.replace(path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            partial.unlink()
+        raise
     return stat
 
 

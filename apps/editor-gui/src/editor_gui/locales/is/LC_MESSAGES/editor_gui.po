@@ -181,6 +181,12 @@ msgstr "Aðgerðum ekki lokið"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Aðgerðir eru enn í gangi eða í bið á tengibrautinni. Ef þú hættir núna stöðvast niðurhal sem er í gangi í miðju kafi og tækið gæti verið aðeins hlaðið að hluta, og aðgerðum í bið er sleppt."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Verk eru enn í gangi. Ef þú hættir núna er hætt við þau, eða þau kláruð fyrst ef ekki er hægt að hætta við þau:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Ritillinn lokast þegar þessum verkum er lokið. Verk sem lýkur ekki er stöðvað eftir nokkra stund."
+
 msgid "Exit Anyway"
 msgstr "Hætta samt"
 
@@ -436,8 +442,14 @@ msgstr "Til dæmis: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Vörulisti fluttur inn: nýjar vöruútgáfur úr {name}: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} var þegar í vörulistanum, ekkert nýtt flutt inn"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Engar vörur fundust í {name}, ekkert var flutt inn"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Innflutningur á {name} mistókst: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Skrár sem voru ekki fluttar inn ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Innflutningur vörulista"
@@ -1392,6 +1404,15 @@ msgstr "Ræsa annan"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Sá XKNX Editor hefur hætt í millitíðinni."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Sá XKNX Editor svarar ekki."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} opnast þegar aðgerðum á bussinum er lokið."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ekki opnað, þar sem aðeins eitt verkefni getur verið opið í einu: {names}"
 
 msgid "Project Already Open"
 msgstr "Verkefnið er þegar opið"

@@ -655,6 +655,12 @@ msgstr "Operacje niezakończone"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Na magistrali nadal trwają lub oczekują operacje. Jeśli teraz zakończysz program, trwające pobieranie zostanie przerwane w połowie i urządzenie może pozostać załadowane tylko częściowo, a oczekujące operacje przepadną."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Nadal trwają zadania. Jeśli teraz zakończysz program, zostaną anulowane lub najpierw dokończone, jeśli nie można ich anulować:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Edytor zakończy działanie, gdy te zadania się skończą. Zadanie, które się nie kończy, zostanie po pewnym czasie przerwane."
+
 msgid "Exit Anyway"
 msgstr "Zakończ mimo to"
 
@@ -967,8 +973,14 @@ msgstr "Sprzęt"
 msgid "Registered"
 msgstr "Zarejestrowany"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} był już w katalogu, nic nowego nie zaimportowano"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nie znaleziono produktów w {name}, nic nie zaimportowano"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import {name} nie powiódł się: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Niezaimportowane pliki ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import katalogu produktów"
@@ -1323,6 +1335,15 @@ msgstr "Uruchom kolejny"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ten XKNX Editor został w międzyczasie zamknięty."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Ten XKNX Editor nie odpowiada."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} zostanie otwarty po zakończeniu operacji na magistrali."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nie otwarto, ponieważ jednocześnie może być otwarty tylko jeden projekt: {names}"
 
 msgid "Project Already Open"
 msgstr "Projekt jest już otwarty"

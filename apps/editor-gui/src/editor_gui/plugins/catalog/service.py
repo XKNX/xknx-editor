@@ -6,6 +6,7 @@ import contextlib
 import logging
 import os
 import threading
+from collections.abc import Generator
 from dataclasses import dataclass
 from functools import cached_property, partial
 from pathlib import Path
@@ -68,24 +69,70 @@ def _stored_strings(raw: object) -> list[str]:
     return [p for p in cast("list[object]", raw) if isinstance(p, str) and p]
 
 
+# Product-database passwords entered since the start that have opened no file yet: kept in memory
+# only, so a wrong one is never stored.
+_entered_vd_passwords: list[str] = []
+
+
 def stored_vd_passwords() -> list[bytes]:
-    """Product-database passwords the user has entered before, kept in the catalog settings."""
+    """Product-database passwords that opened a file before, kept in the catalog settings."""
     from editor_gui.settings import load_settings
 
     raw = load_settings(_CATALOG_SETTINGS).get("vd_passwords", [])
     return [p.encode() for p in _stored_strings(raw)]
 
 
-def store_vd_password(password: str) -> None:
-    """Add a product-database password to the catalog settings (kept for later imports)."""
+def use_vd_password(password: str) -> None:
+    """Try ``password`` for the product databases imported from now on. It is stored once it has
+    opened one."""
+    if password and password not in _entered_vd_passwords:
+        _entered_vd_passwords.append(password)
+
+
+def _store_entered_vd_password(password: bytes) -> None:
+    """Store ``password``, which opened a product database, in the catalog settings for later
+    imports, unless it was not entered (stored already, or built in)."""
     from editor_gui.settings import load_settings, save_settings
 
+    # A built-in password need not be UTF-8.
+    entered = next((p for p in _entered_vd_passwords if p.encode() == password), None)
+    if entered is None:
+        return
     data = load_settings(_CATALOG_SETTINGS)
     kept = _stored_strings(data.get("vd_passwords"))
-    if password and password not in kept:
-        kept.append(password)
-    data["vd_passwords"] = kept
-    save_settings(_CATALOG_SETTINGS, data)
+    if entered not in kept:
+        data["vd_passwords"] = [*kept, entered]
+        save_settings(_CATALOG_SETTINGS, data)
+    # Settings that cannot be written lose nothing until the editor ends.
+    if password in stored_vd_passwords():
+        _entered_vd_passwords.remove(entered)
+
+
+@contextlib.contextmanager
+def _asking_again_after_a_wrong_vd_password() -> Generator[None]:
+    """Around the reading of a product database. When a password only seemed to fit it, the
+    entered ones are forgotten and the import fails: the file may be damaged as well, so asking at
+    once could go on forever, but the next import asks for the password. Without an entered one,
+    the ``PasswordRequired`` stays, so the user is asked right away."""
+    from xknxeditor.prod.errors import ArchiveError, DamagedOrWrongPassword
+
+    try:
+        yield
+    except DamagedOrWrongPassword as exc:
+        if not _entered_vd_passwords:
+            raise
+        _entered_vd_passwords.clear()
+        raise ArchiveError(str(exc)) from exc
+
+
+def wrong_vd_password_entered() -> bool:
+    """Whether a password was entered since the start that has opened no product database."""
+    return bool(_entered_vd_passwords)
+
+
+def known_vd_passwords() -> list[bytes]:
+    """The product-database passwords to try: the ones entered, then the stored ones."""
+    return [*(p.encode() for p in _entered_vd_passwords), *stored_vd_passwords()]
 
 
 def _as_knxprod(
@@ -121,10 +168,16 @@ def _as_knxprod(
             "KNX master data unavailable (offline and not cached): connect to the internet once "
             "so it can be downloaded, then retry"
         )
-    pwds = [*(passwords or ()), *stored_vd_passwords()]
-    return vd_to_knxprod(
-        data, master, passwords=pwds or None, cancel=cancel, progress=progress
-    )
+    pwds = [*(passwords or ()), *known_vd_passwords()]
+    with _asking_again_after_a_wrong_vd_password():
+        return vd_to_knxprod(
+            data,
+            master,
+            passwords=pwds or None,
+            opened=_store_entered_vd_password,
+            cancel=cancel,
+            progress=progress,
+        )
 
 
 def _forget_stored_language() -> None:
@@ -354,7 +407,14 @@ class CatalogService:
         newly added product versions."""
         from xknxeditor.prod import knxprod_from_source
 
-        knxprod = knxprod_from_source(data, master_xml, cancel=cancel)
+        with _asking_again_after_a_wrong_vd_password():
+            knxprod = knxprod_from_source(
+                data,
+                master_xml,
+                passwords=known_vd_passwords() or None,
+                opened=_store_entered_vd_password,
+                cancel=cancel,
+            )
         return self._import_knxprod_bytes(knxprod, cancel=cancel)
 
     def import_knxprod_contents(
@@ -389,9 +449,15 @@ class CatalogService:
         from xknxeditor.prod import knxprod_from_source
 
         # Converted outside the lock (a product database takes long), stored under it.
-        knxprod = knxprod_from_source(
-            data, master_xml, cancel=cancel, progress=progress
-        )
+        with _asking_again_after_a_wrong_vd_password():
+            knxprod = knxprod_from_source(
+                data,
+                master_xml,
+                passwords=known_vd_passwords() or None,
+                opened=_store_entered_vd_password,
+                cancel=cancel,
+                progress=progress,
+            )
         return self._import_contents(knxprod, cancel=cancel, parsed_share=parsed_share)
 
     def _import_contents(
@@ -410,6 +476,8 @@ class CatalogService:
                 data, cancel=cancel, parsed_share=parsed_share
             )
             self._forget_products()
+        # A version several catalog items name (each with its own text) is one version.
+        products = list({_version_key(p): p for p in reversed(products)}.values())[::-1]
         return ImportedProducts(
             products,
             frozenset(_version_key(p) for p in products)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -69,8 +70,6 @@ from xknxeditor.catalog.models import (
 from xknxeditor.prod import Application
 
 if TYPE_CHECKING:
-    import threading
-
     from xknxeditor.prod.registry import ApplicationFacts
 
 
@@ -83,6 +82,8 @@ class CatalogService:
         db_path = Path(db_path)
         self._engine = make_engine(f"sqlite:///{db_path}")
         self._knxprod_dir = knxprod_dir_for(db_path)
+        # One import at a time: two threads would both add what they have in common.
+        self._import_lock = threading.Lock()
         # Content-addressed cache for parsed application IR (see product.parse_cache): where the
         # app keeps its caches, else next to the .knxprod store it belongs to.
         self._parse_cache_dir = parse_cache_dir or self._knxprod_dir.parent / "ir_cache"
@@ -109,16 +110,17 @@ class CatalogService:
         import before it stores anything (:class:`~xknxeditor.prod.errors.ImportCancelled`);
         ``progress`` hears the application programs parsed, out of how many, ``parsed_share``
         the share (0 to 1) of their XML parsed."""
-        return upload_knxprod(
-            content,
-            self._knxprod_dir,
-            self._engine,
-            require_catalog=require_catalog,
-            cache_dir=self._parse_cache_dir,
-            cancel=cancel,
-            progress=progress,
-            parsed_share=parsed_share,
-        )
+        with self._import_lock:
+            return upload_knxprod(
+                content,
+                self._knxprod_dir,
+                self._engine,
+                require_catalog=require_catalog,
+                cache_dir=self._parse_cache_dir,
+                cancel=cancel,
+                progress=progress,
+                parsed_share=parsed_share,
+            )
 
     def tidy_store(self, now: float | None = None) -> StoreTidying:
         """Rewrite stored archives that still hold a project (once per catalog) and remove store
@@ -416,18 +418,19 @@ class CatalogService:
         """Import a product archive and return its catalog versions before and after the import."""
         content = product_members(content)
         provided = archive_versions(content)
-        before = self._products_for_versions(provided.versions)
-        upload_knxprod(
-            content,
-            self._knxprod_dir,
-            self._engine,
-            cache_dir=self._parse_cache_dir,
-            cancel=cancel,
-            progress=progress,
-            parsed_share=parsed_share,
-            provided=provided,
-        )
-        return before, self._products_for_versions(provided.versions)
+        with self._import_lock:
+            before = self._products_for_versions(provided.versions)
+            upload_knxprod(
+                content,
+                self._knxprod_dir,
+                self._engine,
+                cache_dir=self._parse_cache_dir,
+                cancel=cancel,
+                progress=progress,
+                parsed_share=parsed_share,
+                provided=provided,
+            )
+            return before, self._products_for_versions(provided.versions)
 
     def products_for_archive(self, content: bytes) -> list[ProductSummary]:
         """Every product version of the catalog that the ``.knxprod`` ``content`` provides,

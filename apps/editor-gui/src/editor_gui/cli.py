@@ -34,7 +34,8 @@ _GENERAL = (
     (
         "--log-frames",
         "Log every frame sent to and received from the KNX interface, raw (for error "
-        "reports).",
+        "reports). The log can then contain keys and passwords, so do not post it "
+        "publicly.",
     ),
     ("--profile", "Print where the time went when the editor ends (for developers)."),
 )
