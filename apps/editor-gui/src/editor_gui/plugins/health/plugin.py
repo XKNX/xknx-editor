@@ -30,10 +30,7 @@ class HealthPlugin:
         ]
 
     def _navigate(self, node_id: int) -> None:
-        device = self._api.project.find_device_by_node_id(node_id)
-        if device is not None:
-            self._api.project.selected_device = device
-            self._api.project.focus_editor()
+        self._api.open_device(node_id)
 
     def _mark_written(self, ga_ids: list[int]) -> None:
         """Mark the group addresses as written by another program, in one undo step."""

@@ -95,9 +95,6 @@ class _Project:
     def pending_download_text(self, node_id: int) -> str:
         return pending_download_text(self.pending[node_id])
 
-    def missing_program_refs(self) -> list[str]:
-        return []
-
     def device_links(self) -> list[DeviceLinkInfo]:
         self.link_reads += 1
         return self.links
@@ -221,10 +218,11 @@ def test_pending_downloads_include_missing_product_data_and_combine_parts() -> N
     )
     findings = HealthService(cast(Any, project)).findings()
     assert [(f.category, f.device_node_id, f.severity) for f in findings] == [
+        ("catalog", 2, Severity.WARNING),
         ("download-pending", 1, Severity.WARNING),
         ("download-pending", 2, Severity.WARNING),
     ]
-    assert "Download pending: Parameters, Group Addresses" in findings[0].message
+    assert "Download pending: Parameters, Group Addresses" in findings[1].message
 
 
 def _sender_project(*links: DeviceLinkInfo) -> _Project:
