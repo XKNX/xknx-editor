@@ -758,8 +758,13 @@ def test_a_coupler_keeps_number_0_in_a_line_without_one(proj: ProjectService) ->
 
 
 def test_powerline_copies_lose_devices_whose_group_addresses_are_too_high(
-    proj: ProjectService,
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(
+        proj._catalog,  # pyright: ignore[reportPrivateUsage]
+        "program_media",
+        lambda _program: ({MEDIUM_PL}, False),
+    )
     device = _source(proj)
     ga = _ga(proj, "16/0/1", "High")
     proj.link_com_object_to_ga(_objects(device)[0].db_id, ga, is_sending=True)

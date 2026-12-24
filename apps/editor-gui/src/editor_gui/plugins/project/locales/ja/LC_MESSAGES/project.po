@@ -1041,6 +1041,10 @@ msgid "Not changed in {count} channel: {channels}"
 msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "{count} チャンネルは変更していません：{channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "{count} 台のデバイスは変更していません：{devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "他のチャンネルに対応するパラメーターが見つかりません"
 
@@ -1934,6 +1938,18 @@ msgstr "グループをプログラム…"
 msgid "Scenes"
 msgstr "シーン"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "チェックした値だけが書き込まれます。その他の値はゲートウェイ内でそのまま保持されます。"
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "照明のないグループの値は書き込まれません: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "スキャンの結果、これらの番号には別の照明があるか、照明がありませんでした。グループの変更は破棄されました: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "照明のアドレスが変わった可能性があります。グループを書き込む前にバスをスキャンしてください。"
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "シーンを定義するには、上でECGをグループに割り当ててください。"
 
@@ -2387,6 +2403,15 @@ msgstr "このアプリケーションには静的パラメーターがありま
 
 msgid "Program DCA State"
 msgstr "DCA状態をプログラム"
+
+msgid "Program DCA State…"
+msgstr "DCA状態をプログラム…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} をプログラムしますか？デバイスの DALI 設定は、プロジェクトに保存されている設定に置き換えられます。"
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "確認の表示中にプロジェクトが変更されました。何もプログラムされていません。もう一度お試しください。"
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "DALIデバイスの設定をプロパティ値としてゲートウェイに送信します。"
@@ -3144,6 +3169,9 @@ msgstr "デバイスが応答しませんでした ({detail})。"
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "アドレス {address} のデバイスが接続を拒否しました。別のプログラムが接続している可能性があります。しばらくしてからもう一度お試しください。"
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "アドレス {address} のデバイスは受信確認を返しますが、応答しません。そのため、このアドレスは空いていません。どのデバイスか確認して再起動するか、別のアドレスを使用してください。その後、もう一度お試しください。"
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "アドレス {address} は既にデバイスが使用していますが、そのデバイスをプログラムできません（{detail}）。どのデバイスか確認してください。"
 
@@ -3280,6 +3308,13 @@ msgstr[0] "{count} 個のミドルグループを '{target}' に追加しまし�
 msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} 個のグループアドレスを '{target}' に追加しました。"
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "「{name}」とその中のすべてのデバイスを削除しますか？この操作は元に戻せます。"
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "セキュアにダウンロードされた {count} 台のデバイスの KNX Secure キーも削除されます。キーがないと、デバイスは手動でリセットするまで再び使用できません。プロジェクトのコピーを保管するか、先にデバイスをアンロードまたはリセットしてください。"
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3623,6 +3658,18 @@ msgstr "色"
 
 msgid "Transparency"
 msgstr "透明度"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "未保存: {pages}。プロジェクトまたはエディターを閉じると、これらの変更は失われます。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "保存済みのページがその間に変更されました。自分の変更で上書きするか、変更を破棄して保存済みのページを表示してください。"
+
+msgid "Overwrite Stored Page"
+msgstr "保存済みページを上書き"
+
+msgid "Discard Changes"
+msgstr "変更を破棄"
 
 msgid "Program Symbols…"
 msgstr "シンボルを書き込む…"
@@ -4578,6 +4625,12 @@ msgstr "一括アドレス指定モードが有効です。グループおよび
 msgid "Gateway commissioning is currently busy."
 msgstr "ゲートウェイのコミッショニングは現在処理中です。"
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALIラインがまだロックされている可能性があります。ゲートウェイに接続できるようになったら、コマンドをもう一度実行してください。コマンドは終了時にロックを解除します。"
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "検索は終了しましたが、ゲートウェイは見つかったデバイスの数を通知しませんでした。スキャン結果に実際のデバイスが表示されます。"
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "バスのプロジェクトIDが保存済みプロジェクトと異なります。上書き前に確認してください。"
 
@@ -5027,6 +5080,12 @@ msgstr "パネルのすべてのパラメータをデフォルトに戻します
 msgid "The panel is repaired."
 msgstr "パネルを修復しました。"
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "変更により次のグループアドレスリンクが削除されます。「取り消し」で元に戻せます。"
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "その間にパネルが変更されました。もう一度お試しください。"
+
 msgid "There was nothing to repair."
 msgstr "修復するものはありませんでした。"
 
@@ -5450,6 +5509,9 @@ msgstr "新しいエリアをすべて作成できなかったため、一部の
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "グループ・オブジェクトを拡張グループ・アドレスに割り当てられないため、一部のデバイスが失われます。"
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "製品データがないため、一部のデバイスが失われます。"
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "新しいラインをすべて作成できなかったため、一部のラインが失われます。"
 
@@ -5734,3 +5796,9 @@ msgstr "プロジェクトを{home}に書き込めませんでした：{error}\n
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "プロジェクトを開いている間に{home}が別の場所で変更されたため、上書きしませんでした。変更はエディターのローカル・コピーに残されています。プロジェクトを開き直して、2つのバージョンのどちらかを選択してください。"
+
+msgid "Linked: {addresses}"
+msgstr "リンク済み: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"

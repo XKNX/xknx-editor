@@ -127,6 +127,8 @@ class SmartTouchMixin(Declared):
     def _add_smarttouch(
         self, node_id: int, plan: "Callable[[SmartTouch], Edits]", label: str
     ) -> int:
+        if reason := self.programming_conflict(node_id):
+            raise ValueError(reason)
         added = self._apply_smarttouch(node_id, lambda t: (plan(t), label))
         if added is None:
             raise RuntimeError("The SmartTouch operation added no item")

@@ -24,15 +24,21 @@ _MEMBERS = 0xFFFF
 
 
 def copy_members(source: zipfile.ZipFile, names: Iterable[str]) -> bytes | None:
-    """A ZIP of the members ``names`` of ``source`` (read from a file) with their compressed data
-    copied as they are stored; None when one cannot be copied so (encrypted, or one the copy
-    would need ZIP64 for): the caller packs them again then."""
-    fp = source.fp
-    if fp is None:
-        return None
+    """A ZIP of the members ``names`` of ``source`` with their compressed data copied as they are
+    stored; None when one cannot be copied so (see :func:`join_members`)."""
+    return join_members((source, name) for name in names)
+
+
+def join_members(members: Iterable[tuple[zipfile.ZipFile, str]]) -> bytes | None:
+    """A ZIP of ``members``, each a name in an open ZIP, with their compressed data copied as they
+    are stored; None when one cannot be copied so (encrypted, or one the copy would need ZIP64
+    for): the caller packs them again then."""
     out = io.BytesIO()
     central: list[bytes] = []
-    for name in names:
+    for source, name in members:
+        fp = source.fp
+        if fp is None:
+            return None
         info = source.getinfo(name)
         flags = info.flag_bits & ~_DATA_DESCRIPTOR
         if (
