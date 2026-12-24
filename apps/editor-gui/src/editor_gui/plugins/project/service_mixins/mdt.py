@@ -61,8 +61,12 @@ class MdtMixin(Declared):
         )
         return self.mdt_firmware(target.node_id)
 
-    @revision_cached
     def mdt_firmware_catalog(self) -> "FirmwareCatalog":
+        return self._mdt_firmware_catalog()[0]
+
+    @revision_cached
+    def _mdt_firmware_catalog(self) -> "tuple[FirmwareCatalog, str | None]":
+        """The project's catalog, else the editor's own; and why the project's is not used."""
         from xknxeditor.vendor.mdt.firmware import bundled_catalog, load_catalog
 
         data = (
@@ -70,7 +74,15 @@ class MdtMixin(Declared):
             if self._pid
             else None
         )
-        return load_catalog(data) if data is not None else bundled_catalog()
+        if data is None:
+            return bundled_catalog(), None
+        try:
+            return load_catalog(data), None
+        except ValueError:
+            return bundled_catalog(), (
+                "The firmware catalog stored in the project is damaged. The editor's own is "
+                "used until one is imported again."
+            )
 
     def import_mdt_firmware_catalog(self, data: bytes, source: str) -> None:
         """Store release metadata once for the project; never store firmware payloads."""
@@ -96,7 +108,7 @@ class MdtMixin(Declared):
 
         from xknxeditor.vendor.mdt.firmware import version_key
 
-        catalog = self.mdt_firmware_catalog()
+        catalog, catalog_error = self._mdt_firmware_catalog()
         releases = catalog.compatible_releases(product, info) if info else ()
         latest = releases[-1].version if releases else None
         if info is None or info.hardware_key is None:
@@ -114,6 +126,7 @@ class MdtMixin(Declared):
             status = "up_to_date"
         return {
             "catalog_source": catalog.source,
+            "catalog_error": catalog_error,
             "catalog_latest_modified": catalog.latest_modified,
             "catalog_variants": [
                 {"hardware_key": key, "releases": [asdict(r) for r in releases]}

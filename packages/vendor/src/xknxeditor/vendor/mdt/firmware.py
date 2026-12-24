@@ -112,16 +112,28 @@ async def read_bsl_info(reader: PropertyReader) -> bytes:
 
 
 async def read_firmware(reader: PropertyReader) -> FirmwareInfo:
-    """Read version properties and identity without enabling firmware programming."""
+    """Read version properties and identity without enabling firmware programming.
+
+    What the device does not have stays None. When it answers nothing at all after its
+    manufacturer, the connection is lost: that error is raised."""
     manufacturer = await reader.read_property(0, 12)
     if manufacturer != b"\x00\x83":
         raise ValueError("Device does not report MDT manufacturer 0083")
 
+    unanswered: XKNXException | None = None
+    answered = False
+
     async def optional(pid: int, size: int) -> bytes | None:
+        nonlocal answered, unanswered
         try:
             data = await reader.read_property(0, pid)
-        except (DownloadError, XKNXException):
+        except DownloadError:
+            answered = True
             return None
+        except XKNXException as exc:
+            unanswered = unanswered or exc
+            return None
+        answered = True
         return data if len(data) == size else None
 
     order = await optional(15, 10)
@@ -132,7 +144,10 @@ async def read_firmware(reader: PropertyReader) -> FirmwareInfo:
     try:
         bsl_info = await read_bsl_info(reader)
     except (DownloadError, XKNXException, ValueError) as exc:
-        identity_error = str(exc)
+        if unanswered is not None and not answered and isinstance(exc, XKNXException):
+            raise unanswered from exc
+        # A connection the device closed has an error without a text.
+        identity_error = str(exc) or type(exc).__name__
     return FirmwareInfo(
         131,
         installed_version(order, version),
