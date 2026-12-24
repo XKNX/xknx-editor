@@ -426,8 +426,11 @@ msgstr "Linia {number} a fost eliminată"
 msgid "Line: {old} -> {new}"
 msgstr "Linie: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nu se poate executa: proiectul a fost modificat de la deschidere și este posibil să nu mai corespundă dispozitivului. Anulați modificările din această sesiune sau redeschideți proiectul."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nu se poate executa: proiectul a fost modificat de la deschidere și programarea acestui dispozitiv este încă în așteptare. Programați-l, anulați modificările acestei sesiuni sau redeschideți proiectul."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nu se poate executa: o modificare făcută de la deschiderea proiectului poate privi acest dispozitiv, deși nu este marcat ca așteptând programarea. Efectuați o programare completă, anulați modificările acestei sesiuni sau redeschideți proiectul."
 
 msgid "Duplicate"
 msgstr "Duplicare"
@@ -3998,6 +4001,30 @@ msgstr "Biblioteca implicită completă nu este atașată acestui proiect."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Proiectul s-a schimbat în timpul alegerii bibliotecii. Import-o din nou."
 
+msgid "This is not an MDT device."
+msgstr "Acesta nu este un dispozitiv MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Dispozitivul de la această adresă nu este de la MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Dispozitivul s-a schimbat în timpul citirii. Citiți-l din nou."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Acest dispozitiv nu furnizează identitatea sa hardware/software."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Dispozitivul a răspuns cu o identitate hardware/software nevalidă."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Dispozitivul nu a mai răspuns înainte ca identitatea sa hardware/software să fie citită. Citiți-l din nou."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Catalogul de firmware salvat în proiect este deteriorat. Se folosește cel al editorului până când se importă din nou unul."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Acest fișier nu conține un catalog de firmware valid. Alegeți fișierul .etsapp MDT Firmware Update sau Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Citește simbolurile din dispozitiv"
 
@@ -4054,6 +4081,9 @@ msgstr "Nedeterminată"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Compară identitatea hardware/software a dispozitivului cu acest catalog. Nu instalează firmware. Import catalog: MDT Firmware Update .etsapp sau Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "A răspuns alt produs: dispozitivul raportează {reported}, proiectul are {product}. Verificați adresa fizică și produsul."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identitatea hardware/software nu a putut fi determinată. Citiți dispozitivul pentru a verifica compatibilitatea."
