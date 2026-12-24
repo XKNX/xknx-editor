@@ -10,18 +10,22 @@ import os
 import threading
 import time
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, exists, select, update
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from xknxeditor.catalog.core.applications import archive_application_source
-from xknxeditor.catalog.core.archive_versions import ArchiveVersions, archive_versions
+from xknxeditor.catalog.core.archive_versions import (
+    ArchiveVersions,
+    archive_versions,
+    uncataloged_versions,
+)
 from xknxeditor.catalog.core.product_members import (
     has_other_members,
     product_members,
@@ -42,6 +46,7 @@ from xknxeditor.catalog.models import (
     HardwareProgramCouplerCapability,
     HardwareProgramMediumType,
     Manufacturer,
+    UncatalogedProduct,
 )
 from xknxeditor.prod import DeviceProgram, Registry, load
 from xknxeditor.prod.errors import ArchiveError, check_cancelled
@@ -174,11 +179,11 @@ def _keeps_source(
 ) -> bool:
     """Whether a hardware program the catalog has stays with its product file when another file
     declares it again (with the application ``app_id``): while that file is there and gives it
-    an application (or the other gives none either). In project mode it stays while that file is
-    there, and also without it when the project does not bring its application."""
+    an application (or the other gives none either). In project mode it also stays without that
+    file when the project does not bring its application."""
     if project_mode and existing.application_id is not None and app_id is None:
         return True
-    if not project_mode and existing.application_id is None and app_id is not None:
+    if existing.application_id is None and app_id is not None:
         return False
     return is_available(existing.knxprod_path, store)
 
@@ -291,6 +296,32 @@ def _ingest_catalog(session: Session, reg: Registry, left_out: set[str]) -> None
                     )
 
 
+def _list_uncataloged(
+    session: Session, uncataloged: Mapping[tuple[str, str], str | None]
+) -> None:
+    """Keep the versions ``uncataloged`` (see :class:`ArchiveVersions`), so the catalog's list
+    shows them, and forget each one the catalog items tell better: they name the version itself,
+    or both its product and its hardware program, but not together. Product data without
+    ``Catalog.xml`` does not tell which products of a hardware go with which of its programs."""
+    session.flush()
+    for (product, program), name in sorted(uncataloged.items()):
+        session.execute(
+            sqlite_insert(UncatalogedProduct)
+            .values(product_ref_id=product, hardware_program_id=program, name=name)
+            .on_conflict_do_nothing()
+        )
+    item = CatalogSectionProduct
+    session.execute(
+        delete(UncatalogedProduct).where(
+            exists().where(item.product_ref_id == UncatalogedProduct.product_ref_id),
+            exists().where(
+                item.hardware_program_id == UncatalogedProduct.hardware_program_id,
+                item.product_ref_id.is_not(None),
+            ),
+        )
+    )
+
+
 def _stored_path(dest_dir: Path, content: bytes) -> Path:
     """Where the store keeps ``content``: named by its content hash."""
     return dest_dir / f"{hashlib.sha3_256(content).hexdigest()}.knxprod"
@@ -325,8 +356,8 @@ def _in_catalog(
 ) -> bool:
     """Whether ingesting an archive that provides ``provided`` would change nothing: the catalog
     has every catalog item of it, and every hardware program as :func:`_ingest_program` keeps it
-    (one whose file is there, and unless in project mode with an application). An archive
-    without hardware programs is always ingested."""
+    (one whose file is there, with an application; in project mode only when the archive holds
+    one). An archive without hardware programs is always ingested."""
     if not provided.programs:
         return False
     items = 0
@@ -349,7 +380,10 @@ def _in_catalog(
         )
     if len(programs) != len(provided.programs):
         return False
-    if not project_mode and any(p.application_id is None for p in programs):
+    if any(
+        p.application_id is None and (not project_mode or p.id in provided.loadable)
+        for p in programs
+    ):
         return False
     return all(is_available(path, store) for path in {p.knxprod_path for p in programs})
 
@@ -501,6 +535,15 @@ def upload_knxprod(
                 left_out=left_out,
             )
             _ingest_catalog(session, registry, left_out)
+            _list_uncataloged(
+                session,
+                {
+                    version: name
+                    for version, name in provided.uncataloged.items()
+                    if version[1] not in left_out
+                    or session.get(HardwareProgram, version[1]) is not None
+                },
+            )
             # The last moment to stop: the session is not committed yet, so nothing is stored.
             check_cancelled(cancel)
             # Write the file BEFORE committing so a committed row never references a missing
@@ -529,12 +572,18 @@ def upload_knxprod(
             if unreadable is not None:
                 for program_id in missing:
                     unreadable(program_id)
-        elif _referenced(session, path):
-            write_stored(path, content)
+        else:
+            if _referenced(session, path):
+                write_stored(path, content)
+            if provided.uncataloged:
+                # Deleted from the list since, or not listed by an older version.
+                _list_uncataloged(session, provided.uncataloged)
+                session.commit()
     return path
 
 
 STORE_REWRITTEN = "store-without-projects"
+UNCATALOGED_LISTED = "uncataloged-products-listed"
 # A file this young may be another editor's import that has not committed yet (see tidy_store).
 _UNREFERENCED_AGE = datetime.timedelta(hours=1)
 
@@ -559,6 +608,9 @@ def tidy_store(
     already may still read it, and the removal of unreferenced files below takes it at a later
     start. Only files in ``dest_dir`` are ever removed.
 
+    Also once per catalog: the products an older version imported without a catalog item (from
+    projects) are added to the catalog's list.
+
     At every call: files in ``dest_dir`` no hardware program refers to, and leftover ``.tmp``
     files, are removed when they are older than an hour (``now``: the time to measure from, as
     :func:`time.time`). A younger one may be the import of another editor using this catalog that
@@ -573,13 +625,11 @@ def tidy_store(
             if session.get(CatalogMarker, STORE_REWRITTEN) is None:
                 rewritten, complete = _rewrite_archives(session, dest_dir)
                 if complete:
-                    # Another editor on this catalog may have marked it at the same moment.
-                    session.execute(
-                        sqlite_insert(CatalogMarker)
-                        .values(name=STORE_REWRITTEN)
-                        .on_conflict_do_nothing()
-                    )
-                    session.commit()
+                    _mark(session, STORE_REWRITTEN)
+            if session.get(
+                CatalogMarker, UNCATALOGED_LISTED
+            ) is None and _list_imported_before(session, dest_dir):
+                _mark(session, UNCATALOGED_LISTED)
             referenced = {
                 stored_name(p)
                 for p in session.scalars(
@@ -594,6 +644,41 @@ def tidy_store(
             return StoreTidying(rewritten=rewritten)
     removed = _remove_unreferenced(dest_dir, referenced, now)
     return StoreTidying(rewritten=rewritten, removed=removed)
+
+
+def _mark(session: Session, name: str) -> None:
+    """Note that the one-time change ``name`` is done, and commit."""
+    # Another editor on this catalog may have marked it at the same moment.
+    session.execute(
+        sqlite_insert(CatalogMarker).values(name=name).on_conflict_do_nothing()
+    )
+    session.commit()
+
+
+def _list_imported_before(session: Session, dest_dir: Path) -> bool:
+    """List the products of the archives that hold hardware programs without a catalog item.
+    Whether every archive that is there could be read (else the next start tries again)."""
+    complete = True
+    item = CatalogSectionProduct
+    stored = session.scalars(
+        select(HardwareProgram.knxprod_path)
+        .where(~exists().where(item.hardware_program_id == HardwareProgram.id))
+        .distinct()
+    ).all()
+    uncataloged: dict[tuple[str, str], str | None] = {}
+    for path in sorted(stored):
+        try:
+            uncataloged.update(uncataloged_versions(resolve_stored(path, dest_dir)))
+        except PermissionError as exc:  # may work at the next start
+            logger.warning("stored archive not read: %s: %s", stored_name(path), exc)
+            complete = False
+        except Exception as exc:  # missing or broken: nothing to list
+            logger.warning(
+                "stored archive not readable: %s: %s", stored_name(path), exc
+            )
+    _list_uncataloged(session, uncataloged)
+    session.commit()
+    return complete
 
 
 def _rewrite_archives(session: Session, dest_dir: Path) -> tuple[int, bool]:

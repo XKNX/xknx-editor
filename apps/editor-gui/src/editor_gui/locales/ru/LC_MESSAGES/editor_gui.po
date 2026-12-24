@@ -43,6 +43,12 @@ msgstr "Это расположение находится на сетевом �
 msgid "Use a Local Copy"
 msgstr "Использовать локальную копию"
 
+msgid "Folder Not Writable"
+msgstr "Папка недоступна для записи"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Редактор не может записывать в эту папку:\n{folder}\n\nВыберите другую папку для проекта."
+
 msgid "Two Versions of the Project"
 msgstr "Две версии проекта"
 
@@ -1045,6 +1051,9 @@ msgstr "Повторите пароль"
 msgid "The passwords do not match."
 msgstr "Пароли не совпадают."
 
+msgid "Saving the project…"
+msgstr "Сохранение проекта…"
+
 msgid "Protecting the project with the password…"
 msgstr "Защита проекта паролем…"
 
@@ -1666,8 +1675,14 @@ msgstr "Другие темы…"
 msgid "Panels"
 msgstr "Панели"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Поиск команд, установок, панелей, устройств и групповых адресов"
+msgid "Search commands, settings, panels and the project"
+msgstr "Поиск по командам, установкам, панелям и проекту"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "ещё {count} совпадение"
+msgstr[1] "ещё {count} совпадения"
+msgstr[2] "ещё {count} совпадений"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Показывать также тексты данных продукта (параметры, групповые объекты) на языке {language}?"

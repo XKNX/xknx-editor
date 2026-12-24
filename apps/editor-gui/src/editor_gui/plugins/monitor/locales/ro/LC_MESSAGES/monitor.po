@@ -507,3 +507,27 @@ msgstr "Netrimis: printre ele se află o adresă de grup protejată (Setări > C
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Adresă de grup protejată: nu i se trimite nimic (Setări > Conexiune)"
+
+msgid "Only Group Address {address}"
+msgstr "Doar adresa de grup {address}"
+
+msgid "Only Device {address}"
+msgstr "Doar dispozitivul {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Ascunde adresa de grup {address}"
+
+msgid "Hide Device {address}"
+msgstr "Ascunde dispozitivul {address}"
+
+msgid "Only: {address}"
+msgstr "Doar: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Ascuns: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Clic pentru a elimina acest filtru"
+
+msgid "Remove Address Filters"
+msgstr "Eliminare filtre de adrese"

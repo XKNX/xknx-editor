@@ -348,3 +348,30 @@ msgstr "(не пропонується для завантаження)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Онлайн-каталог не пропонує цей продукт для завантаження на жодному ринку. Натомість завантажте файл .knxprod виробника через {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Кількість"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Додавання {count} пристрою…"
+msgstr[1] "Додавання {count} пристроїв…"
+msgstr[2] "Додавання {count} пристроїв…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "Додано {count} пристрій: {name}"
+msgstr[1] "Додано {count} пристрої: {name}"
+msgstr[2] "Додано {count} пристроїв: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "Додано {added} з {count} пристрою: {name}."
+msgstr[1] "Додано {added} з {count} пристроїв: {name}."
+msgstr[2] "Додано {added} з {count} пристроїв: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "У лінії більше немає вільної індивідуальної адреси."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Сертифікат кожного пристрою запитується під час його завантаження."

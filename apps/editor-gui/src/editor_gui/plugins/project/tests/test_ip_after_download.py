@@ -3,6 +3,7 @@ network, and the address it answers from is kept."""
 
 from __future__ import annotations
 
+import threading
 from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any, cast
@@ -23,6 +24,7 @@ def _plugin(serial: bytes | None, search: Future[str | None] | None) -> Any:
         main_thread=None,
         project=SimpleNamespace(
             download_generation=1,
+            io_lock=threading.RLock(),
             serial_to_find_ip=lambda _node_id: serial,
             record_found_ip=lambda node_id, address: kept.append((node_id, address)),
         ),

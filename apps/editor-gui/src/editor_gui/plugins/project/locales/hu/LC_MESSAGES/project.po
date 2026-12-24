@@ -1083,6 +1083,9 @@ msgstr "A gyártó saját beépülőmodul-párbeszédpanellel konfigurálja ezt 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "A gyártó saját beépülő modullal programozza ezt a készüléket; itt a szabványos programozás történik."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "A gyártó saját beépülő modullal programozza ezt a készüléket; a modul többet írhat a készülékbe, mint a szabványos programozás. A szabványos programozás csak akkor elegendő, ha a készüléket már programozták a beépülő modullal, és azóta nem ürítették ki."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "A gyártó a készülék adatainak egy részét saját beépülő modullal kezeli, amely itt nem érhető el."
 
@@ -1199,6 +1202,12 @@ msgstr "Csatornák nevei ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Az alkalmazási program frissítése nem sikerült"
+
+msgid "Pasting…"
+msgstr "Beillesztés…"
+
+msgid "Duplicating the device…"
+msgstr "Eszköz duplikálása…"
 
 msgid "Updating the application program…"
 msgstr "Az alkalmazási program frissítése…"
@@ -3026,6 +3035,11 @@ msgstr "Nincs több szabad csoportcím."
 
 msgid "The project has no such group object."
 msgstr "A projektben nincs ilyen kommunikációs objektum."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} kapcsolat nem jött létre:"
+msgstr[1] "{count} kapcsolat nem jött létre:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -6012,6 +6026,15 @@ msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Az újraindítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket. Ha a készülék nem indult újra, használja a következőt: „{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Az újraindítás el lett küldve, de a kapcsolat zavart szenvedett. Ellenőrizze, hogy az eszköz újraindult-e, és ha nem, indítsa újra ismét."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "A művelet befejeződött, de a kapcsolat az eszköz újraindításakor zavart szenvedett. Ellenőrizze, hogy az eszköz újraindult-e. Ha nem, használja ezt: „{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "A művelet befejeződött, de az eszköz nem hajtotta végre az újraindítást, és ugyanúgy fut tovább, mint korábban. Használja ezt: „{button}”. Ha ez nem segít, válassza le egy pillanatra az eszközt a buszról."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "A készülék elutasította az alaphelyzetbe állítást (hibakód: {code})."
 
@@ -6035,6 +6058,9 @@ msgstr "A szerkesztő helyi másolata sérült, ezért a hálózati meghajtón l
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Nem érhető el: {home}. Helyette a szerkesztő helyi másolata lett megnyitva."
+
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "A szerkesztő nem tud írni a(z) {path} mappába, ezért csak a projekt helyi másolatán tud dolgozni. A módosításai ebben a másolatban maradnak, amíg a mappa nem lesz írható. Ha máshová szeretné menteni a projektet, használja a {save_as} parancsot."
 
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "A projektet nem sikerült ide írni: {home}: {error}\nA módosításai megmaradnak a szerkesztő helyi másolatában. Az újabb próbálkozáshoz nyissa meg, majd zárja be a projektet."
@@ -6123,6 +6149,67 @@ msgstr "Létrejön: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Helyiség nélkül: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "{count} csoportcím áthelyezése"
+msgstr[1] "{count} csoportcím áthelyezése"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "{count} csoportcím eltávolítása"
+msgstr[1] "{count} csoportcím eltávolítása"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "{count} csoportcím adattípusának beállítása"
+msgstr[1] "{count} csoportcím adattípusának beállítása"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Semmi sem lett áthelyezve, mert {count} csoportcím nem helyezhető át oda:"
+msgstr[1] "Semmi sem lett áthelyezve, mert {count} csoportcím nem helyezhető át oda:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} csoportcím"
+msgstr[1] "{count} csoportcím"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} csoportcím kijelölve"
+msgstr[1] "{count} csoportcím kijelölve"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Törli a kijelölt csoportcímeket ({count} db)? Ez visszavonható."
+msgstr[1] "Törli a kijelölt csoportcímeket ({count} db)? Ez visszavonható."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} összekapcsolás is eltávolításra kerül a kommunikációs objektumokkal."
+msgstr[1] "{count} összekapcsolás is eltávolításra kerül a kommunikációs objektumokkal."
+
+msgid "Add to Selection"
+msgstr "Hozzáadás a kijelöléshez"
+
+msgid "Remove from Selection"
+msgstr "Eltávolítás a kijelölésből"
+
+msgid "Select Up to Here"
+msgstr "Kijelölés eddig"
+
+msgid "Set Data Type"
+msgstr "Adattípus beállítása"
+
+msgid "Set Data Type…"
+msgstr "Adattípus beállítása…"
+
+msgid "Delete Group Addresses"
+msgstr "Csoportcímek törlése"
+
+msgid "None of them is linked with a group object."
+msgstr "Egyikük sincs kommunikációs objektummal összekapcsolva."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Az eszköz nem lett áthelyezve, mert a szegmens már nem létezik."
 
@@ -6204,6 +6291,9 @@ msgstr "A(z) {address} cím beírása megtörtént, de ott egyetlen eszköz sem 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Az eszköz megkapta a(z) {address} címet, de az újraindulása után már nem válaszolt. Az alkalmazásából semmi sem lett beírva. Indítsa újra a programozást, amint az eszköz működik."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "A(z) {address} című eszköz nem hajtotta végre az újraindítást, és ugyanúgy fut tovább, mint korábban. Indítsa el újra a műveletet. Ha ismét sikertelen, válassza le egy pillanatra az eszközt a buszról."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "A(z) {address} című eszköz már nem válaszol. Indítsa újra a műveletet."
 
@@ -6252,5 +6342,55 @@ msgstr "A gyártó üzenete: „{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure védelemmel is el lehet látva: ilyenkor csak a kulcsával válaszol. Ebben az esetben adja hozzá az eszköztanúsítványát a projekthez, vagy töltse be azt a kulcskarikát, amelyik a Tool Key kulcsát tartalmazza."
 
+msgid "Show Group Object"
+msgstr "Kommunikációs objektum megjelenítése"
+
+msgid "Remove Link"
+msgstr "Összekapcsolás eltávolítása"
+
+msgid "Remove Links…"
+msgstr "Összekapcsolások eltávolítása…"
+
+msgid "Remove Links"
+msgstr "Összekapcsolások eltávolítása"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Eltávolítja a kijelölt összekapcsolásokat a kommunikációs objektumokkal ({count} db)? Ez visszavonható."
+msgstr[1] "Eltávolítja a kijelölt összekapcsolásokat a kommunikációs objektumokkal ({count} db)? Ez visszavonható."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Semmi sem lett eltávolítva, mert {count} összekapcsolás nem távolítható el:"
+msgstr[1] "Semmi sem lett eltávolítva, mert {count} összekapcsolás nem távolítható el:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Kommunikációs objektumok {count} összekapcsolásának eltávolítása"
+msgstr[1] "Kommunikációs objektumok {count} összekapcsolásának eltávolítása"
+
+msgid "Only without a link"
+msgstr "Csak összekapcsolás nélkül"
+
+msgid "Every group address is linked with a group object."
+msgstr "Minden csoportcím össze van kapcsolva kommunikációs objektummal."
+
+msgid "Used elsewhere"
+msgstr "Máshol használatban"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "{device} alagútja vagy USB-portja"
+
+msgid "Building function {name}"
+msgstr "{name} épületfunkció"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "Közülük {count} máshol használatban van, például a Home Assistantban, egy alagútban vagy egy épületfunkcióban."
+msgstr[1] "Közülük {count} máshol használatban van, például a Home Assistantban, egy alagútban vagy egy épületfunkcióban."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Megszakadt a kapcsolat az interfésszel. Állítsa helyre, majd próbálja újra."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "A szerkesztő csak azt ismeri, ami a projektben van. Egy másik program, például egy vizualizáció, még használhatja valamelyik címet."

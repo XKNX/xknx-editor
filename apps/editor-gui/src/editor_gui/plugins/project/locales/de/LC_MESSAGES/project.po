@@ -1175,6 +1175,9 @@ msgstr "Der Hersteller konfiguriert dieses Gerät mit einem eigenen Plugin-Dialo
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Der Hersteller programmiert dieses Gerät mit einem eigenen Plugin; hier wird der Standard-Download verwendet."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Der Hersteller programmiert dieses Gerät mit einem eigenen Plugin, das mehr hineinschreiben kann als der Standard-Download. Der Standard-Download reicht nur, wenn das Gerät schon einmal mit dem Plugin programmiert und seitdem nicht entladen wurde."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Der Hersteller verwaltet einen Teil der Daten dieses Geräts mit einem eigenen Plugin, das hier nicht verfügbar ist."
 
@@ -1291,6 +1294,12 @@ msgstr "Namen von Kanälen ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
+
+msgid "Pasting…"
+msgstr "Wird eingefügt…"
+
+msgid "Duplicating the device…"
+msgstr "Gerät wird dupliziert…"
 
 msgid "Updating the application program…"
 msgstr "Applikationsprogramm wird aktualisiert…"
@@ -3123,6 +3132,11 @@ msgstr "Es ist keine Gruppenadresse mehr frei."
 
 msgid "The project has no such group object."
 msgstr "Das Projekt enthält dieses Kommunikationsobjekt nicht."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} Verknüpfung wurde nicht erstellt:"
+msgstr[1] "{count} Verknüpfungen wurden nicht erstellt:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -6115,6 +6129,15 @@ msgstr "Der Reset wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manc
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Der Neustart wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte ignorieren diesen Befehl, andere starten neu, ohne ihn zu bestätigen. Prüfen Sie deshalb das Gerät. Wenn das Gerät nicht neu gestartet ist, verwenden Sie „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Der Neustart wurde gesendet, aber die Verbindung war gestört. Prüfen Sie, ob das Gerät neu gestartet ist, und starten Sie es sonst noch einmal neu."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Der Vorgang ist abgeschlossen, aber beim Neustart des Geräts war die Verbindung gestört. Prüfen Sie, ob das Gerät neu gestartet ist. Falls nicht, verwenden Sie „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Der Vorgang ist abgeschlossen, aber das Gerät hat den Neustart nicht ausgeführt und läuft weiter wie zuvor. Verwenden Sie „{button}“. Hilft das nicht, trennen Sie das Gerät kurz vom Bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Das Gerät hat den Reset abgelehnt (Fehlercode {code})."
 
@@ -6138,6 +6161,9 @@ msgstr "Die lokale Kopie des Editors von {home} ist beschädigt. Deshalb wurde d
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ist nicht erreichbar. Stattdessen wurde die lokale Kopie des Editors geöffnet."
+
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Der Editor kann nicht in den Ordner {path} schreiben und kann deshalb nur mit einer lokalen Kopie des Projekts arbeiten. Ihre Änderungen bleiben in dieser Kopie, bis in den Ordner geschrieben werden kann. Um das Projekt an einem anderen Ort zu speichern, verwenden Sie {save_as}."
 
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Das Projekt konnte nicht nach {home} geschrieben werden: {error}\nIhre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Für einen neuen Versuch öffnen Sie das Projekt und schließen es wieder."
@@ -6226,6 +6252,67 @@ msgstr "Werden erstellt: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Ohne Raum: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "{count} Gruppenadresse verschieben"
+msgstr[1] "{count} Gruppenadressen verschieben"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "{count} Gruppenadresse entfernen"
+msgstr[1] "{count} Gruppenadressen entfernen"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Datentyp von {count} Gruppenadresse festlegen"
+msgstr[1] "Datentyp von {count} Gruppenadressen festlegen"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Es wurde nichts verschoben, da {count} Gruppenadresse nicht dorthin verschoben werden kann:"
+msgstr[1] "Es wurde nichts verschoben, da {count} Gruppenadressen nicht dorthin verschoben werden können:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} Gruppenadresse"
+msgstr[1] "{count} Gruppenadressen"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} Gruppenadresse ausgewählt"
+msgstr[1] "{count} Gruppenadressen ausgewählt"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "{count} ausgewählte Gruppenadresse löschen? Dies kann rückgängig gemacht werden."
+msgstr[1] "Die {count} ausgewählten Gruppenadressen löschen? Dies kann rückgängig gemacht werden."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} Verbindung mit einem Kommunikationsobjekt wird ebenfalls entfernt."
+msgstr[1] "{count} Verbindungen mit Kommunikationsobjekten werden ebenfalls entfernt."
+
+msgid "Add to Selection"
+msgstr "Zur Auswahl hinzufügen"
+
+msgid "Remove from Selection"
+msgstr "Aus der Auswahl entfernen"
+
+msgid "Select Up to Here"
+msgstr "Bis hierher auswählen"
+
+msgid "Set Data Type"
+msgstr "Datentyp festlegen"
+
+msgid "Set Data Type…"
+msgstr "Datentyp festlegen…"
+
+msgid "Delete Group Addresses"
+msgstr "Gruppenadressen löschen"
+
+msgid "None of them is linked with a group object."
+msgstr "Keine davon ist mit einem Kommunikationsobjekt verbunden."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Das Gerät wurde nicht verschoben, weil es das Segment nicht mehr gibt."
 
@@ -6307,6 +6394,9 @@ msgstr "Die Adresse {address} wurde geschrieben, aber dort ist kein Gerät errei
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Das Gerät hat die Adresse {address} erhalten, nach seinem Neustart aber nicht mehr geantwortet. Von seiner Applikation wurde nichts geschrieben. Starten Sie die Programmierung erneut, sobald das Gerät läuft."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Das Gerät mit der Adresse {address} hat den Neustart nicht ausgeführt und läuft weiter wie zuvor. Starten Sie den Vorgang erneut. Schlägt er wieder fehl, trennen Sie das Gerät kurz vom Bus."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Das Gerät mit der Adresse {address} antwortet nicht mehr. Starten Sie den Vorgang erneut."
 
@@ -6355,5 +6445,55 @@ msgstr "Meldung des Herstellers: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Es kann auch mit KNX Secure gesichert sein: Dann antwortet es nur mit seinem Schlüssel. Fügen Sie in diesem Fall sein Gerätezertifikat zum Projekt hinzu oder laden Sie den Schlüsselbund, der seinen Tool Key enthält."
 
+msgid "Show Group Object"
+msgstr "Kommunikationsobjekt anzeigen"
+
+msgid "Remove Link"
+msgstr "Verbindung entfernen"
+
+msgid "Remove Links…"
+msgstr "Verbindungen entfernen…"
+
+msgid "Remove Links"
+msgstr "Verbindungen entfernen"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "{count} ausgewählte Verbindung mit einem Kommunikationsobjekt entfernen? Dies kann rückgängig gemacht werden."
+msgstr[1] "Die {count} ausgewählten Verbindungen mit Kommunikationsobjekten entfernen? Dies kann rückgängig gemacht werden."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Es wurde nichts entfernt, da {count} Verbindung nicht entfernt werden kann:"
+msgstr[1] "Es wurde nichts entfernt, da {count} Verbindungen nicht entfernt werden können:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "{count} Verbindung eines Kommunikationsobjekts entfernen"
+msgstr[1] "{count} Verbindungen von Kommunikationsobjekten entfernen"
+
+msgid "Only without a link"
+msgstr "Nur ohne Verbindung"
+
+msgid "Every group address is linked with a group object."
+msgstr "Jede Gruppenadresse ist mit einem Kommunikationsobjekt verbunden."
+
+msgid "Used elsewhere"
+msgstr "Anderweitig verwendet"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunnel oder USB-Anschluss von {device}"
+
+msgid "Building function {name}"
+msgstr "Gebäudefunktion {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} davon wird anderweitig verwendet, zum Beispiel von Home Assistant, einem Tunnel oder einer Gebäudefunktion."
+msgstr[1] "{count} davon werden anderweitig verwendet, zum Beispiel von Home Assistant, einem Tunnel oder einer Gebäudefunktion."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Die Verbindung zur Schnittstelle ist abgebrochen. Stellen Sie sie wieder her und versuchen Sie es erneut."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Der Editor kennt nur, was im Projekt steht. Ein anderes Programm, zum Beispiel eine Visualisierung, kann eine dieser Adressen trotzdem verwenden."

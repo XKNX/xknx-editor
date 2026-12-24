@@ -43,6 +43,12 @@ msgstr "Αυτή η τοποθεσία βρίσκεται σε μονάδα δι
 msgid "Use a Local Copy"
 msgstr "Χρήση Τοπικού Αντιγράφου"
 
+msgid "Folder Not Writable"
+msgstr "Μη Εγγράψιμος Φάκελος"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Ο επεξεργαστής δεν μπορεί να γράψει σε αυτόν τον φάκελο:\n{folder}\n\nΕπιλέξτε άλλον φάκελο για το έργο."
+
 msgid "Two Versions of the Project"
 msgstr "Δύο Εκδόσεις του Έργου"
 
@@ -1041,6 +1047,9 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
+msgid "Saving the project…"
+msgstr "Αποθήκευση του έργου…"
+
 msgid "Protecting the project with the password…"
 msgstr "Προστασία του έργου με τον κωδικό…"
 
@@ -1662,8 +1671,13 @@ msgstr "Περισσότερα Θέματα…"
 msgid "Panels"
 msgstr "Πλαίσια"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Αναζήτηση εντολών, ρυθμίσεων, πλαισίων, συσκευών και διευθύνσεων ομάδας"
+msgid "Search commands, settings, panels and the project"
+msgstr "Αναζήτηση σε εντολές, ρυθμίσεις, πλαίσια και στο έργο"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} ακόμη αποτέλεσμα"
+msgstr[1] "{count} ακόμη αποτελέσματα"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Να εμφανίζονται και τα κείμενα των δεδομένων προϊόντος (παράμετροι, αντικείμενα ομάδας) σε {language};"

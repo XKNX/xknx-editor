@@ -504,3 +504,27 @@ msgstr "Neodesláno: je mezi nimi chráněná skupinová adresa (Nastavení > P�
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chráněná skupinová adresa: nic se na ni neodesílá (Nastavení > Připojení)"
+
+msgid "Only Group Address {address}"
+msgstr "Jen skupinová adresa {address}"
+
+msgid "Only Device {address}"
+msgstr "Jen zařízení {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Skrýt skupinovou adresu {address}"
+
+msgid "Hide Device {address}"
+msgstr "Skrýt zařízení {address}"
+
+msgid "Only: {address}"
+msgstr "Jen: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Skryto: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Kliknutím tento filtr odeberete"
+
+msgid "Remove Address Filters"
+msgstr "Odebrat filtry adres"

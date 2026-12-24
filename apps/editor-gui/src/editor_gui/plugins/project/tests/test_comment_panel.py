@@ -51,6 +51,7 @@ def _render(kind: str) -> tuple[float, float]:
     bottom."""
     project = SimpleNamespace(
         is_open=True,
+        loading=False,
         comment_target=(kind, 7),
         comment=lambda kind, element_id, field="comment": "",
         set_comment=lambda *_: None,

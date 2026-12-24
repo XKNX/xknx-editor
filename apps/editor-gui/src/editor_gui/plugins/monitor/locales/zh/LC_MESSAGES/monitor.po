@@ -488,3 +488,27 @@ msgstr "未发送：其中包含受保护的组地址（设置 > 连接）"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "受保护的组地址：不会向其发送任何内容（设置 > 连接）"
+
+msgid "Only Group Address {address}"
+msgstr "仅组地址 {address}"
+
+msgid "Only Device {address}"
+msgstr "仅设备 {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "隐藏组地址 {address}"
+
+msgid "Hide Device {address}"
+msgstr "隐藏设备 {address}"
+
+msgid "Only: {address}"
+msgstr "仅：{address}"
+
+msgid "Hidden: {address}"
+msgstr "已隐藏：{address}"
+
+msgid "Click to remove this filter"
+msgstr "点击可移除此过滤条件"
+
+msgid "Remove Address Filters"
+msgstr "移除地址过滤条件"

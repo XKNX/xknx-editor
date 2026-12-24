@@ -152,6 +152,7 @@ def _secure_interface(order: list[str]) -> Any:
     ``order``."""
     access = SimpleNamespace(value="Tunneling")
     app = SimpleNamespace(
+        loaded=True,
         source=None,
         program=SimpleNamespace(
             id="M-1_A-1",

@@ -504,3 +504,27 @@ msgstr "Не отправлено: среди них есть защищённы
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Защищённый групповой адрес: на него ничего не отправляется (Настройки > Подключение)"
+
+msgid "Only Group Address {address}"
+msgstr "Только групповой адрес {address}"
+
+msgid "Only Device {address}"
+msgstr "Только устройство {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Скрыть групповой адрес {address}"
+
+msgid "Hide Device {address}"
+msgstr "Скрыть устройство {address}"
+
+msgid "Only: {address}"
+msgstr "Только: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Скрыто: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Нажмите, чтобы удалить этот фильтр"
+
+msgid "Remove Address Filters"
+msgstr "Удалить фильтры адресов"

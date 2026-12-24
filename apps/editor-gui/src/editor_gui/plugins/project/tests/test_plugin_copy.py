@@ -230,7 +230,9 @@ def test_several_targets_get_the_plug_in_data_in_one_undo_step(tmp_path: Path) -
     _store(proj, first, "Store", b"first")
     told: list[str] = []
     plugin: Any = object.__new__(ProjectPlugin)
-    plugin._api = SimpleNamespace(project=proj, tell_refused=told.append)
+    plugin._api = SimpleNamespace(
+        project=proj, tell_refused=told.append, run_short=None
+    )
     plugin._device_config_clipboard = proj.copy_device_config(source)
     plugin._paste_config_targets = lambda _node: [first, second]
     steps = len(proj.history())
@@ -1628,7 +1630,9 @@ def test_the_user_is_told_what_a_copy_does_not_have(
     _store(proj, source, "Secret", b"serial", do_not_copy=True)
     told: list[str | None] = []
     plugin: Any = object.__new__(ProjectPlugin)
-    plugin._api = SimpleNamespace(project=proj, tell_refused=told.append)
+    plugin._api = SimpleNamespace(
+        project=proj, tell_refused=told.append, run_short=None
+    )
     plugin._device_config_clipboard = proj.copy_device_config(source)
     plugin._topology_panel = SimpleNamespace(marked_with=lambda node: (node,))
     segment = proj.device_segments()[source]

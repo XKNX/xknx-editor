@@ -1003,6 +1003,12 @@ msgstr "Përditëso versionin e programit aplikativ"
 msgid "Update"
 msgstr "Përditëso"
 
+msgid "Pasting…"
+msgstr "Po ngjitet…"
+
+msgid "Duplicating the device…"
+msgstr "Po dyfishohet pajisja…"
+
 msgid "Updating the application program…"
 msgstr "Po përditësohet programi aplikativ…"
 
@@ -1607,6 +1613,9 @@ msgstr "Prodhuesi e konfiguron këtë pajisje me dialogun e plugin-it të vet; c
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Prodhuesi e programon këtë pajisje me plugin-in e vet; këtu përdoret programimi standard."
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Prodhuesi e programon këtë pajisje me plugin-in e vet, i cili mund të shkruajë në të më shumë se programimi standard. Programimi standard mjafton vetëm nëse pajisja është programuar tashmë me plugin-in dhe nuk është çngarkuar që atëherë."
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Prodhuesi e mban një pjesë të të dhënave të kësaj pajisjeje me plugin-in e vet, i cili nuk është i disponueshëm këtu."
@@ -2999,6 +3008,11 @@ msgstr "Nuk ka mbetur asnjë adresë grupi e lirë."
 
 msgid "The project has no such group object."
 msgstr "Projekti nuk e ka këtë objekt grupi."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} lidhje nuk u krijua:"
+msgstr[1] "{count} lidhje nuk u krijuan:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -5987,6 +6001,15 @@ msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpër
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Rinisja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen. Nëse pajisja nuk u rinis, përdorni “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Rinisja u dërgua, por lidhja u ndërpre. Kontrolloni nëse pajisja u rinis dhe, nëse jo, riniseni përsëri."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Veprimi përfundoi, por lidhja u ndërpre gjatë rinisjes së pajisjes. Kontrolloni nëse pajisja u rinis. Nëse jo, përdorni “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Veprimi përfundoi, por pajisja nuk e kreu rinisjen dhe vazhdon të punojë si më parë. Përdorni “{button}”. Nëse kjo nuk ndihmon, shkëputeni pajisjen për pak nga busi."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."
 
@@ -6010,6 +6033,9 @@ msgstr "Kopja lokale e redaktuesit për {home} është e dëmtuar, prandaj u hap
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nuk mund të arrihet. Në vend të tij u hap kopja lokale e redaktuesit."
+
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Redaktuesi nuk mund të shkruajë në dosjen {path}, prandaj mund të punojë vetëm me një kopje lokale të projektit. Ndryshimet tuaja mbeten në këtë kopje derisa të mund të shkruhet në dosje. Për ta ruajtur projektin diku tjetër, përdorni {save_as}."
 
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projekti nuk mund të shkruhej në {home}: {error}\nNdryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Për të provuar përsëri, hapeni projektin dhe mbylleni."
@@ -6098,6 +6124,67 @@ msgstr "Do të krijohen: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Pa dhomë: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Zhvendos {count} adresë grupi"
+msgstr[1] "Zhvendos {count} adresa grupi"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Hiq {count} adresë grupi"
+msgstr[1] "Hiq {count} adresa grupi"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Vendos llojin e të dhënave të {count} adrese grupi"
+msgstr[1] "Vendos llojin e të dhënave të {count} adresave të grupit"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Asgjë nuk u zhvendos, sepse {count} adresë grupi nuk mund të zhvendoset atje:"
+msgstr[1] "Asgjë nuk u zhvendos, sepse {count} adresa grupi nuk mund të zhvendosen atje:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adresë grupi"
+msgstr[1] "{count} adresa grupi"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} adresë grupi e zgjedhur"
+msgstr[1] "{count} adresa grupi të zgjedhura"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Të fshihet {count} adresë grupi e zgjedhur? Ky veprim mund të zhbëhet."
+msgstr[1] "Të fshihen {count} adresa grupi të zgjedhura? Ky veprim mund të zhbëhet."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Hiqet edhe {count} lidhje me një objekt grupi."
+msgstr[1] "Hiqen edhe {count} lidhje me objekte grupi."
+
+msgid "Add to Selection"
+msgstr "Shto te zgjedhja"
+
+msgid "Remove from Selection"
+msgstr "Hiq nga zgjedhja"
+
+msgid "Select Up to Here"
+msgstr "Zgjidh deri këtu"
+
+msgid "Set Data Type"
+msgstr "Vendos llojin e të dhënave"
+
+msgid "Set Data Type…"
+msgstr "Vendos llojin e të dhënave…"
+
+msgid "Delete Group Addresses"
+msgstr "Fshi adresat e grupeve"
+
+msgid "None of them is linked with a group object."
+msgstr "Asnjëra prej tyre nuk është e lidhur me një objekt grupi."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Pajisja nuk u zhvendos, sepse segmenti nuk ekziston më."
 
@@ -6179,6 +6266,9 @@ msgstr "Adresa {address} u shkrua, por atje nuk arrihet asnjë pajisje. Kontroll
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Pajisja mori adresën {address}, por nuk u përgjigj më pas rinisjes. Asgjë nga aplikacioni i saj nuk u shkrua. Nisni përsëri programimin sapo pajisja të punojë."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Pajisja me adresën {address} nuk e kreu rinisjen dhe vazhdon të punojë si më parë. Nisni përsëri veprimin. Nëse dështon sërish, shkëputeni pajisjen për pak nga busi."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Pajisja me adresën {address} nuk përgjigjet më. Nisni përsëri veprimin."
 
@@ -6227,5 +6317,55 @@ msgstr "Mesazhi i prodhuesit: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Mund të jetë edhe e siguruar me KNX Secure: atëherë përgjigjet vetëm me çelësin e saj. Në këtë rast shtoni certifikatën e pajisjes në projekt ose ngarkoni keyring-un që përmban Tool Key të saj."
 
+msgid "Show Group Object"
+msgstr "Shfaq objektin e grupit"
+
+msgid "Remove Link"
+msgstr "Hiq lidhjen"
+
+msgid "Remove Links…"
+msgstr "Hiq lidhjet…"
+
+msgid "Remove Links"
+msgstr "Hiq lidhjet"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Të hiqet {count} lidhje e zgjedhur me një objekt grupi? Ky veprim mund të zhbëhet."
+msgstr[1] "Të hiqen {count} lidhje të zgjedhura me objekte grupi? Ky veprim mund të zhbëhet."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Asgjë nuk u hoq, sepse {count} lidhje nuk mund të hiqet:"
+msgstr[1] "Asgjë nuk u hoq, sepse {count} lidhje nuk mund të hiqen:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Hiq {count} lidhje të një objekti grupi"
+msgstr[1] "Hiq {count} lidhje të objekteve të grupit"
+
+msgid "Only without a link"
+msgstr "Vetëm pa lidhje"
+
+msgid "Every group address is linked with a group object."
+msgstr "Çdo adresë grupi është e lidhur me një objekt grupi."
+
+msgid "Used elsewhere"
+msgstr "Përdoret diku tjetër"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tuneli ose porta USB e {device}"
+
+msgid "Building function {name}"
+msgstr "Funksioni i ndërtesës {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} prej tyre përdoret diku tjetër, për shembull nga Home Assistant, një tunel ose një funksion ndërtese."
+msgstr[1] "{count} prej tyre përdoren diku tjetër, për shembull nga Home Assistant, një tunel ose një funksion ndërtese."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Lidhja me ndërfaqen u ndërpre. Rivendoseni dhe provoni përsëri."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Redaktori njeh vetëm atë që është në projekt. Një program tjetër, për shembull një vizualizim, mund ta përdorë ende njërën nga këto adresa."

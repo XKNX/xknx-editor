@@ -399,6 +399,11 @@ def test_search_shows_only_the_objects_with_the_text_in_a_column(ui: TableUI) ->
         ("HALL", [253]),
         ("1/2/3", [262]),
         ("kitchen", [262]),
+        # Several words in any order, also when some are in a group address.
+        ("light hall", [253]),
+        ("262 kitchen", [262]),
+        ("KITCHEN 262", [262]),
+        ("hall kitchen", []),
         ("no such text", []),
     ):
         ui.search(text)

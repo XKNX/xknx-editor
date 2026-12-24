@@ -1086,6 +1086,9 @@ msgstr "Výrobca konfiguruje toto zariadenie vlastným dialógom pluginu; nastav
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Výrobca programuje toto zariadenie vlastným pluginom; tu sa použije štandardné nahratie."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Výrobca programuje toto zariadenie vlastným pluginom, ktorý doň môže zapísať viac než štandardné nahratie. Štandardné nahratie stačí len vtedy, ak už bolo zariadenie týmto pluginom naprogramované a odvtedy nebolo uvoľnené."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Výrobca spravuje časť údajov tohto zariadenia vlastným pluginom, ktorý tu nie je k dispozícii."
 
@@ -1202,6 +1205,12 @@ msgstr "Názvy kanálov ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizácia aplikačného programu zlyhala"
+
+msgid "Pasting…"
+msgstr "Prilepuje sa…"
+
+msgid "Duplicating the device…"
+msgstr "Zariadenie sa duplikuje…"
 
 msgid "Updating the application program…"
 msgstr "Aktualizuje sa aplikačný program…"
@@ -3031,6 +3040,12 @@ msgstr "Nie je už žiadna voľná skupinová adresa."
 
 msgid "The project has no such group object."
 msgstr "Projekt taký skupinový objekt nemá."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} prepojenie nebolo vytvorené:"
+msgstr[1] "{count} prepojenia neboli vytvorené:"
+msgstr[2] "{count} prepojení nebolo vytvorených:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -6075,6 +6090,15 @@ msgstr "Reset bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Reštart bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia tento príkaz ignorujú, iné sa reštartujú bez potvrdenia, preto zariadenie skontrolujte. Ak sa zariadenie nereštartovalo, použite „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Reštart bol odoslaný, ale spojenie bolo narušené. Skontrolujte, či sa zariadenie reštartovalo, a ak nie, reštartujte ho znova."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operácia je dokončená, ale spojenie bolo pri reštarte zariadenia narušené. Skontrolujte, či sa zariadenie reštartovalo. Ak nie, použite „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operácia je dokončená, ale zariadenie nevykonalo reštart a beží ďalej ako predtým. Použite „{button}“. Ak to nepomôže, odpojte zariadenie na chvíľu od zbernice."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Zariadenie reset odmietlo (kód chyby {code})."
 
@@ -6098,6 +6122,9 @@ msgstr "Lokálna kópia editora pre {home} je poškodená, preto bol otvorený s
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nie je dostupný. Namiesto neho bola otvorená lokálna kópia editora."
+
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editor nemôže zapisovať do priečinka {path}, preto môže pracovať iba s lokálnou kópiou projektu. Vaše zmeny zostanú v tejto kópii, kým sa do priečinka nebude dať zapisovať. Ak chcete projekt uložiť na iné miesto, použite {save_as}."
 
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projekt sa nepodarilo zapísať do {home}: {error}\nVaše zmeny zostávajú v lokálnej kópii editora. Ak to chcete skúsiť znova, otvorte projekt a zatvorte ho."
@@ -6186,6 +6213,75 @@ msgstr "Vytvorí sa: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Bez miestnosti: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Presunúť {count} skupinovú adresu"
+msgstr[1] "Presunúť {count} skupinové adresy"
+msgstr[2] "Presunúť {count} skupinových adries"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Odstrániť {count} skupinovú adresu"
+msgstr[1] "Odstrániť {count} skupinové adresy"
+msgstr[2] "Odstrániť {count} skupinových adries"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Nastaviť dátový typ {count} skupinovej adresy"
+msgstr[1] "Nastaviť dátový typ {count} skupinových adries"
+msgstr[2] "Nastaviť dátový typ {count} skupinových adries"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Nič sa nepresunulo, pretože tam nemožno presunúť {count} skupinovú adresu:"
+msgstr[1] "Nič sa nepresunulo, pretože tam nemožno presunúť {count} skupinové adresy:"
+msgstr[2] "Nič sa nepresunulo, pretože tam nemožno presunúť {count} skupinových adries:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinová adresa"
+msgstr[1] "{count} skupinové adresy"
+msgstr[2] "{count} skupinových adries"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Vybraná {count} skupinová adresa"
+msgstr[1] "Vybrané {count} skupinové adresy"
+msgstr[2] "Vybraných {count} skupinových adries"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Odstrániť {count} vybranú skupinovú adresu? Túto akciu je možné vrátiť späť."
+msgstr[1] "Odstrániť {count} vybrané skupinové adresy? Túto akciu je možné vrátiť späť."
+msgstr[2] "Odstrániť {count} vybraných skupinových adries? Túto akciu je možné vrátiť späť."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Odstráni sa aj {count} prepojenie so skupinovým objektom."
+msgstr[1] "Odstránia sa aj {count} prepojenia so skupinovými objektmi."
+msgstr[2] "Odstráni sa aj {count} prepojení so skupinovými objektmi."
+
+msgid "Add to Selection"
+msgstr "Pridať k výberu"
+
+msgid "Remove from Selection"
+msgstr "Odobrať z výberu"
+
+msgid "Select Up to Here"
+msgstr "Vybrať až sem"
+
+msgid "Set Data Type"
+msgstr "Nastaviť dátový typ"
+
+msgid "Set Data Type…"
+msgstr "Nastaviť dátový typ…"
+
+msgid "Delete Group Addresses"
+msgstr "Odstrániť skupinové adresy"
+
+msgid "None of them is linked with a group object."
+msgstr "Žiadna z nich nie je prepojená so skupinovým objektom."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Zariadenie sa nepresunulo, pretože segment už neexistuje."
 
@@ -6267,6 +6363,9 @@ msgstr "Adresa {address} bola zapísaná, ale žiadne zariadenie na nej nie je d
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Zariadenie dostalo adresu {address}, ale po reštarte už neodpovedalo. Z jeho aplikácie sa nič nezapísalo. Spustite programovanie znova, keď zariadenie pobeží."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Zariadenie s adresou {address} nevykonalo reštart a beží ďalej ako predtým. Spustite operáciu znova. Ak opäť zlyhá, odpojte zariadenie na chvíľu od zbernice."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Zariadenie s adresou {address} prestalo odpovedať. Spustite operáciu znova."
 
@@ -6315,5 +6414,59 @@ msgstr "Správa výrobcu: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Môže byť tiež zabezpečené pomocou KNX Secure: vtedy odpovedá len so svojím kľúčom. V tom prípade pridajte jeho certifikát zariadenia do projektu alebo načítajte zväzok kľúčov, ktorý obsahuje jeho Tool Key."
 
+msgid "Show Group Object"
+msgstr "Zobraziť skupinový objekt"
+
+msgid "Remove Link"
+msgstr "Odstrániť prepojenie"
+
+msgid "Remove Links…"
+msgstr "Odstrániť prepojenia…"
+
+msgid "Remove Links"
+msgstr "Odstrániť prepojenia"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Odstrániť {count} vybrané prepojenie so skupinovým objektom? Túto akciu je možné vrátiť späť."
+msgstr[1] "Odstrániť {count} vybrané prepojenia so skupinovými objektmi? Túto akciu je možné vrátiť späť."
+msgstr[2] "Odstrániť {count} vybraných prepojení so skupinovými objektmi? Túto akciu je možné vrátiť späť."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Nič sa neodstránilo, pretože nemožno odstrániť {count} prepojenie:"
+msgstr[1] "Nič sa neodstránilo, pretože nemožno odstrániť {count} prepojenia:"
+msgstr[2] "Nič sa neodstránilo, pretože nemožno odstrániť {count} prepojení:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Odstrániť {count} prepojenie skupinového objektu"
+msgstr[1] "Odstrániť {count} prepojenia skupinových objektov"
+msgstr[2] "Odstrániť {count} prepojení skupinových objektov"
+
+msgid "Only without a link"
+msgstr "Iba bez prepojenia"
+
+msgid "Every group address is linked with a group object."
+msgstr "Každá skupinová adresa je prepojená so skupinovým objektom."
+
+msgid "Used elsewhere"
+msgstr "Použité inde"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunel alebo port USB zariadenia {device}"
+
+msgid "Building function {name}"
+msgstr "Funkcia budovy {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} z nich sa používa inde, napríklad v Home Assistant, tuneli alebo funkcii budovy."
+msgstr[1] "{count} z nich sa používajú inde, napríklad v Home Assistant, tuneli alebo funkcii budovy."
+msgstr[2] "{count} z nich sa používa inde, napríklad v Home Assistant, tuneli alebo funkcii budovy."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Spojenie s rozhraním bolo prerušené. Obnovte ho a skúste to znova."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Editor pozná len to, čo je v projekte. Iný program, napríklad vizualizácia, môže niektorú z týchto adries stále používať."

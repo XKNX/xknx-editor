@@ -95,6 +95,14 @@ class ProjectStrings:
         )
 
     @property
+    def LOCAL_COPY_STAYS(self) -> str:
+        return _(
+            "The editor cannot write to the folder {path}, so it can only work on a local "
+            "copy of the project. Your changes stay in this copy until the folder can be "
+            "written to. To save the project somewhere else, use {save_as}."
+        )
+
+    @property
     def LOCAL_COPY_NOT_WRITTEN(self) -> str:
         return _(
             "The project could not be written to {home}: {error}\n"
@@ -4767,6 +4775,81 @@ class ProjectStrings:
         )
 
     @property
+    def GA_LINK_SHOW_OBJECT(self) -> str:
+        return _("Show Group Object")
+
+    @property
+    def GA_LINK_REMOVE(self) -> str:
+        return _("Remove Link")
+
+    @property
+    def GA_LINKS_REMOVE(self) -> str:
+        return _("Remove Links…")
+
+    @property
+    def GA_LINKS_REMOVE_TITLE(self) -> str:
+        return _("Remove Links")
+
+    def GA_LINKS_REMOVE_CONFIRM(self, count: int) -> str:
+        return _.plural(
+            "Remove the {count} selected link with a group object? This can be undone.",
+            "Remove the {count} selected links with group objects? This can be undone.",
+            count,
+        )
+
+    def GA_NONE_REMOVED(self, count: int) -> str:
+        return _.plural(
+            "Nothing was removed, as {count} link cannot be removed:",
+            "Nothing was removed, as {count} links cannot be removed:",
+            count,
+        )
+
+    def HISTORY_EV_REMOVE_LINKS(self, count: int) -> str:
+        return _.plural(
+            "Remove {count} link of a group object",
+            "Remove {count} links of group objects",
+            count,
+        )
+
+    @property
+    def GA_ONLY_WITHOUT_LINK(self) -> str:
+        # A switch: only the group addresses no group object is linked with are listed.
+        return _("Only without a link")
+
+    @property
+    def GA_ALL_LINKED(self) -> str:
+        return _("Every group address is linked with a group object.")
+
+    @property
+    def GA_WITHOUT_LINK_HINT(self) -> str:
+        return _(
+            "The editor only knows what is in the project. Another program, for example a "
+            "visualization, may still use one of these addresses."
+        )
+
+    @property
+    def GA_USED_ELSEWHERE(self) -> str:
+        # A mark: no group object uses the group address, but something else does.
+        return _("Used elsewhere")
+
+    @property
+    def GA_USE_TUNNEL(self) -> str:
+        return _("Tunnel or USB port of {device}")
+
+    @property
+    def GA_USE_FUNCTION(self) -> str:
+        return _("Building function {name}")
+
+    def GA_DELETE_SEVERAL_USED(self, count: int) -> str:
+        return _.plural(
+            "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a "
+            "building function.",
+            "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a "
+            "building function.",
+            count,
+        )
+
+    @property
     def GA_OBJECT_OPEN_TOOLTIP(self) -> str:
         return _("Click to open this device in the editor")
 
@@ -5090,6 +5173,28 @@ class ProjectStrings:
         )
 
     @property
+    def RESTART_NOT_KNOWN(self) -> str:
+        return _(
+            "The restart was sent, but the connection was disturbed. Check whether the device "
+            "restarted, and restart it again if it did not."
+        )
+
+    @property
+    def DONE_RESTART_NOT_KNOWN(self) -> str:
+        return _(
+            "The operation is complete, but the connection was disturbed when the device was "
+            "restarted. Check whether the device restarted. If it did not, use “{button}”."
+        )
+
+    @property
+    def DONE_RESTART_NOT_TAKEN(self) -> str:
+        return _(
+            "The operation is complete, but the device did not take the restart and is still "
+            "running as before. Use “{button}”. If that does not help, disconnect the device "
+            "from the bus for a moment."
+        )
+
+    @property
     def RESET_REFUSED(self) -> str:
         return _("The device refused the reset (error code {code}).")
 
@@ -5253,6 +5358,14 @@ class ProjectStrings:
     @property
     def BTN_UPDATE(self) -> str:
         return _("Update")
+
+    @property
+    def PASTING(self) -> str:
+        return _("Pasting…")
+
+    @property
+    def DUPLICATING_DEVICE(self) -> str:
+        return _("Duplicating the device…")
 
     @property
     def UPDATING_APPLICATION(self) -> str:
@@ -6225,6 +6338,90 @@ class ProjectStrings:
     def GA_ADD_MIDDLE_GROUPS(self) -> str:
         return _("Add Middle Groups…")
 
+    def HISTORY_EV_MOVE_GROUP_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "Move {count} group address",
+            "Move {count} group addresses",
+            count,
+        )
+
+    def HISTORY_EV_REMOVE_GROUP_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "Remove {count} group address",
+            "Remove {count} group addresses",
+            count,
+        )
+
+    def HISTORY_EV_SET_GROUP_ADDRESSES_DPT(self, count: int) -> str:
+        return _.plural(
+            "Set the data type of {count} group address",
+            "Set the data type of {count} group addresses",
+            count,
+        )
+
+    def GA_NONE_MOVED(self, count: int) -> str:
+        return _.plural(
+            "Nothing was moved, as {count} group address cannot be moved there:",
+            "Nothing was moved, as {count} group addresses cannot be moved there:",
+            count,
+        )
+
+    def GA_SEVERAL(self, count: int) -> str:
+        return _.plural(
+            "{count} group address",
+            "{count} group addresses",
+            count,
+        )
+
+    def GA_SELECTED(self, count: int) -> str:
+        return _.plural(
+            "{count} group address selected",
+            "{count} group addresses selected",
+            count,
+        )
+
+    @property
+    def GA_ADD_TO_SELECTION(self) -> str:
+        return _("Add to Selection")
+
+    @property
+    def GA_REMOVE_FROM_SELECTION(self) -> str:
+        return _("Remove from Selection")
+
+    @property
+    def GA_SELECT_UP_TO_HERE(self) -> str:
+        return _("Select Up to Here")
+
+    @property
+    def GA_SET_DATA_TYPE(self) -> str:
+        return _("Set Data Type…")
+
+    @property
+    def GA_SET_DATA_TYPE_TITLE(self) -> str:
+        return _("Set Data Type")
+
+    @property
+    def GA_DELETE_SEVERAL(self) -> str:
+        return _("Delete Group Addresses")
+
+    def GA_DELETE_SEVERAL_CONFIRM(self, count: int) -> str:
+        return _.plural(
+            "Delete the {count} selected group address? This can be undone.",
+            "Delete the {count} selected group addresses? This can be undone.",
+            count,
+        )
+
+    def GA_DELETE_SEVERAL_LINKS(self, count: int) -> str:
+        return _.plural(
+            "{count} link with a group object is removed too.",
+            "{count} links with group objects are removed too.",
+            count,
+        )
+
+    @property
+    def GA_DELETE_SEVERAL_NO_LINKS(self) -> str:
+        return _("None of them is linked with a group object.")
+
     @property
     def GA_ADD_GROUP_ADDRESSES(self) -> str:
         return _("Add Group Addresses…")
@@ -6305,6 +6502,11 @@ class ProjectStrings:
     @property
     def GA_RENUMBER_FAILED(self) -> str:
         return _("Invalid address or already in use.")
+
+    def GA_DROP_NOT_LINKED(self, count: int) -> str:
+        return _.plural(
+            "{count} link was not made:", "{count} links were not made:", count
+        )
 
     def GA_CREATE_NOT_LINKED(self, count: int) -> str:
         return _.plural(
@@ -6760,6 +6962,14 @@ class ProjectStrings:
         )
 
     @property
+    def PLUGIN_DOWNLOAD_INCOMPLETE(self) -> str:
+        return _(
+            "The manufacturer programs this device with its own plugin, which may write more to it "
+            "than the standard download. The standard download is enough only if the device has "
+            "already been programmed with the plugin and has not been unloaded since."
+        )
+
+    @property
     def PLUGIN_DATA_HANDLER(self) -> str:
         return _(
             "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
@@ -7077,6 +7287,14 @@ class ProjectStrings:
             "The device got the address {address}, but did not answer any more after its "
             "restart. Nothing of its application was written. Start the download again once"
             " the device is running."
+        )
+
+    @property
+    def RESTART_NOT_TAKEN(self) -> str:
+        return _(
+            "The device at {address} did not take the restart and is still running as "
+            "before. Start the operation again. If it fails again, disconnect the device "
+            "from the bus for a moment."
         )
 
     @property

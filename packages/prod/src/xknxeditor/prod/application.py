@@ -126,12 +126,14 @@ def _evict(*, keep_last: bool = True) -> None:
     A new load can replace the last resident application. Once it is published it becomes
     the last one, which stays even when its estimate alone exceeds the budget.
     """
+    if _loads_ahead():
+        return
     total = sum(_memory.get(app.id, _UNKNOWN_MEMORY) for app in _resident.values())
     _most[0] = max(_most[0], total)
     total += sum(
         _memory.get(app_id, _UNKNOWN_MEMORY)
         for key, app_id in _loading.items()
-        if key not in _resident
+        if key not in _resident and key not in _ahead_keys
     )
     given = _given[0]
     budget = _budget[0] if given is None else min(given, _budget[0])
@@ -568,3 +570,50 @@ def applications_from_ir(
         )
         for p in programs
     ]
+
+
+class _NoRoomError(Exception):
+    """An application loaded ahead does not fit (see load_ahead)."""
+
+
+# ``most``: set while the thread loads an application ahead of its use.
+_ahead = threading.local()
+# The applications being loaded ahead: another load drops none that is used for them, they give
+# way once they are loaded.
+_ahead_keys: set[int] = set()
+
+
+def load_ahead(app: Application, *, most: int) -> bool:
+    """Load ``app`` before it is used, if the applications in memory then take ``most`` octets
+    together at most (estimated): none is dropped for it, and it is the first one dropped when one
+    that is used needs the room. Whether it is in memory now."""
+    if app.loaded:
+        return True
+    _ahead.most = most
+    with _resident_lock:
+        _ahead_keys.add(id(app))
+    try:
+        app.resolved()
+    except _NoRoomError:
+        app.unload()
+        return False
+    finally:
+        del _ahead.most
+        with _resident_lock:
+            _ahead_keys.discard(id(app))
+    with _resident_lock:
+        if id(app) in _resident:
+            _resident.move_to_end(id(app), last=False)
+    return True
+
+
+def _loads_ahead() -> bool:
+    """Whether this thread loads an application ahead, which drops none (with the lock held);
+    raises when it does not fit."""
+    most: int | None = getattr(_ahead, "most", None)
+    if most is None:
+        return False
+    applications = {key: app.id for key, app in _resident.items()} | _loading
+    if sum(_memory.get(i, _UNKNOWN_MEMORY) for i in applications.values()) > most:
+        raise _NoRoomError
+    return True

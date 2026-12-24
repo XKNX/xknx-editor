@@ -504,3 +504,27 @@ msgstr "Не надіслано: серед них є захищена груп�
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Захищена групова адреса: на неї нічого не надсилається (Налаштування > Підключення)"
+
+msgid "Only Group Address {address}"
+msgstr "Лише групова адреса {address}"
+
+msgid "Only Device {address}"
+msgstr "Лише пристрій {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Приховати групову адресу {address}"
+
+msgid "Hide Device {address}"
+msgstr "Приховати пристрій {address}"
+
+msgid "Only: {address}"
+msgstr "Лише: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Приховано: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Натисніть, щоб видалити цей фільтр"
+
+msgid "Remove Address Filters"
+msgstr "Видалити фільтри адрес"

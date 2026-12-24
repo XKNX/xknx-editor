@@ -507,3 +507,27 @@ msgstr "Neodoslané: je medzi nimi chránená skupinová adresa (Nastavenia > Pr
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Chránená skupinová adresa: nič sa na ňu neposiela (Nastavenia > Pripojenie)"
+
+msgid "Only Group Address {address}"
+msgstr "Len skupinová adresa {address}"
+
+msgid "Only Device {address}"
+msgstr "Len zariadenie {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Skryť skupinovú adresu {address}"
+
+msgid "Hide Device {address}"
+msgstr "Skryť zariadenie {address}"
+
+msgid "Only: {address}"
+msgstr "Len: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Skryté: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Kliknutím tento filter odstránite"
+
+msgid "Remove Address Filters"
+msgstr "Odstrániť filtre adries"

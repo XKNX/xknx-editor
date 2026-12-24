@@ -2,6 +2,8 @@
 
 import asyncio
 import functools
+import logging
+from collections import deque
 from collections.abc import Callable, Coroutine, Iterable, Mapping
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
@@ -16,6 +18,7 @@ from editor_gui.device_info import (
     serial_text,
     serial_to_project,
 )
+from editor_gui.error_text import error_text
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult
 from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.connection.service import refusals_shown
@@ -65,8 +68,7 @@ if TYPE_CHECKING:
     from xknxeditor.vendor.siemens_generic import GenericView
 
 
-def _run_now(fn: Callable[[], None]) -> None:
-    fn()
+logger = logging.getLogger(__name__)
 
 
 # Bus operations the programming queue starts and shows as its own entries.
@@ -187,6 +189,8 @@ class OperationsService:
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
+        # What waits for the project (see _when_project_free).
+        self._waiting: deque[Callable[[], None]] = deque()
         self.running_script: Callable[[int], bool] = lambda _: False
         self._generic_memory_items: dict[
             int, tuple[tuple[int, str, str | None], QueueItem]
@@ -195,7 +199,7 @@ class OperationsService:
         self._online_runner = OnlineButtonRunner(
             api.project,
             api.connection,
-            api.main_thread.submit if api.main_thread is not None else _run_now,
+            self._when_project_free,
             Logger(api.log, "project"),
         )
         self.program_queue = ProgramQueue(
@@ -625,6 +629,37 @@ class OperationsService:
         else:
             main_thread.submit(fn)
 
+    def _when_project_free(self, fn: Callable[[], None]) -> None:
+        """Run ``fn``, which stores what came from the bus, on the main thread while no other
+        thread holds the project: at once, or in a later frame (:meth:`tick`), in the order asked
+        for. Its reads would get placeholders meanwhile and the value be lost, and the window
+        cannot wait: an import may hold the project for minutes."""
+        if self._api.main_thread is None:
+            with self._api.project.io_lock:
+                fn()
+            return
+
+        def run() -> None:
+            self._waiting.append(fn)
+            self._run_waiting()
+
+        self._api.main_thread.submit(run)
+
+    def _run_waiting(self) -> None:
+        if not self._waiting:
+            return
+        lock = self._api.project.io_lock
+        while self._waiting and lock.acquire(blocking=False):
+            try:
+                self._waiting.popleft()()
+            except Exception as error:
+                logger.exception(
+                    "a value from the bus was not stored",
+                    extra={"error": error_text(error)},
+                )
+            finally:
+                lock.release()
+
     def _programming_led_unconfirmed(self, led: "Led") -> None:
         """Tell the user, and the log at once: the editor may be about to end."""
         self._api.log.warning(
@@ -703,10 +738,7 @@ class OperationsService:
                         device, erase_code, confirmed=confirmed
                     )
 
-            if self._api.main_thread is not None:
-                self._api.main_thread.submit(apply)
-            else:
-                apply()
+            self._when_project_free(apply)
 
         future.add_done_callback(done)
         return future
@@ -1154,6 +1186,7 @@ class OperationsService:
     def _on_operation_finished(self, item: QueueItem, result: Any) -> None:
         from editor_gui.device_info import DeviceInfo
         from xknxeditor.download.download import DownloadResult
+        from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
         from xknxeditor.download.master_reset import MasterResetResult
 
         if (isinstance(result, MasterResetResult) and not result.confirmed) or (
@@ -1166,6 +1199,19 @@ class OperationsService:
                 and item.action.erase_code == CONFIRMED_RESTART
                 else S.RESET_NOT_CONFIRMED
             )
+            return
+        if isinstance(result, RestartUnconfirmed):
+            item.unconfirmed = True
+            item.message = S.RESTART_NOT_KNOWN
+            return
+        if isinstance(result, DownloadResult) and result.restart_doubt is not None:
+            item.unconfirmed = True
+            text = (
+                S.DONE_RESTART_NOT_TAKEN
+                if isinstance(result.restart_doubt, RestartNotTaken)
+                else S.DONE_RESTART_NOT_KNOWN
+            )
+            item.message = text.format(button=S.BTN_RESTART_DEVICE)
             return
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return
@@ -1426,17 +1472,18 @@ class OperationsService:
             return None
         if future is None:
             from editor_gui.device_plugins import (
+                PluginConfirmation,
                 download_needs_plugin_confirmation,
-                download_overwrites_plugin_config,
+                plugin_confirmation,
             )
 
             if download_needs_plugin_confirmation(device) and not item.without_plugin:
                 self._api.connection.take_refusal()  # said in more detail
-                item.message = (
-                    S.PLUGIN_DOWNLOAD_OVERWRITES
-                    if download_overwrites_plugin_config(device)
-                    else S.PLUGIN_DOWNLOAD_REQUIRED
-                )
+                item.message = {
+                    PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,
+                    PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
+                    PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
+                }[plugin_confirmation(device)]
             elif self._api.connection.xknx is None:
                 item.message = (
                     self._api.connection.no_connection_reason()
@@ -1533,6 +1580,7 @@ class OperationsService:
             self._api.main_thread.submit(self.tick)
 
     def tick(self) -> None:
+        self._run_waiting()
         self.program_queue.tick()
         self._note_owner()
         # A bus operation the queue had no entry for (a recovery, a scan …) goes to its history
@@ -1739,10 +1787,7 @@ class OperationsService:
                 ):
                     self._api.project.record_found_ip(node_id, address)
 
-            if self._api.main_thread is not None:
-                self._api.main_thread.submit(keep)
-            else:
-                keep()
+            self._when_project_free(keep)
 
         future.add_done_callback(found)
 

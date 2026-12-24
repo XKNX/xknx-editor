@@ -71,6 +71,12 @@ from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_words,
+)
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
@@ -806,11 +812,12 @@ def _ui_node(
     return {"kind": type(node).__name__.removeprefix("Ui").lower()}
 
 
-def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | None:
+def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | None:
     """``node`` as :func:`_ui_node` returns it, pruned to what the parameter view's search filter
-    shows for ``needle`` (lower case): a parameter whose label or shown value contains it, a button
-    whose text contains it, and the tabs/blocks leading to them. A tab or block whose heading contains it
-    comes with all its content. ``None`` when nothing in ``node`` matches."""
+    shows for ``words``: a parameter that has each of them in its label or shown value, a button
+    that has them in its text, and the tabs/blocks leading to them. The words in the heading of
+    a tab or block count for everything in it; one that has them all comes with all its content.
+    ``None`` when nothing in ``node`` matches."""
     from xknxeditor.prod.parser_v2.ui import (
         UiButton,
         UiParameter,
@@ -819,18 +826,20 @@ def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | No
     )
 
     if isinstance(node, UiParameter):
-        return _ui_node(node, False, path) if parameter_matches(node, needle) else None
+        return _ui_node(node, False, path) if parameter_matches(node, words) else None
     if isinstance(node, UiButton):
-        return _ui_node(node, False, path) if needle in node.text.lower() else None
+        found = has_words(words, node.text.casefold())
+        return _ui_node(node, False, path) if found else None
     if not isinstance(node, (UiTab, UiParameterBlock)) or hidden_block(node):
         return None
     heading = getattr(node, "text", None) or getattr(node, "name", None) or ""
-    if needle in heading.lower():
+    left = missing_words(words, heading.casefold())
+    if not left:
         return _ui_node(node, False, path)
     children = [
         d
         for i, ch in enumerate(node.children)
-        if (d := _search_node(ch, needle, f"{path}.{i}")) is not None
+        if (d := _search_node(ch, left, f"{path}.{i}")) is not None
     ]
     if not children:
         return None
@@ -1265,13 +1274,13 @@ def _activation_hint(device: Any, ref_id: str) -> str:
 
 
 def hidden_parameter_rows(
-    device: Any, compact: bool, *, modified_only: bool = False, needle: str = ""
+    device: Any, compact: bool, *, modified_only: bool = False, words: Words = ()
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
-    ``modified_only`` keeps those whose value differs from their default, ``needle`` those whose
-    label or shown value contains it."""
+    ``modified_only`` keeps those whose value differs from their default, ``words`` those that
+    have each of them in their label or shown value."""
     from dataclasses import replace
 
     from xknxeditor.namespaces.intermediate.access_t import Access
@@ -1299,7 +1308,7 @@ def hidden_parameter_rows(
         )
         if modified_only and parameter.value == parameter.default_value:
             continue
-        if needle and not parameter_matches(parameter, needle):
+        if not parameter_matches(parameter, words):
             continue
         row = (
             _compact_parameter_dict(parameter)
@@ -1801,7 +1810,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``read_only`` tells why every change would fail when the project file was write-protected
         as it was opened, else null. ``local_copy``: the project's file is on a network drive (or
         in a folder that cannot be written), so the editor works on a copy on its own computer and
-        writes it back when the project is closed. Most project_* tools need an open project."""
+        writes it back when the project is closed. While the folder cannot be written, the changes
+        stay in that copy. Most project_* tools need an open project."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
@@ -1851,10 +1861,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         ``password`` is required for a password-protected project.
 
-        A project on a network drive is opened as a local copy (``local_copy`` in
-        project_status). When only one of the two changed since they were last the same, that one
-        is opened. When both changed, the call fails with "LocalCopyConflict", changes nothing and
-        keeps the current project open. Ask the user which version to go on with, then call again
+        A project on a network drive, or in a folder that cannot be written, is opened as a local
+        copy (``local_copy`` in project_status). When only one of the two changed since they were
+        last the same, that one is opened. When both changed, the call fails with
+        "LocalCopyConflict", changes nothing and keeps the current project open. Ask the user which
+        version to go on with, then call again
         with ``on_conflict``: "local" (the copy on the editor host) or "network" (the file on the
         drive). The other version is kept as a separate file, named in ``notices``. When only the
         local copy changed but is damaged, and the file on the drive is intact, that file is
@@ -2305,7 +2316,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (the drive cannot be reached or written, or the local copy is damaged and did not replace
         the file). After the last two the changes are only in the local copy; project_open finds
         them there, or keeps a damaged copy as a separate file. ``notices`` are the messages about local copies
-        the user sees, e.g. where the other version of a project is kept."""
+        the user sees, e.g. where the other version of a project is kept, or that the folder
+        cannot be written and changes stay in the local copy."""
         network_file: str | None = None
 
         def _close() -> None:
@@ -2977,9 +2989,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         e.g. "240 seconds (00:04 hh:mm)", and its ``widget`` the ``unit`` that ``value``, min and
         max count and the ``format`` it is shown in, if any. ``suffix`` is the text the parameter view
         shows after the field, mostly the unit (e.g. "%"). Optional ``search``
-        keeps only items whose label or value, as the parameter view shows it (an enum's
-        value_label), contains it (case-insensitive) — use it on a large device
-        instead of pulling every parameter; project_parameter_tree(search=...) gives each match
+        keeps only items that have each of its words, in any order, in their label or value, as
+        the parameter view shows it (an enum's value_label; case-insensitive) — use it on a large
+        device instead of pulling every parameter; project_parameter_tree(search=...) gives each match
         with its tab/block, which tells repeated labels (one per channel) apart. ``modified_only`` keeps only the parameters whose value
         differs from their default (those the parameter view marks as changed). ``compact`` gives
         each item only ref_id, label and value (plus value_label for an enum, value_text for a
@@ -3014,7 +3026,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "include_hidden lists the whole device; pass it without subtree_id and use "
                 "search, each hidden parameter carries its section"
             )
-        needle = (search or "").strip()
+        words = search_words(search or "")
 
         def _read() -> list[dict[str, Any]]:
             device = _require_device(node_id, device_address)
@@ -3027,7 +3039,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else parameter_dict(p, include_choices=False)
                 for p in _collect_ui_parameters(roots)
                 if (not modified_only or p.value != p.default_value)
-                and (not needle or parameter_matches(p, needle))
+                and parameter_matches(p, words)
             ]
             displays = display_text_dicts(device, list(device.get_ui()))
             for row in rows:
@@ -3037,7 +3049,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for row in rows:
                     row["visible"] = True
                 rows += hidden_parameter_rows(
-                    device, compact, modified_only=modified_only, needle=needle
+                    device, compact, modified_only=modified_only, words=words
                 )
             return rows
 
@@ -3056,11 +3068,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``device_address`` (an individual address like "1.0.30"); pass exactly one. Group
         headings distinguish repeated labels for different channels, buttons or display levels.
 
-        ``search`` filters the tree like the search field of the parameter view (case-insensitive
-        substring): it keeps the parameters whose label or shown value (an enum's value_label) and
-        the buttons whose text contain it, with the tabs/blocks leading to them, and a tab or block whose heading contains it with all
-        its content. Every match so comes with its section (e.g. which channel's "Function" it
-        is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
+        ``search`` filters the tree like the search field of the parameter view (case-insensitive,
+        each word anywhere, in any order): it keeps the parameters that have every word in their
+        label or shown value (an enum's value_label) or in the headings above them, the buttons
+        likewise by their text, with the tabs/blocks leading to them, and a tab or block whose
+        headings have every word with all its content. Every match so comes with its section (e.g.
+        which channel's "Function" it is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
         section; not with ``outline``. A search that matches nothing returns no items.
         Returns {items, count, outline, tree_token}; count is the number of top-level nodes. Node
         fields depend on kind:
@@ -3097,8 +3110,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Pass a parameter's ref_id as parameter_ref_id to project_get_parameter/project_set_parameter.
         This reads project configuration."""
 
-        needle = (search or "").lower().strip()
-        if needle and outline:
+        words = search_words(search or "")
+        if words and outline:
             raise ToolError(
                 "search returns the matching nodes; pass it without outline"
             )
@@ -3114,11 +3127,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 scoped = [
                     (str(i), n) for i, n in enumerate(roots) if not hidden_block(n)
                 ]
-            if needle:
+            if words:
                 rows = [
-                    d
-                    for p, n in scoped
-                    if (d := _search_node(n, needle, p)) is not None
+                    d for p, n in scoped if (d := _search_node(n, words, p)) is not None
                 ]
                 return {
                     "items": rows,
@@ -3340,6 +3351,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_range: str | None = None,
         dpt: str | None = None,
         compact: bool = False,
+        without_link: bool = False,
     ) -> dict[str, Any]:
         """List project group addresses, optionally filtering names by a case-insensitive substring.
         Returns {items, count}; each item has {id, address, name, datapoint_type, description,
@@ -3360,7 +3372,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         or middle group, its middle groups included. ``dpt`` keeps the addresses of that datapoint
         type, as a dotted code ("16.001") or a token ("DPST-16-1"); a main type alone ("16" or
         "DPT-16") also matches its subtypes, and "none" keeps the addresses without a type.
-        Filters combine. ``compact`` gives each item only id, address, name and datapoint_type."""
+        ``without_link`` keeps only the addresses no group object is linked with, and gives each
+        item ``used_by``: what else uses it, [{kind, name}] (empty for nothing known). kind is
+        "home_assistant" (told only inside Home Assistant), "tunnel" (a tunnel or USB port of the
+        device ``name``), "function" (a building function, ``name`` with its room) or
+        "another_program" (marked as written by another program, ``name`` the group marked, "" for
+        the address itself). Ask the user before you remove one that has any.
+        Filters combine. ``compact`` gives each item only id, address, name and datapoint_type
+        (and used_by with without_link)."""
 
         if group_range_id is not None and group_range is not None:
             raise ToolError("pass group_range_id or group_range, not both")
@@ -3407,6 +3426,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 rows = [g for g in rows if g.id in in_range]
             if wanted_dpt is not None:
                 rows = [g for g in rows if _dpt_matches(g.datapoint_type, wanted_dpt)]
+            if without_link:
+                unlinked = project.group_addresses_without_link()
+                rows = [g for g in rows if g.id in unlinked]
             not_found: list[int | str] = []
             if listed:
                 ids = set(group_address_ids or ())
@@ -3422,6 +3444,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if compact:
                 keys = ("id", "address", "name", "datapoint_type")
                 items = [{k: d[k] for k in keys} for d in items]
+            if without_link:
+                uses = project.group_address_uses()
+                for item, g in zip(items, rows, strict=True):
+                    item["used_by"] = [use._asdict() for use in uses.get(g.id, ())]
             result = _items(items)
             if listed:
                 result["not_found"] = not_found
@@ -3466,7 +3492,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Returns {items, count}; each item has
         {id, com_object_db_id, group_address_id, is_sending, node_id, individual_address,
-        com_object_ref_id, com_object_name}. Device/object details are null when unresolved.
+        com_object_ref_id, com_object_number, com_object_name}. Device/object details are null when
+        unresolved.
         Pass id as assignment_id to project_unlink_com_object, or use node_id with com_object_ref_id
         for object tools. This reads project links without checking the bus."""
 
@@ -3491,6 +3518,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "node_id": dev.node_id if dev else None,
                         "individual_address": dev.individual_address if dev else None,
                         "com_object_ref_id": co.id if co else None,
+                        "com_object_number": co.number if co else None,
                         "com_object_name": com_object_display_name(co) if co else None,
                     }
                 )
@@ -5525,6 +5553,104 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
+    def _group_address_ids_of(
+        group_address_ids: list[int] | None, group_addresses: list[str] | None
+    ) -> list[int]:
+        """The ids of the group addresses given in both forms, each once."""
+        require_project(ctx)
+        ids = [
+            *(_require_group_address_id(i, None) for i in group_address_ids or ()),
+            *(_require_group_address_id(None, a) for a in group_addresses or ()),
+        ]
+        if not ids:
+            raise ToolError("pass group_address_ids or group_addresses")
+        return list(dict.fromkeys(ids))
+
+    @tool("write")
+    def project_move_group_addresses(
+        group_range_id: int,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Move several group addresses into another group in one undo step, as dragging the
+        selected ones in the Group Addresses tree does; each as project_move_group_address does,
+        in the order given (those given by id first). Either all are moved or none: when some
+        cannot be (no free address left, KNX Data Secure, a linked device being programmed), the
+        error names them and why. Those already in the group stay as they are. Pass
+        ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
+        (printed addresses like "10/1/2"). Undoable with project_undo. Returns
+        {group_addresses: [{id, address}]} with the new addresses."""
+
+        def _move() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            _find_group_range(group_range_id)
+            reason = project.move_group_addresses(ids, group_range_id)
+            if reason:
+                raise ToolError(reason)
+            addresses = {g.id: g.address for g in project.group_addresses}
+            return {
+                "group_addresses": [{"id": i, "address": addresses[i]} for i in ids]
+            }
+
+        return ctx.run_locked(_move, timeout=_SLOW)
+
+    def _find_group_range(group_range_id: int) -> None:
+        if all(r["id"] != group_range_id for r in _group_ranges()):
+            raise ToolError(f"no group range with id {group_range_id}")
+
+    @tool("destructive")
+    def project_remove_group_addresses(
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Remove several project group addresses with their links in one undo step, as "Delete"
+        on the selected ones in the Group Addresses tree does. Either all are removed or none
+        (when a linked device is being programmed). Pass ``group_address_ids`` (ids from
+        project_list_group_addresses) and/or ``group_addresses`` (printed addresses like
+        "10/1/2"). project_list_group_addresses with without_link tells what else uses an address.
+        Undoable with project_undo; program affected devices to remove links on the
+        bus. Returns {removed_group_address_ids, removed_links}, the latter the number of group
+        object links removed with them."""
+
+        def _remove() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            links = project.group_address_link_count(ids)
+            reason = project.remove_group_addresses(ids)
+            if reason:
+                raise ToolError(reason)
+            return {"removed_group_address_ids": ids, "removed_links": links}
+
+        return ctx.run_locked(_remove, timeout=_SLOW)
+
+    @tool("write")
+    def project_set_group_addresses_dpt(
+        dpt: str | None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Set the datapoint type of several project group addresses in one undo step, or clear it
+        with dpt=null, as "Set Data Type" on the selected ones in the Group Addresses tree does.
+        Either all get it or none. dpt as for project_set_group_address_dpt. Pass
+        ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
+        (printed addresses like "10/1/2"). Undoable with project_undo. Returns
+        {updated_group_address_ids, datapoint_type} with the stored token."""
+
+        def _set() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            try:
+                check_datapoint_type(ctx, dpt)
+            except ValueError as e:
+                raise ToolError(str(e)) from e
+            reason = project.set_group_addresses_dpt(ids, dpt)
+            if reason:
+                raise ToolError(reason)
+            return {
+                "updated_group_address_ids": ids,
+                "datapoint_type": normalize_datapoint_type(dpt),
+            }
+
+        return ctx.run_locked(_set)
+
     @tool("write")
     def project_link_com_object(
         com_object_ref_id: str,
@@ -5683,6 +5809,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_unlink)
+
+    @tool("destructive")
+    def project_unlink_com_objects(assignment_ids: list[int]) -> dict[str, Any]:
+        """Remove several links between group objects and group addresses in one undo step, as
+        "Remove Links" on the selected objects of a group address does in the GUI. Pass
+        ``assignment_ids`` as project_unlink_com_object takes them (ids from
+        project_get_ga_assignments or project_get_com_object_links). Either all are removed or
+        none: when some cannot be (a device being programmed), the error names them and why.
+        Undoable with project_undo; program the affected devices to apply it on the bus. Returns
+        {removed_assignment_ids}; security_tables_too_small as for project_remove_device."""
+        require_project(ctx)
+
+        def _unlink() -> dict[str, Any]:
+            link_ids = list(dict.fromkeys(assignment_ids))
+            if not link_ids:
+                raise ToolError("pass assignment_ids")
+            unknown = [i for i in link_ids if not project.has_link(i)]
+            if unknown:
+                raise ToolError(
+                    f"no link with id {unknown}; see project_get_com_object_links or "
+                    "project_get_ga_assignments"
+                )
+            with project.noticing_outgrown() as outgrown:
+                reason = project.remove_links(link_ids)
+            if reason:
+                raise ToolError(reason)
+            return {"removed_assignment_ids": link_ids, **outgrown_tables(outgrown)}
+
+        return ctx.run_locked(_unlink, timeout=_SLOW)
 
     # --- undo / redo / history --------------------------------------------
 

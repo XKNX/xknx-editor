@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 from xknx.exceptions import CouldNotParseAddress
-from xknx.telegram import GroupAddress
+from xknx.telegram import GroupAddress, IndividualAddress
 
 from editor_gui.dpt_fields import CompoundType, compound_type
 from editor_gui.dpt_formats import cached_master_formats
@@ -21,6 +21,11 @@ from editor_gui.plugins.mcp.context import (
     ProjectBusyError,
     make_tool,
     no_connection,
+)
+from editor_gui.plugins.monitor.address_filter import (
+    AddressFilter,
+    AddressFilters,
+    AddressKind,
 )
 
 if TYPE_CHECKING:
@@ -35,6 +40,19 @@ def _raw(address: str) -> int | None:
         return GroupAddress(address).raw
     except CouldNotParseAddress:
         return None
+
+
+def _address(text: str, kind: AddressKind) -> int:
+    """The 16 bits of a group address (in any spelling) or of an individual address."""
+    if kind is AddressKind.GROUP_ADDRESS:
+        raw = _raw(text)
+        if raw is None:
+            raise ToolError(f"{text!r} is not a group address, e.g. 1/2/3")
+        return raw
+    try:
+        return IndividualAddress(text).raw
+    except CouldNotParseAddress:
+        raise ToolError(f"{text!r} is not an individual address, e.g. 1.1.5") from None
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -96,14 +114,37 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return _seen(address, value, dpt)
 
     @tool("read")
-    def monitor_telegrams(limit: int = 100) -> dict[str, Any]:
-        """Read the Group Monitor's recorded group telegrams, oldest first. limit selects the most
-        recent entries (<=0 means all). Returns {items, count}; each item has {timestamp, source,
+    def monitor_telegrams(
+        limit: int = 100,
+        group_addresses: list[str] | None = None,
+        senders: list[str] | None = None,
+        exclude_group_addresses: list[str] | None = None,
+        exclude_senders: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Read the Group Monitor's recorded group telegrams, oldest first. group_addresses (e.g.
+        ["1/2/3"]) and senders (individual addresses of the sending devices, e.g. ["1.1.5"]) select
+        the telegrams of these addresses only; with both, a telegram has to match one of each.
+        exclude_group_addresses and exclude_senders leave telegrams out in any case. Addresses are
+        compared exactly, and need not be in the project; one that cannot be read raises an error,
+        and an empty list is no filter. The filters set in the monitor's window do not count here.
+        limit selects the most recent entries of what is left (<=0 means all). Returns {items, count}; each item has {timestamp, source,
         destination, service, payload, fields}. timestamp is ISO-formatted; service is "Read",
         "Write" or "Response"; payload is a raw payload string or null for reads. fields is the
         value as an object when the destination has a compound DPT in the project (see
         monitor_latest), else null. count is the returned count."""
-        records = monitor.telegrams(limit=limit)
+        filters = AddressFilters(
+            tuple(
+                AddressFilter(kind, _address(text, kind), hide)
+                for texts, kind, hide in (
+                    (group_addresses, AddressKind.GROUP_ADDRESS, False),
+                    (senders, AddressKind.DEVICE, False),
+                    (exclude_group_addresses, AddressKind.GROUP_ADDRESS, True),
+                    (exclude_senders, AddressKind.DEVICE, True),
+                )
+                for text in texts or ()
+            )
+        )
+        records = monitor.telegrams(limit=limit, addresses=filters)
         dpts = _project_dpts() if records else {}
         compounds = {
             dpt: _compound(dpt)

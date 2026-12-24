@@ -103,6 +103,12 @@ msgstr "starsze"
 msgid "Link Group Address"
 msgstr "Połącz adres grupowy"
 
+msgid "Only fitting group addresses"
+msgstr "Tylko pasujące adresy grupowe"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, obiekt ma {object_size}"
+
 msgid "New Group Address"
 msgstr "Nowy adres grupowy"
 
@@ -375,3 +381,6 @@ msgstr "Za długi: {length}/{limit}. Aby zapisać tekst, należy go skrócić."
 
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Nie zmieniono, tekst był nadal za długi: {length}/{limit}."
+
+msgid "The parameters of the device hide this group object at the moment."
+msgstr "Parametry urządzenia ukrywają obecnie ten obiekt grupowy."

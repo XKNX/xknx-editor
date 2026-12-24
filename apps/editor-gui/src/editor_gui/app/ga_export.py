@@ -242,4 +242,5 @@ class GaExportMixin(Declared):
         self._maybe_consent_then(
             dest,
             lambda: self._run_bg(S.PROGRESS_IMPORT_GA_EXPORT, worker, cancel=cancel),
+            lambda: self._prompt_ga_export_dest(source),
         )
