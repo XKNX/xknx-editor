@@ -601,17 +601,19 @@ async def test_an_ack_of_a_frame_without_confirmation_is_taken() -> None:
     await connection.disconnect()
 
 
+@pytest.mark.parametrize("error", [ConfirmationError, CommunicationError])
 async def test_a_restart_the_device_acked_without_confirmation_is_sent(
-    caplog: pytest.LogCaptureFixture,
+    caplog: pytest.LogCaptureFixture, error: type[Exception]
 ) -> None:
     """#390: the interface the connection runs through acknowledges its restart and restarts
-    before its L_Data.con; the ACK shows the restart arrived."""
+    before its L_Data.con; the ACK shows the restart arrived. The connection may be known to be
+    lost by then."""
     peer = _Peer()
     connection = await peer.connect()
 
     def respond(telegram: Telegram) -> None:
         peer.ack(telegram)
-        raise ConfirmationError("L_DATA_CON Data Link Layer confirmation timed out")
+        raise error("L_DATA_CON Data Link Layer confirmation timed out")
 
     peer.on_data = respond
     programmer = DeviceProgrammer(XknxBusConnection(connection))

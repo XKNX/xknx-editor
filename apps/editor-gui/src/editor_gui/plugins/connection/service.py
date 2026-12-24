@@ -953,24 +953,43 @@ class ConnectionService(ConnectionStateMonitor):
         result: Future[Any] = Future()
         shown = _refusals_shown.get()
         self._connected_operations[result] = None
-        result.add_done_callback(lambda f: self._connected_operations.pop(f, None))
+        # Whether it holds the connection (``open`` without its ``release``); main thread only.
+        holds = False
+
+        def release() -> None:
+            nonlocal holds
+            if holds:
+                holds = False
+                connector.release()
+
+        def forget(done: Future[Any]) -> None:
+            operation = self._connected_operations.pop(done, None)
+            if operation is None and done.cancelled():
+                # Canceled while it waited: nobody is asked for its connection any more.
+                connector.submit(release)
+
+        result.add_done_callback(forget)
 
         def begin() -> None:
             # On the main thread, where the connection is opened.
+            nonlocal holds
+            if result.done():  # canceled before its turn
+                return
+            holds = True
             opening = connector.open()
             opening.add_done_callback(lambda _f: connector.submit(lambda: run(opening)))
 
         def run(opening: Future[None]) -> None:
             if result.done():  # canceled while it connected
-                connector.release()
+                release()
                 return
             if opening.cancelled():
-                connector.release()
+                release()
                 result.cancel()
                 return
             error = opening.exception()
             if error is not None:
-                connector.release()
+                release()
                 self.not_connected(op)
                 result.set_exception(error)
                 return
@@ -978,11 +997,11 @@ class ConnectionService(ConnectionStateMonitor):
                 with refusals_shown(shown):
                     operation = start()
             except BaseException as exc:
-                connector.release()
+                release()
                 result.set_exception(exc)
                 return
             if operation is None:
-                connector.release()
+                release()
                 reason = self.take_refusal(common=True)
                 result.set_exception(
                     OperationNotStarted(reason or f"{op} could not start")
@@ -1001,7 +1020,7 @@ class ConnectionService(ConnectionStateMonitor):
                     result.set_exception(failure)
                 else:
                     result.set_result(done.result())
-                connector.submit(connector.release)
+                connector.submit(release)
 
             operation.add_done_callback(ended)
 
@@ -2680,7 +2699,9 @@ class ConnectionService(ConnectionStateMonitor):
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
-                if confirmation_timed_out(exc):
+                if self._log_connection_lost(exc):
+                    pass
+                elif confirmation_timed_out(exc):
                     self._log.error(
                         "The interface did not confirm the frames in time; a slow "
                         "connection (a remote tunnel, a VPN) needs a longer Confirmation "
@@ -2715,6 +2736,20 @@ class ConnectionService(ConnectionStateMonitor):
         else:
             self._log.info("Programming complete")
             self._set_program_notice(True)
+
+    def _log_connection_lost(self, error: BaseException, **payload: Any) -> bool:
+        """Log that ``error`` comes from the lost connection to the interface; False when it
+        does not."""
+        from editor_gui.plugins.connection.lost_connection import connection_lost
+
+        if not connection_lost(error):
+            return False
+        self._log.error(
+            "The connection to the KNX interface was lost or closed during the operation",
+            shown=SHOWN_IN_OPERATIONS,
+            **payload,
+        )
+        return True
 
     def _set_program_notice(self, ok: bool | None) -> None:
         """``None`` takes back the notice of the operation before."""
@@ -2807,7 +2842,9 @@ class ConnectionService(ConnectionStateMonitor):
                 traceback=_exc_traceback(exc),
                 shown=SHOWN_IN_OPERATIONS,
             )
-            if isinstance(exc, ManagementConnectionError):
+            if not self._log_connection_lost(exc, address=address) and isinstance(
+                exc, ManagementConnectionError
+            ):
                 # A dry run still reads the live device over a point-to-point connection.
                 # No ACK means nothing answered at that individual address on the bus.
                 self._log.error(
@@ -2917,7 +2954,9 @@ class ConnectionService(ConnectionStateMonitor):
             error=str(exc),
             shown=SHOWN_IN_OPERATIONS,
         )
-        if isinstance(exc, ManagementConnectionError):
+        if not self._log_connection_lost(exc, address=address) and isinstance(
+            exc, ManagementConnectionError
+        ):
             self._log.error(
                 "Device did not respond on the bus — check it is powered and "
                 "reachable from this interface (line/coupler) at the address",

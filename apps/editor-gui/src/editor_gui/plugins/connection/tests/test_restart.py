@@ -8,10 +8,12 @@ from unittest.mock import MagicMock
 
 import pytest
 from xknx import XKNX
-from xknx.cemi.cemi_frame import CEMIFrame
+from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.exceptions import CommunicationError
-from xknx.telegram import IndividualAddress
+from xknx.telegram import IndividualAddress, tpci
+from xknx.telegram.apci import Restart
 
+from editor_gui.cemi_diagnostics import DiagnosticCEMIHandler
 from editor_gui.device import Device
 from editor_gui.plugins.connection.service import ConnectionService
 from xknxeditor.download import management_transport, secure_session
@@ -105,3 +107,27 @@ async def test_an_interface_that_restarts_itself_did_not_fail(
     log: Any = setup.service._log  # pyright: ignore[reportPrivateUsage]
     log.error.assert_not_called()
     log.warning.assert_called_once()
+
+
+async def test_an_interface_that_acknowledged_its_restart_and_is_gone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#390: it restarts before it confirms the frame, and the lost connection is noticed."""
+    setup = _Setup(secured=False)
+    setup.xknx.cemi_handler = DiagnosticCEMIHandler(setup.xknx, mode="", target="")
+    device = setup.device
+    send = device.send_cemi
+
+    async def send_cemi(cemi: CEMIFrame) -> None:
+        data = cemi.data
+        if isinstance(data, CEMILData) and isinstance(data.payload, Restart):
+            assert isinstance(data.tpci, tpci.TDataConnected)
+            device.restarts += 1
+            device._send(tpci.TAck(data.tpci.sequence_number))  # pyright: ignore[reportPrivateUsage]
+        if device.restarts:
+            raise CommunicationError("The connection is lost")
+        await send(cemi)
+
+    monkeypatch.setattr(device, "send_cemi", send_cemi)
+    assert await setup.restart() is None
+    await setup.assert_restarted()

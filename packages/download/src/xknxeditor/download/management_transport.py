@@ -359,7 +359,8 @@ class _TransportP2PConnection(P2PConnection):
                 try:
                     with _watched(self.xknx.cemi_handler, watch):
                         await self.xknx.cemi_handler.send_telegram(telegram)
-                except ConfirmationError:
+                except CommunicationError:
+                    # Not confirmed, or the connection to the interface is known to be lost.
                     if not _acknowledged(ack):
                         raise
                     logger.info(

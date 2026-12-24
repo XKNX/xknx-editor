@@ -13,6 +13,7 @@ from xknx.exceptions import (
 )
 
 from editor_gui.device_info import serial_text
+from editor_gui.plugins.connection.lost_connection import connection_lost
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.communication_path import (
     CommunicationPathError,
@@ -68,11 +69,14 @@ def download_error_text(error: BaseException) -> str | None:
         return text.format(cause=_cause(error.__cause__))
     if isinstance(error, ProgrammingModeLeftOn | ProgrammingModeStillOn):
         return _left_in_programming_mode(error)
-    if isinstance(error, ManagementConnectionTimeout):
-        return S.DEVICE_NOT_RESPONDING
-    # Before what ended it: the restart is on its way all the same.
+    # Before what kept it from being known: the restart is on its way all the same.
     if isinstance(error, RestartUnconfirmed):
         return S.RESTART_NOT_KNOWN
+    # Whatever it kept from working: not the device is to blame.
+    if connection_lost(error):
+        return S.CONNECTION_LOST
+    if isinstance(error, ManagementConnectionTimeout):
+        return S.DEVICE_NOT_RESPONDING
     if confirmation_timed_out(error):
         return S.INTERFACE_NOT_CONFIRMING
     return (

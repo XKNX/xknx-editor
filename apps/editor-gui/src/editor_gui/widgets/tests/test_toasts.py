@@ -5,6 +5,7 @@ of the log as toasts unless the user sees them elsewhere."""
 from __future__ import annotations
 
 import asyncio
+import functools
 from collections.abc import Iterator
 from concurrent.futures import Future
 from types import SimpleNamespace
@@ -60,6 +61,10 @@ def test_a_failed_operation_raises_no_toast() -> None:
             _clear_busy=lambda: None,
             _set_program_notice=lambda ok: None,
         ),
+    )
+    service._log_connection_lost = functools.partial(
+        ConnectionService._log_connection_lost,  # pyright: ignore[reportPrivateUsage]
+        service,
     )
     timeout = ManagementConnectionTimeout("No ACK received for repeated telegram.")
     partial = PartialDownloadError("failed after writing")
