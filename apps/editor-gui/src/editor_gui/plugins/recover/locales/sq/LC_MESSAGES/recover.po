@@ -214,6 +214,18 @@ msgstr[1] "%(count)d objekte grupi"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Verifikimi: tabelat nuk janë të ngarkuara në pajisje, nevojitet një programim i plotë"
 
+msgid "Verified, only harmless differences"
+msgstr "U verifikua, vetëm ndryshime të padëmshme"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Verifikimi: nuk u gjet asnjë ndryshim, por nuk mund të krahasohej gjithçka"
+
+msgid "Verify: nothing was compared"
+msgstr "Verifikimi: asgjë nuk u krahasua"
+
+msgid "Verify failed: %(error)s"
+msgstr "Verifikimi dështoi: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verifikimi: ndryshon %(count)d bajt"
@@ -260,11 +272,57 @@ msgstr "Ngarko të dhënat e produktit për versionin %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Version tjetër i programit aplikativ: pajisja %(installed)s, versioni për rikuperim %(used)s. Nuk shtohet automatikisht në projekt."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Rileximi dështoi, rezultati i mëparshëm ruhet: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Rileximi dha një rezultat të paplotë, rezultati i mëparshëm i plotë ruhet."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Nuk u zëvendësua në projekt: pajisja e shtuar më parë u hoq, ose u ndryshua adresa ose produkti i saj. \"Shto në projektin e hapur\" e shton rezultatin si pajisje të re."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Nuk u zëvendësua në projekt: pajisja është programuar në mënyrë të sigurt dhe çelësi i saj KNX Secure do të fshihej bashkë me të. Rezultati i ri ruhet këtu."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s është projekti i hapur dhe nuk zëvendësohet. Zgjidhni një emër tjetër."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projekti nuk mund të krijohej: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Rikuperuar (pjesë të palexuara)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Nuk mund të lexohej: %(what)s"
+
+msgid "group addresses"
+msgstr "adresat e grupit"
+
+msgid "links of the group objects"
+msgstr "lidhjet e objekteve të grupit"
+
+msgid "flags of the group objects"
+msgstr "flamujt e objekteve të grupit"
+
+msgid "settings in memory area %(name)s"
+msgstr "cilësimet në zonën e memories %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "cilësimet në vetinë %(property)s të objektit %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "cilësimet në vetinë %(property)s të llojit të objektit %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (pjesërisht)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d pjesë tjetër"
+msgstr[1] "%(count)d pjesë të tjera"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "U shtua %(count)d pajisje pa pjesët që nuk mund të lexoheshin; ato tregohen në kolonën “Rezultati”."
+msgstr[1] "U shtuan %(count)d pajisje pa pjesët që nuk mund të lexoheshin; ato tregohen në kolonën “Rezultati”."

@@ -1045,6 +1045,12 @@ msgstr[0] "Non modifié dans {count} canal : {channels}"
 msgstr[1] "Non modifié dans {count} de canaux : {channels}"
 msgstr[2] "Non modifié dans {count} canaux : {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Non modifié dans {count} participant : {devices}"
+msgstr[1] "Non modifié dans {count} de participants : {devices}"
+msgstr[2] "Non modifié dans {count} participants : {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Aucun paramètre correspondant trouvé dans les autres canaux"
 
@@ -1110,6 +1116,18 @@ msgstr "Exécution impossible : aucune connexion KNX. Connectez-vous à une pas
 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Non chargé : l’appareil n’exécute pas cette configuration, même si sa mémoire correspond. Un téléchargement complet charge ces parties :"
+
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Rien n’a été comparé, le test ne peut donc pas indiquer si l’appareil correspond."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Tout n’a pas pu être comparé. Ce qui a été comparé ne montre aucune différence configurée."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Le projet ou l’appareil a été modifié depuis le début de ce test. Relancez le test pour obtenir un résultat actuel."
+
+msgid "Not fully read"
+msgstr "Lecture incomplète"
 
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Correspondance : tous les octets de mémoire et propriétés comparés correspondent à l’appareil."
@@ -1184,6 +1202,15 @@ msgstr "Table de filtrage {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objet {object} propriété {property}"
+
+msgid "Not compared"
+msgstr "Non comparé"
+
+msgid "Object {object} function property {property}"
+msgstr "Objet {object} propriété de fonction {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Le téléchargement appelle cette fonction de l’appareil. Le test ne l’appelle pas, car cela peut modifier l’appareil."
 
 msgid "Filter devices (name, address)…"
 msgstr "Filtrer les participants (nom, adresse)…"
@@ -1746,6 +1773,12 @@ msgstr "Activé"
 msgid "Deactivated"
 msgstr "Désactivé"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresse de groupe communique maintenant sans chiffrement :"
+msgstr[1] "{count} d’adresses de groupe communiquent maintenant sans chiffrement :"
+msgstr[2] "{count} adresses de groupe communiquent maintenant sans chiffrement :"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un objet de groupe qui exige une communication sécurisée se retrouverait sur une adresse de groupe non chiffrée."
 
@@ -1940,6 +1973,18 @@ msgstr "Programmer les groupes…"
 msgid "Scenes"
 msgstr "Scènes"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Seules les valeurs cochées sont programmées. La passerelle conserve toutes les autres telles quelles."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Les valeurs des groupes sans luminaire ne sont pas programmées : {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Le scan a trouvé un autre luminaire ou aucun à ces numéros. Leurs changements de groupe ont été abandonnés : {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Les luminaires ont peut-être de nouvelles adresses. Scannez le bus avant de programmer les groupes."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Affectez les ballasts aux groupes ci-dessus pour définir des scènes."
 
@@ -2086,6 +2131,9 @@ msgstr "Ajouter un segment"
 
 msgid "Create group address {address}"
 msgstr "Créer l'adresse de groupe {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Créer l'adresse de groupe {address} et lier {target}"
 
 msgid "Import group addresses"
 msgstr "Importer Adresses de Groupe"
@@ -2395,6 +2443,15 @@ msgstr "L'application n'a pas de paramètres statiques."
 
 msgid "Program DCA State"
 msgstr "Programmer l'état DCA"
+
+msgid "Program DCA State…"
+msgstr "Programmer l'état DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programmer {device} ? Sa configuration DALI est remplacée par celle enregistrée dans le projet."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Le projet a changé pendant que la question était affichée. Rien n'a été programmé. Veuillez réessayer."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Envoie les réglages des appareils DALI à la passerelle sous forme de valeurs de propriétés."
@@ -2864,6 +2921,18 @@ msgstr "Déplacer le groupe intermédiaire"
 msgid "The group has no free group address."
 msgstr "Le groupe n'a pas d'adresse de groupe libre."
 
+msgid "There is no free group address left."
+msgstr "Il ne reste plus d'adresse de groupe libre."
+
+msgid "The project has no such group object."
+msgstr "Le projet n'a pas cet objet de groupe."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objet n'a pas reçu d'adresse de groupe :"
+msgstr[1] "{count} d'objets n'ont pas reçu d'adresse de groupe :"
+msgstr[2] "{count} objets n'ont pas reçu d'adresse de groupe :"
+
 msgid "The main group has no free middle group."
 msgstr "Le groupe principal n'a pas de groupe intermédiaire libre."
 
@@ -3152,6 +3221,9 @@ msgstr "L'appareil n'a pas répondu ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "L'appareil à l'adresse {address} a refusé la connexion. Un autre programme y est peut-être connecté. Réessayez dans un instant."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Un appareil à l'adresse {address} accuse réception, mais ne répond pas ; l'adresse n'est donc pas libre. Vérifiez de quel appareil il s'agit et redémarrez-le, ou utilisez une autre adresse. Réessayez ensuite."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Un appareil utilise déjà l'adresse {address}, mais il ne peut pas être programmé ({detail}). Vérifiez de quel appareil il s'agit."
 
@@ -3328,6 +3400,15 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} adresse de groupe ajoutée à '{target}'."
 msgstr[1] "{count} d'adresses de groupe ajoutées à '{target}'."
 msgstr[2] "{count} adresses de groupe ajoutées à '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Supprimer '{name}' et tous les participants qu'il contient ? Cette action peut être annulée."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Cette action supprime aussi la clé KNX Secure de {count} participant téléchargé de manière sécurisée. Sans sa clé, le participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord le participant."
+msgstr[1] "Cette action supprime aussi les clés KNX Secure de {count} de participants téléchargés de manière sécurisée. Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord ces participants."
+msgstr[2] "Cette action supprime aussi les clés KNX Secure de {count} participants téléchargés de manière sécurisée. Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord ces participants."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3743,6 +3824,18 @@ msgstr "Couleur"
 
 msgid "Transparency"
 msgstr "Transparence"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Pas encore enregistré : {pages}. Ces modifications sont perdues à la fermeture du projet ou de l’éditeur."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "La page enregistrée a été modifiée entre-temps. Écrasez-la avec vos modifications ou annulez-les pour la voir."
+
+msgid "Overwrite Stored Page"
+msgstr "Écraser la page enregistrée"
+
+msgid "Discard Changes"
+msgstr "Annuler les modifications"
 
 msgid "Program Symbols…"
 msgstr "Programmer les symboles…"
@@ -4700,6 +4793,12 @@ msgstr "Le mode d'adressage central est actif. Les affectations de groupes et d'
 msgid "Gateway commissioning is currently busy."
 msgstr "La mise en service de la passerelle est actuellement occupée."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "La ligne DALI est peut-être encore verrouillée. Dès que la passerelle est joignable, relancez la commande : elle libère le verrou à la fin."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "La recherche est terminée, mais la passerelle n'a pas indiqué combien d'appareils elle a trouvés. Le scan montre ce qui est présent."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "L'ID de projet du bus diffère du projet enregistré. Confirmez avant d'écraser."
 
@@ -5153,6 +5252,12 @@ msgstr "Remettre tous les paramètres du panneau à leur valeur par défaut ? T
 msgid "The panel is repaired."
 msgstr "Le panneau est réparé."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "La modification supprime ces liaisons d’adresses de groupe. Annuler les rétablit."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Le panneau a changé entre-temps. Veuillez réessayer."
+
 msgid "There was nothing to repair."
 msgstr "Il n'y avait rien à réparer."
 
@@ -5581,6 +5686,9 @@ msgstr "Certaines zones sont perdues, car toutes les nouvelles zones n'ont pas p
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Certains participants seront perdus, car leurs objets de groupe ne peuvent pas être associés à des adresses de groupe étendues."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Certains participants seront perdus, car leurs données produit sont manquantes."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Certaines lignes sont perdues, car toutes les nouvelles lignes n'ont pas pu être créées."
 
@@ -5827,6 +5935,9 @@ msgstr "La modification n'a pas été enregistrée : impossible d'écrire dans l
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "La modification n'a pas été enregistrée : un autre éditeur a modifié le projet {path} depuis son ouverture ici. Rouvrez le projet pour continuer avec son état actuel."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "La Tool Key que l'appareil possède maintenant n'a pas pu être enregistrée dans le projet {path} : pendant le téléchargement, un autre éditeur a supprimé l'appareil, ou modifié sa clé et le mot de passe du projet. Annulez cela dans cet éditeur. Sinon, l'appareil ne sera accessible qu'après une réinitialisation aux paramètres d'usine."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Le fichier de projet {path} est protégé en écriture : les modifications ne peuvent pas être enregistrées. Pour modifier le projet, enregistrez-le ailleurs avec {save_as}."
 
@@ -5865,3 +5976,9 @@ msgstr "Le projet n'a pas pu être écrit dans {home} : {error}\nVos modificatio
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} a été modifié ailleurs pendant que le projet était ouvert et n'a donc pas été remplacé. Vos modifications sont conservées dans la copie locale de l'éditeur. Rouvrez le projet pour choisir entre les deux versions."
+
+msgid "Linked: {addresses}"
+msgstr "Liés : {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Les paires qui partagent déjà une adresse de groupe sont ignorées, sauf si vous en saisissez une nouvelle."

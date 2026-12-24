@@ -226,6 +226,18 @@ msgstr[2] "%(count)d obiektów grupy"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Sprawdzenie: tabele nie są załadowane w urządzeniu, wymagane pełne programowanie"
 
+msgid "Verified, only harmless differences"
+msgstr "Sprawdzone, tylko nieszkodliwe różnice"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Sprawdzenie: nie znaleziono różnic, ale nie wszystko udało się porównać"
+
+msgid "Verify: nothing was compared"
+msgstr "Sprawdzenie: niczego nie porównano"
+
+msgid "Verify failed: %(error)s"
+msgstr "Sprawdzenie nie powiodło się: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Sprawdzenie: różni się %(count)d bajt"
@@ -274,11 +286,59 @@ msgstr "Wczytaj dane produktu dla wersji %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Inna wersja aplikacji: urządzenie %(installed)s, odzyskiwanie %(used)s. Nie jest dodawane automatycznie do projektu."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Ponowny odczyt nie powiódł się, wcześniejszy wynik zostaje zachowany: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Ponowny odczyt dał niepełny wynik, wcześniejszy pełny wynik zostaje zachowany."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Nie zastąpiono w projekcie: dodane wcześniej urządzenie zostało usunięte albo zmieniono jego adres lub produkt. „Dodaj do otwartego projektu” dodaje wynik jako nowe urządzenie."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Nie zastąpiono w projekcie: urządzenie zaprogramowano w sposób zabezpieczony, a wraz z nim zostałby usunięty jego klucz KNX Secure. Nowy wynik pozostaje tutaj."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s to otwarty projekt i nie zostanie zastąpiony. Wybierz inną nazwę."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Nie można utworzyć projektu: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Odzyskane (części nieodczytane)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Nie udało się odczytać: %(what)s"
+
+msgid "group addresses"
+msgstr "adresy grupowe"
+
+msgid "links of the group objects"
+msgstr "powiązania obiektów grupy"
+
+msgid "flags of the group objects"
+msgstr "flagi obiektów grupy"
+
+msgid "settings in memory area %(name)s"
+msgstr "ustawienia w obszarze pamięci %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "ustawienia we właściwości %(property)s obiektu %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "ustawienia we właściwości %(property)s typu obiektu %(type)s, nr %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (częściowo)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d dalsza część"
+msgstr[1] "%(count)d dalsze części"
+msgstr[2] "%(count)d dalszych części"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "Dodano %(count)d urządzenie bez części, których nie udało się odczytać; są one podane w kolumnie „Wynik”."
+msgstr[1] "Dodano %(count)d urządzenia bez części, których nie udało się odczytać; są one podane w kolumnie „Wynik”."
+msgstr[2] "Dodano %(count)d urządzeń bez części, których nie udało się odczytać; są one podane w kolumnie „Wynik”."

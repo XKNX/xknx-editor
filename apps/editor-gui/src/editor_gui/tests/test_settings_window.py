@@ -261,3 +261,51 @@ def test_a_text_applied_when_done_is_set_once_its_field_is_done(
     assert shown == ["192.168.0.221", "192.168.0.3", "192.168.0.30"]
     assert set_to == ["192.168.0.30"]
     assert settings_window._drafts == {}  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.usefixtures("context")
+def test_a_text_the_setting_refuses_is_named_below_its_field(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """E.g. a port that is no number: it raised out of the window before."""
+    from editor_gui import settings_window
+
+    stored = {"port": "8765"}
+
+    def set_port(value: str) -> None:
+        if not value.isdigit():
+            raise ValueError(value)
+        stored["port"] = value
+
+    port = Setting(
+        "port", lambda: "Port", "text", get=lambda: stored["port"], set=set_port
+    )
+    window = SettingsWindow(lambda: [SettingsPage("mcp", lambda: "MCP", [port])])
+    drawn: list[str] = []
+    real = imgui.text_colored
+    monkeypatch.setattr(
+        settings_window.imgui,
+        "text_colored",
+        lambda color, text: (drawn.append(text), real(color, text)),
+    )
+    window.open("mcp")
+    _frames(window)
+    real_input = imgui.input_text
+
+    def focused(label: str, text: str, flags: int = 0) -> tuple[bool, str]:
+        imgui.set_keyboard_focus_here()
+        return real_input(label, text, flags)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(settings_window.imgui, "input_text", focused)
+        _frames(window)
+    imgui.get_io().add_input_character(ord("x"))
+    _frames(window)
+    assert stored["port"] == "8765"
+    assert drawn and set(drawn) == {S.SETTING_VALUE_REFUSED}
+    # Left with Enter: the field shows the port that is set, without the message.
+    imgui.get_io().add_key_event(imgui.Key.enter, True)
+    _frames(window)
+    drawn.clear()
+    _frames(window)
+    assert drawn == []

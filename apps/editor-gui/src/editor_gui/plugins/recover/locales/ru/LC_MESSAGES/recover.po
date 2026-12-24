@@ -226,6 +226,18 @@ msgstr[2] "%(count)d групповых объектов"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Проверка: таблицы не загружены в устройство, нужна полная загрузка"
 
+msgid "Verified, only harmless differences"
+msgstr "Проверено, только безвредные различия"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Проверка: различий не найдено, но не всё удалось сравнить"
+
+msgid "Verify: nothing was compared"
+msgstr "Проверка: ничего не сравнивалось"
+
+msgid "Verify failed: %(error)s"
+msgstr "Ошибка проверки: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Проверка: отличается %(count)d байт"
@@ -274,11 +286,59 @@ msgstr "Загрузить данные продукта для версии %(v
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Другая версия приложения: устройство %(installed)s, восстановление %(used)s. Не добавляется в проект автоматически."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Повторное чтение не удалось, прежний результат сохранён: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Повторное чтение дало неполный результат, прежний полный результат сохранён."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Не заменено в проекте: добавленное ранее устройство удалено, либо изменён его адрес или продукт. «Добавить в открытый проект» добавляет результат как новое устройство."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Не заменено в проекте: устройство загружено защищённо, и вместе с ним удалился бы его ключ KNX Secure. Новый результат сохраняется здесь."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "Проект %(name)s открыт и не заменяется. Выберите другое имя."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Не удалось создать проект: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Восстановлено (части не считаны)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Не удалось считать: %(what)s"
+
+msgid "group addresses"
+msgstr "групповые адреса"
+
+msgid "links of the group objects"
+msgstr "связи групповых объектов"
+
+msgid "flags of the group objects"
+msgstr "флаги групповых объектов"
+
+msgid "settings in memory area %(name)s"
+msgstr "настройки в области памяти %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "настройки в свойстве %(property)s объекта %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "настройки в свойстве %(property)s типа объекта %(type)s, № %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (частично)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "ещё %(count)d часть"
+msgstr[1] "ещё %(count)d части"
+msgstr[2] "ещё %(count)d частей"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "Добавлено %(count)d устройство без частей, которые не удалось считать; они указаны в столбце «Результат»."
+msgstr[1] "Добавлено %(count)d устройства без частей, которые не удалось считать; они указаны в столбце «Результат»."
+msgstr[2] "Добавлено %(count)d устройств без частей, которые не удалось считать; они указаны в столбце «Результат»."

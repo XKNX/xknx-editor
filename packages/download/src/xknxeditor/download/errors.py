@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+)
 
 if TYPE_CHECKING:
     from xknx.telegram.address import IndividualAddress
@@ -17,6 +21,11 @@ class ManagementAckTimeout(ManagementConnectionTimeout):
 class ConnectionNotTaken(ManagementAckTimeout):
     """No device on the bus took the connection (a negative L_Data.con of its T_Connect), so
     nothing was sent over it."""
+
+
+class ConnectionEndedUnanswered(ManagementConnectionRefused):
+    """The device acknowledged the frame and ended the connection without an answer. One that is
+    busy with another connection ends it without the acknowledgement."""
 
 
 class FrameNotSent(ManagementConnectionError):
@@ -281,6 +290,19 @@ class AddressUsedByOtherDevice(AddressInUseError):
         )
         self.address = address
         self.reason = reason
+
+
+class AddressNotAnswering(AddressInUseError):
+    """A device acknowledged at the address to download, but did not answer in time: the address
+    is not free."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"A device at {address} acknowledges, but does not answer, so the address is not "
+            "free. Check which device it is and restart it, or use another address. Then try "
+            "again."
+        )
+        self.address = address
 
 
 class SerialNumberNotFoundError(DownloadError):

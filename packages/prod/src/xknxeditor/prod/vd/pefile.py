@@ -34,7 +34,7 @@ def pe_version(data: bytes) -> str | None:
     if start < 0:
         return None
     pos = data.find(_FIXED_SIGNATURE, start)
-    if pos < 0 or pos - start > 64:
+    if pos < 0 or pos - start > 64 or pos + 16 > len(data):
         return None
     ms, ls = struct.unpack_from("<II", data, pos + 8)
     return f"{ms >> 16}.{ms & 0xFFFF}.{ls >> 16}.{ls & 0xFFFF}"

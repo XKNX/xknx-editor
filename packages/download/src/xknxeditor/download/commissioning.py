@@ -25,9 +25,12 @@ import functools
 import logging
 from typing import TYPE_CHECKING, NoReturn
 
-from xknx.exceptions import ManagementConnectionError
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+)
 from xknx.management.procedures.network.nm_individual_address_check import (
-    nm_individual_address_check,
     nm_individual_address_check_conn,
 )
 from xknx.management.procedures.network.nm_individual_address_read import (
@@ -52,6 +55,8 @@ from .communication_path import (
 )
 from .errors import (
     AddressInUseError,
+    AddressNotAnswering,
+    ManagementAckTimeout,
     ProgrammingModeError,
     SerialNumberDeclined,
     SerialNumberMismatchError,
@@ -198,6 +203,29 @@ async def program_individual_address(
         else:
             return await _write_address_via_programming_mode(xknx, address, mask_check)
     return None
+
+
+async def address_in_use(
+    xknx: XKNX, address: IndividualAddress
+) -> AddressInUseError | None:
+    """The error that refuses ``address`` because a device is there, else ``None``.
+
+    Sends what xknx's ``nm_individual_address_check`` does (a connection and a device descriptor
+    read), but only a device that acknowledges nothing is not there: that procedure takes one that
+    acknowledges and does not answer in time for nobody as well."""
+    try:
+        async with xknx.management.connection(address) as connection:
+            await connection.request(apci.DeviceDescriptorRead(descriptor=0))
+    except ManagementAckTimeout:
+        return None
+    except ManagementConnectionTimeout:
+        return AddressNotAnswering(address)
+    except ManagementConnectionRefused:
+        # It is there, but busy or without connections.
+        pass
+    return AddressInUseError(
+        f"The individual address {address} is already in use by another device."
+    )
 
 
 def _same_line(first: IndividualAddress, second: IndividualAddress) -> bool:
@@ -594,7 +622,7 @@ async def _ip_addresses(
     serial_number: bytes,
     security: DeviceSecurity | None,
     path: BroadcastPath,
-    address_in_use: Callable[[], Awaitable[bool]] | None = None,
+    in_use: Callable[[], Awaitable[AddressInUseError | None]] | None = None,
 ) -> None:
     """The domain and individual address of a KNX IP device by serial number: secured with
     ``security`` when given (the domain address with the backbone key is never written in the
@@ -627,7 +655,7 @@ async def _ip_addresses(
             address,
             security,
             domain_address=domain_address,
-            address_in_use=address_in_use,
+            in_use=in_use,
             system_broadcast=path.system_broadcast,
             close_system_broadcast=path.close_system_broadcast,
         ),
@@ -876,11 +904,9 @@ async def _download_tp(
     if serial_number is not None:
         await _write_by_serial_number(xknx, address, serial_number)
         return serial_number
-    occupied = await nm_individual_address_check(xknx, address)
-    if occupied and current is not None:
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    occupied = await address_in_use(xknx, address)
+    if occupied is not None and current is not None:
+        raise occupied
     if current is not None:
         await switch_programming_mode(
             xknx, current, True, security=current_security, master=master
@@ -896,10 +922,8 @@ async def _download_tp(
         raise ProgrammingModeError(
             f"Device {devices[0]} is in programming mode instead of {current}."
         )
-    if occupied and devices[0] != address:
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    if occupied is not None and devices[0] != address:
+        raise occupied
     if devices[0] != address:
         await xknx.management.broadcast.send(
             payload=apci.IndividualAddressWrite(address=address),
@@ -929,8 +953,7 @@ async def _download_rf(
     says."""
     system_broadcast = path.system_broadcast
 
-    async def address_in_use() -> bool:
-        return await nm_individual_address_check(xknx, address)
+    in_use = functools.partial(address_in_use, xknx, address)
 
     def plain(serial: bytes) -> Callable[[], Awaitable[None]]:
         async def write() -> None:
@@ -954,7 +977,7 @@ async def _download_rf(
                 address,
                 security,
                 domain_address=domain_address,
-                address_in_use=address_in_use,
+                in_use=in_use,
                 system_broadcast=system_broadcast,
             ),
             plain(serial_number),
@@ -971,17 +994,15 @@ async def _download_rf(
                 address,
                 current_security,
                 domain_address=domain_address,
-                address_in_use=address_in_use,
+                in_use=in_use,
                 system_broadcast=system_broadcast,
             ),
             plain(serial),
         )
         return await _verify_and_restart(xknx, address, security or current_security)
-    occupied = await address_in_use()
-    if occupied and current is not None:
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    occupied = await in_use()
+    if occupied is not None and current is not None:
+        raise occupied
     if current is not None:
         await switch_programming_mode(
             xknx, current, True, security=current_security, master=master
@@ -1015,18 +1036,17 @@ async def _download_ip(
     overwrite of a device that uses ``current_security`` the one read from it; it is then
     verified at its new address and restarted."""
 
-    async def address_in_use() -> bool:
-        return await nm_individual_address_check(xknx, address)
+    in_use = functools.partial(address_in_use, xknx, address)
 
     if serial_number is not None:
         await _ip_addresses(
-            xknx, address, domain_address, serial_number, security, path, address_in_use
+            xknx, address, domain_address, serial_number, security, path, in_use
         )
         return serial_number
     assert current is not None and current_security is not None
     serial = await _read_serial_number(xknx, current, current_security)
     await _ip_addresses(
-        xknx, address, domain_address, serial, current_security, path, address_in_use
+        xknx, address, domain_address, serial, current_security, path, in_use
     )
     return await _verify_and_restart(xknx, address, security or current_security)
 
@@ -1063,7 +1083,7 @@ async def _download_rf_addresses(
     address: IndividualAddress,
     *,
     current: IndividualAddress | None,
-    occupied: bool,
+    occupied: AddressInUseError | None,
     waiting: Callable[[], None] | None,
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
@@ -1079,10 +1099,8 @@ async def _download_rf_addresses(
             raise ProgrammingModeError(
                 f"Device {found} is in programming mode instead of {current}."
             )
-        if occupied and found != address:
-            raise AddressInUseError(
-                f"The individual address {address} is already in use by another device."
-            )
+        if occupied is not None and found != address:
+            raise occupied
 
     try:
         _, serial = await domain_and_individual_address_write2(
@@ -1120,10 +1138,9 @@ async def _write_by_serial_number(
             "Device %s already has the address %s.", serial_number.hex(), address
         )
         return
-    if await nm_individual_address_check(xknx, address):
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    occupied = await address_in_use(xknx, address)
+    if occupied is not None:
+        raise occupied
     await nm_individual_address_serial_number_write(xknx, serial_number, address)
 
 

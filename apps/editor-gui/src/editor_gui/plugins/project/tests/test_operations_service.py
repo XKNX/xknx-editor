@@ -9,6 +9,7 @@ import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
 
 from editor_gui.device_info import serial_to_project
+from editor_gui.identifying import Identifying
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import DeviceCertificateRequired
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -21,6 +22,7 @@ from xknxeditor.download.errors import (
     SerialNumberTakenOver,
 )
 from xknxeditor.download.scope import DownloadScope, PartialDownload
+from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 
@@ -32,6 +34,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
         io_lock=None,
         download_generation=1,
         devices=[device],
+        unloaded_devices=[],
         path=None,
         working_path=None,
     )
@@ -39,7 +42,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
     project.get_device_info.return_value = None
     project.find_device_by_node_id.return_value = device
     project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
-    connection = Mock()
+    connection = Mock(identifying=Identifying())
     connection.busy_for_queue.return_value = False
     connection.take_refusal.return_value = None
     connection.take_ended_operations.return_value = []
@@ -65,6 +68,20 @@ def test_mcp_gets_the_missing_certificate_message_without_a_dialog(
     assert item is not None and item.state is OperationState.FAILED
     assert item.message == S.DEVICE_CERTIFICATE_REQUIRED
     ask.assert_not_called()
+
+
+@pytest.mark.parametrize(("origin", "button"), [(None, True), (ORIGIN_MCP, False)])
+def test_only_the_editor_has_the_user_press_the_button_for_an_unload(
+    origin: str | None, button: bool
+) -> None:
+    """Over MCP nobody is asked to: the address goes by serial number, or the device is switched
+    to programming mode."""
+    service, project, connection = _setup()
+    project.download_parts.return_value = PartialDownload(DownloadScope.UNLOAD_ALL)
+    connection.program_device.return_value = Future[Any]()
+    service.enqueue_program(7, DownloadScope.UNLOAD_ALL, origin=origin)
+    options = connection.program_device.call_args.kwargs
+    assert options["in_programming_mode"] is button
 
 
 def test_the_filter_table_recorded_is_the_one_written() -> None:
@@ -102,6 +119,76 @@ def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     assert connection.program_device.call_args.kwargs["serial_number"] == b"654321"
     assert service.program_queue.history == [item]
     assert service.program_queue.current is not None
+
+
+def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:
+    """The user answers Yes and cancels before the editor has started the download again."""
+    service, project, connection = _setup()
+    submitted: list[Any] = []
+    service.program_queue._submit = submitted.append  # pyright: ignore[reportPrivateUsage]
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    item = service.enqueue_program(
+        7, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=b"123456"
+    )
+    assert item is not None
+    future.set_exception(SerialNumberTakenOver(b"654321"))
+    service.cancel(item)
+    submitted.pop()()
+    service.tick()
+    connection.program_device.assert_called_once()
+    project.set_device_commissioning.assert_not_called()
+    assert item.state is OperationState.CANCELED
+    assert item.message == S.OPERATION_CANCELED_BY_USER
+    assert service.program_queue.active == []
+
+
+@pytest.mark.parametrize("kind", ["download", "test", "info", "restart", "script"])
+def test_a_waiting_operation_of_a_deleted_device_says_why_it_did_not_run(
+    kind: str,
+) -> None:
+    service, project, connection = _setup()
+    connection.busy_for_queue.return_value = True
+    connection.operation_connector = None
+    match kind:
+        case "info":
+            item = service.queue_device_info(7, False)
+        case "restart":
+            item = service.enqueue_action(7, "restart")
+        case "script":
+            button = UiButton(id="B-1", text="Run", handler="h", online="1")
+            item = service.enqueue_button(project.devices[0], button)
+        case _:
+            item = service.enqueue_program(
+                7, DownloadScope.FULL, origin=ORIGIN_MCP, test=kind == "test"
+            )
+    project.find_device_by_node_id.return_value = None
+    connection.busy_for_queue.return_value = False
+    service.tick()
+    assert item is not None and item.state is OperationState.FAILED
+    assert item.message == S.DEVICE_CHANGED
+    connection.program_device.assert_not_called()
+    connection.restart_device.assert_not_called()
+
+
+def test_waiting_downloads_say_that_the_connection_is_lost() -> None:
+    service, _, connection = _setup()
+    running: Future[Any] = Future()
+    connection.program_device.return_value = running
+    first = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    second = service.queue_device_info(7, False)
+    third = service.queue_device_info(7, True)
+    assert first is not None and second is not None and third is not None
+    connection.xknx = None
+    connection.no_connection_reason.return_value = None
+    connection.device_info.return_value = None
+    running.set_exception(ConnectionError("connection lost"))
+    # None is left waiting, and each says why.
+    assert service.program_queue.active == []
+    assert service.program_queue.history == [third, second, first]
+    assert first.message == "connection lost"
+    assert {i.state for i in (first, second, third)} == {OperationState.FAILED}
+    assert second.message == third.message == S.SCRIPT_NOT_CONNECTED
 
 
 def test_a_download_knows_the_serial_number_of_the_project() -> None:
@@ -168,6 +255,7 @@ def test_a_download_interrupted_while_writing_is_recorded(key_loaded: bool) -> N
         7,
         "full",
         medium_config=False,
+        tool_key=project.download_tool_key.return_value,
         tool_key_loaded=key_loaded,
         tool_key_sent=True,
     )
@@ -210,7 +298,12 @@ def test_closing_the_project_during_a_download_records_the_interruption() -> Non
     service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
     _close(project)
     project.record_interrupted_download.assert_called_once_with(
-        7, "full", medium_config=False, tool_key_loaded=False, tool_key_sent=False
+        7,
+        "full",
+        medium_config=False,
+        tool_key=None,
+        tool_key_loaded=False,
+        tool_key_sent=False,
     )
 
 
@@ -238,7 +331,9 @@ def test_the_tool_key_is_recorded_when_the_rest_of_a_download_is_refused() -> No
     result = DownloadResult(tool_key_loaded=True, secured=True)
     future.set_result(result)
     service.tick()
-    project.record_secure_download.assert_called_once_with(project.devices[0], result)
+    project.record_secure_download.assert_called_once_with(
+        project.devices[0], result, project.download_tool_key.return_value
+    )
     assert item.state is OperationState.FAILED
     assert item.message == "changed by another editor"
 

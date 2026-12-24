@@ -31,6 +31,8 @@ from .test_server import _FIXTURE, _build_ctx, _data
 class _Service:
     """The parts of the connection service the waits read."""
 
+    busmonitor_active = False
+
     def __init__(self, busy: tuple[str, str] | None = None, xknx: Any = None) -> None:
         self.busy = busy
         self.xknx = xknx
@@ -68,6 +70,11 @@ def test_another_operation_on_the_bus_is_named() -> None:
 def test_a_missing_connection_and_other_reasons() -> None:
     assert str(not_started(_Service(), "the reset")) == (
         "the reset could not start (no KNX connection)"
+    )
+    service = _Service()
+    service.busmonitor_active = True
+    assert str(not_started(cast(Any, service), "the reset")).startswith(
+        "the reset could not start: the bus monitor is running"
     )
     assert "see the editor log" in str(
         not_started(_Service(xknx=object()), "the reset")
@@ -387,6 +394,59 @@ def test_queued_timeout_rechecks_completion_before_canceling(
         assert bus.cancelled()
 
 
+@pytest.mark.parametrize("unwind", [0.0, 5.0])
+@pytest.mark.parametrize(
+    ("asked", "reason"),
+    [
+        (
+            "serial_number_question",
+            "it was waiting for an answer: the device has the serial number 00FAD6B25D85, the "
+            "project 00FAE70AA822 (connection_answer_serial_number)",
+        ),
+        (
+            "full_download_question",
+            "it was waiting for an answer: whether to overwrite the application in the device "
+            "(connection_answer_overwrite)",
+        ),
+        ("answered", None),
+        (None, None),
+    ],
+)
+def test_a_timeout_names_the_question_nobody_answered(
+    tmp_path: Path, asked: str | None, reason: str | None, unwind: float
+) -> None:
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: bus)
+    item = QueueItem(1, "1.1.5", "Dimmer", DownloadScope.FULL, ended=Future())
+    queue.enqueue(item)
+    item.serial_number_asked = (
+        bytes.fromhex("00FAD6B25D85"),
+        bytes.fromhex("00FAE70AA822"),
+    )
+    question: Future[bool] = Future()
+    if asked == "full_download_question":
+        item.full_download_question = question
+    elif asked is not None:
+        item.serial_number_question = question
+    if asked == "answered":
+        question.set_result(True)
+
+    def cancel(canceled: QueueItem) -> None:
+        # The end of the download takes its question back.
+        queue.cancel_item(canceled)
+        item.full_download_question = item.serial_number_question = None
+
+    ctx.api.cancel_operation = cancel
+    with pytest.raises(ToolError) as raised:
+        wait_for_operation(ctx, item, 0, unwind=unwind)
+    ended = "the operation did not finish within 0 s and was canceled"
+    assert str(raised.value) == (f"{ended}; {reason}" if reason else ended)
+
+
 @pytest.mark.parametrize("sent", [True, False, None])
 def test_a_reset_that_was_sent_is_not_told_as_canceled(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sent: bool | None
@@ -427,7 +487,9 @@ def test_a_reset_that_was_sent_is_not_told_as_canceled(
     elif sent is None:
         # The connection is lost, so the reset has not ended yet.
         monkeypatch.setattr(connection_tools, "_UNWIND_TIMEOUT", 0.05)
-        with pytest.raises(ToolError, match="may have reached the device"):
+        with pytest.raises(
+            ToolError, match=r"may have reached the device.*\(operation_id \d+\)"
+        ):
             run_queued_action(ctx, 1, "reset", 0)
     else:
         with pytest.raises(ToolError, match="s and was canceled"):
@@ -499,6 +561,8 @@ async def test_an_unload_running_too_long_tells_that_its_reset_was_sent(
             scope=scope,
             timeout=0.2,
         )
+    # Its entry in the operations, which there is none of without the queue.
+    assert (unloaded.pop("operation_id", None) is not None) is queued
     assert unloaded == {"status": "not_confirmed", "node_id": node_id, "scope": scope}
 
 

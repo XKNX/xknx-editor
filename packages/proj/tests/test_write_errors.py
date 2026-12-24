@@ -22,6 +22,7 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj.core.compact import STEP_VACUUM
 from xknxeditor.proj.core.ga_export import write_ga_csv
+from xknxeditor.proj.core.product_data import zip_members
 
 _not_on_windows = pytest.mark.skipif(
     os.name == "nt", reason="Windows does not rename or delete an open project file"
@@ -272,7 +273,8 @@ def test_a_failed_open_names_the_file_the_user_knows(
 
 def test_compact_keeps_its_result_when_the_file_cannot_shrink(path: Path) -> None:
     svc, pid = _create(path)
-    svc.store_product_rows(pid, {"M-0001_H-1_HP-1": ([], b"")})
+    data = zip_members({"M-0001/M-0001_A-1.xml": b"<KNX/>"})
+    svc.store_product_rows(pid, {"M-0001_H-1_HP-1": ([], data)})
     _connection(svc, pid).execute("PRAGMA busy_timeout = 50")
     other = sqlite3.connect(path)
 

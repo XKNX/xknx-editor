@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 from editor_gui.plugins.mcp.tools.connection import (
     await_operation,
     not_started,
@@ -177,9 +177,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             GuardedOperation,
             prepare_operation,
             report_text,
+            with_lamp_numbers,
         )
 
-        def prepare() -> tuple[Device, Operation, Target]:
+        def prepare() -> tuple[Device, Operation, Target, GuardedOperation]:
             device = require_device(ctx.api.project, node_id, device_address)
             if not device.individual_address:
                 raise ValueError("Device has no individual address")
@@ -200,14 +201,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 app_id or "",
                 device.individual_address,
             )
-            return device, operation, target
+            lamps = ctx.api.project.dali_lamps
+            execute = with_lamp_numbers(
+                lamps, device.node_id, operation, lamps.version(device.node_id, channel)
+            )
+            guarded = GuardedOperation(ctx.api.project, target, execute)
+            return device, operation, target, guarded
 
-        device, operation, target = ctx.run_locked(prepare)
+        device, operation, target, guarded = ctx.run_locked(prepare)
         if not service.can_reach_bus():
-            raise ToolError("No KNX connection")
+            raise no_connection(service, "No KNX connection")
         # The queue puts the tab's name in front.
         text = f"{action or 'read'} ({page})"
-        guarded = GuardedOperation(ctx.api.project, target, operation)
         wait = timeout + 15
         ended = run_queued_action(
             ctx,
@@ -266,7 +271,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_abb_ibus_read and connection_abb_ibus_run."""
         return ctx.run_locked(lambda: describe(ibus_device(node_id, device_address)))
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_abb_ibus_read(
         page: str,
         node_id: int | None = None,
@@ -285,7 +290,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Bus Writes refuses reads too."""
         return run(node_id, device_address, page, channel, timeout, item=item)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_abb_ibus_run(
         page: str,
         action: str,
@@ -300,7 +305,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """CAN CHANGE THE DEVICE AND THE INSTALLATION: run an action of an i-bus Tool device
         page (keys from connection_abb_ibus_describe; actions with changes=true change the
-        installation, those with a confirm text are the ones the tab asks about first).
+        installation, those with a confirm text are the ones the tab asks about first: the
+        text says what is overwritten, so get the user's consent). An action on a row, an
+        item or edits is refused when the DALI devices may have got other addresses while
+        it waited; read the page again then, as after swap and start_addressing.
         args holds the action's params by key (their default when omitted). A row action
         needs row (a row key from connection_abb_ibus_read), the others take none; only a
         table's apply action takes edits {row key: {column: value}} of its editable

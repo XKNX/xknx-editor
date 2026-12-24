@@ -83,7 +83,7 @@ async def test_programming_waits_by_the_number_of_symbols(
         written = await _data(
             client, "project_program_mdt_symbols", device_address="1.1.3", **args
         )
-    assert written == symbols
+    assert written == {"written": symbols}
     assert timeouts == [expected]
 
 

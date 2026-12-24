@@ -66,8 +66,14 @@ msgstr "Project opslaan als"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Productcatalogus geïmporteerd: {count} nieuwe productversie(s) uit {name}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} stond al in de catalogus, niets nieuws geïmporteerd"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Geen producten gevonden in {name}, er is niets geïmporteerd"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importeren van {name} mislukt: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Niet geïmporteerde bestanden ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Productcatalogus importeren"
@@ -265,6 +271,9 @@ msgstr "Grootte vooraf"
 
 msgid "Size after"
 msgstr "Grootte achteraf"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Het project is intussen gewijzigd en er zou nu meer worden verwijderd. Er is nog niets verwijderd, controleer de lijst opnieuw."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Comprimeren geannuleerd, het project is niet gewijzigd"
@@ -567,6 +576,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} andere installatie uit het originele bestand is niet geïmporteerd ({files}). De apparaten en groepsadressen ervan ontbreken hier en in elke export. Bewaar het originele bestand."
 msgstr[1] "{count} andere installaties uit het originele bestand zijn niet geïmporteerd ({files}). De apparaten en groepsadressen ervan ontbreken hier en in elke export. Bewaar het originele bestand."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} apparaat uit het originele bestand is niet geïmporteerd ({devices}). Het ontbreekt hier en in elke export. Bewaar het originele bestand."
+msgstr[1] "{count} apparaten uit het originele bestand zijn niet geïmporteerd ({devices}). Ze ontbreken hier en in elke export. Bewaar het originele bestand."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} apparaat is geïmporteerd zonder een deel van zijn gegevens, dat niet kon worden gelezen ({devices}). Controleer het voordat u het programmeert."
+msgstr[1] "{count} apparaten zijn geïmporteerd zonder een deel van hun gegevens, dat niet kon worden gelezen ({devices}). Controleer ze voordat u ze programmeert."
+
 msgid "For example: {examples}"
 msgstr "Bijvoorbeeld: {examples}"
 
@@ -710,6 +729,12 @@ msgstr "Bewerkingen niet voltooid"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Er zijn nog bewerkingen actief of in de wachtrij op de bus. Als u nu afsluit, stopt een lopende download halverwege en is het apparaat mogelijk maar gedeeltelijk geladen. Wachtende bewerkingen vervallen."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Er zijn nog taken actief. Als u nu afsluit, worden ze geannuleerd of eerst voltooid als annuleren niet mogelijk is:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "De editor wordt afgesloten zodra deze taken klaar zijn. Een taak die niet eindigt, wordt na een tijdje afgebroken."
 
 msgid "Exit Anyway"
 msgstr "Toch afsluiten"
@@ -1371,6 +1396,15 @@ msgstr "Nog een starten"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Die XKNX Editor is inmiddels gestopt."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Die XKNX Editor antwoordt niet."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} wordt geopend zodra de bewerkingen op de bus zijn beëindigd."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Niet geopend, omdat er maar één project tegelijk open kan zijn: {names}"
+
 msgid "Project Already Open"
 msgstr "Project al geopend"
 
@@ -1608,6 +1642,24 @@ msgstr "Instellingen doorzoeken"
 msgid "No setting matches the search."
 msgstr "Geen instelling komt overeen met de zoekopdracht."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Deze waarde is niet bruikbaar en wordt niet opgeslagen."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Het instellingenbestand {file} is beschadigd. De instellingen ervan hebben weer de standaardwaarden."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Het beschadigde bestand is bewaard als {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Het instellingenbestand {file} kan niet worden gelezen. De instellingen ervan hebben weer de standaardwaarden."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Instellingen kunnen niet worden opgeslagen in {folder}. Wijzigingen gaan verloren als de editor wordt afgesloten."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "De instellingen die de bus beschermen, kunnen niet worden gelezen. Daarom staat ‘Schrijven naar de bus blokkeren’ aan. Controleer dit en de ‘Beschermde Groepsadressen’ in Instellingen > Verbinding."
+
 msgid "General"
 msgstr "Algemeen"
 
@@ -1841,6 +1893,9 @@ msgstr "{name} hoort bij het geopende project en wordt niet verwijderd."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} kon niet worden verwijderd: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kan hier niet worden gebruikt. Kies een andere naam."
 
 msgid "Delete File"
 msgstr "Bestand verwijderen"

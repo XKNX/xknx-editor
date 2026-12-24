@@ -232,6 +232,18 @@ msgstr[2] "%(count)d skupinových objektov"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Overenie: tabuľky nie sú v zariadení načítané, je potrebné úplné nahratie"
 
+msgid "Verified, only harmless differences"
+msgstr "Overené, len neškodné rozdiely"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Overenie: nenašiel sa žiadny rozdiel, ale nebolo možné porovnať všetko"
+
+msgid "Verify: nothing was compared"
+msgstr "Overenie: nič nebolo porovnané"
+
+msgid "Verify failed: %(error)s"
+msgstr "Overenie zlyhalo: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Overenie: líši sa %(count)d bajt"
@@ -280,11 +292,59 @@ msgstr "Načítať produktové údaje pre verziu %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Odlišná verzia aplikácie: zariadenie %(installed)s, obnova %(used)s. Nebude automaticky pridané do projektu."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Opätovné čítanie zlyhalo, predchádzajúci výsledok zostáva: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Opätovné čítanie dalo neúplný výsledok, predchádzajúci úplný výsledok zostáva."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projekte nenahradené: predtým pridané zariadenie bolo odstránené alebo bola zmenená jeho adresa alebo produkt. „Pridať do otvoreného projektu“ pridá výsledok ako nové zariadenie."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "V projekte nenahradené: zariadenie bolo nahrané zabezpečene a spolu s ním by sa odstránil aj jeho kľúč KNX Secure. Nový výsledok zostáva tu."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s je otvorený projekt a nenahradí sa. Zvoľte iný názov."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projekt sa nepodarilo vytvoriť: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Obnovené (časti neprečítané)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Nepodarilo sa prečítať: %(what)s"
+
+msgid "group addresses"
+msgstr "skupinové adresy"
+
+msgid "links of the group objects"
+msgstr "prepojenia skupinových objektov"
+
+msgid "flags of the group objects"
+msgstr "príznaky skupinových objektov"
+
+msgid "settings in memory area %(name)s"
+msgstr "nastavenia v oblasti pamäte %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "nastavenia vo vlastnosti %(property)s objektu %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "nastavenia vo vlastnosti %(property)s typu objektu %(type)s, č. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (čiastočne)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d ďalšia časť"
+msgstr[1] "%(count)d ďalšie časti"
+msgstr[2] "%(count)d ďalších častí"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "Bolo pridané %(count)d zariadenie bez častí, ktoré sa nepodarilo prečítať; sú uvedené v stĺpci „Výsledok“."
+msgstr[1] "Boli pridané %(count)d zariadenia bez častí, ktoré sa nepodarilo prečítať; sú uvedené v stĺpci „Výsledok“."
+msgstr[2] "Bolo pridaných %(count)d zariadení bez častí, ktoré sa nepodarilo prečítať; sú uvedené v stĺpci „Výsledok“."

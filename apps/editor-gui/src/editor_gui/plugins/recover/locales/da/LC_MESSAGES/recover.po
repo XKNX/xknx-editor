@@ -214,6 +214,18 @@ msgstr[1] "%(count)d gruppeobjekter"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Kontrol: tabellerne er ikke indlæst i enheden, en fuld download er nødvendig"
 
+msgid "Verified, only harmless differences"
+msgstr "Kontrolleret, kun harmløse forskelle"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Kontrol: ingen forskel fundet, men ikke alt kunne sammenlignes"
+
+msgid "Verify: nothing was compared"
+msgstr "Kontrol: intet blev sammenlignet"
+
+msgid "Verify failed: %(error)s"
+msgstr "Kontrol mislykkedes: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Kontrol: %(count)d byte afviger"
@@ -260,11 +272,57 @@ msgstr "Indlæs produktdata for version %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Afvigende applikationsversion: enhed %(installed)s, gendannelse %(used)s. Føjes ikke automatisk til projektet."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Ny læsning mislykkedes, det tidligere resultat beholdes: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Ny læsning gav et ufuldstændigt resultat, det tidligere fuldstændige beholdes."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ikke erstattet i projektet: Enheden, der blev tilføjet før, er fjernet, eller dens adresse eller produkt er ændret. \"Tilføj til åbent projekt\" tilføjer resultatet som en ny enhed."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Ikke erstattet i projektet: Enheden er downloadet sikkert, og dens KNX Secure-nøgle ville blive slettet sammen med den. Det nye resultat beholdes her."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s er det åbne projekt og erstattes ikke. Vælg et andet navn."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projektet kunne ikke oprettes: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Gendannet (dele ikke læst)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Kunne ikke læses: %(what)s"
+
+msgid "group addresses"
+msgstr "gruppeadresser"
+
+msgid "links of the group objects"
+msgstr "gruppeobjekternes sammenkædninger"
+
+msgid "flags of the group objects"
+msgstr "gruppeobjekternes flag"
+
+msgid "settings in memory area %(name)s"
+msgstr "indstillinger i hukommelsesområde %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "indstillinger i egenskab %(property)s for objekt %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "indstillinger i egenskab %(property)s for objekttype %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (delvist)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d del mere"
+msgstr[1] "%(count)d dele mere"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d enhed blev tilføjet uden de dele, der ikke kunne læses; de står i kolonnen \"Resultat\"."
+msgstr[1] "%(count)d enheder blev tilføjet uden de dele, der ikke kunne læses; de står i kolonnen \"Resultat\"."

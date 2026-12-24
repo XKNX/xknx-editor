@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugin_blob_readers.dali_backup.e64pro import ecg_names
+from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.e64pro import cells, table
+from editor_gui.plugins.project.ui.e64pro import cells, failure, table
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -28,6 +29,8 @@ class ReportView:
     error: str = ""
     save: file_dialogs.SaveFileDialog | None = None
     export_data: bytes = b""
+    # The queue's entry of the last reading, until its outcome was shown.
+    operation: QueueItem | None = None
 
     def render(self, device: Device, project: ProjectService, run: DaliRunner) -> None:
         if self.save is not None and self.save.ready():
@@ -35,14 +38,19 @@ class ReportView:
             self.save = None
             if path:
                 try:
-                    Path(path).write_bytes(self.export_data)
+                    write_whole(path, self.export_data)
+                    self.error = ""
                 except OSError as exc:
                     self.error = str(exc)
             self.export_data = b""
+        if not self.busy and (reason := failure(self.operation)):
+            self.error = self.error or reason
+            self.operation = None
         imgui.begin_disabled(self.busy)
         if imgui.button(S.E64_READ_REPORT):
             self.busy = True
             self.error = ""
+            self.operation = None
             generation = project.generation
 
             pending: list[DiagnosticReport] = []
@@ -65,7 +73,7 @@ class ReportView:
                         self.error = str(exc)
 
             try:
-                run(device, read, 0, S.E64_READ_REPORT, ended, False)
+                self.operation = run(device, read, 0, S.E64_READ_REPORT, ended, False)
             except Exception as exc:
                 self.busy = False
                 self.error = str(exc)

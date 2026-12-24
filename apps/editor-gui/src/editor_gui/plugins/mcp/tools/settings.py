@@ -5,6 +5,7 @@ changes them, and clearing the cache (Settings > Folders)."""
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
@@ -122,6 +123,8 @@ def _coerce(setting: Setting, value: Any) -> Any:
         return value
     if setting.kind == "int":
         if isinstance(value, bool) or not isinstance(value, int | float):
+            raise ToolError(f"{setting.key} takes a number")
+        if isinstance(value, float) and not math.isfinite(value):
             raise ToolError(f"{setting.key} takes a number")
         number = int(value)
         if setting.bounds is not None:

@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import file_dialogs
+from editor_gui import file_dialogs, running_tasks
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.plugins.backups import service as service_mod
 from editor_gui.plugins.backups import settings as backup_settings
@@ -858,6 +858,8 @@ def test_no_other_action_starts_while_a_backup_is_checked(
     try:
         screen.click(S.BTN_DELETE)
         assert S.BTN_DELETE_OK not in screen.rects
+        # Exiting does not ask about it: nothing is lost.
+        assert [task.asks for task in running_tasks.tasks()] == [False]
     finally:
         release.set()
     _until(lambda: not env.plugin._busy)  # pyright: ignore[reportPrivateUsage]
@@ -867,6 +869,26 @@ def test_no_other_action_starts_while_a_backup_is_checked(
     screen.click(S.BTN_OK)
     screen.click(S.BTN_DELETE)
     assert S.BTN_DELETE_OK in screen.rects
+
+
+def test_exiting_asks_about_a_restore_and_an_export(
+    env: Env, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    env.plugin._api.main_thread = MainThreadExecutor()  # pyright: ignore[reportPrivateUsage]
+    backup = env.backup()
+    release = threading.Event()
+
+    def wait(*_args: object) -> None:
+        release.wait(30)
+
+    monkeypatch.setattr(env.plugin.service, "restore", wait)
+    monkeypatch.setattr(env.plugin.service, "export", wait)
+    env.plugin._restore(backup, None)  # pyright: ignore[reportPrivateUsage]
+    env.plugin._export(backup, tmp_path / "copy.xknx")  # pyright: ignore[reportPrivateUsage]
+    asked = [task.label for task in running_tasks.tasks() if task.asks]
+    release.set()
+    assert asked == [S.PROGRESS_RESTORE, S.PROGRESS_EXPORT]
+    _until(lambda: not running_tasks.tasks())
 
 
 def test_delete_only_the_chosen_backup(env: Env, screen: Screen) -> None:

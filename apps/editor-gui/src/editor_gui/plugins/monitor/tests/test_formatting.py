@@ -5,18 +5,23 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+import pytest
 from xknx.dpt import DPTArray, DPTBinary
 
+from editor_gui.float_format import parse_float
 from editor_gui.plugins.monitor.formatting import (
     COLUMN_INDEX,
     BitFormat,
+    DptFormat,
     EnumFormat,
     NumberFormat,
     ProjectIndex,
     build_index,
     decoded_value_text,
+    dpt_numbers,
     dpt_text,
     format_cells,
+    format_number,
     master_formats,
     medium_info_text,
     raw_value_text,
@@ -304,3 +309,104 @@ def test_device_without_description() -> None:
     )
     assert index.devices[0x102F].name == "RaumController"
     assert index.devices[0x102F].description == ""
+
+
+def _shown(main: int, sub: int, octets: tuple[int, ...], fmt: NumberFormat) -> str:
+    formats: dict[str, DptFormat] = {f"DPST-{main}-{sub}": fmt}
+    return decoded_value_text(DPTArray(octets), f"DPST-{main}-{sub}", formats)
+
+
+def test_a_scaled_value_with_a_sign() -> None:
+    percent = NumberFormat("%", 0.01, signed=True)
+    # As exact as it is sent, and as without the master data.
+    for octets, text in (
+        ((0xFF, 0x9C), "-1,00%"),
+        ((0x04, 0xD2), "12,34%"),
+        ((0x80, 0x00), "-327,68%"),
+        ((0x7F, 0xFF), "327,67%"),
+    ):
+        assert _shown(8, 10, octets, percent) == text
+    delta = NumberFormat("ms", 10.0, signed=True)
+    assert _shown(8, 3, (0xFF, 0xFF), delta) == "-10,0 ms"
+    # Without a sign the same octets are a large number.
+    assert _shown(7, 3, (0xFF, 0xFF), NumberFormat("ms", 10.0)) == "655350,0 ms"
+
+
+def test_a_value_rounded_to_zero_has_no_sign() -> None:
+    assert format_number(-0.001, 2, ",") == "0,00"
+    assert format_number(-0.006, 2, ",") == "-0,01"
+    assert format_number(-0.0, None, ",") == "0"
+    assert format_number(float("nan"), 2, ",") == "nan"
+
+
+@pytest.mark.parametrize("decimal", [",", "."])
+@pytest.mark.parametrize("value", [0.0, 0.5, -273.0, 21.75, 670760.96, -670760.96])
+def test_a_shown_number_can_be_entered_again(value: float, decimal: str) -> None:
+    group = "." if decimal == "," else ","
+    text = format_number(value, 2, decimal)
+    entered = parse_float(text, decimal=decimal, group=group)
+    assert entered is not None
+    assert float(entered) == value
+
+
+@pytest.mark.parametrize(
+    ("token", "numbers"),
+    [
+        ("DPST-5-1", (5, 1)),
+        ("DPT-5", (5, None)),
+        ("5.001", (5, 1)),
+        ("5", (5, None)),
+        ("", None),
+        (None, None),
+        ("DPST-5", None),
+        ("DPT-x", None),
+        ("strange", None),
+    ],
+)
+def test_dpt_numbers(token: str | None, numbers: tuple[int, int | None] | None) -> None:
+    assert dpt_numbers(token) == numbers
+    # A type that cannot be read has no text and no value, only the raw one.
+    if numbers is None:
+        assert dpt_text(token) == ""
+        assert decoded_value_text(DPTArray((1,)), token) == ""
+
+
+@pytest.mark.parametrize(
+    ("payload", "token", "text"),
+    [
+        # Whole numbers with a sign and the limits of their type.
+        (DPTArray((0x80,)), "DPST-6-10", "-128 counter pulses"),
+        (DPTArray((0x80, 0, 0, 0)), "DPST-13-1", "-2147483648 counter pulses"),
+        (DPTArray((0xFF, 0xFF, 0xFF, 0xFF)), "DPST-12-1", "4294967295 counter pulses"),
+        (DPTArray((0x0C, 0x1A)), "DPST-9-1", "21,00 °C"),
+        (DPTArray((0x8A, 0x24)), "DPST-9-1", "-30,00 °C"),
+        (DPTArray(tuple(b"KNX is OK" + bytes(5))), "DPST-16-0", "KNX is OK"),
+        # Another type of one bit.
+        (DPTBinary(1), "DPST-1-8", "Down"),
+        # A payload of another size is not decoded.
+        (DPTArray((1, 2, 3)), "DPST-9-1", ""),
+        # No such type.
+        (DPTArray((1,)), "DPST-999-1", ""),
+    ],
+)
+def test_values_without_master_data(
+    payload: DPTArray | DPTBinary, token: str, text: str
+) -> None:
+    assert decoded_value_text(payload, token) == text
+
+
+def test_an_enumeration_without_a_text_shows_its_number() -> None:
+    formats: dict[str, DptFormat] = {"DPST-20-1": EnumFormat({0: "auto"})}
+    assert decoded_value_text(DPTArray((0,)), "DPST-20-1", formats) == "auto"
+    assert decoded_value_text(DPTArray((9,)), "DPST-20-1", formats) == "9"
+
+
+def test_group_addresses_entered_as_shown() -> None:
+    index = ProjectIndex()
+    for raw in (1, 0x0A03, 0x7FFF, 0xFFFF):
+        assert index.group_address_raw(index.group_address_text(raw)) == raw
+    assert index.group_address_raw(" 1/2/3 ") == 0x0A03
+    assert index.group_address_raw("1/515") == 0x0A03
+    assert index.group_address_raw("2563") == 0x0A03
+    assert index.group_address_raw("1/2/3/4") is None
+    assert index.group_address_raw("a/b/c") is None

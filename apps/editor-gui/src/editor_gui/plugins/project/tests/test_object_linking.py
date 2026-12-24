@@ -4,6 +4,7 @@ import pytest
 
 from editor_gui.device import ComObject
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S
 
 from .test_bulk_undo import _hold_io_lock, _plugin
 from .test_bulk_undo import proj as proj
@@ -29,7 +30,9 @@ def test_failed_pair_restores_history_links_and_group_ranges(
     calls: list[int] = []
     real_link = proj.link_com_object_to_ga
 
-    def link(co_id: int, ga_id: int, *, is_sending: bool = False) -> int | None:
+    def link(
+        co_id: int, ga_id: int, *, is_sending: bool = False, **_kwargs: object
+    ) -> int | None:
         calls.append(co_id)
         if failure == "source":
             return None
@@ -76,7 +79,9 @@ def test_successful_pairs_share_one_undo_and_keep_the_existing_sender(
     real_link = proj.link_com_object_to_ga
     target_calls = 0
 
-    def link(co_id: int, ga_id: int, *, is_sending: bool = False) -> int | None:
+    def link(
+        co_id: int, ga_id: int, *, is_sending: bool = False, **_kwargs: object
+    ) -> int | None:
         nonlocal target_calls
         if co_id == target.db_id:
             target_calls += 1
@@ -146,7 +151,7 @@ def test_invalid_address_skips_only_its_pair(proj: ProjectService) -> None:
             (source, target, "1/1/2", "Last"),
         ]
     )
-    assert result == (2, ["Rejected: create failed"])
+    assert result == (2, [f"Rejected: {S.GA_RENUMBER_FAILED}"])
     assert {ga.name for ga in proj.group_addresses} == {"First", "Last"}
     assert proj.undo()
     assert not proj.group_addresses

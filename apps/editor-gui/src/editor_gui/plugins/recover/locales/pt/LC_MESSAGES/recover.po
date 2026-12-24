@@ -226,6 +226,18 @@ msgstr[2] "%(count)d objetos de grupo"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Verificação: tabelas não carregadas no dispositivo, é necessário um download completo"
 
+msgid "Verified, only harmless differences"
+msgstr "Verificado, apenas diferenças inofensivas"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Verificação: nenhuma diferença encontrada, mas não foi possível comparar tudo"
+
+msgid "Verify: nothing was compared"
+msgstr "Verificação: nada foi comparado"
+
+msgid "Verify failed: %(error)s"
+msgstr "Falha na verificação: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verificação: %(count)d byte difere"
@@ -274,11 +286,59 @@ msgstr "Carregar dados do produto para a versão %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Versão da aplicação diferente: dispositivo %(installed)s, recuperação %(used)s. Não é adicionado automaticamente ao projeto."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "A nova leitura falhou, o resultado anterior é mantido: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "A nova leitura deu um resultado incompleto, o anterior, completo, é mantido."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Não substituído no projeto: o dispositivo adicionado antes foi removido, ou o seu endereço ou produto foi alterado. \"Adicionar ao Projeto Aberto\" adiciona o resultado como novo dispositivo."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Não substituído no projeto: o dispositivo foi programado de forma segura e a sua chave KNX Secure seria apagada com ele. O novo resultado é mantido aqui."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s é o projeto aberto e não é substituído. Escolha outro nome."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Não foi possível criar o projeto: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Recuperado (partes não lidas)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Não foi possível ler: %(what)s"
+
+msgid "group addresses"
+msgstr "endereços de grupo"
+
+msgid "links of the group objects"
+msgstr "vinculações dos objetos de grupo"
+
+msgid "flags of the group objects"
+msgstr "flags dos objetos de grupo"
+
+msgid "settings in memory area %(name)s"
+msgstr "configurações na área de memória %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "configurações na propriedade %(property)s do objeto %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "configurações na propriedade %(property)s do tipo de objeto %(type)s, n.º %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (em parte)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "mais %(count)d parte"
+msgstr[1] "mais %(count)d de partes"
+msgstr[2] "mais %(count)d partes"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d dispositivo foi adicionado sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."
+msgstr[1] "%(count)d de dispositivos foram adicionados sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."
+msgstr[2] "%(count)d dispositivos foram adicionados sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."

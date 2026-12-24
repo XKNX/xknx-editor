@@ -459,12 +459,15 @@ class GiraBlinkState:
 
 @dataclass(frozen=True, slots=True)
 class GiraSearchResult:
-    """Decoded discovery summary returned by ``PID 209`` ``SEARCH_DALI_*`` commands."""
+    """Decoded discovery summary returned by ``PID 209`` ``SEARCH_DALI_*`` commands.
+
+    The numbers and the state are ``None`` when the gateway was idle again before it showed them:
+    the search has ended then, and only a scan tells what is there."""
 
     line: int
-    total_found: int
-    new_found: int
-    state: GiraFunctionState
+    total_found: int | None
+    new_found: int | None
+    state: GiraFunctionState | None
     raw: bytes
 
 

@@ -388,6 +388,18 @@ msgstr[0] "Ещё {count} инсталляция из исходного фай�
 msgstr[1] "Ещё {count} инсталляции из исходного файла не импортированы ({files}). Их устройства и групповые адреса отсутствуют здесь и в любом экспорте. Сохраните исходный файл."
 msgstr[2] "Ещё {count} инсталляций из исходного файла не импортировано ({files}). Их устройства и групповые адреса отсутствуют здесь и в любом экспорте. Сохраните исходный файл."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} устройство из исходного файла не импортировано ({devices}). Оно отсутствует здесь и в любом экспорте. Сохраните исходный файл."
+msgstr[1] "{count} устройства из исходного файла не импортированы ({devices}). Они отсутствуют здесь и в любом экспорте. Сохраните исходный файл."
+msgstr[2] "{count} устройств из исходного файла не импортировано ({devices}). Они отсутствуют здесь и в любом экспорте. Сохраните исходный файл."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} устройство импортировано без части данных, которую не удалось прочитать ({devices}). Проверьте его перед программированием."
+msgstr[1] "{count} устройства импортированы без части данных, которую не удалось прочитать ({devices}). Проверьте их перед программированием."
+msgstr[2] "{count} устройств импортировано без части данных, которую не удалось прочитать ({devices}). Проверьте их перед программированием."
+
 msgid "For example: {examples}"
 msgstr "Например: {examples}"
 
@@ -642,6 +654,12 @@ msgstr "Операции не завершены"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "На шине ещё выполняются или ожидают операции. Если выйти сейчас, текущая загрузка прервётся на середине и устройство может остаться загруженным лишь частично, а ожидающие операции будут отброшены."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ещё выполняются задачи. Если выйти сейчас, они будут отменены или, если отменить их нельзя, сначала завершены:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Редактор закроется, как только эти задачи закончатся. Задача, которая не заканчивается, через некоторое время прерывается."
 
 msgid "Exit Anyway"
 msgstr "Всё равно выйти"
@@ -955,8 +973,14 @@ msgstr "Аппаратные средства"
 msgid "Registered"
 msgstr "Зарегистрировано"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} уже был в каталоге, ничего нового не импортировано"
+msgid "No products found in {name}, nothing was imported"
+msgstr "В {name} не найдено продуктов, ничего не импортировано"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Ошибка импорта {name}: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Неимпортированные файлы ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Импорт каталога продуктов"
@@ -1122,6 +1146,9 @@ msgstr "Размер до"
 
 msgid "Size after"
 msgstr "Размер после"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Проект тем временем был изменён, и теперь было бы удалено больше данных. Пока ничего не удалено, проверьте список ещё раз."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Сжатие отменено, проект не изменён"
@@ -1311,6 +1338,15 @@ msgstr "Запустить ещё один"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Тот XKNX Editor тем временем был завершён."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Тот XKNX Editor не отвечает."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} откроется, когда операции на шине завершатся."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Не открыто, так как одновременно может быть открыт только один проект: {names}"
 
 msgid "Project Already Open"
 msgstr "Проект уже открыт"
@@ -1548,6 +1584,24 @@ msgstr "Поиск в установках"
 
 msgid "No setting matches the search."
 msgstr "Ни одна установка не соответствует поиску."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Это значение нельзя использовать, оно не сохраняется."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Файл настроек {file} повреждён. Его настройки снова имеют значения по умолчанию."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Повреждённый файл сохранён как {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Не удаётся прочитать файл настроек {file}. Его настройки снова имеют значения по умолчанию."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Не удаётся сохранить настройки в {folder}. Изменения будут потеряны при закрытии редактора."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Не удаётся прочитать настройки, защищающие шину, поэтому «Блокировать запись на шину» включено. Проверьте этот параметр и «Защищённые Групповые Адреса» в разделе Установки > Подключение."
 
 msgid "General"
 msgstr "Общие"
@@ -1803,6 +1857,9 @@ msgstr "{name} относится к открытому проекту и не �
 
 msgid "{name} could not be deleted: {error}"
 msgstr "Не удалось удалить {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Имя {name} здесь использовать нельзя. Выберите другое имя."
 
 msgid "Delete File"
 msgstr "Удаление файла"

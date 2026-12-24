@@ -1,0 +1,63 @@
+"""Tells whether a scan of a DALI line still names the right lamps.
+
+The DALI window, the e64 Pro window and the MCP tools each keep their own scan. An installation
+started by one of them gives the lamps new addresses, so the scans of the others are old then.
+"""
+
+from __future__ import annotations
+
+import itertools
+from collections.abc import Awaitable, Callable, Coroutine
+from typing import Any
+
+
+class LampNumbers:
+    """Counts per DALI line of a gateway how often its lamps may have got other numbers.
+
+    A scan is good as long as :meth:`version` is what it was when the scan began. Shared by the
+    windows and the MCP tools of one open project; used on the bus thread and the GUI thread.
+    """
+
+    def __init__(self) -> None:
+        self._count = itertools.count(1)
+        self._versions: dict[tuple[int, int], int] = {}
+
+    def version(self, node_id: int, line: int) -> int:
+        return self._versions.get((node_id, line), 0)
+
+    def changed(self, node_id: int, line: int) -> int:
+        """The lamps of the line may have other numbers from now on. Returns the new version."""
+        version = self._versions[node_id, line] = next(self._count)
+        return version
+
+    def renumbering[P, T](
+        self, node_id: int, line: int, op: Callable[[P], Awaitable[T]]
+    ) -> Callable[[P], Coroutine[Any, Any, T]]:
+        """``op``, which may give the lamps other numbers. Scans made before it no longer count,
+        also when ``op`` fails or is canceled midway; one that never starts changes nothing."""
+
+        async def run(programmer: P) -> T:
+            self.changed(node_id, line)
+            return await op(programmer)
+
+        return run
+
+    def expecting[P, T](
+        self,
+        node_id: int,
+        line: int,
+        version: int,
+        op: Callable[[P], Awaitable[T]],
+        outdated: str = "",
+    ) -> Callable[[P], Coroutine[Any, Any, T]]:
+        """``op``, planned for the lamps' numbers of ``version``: refused when they may have
+        changed while it waited in the queue, with the reason ``outdated``."""
+
+        async def run(programmer: P) -> T:
+            from editor_gui.plugins.project.strings import S
+
+            if self.version(node_id, line) != version:
+                raise ValueError(outdated or S.DALI_SCAN_OUTDATED)
+            return await op(programmer)
+
+        return run

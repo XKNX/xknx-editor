@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Ei muutettu {count} kanavassa: {channels}"
 msgstr[1] "Ei muutettu {count} kanavassa: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Ei muutettu {count} laitteessa: {devices}"
+msgstr[1] "Ei muutettu {count} laitteessa: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Vastaavaa parametria ei löytynyt muista kanavista"
 
@@ -1108,6 +1113,18 @@ msgstr "Ei voi suorittaa: ei KNX-yhteyttä. Yhdistä yhdyskäytävään ({menu}-
 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ei ladattu: laite ei suorita tätä kokoonpanoa, vaikka sen muisti täsmäisi. Täysi lataus lataa nämä osat:"
+
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Mitään ei verrattu, joten testi ei voi kertoa, vastaako laite projektia."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Kaikkea ei voitu verrata. Verratuissa tiedoissa ei ole määritettyjä eroja."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projektia tai laitetta on muutettu tämän testin aloittamisen jälkeen. Suorita testi uudelleen saadaksesi ajantasaisen tuloksen."
+
+msgid "Not fully read"
+msgstr "Ei luettu kokonaan"
 
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Täsmää: kaikki verratut muistitavut ja ominaisuudet vastaavat laitetta."
@@ -1182,6 +1199,15 @@ msgstr "Suodatustaulukko {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} ominaisuus {property}"
+
+msgid "Not compared"
+msgstr "Ei verrattu"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekti {object} funktio-ominaisuus {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Lataus kutsuu tätä laitteen toimintoa. Testi ei kutsu sitä, koska se voi muuttaa laitetta."
 
 msgid "Filter devices (name, address)…"
 msgstr "Suodata laitteita (nimi, osoite)…"
@@ -1744,6 +1770,11 @@ msgstr "Aktivoitu"
 msgid "Deactivated"
 msgstr "Deaktivoitu"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} ryhmäosoite viestii nyt salaamattomana:"
+msgstr[1] "{count} ryhmäosoitetta viestii nyt salaamattomina:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Suojattua viestintää vaativa ryhmäobjekti päätyisi salaamattomaan ryhmäosoitteeseen."
 
@@ -1938,6 +1969,18 @@ msgstr "Ohjelmoi ryhmät…"
 msgid "Scenes"
 msgstr "Tilanteet"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Vain valitut arvot ohjelmoidaan. Kaikki muut säilyvät yhdyskäytävässä ennallaan."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Ilman valaisinta olevien ryhmien arvoja ei ohjelmoida: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Skannaus löysi näistä numeroista toisen valaisimen tai ei yhtään. Niiden ryhmämuutokset hylättiin: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Valaisimilla voi nyt olla uudet osoitteet. Skannaa väylä ennen ryhmien ohjelmointia."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Kohdista liitäntälaitteet yllä ryhmiin tilanteiden määrittämiseksi."
 
@@ -2083,6 +2126,9 @@ msgstr "Lisää Segmentti"
 
 msgid "Create group address {address}"
 msgstr "Luo ryhmäosoite {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Luo ryhmäosoite {address} ja linkitä {target}"
 
 msgid "Import group addresses"
 msgstr "Tuo Ryhmäosoitteet"
@@ -2392,6 +2438,15 @@ msgstr "Sovelluksella ei ole staattisia parametreja."
 
 msgid "Program DCA State"
 msgstr "Ohjelmoi DCA-tila"
+
+msgid "Program DCA State…"
+msgstr "Ohjelmoi DCA-tila…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Ohjelmoidaanko {device}? Laitteen DALI-määritys korvataan projektiin tallennetulla."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekti muuttui kysymyksen ollessa avoinna. Mitään ei ohjelmoitu. Yritä uudelleen."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Lähettää DALI-laitteiden asetukset yhdyskäytävälle ominaisuusarvoina."
@@ -2861,6 +2916,17 @@ msgstr "Siirrä keskiryhmä"
 msgid "The group has no free group address."
 msgstr "Ryhmässä ei ole vapaata ryhmäosoitetta."
 
+msgid "There is no free group address left."
+msgstr "Vapaita ryhmäosoitteita ei ole enää jäljellä."
+
+msgid "The project has no such group object."
+msgstr "Projektissa ei ole tätä ryhmäobjektia."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekti ei saanut ryhmäosoitetta:"
+msgstr[1] "{count} objektia ei saanut ryhmäosoitetta:"
+
 msgid "The main group has no free middle group."
 msgstr "Pääryhmässä ei ole vapaata keskiryhmää."
 
@@ -3149,6 +3215,9 @@ msgstr "Laite ei vastannut ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Osoitteessa {address} oleva laite hylkäsi yhteyden. Toinen ohjelma saattaa olla yhteydessä siihen. Yritä hetken kuluttua uudelleen."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Osoitteessa {address} oleva laite kuittaa mutta ei vastaa, joten osoite ei ole vapaa. Tarkista, mikä laite se on, ja käynnistä se uudelleen tai käytä toista osoitetta. Yritä sitten uudelleen."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Jokin laite käyttää jo osoitetta {address}, mutta sitä ei voi ohjelmoida ({detail}). Tarkista, mikä laite se on."
 
@@ -3305,6 +3374,14 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} ryhmäosoite lisätty kohteeseen '{target}'."
 msgstr[1] "{count} ryhmäosoitetta lisätty kohteeseen '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Poistetaanko '{name}' ja kaikki siinä olevat laitteet? Tämän voi kumota."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimen. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta laite ensin."
+msgstr[1] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimet. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta nämä laitteet ensin."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3682,6 +3759,18 @@ msgstr "Väri"
 
 msgid "Transparency"
 msgstr "Läpinäkyvyys"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ei vielä tallennettu: {pages}. Nämä muutokset menetetään, kun projekti tai editori suljetaan."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Tallennettu sivu muuttui sillä välin. Korvaa se omilla muutoksillasi tai hylkää ne nähdäksesi sen."
+
+msgid "Overwrite Stored Page"
+msgstr "Korvaa tallennettu sivu"
+
+msgid "Discard Changes"
+msgstr "Hylkää muutokset"
 
 msgid "Program Symbols…"
 msgstr "Ohjelmoi symbolit…"
@@ -4637,6 +4726,12 @@ msgstr "Keskitetty osoitustila on aktiivinen. Ryhmä- ja yksittäislaiteosoituks
 msgid "Gateway commissioning is currently busy."
 msgstr "Yhdyskäytävän käyttöönotto on tällä hetkellä varattu."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI-linja voi olla edelleen lukittu. Kun yhdyskäytävä on tavoitettavissa, suorita komento uudelleen: se vapauttaa lukituksen päättyessään."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Haku on päättynyt, mutta yhdyskäytävä ei kertonut, montako laitetta se löysi. Skannaus näyttää, mitä linjalla on."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Väylän projektitunnus poikkeaa tallennetusta projektista. Vahvista ennen korvaamista."
 
@@ -5088,6 +5183,12 @@ msgstr "Palautetaanko paneelin kaikki parametrit oletusarvoihinsa? Laitteen kaik
 msgid "The panel is repaired."
 msgstr "Paneeli on korjattu."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Muutos poistaa nämä ryhmäosoitelinkit. Peru palauttaa ne."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Paneeli on muuttunut sillä välin. Yritä uudelleen."
+
 msgid "There was nothing to repair."
 msgstr "Korjattavaa ei ollut."
 
@@ -5514,6 +5615,9 @@ msgstr "Osa alueista menetetään, koska kaikkia uusia alueita ei voitu luoda."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Osa laitteista menetetään, koska niiden ryhmäobjekteja ei voi liittää laajennettuihin ryhmäosoitteisiin."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Osa laitteista menetetään, koska niiden tuotetiedot puuttuvat."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Osa linjoista menetetään, koska kaikkia uusia linjoja ei voitu luoda."
 
@@ -5760,6 +5864,9 @@ msgstr "Muutosta ei tallennettu: projektitiedostoon {path} ei voitu kirjoittaa. 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Muutosta ei tallennettu: toinen editori on muuttanut projektia {path} sen jälkeen, kun se avattiin tässä. Avaa projekti uudelleen, niin voit jatkaa sen nykyisestä tilasta."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Laitteen nykyistä Tool Key -avainta ei voitu tallentaa projektiin {path}: latauksen aikana toinen editori poisti laitteen tai muutti sen avaimen ja projektin salasanan. Kumoa tämä siellä. Muuten laitteeseen saa yhteyden vasta tehdasasetusten palautuksen jälkeen."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektitiedosto {path} on kirjoitussuojattu, joten muutoksia ei voi tallentaa. Jos haluat muokata projektia, tallenna se muualle valinnalla {save_as}."
 
@@ -5798,3 +5905,9 @@ msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi sä
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} muuttui muualla projektin ollessa auki, joten sitä ei korvattu. Muutoksesi säilyvät editorin paikallisessa kopiossa. Avaa projekti uudelleen ja valitse toinen versioista."
+
+msgid "Linked: {addresses}"
+msgstr "Linkitetty: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."

@@ -17,6 +17,7 @@ from .data_secure import DeviceSecurity, SecureProgrammingError
 from .download import DownloadResult, download, preflight
 from .errors import (
     AddressInUseError,
+    AddressNotAnswering,
     DownloadError,
     ImageError,
     InsufficientApduLength,
@@ -57,6 +58,7 @@ from .load_state import LoadEvent, LoadState
 from .merge import resolve_download_controls
 from .preflight import (
     ByteRange,
+    FunctionCall,
     LoadablePart,
     PartLoadState,
     PreflightReport,
@@ -102,6 +104,7 @@ __all__ = [
     "DEFAULT_MAX_APDU_LENGTH",
     "FILTER_TABLE_SIZE",
     "AddressInUseError",
+    "AddressNotAnswering",
     "ApduRestriction",
     "Association",
     "ByteRange",
@@ -112,6 +115,7 @@ __all__ = [
     "DownloadImage",
     "DownloadResult",
     "DownloadScope",
+    "FunctionCall",
     "GroupCommunication",
     "GroupObjectLink",
     "ImageError",

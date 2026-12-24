@@ -13,10 +13,19 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.device import com_object_display_name
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    require_project,
+    write_file,
+)
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
+    Name,
     require_device,
     require_group_address_id,
+    unsecured_ids,
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
@@ -27,7 +36,9 @@ from editor_gui.plugins.project.extended_copy import (
     copy_options_error_text,
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
-from xknxeditor.proj.core.addressing import is_group_address, parse_ga
+from editor_gui.plugins.project.object_linking import shared_group_addresses
+from xknxeditor.proj.core.addressing import parse_ga
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
     fit,
@@ -73,20 +84,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _result(count: int, errors: list[str], key: str) -> dict[str, Any]:
         return {key: count, "errors": errors}
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def project_compare_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 120,
-    ) -> dict[int, bool]:
+    ) -> dict[str, Any]:
         """Read device CRCs and compare all symbols including defaults, without writing or restarting.
         Address by node_id OR device_address. Missing default pixels must be available in
         the attached app library; otherwise the operation fails before bus access.
-        Returns zero-based slot -> equal.
+        Returns {equal: {zero-based slot: whether it is}}.
         """
-        return _run_symbols(
+        equal = _run_symbols(
             node_id, device_address, timeout, False, include_defaults=True
         )
+        return {"equal": equal}
 
     @tool("read")
     def mdt_display_text_width(
@@ -170,7 +182,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def project_read_mdt_firmware(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -246,7 +258,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def project_read_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -303,36 +315,38 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ctx.run_locked(lambda: project.apply_mdt_symbol_read(target, symbols))
         return ctx.run_locked(lambda: project.mdt_symbols(target.node_id))
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def project_program_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float | None = None,
         include_defaults: bool = False,
-    ) -> int:
+    ) -> dict[str, Any]:
         """Write every stored custom MDT symbol, verify CRCs, then restart the device.
-        Address by node_id OR device_address. Honors Block Bus Writes; returns symbols written.
+        Address by node_id OR device_address. Honors Block Bus Writes. Returns {written}: the number of symbols.
         Set include_defaults=true for the entire library, including protected original defaults.
         Requires the attached library for missing slots. Does not program firmware.
         timeout: seconds before the transfer is canceled (the device then keeps what was
         written so far); by default 180 s plus 10 s per symbol written.
         """
-        return _run_symbols(
+        written = _run_symbols(
             node_id, device_address, timeout, True, include_defaults=include_defaults
         )
+        return {"written": written}
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def project_synchronize_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 120,
-    ) -> dict[int, bool]:
+    ) -> dict[str, Any]:
         """Refresh Smart device CRCs, then compare all custom and default symbols.
         Address by node_id OR device_address. Requires the complete attached library.
         Writes checksum control on Smart, only reads on Central. Honors Block Bus Writes.
-        Does not write pixels, restart, or change the project. Returns zero-based slot -> equal.
+        Does not write pixels, restart, or change the project.
+        Returns {equal: {zero-based slot: whether it is}}.
         """
-        return _run_symbols(
+        equal = _run_symbols(
             node_id,
             device_address,
             timeout,
@@ -340,6 +354,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             include_defaults=True,
             synchronize=True,
         )
+        return {"equal": equal}
 
     def _run_symbols(
         node_id: int | None,
@@ -484,7 +499,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 require_device(project, node_id, device_address).node_id
             )
         )
-        Path(path).write_bytes(data)
+        write_file(path, data)
         return {"path": path, "bytes": len(data)}
 
     @tool("write")
@@ -519,7 +534,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 require_device(project, node_id, device_address).node_id
             )
         )
-        Path(path).write_bytes(data)
+        write_file(path, data)
         return {"path": path, "bytes": len(data)}
 
     @tool("read")
@@ -551,7 +566,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         status, tiles), functions and status_functions (number, name). Page 0 is standby day,
         -1 standby night, positive numbers regular pages. Tile fields: positive x/y device
         coordinates, kind 0..6, function number, transparency from
-        [255,32,29,26,23,20,16,13,10,6,3,0] (255 default), color 0 default, 1/2 individual colors."""
+        [255,32,29,26,23,20,16,13,10,6,3,0] (255 default), color 0 default, 1/2 individual colors.
+        These are the stored pages: changes not saved yet in the editor's window are not included."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: project.mdt_layout(
@@ -680,9 +696,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         if symbol is None:
             raise ToolError("No symbol pixels available in this slot")
-        Path(path).write_bytes(
-            export_symbol_image(bytes.fromhex(symbol["grayscale_hex"]))
-        )
+        write_file(path, export_symbol_image(bytes.fromhex(symbol["grayscale_hex"])))
         return {"path": path}
 
     def _line_id(address: str) -> int:
@@ -853,7 +867,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         1), its source, new address (None: not created) and name, fallback (the address asked
         for was not free) and created. Without ``accept_losses`` a copy that cannot give every
         new area, line, segment, device or group address a place is refused (errors says so);
-        with it those are dropped (with what is in them) and the copies do not link them.
+        with it those are dropped (with what is in them) and the copies do not link them. So is a
+        device whose product data is missing ("lost": "product_data"). A device that does not
+        support the medium of the line or segment, or a coupler that may not go there, is created
+        on no line (no_address). A line whose medium the area does not allow refuses the whole
+        copy, also the preview.
         Nothing is copied when a KNX Secure table of a device would outgrow what its application
         allows (errors names the device).
         Returns {copied, ids, node_ids, new_ip_addresses, errors}: ids of the copies of the
@@ -1003,7 +1021,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         object that is the same one in the configuration of both devices, else errors names the
         object, unless the new one has the same values. The serial
         number, the MAC address and what was downloaded are not taken over: the new device has to
-        be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
+        be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors,
+        devices_with_loaded_key}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
         of the links (errors then names the group object, the group address and the reason) or a
         KNX Secure table of a device would outgrow what its application allows (errors then names
@@ -1011,7 +1030,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         mapped counts the objects whose links moved. When it was replaced, errors lists what was
         not taken over: linked or changed objects without a match, and e.g. channel names,
         additional addresses the new device does not have, or the plug-in data of the template
-        that is not copied (e.g. the DALI devices found on the template's line)."""
+        that is not copied (e.g. the DALI devices found on the template's line).
+        devices_with_loaded_key is [{node_id, name, individual_address}] of the replaced device
+        when it was downloaded with KNX Secure: its key was deleted with it, and without the key
+        it can only be used again after a reset by hand (see project_remove_device)."""
         require_project(ctx)
         plugin = _plugin()
         if (template_node_id is None) == (template_device_address is None):
@@ -1026,9 +1048,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).node_id
             if nid == template:
                 raise ToolError("a device cannot replace itself")
-            result = _result(*plugin.tools_replace_device(nid, template), key="mapped")
+            result: dict[str, Any] = {}
+
+            def run() -> None:
+                result.update(
+                    _result(*plugin.tools_replace_device(nid, template), key="mapped")
+                )
+
+            keys = removed_loaded_keys(project, run)
             # Refused or taken back: the device is still there, as it was.
-            return {"replaced": project.find_device_by_node_id(nid) is None, **result}
+            return {
+                "replaced": project.find_device_by_node_id(nid) is None,
+                **result,
+                "devices_with_loaded_key": keys,
+            }
 
         return ctx.run_locked(_replace, timeout=300.0)
 
@@ -1050,7 +1083,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             nids = [
-                *(node_ids or ()),
+                *(require_device(project, n).node_id for n in node_ids or ()),
                 *(
                     require_device(project, device_address=a).node_id
                     for a in device_addresses or ()
@@ -1079,7 +1112,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             ids = [
-                *(group_address_ids or ()),
+                *(
+                    require_group_address_id(project, i)
+                    for i in group_address_ids or ()
+                ),
                 *(
                     require_group_address_id(project, group_address=a)
                     for a in group_addresses or ()
@@ -1178,18 +1214,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
         start_address: str = "",
-        name_template: str | None = None,
+        name_template: Name | None = None,
     ) -> dict[str, Any]:
         """Create a group address for each of a device's group objects and link it (as the
         sending address when the object has none yet), like Create Group Addresses in the Group
         Objects tab. Identify the device by node_id OR device_address; com_object_ref_ids (ref_id
         from project_list_com_objects) limits it to those objects, else every visible one.
         ``start_address`` numbers them from that address on, else each gets the next free one; one
-        that is no group address, has too few after it, or runs into one in use is refused and
-        creates nothing; the message names the group address in use, with its id.
+        that is no group address or runs into one in use is refused and creates nothing; the
+        message names the group address in use, with its id. An object that cannot be linked
+        (KNX Secure required, security table full, device being programmed, no free group address
+        left) gets no group address and takes no number; the others are still created.
         ``name_template`` names them (placeholders as in the GUI, e.g. {object}, {room}, {device},
-        {n}); omitted, the program-wide template is used. Each step is undoable with project_undo.
-        Returns {created, group_address_ids}."""
+        {n}); omitted, the program-wide template is used. One undo step (project_undo), none when
+        all are refused. Returns {created, group_address_ids, refused}; refused lists the
+        objects without a group address: {com_object_ref_id, number, name, reason}."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1206,13 +1245,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         f"{device.node_id}"
                     )
             if start_address.strip():
-                last = _group_address_value(start_address) + len(objects) - 1
-                if objects and not is_group_address(last):
-                    raise ToolError(
-                        f"no room for {len(objects)} group addresses from {start_address!r}"
-                    )
+                _group_address_value(start_address)
             before = {g.id for g in project.group_addresses}
-            plugin.auto_create_gas(
+            result = plugin.auto_create_gas(
                 device,
                 objects,
                 start_address.strip(),
@@ -1223,7 +1258,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             created = sorted(
                 g.id for g in project.group_addresses if g.id not in before
             )
-            return {"created": len(created), "group_address_ids": created}
+            return {
+                "created": len(created),
+                "group_address_ids": created,
+                "refused": [
+                    {
+                        "com_object_ref_id": co.id,
+                        "number": co.number,
+                        "name": com_object_display_name(co),
+                        "reason": reason,
+                    }
+                    for co, reason in result.refused
+                ],
+            }
 
         return ctx.run_locked(_create, timeout=300.0)
 
@@ -1236,8 +1283,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id OR its individual address (like "1.0.30"), address (in the project's style) or
         empty for the next free one, name or empty for the source object's name. An address that
         is no group address refuses the whole call; a pair whose address is in use is left out, and
-        its error names the group address that has it, with its id. Each step is undoable with
-        project_undo. Returns {linked, errors}."""
+        its error names the group address that has it, with its id. A pair whose objects shared a
+        group address before the call is linked through another one all the same, and reported in
+        already_linked: its index in ``pairs`` and the group_address_ids both were linked to,
+        whichever of them sends. To leave such pairs out, check project_list_links first. The
+        call is one undo step for project_undo.
+        Returns {linked, errors, already_linked: [{index, group_address_ids}]}, and
+        unsecured_group_address_ids when links put group addresses in the clear that were
+        secured automatically."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1269,15 +1322,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 address = str(pair.get("address") or "").strip()
                 if address:
                     _group_address_value(address)
+                name = str(pair.get("name") or "")
+                if len(name) > MAX_NAME:
+                    raise ToolError(f"a name has at most {MAX_NAME} characters")
                 specs.append(
                     (
                         objects[0],
                         objects[1],
                         address,
-                        str(pair.get("name") or ""),
+                        name,
                     )
                 )
-            return _result(*plugin.mass_link_objects(specs), key="linked")
+            already_linked = [
+                {"index": index, "group_address_ids": shared}
+                for index, (source, target, _address, _name) in enumerate(specs)
+                if (
+                    shared := shared_group_addresses(
+                        project.get_links_for_com_object, source, target
+                    )
+                )
+            ]
+            with project.noticing_unsecured() as unsecured:
+                result = _result(*plugin.mass_link_objects(specs), key="linked")
+            return {
+                **result,
+                "already_linked": already_linked,
+                **unsecured_ids(unsecured),
+            }
 
         return ctx.run_locked(_link, timeout=300.0)
 
@@ -1999,10 +2070,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     f"device {device.node_id} has no triton LCD configuration to export"
                 )
-            try:
-                Path(path).write_bytes(data)
-            except OSError as exc:
-                raise ToolError(f"cannot write {path!r}: {exc}") from exc
+            write_file(path, data)
             return {"path": path, "bytes": len(data)}
 
         return ctx.run_locked(_export)

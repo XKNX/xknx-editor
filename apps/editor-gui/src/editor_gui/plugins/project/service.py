@@ -9,6 +9,7 @@ import io
 import os
 import platform
 import re
+import shutil
 import subprocess
 import threading
 import time
@@ -33,6 +34,7 @@ from editor_gui.concurrency import (
     revision_cached,
     revision_cached_by_args,
 )
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import (
     FLAG_LABELS,
     ComObject,
@@ -283,8 +285,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
+        DeviceSnap,
     )
     from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+    from editor_gui.plugins.project.project_snapshot import ProjectRead
     from editor_gui.programming_mdt import FirmwareReadTarget
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
@@ -439,6 +443,17 @@ class RemovedLink:
     group_address: str  # e.g. "0/0/1 Light"
 
 
+class RemovesLinks(ValueError):
+    """A parameter change was refused, as it would remove ``links`` (see
+    :meth:`ProjectService.refuse_removed_links`)."""
+
+    def __init__(self, links: list[RemovedLink]) -> None:
+        super().__init__(
+            ", ".join(f"{link.group_object}: {link.group_address}" for link in links)
+        )
+        self.links = links
+
+
 @dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
     """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
@@ -496,9 +511,12 @@ class _DeviceInputs:
     project_code_page: Callable[[], str | None] | None = None
 
 
-def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
+def _compute_device(
+    inputs: _DeviceInputs, app: Application, *, release: bool = True
+) -> Device:
     """The device evaluated from ``app``; reads nothing from the project, so it runs on any
-    thread."""
+    thread. ``release``: drop its evaluator, else the caller does that once it has read what it
+    needs."""
     device = Device(
         node_id=inputs.node_id,
         name=inputs.name,
@@ -542,7 +560,8 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
     device.get_visible_com_objects()
-    device.release_dynamic_ui()
+    if release:
+        device.release_dynamic_ui()
     return device
 
 
@@ -606,6 +625,26 @@ def _same_file(a: Path, b: Path) -> bool:
         return a.resolve(strict=False) == b.resolve(strict=False)
 
 
+def _keep_source(source: Path, dest: Path) -> None:
+    """Refuse to import ``source`` into a project that would take its place."""
+    if _same_file(source, dest):
+        raise ProjectStorageError(
+            "The new project would replace the file it is imported from. Choose another name."
+        )
+
+
+def _keep_file(path: Path, kept: Path) -> None:
+    """Give the file ``path`` the second name ``kept``, so it stays when another file takes its
+    place; a copy where the drive has no such names."""
+    if not path.is_symlink():
+        try:
+            os.link(path, kept)
+            return
+        except OSError:
+            pass
+    shutil.copy2(path, kept, follow_symlinks=False)
+
+
 def _rejection_text(exc: ValueError) -> str:
     message = str(exc)
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
@@ -626,6 +665,7 @@ def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
         WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
         WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
         WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
+        WriteProblem.KEY_NOT_STORED: S.WRITE_ERROR_KEY_NOT_STORED,
     }[problem]
     return _with_save_as(text, path)
 
@@ -782,7 +822,7 @@ def _renamed(
     return label
 
 
-def _object_history_target(device: Device, co: ComObject) -> str:
+def object_history_target(device: Device, co: ComObject) -> str:
     """A group object as the history names it: the device's individual address (its name
     without one), the object's number and name ("1.1.5 #1 Step")."""
     return " ".join(
@@ -1272,6 +1312,8 @@ class ProjectService(
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
+        # A new one for every project, so an operation of the last one changes nothing here.
+        self.dali_lamps = LampNumbers()
         self._mdt_firmware_reads: dict[
             int, tuple[FirmwareReadTarget, FirmwareInfo, str]
         ] = {}
@@ -1287,8 +1329,13 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
+        # whether the running edit looks for them.
+        self._unsecured: set[int] = set()
+        self._noticing_unsecured = False
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
+        self._refuse_removed_links = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -2148,9 +2195,12 @@ class ProjectService(
         return list(self._notices)
 
     def take_notices(self) -> list[tuple[str, str]]:
-        """The messages about local copies since the last call, as (level, text)."""
+        """The messages since the last call, as (level, text): about local copies, and about group
+        addresses edits put in the clear."""
         taken = self.notices
         del self._notices[: len(taken)]
+        if (unsecured := self._unsecured_notice()) is not None:
+            taken.append(("warning", unsecured))
         return taken
 
     def _write_back(self, home: Path, working: Path) -> WriteBack:
@@ -2224,6 +2274,7 @@ class ProjectService(
         if write_back and working is not None and home is not None and working != home:
             self.last_write_back = self._write_back(home, working)
         self._dali_reports.clear()
+        self.dali_lamps = LampNumbers()
         self._pid = None
         self._path = None
         self._working_path = None
@@ -2551,6 +2602,19 @@ class ProjectService(
             except Exception as exc:
                 self._log.debug("export inputs not cached", error=str(exc))
 
+    def calculated_devices(self) -> frozenset[int]:
+        """The devices whose calculation anew changed values that are not stored yet."""
+        with self._calculated_lock:
+            return frozenset(self._calculated_pending)
+
+    @io_guarded(lambda: None)
+    def calculate_first(self, node_id: int) -> None:
+        """Evaluate a device that was not evaluated since the project opened, whose calculation
+        anew changes values: they are then stored (see ``take_calculated_values``)."""
+        device = self.find_device_by_node_id(node_id)
+        if device is not None and device.calculate_anew:
+            _ = device.dynamic_ui
+
     def prepare_views(self) -> None:
         """Read what the views show right after a project opened, on the worker that opened it
         (behind its progress dialog): the first frame then finds it in the caches instead of
@@ -2596,6 +2660,7 @@ class ProjectService(
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
         dest = self._as_opened(dest)
+        _keep_source(source, dest)
         self._log.debug(
             "knxproj import requested",
             source=str(source),
@@ -2659,29 +2724,92 @@ class ProjectService(
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                # If we are overwriting the working file the live service currently has open, tear it
-                # down first so no engine holds its inode when we replace it (old-inode/new-file +
-                # pooled-connection hazard). A different working file needs no early close — open()
-                # tears down the previous project after the swap.
-                if self._working_path is not None and self._working_path.resolve() in (
-                    working.resolve(),
-                    # Open from its local copy, which the folder no longer needs.
-                    self._mirror_path(dest).resolve(),
-                ):
-                    self._teardown_current()
-                self._make_room(dest)
-                os.replace(tmp, working)
-                # Drop the journal a crash left for the replaced project, so SQLite can't replay it
-                # into the imported file on open (see _copy_atomic).
-                Path(f"{working}-journal").unlink(missing_ok=True)
-                self._log.debug("knxproj installed", working=str(working))
+                # The new project is protected with the archive's password, else the one given for it.
+                self._place_import(tmp, working, dest, project_password or password)
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
                 Path(tmp).unlink(missing_ok=True)
-            # The new project is protected with the archive's password, else the one given for it.
-            self.open(dest, project_password or password, placed=True)
             self._note_loaded_filter_tables(imported=True)
         self._log.info("project imported", source=str(source), path=str(dest))
+
+    def _place_import(
+        self, tmp: Path, working: Path, dest: Path, password: str | None
+    ) -> None:
+        """Put the finished import ``tmp`` in the place of ``working``, the file (or local copy) of
+        ``dest``, and open it. When that fails, the file there before is put back and the project
+        open before is opened again."""
+        before, before_password = self._path, self.project_password
+        journal = Path(f"{working}-journal")
+        kept = tmp.with_suffix(".old")
+        kept.unlink(missing_ok=True)
+        # If we are overwriting the working file the live service currently has open, tear it down
+        # first so no engine holds its inode when we replace it (old-inode/new-file +
+        # pooled-connection hazard). A different working file needs no early close: open() tears
+        # down the previous project after the swap.
+        replaces_open = self._working_path is not None and (
+            self._working_path.resolve()
+            # Open from its local copy, which the folder no longer needs.
+            in (working.resolve(), self._mirror_path(dest).resolve())
+        )
+        placed = False
+        generation = self._generation
+        try:
+            if replaces_open:
+                self._teardown_current()
+            generation = self._generation
+            self._make_room(dest)
+            if working.is_file():
+                _keep_file(working, kept)
+            os.replace(tmp, working)
+            placed = True
+            # Move away the journal a crash left for the replaced project, so SQLite can't replay
+            # it into the imported file on open (see _copy_atomic).
+            if journal.exists():
+                os.replace(journal, f"{kept}-journal")
+            self._log.debug("import installed", working=str(working))
+            self.open(dest, password, placed=True)
+        except Exception:
+            if placed:
+                self._undo_import(working, kept, opened=self._generation != generation)
+            else:
+                kept.unlink(missing_ok=True)
+            if before is not None and not self.is_open:
+                self._reopen(before, before_password)
+            raise
+        self._remove_project_file(kept)
+
+    def _undo_import(self, working: Path, kept: Path, *, opened: bool) -> None:
+        """Put the file ``kept`` (None was there without it) back in the place of the import at
+        ``working``, which could not be opened, or was only in part (``opened``)."""
+        try:
+            if opened and self._working_path == working:
+                self.close(write_back=False)
+            Path(f"{working}-journal").unlink(missing_ok=True)
+            if kept.exists():
+                os.replace(kept, working)
+            else:
+                working.unlink(missing_ok=True)
+            kept_journal = Path(f"{kept}-journal")
+            if kept_journal.exists():
+                os.replace(kept_journal, f"{working}-journal")
+        except Exception as e:
+            self._log.error(
+                "could not put back the file the import replaced",
+                path=str(working),
+                kept=str(kept) if kept.exists() else "",
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    def _reopen(self, path: Path, password: str | None) -> None:
+        """Open the project again that was closed for one which could not take its place."""
+        try:
+            self.open(path, password)
+        except Exception as e:
+            self._log.error(
+                "could not open the previous project again",
+                path=str(path),
+                error=f"{type(e).__name__}: {e}",
+            )
 
     @staticmethod
     def is_ga_export(path: Path) -> bool:
@@ -2706,6 +2834,7 @@ class ProjectService(
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
         dest = self._as_opened(dest)
+        _keep_source(source, dest)
         working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
         with self._io_lock:
             self._log.debug("importing ga export", source=str(source), dest=str(dest))
@@ -2717,20 +2846,9 @@ class ProjectService(
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                if self._working_path is not None and self._working_path.resolve() in (
-                    working.resolve(),
-                    # Open from its local copy, which the folder no longer needs.
-                    self._mirror_path(dest).resolve(),
-                ):
-                    self._teardown_current()
-                self._make_room(dest)
-                os.replace(tmp, working)
-                # Drop a stale DELETE-mode journal left by a prior db at this path, so SQLite can't
-                # replay a foreign journal into the freshly imported file on open (see _copy_atomic).
-                Path(f"{working}-journal").unlink(missing_ok=True)
+                self._place_import(tmp, working, dest, None)
             finally:
                 Path(tmp).unlink(missing_ok=True)
-            self.open(dest, placed=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
 
     def export_ga_export(self, dest: Path) -> int:
@@ -2851,6 +2969,7 @@ class ProjectService(
         self._navigation = _NavigationState()
         self._devices_cache = None
         self._object_index = None
+        self._unsecured.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
@@ -3078,6 +3197,9 @@ class ProjectService(
                     ),
                 )
             except Exception as e:
+                # A copy or a rebuild starts from the values before the calculation.
+                with self._calculated_lock:
+                    self._calculated_anew.discard(node_id)
                 self._log.warning(
                     "calculated values not stored",
                     device_id=node_id,
@@ -3838,13 +3960,13 @@ class ProjectService(
 
     def _device_differences(
         self,
-        mine: tuple[_ProjectService, str, Any],
-        theirs: tuple[_ProjectService, str, Any],
+        mine: "tuple[ProjectRead, DeviceSnap]",
+        theirs: "tuple[ProjectRead, DeviceSnap]",
         resolve_app: "Callable[[str | None, str | None], Application | None]",
     ) -> "list[DetailRow]":
         """The parameters and group objects in which a device differs between two projects,
-        each given as (service, project id, device row), as Compare Devices shows them; none
-        when either device cannot be built from its application."""
+        each given as (project, device), as Compare Devices shows them; none when either device
+        cannot be built from its application."""
         from editor_gui.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
@@ -3852,37 +3974,25 @@ class ProjectService(
         )
         from editor_gui.plugins.project.project_diff import DetailRow
 
-        def snapshot(svc: _ProjectService, pid: str, row: Any) -> DeviceSnapshot | None:
-            if row is None:
-                return None
+        def snapshot(read: "ProjectRead", snap: "DeviceSnap") -> DeviceSnapshot | None:
+            row = read.rows[snap.id]
             app = resolve_app(
                 row.hardware2program_ref_id,
                 getattr(row, "application_program_ref_id", None),
             )
             if app is None:
                 return None
+            # Its evaluator is kept for reading the parameters: released, it would be built and
+            # evaluated a second time.
             device = _compute_device(
-                self._device_inputs(
-                    row,
-                    app.id,
-                    individual_address=svc.individual_address(pid, row.id) or "",
-                ),
+                self._device_inputs(row, app.id, individual_address=snap.ia),
                 app,
+                release=False,
             )
-
-            def links(db_id: int) -> list[tuple[int, bool]]:
-                return [
-                    (link.group_address_id, link.is_sending)
-                    for link in svc.com_object_links(pid, db_id)
-                ]
-
-            def address(ga_id: int) -> str:
-                try:
-                    return svc.group_address(pid, ga_id).text
-                except KeyError:
-                    return ""
-
-            return snapshot_device(device, links, address)
+            try:
+                return snapshot_device(device, read.links_of, read.address)
+            finally:
+                device.release_dynamic_ui()
 
         a = snapshot(*mine)
         b = snapshot(*theirs)
@@ -4498,22 +4608,35 @@ class ProjectService(
         label: str | None,
         *,
         generation: int | None = None,
-    ) -> None:
-        """Store values a running parameter script already applied to its locked device.
+        app_id: str | None = None,
+    ) -> bool:
+        """Store values a running parameter script already applied to its locked device; whether
+        they are stored now.
 
-        ``generation`` is the project identity captured when the operation started; a mismatch means
-        the project was closed or replaced while the operation ran, so the write is dropped rather
-        than applied to the wrong project."""
-        if generation is not None and generation != self._generation:
+        ``generation`` is the project session (:attr:`download_generation`) captured when the
+        operation started; a mismatch means the project was closed or replaced while the operation
+        ran, so the write is dropped rather than applied to the wrong project. So it is when the
+        device was deleted or no longer has the application ``app_id``."""
+        if generation is not None and generation != self._download_generation:
             self._log.warning(
                 "dropping script changes for a project that is no longer open",
                 node_id=node_id,
             )
-            return
+            return False
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
-        if self._pid is None or not values:
-            return
+        if self._pid is None:
+            return False
         device = self.find_device_by_node_id(node_id)
+        if app_id is not None and (
+            device is None or device.app is None or device.app.id != app_id
+        ):
+            self._log.warning(
+                "dropping script changes for a device that was changed meanwhile",
+                node_id=node_id,
+            )
+            return False
+        if not values:
+            return True
         self._svc.set_parameters(
             self._pid,
             node_id,
@@ -4526,12 +4649,13 @@ class ProjectService(
         if device is not None:
             self._forget_replaced_inputs(device, changes)
         self._bump(structural=False)
+        return True
 
     def finish_script_changes(
         self, node_id: int, old_active: set[str], *, generation: int | None = None
     ) -> None:
         """After a parameter script: reconcile com-objects and rebuild the device from the project."""
-        if generation is not None and generation != self._generation:
+        if generation is not None and generation != self._download_generation:
             return
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None or device.app is None:
@@ -4619,6 +4743,8 @@ class ProjectService(
             raise ValueError(reason)
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
+            if self._refuse_removed_links and device.last_lost_links:
+                raise RemovesLinks(self._links_as_shown(device))
         step()
         self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
@@ -4668,20 +4794,35 @@ class ProjectService(
         finally:
             self._removed_links_seen = outer
 
+    @contextlib.contextmanager
+    def refuse_removed_links(self) -> Generator[None]:
+        """Refuse a parameter change made inside that would remove group address links: it raises
+        :class:`RemovesLinks` and changes nothing, so that the user can be asked first."""
+        outer, self._refuse_removed_links = self._refuse_removed_links, True
+        try:
+            yield
+        finally:
+            self._refuse_removed_links = outer
+
+    def _links_as_shown(self, device: Device) -> list[RemovedLink]:
+        """The device's ``last_lost_links`` as the user reads them."""
+        objects = {co.id: co for co in device.com_objects}
+        links: list[RemovedLink] = []
+        for link in device.last_lost_links:
+            group = self.get_group_address(link["group_address_id"])
+            links.append(
+                RemovedLink(
+                    object_history_target(device, objects[link["com_object_ref_id"]]),
+                    f"{group.address} {group.name}".strip() if group else "?",
+                )
+            )
+        return links
+
     def _report_removed_links(self, device: Device) -> None:
         """Log the links the change just stored removed, and add them to those collected."""
         if not device.last_lost_links:
             return
-        objects = {co.id: co for co in device.com_objects}
-        removed: list[RemovedLink] = []
-        for link in device.last_lost_links:
-            group = self.get_group_address(link["group_address_id"])
-            removed.append(
-                RemovedLink(
-                    _object_history_target(device, objects[link["com_object_ref_id"]]),
-                    f"{group.address} {group.name}".strip() if group else "?",
-                )
-            )
+        removed = self._links_as_shown(device)
         self._log.info(
             "parameter change removed links",
             device=device.node_id,
@@ -4784,7 +4925,14 @@ class ProjectService(
         )
         return target
 
-    def set_param_on_matching(self, device: Device, param_id: str, value: str) -> int:
+    def set_param_on_matching(
+        self,
+        device: Device,
+        param_id: str,
+        value: str,
+        *,
+        left_out: list[int] | None = None,
+    ) -> int:
         """Set a parameter on every device running the same application (multi-fill).
 
         Same-application devices share parameter ref-ids (they come from the one application
@@ -4797,13 +4945,19 @@ class ProjectService(
             d.node_id for d in self.devices if getattr(d.app, "id", None) == app_id
         ]
         targets.sort(key=lambda node_id: node_id != device.node_id)
-        return self.set_param_on_selected(targets, param_id, value)
+        return self.set_param_on_selected(targets, param_id, value, left_out=left_out)
 
     def set_param_on_selected(
-        self, node_ids: list[int], param_id: str, value: str
+        self,
+        node_ids: list[int],
+        param_id: str,
+        value: str,
+        *,
+        left_out: list[int] | None = None,
     ) -> int:
         """Set a parameter on each of the given devices (multi-device edit over a chosen
-        subset). Same as :meth:`set_param` per device; returns how many were changed."""
+        subset). Same as :meth:`set_param` per device; returns how many were changed. The
+        devices that did not take the value are added to ``left_out``."""
         if self._pid is None or any(self._edit_blocked(n) for n in node_ids):
             return 0
         from editor_gui.native_pages import NativeConfirmationRequired
@@ -4825,6 +4979,8 @@ class ProjectService(
                         param=param_id,
                         error=str(exc),
                     )
+                    if left_out is not None:
+                        left_out.append(nid)
                     continue
                 count += 1
         return count
@@ -4848,7 +5004,8 @@ class ProjectService(
         expected_name: str | None = None,
         expected_description: str | None = None,
     ) -> None:
-        """Check both fields before writing either so a conflict leaves no partial edit."""
+        """Set a device's name, its description or both, as one undo step. Both are checked
+        before either is written, so a conflict leaves no partial edit."""
         if self._pid is None:
             return
         current = self._svc.device(self._pid, node_id)
@@ -4874,16 +5031,17 @@ class ProjectService(
 
         # Both fields are metadata. Update the live device without rebuilding its UI.
         dev = self.find_device_by_node_id(node_id)
-        if name is not None:
-            self._svc.set_device_name(self._pid, node_id, name)
-            if dev is not None:
-                dev.name = name
-            self._bump(structural=False)
-        if description is not None:
-            self._svc.set_device_description(self._pid, node_id, description)
-            if dev is not None:
-                dev.description = description
-            self._bump(structural=False)
+        with self.one_undo_step(structural=False):
+            if name is not None:
+                self._svc.set_device_name(self._pid, node_id, name)
+                if dev is not None:
+                    dev.name = name
+                self._bump(structural=False)
+            if description is not None:
+                self._svc.set_device_description(self._pid, node_id, description)
+                if dev is not None:
+                    dev.description = description
+                self._bump(structural=False)
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""
@@ -4929,7 +5087,8 @@ class ProjectService(
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
         ``address``. Refused, with nothing changed, when the security tables of a device have
-        no room for the copies. Returns the new device node ids."""
+        no room for the copies or the device's product data is missing (not when its product has
+        no application, such as a power supply). Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4938,8 +5097,9 @@ class ProjectService(
         app = self._resolve_app(
             row.hardware2program_ref_id, row.application_program_ref_id
         )
-        if app is None:
+        if app is None and not self._without_application(row.hardware2program_ref_id):
             self._log.warning("cannot clone: application not resolved", device=node_id)
+            self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
             return []
         params = (
             [(p.ref_id, p.value) for p in row.parameters] if include_params else None
@@ -4956,7 +5116,7 @@ class ProjectService(
         carel_objects = self.carel_object_settings(source) if source is not None else ()
         plugin_data = self.plugin_data(node_id) if include_params else PluginData()
         secure = self._svc.secure_commissioning(self._pid, node_id)
-        label = row.name or row.product_name or app.name or ""
+        label = row.name or row.product_name or (app.name if app is not None else "")
         program = row.hardware2program_ref_id
         if unassigned:
             target = None
@@ -5301,7 +5461,10 @@ class ProjectService(
             pass
 
         try:
-            with self.one_undo_step(atomic=True, structural=False):
+            with (
+                self.noticing_unsecured(),
+                self.one_undo_step(atomic=True, structural=False),
+            ):
                 for assignment in self.get_links_for_com_object(com_object_id):
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
@@ -5558,7 +5721,7 @@ class ProjectService(
             and getattr(row, column + "_override") == value
         ):
             return
-        target = _object_history_target(device, co)
+        target = object_history_target(device, co)
         if self._set_native_object_fields(
             device,
             co_id,
@@ -5615,7 +5778,7 @@ class ProjectService(
             return
         token = normalize_datapoint_type(value) if value else None
         if not self._svc.set_com_object_datapoint_type(
-            self._pid, co.db_id, token, target=_object_history_target(device, co)
+            self._pid, co.db_id, token, target=object_history_target(device, co)
         ):
             return
         # Reflect on the live com-object. With a value, update the override and the resolved display
@@ -5657,7 +5820,7 @@ class ProjectService(
             value is None or fixed_priority(device) in (None, value)
         ):
             return
-        target = _object_history_target(device, co)
+        target = object_history_target(device, co)
         if self._set_native_object_fields(
             device,
             co_id,
@@ -5738,7 +5901,7 @@ class ProjectService(
             return
         normalized = value or None
         if not self._svc.set_com_object_description(
-            self._pid, co.db_id, normalized, target=_object_history_target(device, co)
+            self._pid, co.db_id, normalized, target=object_history_target(device, co)
         ):
             return
         co.description = normalized or ""
@@ -5823,7 +5986,7 @@ class ProjectService(
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
         address or when another group address already uses it; raises
         ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
-        the Security of the group it would be in."""
+        the Security of the group it would be in, or has no room for it in its security tables."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -5849,6 +6012,8 @@ class ProjectService(
         )
         if self._step_blocked(step):
             return False
+        if (reason := self._group_place_full(step)) is not None:
+            raise GroupAddressSecurityError(reason)
         try:
             with self._native_group_edit():
                 step()
@@ -5879,6 +6044,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -5912,6 +6079,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -6314,7 +6483,8 @@ class ProjectService(
             if self._step_blocked(step):
                 return None
             try:
-                link_id = step()
+                with self.noticing_unsecured():
+                    link_id = step()
             except GroupAddressSecurityError:
                 refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
@@ -6384,7 +6554,7 @@ class ProjectService(
         """The group object with the database id ``co_db_id`` as the history names it ("" when
         it is not shown)."""
         entry = self._objects_by_id().get(co_db_id)
-        return _object_history_target(*entry) if entry else ""
+        return object_history_target(*entry) if entry else ""
 
     def _com_object_dpt_token(self, co_db_id: int) -> str | None:
         """The ETS DPT token of a com-object (resolved via the cached device view-models)."""
@@ -7323,6 +7493,16 @@ class ProjectService(
             self._svc.require_unchanged(self._pid)
 
     @contextlib.contextmanager
+    def keep_used_addresses(self) -> Generator[None]:
+        """For many edits in a row that are not :meth:`one_undo_step`: finding the next free group
+        address reads those in use only once."""
+        if self._pid is None:
+            yield
+            return
+        with self._svc.keep_used_addresses(self._pid):
+            yield
+
+    @contextlib.contextmanager
     def rollback_on_error(
         self, *, enabled: bool = True, group: bool = False
     ) -> Generator[None]:
@@ -7364,6 +7544,7 @@ class ProjectService(
             return
         pid = self._pid
         with (
+            self.noticing_unsecured(),
             self._svc.keep_security_tables(pid),
             self.rollback_on_error(group=True),
         ):
@@ -7400,6 +7581,7 @@ class ProjectService(
         try:
             with (
                 self._svc.keep_security_tables(pid),
+                self._svc.keep_used_addresses(pid),
                 self.rollback_on_error(enabled=atomic, group=True),
             ):
                 yield
@@ -7425,6 +7607,9 @@ class ProjectService(
             lambda source, node_id, targets: self.copy_plugin_groups(
                 node_id, targets, plugin_data(source.id), on_lost
             ),
+            self._has_product_data,
+            self.placement_rules,
+            lambda: self._device_roles()[1],
         )
 
     def paste(
@@ -7463,7 +7648,8 @@ class ProjectService(
     ) -> dict[str, Any]:
         """What :meth:`extended_copy` would create, changing nothing (see
         :func:`.extended_copy.plan_summary`). Raises ``CopyOptionsError`` for options that
-        cannot be used, ``KeyError`` for an unknown element or target."""
+        cannot be used, ``KeyError`` for an unknown element or target, ``MediumError`` when the
+        medium rules refuse the copy."""
         paster = self._paster()
         if paster is None or not ids:
             options.validated()
@@ -7482,9 +7668,9 @@ class ProjectService(
         ``options.source`` (devices by node id) with what is in them and their group addresses
         as ``options`` say (see :mod:`.extended_copy`). One undo step; the ids of the copies.
         Raises ``PasteError`` ("lost_group_addresses", "lost_devices", "lost_segments",
-        "lost_lines", "lost_areas") when not everything can be created and ``accept_losses``
-        is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
-        used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
+        "lost_lines", "lost_areas", "lost_product_data", "group_ranges") when not everything can
+        be created and ``accept_losses`` is not set (nothing is changed then),
+        ``CopyOptionsError`` for options that cannot be used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
         rules refuse a copy and ``SecurityTablesFull`` when the security tables of a device
         have no room for it (nothing is changed then). ``on_lost`` is told what the copied
         devices do not get (see :meth:`copy_plugin_data`)."""
@@ -7499,7 +7685,9 @@ class ProjectService(
                 ("lost_lines", plan.lost_lines),
                 ("lost_segments", plan.lost_segments),
                 ("lost_devices", plan.lost_devices),
+                ("lost_product_data", plan.lost_product_data),
                 ("lost_group_addresses", plan.lost_group_addresses),
+                ("group_ranges", plan.lost_group_ranges),
             ):
                 if lost:
                     raise PasteError(reason)
@@ -7684,6 +7872,11 @@ class ProjectService(
         paster = self._paster()
         return paster.target_name(target) if paster is not None else ""
 
+    def _has_product_data(self, source: "DeviceRow") -> bool:
+        """Whether :meth:`_paste_device` can copy ``source``: its application is loaded, or its
+        product has none."""
+        return all(source.id != device.node_id for device in self.unloaded_devices)
+
     def _paste_device(
         self,
         source: "DeviceRow",
@@ -7702,7 +7895,9 @@ class ProjectService(
         app = self._resolve_app(
             source.hardware2program_ref_id, source.application_program_ref_id
         )
-        if app is None:
+        if app is None and not self._without_application(
+            source.hardware2program_ref_id
+        ):
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
         copied = self.copied_data(source, include_active=True)

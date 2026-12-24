@@ -202,6 +202,18 @@ msgstr[0] "%(count)d 个组对象"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "验证：设备中的表未加载，需要完整下载"
 
+msgid "Verified, only harmless differences"
+msgstr "已验证，仅有无害差异"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "验证：未发现差异，但并非所有内容都能比较"
+
+msgid "Verify: nothing was compared"
+msgstr "验证：未进行任何比较"
+
+msgid "Verify failed: %(error)s"
+msgstr "验证失败：%(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "验证：%(count)d 个字节不同"
@@ -246,11 +258,55 @@ msgstr "加载版本 %(version)s 的产品数据"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "应用程序版本不同：设备 %(installed)s，恢复 %(used)s。不会自动添加到项目。"
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "重新读取失败，保留之前的结果：%(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "重新读取的结果不完整，保留之前的完整结果。"
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "未在项目中替换：之前添加的设备已被删除，或其地址或产品已更改。“添加到打开的项目”会将结果添加为新设备。"
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "未在项目中替换：该设备已安全下载，替换会同时删除其 KNX Secure 密钥。新结果保留在此处。"
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s 是已打开的项目，不会被替换。请选择其他名称。"
 
 msgid "The project could not be created: %(error)s"
 msgstr "无法创建项目：%(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "已恢复（部分未读取）"
+
+msgid "Could not be read: %(what)s"
+msgstr "无法读取：%(what)s"
+
+msgid "group addresses"
+msgstr "组地址"
+
+msgid "links of the group objects"
+msgstr "组对象的链接"
+
+msgid "flags of the group objects"
+msgstr "组对象的标志"
+
+msgid "settings in memory area %(name)s"
+msgstr "内存区域 %(name)s 中的设置"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "对象 %(object)s 的属性 %(property)s 中的设置"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "对象类型 %(type)s（第 %(number)d 个）的属性 %(property)s 中的设置"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s（部分）"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "另外 %(count)d 个部分"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "已添加 %(count)d 个设备，但不包含无法读取的部分；这些部分见“结果”列。"

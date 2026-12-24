@@ -85,6 +85,7 @@ def device_snapshot(device: RecoveredDevice) -> dict[str, Any]:
             {"object_type": object_type, "occurrence": occurrence, "index": index}
             for (object_type, occurrence), index in device.object_indices.items()
         ],
+        "unread": list(device.unread),
     }
 
 
@@ -96,7 +97,8 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
     :func:`~xknxeditor.recover.recover.com_object_ref_by_number`). Snapshots written before
     the property values were kept have none; those written before their object types were
     kept hold only properties of objects addressed by index (no type), and those written
-    before the indices of the objects addressed by type were kept have none.
+    before the indices of the objects addressed by type were kept have none. Those written
+    before the parts that could not be read were kept name none.
     """
     from .recover import RecoveredDevice
 
@@ -167,6 +169,7 @@ def devices_from_snapshot(text: str) -> list[RecoveredDevice]:
                         )
                         for entry in indices
                     },
+                    unread=tuple(str(part) for part in record.get("unread", [])),
                 )
             )
     except (KeyError, TypeError, ValueError, AttributeError) as exc:

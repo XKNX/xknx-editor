@@ -12,16 +12,12 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.runtime import RuntimeHooks, build_runtime
 from xknxeditor.catalog import ProductSummary
+from xknxeditor.prod import MasterData
 
 from .test_add_to_space import _plugin, _SyncThread
 
@@ -149,23 +145,16 @@ def test_no_certificate_is_asked_for_in_another_project() -> None:
 def test_an_online_product_is_added_to_the_project_it_was_downloaded_for(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, between: str, to_line: bool
 ) -> None:
-    log = LogService()
-    catalog = CatalogService(tmp_path / "c.xknxcatalog")
-    project = ProjectService(catalog)
-    project.set_logger(Logger(log, "project"))
+    refused: list[str] = []
+    runtime = build_runtime(
+        tmp_path / "c.xknxcatalog",
+        RuntimeHooks(warn=refused.append),
+        master=MasterData(None),
+    )
+    project = runtime.project
     for letter in "BA":
         project.new(tmp_path / f"{letter}.xknx")
-    refused: list[str] = []
-    panel = CatalogPlugin(
-        PluginAPI(
-            API_VERSION,
-            project,
-            catalog,
-            ConnectionService(),
-            log,
-            warn=refused.append,
-        )
-    )._panel
+    panel = CatalogPlugin(runtime.api)._panel
     local: list[ProductSummary] = []
     product = ProductSummary(
         "M-0001_H-1_P-1", "M-0001_H-1_HP-1", "Supply", None, None, "M-0001", None

@@ -11,9 +11,10 @@ as RTF. The tools read and write them as plain ``text`` (one paragraph per line)
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from fastmcp.exceptions import ToolError
+from pydantic import Field
 
 from editor_gui.plugins.bus_diagram.flow import (
     GroupObject,
@@ -26,6 +27,8 @@ from editor_gui.plugins.bus_diagram.flow import (
 )
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.tools.project import (
+    Name,
+    check_datapoint_type,
     com_object_dict,
     require_device,
     require_group_address_id,
@@ -40,6 +43,7 @@ from xknxeditor.proj.core.rich_text import (
     plain_text,
     rich_text_rtf_like,
 )
+from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -89,6 +93,8 @@ Status = Literal[
 ]
 Priority = Literal["Low", "High", "Alert"]
 BackboneMedium = Literal["IP", "TP"]
+# The project's name; the KNX project schema allows it fewer characters than the others.
+ProjectName = Annotated[str, Field(max_length=MAX_PROJECT_NAME)]
 # The network latencies of the backbone's IP routing, in milliseconds.
 Latency = Literal[400, 1000, 2000, 4000, 8000]
 _MEDIA: dict[str, str] = {name: medium for medium, name in MEDIUM_NAMES.items()}
@@ -122,7 +128,9 @@ def comment_rich_text(
     if (text is None) == (paragraphs is None):
         raise ToolError("pass exactly one of text or paragraphs")
     if text is not None:
-        return parse_rich_text(text.replace("\r\n", "\n"))
+        # Not parse_rich_text: a text that looks like RTF is text here.
+        lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        return tuple((Span(line),) if line else () for line in lines) if text else ()
     assert paragraphs is not None
     result: list[tuple[Span, ...]] = []
     for paragraph in paragraphs:
@@ -134,12 +142,14 @@ def comment_rich_text(
             unknown = set(run) - {"text", *_FORMATS}
             if unknown:
                 raise ToolError(f"unknown run fields: {', '.join(sorted(unknown))}")
+            if any(not isinstance(run.get(f, False), bool) for f in _FORMATS):
+                raise ToolError("bold, italic and underline are true or false")
             runs.append(
                 Span(
                     value,
-                    bool(run.get("bold")),
-                    bool(run.get("italic")),
-                    bool(run.get("underline")),
+                    run.get("bold", False),
+                    run.get("italic", False),
+                    run.get("underline", False),
                 )
             )
         result.append(tuple(runs))
@@ -188,12 +198,14 @@ def status_target(
 def set_description(
     project: ProjectService, kind: str, element_id: int, description: str
 ) -> None:
-    """Set the description of an area, line, group range, group address, space or function (one
-    undo step)."""
+    """Set the description of an area, line, segment, group range, group address, space,
+    function or trade (one undo step; nothing when it does not change)."""
     if kind == "space":
-        if project.find_space(element_id) is None:
+        space = project.find_space(element_id)
+        if space is None:
             raise ToolError(f"no space with id {element_id}")
-        project.set_space_description(element_id, description)
+        if space.description != description:
+            project.set_space_description(element_id, description)
         return
     if project.element_details(kind, element_id) is None:
         raise ToolError(f"no {kind} with id {element_id}")
@@ -248,6 +260,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["central"] = details.central
         if details.datapoint_type is not None:
             result["datapoint_type"] = details.datapoint_type or None
+        if details.written_by_another_program is not None:
+            marked = details.written_by_another_program_from
+            result["written_by_another_program"] = details.written_by_another_program
+            result["written_by_another_program_from"] = (
+                None
+                if marked is None
+                else {"group_range_id": marked.group_range_id, "name": marked.name}
+            )
         load = project.bus_load_texts(kind, element_id)
         if load is not None:
             result["device_count"], result["bus_current"] = load
@@ -306,8 +326,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_spaces) or trade (id from project_trades; its number is a free text, set with
         project_set_trade). Returns {kind, element_id, type, name, description, address?, number?,
         number_editable?, status?, medium?, domain_address?}: type is area, line, segment,
-        main_group, middle_group, group_range (a group of the Free style), group_address or
-        function; address is the full address ("1.2", "1/2", "1/2/3") and number its own part
+        main_group, middle_group, group_range (a group of the Free style), group_address,
+        function or trade; address is the full address ("1.2", "1/2", "1/2/3") and number its own part
         ("2"), which project_set_number changes unless number_editable is false (a segment and a
         function have none); status is the "Status" of an area, line, segment or function (see
         project_set_status); medium (TP, PL, RF, IP or IoT) is a line's or a segment's (see
@@ -315,7 +335,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         segment on a line that is not IP: IoT), domain_address an RF or PL one's. A group
         address and a group have
         security (their own mode: Auto, On or Off) and security_forced_by (the group above that
-        overrides it, {group_range_id, name, mode} or null); a group address also central and
+        overrides it, {group_range_id, name, mode} or null), written_by_another_program (their
+        own mark) and written_by_another_program_from (the group above that marks it so,
+        {group_range_id, name} or null); a group address also central and
         datapoint_type (its "Data Type" as a DPST token, null for none; see
         project_set_group_address_dpt). An area (its main line), a line and a segment also have
         device_count (a line counts the devices of all its segments) and bus_current (as shown:
@@ -403,7 +425,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
     ) -> dict[str, Any]:
         """Set the "Status" (CompletionStatus) of the project, an area, a line, a segment, a
-        device, a space or a building function, as its Status drop-down does; the element as for
+        device, a space, a building function or a trade, as its Status drop-down does; the element as for
         project_get_status. It documents how far the element is (planned, commissioned, tested,
         accepted by the customer, locked) and is written to the exported project. Undoable with
         project_undo. Returns {kind, element_id, status}."""
@@ -493,7 +515,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the parameter of one of project_get_backbone's configured_connections or
         found_interfaces or of its current bus_connection: an online operation (programming, a device test, a group value read or
         write …) that finds no open connection connects through it and closes it afterwards.
-        Each change is an undo step (project_undo), except the security. The devices whose
+        All changes are one undo step (project_undo), except the security, which is not undone;
+        when one is refused, none is made. The devices whose
         download writes the new latency, multicast address or backbone key get medium_config
         among their pending_download_parts (project_list_devices). Returns
         what project_get_backbone returns."""
@@ -501,23 +524,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _set() -> dict[str, Any]:
             backbone = _backbone_dict()
-            if medium is not None:
-                error = project.set_element_medium(
-                    "backbone", backbone["area_id"], _MEDIA[medium]
-                )
-                if error:
-                    raise ToolError(error)
-            if latency_ms is not None or multicast_address is not None:
-                error = project.set_ip_routing(
-                    latency=latency_ms, multicast_address=multicast_address
-                )
-                if error:
-                    raise ToolError(error)
-            if security is not None:
-                error = project.set_element_backbone_security(security)
-                if error:
-                    raise ToolError(error)
-            if bus_connection is not None:
+            if bus_connection:
                 known = {
                     i["parameter"]
                     for i in [
@@ -528,12 +535,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 current = backbone["bus_connection"]
                 if current is not None:
                     known.add(current["parameter"])
-                if bus_connection and bus_connection not in known:
+                if bus_connection not in known:
                     raise ToolError(
                         'bus_connection must be "" (Automatic) or a parameter from '
                         "project_get_backbone"
                     )
-                project.set_backbone_bus_connection(bus_connection)
+
+            def check(error: str | None) -> None:
+                if error:
+                    raise ToolError(error)
+
+            with project.one_undo_step(atomic=True, structural=False):
+                if medium is not None:
+                    check(
+                        project.set_element_medium(
+                            "backbone", backbone["area_id"], _MEDIA[medium]
+                        )
+                    )
+                if multicast_address is not None:
+                    check(project.set_ip_routing(multicast_address=multicast_address))
+                if latency_ms is not None:
+                    check(project.set_ip_routing(latency=latency_ms))
+                if bus_connection is not None:
+                    project.set_backbone_bus_connection(bus_connection)
+                # Last, as undoing the others does not take it back.
+                if security is not None:
+                    check(project.set_element_backbone_security(security))
             return _backbone_dict()
 
         return ctx.run_locked(_set)
@@ -544,7 +571,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Set the description of an area, line, segment (ids from project_topology), group
         range, group address (id from project_list_group_addresses), space or building function
-        (ids from project_spaces). Undoable with project_undo. Returns {kind, element_id,
+        (ids from project_spaces) or trade (id from project_trades). Undoable with project_undo. Returns {kind, element_id,
         description}."""
         require_project(ctx)
 
@@ -556,7 +583,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_set_number(
-        kind: NumberKind, element_id: int, number: str
+        kind: NumberKind, element_id: int, number: Name
     ) -> dict[str, Any]:
         """Give an element another number. area: its area number (0-15, its lines and devices
         move with it); line: its line number in the area (0-15), both refused when a KNX Secure
@@ -571,9 +598,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _set() -> dict[str, Any]:
             if kind == "space":
-                if project.find_space(element_id) is None:
+                space = project.find_space(element_id)
+                if space is None:
                     raise ToolError(f"no space with id {element_id}")
-                project.set_space_number(element_id, number)
+                if space.number != number:
+                    project.set_space_number(element_id, number)
                 return {"kind": kind, "element_id": element_id, "number": number}
             details = project.element_details(kind, element_id)
             if details is None:
@@ -632,7 +661,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         as com_object_ref_id (it must be linkable). An omitted field stays as it is; "" clears it
         (priority and datapoint type then follow the application again). A device whose plug-in
         has no priorities (Gira SmartSensor) refuses any but "Low". datapoint_type is a dotted
-        code ("5.001") or a DPST token ("DPST-5-1"). Each change is one undo step (project_undo).
+        code ("5.001") or a DPST token ("DPST-5-1") of the KNX master data. All changes are one
+        undo step (project_undo); when one is refused, none is made.
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}."""
         require_project(ctx)
@@ -651,19 +681,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"com-object {com_object_ref_id!r} is not instantiated in the project "
                     "(not linkable/editable)"
                 )
-            # First, as a plug-in may refuse it: nothing is changed then.
-            if priority is not None:
-                project.set_com_object_priority(
-                    device, com_object_ref_id, priority or None
-                )
-            if description is not None:
-                project.set_com_object_description(
-                    device, com_object_ref_id, description or None
-                )
-            if datapoint_type is not None:
-                project.set_com_object_datapoint_type(
-                    device, com_object_ref_id, datapoint_type or None
-                )
+            check_datapoint_type(
+                ctx,
+                datapoint_type,
+                [supported.token for supported in co.supported_dpts],
+            )
+            # Each edit tells the views itself whether the device's structure changed.
+            with project.one_undo_step(atomic=True, structural=False):
+                if priority is not None:
+                    project.set_com_object_priority(
+                        device, com_object_ref_id, priority or None
+                    )
+                if description is not None:
+                    project.set_com_object_description(
+                        device, com_object_ref_id, description or None
+                    )
+                if datapoint_type is not None:
+                    project.set_com_object_datapoint_type(
+                        device, com_object_ref_id, datapoint_type or None
+                    )
             updated = require_device(project, device.node_id).find_com_object(
                 com_object_ref_id
             )
@@ -672,7 +708,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_set)
 
     @tool("write")
-    def project_set_name(name: str) -> dict[str, Any]:
+    def project_set_name(name: ProjectName) -> dict[str, Any]:
         """Rename the open project (an empty name keeps the current one). Undoable with
         project_undo. Returns {name}."""
         require_project(ctx)
