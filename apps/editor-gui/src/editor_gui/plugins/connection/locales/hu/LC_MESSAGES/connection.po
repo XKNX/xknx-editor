@@ -560,6 +560,12 @@ msgstr "NAT mód használata"
 msgid "No configured connections yet."
 msgstr "Még nincsenek konfigurált kapcsolatok."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Ez egy multicast cím. Egyetlen interfésznek sem lehet ilyen címe."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "A projekt már nincs megnyitva. A kapcsolat nem lett beállítva a projekt kapcsolataként."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "A cím sem nem IP-cím, sem nem érvényes állomásnév."
 

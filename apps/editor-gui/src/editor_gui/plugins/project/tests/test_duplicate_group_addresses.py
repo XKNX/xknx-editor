@@ -43,6 +43,20 @@ def make_duplicate(proj: ProjectService, ga_id: int, of: int) -> None:
     proj._bump()  # pyright: ignore[reportPrivateUsage]
 
 
+def make_group_address(proj: ProjectService, raw: int, name: str) -> int:
+    """A group address with the number ``raw``, also one no group address can have: what an
+    earlier version of the editor, or another program, may have written."""
+    ga_id = proj.create_group_address(None, name)
+    assert ga_id is not None
+    core: Any = proj._svc  # pyright: ignore[reportPrivateUsage]
+    core.set_fields(
+        proj._pid,  # pyright: ignore[reportPrivateUsage]
+        [["group_address", ga_id, {"address": raw}]],
+    )
+    proj._bump()  # pyright: ignore[reportPrivateUsage]
+    return ga_id
+
+
 def _objects(proj: ProjectService) -> list[ComObject]:
     found = proj.devices[0].get_visible_com_objects()
     return [co for co in found if co.db_id is not None]

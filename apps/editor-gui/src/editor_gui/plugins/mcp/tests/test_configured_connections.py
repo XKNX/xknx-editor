@@ -68,6 +68,12 @@ async def test_add_change_and_delete(tmp_path: Path) -> None:
         assert saves == [1, 2]
         with pytest.raises(Exception, match="neither an IP address"):
             await client.call_tool("connection_add_configured", {"host": "0.0.0.0"})
+        for call in (
+            ("connection_add_configured", {"host": "224.0.23.12"}),
+            ("connection_update_configured", {"index": 0, "host": "224.0.23.12"}),
+        ):
+            with pytest.raises(Exception, match="multicast address"):
+                await client.call_tool(*call)
         listed = await _data(
             client,
             "connection_update_configured",

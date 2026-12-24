@@ -21,6 +21,7 @@ from imgui_bundle import imgui
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import Device
 from editor_gui.identifying import IdentifyingOperation
+from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming_dali import (
     GuardedDaliOperation,
@@ -58,7 +59,8 @@ if TYPE_CHECKING:
     from xknxeditor.dali.template_comparison import CommandText, TemplateComparison
 
 # Type of the injected runner, which queues the operation: (device, op, channel, its name in
-# the Operations panel, completion on the GUI thread). (op gets a commissioner.)
+# the Operations panel, completion on the GUI thread). (op gets a commissioner.) Returns the entry
+# in the queue, which tells how it ended.
 DaliRunner = Callable[
     [
         Device,
@@ -68,7 +70,7 @@ DaliRunner = Callable[
         Callable[[], None],
         bool,
     ],
-    None,
+    QueueItem | None,
 ]
 
 # Persist the commissioning result into the project blob for one channel:

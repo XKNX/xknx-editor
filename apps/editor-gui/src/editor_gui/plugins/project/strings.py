@@ -769,6 +769,22 @@ class ProjectStrings:
         )
 
     @property
+    def E64_PROGRAM(self) -> str:
+        return _("Program DCA State…")
+
+    @property
+    def E64_PROGRAM_CONFIRM(self) -> str:
+        return _(
+            "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+        )
+
+    @property
+    def E64_PROGRAM_CHANGED(self) -> str:
+        return _(
+            "The project changed while the question was open. Nothing was programmed. Please try again."
+        )
+
+    @property
     def E64_IMPORTED(self) -> str:
         return _("DCA configuration imported.")
 
@@ -1040,6 +1056,26 @@ class ProjectStrings:
         return _(
             "Select the device type and enable a page in Parameters to edit its layout."
         )
+
+    @property
+    def MDT_UNSAVED_PAGES(self) -> str:
+        return _(
+            "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+        )
+
+    @property
+    def MDT_PAGE_CHANGED(self) -> str:
+        return _(
+            "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+        )
+
+    @property
+    def MDT_OVERWRITE_PAGE(self) -> str:
+        return _("Overwrite Stored Page")
+
+    @property
+    def MDT_DISCARD_PAGE(self) -> str:
+        return _("Discard Changes")
 
     @property
     def MDT_PROGRAM_SYMBOLS(self) -> str:
@@ -5719,6 +5755,21 @@ class ProjectStrings:
             "Delete the {count} selected devices? Their group objects and "
             "group-address links are removed and their individual addresses are freed. "
             "This can be undone.",
+            count,
+        )
+
+    @property
+    def TOPOLOGY_DELETE_CONFIRM(self) -> str:
+        return _("Delete '{name}' and every device in it? This can be undone.")
+
+    def DELETE_LOADED_KEYS(self, count: int) -> str:
+        return _.plural(
+            "This also deletes the KNX Secure key of {count} device that was downloaded "
+            "securely. Without its key, the device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset the device first.",
+            "This also deletes the KNX Secure keys of {count} devices that were downloaded "
+            "securely. Without its key, a device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset these devices first.",
             count,
         )
 

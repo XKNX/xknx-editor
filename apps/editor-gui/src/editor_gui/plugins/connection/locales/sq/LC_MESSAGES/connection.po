@@ -560,6 +560,12 @@ msgstr "Përdor modalitetin NAT"
 msgid "No configured connections yet."
 msgstr "Ende nuk ka lidhje të konfiguruara."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Kjo është një adresë multicast. Asnjë ndërfaqe nuk mund ta ketë."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekti nuk është më i hapur. Lidhja nuk u caktua si lidhja e tij."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adresa nuk është as adresë IP, as emër i vlefshëm hosti."
 
