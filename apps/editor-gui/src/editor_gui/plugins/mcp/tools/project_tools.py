@@ -167,6 +167,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         describes a failed identity read. Comparison uses this catalog snapshot,
         not a live update server. hardware_compatibility_verified describes catalog
         matching only, not a tested firmware download.
+        catalog_error is null, or says that the project's catalog is damaged and the
+        editor's own is used instead (catalog_source).
         bootloader is null or an object with numeric version_code, crc_type_code,
         max_telegram_length (bytes) and encryption_type_code from the identity reply.
         Version and algorithm codes are raw identifiers, not KNX Secure settings.
