@@ -6298,3 +6298,6 @@ msgstr "Valmistajan viesti: ”{text}”."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Se voi olla myös suojattu KNX Securella: silloin se vastaa vain avaimellaan. Lisää siinä tapauksessa laitteen varmenne projektiin tai lataa avainnippu, jossa on sen Tool Key."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Yhteys liitäntään katkesi. Palauta yhteys ja yritä uudelleen."

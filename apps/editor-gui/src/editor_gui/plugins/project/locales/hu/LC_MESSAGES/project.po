@@ -6326,3 +6326,6 @@ msgstr "A gyártó üzenete: „{text}”."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure védelemmel is el lehet látva: ilyenkor csak a kulcsával válaszol. Ebben az esetben adja hozzá az eszköztanúsítványát a projekthez, vagy töltse be azt a kulcskarikát, amelyik a Tool Key kulcsát tartalmazza."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Megszakadt a kapcsolat az interfésszel. Állítsa helyre, majd próbálja újra."

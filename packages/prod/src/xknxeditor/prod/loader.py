@@ -41,6 +41,12 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+# A manufacturer id and the id of one of its application XMLs.
+type _Member = tuple[str, str]
+# The application XMLs helper processes parsed into the cache: the entry of each and the headers
+# of its programs, so that neither has to be read for them.
+type ParsedMembers = dict[_Member, tuple[CacheReference, tuple[ApplicationHeader, ...]]]
+
 
 class _ParsedShare:
     """Tells ``report`` the share (0 to 1) of ``total`` bytes of application XML parsed so far,
@@ -125,6 +131,60 @@ def _add_applications(
         )
 
 
+def _application_members(
+    archive: Archive,
+) -> tuple[dict[_Member, int], dict[_Member, Callable[[], bytes]]]:
+    """The size and a function that reads it, for each application XML of ``archive``."""
+    sizes: dict[_Member, int] = {}
+    readers: dict[_Member, Callable[[], bytes]] = {}
+    for manufacturer_id in sorted(archive.manufacturer_ids):
+        for app_id in archive.application_ids(manufacturer_id):
+            member = manufacturer_id, app_id
+            sizes[member] = archive.application_xml_size(manufacturer_id, app_id)
+            readers[member] = partial(
+                archive.read_application_xml, manufacturer_id, app_id
+            )
+    return sizes, readers
+
+
+def _parsed_by_workers(
+    readers: dict[_Member, Callable[[], bytes]], prepared: PreparedApplications
+) -> ParsedMembers:
+    return {
+        member: (reference, prepared.worker_parsed[reference.path])
+        for member, read in readers.items()
+        if (reference := prepared.references.get(read)) is not None
+        and reference.path in prepared.worker_parsed
+    }
+
+
+def parse_ahead(
+    source: str | bytes | Path,
+    cache_dir: Path,
+    *,
+    cancel: threading.Event | None = None,
+    progress: Callable[[int, int], None] | None = None,
+    parsed_share: Callable[[float], None] | None = None,
+) -> ParsedMembers:
+    """Parse the application XMLs of ``source`` into the cache in helper processes, before
+    :func:`load` gets the result as ``parsed``: the caller does something else meanwhile. Nothing
+    is parsed when they do not need helper processes, as it would only take turns with the caller
+    then. A helper process that fails is no warning yet: :func:`load` parses what it left, and tells
+    when that fails too. The other arguments are those of :func:`load`."""
+    with Archive(source, require_catalog=False) as archive:
+        sizes, readers = _application_members(archive)
+        share = _ParsedShare(parsed_share, sum(sizes.values()))
+        prepared = fill_cache(
+            [(sizes[member], read) for member, read in readers.items()],
+            cache_dir,
+            cancel=cancel,
+            progress=progress,
+            parsed_bytes=share if parsed_share is not None else None,
+            failure_level=logging.DEBUG,
+        )
+        return _parsed_by_workers(readers, prepared)
+
+
 def load(
     source: str | bytes | Path,
     *,
@@ -134,6 +194,7 @@ def load(
     progress: Callable[[int, int], None] | None = None,
     parsed_share: Callable[[float], None] | None = None,
     cached_members: dict[tuple[str, str], CacheReference] | None = None,
+    parsed: ParsedMembers | None = None,
 ) -> Registry:
     """Load a .knxprod (path or bytes) into one queryable `Registry`; ids are globally unique.
 
@@ -150,47 +211,45 @@ def load(
     of the archive's application programs are parsed, out of how many, after each one;
     ``parsed_share`` the share (0 to 1) of their XML parsed, while it is parsed.
     If given, ``cached_members`` receives each XML cache reference by manufacturer id and member id.
+    ``parsed`` is what :func:`parse_ahead` parsed of the same archive into the same cache.
     """
     with Archive(source, require_catalog=require_catalog) as archive:
         registry = Registry(master=parse_master_xml(archive.get_master_xml()))
         application_ids = {
             m: archive.application_ids(m) for m in archive.manufacturer_ids
         }
-        total = sum(len(ids) for ids in application_ids.values())
-        sizes = {
-            (manufacturer_id, app_id): archive.application_xml_size(
-                manufacturer_id, app_id
-            )
-            for manufacturer_id, ids in application_ids.items()
-            for app_id in ids
-        }
+        sizes, readers = _application_members(archive)
+        total = len(sizes)
         share = _ParsedShare(parsed_share, sum(sizes.values()))
-        readers = {
-            (manufacturer_id, app_id): partial(
-                archive.read_application_xml, manufacturer_id, app_id
-            )
-            for manufacturer_id, ids in sorted(application_ids.items())
-            for app_id in ids
+        worker_members: ParsedMembers = {
+            member: known
+            for member, known in (parsed or {}).items()
+            if sizes.get(member) == known[0].size  # else of a file replaced meanwhile
         }
+        ahead = len(worker_members)
+        ahead_bytes = sum(sizes[member] for member in worker_members)
+        left = {m: read for m, read in readers.items() if m not in worker_members}
+
+        def count(done: int, _of: int) -> None:
+            if progress is not None:
+                progress(ahead + done, total)
+
         prepared = (
             fill_cache(
-                [(sizes[key], read) for key, read in readers.items()],
+                [(sizes[member], read) for member, read in left.items()],
                 cache_dir,
                 cancel=cancel,
-                progress=progress,
-                parsed_bytes=share if parsed_share is not None else None,
+                progress=count,
+                parsed_bytes=partial(_shifted, share, ahead_bytes)
+                if parsed_share is not None
+                else None,
             )
             if cache_dir is not None
             else PreparedApplications()
         )
-        worker_members = {
-            key: prepared.worker_parsed[reference.path]
-            for key, read in readers.items()
-            if (reference := prepared.references.get(read)) is not None
-            and reference.path in prepared.worker_parsed
-        }
-        parsed = len(worker_members)
-        added = sum(sizes[key] for key in worker_members)
+        worker_members |= _parsed_by_workers(left, prepared)
+        done = len(worker_members)
+        added = sum(sizes[member] for member in worker_members)
 
         for manufacturer_id in sorted(archive.manufacturer_ids):
             # A manufacturer without Hardware.xml only contributes application programs.
@@ -214,17 +273,19 @@ def load(
                 check_cancelled(cancel)
                 member = manufacturer_id, app_id
                 read = readers[member]
-                in_process = member not in worker_members
+                by_worker = worker_members.get(member)
                 progress_context = (
                     parse_progress(partial(_shifted, share, added))
-                    if in_process
+                    if by_worker is None
                     else nullcontext()
                 )
                 with progress_context:
                     _add_applications(
                         registry,
                         partial(prepared.read, read),
-                        prepared.references.get(read),
+                        prepared.references.get(read)
+                        if by_worker is None
+                        else by_worker[0],
                         member,
                         cache_dir,
                         partial(
@@ -236,14 +297,14 @@ def load(
                             cache_dir,
                         ),
                         cached_members,
-                        worker_members.get(member),
+                        None if by_worker is None else by_worker[1],
                     )
-                if in_process:
+                if by_worker is None:
                     added += sizes[member]
                     share(added)
-                    parsed += 1
+                    done += 1
                     if progress is not None:
-                        progress(parsed, total)
+                        progress(done, total)
 
             has_catalog = archive.has_catalog(manufacturer_id)
             if has_catalog:

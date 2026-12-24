@@ -7051,6 +7051,10 @@ class ProjectStrings:
         return _("The interface did not confirm sending in time.")
 
     @property
+    def CONNECTION_LOST(self) -> str:
+        return _("The connection to the interface was lost. Restore it and try again.")
+
+    @property
     def SECURE_SYSTEM_BROADCAST_BLOCKED(self) -> str:
         # {coupler}: the individual address of the coupler on the way to the device
         return _(

@@ -114,13 +114,14 @@ class DiagnosticCEMIHandler(CEMIHandlerWithHooks):
         # Block Bus Writes judges the plain telegram, before Data Secure encrypts it; the
         # interface lets its frame through then. Imported here: the connection package
         # imports this module.
+        from editor_gui.plugins.connection.lost_connection import tells_lost_connection
         from editor_gui.plugins.connection.write_guard import (
             check_telegram,
             checked_telegram,
         )
 
         check_telegram(self._writes_blocked, telegram)
-        with checked_telegram():
+        with checked_telegram(), tells_lost_connection(self.xknx):
             await super().send_telegram(telegram)
 
     def handle_raw_cemi(self, raw_cemi: bytes) -> None:

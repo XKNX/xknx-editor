@@ -6371,3 +6371,6 @@ msgstr "Komunikat producenta: „{text}”."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Może też być zabezpieczone za pomocą KNX Secure: wtedy odpowiada tylko ze swoim kluczem. W takim przypadku dodaj jego certyfikat urządzenia do projektu lub załaduj plik kluczy, który zawiera jego Tool Key."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Połączenie z interfejsem zostało przerwane. Przywróć je i spróbuj ponownie."
