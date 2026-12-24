@@ -6311,5 +6311,55 @@ msgstr "Μήνυμα του κατασκευαστή: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Μπορεί επίσης να είναι ασφαλισμένη με KNX Secure: τότε απαντά μόνο με το κλειδί της. Σε αυτή την περίπτωση προσθέστε το πιστοποιητικό συσκευής της στο έργο ή φορτώστε το keyring που έχει το Tool Key της."
 
+msgid "Show Group Object"
+msgstr "Εμφάνιση αντικειμένου ομάδας"
+
+msgid "Remove Link"
+msgstr "Αφαίρεση σύνδεσης"
+
+msgid "Remove Links…"
+msgstr "Αφαίρεση συνδέσεων…"
+
+msgid "Remove Links"
+msgstr "Αφαίρεση συνδέσεων"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Αφαίρεση {count} επιλεγμένης σύνδεσης με αντικείμενο ομάδας; Αυτό μπορεί να αναιρεθεί."
+msgstr[1] "Αφαίρεση των {count} επιλεγμένων συνδέσεων με αντικείμενα ομάδας; Αυτό μπορεί να αναιρεθεί."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Δεν αφαιρέθηκε τίποτα, επειδή {count} σύνδεση δεν μπορεί να αφαιρεθεί:"
+msgstr[1] "Δεν αφαιρέθηκε τίποτα, επειδή {count} συνδέσεις δεν μπορούν να αφαιρεθούν:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Αφαίρεση {count} σύνδεσης αντικειμένου ομάδας"
+msgstr[1] "Αφαίρεση {count} συνδέσεων αντικειμένων ομάδας"
+
+msgid "Only without a link"
+msgstr "Μόνο χωρίς σύνδεση"
+
+msgid "Every group address is linked with a group object."
+msgstr "Κάθε διεύθυνση ομάδας είναι συνδεδεμένη με αντικείμενο ομάδας."
+
+msgid "Used elsewhere"
+msgstr "Χρησιμοποιείται αλλού"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Σήραγγα ή θύρα USB της συσκευής {device}"
+
+msgid "Building function {name}"
+msgstr "Λειτουργία κτιρίου {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} από αυτές χρησιμοποιείται αλλού, για παράδειγμα από το Home Assistant, μια σήραγγα ή μια λειτουργία κτιρίου."
+msgstr[1] "{count} από αυτές χρησιμοποιούνται αλλού, για παράδειγμα από το Home Assistant, μια σήραγγα ή μια λειτουργία κτιρίου."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Η σύνδεση με τη διεπαφή διακόπηκε. Αποκαταστήστε την και δοκιμάστε ξανά."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Ο επεξεργαστής γνωρίζει μόνο ό,τι υπάρχει στο έργο. Ένα άλλο πρόγραμμα, για παράδειγμα μια οπτικοποίηση, ενδέχεται να χρησιμοποιεί ακόμη κάποια από αυτές τις διευθύνσεις."

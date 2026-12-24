@@ -24,7 +24,7 @@ if TYPE_CHECKING:
         SpaceInfo,
     )
 
-__all__ = ["NavigationMixin", "_NavigationState", "_stored_kind"]
+__all__ = ["NavigationMixin", "ObjectRequest", "_NavigationState", "_stored_kind"]
 
 
 def _stored_kind(kind: str) -> str:
@@ -33,11 +33,20 @@ def _stored_kind(kind: str) -> str:
     return "area" if kind == "backbone" else kind
 
 
+@dataclass(frozen=True, eq=False)
+class ObjectRequest:
+    """The group object (its database id) of a device to show in the Group Objects tab."""
+
+    node_id: int
+    com_object_id: int
+
+
 @dataclass
 class _NavigationState:
     """One-shot panel requests and persistent catalog targets for the current project."""
 
     requested_ga_id: int | None = None
+    requested_object: "ObjectRequest | None" = None
     focus_editor_requested: bool = False
     focus_group_addresses_requested: bool = False
     focus_bus_diagram_requested: bool = False
@@ -57,6 +66,9 @@ class NavigationMixin(Declared):
     @selected_device.setter
     def selected_device(self, device: Device | None) -> None:
         new_id = device.node_id if device is not None else None
+        requested = self._navigation.requested_object
+        if requested is not None and requested.node_id != new_id:
+            self._navigation.requested_object = None
         # Selecting a device (also the one already selected) shows its details again.
         self._selected_space_id = None
         self._comment_target = ("device", new_id) if new_id is not None else None
@@ -153,6 +165,27 @@ class NavigationMixin(Declared):
         ga_id = self._navigation.requested_ga_id
         self._navigation.requested_ga_id = None
         return ga_id
+
+    def request_group_object(self, com_object_id: int) -> bool:
+        """Select the device of a group object and ask the editor to show the object in the Group
+        Objects tab, as soon as it lists it. Whether there is such an object."""
+        entry = self._objects_by_id().get(com_object_id)
+        if entry is None:
+            return False
+        device, _ = entry
+        self.selected_device = device
+        self._navigation.requested_object = ObjectRequest(device.node_id, com_object_id)
+        self.focus_editor()
+        return True
+
+    @property
+    def requested_group_object(self) -> ObjectRequest | None:
+        """The group object to show, until it is shown or another device is selected."""
+        return self._navigation.requested_object
+
+    def group_object_shown(self) -> None:
+        """The requested group object is shown, or cannot be."""
+        self._navigation.requested_object = None
 
     def focus_editor(self) -> None:
         """Ask the editor tab to come to the front (after selecting a device from another view)."""

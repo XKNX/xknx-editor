@@ -6334,5 +6334,55 @@ msgstr "Skilaboð frá framleiðandanum: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Það gæti líka verið varið með KNX Secure: þá svarar það aðeins með lykli sínum. Bættu þá tækjaskírteini þess við verkefnið eða hlaðdu lyklakippunni sem hefur Tool Key þess."
 
+msgid "Show Group Object"
+msgstr "Sýna samskiptahlut"
+
+msgid "Remove Link"
+msgstr "Fjarlægja tengingu"
+
+msgid "Remove Links…"
+msgstr "Fjarlægja tengingar…"
+
+msgid "Remove Links"
+msgstr "Fjarlægja tengingar"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Fjarlægja {count} valda tengingu við samskiptahlut? Hægt er að afturkalla þetta."
+msgstr[1] "Fjarlægja {count} valdar tengingar við samskiptahluti? Hægt er að afturkalla þetta."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Ekkert var fjarlægt þar sem ekki er hægt að fjarlægja {count} tengingu:"
+msgstr[1] "Ekkert var fjarlægt þar sem ekki er hægt að fjarlægja {count} tengingar:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Fjarlægja {count} tengingu samskiptahlutar"
+msgstr[1] "Fjarlægja {count} tengingar samskiptahluta"
+
+msgid "Only without a link"
+msgstr "Aðeins án tengingar"
+
+msgid "Every group address is linked with a group object."
+msgstr "Hvert hópvistfang er tengt við samskiptahlut."
+
+msgid "Used elsewhere"
+msgstr "Notað annars staðar"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Göng eða USB-tengi á {device}"
+
+msgid "Building function {name}"
+msgstr "Byggingaraðgerð {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} þeirra er notað annars staðar, til dæmis af Home Assistant, göngum eða byggingaraðgerð."
+msgstr[1] "{count} þeirra eru notuð annars staðar, til dæmis af Home Assistant, göngum eða byggingaraðgerð."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Tengingin við viðmótið rofnaði. Komdu henni aftur á og reyndu aftur."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Ritillinn þekkir aðeins það sem er í verkefninu. Annað forrit, til dæmis skjámyndakerfi, gæti enn notað eitthvert þessara vistfanga."

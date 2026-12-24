@@ -6311,5 +6311,55 @@ msgstr "Mesazhi i prodhuesit: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Mund të jetë edhe e siguruar me KNX Secure: atëherë përgjigjet vetëm me çelësin e saj. Në këtë rast shtoni certifikatën e pajisjes në projekt ose ngarkoni keyring-un që përmban Tool Key të saj."
 
+msgid "Show Group Object"
+msgstr "Shfaq objektin e grupit"
+
+msgid "Remove Link"
+msgstr "Hiq lidhjen"
+
+msgid "Remove Links…"
+msgstr "Hiq lidhjet…"
+
+msgid "Remove Links"
+msgstr "Hiq lidhjet"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Të hiqet {count} lidhje e zgjedhur me një objekt grupi? Ky veprim mund të zhbëhet."
+msgstr[1] "Të hiqen {count} lidhje të zgjedhura me objekte grupi? Ky veprim mund të zhbëhet."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Asgjë nuk u hoq, sepse {count} lidhje nuk mund të hiqet:"
+msgstr[1] "Asgjë nuk u hoq, sepse {count} lidhje nuk mund të hiqen:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Hiq {count} lidhje të një objekti grupi"
+msgstr[1] "Hiq {count} lidhje të objekteve të grupit"
+
+msgid "Only without a link"
+msgstr "Vetëm pa lidhje"
+
+msgid "Every group address is linked with a group object."
+msgstr "Çdo adresë grupi është e lidhur me një objekt grupi."
+
+msgid "Used elsewhere"
+msgstr "Përdoret diku tjetër"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tuneli ose porta USB e {device}"
+
+msgid "Building function {name}"
+msgstr "Funksioni i ndërtesës {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} prej tyre përdoret diku tjetër, për shembull nga Home Assistant, një tunel ose një funksion ndërtese."
+msgstr[1] "{count} prej tyre përdoren diku tjetër, për shembull nga Home Assistant, një tunel ose një funksion ndërtese."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Lidhja me ndërfaqen u ndërpre. Rivendoseni dhe provoni përsëri."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Redaktori njeh vetëm atë që është në projekt. Një program tjetër, për shembull një vizualizim, mund ta përdorë ende njërën nga këto adresa."

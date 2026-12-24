@@ -6382,5 +6382,59 @@ msgstr "Повідомлення виробника: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Можливо також, що він захищений за допомогою KNX Secure: тоді він відповідає лише зі своїм ключем. У такому разі додайте сертифікат пристрою до проєкту або завантажте в'язку ключів, у якій є його Tool Key."
 
+msgid "Show Group Object"
+msgstr "Показати груповий об'єкт"
+
+msgid "Remove Link"
+msgstr "Видалити зв'язок"
+
+msgid "Remove Links…"
+msgstr "Видалити зв'язки…"
+
+msgid "Remove Links"
+msgstr "Видалити зв'язки"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Видалити {count} вибраний зв'язок із груповим об'єктом? Це можна скасувати."
+msgstr[1] "Видалити {count} вибрані зв'язки з груповими об'єктами? Це можна скасувати."
+msgstr[2] "Видалити {count} вибраних зв'язків із груповими об'єктами? Це можна скасувати."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Нічого не видалено, оскільки не можна видалити {count} зв'язок:"
+msgstr[1] "Нічого не видалено, оскільки не можна видалити {count} зв'язки:"
+msgstr[2] "Нічого не видалено, оскільки не можна видалити {count} зв'язків:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Видалити {count} зв'язок групового об'єкта"
+msgstr[1] "Видалити {count} зв'язки групових об'єктів"
+msgstr[2] "Видалити {count} зв'язків групових об'єктів"
+
+msgid "Only without a link"
+msgstr "Лише без зв'язку"
+
+msgid "Every group address is linked with a group object."
+msgstr "Кожна групова адреса пов'язана з груповим об'єктом."
+
+msgid "Used elsewhere"
+msgstr "Використовується деінде"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Тунель або USB-порт пристрою {device}"
+
+msgid "Building function {name}"
+msgstr "Функція будівлі {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} з них використовується деінде, наприклад у Home Assistant, тунелі або функції будівлі."
+msgstr[1] "{count} з них використовуються деінде, наприклад у Home Assistant, тунелі або функції будівлі."
+msgstr[2] "{count} з них використовуються деінде, наприклад у Home Assistant, тунелі або функції будівлі."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "З'єднання з інтерфейсом перервано. Відновіть його та повторіть спробу."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Редактор знає лише те, що є в проєкті. Інша програма, наприклад візуалізація, може й далі використовувати одну з цих адрес."

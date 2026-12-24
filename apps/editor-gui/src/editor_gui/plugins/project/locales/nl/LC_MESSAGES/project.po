@@ -6342,5 +6342,55 @@ msgstr "Melding van de fabrikant: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Het kan ook met KNX Secure zijn beveiligd: dan antwoordt het alleen met zijn sleutel. Voeg in dat geval het apparaatcertificaat toe aan het project of laad de keyring die de Tool Key bevat."
 
+msgid "Show Group Object"
+msgstr "Groepsobject tonen"
+
+msgid "Remove Link"
+msgstr "Koppeling verwijderen"
+
+msgid "Remove Links…"
+msgstr "Koppelingen verwijderen…"
+
+msgid "Remove Links"
+msgstr "Koppelingen verwijderen"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "{count} geselecteerde koppeling met een groepsobject verwijderen? Dit kan ongedaan worden gemaakt."
+msgstr[1] "De {count} geselecteerde koppelingen met groepsobjecten verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Er is niets verwijderd, omdat {count} koppeling niet kan worden verwijderd:"
+msgstr[1] "Er is niets verwijderd, omdat {count} koppelingen niet kunnen worden verwijderd:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "{count} koppeling van een groepsobject verwijderen"
+msgstr[1] "{count} koppelingen van groepsobjecten verwijderen"
+
+msgid "Only without a link"
+msgstr "Alleen zonder koppeling"
+
+msgid "Every group address is linked with a group object."
+msgstr "Elk groepsadres is gekoppeld aan een groepsobject."
+
+msgid "Used elsewhere"
+msgstr "Elders gebruikt"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunnel of USB-poort van {device}"
+
+msgid "Building function {name}"
+msgstr "Gebouwfunctie {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} ervan wordt elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."
+msgstr[1] "{count} ervan worden elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "De verbinding met de interface is verbroken. Herstel deze en probeer het opnieuw."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "De editor kent alleen wat in het project staat. Een ander programma, bijvoorbeeld een visualisatie, kan een van deze adressen nog gebruiken."

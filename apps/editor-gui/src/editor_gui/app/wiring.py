@@ -536,7 +536,11 @@ class WiringMixin(Declared):
         self._health_plugin.service.external_senders = (
             self._home_assistant_plugin.service.senders
         )
-        # So does one the Group Monitor saw written from outside the project.
+        # One it uses is marked as used in the Group Addresses tree, also without a link.
+        self._project_service.home_assistant_uses = (
+            self._home_assistant_plugin.service.uses
+        )
+        # A group address the Group Monitor saw written from outside the project has a sender too.
         self._health_plugin.service.bus_writers = (
             self._monitor_plugin.service.group_writers
         )

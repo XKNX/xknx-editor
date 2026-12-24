@@ -6382,5 +6382,59 @@ msgstr "Сообщение производителя: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Возможно также, что оно защищено с помощью KNX Secure: тогда оно отвечает только со своим ключом. В этом случае добавьте сертификат устройства в проект или загрузите связку ключей, в которой есть его Tool Key."
 
+msgid "Show Group Object"
+msgstr "Показать групповой объект"
+
+msgid "Remove Link"
+msgstr "Удалить связь"
+
+msgid "Remove Links…"
+msgstr "Удалить связи…"
+
+msgid "Remove Links"
+msgstr "Удалить связи"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Удалить {count} выбранную связь с групповым объектом? Это можно отменить."
+msgstr[1] "Удалить {count} выбранные связи с групповыми объектами? Это можно отменить."
+msgstr[2] "Удалить {count} выбранных связей с групповыми объектами? Это можно отменить."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Ничего не удалено, так как нельзя удалить {count} связь:"
+msgstr[1] "Ничего не удалено, так как нельзя удалить {count} связи:"
+msgstr[2] "Ничего не удалено, так как нельзя удалить {count} связей:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Удалить {count} связь группового объекта"
+msgstr[1] "Удалить {count} связи групповых объектов"
+msgstr[2] "Удалить {count} связей групповых объектов"
+
+msgid "Only without a link"
+msgstr "Только без связи"
+
+msgid "Every group address is linked with a group object."
+msgstr "Каждый групповой адрес связан с групповым объектом."
+
+msgid "Used elsewhere"
+msgstr "Используется в другом месте"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Туннель или USB-порт устройства {device}"
+
+msgid "Building function {name}"
+msgstr "Функция здания {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} из них используется в другом месте, например в Home Assistant, туннеле или функции здания."
+msgstr[1] "{count} из них используются в другом месте, например в Home Assistant, туннеле или функции здания."
+msgstr[2] "{count} из них используются в другом месте, например в Home Assistant, туннеле или функции здания."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Соединение с интерфейсом прервано. Восстановите его и повторите попытку."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Редактор знает только то, что есть в проекте. Другая программа, например визуализация, может по-прежнему использовать один из этих адресов."
