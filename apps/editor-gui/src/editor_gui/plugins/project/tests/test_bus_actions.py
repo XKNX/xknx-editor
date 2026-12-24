@@ -4,11 +4,13 @@ behind the others, are named there and end in its history."""
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.project.operation_text import operation_text, state_text
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -20,10 +22,15 @@ from editor_gui.plugins.project.program_queue import (
 )
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.download import DownloadResult
-from xknxeditor.download.errors import MasterResetRefused
+from xknxeditor.download.errors import (
+    MasterResetRefused,
+    RestartNotTaken,
+    RestartUnconfirmed,
+)
 from xknxeditor.download.master_reset import MasterResetResult
 from xknxeditor.download.scope import DownloadScope
 
+_ADDRESS = IndividualAddress("1.1.5")
 _CONFIRMED = MasterResetResult(confirmed=True, process_time=0)
 
 
@@ -253,6 +260,47 @@ def test_an_unload_by_an_unconfirmed_reset_says_so(
         (S.OPERATION_NOT_CONFIRMED, S.RESET_NOT_CONFIRMED)
         if unconfirmed
         else (S.OPERATION_FINISHED, None)
+    )
+
+
+@pytest.mark.parametrize(
+    ("doubt", "text"),
+    [
+        (RestartUnconfirmed(_ADDRESS), lambda: S.DONE_RESTART_NOT_KNOWN),
+        (RestartNotTaken(_ADDRESS), lambda: S.DONE_RESTART_NOT_TAKEN),
+        (None, lambda: None),
+    ],
+)
+def test_a_complete_download_says_that_the_device_may_need_a_restart(
+    doubt: Any, text: Callable[[], str | None]
+) -> None:
+    plugin, _, _ = _plugin()
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=lambda item: _done(DownloadResult(restart_doubt=doubt)),
+        on_finished=plugin.operations._on_operation_finished,
+    )
+    queue.enqueue(QueueItem(1, "1.1.5", "Interface", DownloadScope.PARAMETERS))
+    (item,) = queue.history
+    assert item.state is OperationState.FINISHED
+    assert item.unconfirmed is (doubt is not None)
+    expected = text()
+    assert item.message == (
+        expected.format(button=S.BTN_RESTART_DEVICE) if expected is not None else None
+    )
+
+
+@pytest.mark.parametrize("known", [True, False])
+def test_a_restart_that_is_not_known_did_not_fail(known: bool) -> None:
+    plugin, connection, _ = _plugin()
+    plugin._restart_device(SimpleNamespace(node_id=1))
+    connection.futures[0].set_result(None if known else RestartUnconfirmed(_ADDRESS))
+    (item,) = _queue(plugin).history
+    assert item.state is OperationState.FINISHED
+    assert (state_text(item), item.message) == (
+        (S.OPERATION_FINISHED, None)
+        if known
+        else (S.OPERATION_NOT_CONFIRMED, S.RESTART_NOT_KNOWN)
     )
 
 

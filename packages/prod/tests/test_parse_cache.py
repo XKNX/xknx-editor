@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import pickle
 from collections.abc import Callable
 from concurrent.futures import Future
@@ -119,6 +120,10 @@ def _cached(xml: bytes, cache_dir: Path) -> bytes:
     return parse_cache._cache_path(xml, detect_version(xml), cache_dir).read_bytes()  # pyright: ignore[reportPrivateUsage]
 
 
+def _parse_in(entry: bytes) -> object:
+    return parse_cache._read_entry(io.BytesIO(entry))  # pyright: ignore[reportPrivateUsage]
+
+
 def test_workers_parse_into_the_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -128,7 +133,7 @@ def test_workers_parse_into_the_cache(
     for xml in _xmls():
         parsed = parse_cache.cached_to_ir(xml, detect_version(xml), tmp_path / "own")
         # The worker processes wrote the same parse this process makes.
-        assert pickle.loads(_cached(xml, tmp_path / "parallel")) == parsed
+        assert _parse_in(_cached(xml, tmp_path / "parallel")) == parsed
 
 
 def test_loader_uses_worker_cache_reference_without_reading_xml_again(
@@ -357,7 +362,7 @@ def test_entries_of_other_cache_versions_are_removed(
     assert knx.manufacturer_data is not None
     assert not (tmp_path / stale).exists()
     assert other.exists()
-    assert pickle.loads(_cached(xml, tmp_path)) == knx
+    assert _parse_in(_cached(xml, tmp_path)) == knx
 
 
 def test_source_lookup_removes_only_the_dangling_alias(tmp_path: Path) -> None:
@@ -375,14 +380,14 @@ def test_source_lookup_removes_only_the_dangling_alias(tmp_path: Path) -> None:
     assert len(list(tmp_path.glob("src_*.txt"))) == 1
 
 
-def test_a_cache_entry_is_the_pickled_parse(
+def test_a_cache_entry_is_the_parse(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The entry written is a pickle of the parse, and it is read back without parsing."""
+    """The entry written holds the parse, and it is read back without parsing."""
     xml = _xmls()[0]
     version = detect_version(xml)
     knx = parse_cache.cached_to_ir(xml, version, tmp_path)
-    assert pickle.loads(_cached(xml, tmp_path)) == knx
+    assert _parse_in(_cached(xml, tmp_path)) == knx
     assert not list(tmp_path.glob("*.tmp"))
 
     def no_parse(*_args: object) -> None:

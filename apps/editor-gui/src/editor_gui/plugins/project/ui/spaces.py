@@ -62,7 +62,11 @@ from editor_gui.plugins.project.ui.tree_drag import (
     dragged_ids,
     drop_target,
 )
-from editor_gui.widgets.description import render_description, render_device_marks
+from editor_gui.widgets.description import (
+    render_description,
+    render_device_marks,
+    row_details_wanted,
+)
 from editor_gui.widgets.dialog import (
     begin_dialog,
     close_dialogs_here,
@@ -177,6 +181,7 @@ class SpacesPanel:
         self,
         get_buildings_view: "Callable[[], BuildingsView]",
         on_select_device_id: Callable[[int], None],
+        take_requested: Callable[[], tuple[str, int] | None] = lambda: None,
         on_create_function: Callable[[int, str, str], object] | None = None,
         on_remove_function: Callable[[int], None] | None = None,
         on_move_function: Callable[[int, int], None] | None = None,
@@ -236,7 +241,13 @@ class SpacesPanel:
         pasted without its links ("": with them). In another ``get_session`` nothing of the
         project before stays selected. ``get_loaded_key_ids`` gives the devices (ids) that hold a
         KNX Secure key of the project, which the question before deleting one mentions.
-        ``suggestions`` is the dialog of "Suggest Functions…"."""
+        ``suggestions`` is the dialog of "Suggest Functions…". ``take_requested`` gives, once, the
+        building part ("space") or function another view asked to show here (kind, id)."""
+        self._take_requested = take_requested
+        # What was asked for, until it is drawn: scrolled to, with the building parts it is in
+        # opened.
+        self._reveal: tuple[str, int] | None = None
+        self._reveal_in: set[int] = set()
         self._suggestions = suggestions
         self._session = SessionWatch(get_session)
         self._reading = reading
@@ -343,6 +354,7 @@ class SpacesPanel:
         self._open_delete_device = False
         self._shortcut_row = None
         self._device_place = None
+        self._reveal = None
         self._clear_selection()
 
     def render(self) -> None:
@@ -355,14 +367,60 @@ class SpacesPanel:
         finally:
             self._frame = None
 
+    def _adopt_request(self) -> None:
+        """Select what another view asked to show, and clear a filter that hides it."""
+        # While another thread holds the project, the request waits.
+        requested = self._take_requested() if self._frame_is_real else None
+        if requested is None:
+            return
+        kind, ident = requested
+        path = self._path_to(self._view.spaces, kind, ident)
+        if path is None:
+            return  # deleted meanwhile
+        self._clear_selection()
+        if kind == "function":
+            self._selected_function = ident
+            self._on_select_element("function", ident)
+        elif self._on_select_space is not None:
+            self._on_select_space(ident)
+        self._reveal = requested
+        self._reveal_in = {space.id for space in path}
+        found = self._search.find(self._view, self._filter_text)
+        if found is None:
+            return
+        if kind == "space":
+            shown = ident in found.shown_spaces
+        else:
+            shown = path[-1].id in found.spaces or any(
+                found.has_function(f) for f in path[-1].functions if f.id == ident
+            )
+        if not shown:
+            self._filter_text = ""
+
+    def _path_to(
+        self, spaces: "Sequence[SpaceInfo]", kind: str, ident: int
+    ) -> "list[SpaceInfo] | None":
+        """The building parts the building part or function ``ident`` is in, from the top; None
+        when it is not below ``spaces``."""
+        for space in spaces:
+            if kind == "space" and space.id == ident:
+                return []
+            if kind == "function" and any(f.id == ident for f in space.functions):
+                return [space]
+            below = self._path_to(space.children, kind, ident)
+            if below is not None:
+                return [space, *below]
+        return None
+
     def _render_frame(self) -> None:
+        self._adopt_request()
         self._filter_text = filter_box(
             "##spaces_filter", S.SPACES_FILTER_HINT, self._filter_text
         )
         if imgui.get_id("##spaces_filter") == internal.get_active_id():
             self._search.prepare(self._view)
         found = self._search.find(self._view, self._filter_text)
-        begin_tree_area("##spaces_tree", real=self._frame_is_real)
+        drawn = begin_tree_area("##spaces_tree", real=self._frame_is_real)
         self._shortcut_row = None
         self._forget_deleted()
         self._render_tree(self._view.spaces, found)
@@ -370,6 +428,8 @@ class SpacesPanel:
             self._paste_dialog.handle_shortcuts(self._shortcut_row)
         else:
             handle_row_keys(self._shortcut_row)
+        if drawn:
+            self._reveal = None
         imgui.end_child()
         self._config_dialog.render()
         self._adder.render()
@@ -425,6 +485,8 @@ class SpacesPanel:
         what the filter ``found`` (None: everything)."""
         # "Buildings" holds the buildings, "Trades" the trades: both open by default.
         flags = imgui.TreeNodeFlags_.default_open
+        if self._reveal is not None:
+            imgui.set_next_item_open(True, imgui.Cond_.always)
         buildings_open = tree_node(f"{S.SPACES_ROOT_BUILDINGS}##spaces_root", flags)
         if self._on_create_space is not None and context_menu("##spaces_root_ctx"):
             if imgui.menu_item(S.SPACES_ADD_BUILDINGS, "", False)[0]:
@@ -640,7 +702,9 @@ class SpacesPanel:
         # A space found itself (by its name, number, type or description) shows all its contents;
         # otherwise only the devices and functions found (and child spaces with some).
         show_all = found is None or space.id in found.spaces
-        if found is not None:
+        if found is not None or (
+            self._reveal is not None and space.id in self._reveal_in
+        ):
             imgui.set_next_item_open(True, imgui.Cond_.always)
         # A click selects the space (its details show in place of the device's), the arrow and
         # a double click open it.
@@ -668,6 +732,8 @@ class SpacesPanel:
                 ),
             )
         open_node = tree_node(f"{space_label(space)}##sp{space.id}", flags)
+        if self._reveal == ("space", space.id):
+            imgui.set_scroll_here_y()
         if self._on_select_space is not None and row_chosen():
             self._clear_selection()
             self._on_select_space(space.id)
@@ -1067,7 +1133,7 @@ class SpacesPanel:
             self._clear_selection()
             self._device_place = place
             self._on_select_device_id(device.id)
-        hovered = imgui.is_item_hovered()  # capture before the context menu below
+        hovered = row_details_wanted()  # capture before the context menu below
         drag_source(Dragged("device", (device.id,)), leaf)
         has_menu = (
             bool(device.individual_address)
@@ -1433,6 +1499,8 @@ class SpacesPanel:
                 return
             imgui.set_next_item_open(True, imgui.Cond_.always)
         open_node = tree_node(row, flags)
+        if self._reveal == ("function", function.id):
+            imgui.set_scroll_here_y()
         if row_chosen():
             self._clear_selection()
             self._selected_function = function.id

@@ -745,6 +745,12 @@ msgstr "Această locație se află pe o unitate de rețea:\n{home}\n\nFișierele
 msgid "Use a Local Copy"
 msgstr "Utilizare copie locală"
 
+msgid "Folder Not Writable"
+msgstr "Nu se poate scrie în folder"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editorul nu poate scrie în acest folder:\n{folder}\n\nAlegeți alt folder pentru proiect."
+
 msgid "Two Versions of the Project"
 msgstr "Două versiuni ale proiectului"
 
@@ -1735,8 +1741,14 @@ msgstr "Mai multe teme…"
 msgid "Panels"
 msgstr "Panouri"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Căutare comenzi, setări, panouri, dispozitive și adrese de grup"
+msgid "Search commands, settings, panels and the project"
+msgstr "Căutare în comenzi, setări, panouri și proiect"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "încă {count} rezultat"
+msgstr[1] "încă {count} rezultate"
+msgstr[2] "încă {count} de rezultate"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Se afișează și textele datelor de produs (parametri, obiecte de grup) în {language}?"

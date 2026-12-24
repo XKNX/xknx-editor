@@ -20,12 +20,20 @@ from dataclasses import dataclass
 from imgui_bundle import imgui
 
 from editor_gui.device import Device
+from editor_gui.parameter_search import parameter_search_text
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icons import Icon
 from editor_gui.widgets.parameter_search import SearchHits
 from editor_gui.widgets.parameter_widgets import device_images, render_param_widget
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_text,
+    search_words,
+)
 from xknxeditor.prod.parser_v2.ui import (
     UiNode,
     UiParameter,
@@ -193,14 +201,16 @@ def _render_tables(
     filter_text: str,
     differing_refs: frozenset[str],
 ) -> None:
-    needle = filter_text.lower().strip()
-    _hits.start(device.node_id, needle)
+    words = search_words(filter_text)
+    _hits.start(device.node_id, words)
     on_change = _hits.keep_edited(on_change)
     for table in tables:
         header = f"{table.title} ({len(table.rows)})"
         if not collapsing_header(f"{header}##mod_{table.key}"):
             continue
-        rows = [row for row in table.rows if not needle or _row_matches(row, needle)]
+        # The table's title counts for every row in it.
+        left = missing_words(words, table.title.casefold())
+        rows = [row for row in table.rows if not left or _row_matches(row, left)]
         if not rows:
             imgui.text_disabled("—")
             continue
@@ -264,8 +274,10 @@ def _render_row(
         )
 
 
-def _row_matches(row: ModuleRow, needle: str) -> bool:
-    """Whether the row's number, or a label or shown value in it, contains ``needle``."""
-    return needle in str(row.index) or any(
-        _hits.matches(param, needle) for param in row.params.values()
+def _row_matches(row: ModuleRow, words: Words) -> bool:
+    """Whether every one of ``words`` is in the row's number, or a label or shown value in it."""
+    params = row.params.values()
+    texts = (str(row.index), *(parameter_search_text(param) for param in params))
+    return any(_hits.edited(param) for param in params) or has_words(
+        words, search_text(texts)
     )

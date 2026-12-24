@@ -118,7 +118,7 @@ async with xknx:
 
 ## Public API
 
-- `scan_bus`, `probe_device`, `probe_and_identify`, `iter_addresses`, `DiscoveredDevice`
+- `scan_bus`, `probe_device`, `probe_and_identify`, `iter_addresses`, `DiscoveredDevice`, `Probe`, `ProbeOutcome`
 - `read_application_id`, `parse_application_id`, `match_application`, `AppId`, `ProductLookup`
 - `recover_device`, `recover_device_at`, `RecoveredDevice`, `com_object_ref_by_number`, `seed_dynamic_ui`
 - `read_group_communication`, `read_parameter_memory`, `read_property_values`

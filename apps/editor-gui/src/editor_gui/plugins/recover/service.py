@@ -25,6 +25,12 @@ from editor_gui.plugins.recover.matching import (
     OnlineVersion,
     catalog_candidates,
 )
+from editor_gui.plugins.recover.unanswered import (
+    ScanLists,
+    ScanReport,
+    scan_lists,
+    watch_link,
+)
 from editor_gui.plugins.recover.unread import unread_text
 from editor_gui.programming import (
     VERDICT_BENIGN,
@@ -321,6 +327,10 @@ class RecoverService:
         self.scan_done = 0
         self.scan_total = 0
         self.scan_current = ""
+        # What the last scan tells of the addresses without a device it could read.
+        self._report: ScanReport | None = None
+        self._lists: ScanLists | None = None
+        self._lists_key: tuple[ScanReport | None, int, int] = (None, 0, 0)
         self.recover_done = 0
         self.recover_total = 0
         self.recover_current = ""
@@ -425,7 +435,11 @@ class RecoverService:
             return
         self._cancel = False
         self.error = None
-        entries, phase = self.entries, self.phase
+        entries, phase, last_report = self.entries, self.phase, self._report
+        project = self._api.project
+        report = self._report = ScanReport(
+            len(addresses), project.download_generation if project.is_open else None
+        )
         self.entries = []
         self.fetch_error = ""
         self.scan_done = 0
@@ -433,17 +447,17 @@ class RecoverService:
         self.scan_current = ""
         self.phase = "scanning"
         self._pending = self._api.connection.run_async(
-            self._scan_and_identify(addresses)
+            self._scan_and_identify(addresses, report)
         )
         if self._pending is None:
-            self.entries, self.phase = entries, phase
+            self.entries, self.phase, self._report = entries, phase, last_report
             self._api.connection.end_operation()
             return
         self.apply_status = ""
         self.apply_error = ""
 
     async def _scan_and_identify(
-        self, addresses: list[IndividualAddress]
+        self, addresses: list[IndividualAddress], report: ScanReport
     ) -> list[RecoverEntry]:
         xknx = self._api.connection.xknx
         assert xknx is not None
@@ -453,34 +467,71 @@ class RecoverService:
         # Reconnecting per read makes rapid scans return stale/truncated data, so
         # the same device would identify differently between runs.
         found: list[RecoverEntry] = []
-        for done, address in enumerate(addresses, start=1):
-            if self._cancel:
-                break
-            self.scan_current = str(address)
-            self.scan_done = done
-            device, app_id = await probe_and_identify(xknx, address)
-            if device is None:
-                continue
-            entry = RecoverEntry(
-                address=device.address, mask_version=device.mask_version
-            )
-            entry.app_id = app_id
-            self._identify_catalog(entry)
-            found.append(entry)
-            # Publish a fresh list by reassignment (never append to the list the UI
-            # is iterating) so the window shows devices as they are found without a
-            # "list changed size during iteration" race on the UI thread.
-            self.entries = list(found)
-            await asyncio.sleep(_SETTLE_SECONDS)
-            if self._log is not None:
-                self._log.info(
-                    "device found",
-                    address=entry.address,
-                    mask=f"{entry.mask_version:#06x}",
-                    state=entry.state,
+        with watch_link(xknx) as link:
+            for done, address in enumerate(addresses, start=1):
+                if self._cancel:
+                    break
+                self.scan_current = str(address)
+                self.scan_done = done
+                losses = link.losses
+                probe = await probe_and_identify(xknx, address)
+                report.note(
+                    str(address),
+                    probe.outcome,
+                    stopped=self._cancel,
+                    lost=link.losses > 0,
+                    lost_meanwhile=link.losses > losses,
+                    own=address == xknx.current_address,
                 )
+                device = probe.device
+                if device is None:
+                    continue
+                entry = RecoverEntry(
+                    address=device.address, mask_version=device.mask_version
+                )
+                entry.app_id = probe.app_id
+                self._identify_catalog(entry)
+                found.append(entry)
+                # Publish a fresh list by reassignment (never append to the list the UI
+                # is iterating) so the window shows devices as they are found without a
+                # "list changed size during iteration" race on the UI thread.
+                self.entries = list(found)
+                await asyncio.sleep(_SETTLE_SECONDS)
+                if self._log is not None:
+                    self._log.info(
+                        "device found",
+                        address=entry.address,
+                        mask=f"{entry.mask_version:#06x}",
+                        state=entry.state,
+                    )
         self.scan_current = ""
         return list(found)
+
+    def scan_report(self) -> ScanReport | None:
+        """What the last scan tells of the range as a whole, None before one has ended."""
+        return None if self.phase == "scanning" else self._report
+
+    def scan_lists(self) -> ScanLists:
+        """The devices of the open project that did not answer the last scan, and the addresses
+        whose device could not be read, as the project has them now. A project that was not open
+        during the scan gets no silent devices of it."""
+        report = self.scan_report()
+        if report is None or not (report.silent or report.unreadable):
+            return ScanLists()
+        project = self._api.project
+        if not project.is_open or project.download_generation != report.session:
+            return scan_lists(report, None)
+        # While a background task holds the project it reads as empty: the last lists stay.
+        with project.reading() as held:
+            if not held:
+                if self._lists is not None and self._lists_key[0] is report:
+                    return self._lists
+                return scan_lists(report, None)
+            devices = id(project.devices)
+            key = (report, project.revision, devices)
+            if self._lists is None or self._lists_key != key:
+                self._lists, self._lists_key = scan_lists(report, project), key
+            return self._lists
 
     def _identify_catalog(
         self, entry: RecoverEntry, *, application_id: str | None = None
@@ -1962,5 +2013,6 @@ class RecoverService:
 
     def reset(self) -> None:
         self.entries = []
+        self._report = None
         self.phase = "idle"
         self.error = None

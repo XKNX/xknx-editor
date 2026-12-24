@@ -342,3 +342,30 @@ msgid_plural "%(count)d devices were added without the parts that could not be r
 msgstr[0] "Добавлено %(count)d устройство без частей, которые не удалось считать; они указаны в столбце «Результат»."
 msgstr[1] "Добавлено %(count)d устройства без частей, которые не удалось считать; они указаны в столбце «Результат»."
 msgstr[2] "Добавлено %(count)d устройств без частей, которые не удалось считать; они указаны в столбце «Результат»."
+
+msgid "Name"
+msgstr "Название"
+
+msgid "Note"
+msgstr "Примечание"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Устройства, которые не ответили (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Эти устройства есть в проекте, но по их адресам никто не ответил. Возможные причины: нет питания, нет подключения к шине, другой адрес, чем в проекте, или промежуточный соединитель, который не передаёт телеграммы дальше."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Согласно проекту, никогда не программировалось с этим адресом: пока не может по нему ответить"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Устройства, которые не удалось прочитать (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "По этим адресам устройство отреагировало, но прочитать его данные не удалось."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Поиск охватил только часть диапазона. Об остальных адресах ничего не известно."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Во время поиска соединение с интерфейсом прервалось. Адреса, которые с этого момента не ответили, не указаны."

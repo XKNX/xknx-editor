@@ -43,6 +43,12 @@ msgstr "Tämä sijainti on verkkoasemalla:\n{home}\n\nKNX-projektitiedostot käy
 msgid "Use a Local Copy"
 msgstr "Käytä paikallista kopiota"
 
+msgid "Folder Not Writable"
+msgstr "Kansioon ei voi kirjoittaa"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editori ei voi kirjoittaa tähän kansioon:\n{folder}\n\nValitse projektille toinen kansio."
+
 msgid "Two Versions of the Project"
 msgstr "Projektin kaksi versiota"
 
@@ -1660,8 +1666,13 @@ msgstr "Lisää teemoja…"
 msgid "Panels"
 msgstr "Paneelit"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Hae komentoja, asetuksia, paneeleja, laitteita ja ryhmäosoitteita"
+msgid "Search commands, settings, panels and the project"
+msgstr "Hae komennoista, asetuksista, paneeleista ja projektista"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} osuma lisää"
+msgstr[1] "{count} osumaa lisää"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Näytetäänkö myös tuotetietojen tekstit (parametrit, ryhmäobjektit) kielellä {language}?"

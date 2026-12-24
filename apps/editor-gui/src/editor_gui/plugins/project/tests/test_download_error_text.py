@@ -116,6 +116,16 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
         lambda: S.NO_ANSWER_AFTER_RESTART.format(address="1.1.5"),
         ("1.1.5",),
     ),
+    (
+        e.RestartNotTaken(_ADDRESS),
+        lambda: S.RESTART_NOT_TAKEN.format(address="1.1.5"),
+        ("1.1.5",),
+    ),
+    (
+        e.RestartUnconfirmed(_ADDRESS),
+        lambda: S.RESTART_NOT_KNOWN,
+        (),
+    ),
     (KeysNotAccepted(_DETAIL), lambda: S.KEYS_NOT_ACCEPTED, ()),
     (BackboneKeyNotWritten(_DETAIL), lambda: S.BACKBONE_KEY_NOT_WRITTEN, ()),
     (e.ToolKeyNotTaken(_DETAIL), lambda: S.TOOL_KEY_NOT_TAKEN, ()),
@@ -296,6 +306,9 @@ def test_a_lost_connection_is_told_instead_of_what_it_caused() -> None:
     lost = InterfaceConnectionLost("KNX/IP interface not connected")
     unanswered = _caused(e.NoAnswerAfterAddressWrite(_ADDRESS), lost)
     assert OperationsService.program_error_text(unanswered) == S.CONNECTION_LOST
+    # A restart that was sent before may have arrived.
+    unknown = _caused(e.RestartUnconfirmed(_ADDRESS), lost)
+    assert OperationsService.program_error_text(unknown) == S.RESTART_NOT_KNOWN
     # What was left behind is told all the same.
     error = _caused(e.ProgrammingModeLeftOn("x", _ADDRESS), unanswered)
     assert OperationsService.program_error_text(error) == (

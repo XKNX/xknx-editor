@@ -30,6 +30,7 @@ from editor_gui.plugins.mcp.context import (
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
+from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
 from xknxeditor.download.preflight import PropertyDiff
 
 if TYPE_CHECKING:
@@ -91,8 +92,8 @@ _OPERATION_NAMES: dict[str, str] = {
     "scan_progmode": "a programming mode scan",
     "restart": "a restart",
     "reset": "a Master Reset",
-    "programming_led_on": "switching a programming LED",
-    "programming_led_off": "switching a programming LED",
+    "programming_mode_on": "switching the programming mode",
+    "programming_mode_off": "switching the programming mode",
     "device_info": "a device info read",
     "dali": "a DALI operation",
     "siemens_dali": "a DALI operation",
@@ -354,6 +355,14 @@ def run_queued_action(
     if kind == "gira_dali" and options.get("writes"):
         unwind = GIRA_UNWIND_TIMEOUT
     return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
+
+
+def _restart_status(result: object) -> str | None:
+    """The status of a complete download whose device may still need a restart."""
+    doubt = getattr(result, "restart_doubt", None)
+    if isinstance(doubt, RestartNotTaken):
+        return "restart_not_taken"
+    return "restart_not_confirmed" if isinstance(doubt, RestartUnconfirmed) else None
 
 
 def _resolve_scope(scope: str | None) -> Any:
@@ -790,8 +799,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         applies from the next start on; to connect now, use connection_scan and
         connection_connect_gateway or connection_connect_usb.
 
-        ``programming_led`` {node_id, address, name, seconds_left, unconfirmed} is the device whose
-        programming LED the editor has switched on (connection_switch_programming_led), else null.
+        ``programming_mode`` {node_id, address, name, seconds_left, unconfirmed} is the device whose
+        programming LED the editor has switched on (connection_switch_programming_mode), else null.
         ``unconfirmed`` true: the device did not confirm that its LED went off, so it may still be
         in programming mode; tell the user which device it is. ``node_id`` is null when that was in
         a project closed since."""
@@ -837,7 +846,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
-            "programming_led": _programming_led(),
+            "programming_mode": _programming_led(),
             "error": conn.connect_error,
             "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
             if conn.retry_target is not None
@@ -1470,8 +1479,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the way are opened for that time: a TP/RF media coupler passes the commissioning on (in
         KNX RF Multi towards RF Multi devices), a KNXnet/IP router routes its system broadcasts,
         and a coupler that blocks traffic as Security Proxy lets it through (a coupler that can't
-        be reached fails it). A device whose hardware is
-        NoDownloadWithoutPlugin is refused unless ``without_plugin=true``, set only after the user
+        be reached fails it). A device that needs the manufacturer's plugin for its download (its
+        hardware is NoDownloadWithoutPlugin, or the plugin keeps the configuration or may write
+        more than the standard download) is refused unless ``without_plugin=true``, set only after the user
         explicitly confirmed programming it without the manufacturer's plugin.
 
         The programming runs in the editor's operations queue, labelled MCP: the user sees it there
@@ -1485,7 +1495,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scope that ran (for PARTIAL the one it resolved to). ``status`` is "programmed", or
         "not_confirmed" for an UNLOAD or UNLOAD_ALL whose reset the device did not confirm (some
         devices ignore it, others restart without confirming), also because ``timeout`` or the user
-        ended the wait for its answer: check the device, e.g. with connection_read_device_info."""
+        ended the wait for its answer: check the device, e.g. with connection_read_device_info.
+        "restart_not_confirmed" and "restart_not_taken": everything was written, but the
+        connection was disturbed when the device was restarted, so it may not have restarted, or
+        it did not take the restart and is still running as before. Check the device, and use
+        connection_restart_device if it did not restart; do not program it again."""
 
         def read_capabilities(device: Device) -> PluginCapabilities | None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
@@ -1518,8 +1532,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "project_set_serial_number"
                 )
         from editor_gui.device_plugins import (
+            PluginConfirmation,
             download_needs_plugin_confirmation,
-            download_overwrites_plugin_config,
+            plugin_confirmation,
         )
 
         if (
@@ -1529,13 +1544,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 device, read_capabilities=read_capabilities
             )
         ):
-            reason = (
-                "the standard download would overwrite the configuration this device keeps only "
-                "in the manufacturer's plugin (its application was converted from pre-ETS4 data), "
-                "so the device would lose its settings"
-                if download_overwrites_plugin_config(device)
-                else "its hardware is marked NoDownloadWithoutPlugin"
-            )
+            reason = {
+                PluginConfirmation.HARDWARE: "its hardware is marked NoDownloadWithoutPlugin",
+                PluginConfirmation.CONFIGURATION: (
+                    "the standard download would overwrite the configuration this device keeps "
+                    "only in the manufacturer's plugin, so the device would lose its settings"
+                ),
+                PluginConfirmation.INCOMPLETE: (
+                    "the plugin may write more to the device than the standard download, which is "
+                    "enough only for a device already programmed with the plugin and not unloaded "
+                    "since"
+                ),
+            }[plugin_confirmation(device)]
             raise ToolError(
                 f"device {nid} must be programmed with the manufacturer's plugin ({reason}); "
                 "pass without_plugin=true only if the user explicitly confirmed programming it anyway"
@@ -1555,7 +1575,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def programmed(result: object) -> dict[str, Any]:
             unconfirmed = getattr(result, "reset_unconfirmed", False)
             return {
-                "status": "not_confirmed" if unconfirmed else "programmed",
+                "status": "not_confirmed"
+                if unconfirmed
+                else _restart_status(result) or "programmed",
                 "node_id": nid,
                 "scope": resolved.name,
             }
@@ -1633,7 +1655,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         completed=True,
                     )
             raise
-        serial = result if isinstance(result, bytes) else None
+        # Of an address download; see OperationsService.
+        serial = (
+            result
+            if isinstance(result, bytes)
+            else getattr(result, "serial_number", None)
+        )
         mac = getattr(result, "mac_address", None)
 
         def record() -> None:
@@ -1866,7 +1893,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         If the target changes after the write, the status is not saved. If waiting for a busy
         project times out after the write, only recording the result is pending. In both cases
         the address WAS programmed. Check the project or Operations. Do not retry the assignment.
-        Another call writes to the bus again. Returns {status, node_id, address}."""
+        Another call writes to the bus again. Returns {status, node_id, address}: ``status`` is
+        "assigned", or "restart_not_confirmed" when the device has the address, but may not have
+        restarted, so it may still be in programming mode: check it before another device gets an
+        address."""
         _ensure_connected()
         device, target, _ = _program_target(node_id, device_address)
         nid = device.node_id
@@ -1877,9 +1907,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         from xknxeditor.download.scope import DownloadScope
 
-        if _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout) is not None:
+        item = _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout)
+        if item is not None:
             return {
-                "status": "assigned",
+                "status": _restart_status(item.result) or "assigned",
                 "node_id": nid,
                 "address": device.individual_address,
             }
@@ -1926,29 +1957,40 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         pass exactly one. Needs an open connection and the device's individual address; a
         securely commissioned device is restarted with its Tool Key. It runs in the editor's
         Operations queue (after the operations already waiting there) and shows in its history.
-        Returns {status: "restarted", node_id}."""
+        Returns {status, node_id}. ``status`` is "restarted", or "restart_not_confirmed" when the
+        restart was sent, but the connection was disturbed, so the device may not have restarted
+        (also when it is the interface of the connection): check it before another restart. A
+        device that does not take the restart is an error."""
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:
             raise ToolError(f"device {device.node_id} has no individual address")
-        if run_queued_action(ctx, device.node_id, "restart", timeout) is None:
+        item = run_queued_action(ctx, device.node_id, "restart", timeout)
+        if item is not None:
+            unconfirmed = item.result
+        else:
             future = ctx.run_locked(lambda: service.restart_device(device))
             if future is None:
                 raise _not_started("the restart")
-            _await(future, timeout, "the restart")
-        return {"status": "restarted", "node_id": device.node_id}
+            unconfirmed = _await(future, timeout, "the restart")
+        return {
+            "status": "restart_not_confirmed"
+            if isinstance(unconfirmed, RestartUnconfirmed)
+            else "restarted",
+            "node_id": device.node_id,
+        }
 
     @tool("destructive", open_world=True, queued=True)
-    def connection_switch_programming_led(
+    def connection_switch_programming_mode(
         on: bool,
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 30.0,
     ) -> dict[str, Any]:
-        """Switch the programming LED of a device on or off over the bus, so the user can see which
-        of several devices it is. Identify it by ``node_id`` OR ``device_address`` (its individual
-        address like "1.0.30"); pass exactly one. Needs an open connection and the device's
-        individual address.
+        """Switch the programming mode of a device on or off over the bus. Its programming LED lights
+        meanwhile, so the user can see which of several devices it is. Identify it by ``node_id`` OR
+        ``device_address`` (its individual address like "1.0.30"); pass exactly one. Needs an open
+        connection and the device's individual address.
 
         While the LED is on, the device is in programming mode. So only one is on at a time
         (switching one on switches the one before off first), and the editor switches it off by
@@ -1958,13 +2000,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device that has one, use connection_program_device with scope OVERWRITE_INDIVIDUAL_ADDRESS.
         Switch it off yourself once the user has found the device.
 
-        ``on`` true is refused while a bus operation runs or waits (connection_operations) and with
-        Block Bus Writes. A securely commissioned device is switched with its Tool Key. ``on`` false switches off what this tool or the user in the editor switched on, not
-        a device whose programming button was pressed. When the device does not confirm it, this is
-        an error and the LED may still be on: connection_status tells it as ``programming_led``.
+        ``on`` true is refused with Block Bus Writes. A securely commissioned device is switched with
+        its Tool Key. ``on`` false switches off what this tool or the user in the editor switched on,
+        not a device whose programming button was pressed. When the device does not confirm it, this
+        is an error and the LED may still be on: connection_status tells it as ``programming_mode``.
 
-        It runs in the editor's Operations queue and shows in its history. Returns {status: "on" or
-        "off", node_id, programming_led} with ``programming_led`` as in connection_status."""
+        It runs in the editor's Operations queue (after the operations already waiting there) and
+        shows in its history. Returns {status: "on" or "off", node_id, programming_mode} with
+        ``programming_mode`` as in connection_status."""
         _ensure_connected()
         device = _device(node_id, device_address)
 
@@ -1973,7 +2016,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return led is not None and led.is_at(device)
 
         if on or noted():
-            kind = "programming_led_on" if on else "programming_led_off"
+            kind = "programming_mode_on" if on else "programming_mode_off"
             address = device.individual_address
             if (
                 run_queued_action(ctx, device.node_id, kind, timeout, address=address)
@@ -1987,12 +2030,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 )
                 if future is None:
-                    raise _not_started("switching the programming LED")
-                _await(future, timeout, "switching the programming LED")
+                    raise _not_started("switching the programming mode")
+                _await(future, timeout, "switching the programming mode")
         return {
             "status": "on" if on else "off",
             "node_id": device.node_id,
-            "programming_led": _programming_led(),
+            "programming_mode": _programming_led(),
         }
 
     @tool("destructive", open_world=True, queued=True)

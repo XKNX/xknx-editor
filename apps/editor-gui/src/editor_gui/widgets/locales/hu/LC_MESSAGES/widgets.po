@@ -112,6 +112,12 @@ msgstr "Létrehozás és összekapcsolás"
 msgid "Link Group Address"
 msgstr "Csoportcím összekapcsolása"
 
+msgid "Only fitting group addresses"
+msgstr "Csak az illeszkedő csoportcímek"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, az objektum mérete {object_size}"
+
 msgid "<differs>"
 msgstr "<eltér>"
 
@@ -380,3 +386,6 @@ msgstr "Túl hosszú: {length}/{limit}. A mentéshez rövidítse le a szöveget.
 
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Nem változott, a szöveg még mindig túl hosszú volt: {length}/{limit}."
+
+msgid "The parameters of the device hide this group object at the moment."
+msgstr "Az eszköz paraméterei jelenleg elrejtik ezt a kommunikációs objektumot."

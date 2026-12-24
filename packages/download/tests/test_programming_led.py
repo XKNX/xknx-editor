@@ -6,6 +6,7 @@ real."""
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 import pytest
@@ -14,7 +15,7 @@ from xknx.telegram import IndividualAddress, apci
 
 from xknxeditor.download import (
     ProgrammingModeNotSwitchable,
-    switch_programming_led,
+    switch_programming_mode,
 )
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.errors import ProgrammingModeError
@@ -25,6 +26,8 @@ _ADDRESS = IndividualAddress("1.1.9")
 _NEIGHBOUR = IndividualAddress("1.1.10")
 _KEY = bytes(range(16))
 _MASKS = pytest.mark.parametrize("mask", [0x0705, 0x07B0], ids=["memory", "property"])
+# As the editor's button does it.
+_switch = partial(switch_programming_mode, verify=True)
 
 
 def _device(mask: int, *, secured: bool = False, **options: Any) -> Device:
@@ -63,9 +66,7 @@ async def test_the_led_goes_on_and_off_at_one_device(mask: int, secured: bool) -
     neighbour = Device(_NEIGHBOUR, bytes(6), mask=mask)
     bus = AddressBus(device, neighbour)
     for on in (True, False):
-        await switch_programming_led(
-            bus.xknx, _ADDRESS, on, security=_security(secured)
-        )
+        await _switch(bus.xknx, _ADDRESS, on, security=_security(secured))
         assert device.state == (str(_ADDRESS), on)
         assert not neighbour.in_programming_mode
     assert len(_switched(bus)) == 2
@@ -78,9 +79,9 @@ async def test_the_other_bits_of_the_octet_stay() -> None:
     device = _device(0x0705)
     device.memory[0x60] = 0x2E
     bus = AddressBus(device)
-    await switch_programming_led(bus.xknx, _ADDRESS, True)
+    await _switch(bus.xknx, _ADDRESS, True)
     assert device.memory[0x60] == 0xAF
-    await switch_programming_led(bus.xknx, _ADDRESS, False)
+    await _switch(bus.xknx, _ADDRESS, False)
     assert device.memory[0x60] == 0x2E
 
 
@@ -89,9 +90,7 @@ async def test_a_type_without_a_known_programming_mode_gets_nothing() -> None:
     bus = AddressBus(_device(0x5FFF))
     noted: list[bool] = []
     with pytest.raises(ProgrammingModeNotSwitchable, match=r"1\.1\.9.*MV-5FFF"):
-        await switch_programming_led(
-            bus.xknx, _ADDRESS, True, before_write=lambda: noted.append(True)
-        )
+        await _switch(bus.xknx, _ADDRESS, True, before_write=lambda: noted.append(True))
     assert not noted
     assert not _switched(bus)
     await bus.assert_closed()
@@ -116,8 +115,28 @@ async def test_a_device_that_does_not_switch_is_no_success(
 
     monkeypatch.setattr(bus, "_value", keeps)
     with pytest.raises(ProgrammingModeError, match="did not switch"):
-        await switch_programming_led(bus.xknx, _ADDRESS, True)
+        await _switch(bus.xknx, _ADDRESS, True)
     await bus.assert_closed()
+
+
+@_MASKS
+@pytest.mark.usefixtures("clock")
+async def test_it_is_read_back_only_when_asked_for(mask: int) -> None:
+    """An address download sends no more than it has to."""
+
+    async def after_the_write(verify: bool) -> list[object]:
+        bus = AddressBus(_device(mask))
+        await switch_programming_mode(bus.xknx, _ADDRESS, True, verify=verify)
+        sent = [what for _to, what in bus.sent]
+        (written,) = _switched(bus)
+        return [
+            what
+            for what in sent[sent.index(written) + 1 :]
+            if isinstance(what, apci.MemoryRead | apci.PropertyValueRead)
+        ]
+
+    assert len(await after_the_write(True)) == 1
+    assert await after_the_write(False) == []
 
 
 @_MASKS
@@ -125,7 +144,7 @@ async def test_a_device_that_does_not_switch_is_no_success(
 async def test_the_write_is_announced_before_it_goes_out(mask: int) -> None:
     bus = AddressBus(_device(mask))
     written: list[int] = []
-    await switch_programming_led(
+    await _switch(
         bus.xknx,
         _ADDRESS,
         True,
@@ -141,9 +160,7 @@ async def test_a_missing_device_is_told_and_nothing_was_announced(mask: int) -> 
     bus = AddressBus(device)
     noted: list[bool] = []
     with pytest.raises(ManagementConnectionError):
-        await switch_programming_led(
-            bus.xknx, _ADDRESS, True, before_write=lambda: noted.append(True)
-        )
+        await _switch(bus.xknx, _ADDRESS, True, before_write=lambda: noted.append(True))
     assert not noted
     await bus.assert_closed()
 
@@ -152,7 +169,7 @@ async def test_a_missing_device_is_told_and_nothing_was_announced(mask: int) -> 
 @pytest.mark.usefixtures("clock")
 async def test_a_lost_connection_at_every_step_is_no_success(mask: int) -> None:
     whole = AddressBus(_device(mask))
-    await switch_programming_led(whole.xknx, _ADDRESS, True)
+    await _switch(whole.xknx, _ADDRESS, True)
     for step in range(1, whole.frames):
         device = _device(mask)
         bus = AddressBus(device)
@@ -161,7 +178,7 @@ async def test_a_lost_connection_at_every_step_is_no_success(mask: int) -> None:
             bus.lose_the_connection() if number == step else None
         )
         try:
-            await switch_programming_led(
+            await _switch(
                 bus.xknx,
                 _ADDRESS,
                 True,

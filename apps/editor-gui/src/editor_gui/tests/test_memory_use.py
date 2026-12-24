@@ -4,7 +4,13 @@ from __future__ import annotations
 
 import pytest
 
-from editor_gui.memory_use import MemoryUse, memory_use, normalized
+from editor_gui import memory_use as module
+from editor_gui.memory_use import (
+    MemoryUse,
+    applications_now,
+    memory_use,
+    normalized,
+)
 
 _MB = 1_000_000
 
@@ -36,6 +42,28 @@ def test_automatic_follows_the_free_memory(
 
 def test_automatic_without_knowing_the_free_memory_keeps_a_moderate_amount() -> None:
     assert memory_use("automatic", None) == MemoryUse(1_000 * _MB, 3)
+
+
+@pytest.mark.parametrize(
+    ("free_mb", "most_mb", "now_mb"),
+    [
+        # Nothing taken yet: what a start with this much free memory gives.
+        (8_000, 0, 2_000),
+        # Other programs took the memory: no more than the most so far and a little.
+        (200, 1_000, 1_050),
+        (0, 1_000, 1_000),
+        # Never less than the floor.
+        (100, 50, 256),
+        # The free memory cannot be read: the budget of the start stays.
+        (None, 0, 4_000),
+    ],
+)
+def test_automatic_grows_by_a_share_of_what_is_free_now(
+    monkeypatch: pytest.MonkeyPatch, free_mb: int | None, most_mb: int, now_mb: int
+) -> None:
+    free = None if free_mb is None else free_mb * _MB
+    monkeypatch.setattr(module, "available_memory", lambda: free)
+    assert applications_now(most_mb * _MB) == now_mb * _MB
 
 
 @pytest.mark.parametrize("value", [None, "", "huge", 3])

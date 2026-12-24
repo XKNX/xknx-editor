@@ -43,6 +43,12 @@ msgstr "Esta localização está numa unidade de rede:\n{home}\n\nOs ficheiros d
 msgid "Use a Local Copy"
 msgstr "Utilizar uma Cópia Local"
 
+msgid "Folder Not Writable"
+msgstr "Pasta sem Permissão de Escrita"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "O editor não consegue escrever nesta pasta:\n{folder}\n\nEscolha outra pasta para o projeto."
+
 msgid "Two Versions of the Project"
 msgstr "Duas Versões do Projeto"
 
@@ -1663,8 +1669,14 @@ msgstr "Mais Temas…"
 msgid "Panels"
 msgstr "Painéis"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Pesquisar comandos, configurações, painéis, dispositivos e endereços de grupo"
+msgid "Search commands, settings, panels and the project"
+msgstr "Pesquisar em comandos, configurações, painéis e no projeto"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "mais {count} resultado"
+msgstr[1] "mais {count} de resultados"
+msgstr[2] "mais {count} resultados"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Mostrar também os textos dos dados do produto (parâmetros, objetos de grupo) em {language}?"

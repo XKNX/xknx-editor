@@ -23,9 +23,12 @@ from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.replace_file import replace_file_question
 from editor_gui.widgets.tables import (
     begin_data_table,
+    data_table_headers,
     freeze_header,
+    row_selectable,
     table_header,
     table_header_menu,
+    text_table_height,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from xknxeditor.proj.core.whole_file import write_whole_text
@@ -33,7 +36,10 @@ from xknxeditor.recover import RecoveryEffort
 from xknxeditor.recover.recover import STAGE_GROUP_COMMUNICATION, STAGE_PARAMETERS
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from editor_gui.plugins.recover.service import RecoverService
+    from editor_gui.plugins.recover.unanswered import ScannedDevice
 
 
 def _stage_label(stage: str) -> str:
@@ -74,8 +80,13 @@ def _label(text: str, field_width: float, *, first: bool = False) -> None:
 class RecoverPanel:
     """Renders the recover window contents against a :class:`RecoverService`."""
 
-    def __init__(self, service: RecoverService) -> None:
+    def __init__(
+        self,
+        service: RecoverService,
+        on_open_device: Callable[[int], None] = lambda _node_id: None,
+    ) -> None:
         self._service = service
+        self._on_open_device = on_open_device
         self._start = "1.1.1"
         self._end = "1.1.20"
         self._save_dialog: file_dialogs.SaveFileDialog | None = None
@@ -87,6 +98,8 @@ class RecoverPanel:
         # The height the action row took in the last frame: it goes on in a second row where the
         # window is narrow.
         self._actions_h = 0.0
+        # The same of the lists of devices that did not answer or could not be read.
+        self._lists_h = 0.0
         self._versions_address: str | None = None
         self._versions_requested = False
 
@@ -103,6 +116,7 @@ class RecoverPanel:
         imgui.separator()
         self._render_status()
         self._render_results()
+        self._render_scan_lists()
         self._render_actions()
         self._render_other_versions()
         self._render_replace_question()
@@ -209,8 +223,10 @@ class RecoverPanel:
             | imgui.TableFlags_.reorderable
             | imgui.TableFlags_.scroll_y
         )
-        # The table scrolls under its header and leaves room for the actions below it.
-        height = imgui.get_content_region_avail().y - self._actions_height()
+        # The table scrolls under its header and leaves room for the lists and actions below it.
+        height = (
+            imgui.get_content_region_avail().y - self._lists_h - self._actions_height()
+        )
         size = imgui.ImVec2(0.0, max(height, px(120.0)))
         if not begin_data_table("##recover_results", 6, flags, size):
             return
@@ -284,6 +300,76 @@ class RecoverPanel:
                     self._versions_address = entry.address
                     self._versions_requested = True
                 imgui.end_disabled()
+        imgui.end_table()
+
+    def _render_scan_lists(self) -> None:
+        """What the last scan tells besides the devices it read: whether it covered the range, the
+        devices of the project that did not answer, and those that could not be read."""
+        report = self._service.scan_report()
+        top = imgui.get_cursor_pos_y()
+        if report is not None:
+            if not report.complete:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(S.SCAN_PARTIAL)
+                if report.interrupted:
+                    imgui.text_wrapped(S.SCAN_INTERRUPTED)
+                imgui.pop_style_color()
+            lists = self._service.scan_lists()
+            self._render_scan_list(
+                "silent", S.SILENT_TITLE, S.SILENT_HINT, lists.silent
+            )
+            self._render_scan_list(
+                "unreadable", S.UNREADABLE_TITLE, S.UNREADABLE_HINT, lists.unreadable
+            )
+        self._lists_h = imgui.get_cursor_pos_y() - top
+
+    def _render_scan_list(
+        self, key: str, title: str, hint: str, devices: tuple[ScannedDevice, ...]
+    ) -> None:
+        """One list of devices by address and name; a click opens the device."""
+        if not devices:
+            return
+        imgui.separator_text(title % {"count": len(devices)})
+        imgui.text_wrapped(hint)
+        notes = key == "silent"
+        flags = (
+            imgui.TableFlags_.borders_inner
+            | imgui.TableFlags_.sizing_stretch_prop
+            | imgui.TableFlags_.resizable
+            | imgui.TableFlags_.scroll_y
+        )
+        # Up to five devices; more are scrolled to.
+        height = text_table_height(min(len(devices), 5))
+        if not begin_data_table(
+            f"##recover_{key}", 3 if notes else 2, flags, imgui.ImVec2(0.0, height)
+        ):
+            return
+        imgui.table_setup_column(S.COL_ADDRESS, 0, 1.0)
+        imgui.table_setup_column(S.COL_NAME, 0, 3.0)
+        if notes:
+            imgui.table_setup_column(S.COL_NOTE, 0, 5.0)
+        data_table_headers()
+        clipper = imgui.ListClipper()
+        clipper.begin(len(devices))
+        while clipper.step():
+            for index in range(clipper.display_start, clipper.display_end):
+                device = devices[index]
+                imgui.table_next_row()
+                imgui.table_set_column_index(0)
+                if device.node_id is None:
+                    imgui.text(device.address)
+                elif row_selectable(
+                    f"{device.address}##{key}{device.node_id}",
+                    False,
+                    imgui.SelectableFlags_.span_all_columns,
+                )[0]:
+                    self._on_open_device(device.node_id)
+                imgui.table_set_column_index(1)
+                text_clipped_tooltip(device.name)
+                if notes:
+                    imgui.table_set_column_index(2)
+                    if not device.programmed:
+                        text_clipped_tooltip(S.SILENT_NOT_PROGRAMMED)
         imgui.end_table()
 
     def _render_other_versions(self) -> None:

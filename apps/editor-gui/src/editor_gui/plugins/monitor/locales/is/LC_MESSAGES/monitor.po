@@ -499,3 +499,27 @@ msgstr "Ekki sent: varið hópvistfang er þar á meðal (Stillingar > Tenging)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Varið hópvistfang: ekkert er sent á það (Stillingar > Tenging)"
+
+msgid "Only Group Address {address}"
+msgstr "Aðeins hópvistfang {address}"
+
+msgid "Only Device {address}"
+msgstr "Aðeins tæki {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Fela hópvistfang {address}"
+
+msgid "Hide Device {address}"
+msgstr "Fela tæki {address}"
+
+msgid "Only: {address}"
+msgstr "Aðeins: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Falið: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Smelltu til að fjarlægja þessa síu"
+
+msgid "Remove Address Filters"
+msgstr "Fjarlægja vistfangasíur"

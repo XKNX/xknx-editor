@@ -64,6 +64,7 @@ class ProjectInfoPanel:
         on_rename: Callable[[str], None] | None = None,
         on_set_password: Callable[[str | None], None] | None = None,
         needs_password: Callable[[], bool] = lambda: False,
+        history_needs_password: Callable[[], bool] = lambda: False,
         get_certificates: Callable[[], list[tuple[bytes, str]]] | None = None,
         on_remove_certificate: Callable[[bytes], bool] | None = None,
         on_add_certificate: Callable[[], None] | None = None,
@@ -82,6 +83,7 @@ class ProjectInfoPanel:
         self._on_rename = on_rename
         self._on_set_password = on_set_password
         self._needs_password = needs_password
+        self._history_needs_password = history_needs_password
         self._name_buffer = ""
         self._name_editing = False
         self._password_dialog_open = False
@@ -325,15 +327,21 @@ class ProjectInfoPanel:
         if info.password_protected:
             same_line_if_fits(button_width(S.PROJECT_REMOVE_PASSWORD))
             # A project with KNX Secure data keeps its password: its keys are only protected by it.
-            required = self._needs_password()
-            imgui.begin_disabled(required)
+            reason = (
+                S.PROJECT_PASSWORD_REQUIRED
+                if self._needs_password()
+                else S.PROJECT_PASSWORD_REQUIRED_BY_HISTORY
+                if self._history_needs_password()
+                else ""
+            )
+            imgui.begin_disabled(bool(reason))
             if imgui.button(S.PROJECT_REMOVE_PASSWORD):
                 self._on_set_password(None)
             imgui.end_disabled()
-            if required and imgui.is_item_hovered(
+            if reason and imgui.is_item_hovered(
                 imgui.HoveredFlags_.allow_when_disabled
             ):
-                imgui.set_tooltip(S.PROJECT_PASSWORD_REQUIRED)
+                imgui.set_tooltip(reason)
 
     def _render_password_dialog(self) -> None:
         if self._password_dialog_open:
