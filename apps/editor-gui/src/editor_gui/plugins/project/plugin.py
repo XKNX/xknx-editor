@@ -667,6 +667,7 @@ class ProjectPlugin:
         self._spaces_panel = SpacesPanel(
             get_buildings_view=api.project.buildings_view,
             on_select_device_id=self._select_device_by_id,
+            take_requested=api.project.take_requested_building_element,
             on_create_function=api.project.create_function,
             on_remove_function=api.project.remove_function,
             on_move_function=api.project.move_function,

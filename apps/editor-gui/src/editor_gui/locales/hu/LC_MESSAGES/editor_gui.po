@@ -1735,8 +1735,13 @@ msgstr "További témák…"
 msgid "Panels"
 msgstr "Panelek"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Parancsok, beállítások, panelek, eszközök és csoportcímek keresése"
+msgid "Search commands, settings, panels and the project"
+msgstr "Keresés a parancsokban, beállításokban, panelekben és a projektben"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "további {count} találat"
+msgstr[1] "további {count} találat"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "A termékadatok szövegei (paraméterek, csoportobjektumok) is ezen a nyelven jelenjenek meg: {language}?"

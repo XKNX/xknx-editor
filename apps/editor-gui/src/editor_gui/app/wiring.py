@@ -22,7 +22,7 @@ from editor_gui.app.layout import (
     _DOCK_TAB_ORDER,  # pyright: ignore[reportPrivateUsage]
     _dock_window_name,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.app.palette import PaletteItem
+from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.settings_pages import (
     _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
@@ -481,9 +481,10 @@ class WiringMixin(Declared):
         self._palette_query = ""
         self._palette_index = 0
         self._palette_focus = False
-        # The open project's devices and group addresses in the palette, by project state.
-        self._palette_project_items: tuple[tuple[int, int], list[PaletteItem]] = (
-            (-1, -1),
+        self._palette_search = PaletteSearch()
+        # What the palette lists of the open project, by project state and language.
+        self._palette_project_items: tuple[tuple[int, int, str], list[PaletteItem]] = (
+            (-1, -1, ""),
             [],
         )
 

@@ -155,7 +155,10 @@ class BaseStrings:
 
     @property
     def PALETTE_HINT(self) -> str:
-        return _("Search commands, settings, panels, devices and group addresses")
+        return _("Search commands, settings, panels and the project")
+
+    def PALETTE_MORE(self, count: int) -> str:
+        return _.plural("{count} more match", "{count} more matches", count)
 
     @property
     def PALETTE_NO_MATCH(self) -> str:
