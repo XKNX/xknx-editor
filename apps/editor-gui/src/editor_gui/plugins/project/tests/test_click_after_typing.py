@@ -1,4 +1,4 @@
-"""A value typed in a parameter field is stored when another device is clicked in the tree, also
+"""A value typed in a field is stored when another device is clicked in the tree, also
 with so little memory that the click releases the device it was typed for, and its evaluation in
 the background takes longer than the window waits."""
 
@@ -14,8 +14,20 @@ from imgui_bundle import imgui
 
 from editor_gui import device as device_module
 from editor_gui.plugins.project import device_loading
+from editor_gui.plugins.project.service_mixins.security_rules import IpSecureSettings
+from editor_gui.plugins.project.ui import configure
 
 from ._parameter_window import OTHER, application, open_window
+
+
+def _evaluated_slowly(monkeypatch: pytest.MonkeyPatch) -> None:
+    evaluate = device_module._new_dynamic_ui
+
+    def slowly(*args: object) -> object:
+        time.sleep(0.05)
+        return evaluate(*args)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(device_module, "_new_dynamic_ui", slowly)
 
 
 @pytest.mark.parametrize("tree_first", [True, False])
@@ -52,13 +64,7 @@ def test_a_click_in_the_tree_stores_what_was_typed(
         window.select(a)
         window.type(window.field(a, OTHER), "7")
 
-        evaluate = device_module._new_dynamic_ui
-
-        def slowly(*args: object) -> object:
-            time.sleep(0.05)
-            return evaluate(*args)  # pyright: ignore[reportArgumentType]
-
-        monkeypatch.setattr(device_module, "_new_dynamic_ui", slowly)
+        _evaluated_slowly(monkeypatch)
         monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.0)
         row = next(label for label in window.rects if "Device B" in label)
         left, top, _right, bottom = window.rects[row]
@@ -72,3 +78,42 @@ def test_a_click_in_the_tree_stores_what_was_typed(
         selected = window.project.selected_device
         assert selected is not None and selected.node_id == b
         assert window.values(OTHER) == ["7", "0"]
+
+
+@pytest.mark.parametrize(
+    ("field", "stored"),
+    [
+        ("##ip_secure_commissioning_password", ("commissioning_password", "new")),
+        ("##additional_name:1", (1, "name", "new")),
+    ],
+)
+def test_a_click_in_the_tree_stores_what_was_typed_in_the_device_panel(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field: str,
+    stored: tuple[object, ...],
+) -> None:
+    """Its KNX IP Secure settings and additional addresses are only drawn for a loaded device.
+    The editor, which would hold the device too, is behind another tab."""
+    with open_window(tmp_path, monkeypatch) as window:
+        app = application()
+        a, b = window.add("Device A", app), window.add("Device B", app)
+        window.project.set_resident_devices(1)
+        panel = window.panel
+        edits: list[tuple[object, ...]] = []
+        panel._get_ip_secure = lambda _d: IpSecureSettings("auth", "comm", False, [])
+        panel._on_ip_secure_change = lambda d, *edit: edits.append((d.node_id, *edit))
+        panel._get_additional_address_count = lambda _d: 2
+        panel._on_additional_address_change = lambda d, *edit: edits.append(
+            (d.node_id, *edit)
+        )
+        monkeypatch.setattr(configure, "collapsing_header", lambda *_a, **_k: True)
+        window.draw = panel.render_device
+        window.select(a)
+        window.frames(3)
+        window.type(field, "new")
+        monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.0)
+        _evaluated_slowly(monkeypatch)
+        window.project.set_multi_selection(b, [b])
+        window.frames(4)
+        assert edits == [(a, *stored)]

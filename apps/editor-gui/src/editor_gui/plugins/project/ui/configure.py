@@ -807,6 +807,9 @@ class ConfigurePanel:
             self._render_ip_secure(device)
 
     def _ready(self, device: Device) -> bool:
+        if self._holding:
+            # Still shown for a field to store its edit: that field has to be drawn now.
+            return True
         return self._application_ready is None or self._application_ready(device)
 
     def _channel_menu(self, device: Device) -> Callable[[str], None] | None:
@@ -1491,8 +1494,8 @@ class ConfigurePanel:
             return
         self._render_native_confirmation(device)
         # Each is asked for: those selected together are compared, so all their parameters are
-        # needed. A device held for a field to store its edit has to show that field now.
-        if not self._holding and not all([self._ready(d) for d in joint]):
+        # needed.
+        if not all([self._ready(d) for d in joint]):
             _render_loading_application()
             return
 

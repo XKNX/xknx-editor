@@ -3151,6 +3151,7 @@ class ProjectService(
                     rebuilt.dynamic_ui  # noqa: B018 - evaluates it
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
+                self._forget_replaced(d)
                 return
 
     def _shown_in_editor(self, node_id: int, app: Application | None) -> bool:
@@ -3966,6 +3967,10 @@ class ProjectService(
             )
             self._devices_cache = devices
             self._object_index = None
+            reused = {id(d) for d in devices}
+            for old in previous.values():
+                if id(old) not in reused:
+                    self._forget_replaced(old)
             self._unloaded_devices = unloaded
             self._devices_cache_version = self._version
         return self._devices_cache

@@ -93,6 +93,14 @@ class NavigationMixin(Declared):
         # By the object: a device built again may be used after the one it replaced.
         self._dynui_used[id(device)] = device
 
+    def _forget_replaced(self, device: Device) -> None:
+        """Keep nothing of a device that was built again: many edits in one frame (an MCP batch)
+        would else keep an evaluation each until the next one."""
+        device.dynamic_ui_used = None
+        self._dynui_used.pop(id(device), None)
+        self._dynui_idle.pop(id(device), None)
+        device.release_dynamic_ui()
+
     def release_unused_dynamic_ui(self) -> None:
         """Release the evaluated parameters of the devices outside the selection and its last
         viewed devices that nothing used in a whole frame (call once per frame, on the UI thread).
@@ -106,7 +114,7 @@ class NavigationMixin(Declared):
         # just taken: work on a copy, so it never changes size while it is iterated.
         idle = dict(list(used.items()))
         keep = {*self._dynui_lru, *self._selected_node_ids}
-        unused = [d for key, d in self._dynui_idle.items() if key not in idle]
+        unused = [d for key, d in list(self._dynui_idle.items()) if key not in idle]
         current = {id(d) for d in self._devices_cache or ()} if unused else set[int]()
         for device in unused:
             if device.node_id in keep and id(device) in current:
