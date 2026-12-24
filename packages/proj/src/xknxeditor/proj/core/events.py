@@ -1324,6 +1324,11 @@ class SyncDeviceComObjects(Event):
             str(row[0]): row_id
             for row, row_id in zip(to_add, self.added_ids, strict=False)
         }
+        kept = {q: co for q, co in existing_by_qual.items() if q in target_refs}
+        renumbered = self._take_misnumbered(session, ids, kept)
+        for snap in renumbered:
+            if snap["id"] is not None:
+                _restore_com_object(session, self.device_id, snap)
         # First the objects with an id, so that a new one does not get it.
         to_add.sort(key=lambda row: row[0] not in ids)
         new_cos: list[ComObject] = []
@@ -1337,6 +1342,9 @@ class SyncDeviceComObjects(Event):
             session.add(co)
             new_cos.append(co)
         session.flush()
+        for snap in renumbered:
+            if snap["id"] is None:
+                _restore_com_object(session, self.device_id, snap)
         self.object_ids = {**ids, **{co.ref_id: co.id for co in new_cos}}
         session.expire(device, ["com_objects"])
         self.added_ids = [co.id for co in new_cos]
@@ -1368,6 +1376,33 @@ class SyncDeviceComObjects(Event):
             self.cleared,
             also=(self.device_id,) if self.added_ids or self.removed else (),
         )
+
+    def _take_misnumbered(
+        self, session: Session, ids: dict[str, int], kept: dict[str, ComObject]
+    ) -> list[dict[str, Any]]:
+        """Remove the group objects a calculation since the undo has shown with another id than
+        later steps name them by (``ids``), or with the id of another one. Returns them as
+        :func:`_restore_com_object` adds them again, with the right id or ``None`` for a new one.
+        An id that another device has is not freed: the redo fails, or a later step would
+        change that device."""
+        by_id = {co.id: co for co in kept.values()}
+        new_ids: dict[int, int | None] = {}
+        for ref, row_id in ids.items():
+            shown = kept.get(ref)
+            if shown is not None and shown.id == row_id:
+                continue
+            if row_id in by_id:
+                new_ids.setdefault(row_id, None)
+            if shown is not None:
+                new_ids[shown.id] = row_id
+        taken = [
+            {**_snapshot_com_object(by_id[old]), "id": new}
+            for old, new in new_ids.items()
+        ]
+        for old in new_ids:
+            session.delete(by_id[old])
+        session.flush()
+        return taken
 
     def changes_links(self, session: Session, *, undo: bool) -> bool:
         """Whether applying (or undoing) the event now changes a link: it removes a linked
