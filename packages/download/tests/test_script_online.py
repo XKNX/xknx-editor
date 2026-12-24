@@ -520,6 +520,10 @@ def test_wrong_arguments_send_nothing(
     call: str,
     error: str | None,
 ) -> None:
+    # The texts of .NET come in the language of the system.
+    monkeypatch.setattr(
+        "xknxeditor.prod.script.compat.runtime.system_locale", lambda: "en-US"
+    )
     device = _EncodingDevice()
     memory, properties = dict(device.memory), dict(device.properties)
     host, _ = _host(loop, monkeypatch, device)
