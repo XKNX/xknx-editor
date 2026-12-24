@@ -6081,14 +6081,14 @@ msgstr "Połączone: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pary, które mają już wspólny adres grupowy, są pomijane, chyba że podasz nowy."
 
-msgid "Switch Programming LED On"
-msgstr "Włącz diodę programowania"
+msgid "Switch Programming Mode On"
+msgstr "Włącz tryb programowania"
 
-msgid "Switch Programming LED Off"
-msgstr "Wyłącz diodę programowania"
+msgid "Switch Programming Mode Off"
+msgstr "Wyłącz tryb programowania"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Dioda programowania świeci i zgaśnie za {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Urządzenie jest w trybie programowania, jego dioda programowania świeci. Zakończy się to za {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła. Jeśli nadal świeci, urządzenie może przejąć następny przydzielany adres indywidualny. Sprawdź diodę na urządzeniu."

@@ -5948,14 +5948,14 @@ msgstr "已链接：{addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"
 
-msgid "Switch Programming LED On"
-msgstr "打开编程 LED"
+msgid "Switch Programming Mode On"
+msgstr "开启编程模式"
 
-msgid "Switch Programming LED Off"
-msgstr "关闭编程 LED"
+msgid "Switch Programming Mode Off"
+msgstr "关闭编程模式"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "编程 LED 已亮起，将在 {time} 后熄灭。"
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "设备处于编程模式，其编程 LED 已亮起。将在 {time} 后结束。"
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} 未确认其编程 LED 已熄灭。如果它仍然亮着，该设备可能会接收下一个分配的物理地址。请检查设备上的 LED。"

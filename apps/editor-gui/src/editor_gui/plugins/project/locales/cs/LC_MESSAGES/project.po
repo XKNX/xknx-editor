@@ -6081,14 +6081,14 @@ msgstr "Propojeno: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, které už sdílejí skupinovou adresu, se vynechají, pokud nezadáte novou."
 
-msgid "Switch Programming LED On"
-msgstr "Zapnout programovací LED"
+msgid "Switch Programming Mode On"
+msgstr "Zapnout programovací režim"
 
-msgid "Switch Programming LED Off"
-msgstr "Vypnout programovací LED"
+msgid "Switch Programming Mode Off"
+msgstr "Vypnout programovací režim"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programovací LED svítí a zhasne za {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Zařízení je v programovacím režimu, jeho programovací LED svítí. Skončí za {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud ještě svítí, může zařízení převzít příští přidělenou individuální adresu. Zkontrolujte LED na zařízení."

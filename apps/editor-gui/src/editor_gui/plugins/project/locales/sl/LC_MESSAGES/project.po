@@ -6172,14 +6172,14 @@ msgstr "Povezano: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pari, ki že imajo skupen skupinski naslov, se izpustijo, razen če vnesete novega."
 
-msgid "Switch Programming LED On"
-msgstr "Vklopi LED za programiranje"
+msgid "Switch Programming Mode On"
+msgstr "Vklopi način programiranja"
 
-msgid "Switch Programming LED Off"
-msgstr "Izklopi LED za programiranje"
+msgid "Switch Programming Mode Off"
+msgstr "Izklopi način programiranja"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "LED za programiranje sveti in ugasne čez {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Naprava je v načinu programiranja, njena LED za programiranje sveti. Konča se čez {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če še sveti, lahko naprava prevzame naslednji dodeljeni fizični naslov. Preverite LED na napravi."

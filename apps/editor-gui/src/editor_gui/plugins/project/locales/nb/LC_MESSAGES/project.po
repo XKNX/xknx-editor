@@ -6017,14 +6017,14 @@ msgstr "Koblet: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par som allerede deler en gruppeadresse, utelates med mindre du angir en ny."
 
-msgid "Switch Programming LED On"
-msgstr "Slå på programmerings-LED"
+msgid "Switch Programming Mode On"
+msgstr "Slå på programmeringsmodus"
 
-msgid "Switch Programming LED Off"
-msgstr "Slå av programmerings-LED"
+msgid "Switch Programming Mode Off"
+msgstr "Slå av programmeringsmodus"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programmerings-LED-en lyser og slukker om {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Enheten er i programmeringsmodus, og programmerings-LED-en lyser. Dette avsluttes om {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} bekreftet ikke at programmerings-LED-en er av. Hvis den fortsatt lyser, kan enheten ta den neste individuelle adressen som tildeles. Kontroller LED-en på enheten."

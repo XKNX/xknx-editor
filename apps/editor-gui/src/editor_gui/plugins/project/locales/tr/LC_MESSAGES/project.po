@@ -6017,14 +6017,14 @@ msgstr "Bağlı: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Zaten ortak bir grup adresi olan çiftler, yeni bir adres girmediğiniz sürece atlanır."
 
-msgid "Switch Programming LED On"
-msgstr "Programlama LED'ini Aç"
+msgid "Switch Programming Mode On"
+msgstr "Programlama Modunu Aç"
 
-msgid "Switch Programming LED Off"
-msgstr "Programlama LED'ini Kapat"
+msgid "Switch Programming Mode Off"
+msgstr "Programlama Modunu Kapat"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programlama LED'i yanıyor ve {time} sonra sönecek."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Cihaz programlama modunda ve programlama LED'i yanıyor. {time} sonra sona erecek."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Hâlâ yanıyorsa cihaz, atanacak bir sonraki bireysel adresi alabilir. Cihazdaki LED'i kontrol edin."

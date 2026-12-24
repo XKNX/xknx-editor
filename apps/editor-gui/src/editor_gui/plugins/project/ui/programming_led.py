@@ -25,16 +25,24 @@ class ProgrammingLedActions:
 def programming_led_button(
     actions: ProgrammingLedActions, device: Device, *, first: bool
 ) -> None:
-    """Switches the device's LED on, or off again while the editor has it on. It waits in the queue
-    while another operation runs, as the actions beside it do."""
+    """Puts the device into programming mode, which its LED shows, or ends it again: it is
+    highlighted meanwhile. It waits in the queue while another operation runs, as the actions
+    beside it do."""
     led = actions.current()
     on = led is not None and led.is_at(device)
-    label = S.BTN_PROGRAMMING_LED_OFF if on else S.BTN_PROGRAMMING_LED_ON
+    label = S.BTN_PROGRAMMING_MODE
     if not first:
         same_line_if_fits(button_width(label))
     imgui.begin_disabled(not on and not device.individual_address)
+    if on:
+        tint = status_color("warning")
+        imgui.push_style_color(
+            imgui.Col_.button, imgui.ImVec4(tint.x, tint.y, tint.z, 0.35)
+        )
     if imgui.button(label):
         actions.switch(device, not on)
+    if on:
+        imgui.pop_style_color()
     imgui.end_disabled()
 
 

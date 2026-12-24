@@ -4964,16 +4964,22 @@ class ProjectStrings:
         return _("Restart")
 
     @property
+    def BTN_PROGRAMMING_MODE(self) -> str:
+        return _("Programming Mode")
+
+    @property
     def BTN_PROGRAMMING_LED_ON(self) -> str:
-        return _("Switch Programming LED On")
+        return _("Switch Programming Mode On")
 
     @property
     def BTN_PROGRAMMING_LED_OFF(self) -> str:
-        return _("Switch Programming LED Off")
+        return _("Switch Programming Mode Off")
 
     @property
     def PROGRAMMING_LED_IS_ON(self) -> str:
-        return _("The programming LED is on and goes off in {time}.")
+        return _(
+            "The device is in programming mode, its programming LED is on. This ends in {time}."
+        )
 
     @property
     def PROGRAMMING_LED_UNCONFIRMED(self) -> str:

@@ -6051,14 +6051,14 @@ msgstr "Gekoppeld: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paren die al een groepsadres delen, worden overgeslagen, tenzij u een nieuw adres invoert."
 
-msgid "Switch Programming LED On"
-msgstr "Programmeer-LED inschakelen"
+msgid "Switch Programming Mode On"
+msgstr "Programmeermodus inschakelen"
 
-msgid "Switch Programming LED Off"
-msgstr "Programmeer-LED uitschakelen"
+msgid "Switch Programming Mode Off"
+msgstr "Programmeermodus uitschakelen"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "De programmeer-LED brandt en gaat uit over {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Het apparaat staat in de programmeermodus en de programmeer-LED brandt. Dit eindigt over {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als die nog brandt, kan het apparaat het volgende individuele adres overnemen dat wordt toegewezen. Controleer de LED op het apparaat."

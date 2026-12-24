@@ -252,17 +252,17 @@ def test_the_button_switches_and_the_view_says_so(
         assert not clicks.items
 
     with imgui_screen():
-        frame(device, S.BTN_PROGRAMMING_LED_ON)
+        frame(device, S.BTN_PROGRAMMING_MODE)
         assert switched == [(device.node_id, True)] and texts == []
         editor.finish(editor.queue_on(device))
-        frame(device, S.BTN_PROGRAMMING_LED_OFF)
+        frame(device, S.BTN_PROGRAMMING_MODE)
         assert switched[1:] == [(device.node_id, False)]
         assert texts[0].startswith(S.PROGRAMMING_LED_IS_ON.split("{")[0])
         # Another device shows neither.
-        frame(other, S.BTN_PROGRAMMING_LED_ON)
+        frame(other, S.BTN_PROGRAMMING_MODE)
         assert switched[2:] == [(other.node_id, True)] and texts == []
         editor.connection.programming_led.give_up()
-        frame(device, S.BTN_PROGRAMMING_LED_OFF)
+        frame(device, S.BTN_PROGRAMMING_MODE)
         assert texts == [
             S.PROGRAMMING_LED_UNCONFIRMED.format(device=f"{_FIRST} {device.name}")
         ]

@@ -6148,14 +6148,14 @@ msgstr "Verbunden: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paare mit einer gemeinsamen Gruppenadresse werden ausgelassen, außer Sie geben eine neue ein."
 
-msgid "Switch Programming LED On"
-msgstr "Programmier-LED einschalten"
+msgid "Switch Programming Mode On"
+msgstr "Programmiermodus einschalten"
 
-msgid "Switch Programming LED Off"
-msgstr "Programmier-LED ausschalten"
+msgid "Switch Programming Mode Off"
+msgstr "Programmiermodus ausschalten"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Die Programmier-LED leuchtet und geht in {time} aus."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Das Gerät ist im Programmiermodus, seine Programmier-LED leuchtet. Er endet in {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Leuchtet sie noch, übernimmt das Gerät womöglich die nächste physikalische Adresse, die vergeben wird. Prüfen Sie die LED am Gerät."

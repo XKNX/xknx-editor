@@ -5949,14 +5949,14 @@ msgstr "リンク済み: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"
 
-msgid "Switch Programming LED On"
-msgstr "プログラミング LED を点灯"
+msgid "Switch Programming Mode On"
+msgstr "プログラミング・モードをオン"
 
-msgid "Switch Programming LED Off"
-msgstr "プログラミング LED を消灯"
+msgid "Switch Programming Mode Off"
+msgstr "プログラミング・モードをオフ"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "プログラミング LED は点灯中です。{time} 後に消灯します。"
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "デバイスはプログラミング・モードで、プログラミング LED が点灯しています。{time} 後に終了します。"
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} はプログラミング LED の消灯を確認しませんでした。まだ点灯している場合、次に割り当てる個別アドレスをこのデバイスが受け取る可能性があります。デバイスの LED を確認してください。"

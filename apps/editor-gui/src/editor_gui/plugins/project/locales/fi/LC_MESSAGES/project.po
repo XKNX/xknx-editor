@@ -6017,14 +6017,14 @@ msgstr "Linkitetty: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."
 
-msgid "Switch Programming LED On"
-msgstr "Sytytä ohjelmointi-LED"
+msgid "Switch Programming Mode On"
+msgstr "Kytke ohjelmointitila päälle"
 
-msgid "Switch Programming LED Off"
-msgstr "Sammuta ohjelmointi-LED"
+msgid "Switch Programming Mode Off"
+msgstr "Kytke ohjelmointitila pois"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Ohjelmointi-LED palaa ja sammuu ajan {time} kuluttua."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Laite on ohjelmointitilassa ja sen ohjelmointi-LED palaa. Tila päättyy ajan {time} kuluttua."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos se palaa yhä, laite voi ottaa seuraavan annettavan yksilöllisen osoitteen. Tarkista laitteen LED."

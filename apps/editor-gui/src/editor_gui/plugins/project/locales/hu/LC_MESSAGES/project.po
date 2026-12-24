@@ -6045,14 +6045,14 @@ msgstr "Összekapcsolva: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."
 
-msgid "Switch Programming LED On"
-msgstr "Programozó LED bekapcsolása"
+msgid "Switch Programming Mode On"
+msgstr "Programozási mód bekapcsolása"
 
-msgid "Switch Programming LED Off"
-msgstr "Programozó LED kikapcsolása"
+msgid "Switch Programming Mode Off"
+msgstr "Programozási mód kikapcsolása"
 
-msgid "The programming LED is on and goes off in {time}."
-msgstr "A programozó LED világít, és ennyi idő múlva kialszik: {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Az eszköz programozási módban van, a programozó LED-je világít. Ennyi idő múlva ér véget: {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {device}. Ha még világít, a készülék átveheti a következő kiosztott fizikai címet. Ellenőrizze a LED-et a készüléken."
