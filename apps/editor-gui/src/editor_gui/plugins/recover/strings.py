@@ -229,6 +229,16 @@ class RecoverStrings:
         )
 
     @property
+    def KEPT_FAILED(self) -> str:
+        return _("Reading it again failed, the earlier result is kept: %(error)s")
+
+    @property
+    def KEPT_COMPLETE(self) -> str:
+        return _(
+            "Reading it again gave an incomplete result, the complete earlier one is kept."
+        )
+
+    @property
     def NOT_REPLACED(self) -> str:
         return _(
             "Not replaced in the project: the device added before was removed, or its address "

@@ -260,6 +260,12 @@ msgstr "Lataa tuotetiedot versiolle %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Poikkeava sovellusversio: laite %(installed)s, palautus %(used)s. Ei lisätä projektiin automaattisesti."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Uudelleenluku epäonnistui, aiempi tulos säilytetään: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Uudelleenluku antoi puutteellisen tuloksen, aiempi täydellinen tulos säilytetään."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ei korvattu projektissa: aiemmin lisätty laite on poistettu tai sen osoitetta tai tuotetta on muutettu. ”Lisää avoimeen projektiin” lisää tuloksen uutena laitteena."
 
