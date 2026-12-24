@@ -75,6 +75,7 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
+from editor_gui.window_title import wake
 from xknxeditor.prod import MasterData
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
@@ -91,6 +92,15 @@ from xknxeditor.proj.core.import_notes import ImportLoss
 
 if TYPE_CHECKING:
     from editor_gui.main import KnxGuiApp
+
+
+def wake_for_request() -> None:
+    """Draw the next frame now, of the idle window or the browser UI: another thread queued work
+    for the main thread, e.g. the end of a download, which the next one waits for."""
+    if web.active_hub is None:
+        wake()
+    else:
+        wake_frame()
 
 
 def create_dockable_windows(app: "KnxGuiApp") -> list[hello_imgui.DockableWindow]:
@@ -474,6 +484,7 @@ class WiringMixin(Declared):
 
         hooks = RuntimeHooks(
             wake=wake_frame,
+            wake_for_request=wake_for_request,
             master_reloaded=self._set_master,
             notify=self._flash_toast,
             warn=self._warn_toast,
