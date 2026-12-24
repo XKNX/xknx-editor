@@ -953,8 +953,14 @@ msgstr "硬件"
 msgid "Registered"
 msgstr "已注册"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} 已在产品目录中，未导入新内容"
+msgid "No products found in {name}, nothing was imported"
+msgstr "在 {name} 中未找到产品，未导入任何内容"
+
+msgid "Import of {name} failed: {error}"
+msgstr "导入 {name} 失败：{error}"
+
+msgid "Files not imported ({count}):"
+msgstr "未导入的文件（{count}）："
 
 msgid "Product Catalog Import"
 msgstr "产品目录导入"

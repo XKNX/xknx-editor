@@ -427,8 +427,14 @@ msgstr "Napríklad: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Produktový katalóg importovaný z {name} – nové verzie produktov: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} už bol v katalógu, nič nové sa neimportovalo"
+msgid "No products found in {name}, nothing was imported"
+msgstr "V {name} sa nenašli žiadne produkty, nič sa neimportovalo"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import {name} zlyhal: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Neimportované súbory ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import produktového katalógu"

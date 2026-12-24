@@ -954,8 +954,14 @@ msgstr "Υλικό"
 msgid "Registered"
 msgstr "Καταχωρισμένη"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "Το {name} υπήρχε ήδη στον κατάλογο, δεν εισήχθη τίποτα νέο"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Δεν βρέθηκαν προϊόντα στο {name}, δεν εισήχθη τίποτα"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Η εισαγωγή του {name} απέτυχε: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Αρχεία που δεν εισήχθησαν ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Εισαγωγή Καταλόγου Προϊόντων"

@@ -954,8 +954,14 @@ msgstr "Laitteisto"
 msgid "Registered"
 msgstr "Rekisteröity"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} oli jo luettelossa, mitään uutta ei tuotu"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Kohteesta {name} ei löytynyt tuotteita, mitään ei tuotu"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Kohteen {name} tuonti epäonnistui: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Tiedostot, joita ei tuotu ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Tuoteluettelon tuonti"

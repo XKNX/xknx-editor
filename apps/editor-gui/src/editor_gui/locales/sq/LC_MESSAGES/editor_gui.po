@@ -954,8 +954,14 @@ msgstr "Hardueri"
 msgid "Registered"
 msgstr "Regjistrimi"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} ishte tashmë në katalog, nuk u importua asgjë e re"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nuk u gjet asnjë produkt në {name}, nuk u importua asgjë"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importimi i {name} dështoi: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Skedarë të paimportuar ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Importimi i katalogut të produkteve"

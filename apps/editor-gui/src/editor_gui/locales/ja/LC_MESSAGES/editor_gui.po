@@ -953,8 +953,14 @@ msgstr "ハードウェア"
 msgid "Registered"
 msgstr "登録済み"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name}はすでにカタログにあるため、新たにインポートされたものはありません"
+msgid "No products found in {name}, nothing was imported"
+msgstr "{name}に製品が見つからないため、何もインポートされませんでした"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name}のインポートに失敗しました：{error}"
+
+msgid "Files not imported ({count}):"
+msgstr "インポートされなかったファイル（{count}）："
 
 msgid "Product Catalog Import"
 msgstr "製品カタログのインポート"

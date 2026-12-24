@@ -9,7 +9,7 @@ import zlib
 
 import pytest
 
-from xknxeditor.prod.errors import ArchiveError
+from xknxeditor.prod.errors import ArchiveError, PasswordRequired
 from xknxeditor.prod.vd import Dump, is_vd_file, read_dump
 from xknxeditor.prod.vd import archive as vd_archive
 
@@ -303,6 +303,35 @@ def test_archive_errors() -> None:
         zf.writestr("readme.txt", "x")
     with pytest.raises(ArchiveError, match="no table dump"):
         read_dump(buffer.getvalue())
+
+
+def test_no_password_that_fits_asks_for_one() -> None:
+    data = _zipcrypto("ets.vd_", _DUMP, _PW, b"")
+    with pytest.raises(PasswordRequired):
+        read_dump(data, passwords=(b"other",))
+
+
+def _passes_the_check_byte(data: bytes) -> bytes:
+    """A wrong password the check byte of the archive ``data`` does not tell from the right one
+    (one in 256 is like that)."""
+    start = data.index(b"ets.vd_") + len("ets.vd_")
+    check = zlib.crc32(_DUMP) >> 24
+    for number in range(100_000):
+        password = b"wrong%d" % number
+        keys = vd_archive._keys(password)  # pyright: ignore[reportPrivateUsage]
+        header = vd_archive._decrypt(data[start : start + 12], keys)  # pyright: ignore[reportPrivateUsage]
+        if header[11] == check:
+            return password
+    raise AssertionError("no such password")
+
+
+def test_wrong_password_that_passes_the_check_byte() -> None:
+    data = _zipcrypto("ets.vd_", _DUMP, _PW, b"")
+    wrong = _passes_the_check_byte(data)
+    # The right one after it is still tried; alone it is an archive error, not one of zlib.
+    assert read_dump(data, passwords=(wrong, _PW)).version == 0x60003
+    with pytest.raises(ArchiveError, match="damaged"):
+        read_dump(data, passwords=(wrong,))
 
 
 def test_unencrypted_dump_and_preferred_folder() -> None:

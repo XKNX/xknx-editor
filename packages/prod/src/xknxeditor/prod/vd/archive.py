@@ -91,9 +91,9 @@ def read_dump(
 ) -> Dump:
     """Read the table dump of a ``.vd*`` file (path or raw bytes).
 
-    ``passwords`` are tried together with :func:`configured_passwords`; when none are available a
-    :class:`~xknxeditor.prod.errors.PasswordRequired` is raised. Setting ``cancel`` stops the
-    decryption with :class:`ImportCancelled`."""
+    ``passwords`` are tried together with :func:`configured_passwords`; when none are available or
+    none of them fits, a :class:`~xknxeditor.prod.errors.PasswordRequired` is raised. Setting
+    ``cancel`` stops the decryption with :class:`ImportCancelled`."""
     data = source if isinstance(source, bytes) else Path(source).read_bytes()
     try:
         # the entries keep their offsets in ``data`` also where the central directory is moved
@@ -184,6 +184,7 @@ def _read_entry(
     # The last byte of the 12-byte encryption header checks the password: the high byte of the CRC,
     # or of the modification time when the sizes follow the data (flag bit 3).
     check = (entry._raw_time >> 8) & 0xFF if entry.flag_bits & 0x8 else entry.CRC >> 24  # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType]
+    damaged = False
     for password in passwords:
         keys = _keys(password)
         header = _decrypt(encrypted[:12], keys)
@@ -196,15 +197,21 @@ def _read_entry(
             check_cancelled(cancel)
             plain += _decrypt(encrypted[part : part + _CHUNK], keys)
         del plain[:12]
-        content = (
-            zlib.decompress(plain, -15)
-            if entry.compress_type == zipfile.ZIP_DEFLATED
-            else bytes(plain)
-        )
-        if zlib.crc32(content) != entry.CRC:
-            raise ArchiveError("The product database is damaged (CRC error)")
-        return content
-    raise ArchiveError("The product database is protected with an unknown password")
+        try:
+            content = (
+                zlib.decompress(plain, -15)
+                if entry.compress_type == zipfile.ZIP_DEFLATED
+                else bytes(plain)
+            )
+        except zlib.error:
+            content = None
+        if content is not None and zlib.crc32(content) == entry.CRC:
+            return content
+        # One wrong password in 256 passes the check byte: another one may be the right one.
+        damaged = True
+    if damaged:
+        raise ArchiveError("The product database is damaged (CRC error)")
+    raise PasswordRequired("The product database is protected with an unknown password")
 
 
 def _crc_table() -> list[int]:

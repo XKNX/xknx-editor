@@ -11,7 +11,7 @@ class ArchiveError(Exception):
 
 
 class PasswordRequired(ArchiveError):
-    """A product database is encrypted and no password was available to read it."""
+    """A product database is encrypted and no password is available that reads it."""
 
 
 class VersionError(Exception):
