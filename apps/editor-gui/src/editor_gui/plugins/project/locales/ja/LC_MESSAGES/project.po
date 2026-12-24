@@ -3144,6 +3144,9 @@ msgstr "デバイスが応答しませんでした ({detail})。"
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "アドレス {address} のデバイスが接続を拒否しました。別のプログラムが接続している可能性があります。しばらくしてからもう一度お試しください。"
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "アドレス {address} のデバイスは受信確認を返しますが、応答しません。そのため、このアドレスは空いていません。どのデバイスか確認して再起動するか、別のアドレスを使用してください。その後、もう一度お試しください。"
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "アドレス {address} は既にデバイスが使用していますが、そのデバイスをプログラムできません（{detail}）。どのデバイスか確認してください。"
 

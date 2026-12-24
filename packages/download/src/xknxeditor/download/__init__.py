@@ -17,6 +17,7 @@ from .data_secure import DeviceSecurity, SecureProgrammingError
 from .download import DownloadResult, download, preflight
 from .errors import (
     AddressInUseError,
+    AddressNotAnswering,
     DownloadError,
     ImageError,
     InsufficientApduLength,
@@ -102,6 +103,7 @@ __all__ = [
     "DEFAULT_MAX_APDU_LENGTH",
     "FILTER_TABLE_SIZE",
     "AddressInUseError",
+    "AddressNotAnswering",
     "ApduRestriction",
     "Association",
     "ByteRange",

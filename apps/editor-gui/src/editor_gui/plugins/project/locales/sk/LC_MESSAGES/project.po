@@ -3179,6 +3179,9 @@ msgstr "Zariadenie neodpovedalo ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Zariadenie na adrese {address} odmietlo spojenie. Možno je k nemu pripojený iný program. Skúste to o chvíľu znova."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Zariadenie na adrese {address} potvrdzuje príjem, ale neodpovedá, adresa teda nie je voľná. Skontrolujte, o ktoré zariadenie ide, a reštartujte ho, alebo použite inú adresu. Potom to skúste znova."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Adresu {address} už používa zariadenie, ktoré sa nedá naprogramovať ({detail}). Skontrolujte, o ktoré zariadenie ide."
 

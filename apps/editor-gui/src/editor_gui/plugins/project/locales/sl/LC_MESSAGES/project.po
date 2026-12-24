@@ -3182,6 +3182,9 @@ msgstr "Naprava se ni odzvala ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Naprava na naslovu {address} je zavrnila povezavo. Morda je z njo povezan drug program. Poskusite znova čez trenutek."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Naprava na naslovu {address} potrjuje prejem, vendar ne odgovarja, zato naslov ni prost. Preverite, katera naprava je to, in jo znova zaženite ali uporabite drug naslov. Nato poskusite znova."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Naslov {address} že uporablja naprava, ki je ni mogoče programirati ({detail}). Preverite, katera naprava je to."
 

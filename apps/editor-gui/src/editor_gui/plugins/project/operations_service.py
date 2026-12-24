@@ -903,6 +903,7 @@ class OperationsService:
             SecureSystemBroadcastBlocked,
         )
         from xknxeditor.download.errors import (
+            AddressNotAnswering,
             AddressUsedByOtherDevice,
             DeviceBusyError,
             MasterDataRequired,
@@ -927,6 +928,8 @@ class OperationsService:
             )
         if isinstance(error, DeviceBusyError):
             return S.DEVICE_BUSY.format(address=error.address)
+        if isinstance(error, AddressNotAnswering):
+            return S.ADDRESS_NOT_ANSWERING.format(address=error.address)
         if isinstance(error, AddressUsedByOtherDevice):
             return S.ADDRESS_USED_BY_OTHER_DEVICE.format(
                 address=error.address, detail=error.reason

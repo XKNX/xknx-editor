@@ -3149,6 +3149,9 @@ msgstr "Cihaz yanıt vermedi ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "{address} adresindeki cihaz bağlantıyı reddetti. Başka bir program ona bağlı olabilir. Biraz sonra yeniden deneyin."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "{address} adresindeki bir cihaz alındı onayı gönderiyor ancak yanıt vermiyor, bu nedenle adres boş değil. Hangi cihaz olduğunu kontrol edip yeniden başlatın veya başka bir adres kullanın. Ardından yeniden deneyin."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "{address} adresini zaten bir cihaz kullanıyor, ancak bu cihaz programlanamıyor ({detail}). Hangi cihaz olduğunu kontrol edin."
 

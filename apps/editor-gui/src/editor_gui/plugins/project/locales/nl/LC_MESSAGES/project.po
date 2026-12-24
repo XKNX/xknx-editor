@@ -3178,6 +3178,9 @@ msgstr "Het apparaat heeft niet geantwoord ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Het apparaat met adres {address} heeft de verbinding geweigerd. Mogelijk is er een ander programma mee verbonden. Probeer het zo dadelijk opnieuw."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Een apparaat met adres {address} bevestigt de ontvangst, maar antwoordt niet. Het adres is dus niet vrij. Controleer welk apparaat het is en start het opnieuw, of gebruik een ander adres. Probeer het daarna opnieuw."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Een apparaat gebruikt het adres {address} al, maar kan niet worden geprogrammeerd ({detail}). Controleer welk apparaat het is."
 
