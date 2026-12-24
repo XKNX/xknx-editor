@@ -17,6 +17,7 @@ from editor_gui.plugins.project.medium_text import (
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
+from editor_gui.plugins.project.ui.finished_edit import finished_edit
 from editor_gui.plugins.project.ui.status_field import (
     bus_connection_combo,
     choice_combo,
@@ -119,12 +120,15 @@ class ElementDetailsPanel:
         get_bus_load: Callable[[str, int], tuple[int, str] | None] = lambda _k, _i: (
             None
         ),
+        get_session: Callable[[], int] = lambda: 0,
     ) -> None:
         """``dpt_names`` are the names of the data point types by token, from the master data
         ({} without it: the type is then entered as its token). ``on_set_domain_address`` sets
         the domain address as entered, or generates a new one for None. ``on_set_number`` sets
         a trade's number. ``get_bus_load`` gives the number of devices and the bus current of a
-        line or a segment (None for other elements)."""
+        line or a segment (None for other elements). ``get_session`` is the project
+        session the element ids belong to."""
+        self._get_session = get_session
         self._get_bus_load = get_bus_load
         self._on_set_domain_address = on_set_domain_address
         self._on_set_number = on_set_number
@@ -144,7 +148,7 @@ class ElementDetailsPanel:
         self._configured_interfaces = configured_interfaces
         self._on_set_dpt = on_set_dpt
         self._dpt_names = dpt_names
-        self._key: tuple[str, int] | None = None
+        self._key: tuple[int, str, int] | None = None
         self._dpt = ""
         self._dpt_error = ""
         self._domain = ""
@@ -159,8 +163,9 @@ class ElementDetailsPanel:
         self._routing_error = ""
 
     def render(self, details: ElementDetails) -> None:
-        if self._key != (details.kind, details.element_id):
-            self._key = (details.kind, details.element_id)
+        key = (self._get_session(), details.kind, details.element_id)
+        if self._key != key:
+            self._key = key
             self._name = details.name
             self._description = details.description
             self._address = details.address
@@ -174,6 +179,13 @@ class ElementDetailsPanel:
             self._domain = details.domain_address
             self._domain_error = ""
             self._number = details.number or ""
+        # The fields of each element are items of their own: a text being typed does not go on in
+        # the field of the element shown next.
+        imgui.push_id(str(key))
+        self._fields(details)
+        imgui.pop_id()
+
+    def _fields(self, details: ElementDetails) -> None:
         label_width = label_column_width(
             S.CONFIGURE_NAME,
             S.SPACE_NUMBER,
@@ -256,8 +268,9 @@ class ElementDetailsPanel:
     def _number_field(self, details: ElementDetails, number: str) -> None:
         """A trade's number, a free text."""
         imgui.set_next_item_width(-1)
-        _, self._number = limited_input("##element_number", self._number, MAX_NAME)
-        if imgui.is_item_deactivated_after_edit() and self._number != number:
+        before = self._number
+        _, self._number = limited_input("##element_number", before, MAX_NAME)
+        if finished_edit(before, self._number) and self._number.strip() != number:
             self._on_set_number(details.element_id, self._number.strip())
         if not imgui.is_item_active() and self._number != number:
             self._number = number
@@ -269,9 +282,12 @@ class ElementDetailsPanel:
         style = imgui.get_style()
         button_width = imgui.calc_text_size(button).x + style.frame_padding.x * 2
         imgui.set_next_item_width(-button_width - style.item_spacing.x)
-        _, self._domain = imgui.input_text("##element_domain", self._domain)
+        before = self._domain
+        _, self._domain = imgui.input_text("##element_domain", before)
+        if imgui.is_item_activated():
+            self._domain_error = ""
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._domain)
             and self._domain.strip() != details.domain_address
         ):
             self._domain_error = (
@@ -280,7 +296,7 @@ class ElementDetailsPanel:
                 )
                 or ""
             )
-        if not imgui.is_item_active() and not self._domain_error:
+        if not imgui.is_item_active():
             self._domain = details.domain_address
         imgui.same_line()
         if imgui.button(f"{button}##element_domain_new"):
@@ -303,14 +319,17 @@ class ElementDetailsPanel:
             if changed and chosen != token:
                 self._dpt_error = self._on_set_dpt(details.element_id, chosen) or ""
         else:
+            before = self._dpt
             _, self._dpt = imgui.input_text_with_hint(
-                "##element_dpt", "DPST-1-1", self._dpt
+                "##element_dpt", "DPST-1-1", before
             )
-            if imgui.is_item_deactivated_after_edit() and self._dpt.strip() != token:
+            if imgui.is_item_activated():
+                self._dpt_error = ""
+            if finished_edit(before, self._dpt) and self._dpt.strip() != token:
                 self._dpt_error = (
                     self._on_set_dpt(details.element_id, self._dpt.strip()) or ""
                 )
-            if not imgui.is_item_active() and not self._dpt_error:
+            if not imgui.is_item_active():
                 self._dpt = token
         if self._dpt_error:
             imgui.push_text_wrap_pos(0.0)
@@ -340,15 +359,18 @@ class ElementDetailsPanel:
             self._routing_error = self._on_set_ip_routing(int(chosen), None) or ""
         self._row(S.MULTICAST_ADDRESS)
         imgui.set_next_item_width(-1)
-        _, self._multicast = imgui.input_text("##multicast", self._multicast)
+        before = self._multicast
+        _, self._multicast = imgui.input_text("##multicast", before)
+        if imgui.is_item_activated():
+            self._routing_error = ""
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._multicast)
             and self._multicast.strip() != details.multicast_address
         ):
             self._routing_error = (
                 self._on_set_ip_routing(None, self._multicast.strip()) or ""
             )
-        if not imgui.is_item_active() and not self._routing_error:
+        if not imgui.is_item_active():
             self._multicast = details.multicast_address
         if self._routing_error:
             imgui.push_text_wrap_pos(0.0)
@@ -445,9 +467,10 @@ class ElementDetailsPanel:
     def _name_field(self, details: ElementDetails) -> None:
         imgui.set_next_item_width(-1)
         name_focus.focus_name_field()
-        _, self._name = limited_input("##element_name", self._name, MAX_NAME)
+        before = self._name
+        _, self._name = limited_input("##element_name", before, MAX_NAME)
         name_focus.select_name()
-        if imgui.is_item_deactivated_after_edit() and self._name != details.name:
+        if finished_edit(before, self._name) and self._name != details.name:
             self._on_rename(details.kind, details.element_id, self._name.strip())
         if not imgui.is_item_active() and self._name != details.name:
             self._name = details.name
@@ -464,8 +487,11 @@ class ElementDetailsPanel:
         flags = imgui.InputTextFlags_.chars_decimal if numeric else 0
         if not details.editable:
             flags |= imgui.InputTextFlags_.read_only
-        _, self._address = imgui.input_text("##element_address", self._address, flags)
-        if imgui.is_item_deactivated_after_edit() and details.editable:
+        before = self._address
+        _, self._address = imgui.input_text("##element_address", before, flags)
+        if imgui.is_item_activated():
+            self._error = ""
+        if finished_edit(before, self._address) and details.editable:
             self._error = (
                 self._on_set_address(details.kind, details.element_id, self._address)
                 or ""
@@ -505,11 +531,12 @@ class ElementDetailsPanel:
         height = (
             imgui.get_text_line_height() * 2 + imgui.get_style().frame_padding.y * 2
         )
+        before = self._description
         _, self._description = imgui.input_text_multiline(
-            "##element_description", self._description, imgui.ImVec2(-1, height)
+            "##element_description", before, imgui.ImVec2(-1, height)
         )
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._description)
             and self._description != details.description
         ):
             self._on_set_description(

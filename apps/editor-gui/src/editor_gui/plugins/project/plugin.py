@@ -84,7 +84,10 @@ from editor_gui.plugins.project.ui import (
     name_focus,
 )
 from editor_gui.plugins.project.ui.comment import CommentPanel
-from editor_gui.plugins.project.ui.configure import edit_being_stored
+from editor_gui.plugins.project.ui.configure import (
+    edit_being_stored,
+    leave_text_field,
+)
 from editor_gui.plugins.project.ui.device_certificate import (
     CertificateState,
     DeviceCertificateDialog,
@@ -351,6 +354,8 @@ class ProjectPlugin:
         self._focus_tools = False
         # Whose details the Device tab showed last (see _render_device).
         self._details_shown: tuple[str, object] | None = None
+        # The project session (``ProjectService.download_generation``) it was shown in.
+        self._details_session = 0
 
         group_bus = GroupValueBus(
             connected=api.connection.can_reach_bus,
@@ -575,6 +580,7 @@ class ProjectPlugin:
                 trade_id, "number", number
             ),
             get_bus_load=api.project.bus_load_texts,
+            get_session=lambda: api.project.download_generation,
             dpt_names=lambda: cached_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -591,6 +597,7 @@ class ProjectPlugin:
             line_choices=api.project.line_choices,
             get_current_line=api.project.current_line,
             on_set_current_line=api.project.set_space_default_line,
+            get_session=lambda: api.project.download_generation,
         )
         self._spaces_panel = SpacesPanel(
             get_buildings_view=api.project.buildings_view,
@@ -3793,14 +3800,19 @@ class ProjectPlugin:
 
     def _render_device(self) -> None:
         target = self._details_target()
-        shown = self._details_shown
+        session = self._api.project.download_generation
+        # In another project the ids are those of other elements: what was typed is dropped.
+        shown = self._details_shown if self._details_session == session else None
+        self._details_session = session
         # A field of the details stores its edit when it loses the focus, which it learns a
         # frame later. When that happens by selecting another element, the details shown so far
-        # stay for that frame, so the edit goes to their element, not the one selected now.
+        # stay for that frame, so the edit goes to their element, not the one selected now. When
+        # it was selected without a click (MCP, a link in another window), the field still has the
+        # focus and is left here.
         if (
             shown is not None
             and shown != target
-            and edit_being_stored()
+            and (edit_being_stored() or leave_text_field())
             and self._render_details(shown)
         ):
             return

@@ -254,6 +254,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["central"] = details.central
         if details.datapoint_type is not None:
             result["datapoint_type"] = details.datapoint_type or None
+        if details.written_by_another_program is not None:
+            marked = details.written_by_another_program_from
+            result["written_by_another_program"] = details.written_by_another_program
+            result["written_by_another_program_from"] = (
+                None
+                if marked is None
+                else {"group_range_id": marked.group_range_id, "name": marked.name}
+            )
         load = project.bus_load_texts(kind, element_id)
         if load is not None:
             result["device_count"], result["bus_current"] = load
@@ -321,7 +329,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         segment on a line that is not IP: IoT), domain_address an RF or PL one's. A group
         address and a group have
         security (their own mode: Auto, On or Off) and security_forced_by (the group above that
-        overrides it, {group_range_id, name, mode} or null); a group address also central and
+        overrides it, {group_range_id, name, mode} or null), written_by_another_program (their
+        own mark) and written_by_another_program_from (the group above that marks it so,
+        {group_range_id, name} or null); a group address also central and
         datapoint_type (its "Data Type" as a DPST token, null for none; see
         project_set_group_address_dpt). An area (its main line), a line and a segment also have
         device_count (a line counts the devices of all its segments) and bus_current (as shown:
