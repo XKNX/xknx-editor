@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -123,8 +124,9 @@ async def test_a_product_database_is_converted_and_imported(
     )
     converted: list[bytes] = []
 
-    def convert(source: bytes, master_xml: bytes, **_: object) -> bytes:
+    def convert(source: bytes, master_xml: bytes, **options: Any) -> bytes:
         converted.append(source)
+        options["left_out"](vd.LeftOut("file", "a.txt", "Broken"))
         return _FIXTURE.read_bytes()
 
     monkeypatch.setattr(vd, "vd_to_knxprod", convert)
@@ -156,9 +158,11 @@ async def test_a_product_database_is_converted_and_imported(
             "items"
         ][0]
         assert item["file_type"] == "vd5"
-        assert (
-            await _data(client, "catalog_alternative_download", entry_id=item["id"])
-        )["added_refs"]
+        result = await _data(
+            client, "catalog_alternative_download", entry_id=item["id"]
+        )
+        assert result["added_refs"]
+        assert [part["name"] for part in result["left_out"]] == ["a.txt"]
     assert converted == [database]
     ctx.api.catalog.alternative.close()
 

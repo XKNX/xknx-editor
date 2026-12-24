@@ -38,6 +38,7 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.widgets.x_button import x_button
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
@@ -262,7 +263,7 @@ class XmlExchange:
             self.save_dialog = None
             if path:
                 try:
-                    Path(path).write_bytes(self.export_data)
+                    write_whole(path, self.export_data)
                     self.message = S.E64_EXPORTED if selection == self.selection else ""
                 except OSError as exc:
                     self.message = str(exc)

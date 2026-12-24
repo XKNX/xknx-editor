@@ -12,9 +12,12 @@ from __future__ import annotations
 
 import contextlib
 import functools
-from collections.abc import Callable
+import inspect
+from collections.abc import Callable, Generator
+from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar, cast
 
 import anyio
 from fastmcp import Context
@@ -25,6 +28,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import ProjectStorageError
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -37,6 +41,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.monitor.service import MonitorService
     from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.recover.service import RecoverService
     from editor_gui.settings_model import SettingsModel
 
@@ -97,8 +102,21 @@ def _redact_args(tool: str, kwargs: dict[str, Any]) -> dict[str, Any]:
         elif name in _BULK_ARGS and isinstance(value, str):
             redacted[name] = f"<{len(value)} chars>"
         else:
-            redacted[name] = value
+            redacted[name] = _without_nested_secrets(value)
     return redacted
+
+
+def _without_nested_secrets(value: Any) -> Any:
+    """``value`` with the secrets in it masked: the operations of ``project_batch`` and other
+    arguments are lists and dicts with arguments of their own."""
+    if isinstance(value, dict):
+        return {
+            key: "***" if _is_secret_arg(str(key)) else _without_nested_secrets(item)
+            for key, item in cast("dict[Any, Any]", value).items()
+        }
+    if isinstance(value, list):
+        return [_without_nested_secrets(item) for item in cast("list[Any]", value)]
+    return value
 
 
 # Exceptions the services raise for ordinary bad input / expected failures: surfaced to the MCP
@@ -192,11 +210,35 @@ def change_project(
     return ctx.run_locked(run, timeout=timeout)
 
 
+# The operation the tool call of this thread started in the editor's operations queue.
+_started_operation: ContextVar[int | None] = ContextVar(
+    "started_operation", default=None
+)
+
+_OPERATION_ID_DOC = (
+    "\n\nThe result also has ``operation_id``, the operation's entry in connection_operations "
+    "(left out when nothing was queued)."
+)
+
+
+def note_operation(item: QueueItem) -> None:
+    """Remember the operation the running tool call started: a tool registered with
+    ``queued=True`` returns its id. Call it on the tool's own thread, not on the UI thread."""
+    _started_operation.set(item.operation_id)
+
+
+def _with_operation_id(result: Any) -> Any:
+    operation_id = _started_operation.get()
+    if operation_id is None or not isinstance(result, dict):
+        return result
+    return {**cast("dict[str, Any]", result), "operation_id": operation_id}
+
+
 class ToolDecorator(Protocol):
-    """``@tool(kind, open_world=...)``: see :func:`make_tool`."""
+    """``@tool(kind, open_world=..., queued=...)``: see :func:`make_tool`."""
 
     def __call__(
-        self, kind: ToolKind, *, open_world: bool = False
+        self, kind: ToolKind, *, open_world: bool = False, queued: bool = False
     ) -> Callable[[Callable[..., T]], Callable[..., T]]: ...
 
 
@@ -213,13 +255,15 @@ def tool_annotations(kind: ToolKind, *, open_world: bool = False) -> ToolAnnotat
 def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
     """Return ``tool``: ``@tool(kind)`` registers a function as an MCP tool with uniform error
     translation, its annotations telling the client what it does (see :data:`ToolKind`).
+    ``queued`` for a tool that starts an operation in the editor's operations queue: its result (a
+    dict) gets the ``operation_id``, and its description says so.
 
     Expected service errors become :class:`ToolError` (a clean client-facing message); anything else
     propagates as an internal error.
     """
 
     def tool(
-        kind: ToolKind, *, open_world: bool = False
+        kind: ToolKind, *, open_world: bool = False, queued: bool = False
     ) -> Callable[[Callable[..., T]], Callable[..., T]]:
         # A bare ``@tool`` would pass the function as the kind and register nothing.
         if kind not in ("read", "write", "destructive"):
@@ -234,8 +278,10 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
                 # Log every tool call so the GUI log shows what the LLM is doing (secrets redacted).
                 logged = _redact_args(fn.__name__, kwargs)
                 ctx.log.info("tool call", tool=fn.__name__, args=logged)
+                token = _started_operation.set(None)
                 try:
-                    return fn(*args, **kwargs)
+                    result = fn(*args, **kwargs)
+                    return _with_operation_id(result) if queued else result
                 except ToolError as exc:
                     ctx.log.warning("tool error", tool=fn.__name__, error=str(exc))
                     raise
@@ -246,13 +292,33 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
                         error=f"{type(exc).__name__}: {exc}",
                     )
                     raise ToolError(f"{type(exc).__name__}: {exc}") from exc
+                finally:
+                    _started_operation.reset(token)
 
+            if queued:
+                wrapper.__doc__ = inspect.cleandoc(fn.__doc__ or "") + _OPERATION_ID_DOC
             mcp.tool(wrapper, annotations=annotations)
             return wrapper
 
         return decorator
 
     return tool
+
+
+@contextlib.contextmanager
+def writing(path: str | Path) -> Generator[None]:
+    """Around writing the file ``path`` a client chose: a ToolError says why it could not be."""
+    try:
+        yield
+    except OSError as exc:
+        raise ToolError(f"cannot write {str(path)!r}: {exc}") from exc
+
+
+def write_file(path: str | Path, data: bytes) -> None:
+    """Write ``data`` to the file ``path`` a client chose, as a whole; when it fails (ToolError), an
+    existing one is unchanged."""
+    with writing(path):
+        write_whole(path, data)
 
 
 def require_project(ctx: McpContext) -> None:

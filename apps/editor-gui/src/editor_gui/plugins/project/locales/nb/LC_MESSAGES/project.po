@@ -1200,6 +1200,15 @@ msgstr "Filtertabell {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
 
+msgid "Not compared"
+msgstr "Ikke sammenlignet"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funksjonsegenskap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nedlastingen kaller denne funksjonen i enheten. Testen kaller den ikke, fordi det kan endre enheten."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrer enheter (navn, adresse)…"
 
@@ -1760,6 +1769,11 @@ msgstr "Aktivert"
 
 msgid "Deactivated"
 msgstr "Deaktivert"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} gruppeadresse kommuniserer nå ukryptert:"
+msgstr[1] "{count} gruppeadresser kommuniserer nå ukryptert:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Et gruppeobjekt som krever sikker kommunikasjon, ville havnet på en ukryptert gruppeadresse."
@@ -2901,6 +2915,17 @@ msgstr "Flytt mellomgruppe"
 
 msgid "The group has no free group address."
 msgstr "Gruppen har ingen ledig gruppeadresse."
+
+msgid "There is no free group address left."
+msgstr "Det er ingen ledig gruppeadresse igjen."
+
+msgid "The project has no such group object."
+msgstr "Prosjektet har ikke dette gruppeobjektet."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt fikk ingen gruppeadresse:"
+msgstr[1] "{count} objekter fikk ingen gruppeadresse:"
 
 msgid "The main group has no free middle group."
 msgstr "Hovedgruppen har ingen ledig mellomgruppe."

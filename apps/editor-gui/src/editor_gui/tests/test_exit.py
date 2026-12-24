@@ -1,6 +1,6 @@
 """Exit: File > Exit, Cmd+Q and closing the window (on the desktop only; the browser UI is stopped
 from the tray icon or by the program that started it) end the app at once, or ask first while bus
-operations run or wait."""
+operations run or wait. For the tasks beside the user interface: ``test_exit_tasks.py``."""
 
 from __future__ import annotations
 
@@ -59,6 +59,7 @@ class _App:
         self.app._connection_service = self.connection  # pyright: ignore[reportPrivateUsage]
         self.app._operations = cast(Any, SimpleNamespace(program_queue=self.queue))  # pyright: ignore[reportPrivateUsage]
         self.app._exit_requested = False  # pyright: ignore[reportPrivateUsage]
+        self.app._progress_cancel = None  # pyright: ignore[reportPrivateUsage]
 
     def exit_from_menu(self) -> None:
         self.app._exit()  # pyright: ignore[reportPrivateUsage]

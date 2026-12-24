@@ -41,6 +41,7 @@ from sqlalchemy.orm import Session
 from xknxproject.exceptions import (
     InvalidPasswordException,
     InvalidProjectArchive,
+    ProjectNotFoundException,
     UnexpectedFileContent,
 )
 from xknxproject.models.knxproject import DPTType, KNXProject
@@ -61,11 +62,13 @@ from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
+    INCOMPLETE_DEVICES,
     MULTI_SEGMENT,
     MULTIPLE_INSTALLATIONS,
     NEWER_PRODUCT_SCHEMA,
     NEWER_PROJECT_SCHEMA,
     NEWEST_SCHEMA,
+    SKIPPED_DEVICES,
     SKIPPED_INSTALLATIONS,
     UNASSIGNED_DEVICES,
     ImportLoss,
@@ -266,6 +269,15 @@ def _parse_checked(
         if password is not None:
             raise InvalidPasswordException("Invalid password.") from e
         raise UnexpectedFileContent(f"Not a readable .knxproj archive: {e}") from e
+    except ProjectNotFoundException as e:
+        raise UnexpectedFileContent("The file contains no ETS project.") from e
+    except (KeyError, FileNotFoundError, ET.ParseError) as e:
+        if not Path(source).is_file():
+            raise FileNotFoundError(f"{source} is missing") from e
+        # A file is missing in the archive, or one ends too early.
+        raise UnexpectedFileContent(
+            f"The project file is damaged or incomplete ({type(e).__name__}: {e})."
+        ) from e
 
 
 def _capture_product_provenance(
@@ -600,6 +612,8 @@ class _RawExtras:
         # Import-loss notes detected from the raw XML (see core.import_notes). Build-time losses
         # (dropped duplicate lines) are appended during topology construction.
         self.losses: list[ImportLoss] = []
+        # @Id of the devices some of these extras could not be read of.
+        self.incomplete_devices: list[str] = []
 
 
 # Placeholder addresses of the devices without one while xknxproject reads them, far outside the
@@ -833,6 +847,7 @@ def _read_device_extras(contents: _ProjectContents) -> _RawExtras:
         try:
             _read_one_device_extras(device, device_id, contents, extras)
         except Exception as e:
+            extras.incomplete_devices.append(device_id)
             logger.warning(
                 "could not read raw extras for device %s; import continues without them: %s: %s",
                 device_id,
@@ -1775,7 +1790,7 @@ def _build(
             try:
                 session.add(_build_device(xdevice, state))
             except Exception as e:  # a malformed device must not abort the import
-                state.skipped_devices += 1
+                state.skipped_devices.append(xdevice)
                 logger.warning(
                     "skipping malformed unassigned device %s: %s: %s",
                     xdevice.identifier,
@@ -1811,6 +1826,7 @@ def _build(
     logger.debug("build: spaces done (%d spaces)", len(installation.spaces))
     _build_trades(installation, state)
     logger.debug("build: trades done (%d)", len(extras.trades))
+    _note_device_losses(parser, state)
     # Import-loss notes (raw-XML detection + any build-time dropped lines), echoed at export.
     project.import_notes = dumps(state.extras.losses)
     _insert_links(session, state)
@@ -1821,13 +1837,41 @@ def _build(
         pid,
         devices,
         len(parser.devices),
-        state.skipped_devices,
+        len(state.skipped_devices),
         areas,
         lines,
         len(state.group_addresses),
         len(extras.unassigned_devices),
         len(state.extras.losses),
     )
+
+
+def _device_label(device: DeviceInstance | _AddresslessDevice) -> str:
+    """The address and name of a device in the source, by which the user finds it there."""
+    address = getattr(device, "individual_address", "")
+    return " ".join(filter(None, (address, device.name))) or device.identifier
+
+
+def _note_device_losses(parser: XMLParser, state: _ImportState) -> None:
+    """Note every device that is not in the project, or without some of its data."""
+    extras = state.extras
+    skipped = {device.identifier for device in state.skipped_devices}
+    known: dict[str, DeviceInstance | _AddresslessDevice] = {
+        device.identifier: device
+        for devices in (parser.devices, *extras.addressless_devices.values())
+        for device in devices
+    }
+    incomplete = [
+        _device_label(known[identifier]) if identifier in known else identifier
+        for identifier in extras.incomplete_devices
+        if identifier not in skipped
+    ]
+    for code, devices in (
+        (SKIPPED_DEVICES, [_device_label(d) for d in state.skipped_devices]),
+        (INCOMPLETE_DEVICES, incomplete),
+    ):
+        if devices:
+            extras.losses.append(ImportLoss(code, len(devices), ", ".join(devices)))
 
 
 def _style(value: str) -> GroupAddressStyle:
@@ -1872,6 +1916,7 @@ def _build_topology(
         for xline in xarea.lines:
             if xline.address in area_lines:
                 dropped_lines += 1
+                state.skipped_devices.extend(xline.devices)
                 continue
             line_id, line_puid = state.extras.line_identity.get(
                 (xarea.address, xline.address), ("", None)
@@ -1990,7 +2035,7 @@ def _append_device(
         )
     except Exception as e:
         # Partial load: a single malformed device must not abort the whole import.
-        state.skipped_devices += 1
+        state.skipped_devices.append(xdevice)
         logger.warning(
             "skipping malformed device on import (address=%s id=%s): %s: %s",
             getattr(xdevice, "individual_address", "?"),
@@ -2484,7 +2529,8 @@ class _ImportState:
         self.extras: _RawExtras = extras or _RawExtras()
         # Devices xknxproject parsed but that failed to build (see _append_device); surfaced in the
         # import summary so a remote log shows whether devices were dropped rather than never parsed.
-        self.skipped_devices: int = 0
+        # Devices of the source that are not in the project.
+        self.skipped_devices: list[DeviceInstance | _AddresslessDevice] = []
 
     def register_com_object(self, coir: ComObjectInstanceRef, row: ComObject) -> None:
         self.com_objects.append((coir, row))

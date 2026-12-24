@@ -79,10 +79,8 @@ msgstr "{address} {name}: geen datapunttype"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: geen bekende waardebron in het project"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} apparaat overgeslagen: applicatie niet in catalogus"
-msgstr[1] "{count} apparaten overgeslagen: applicatie niet in catalogus"
+msgid "{device}: product data missing"
+msgstr "{device}: productgegevens ontbreken"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Router zonder beveiligde routing"
 msgid "Group Object Size Mismatch"
 msgstr "Grootte van groepsobject past niet"
 
-msgid "Application Not in Catalog"
-msgstr "Applicatie niet in catalogus"
+msgid "Product Data Missing"
+msgstr "Productgegevens ontbreken"
 
 msgid "Programming Pending"
 msgstr "Programmering vereist"
@@ -163,7 +161,8 @@ msgstr "Geen bekende waardebron"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Meerdere groepsobjecten die kunnen verzenden"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Groepsadressen waar geen apparaat van het project naar verzendt.\nOok als bron geteld:\n- Home Assistant\n- de markering “Geschreven door een ander programma”\n- telegrammen van de groepsmonitor van buiten het project"
 
 msgid "Shown Checks"

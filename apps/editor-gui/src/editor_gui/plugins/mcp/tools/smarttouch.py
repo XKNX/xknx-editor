@@ -12,7 +12,12 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast, get_args
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    require_project,
+    write_file,
+)
 from editor_gui.plugins.mcp.tools.project import parameter_dict, require_device
 from editor_gui.plugins.project.smarttouch import parameter_rows
 from xknxeditor.namespaces.intermediate import Access
@@ -567,7 +572,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 require_device(project, node_id, device_address).node_id
             )
         )
-        Path(path).write_bytes(data)
+        write_file(path, data)
         return {"path": path, "bytes": len(data)}
 
     @tool("destructive")
@@ -619,7 +624,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target = Path(path)
         if target.is_dir():
             target = target / name
-        target.write_bytes(data)
+        write_file(target, data)
         return {"path": str(target), "bytes": len(data), "file_name": name}
 
     @tool("destructive")

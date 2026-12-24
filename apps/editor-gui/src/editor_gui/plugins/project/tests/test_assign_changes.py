@@ -21,6 +21,7 @@ from editor_gui.plugins.project.service import (
 from xknxeditor.catalog.core.hardware import ProgramSummary
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.proj.models import ComObject
 
 APP = "M-00FA_A-0007-01-0000"
 ENABLED = f"{APP}_P-1_R-1"
@@ -239,6 +240,39 @@ def test_a_changed_application_gets_nothing_calculated_for_the_old_one(
     assert proj.undo()
     # As before the change, with what the first evaluation calculates.
     assert _row_values(proj, node_id) == {**before, MODE: "2"}
+
+
+def test_a_link_is_redone_after_the_calculation_showed_its_group_object(
+    proj: ProjectService, app: Application
+) -> None:
+    node_id = _mode_set_directly(proj, app)
+    # Type 1 assigns Mode 2 again, which shows Mode 1 (O-3).
+    _set(proj, node_id, TYPE, "0")
+    _set(proj, node_id, TYPE, "1")
+
+    def objects() -> list[ComObject]:
+        assert proj._pid is not None
+        (row,) = proj._svc.devices(proj._pid)
+        return row.com_objects
+
+    def linked() -> list[str]:
+        return [co.ref_id for co in objects() if co.links]
+
+    (mode_1,) = (co.id for co in objects() if co.ref_id == f"{APP}_O-3_R-3")
+    address = proj.create_group_address("1/0/1", "Mode 1")
+    assert address is not None
+    assert proj.link_com_object_to_ga(mode_1, address, is_sending=True) is not None
+    assert linked() == [f"{APP}_O-3_R-3"]
+    # Until Mode is no longer set directly. The calculation after the redo of that shows O-3
+    # as no undo step, before the redo of the step that showed it.
+    steps = 5
+    for _ in range(steps):
+        assert proj.undo()
+    assert linked() == []
+    for _ in range(steps):
+        assert proj.redo()
+    assert not proj.can_redo()
+    assert linked() == [f"{APP}_O-3_R-3"]
 
 
 def test_an_undo_or_redo_calculates_the_device_anew(

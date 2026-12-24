@@ -309,6 +309,15 @@ msgstr "Filtrirna tabela {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} lastnost {property}"
 
+msgid "Not compared"
+msgstr "Ni primerjano"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkcijska lastnost {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programiranje pokliče to funkcijo naprave. Preizkus je ne pokliče, ker lahko to spremeni napravo."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtriraj naprave (ime, naslov)…"
 
@@ -1656,6 +1665,13 @@ msgstr "Zaščiten skupinski naslov je mogoče dodeliti samo zaščitenemu tunel
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Vse naprave, povezane s tem skupinskim naslovom, niso zagnane varno, zato ga ni mogoče zaščititi."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} skupinski naslov zdaj komunicira nešifrirano:"
+msgstr[1] "{count} skupinska naslova zdaj komunicirata nešifrirano:"
+msgstr[2] "{count} skupinski naslovi zdaj komunicirajo nešifrirano:"
+msgstr[3] "{count} skupinskih naslovov zdaj komunicira nešifrirano:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Komunikacijski objekt, ki zahteva varno komunikacijo, bi pristal na nešifriranem skupinskem naslovu."
 
@@ -2936,6 +2952,19 @@ msgstr "Premik srednje skupine"
 
 msgid "The group has no free group address."
 msgstr "Skupina nima prostega skupinskega naslova."
+
+msgid "There is no free group address left."
+msgstr "Ni več prostega skupinskega naslova."
+
+msgid "The project has no such group object."
+msgstr "Projekt nima tega komunikacijskega objekta."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt ni dobil skupinskega naslova:"
+msgstr[1] "{count} objekta nista dobila skupinskega naslova:"
+msgstr[2] "{count} objekti niso dobili skupinskega naslova:"
+msgstr[3] "{count} objektov ni dobilo skupinskega naslova:"
 
 msgid "The main group has no free middle group."
 msgstr "Glavna skupina nima proste srednje skupine."

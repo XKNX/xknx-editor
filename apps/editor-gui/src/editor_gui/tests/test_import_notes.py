@@ -114,6 +114,7 @@ def test_the_window_after_an_import(
         _import_needs_project_password=False,
         _import_needs_password=False,
         _clear_import_prompt=lambda: None,
+        _end_import_at_exit=lambda: None,
         _import_notes=notes,
         _import_notes_requested=False,
     )

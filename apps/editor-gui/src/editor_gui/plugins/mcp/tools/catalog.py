@@ -15,13 +15,13 @@ import io
 import json
 import re
 from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote_plus, urlparse
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.atomic_file import write_whole
 from editor_gui.cache import docs_cache_dir
 from editor_gui.doc_links import MANUFACTURER_DOC_DOMAINS as _MANUFACTURER_DOC_DOMAINS
 from editor_gui.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAINS
@@ -29,11 +29,13 @@ from editor_gui.doc_links import domain_for as _domain_for
 from editor_gui.doc_links import resolve_manual_url as _resolve_manual_url
 from editor_gui.plugins.mcp.context import McpContext, make_tool
 from xknxeditor.prod.vd import is_vd_file
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from xknxeditor.catalog import ProductSummary
+    from xknxeditor.prod.vd import LeftOut
 
 _SLOW = 300.0
 _MAX_DOC_BYTES = (
@@ -65,6 +67,14 @@ def added_products(products: list[ProductSummary]) -> dict[str, Any]:
             for p in products
         ],
     }
+
+
+def with_left_out(result: dict[str, Any], parts: list[LeftOut]) -> dict[str, Any]:
+    """``result`` of an import with what the conversion of a product database left out, if
+    anything."""
+    if parts:
+        result["left_out"] = [asdict(part) for part in parts]
+    return result
 
 
 def _search_url(terms: str, *, site: str | None = None) -> str:
@@ -579,23 +589,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         data first; a large database takes minutes), at path on the editor host into the local
         catalog, keeping existing versions. For a file on a remote client, use
         catalog_import_product_bytes.
-        Returns {added_refs, added_versions}: added_refs lists distinct product refs for added versions;
-        each added_versions item has {product_ref_id, hardware2program_ref_id, application_id,
-        application_version}. Pass product_ref_id and optional hardware2program_ref_id to
-        project_add_device. Catalog imports are outside project_undo history and do not program
-        devices."""
+        Returns {added_refs, added_versions, left_out?}: added_refs lists distinct product refs for added
+        versions; each added_versions item has {product_ref_id, hardware2program_ref_id,
+        application_id, application_version}. Pass product_ref_id and optional
+        hardware2program_ref_id to project_add_device. left_out is only there when parts of a
+        product database could not be converted and are missing: each {kind: "program" or "file",
+        name, reason, products}; products are those that lack this program, each {product_ref_id,
+        name, order_number, manufacturer_name, hardware2program_ref_id}, whose
+        hardware2program_ref_id is null when the product was not imported because of it. Catalog
+        imports are outside project_undo history and do not program devices."""
         # Converted here, not on the UI thread the import runs on.
-        data = catalog.knxprod_bytes(Path(path).read_bytes())
+        parts: list[LeftOut] = []
+        data = catalog.knxprod_bytes(Path(path).read_bytes(), left_out=parts.append)
         added = imported(lambda: catalog.import_knxprod_data(data))
-        return added_products(added)
+        return with_left_out(added_products(added), parts)
 
     @tool("write")
     def catalog_import_product_bytes(filename: str, data_base64: str) -> dict[str, Any]:
         """Import a .knxprod (or an older .vd1-.vd5 product database, converted first) from a remote
         client: pass its filename and base64 bytes as data_base64 (decoded size at most 25 MB).
         Prefer catalog_import_product for files on the editor host.
-        Returns {added_refs, added_versions, filename, size_bytes}; filename is sanitized and
-        size_bytes is the decoded size. added_refs lists distinct product refs for added versions;
+        Returns {added_refs, added_versions, filename, size_bytes, left_out?}; filename is sanitized
+        and size_bytes is the decoded size. left_out lists what of a product database could not be
+        converted, as catalog_import_product does. added_refs lists distinct product refs for added versions;
         each added_versions item has {product_ref_id, hardware2program_ref_id, application_id,
         application_version}. Pass product_ref_id and optional hardware2program_ref_id to
         project_add_device. This changes the local catalog, outside project_undo history."""
@@ -617,9 +633,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not safe.lower().endswith(".knxprod") and not is_vd_file(safe):
             safe += ".knxprod"
         # Converted here, not on the UI thread the import runs on.
-        data = catalog.knxprod_bytes(raw)
+        parts: list[LeftOut] = []
+        data = catalog.knxprod_bytes(raw, left_out=parts.append)
         added = imported(lambda: catalog.import_knxprod_data(data))
-        return {**added_products(added), "filename": safe, "size_bytes": len(raw)}
+        return with_left_out(
+            {**added_products(added), "filename": safe, "size_bytes": len(raw)}, parts
+        )
 
     @tool("destructive")
     def catalog_delete_product(product_ref_id: str) -> dict[str, Any]:

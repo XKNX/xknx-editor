@@ -42,13 +42,19 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_COPY, icon_button
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.download.preflight import LoadablePart
+from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
     from editor_gui.file_dialogs import SaveFileDialog
     from xknxeditor.download.load_state import LoadState
-    from xknxeditor.download.preflight import PreflightReport, PropertyDiff, SegmentDiff
+    from xknxeditor.download.preflight import (
+        FunctionCall,
+        PreflightReport,
+        PropertyDiff,
+        SegmentDiff,
+    )
 
 # Classification of a changed location. The config/default/runtime categories come from
 # editor_gui.programming (shared with the MCP evaluate tool); _CAT_MATCH is view-only.
@@ -84,6 +90,7 @@ class _Contents:
     matched: int
     segments: tuple[tuple[SegmentDiff, int, str], ...]
     properties: tuple[tuple[PropertyDiff, int, str], ...]
+    function_calls: tuple[FunctionCall, ...]
 
 
 def _part_text(part: LoadablePart, state: LoadState | None) -> str:
@@ -215,6 +222,7 @@ class PreflightResultWindow:
             sum(c == _CAT_MATCH for _, _, c in (*segments, *properties)),
             segments,
             properties,
+            report.function_calls,
         )
 
     def _render_body(self) -> None:
@@ -407,7 +415,29 @@ class PreflightResultWindow:
                 category=category,
                 default_tooltip=S.PREFLIGHT_FIXED_TOOLTIP,
             )
+        for call in contents.function_calls:
+            self._render_function_call(call)
         imgui.end_table()
+
+    def _render_function_call(self, call: FunctionCall) -> None:
+        """The row of a function property the test did not call."""
+        imgui.table_next_row()
+        imgui.table_set_column_index(0)
+        imgui.text(
+            S.PREFLIGHT_FUNCTION_LABEL.format(
+                object=call.object_label, property=call.property_id
+            )
+        )
+        imgui.table_set_column_index(1)
+        imgui.text_disabled("-")
+        imgui.table_set_column_index(2)
+        self._status_cell(
+            status_color("warning"),
+            S.PREFLIGHT_STATUS_NOT_COMPARED,
+            S.PREFLIGHT_FUNCTION_TOOLTIP,
+        )
+        imgui.table_set_column_index(3)
+        imgui.text_disabled("-")
 
     @staticmethod
     def _segment_location(segment: SegmentDiff) -> str:
@@ -507,7 +537,7 @@ class PreflightResultWindow:
         if not path.suffix:
             path = Path(file_dialogs.with_extension(result, ".txt"))
         try:
-            path.write_text(text, encoding="utf-8")
+            write_whole_text(path, text)
         except OSError as exc:
             self._export_error = S.MEMORY_FILE_FAILED.format(error=exc)
 

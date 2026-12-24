@@ -337,6 +337,15 @@ def test_a_devices_menu_duplicates_moves_and_copies_the_one_clicked(
 ) -> None:
     from imgui_bundle import imgui
 
+    # Not the clipboard of the machine the tests run on: other processes use it too.
+    clipboard = [""]
+
+    def set_text(_context: Any, text: str) -> None:
+        clipboard[0] = text
+
+    platform = imgui.get_platform_io()
+    platform.platform_set_clipboard_text_fn = set_text
+    platform.platform_get_clipboard_text_fn = lambda _context: clipboard[0]
     user.mark("Alpha", "Beta")
     before = user.devices()
     user.menu("Delta", S.CONTEXT_DUPLICATE)

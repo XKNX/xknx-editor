@@ -9,6 +9,7 @@ import io
 import os
 import platform
 import re
+import shutil
 import subprocess
 import threading
 import time
@@ -112,6 +113,7 @@ from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
 )
 from editor_gui.plugins.project.service_mixins.downloads import IpSettings as IpSettings
+from editor_gui.plugins.project.service_mixins.functions import FunctionsMixin
 from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
@@ -622,6 +624,26 @@ def _same_file(a: Path, b: Path) -> bool:
         return os.path.samefile(a, b)
     except OSError:
         return a.resolve(strict=False) == b.resolve(strict=False)
+
+
+def _keep_source(source: Path, dest: Path) -> None:
+    """Refuse to import ``source`` into a project that would take its place."""
+    if _same_file(source, dest):
+        raise ProjectStorageError(
+            "The new project would replace the file it is imported from. Choose another name."
+        )
+
+
+def _keep_file(path: Path, kept: Path) -> None:
+    """Give the file ``path`` the second name ``kept``, so it stays when another file takes its
+    place; a copy where the drive has no such names."""
+    if not path.is_symlink():
+        try:
+            os.link(path, kept)
+            return
+        except OSError:
+            pass
+    shutil.copy2(path, kept, follow_symlinks=False)
 
 
 def _rejection_text(exc: ValueError) -> str:
@@ -1256,6 +1278,7 @@ class ProjectService(
     SecurityMixin,
     ProjectInfoMixin,
     GroupLinksMixin,
+    FunctionsMixin,
     TopologyMixin,
     NavigationMixin,
     Declared,
@@ -1308,6 +1331,10 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
+        # whether the running edit looks for them.
+        self._unsecured: set[int] = set()
+        self._noticing_unsecured = False
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
@@ -2182,9 +2209,12 @@ class ProjectService(
         return list(self._notices)
 
     def take_notices(self) -> list[tuple[str, str]]:
-        """The messages about local copies since the last call, as (level, text)."""
+        """The messages since the last call, as (level, text): about local copies, and about group
+        addresses edits put in the clear."""
         taken = self.notices
         del self._notices[: len(taken)]
+        if (unsecured := self._unsecured_notice()) is not None:
+            taken.append(("warning", unsecured))
         return taken
 
     def _write_back(self, home: Path, working: Path) -> WriteBack:
@@ -2644,6 +2674,7 @@ class ProjectService(
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
         dest = self._as_opened(dest)
+        _keep_source(source, dest)
         self._log.debug(
             "knxproj import requested",
             source=str(source),
@@ -2707,29 +2738,92 @@ class ProjectService(
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                # If we are overwriting the working file the live service currently has open, tear it
-                # down first so no engine holds its inode when we replace it (old-inode/new-file +
-                # pooled-connection hazard). A different working file needs no early close — open()
-                # tears down the previous project after the swap.
-                if self._working_path is not None and self._working_path.resolve() in (
-                    working.resolve(),
-                    # Open from its local copy, which the folder no longer needs.
-                    self._mirror_path(dest).resolve(),
-                ):
-                    self._teardown_current()
-                self._make_room(dest)
-                os.replace(tmp, working)
-                # Drop the journal a crash left for the replaced project, so SQLite can't replay it
-                # into the imported file on open (see _copy_atomic).
-                Path(f"{working}-journal").unlink(missing_ok=True)
-                self._log.debug("knxproj installed", working=str(working))
+                # The new project is protected with the archive's password, else the one given for it.
+                self._place_import(tmp, working, dest, project_password or password)
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
                 Path(tmp).unlink(missing_ok=True)
-            # The new project is protected with the archive's password, else the one given for it.
-            self.open(dest, project_password or password, placed=True)
             self._note_loaded_filter_tables(imported=True)
         self._log.info("project imported", source=str(source), path=str(dest))
+
+    def _place_import(
+        self, tmp: Path, working: Path, dest: Path, password: str | None
+    ) -> None:
+        """Put the finished import ``tmp`` in the place of ``working``, the file (or local copy) of
+        ``dest``, and open it. When that fails, the file there before is put back and the project
+        open before is opened again."""
+        before, before_password = self._path, self.project_password
+        journal = Path(f"{working}-journal")
+        kept = tmp.with_suffix(".old")
+        kept.unlink(missing_ok=True)
+        # If we are overwriting the working file the live service currently has open, tear it down
+        # first so no engine holds its inode when we replace it (old-inode/new-file +
+        # pooled-connection hazard). A different working file needs no early close: open() tears
+        # down the previous project after the swap.
+        replaces_open = self._working_path is not None and (
+            self._working_path.resolve()
+            # Open from its local copy, which the folder no longer needs.
+            in (working.resolve(), self._mirror_path(dest).resolve())
+        )
+        placed = False
+        generation = self._generation
+        try:
+            if replaces_open:
+                self._teardown_current()
+            generation = self._generation
+            self._make_room(dest)
+            if working.is_file():
+                _keep_file(working, kept)
+            os.replace(tmp, working)
+            placed = True
+            # Move away the journal a crash left for the replaced project, so SQLite can't replay
+            # it into the imported file on open (see _copy_atomic).
+            if journal.exists():
+                os.replace(journal, f"{kept}-journal")
+            self._log.debug("import installed", working=str(working))
+            self.open(dest, password, placed=True)
+        except Exception:
+            if placed:
+                self._undo_import(working, kept, opened=self._generation != generation)
+            else:
+                kept.unlink(missing_ok=True)
+            if before is not None and not self.is_open:
+                self._reopen(before, before_password)
+            raise
+        self._remove_project_file(kept)
+
+    def _undo_import(self, working: Path, kept: Path, *, opened: bool) -> None:
+        """Put the file ``kept`` (None was there without it) back in the place of the import at
+        ``working``, which could not be opened, or was only in part (``opened``)."""
+        try:
+            if opened and self._working_path == working:
+                self.close(write_back=False)
+            Path(f"{working}-journal").unlink(missing_ok=True)
+            if kept.exists():
+                os.replace(kept, working)
+            else:
+                working.unlink(missing_ok=True)
+            kept_journal = Path(f"{kept}-journal")
+            if kept_journal.exists():
+                os.replace(kept_journal, f"{working}-journal")
+        except Exception as e:
+            self._log.error(
+                "could not put back the file the import replaced",
+                path=str(working),
+                kept=str(kept) if kept.exists() else "",
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    def _reopen(self, path: Path, password: str | None) -> None:
+        """Open the project again that was closed for one which could not take its place."""
+        try:
+            self.open(path, password)
+        except Exception as e:
+            self._log.error(
+                "could not open the previous project again",
+                path=str(path),
+                error=f"{type(e).__name__}: {e}",
+            )
 
     @staticmethod
     def is_ga_export(path: Path) -> bool:
@@ -2754,6 +2848,7 @@ class ProjectService(
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
         dest = self._as_opened(dest)
+        _keep_source(source, dest)
         working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
         with self._io_lock:
             self._log.debug("importing ga export", source=str(source), dest=str(dest))
@@ -2765,20 +2860,9 @@ class ProjectService(
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                if self._working_path is not None and self._working_path.resolve() in (
-                    working.resolve(),
-                    # Open from its local copy, which the folder no longer needs.
-                    self._mirror_path(dest).resolve(),
-                ):
-                    self._teardown_current()
-                self._make_room(dest)
-                os.replace(tmp, working)
-                # Drop a stale DELETE-mode journal left by a prior db at this path, so SQLite can't
-                # replay a foreign journal into the freshly imported file on open (see _copy_atomic).
-                Path(f"{working}-journal").unlink(missing_ok=True)
+                self._place_import(tmp, working, dest, None)
             finally:
                 Path(tmp).unlink(missing_ok=True)
-            self.open(dest, placed=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
 
     def export_ga_export(self, dest: Path) -> int:
@@ -2899,6 +2983,7 @@ class ProjectService(
         self._navigation = _NavigationState()
         self._devices_cache = None
         self._object_index = None
+        self._unsecured.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
@@ -4537,22 +4622,35 @@ class ProjectService(
         label: str | None,
         *,
         generation: int | None = None,
-    ) -> None:
-        """Store values a running parameter script already applied to its locked device.
+        app_id: str | None = None,
+    ) -> bool:
+        """Store values a running parameter script already applied to its locked device; whether
+        they are stored now.
 
-        ``generation`` is the project identity captured when the operation started; a mismatch means
-        the project was closed or replaced while the operation ran, so the write is dropped rather
-        than applied to the wrong project."""
-        if generation is not None and generation != self._generation:
+        ``generation`` is the project session (:attr:`download_generation`) captured when the
+        operation started; a mismatch means the project was closed or replaced while the operation
+        ran, so the write is dropped rather than applied to the wrong project. So it is when the
+        device was deleted or no longer has the application ``app_id``."""
+        if generation is not None and generation != self._download_generation:
             self._log.warning(
                 "dropping script changes for a project that is no longer open",
                 node_id=node_id,
             )
-            return
+            return False
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
-        if self._pid is None or not values:
-            return
+        if self._pid is None:
+            return False
         device = self.find_device_by_node_id(node_id)
+        if app_id is not None and (
+            device is None or device.app is None or device.app.id != app_id
+        ):
+            self._log.warning(
+                "dropping script changes for a device that was changed meanwhile",
+                node_id=node_id,
+            )
+            return False
+        if not values:
+            return True
         self._svc.set_parameters(
             self._pid,
             node_id,
@@ -4565,12 +4663,13 @@ class ProjectService(
         if device is not None:
             self._forget_replaced_inputs(device, changes)
         self._bump(structural=False)
+        return True
 
     def finish_script_changes(
         self, node_id: int, old_active: set[str], *, generation: int | None = None
     ) -> None:
         """After a parameter script: reconcile com-objects and rebuild the device from the project."""
-        if generation is not None and generation != self._generation:
+        if generation is not None and generation != self._download_generation:
             return
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None or device.app is None:
@@ -5376,7 +5475,10 @@ class ProjectService(
             pass
 
         try:
-            with self.one_undo_step(atomic=True, structural=False):
+            with (
+                self.noticing_unsecured(),
+                self.one_undo_step(atomic=True, structural=False),
+            ):
                 for assignment in self.get_links_for_com_object(com_object_id):
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
@@ -5898,7 +6000,7 @@ class ProjectService(
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
         address or when another group address already uses it; raises
         ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
-        the Security of the group it would be in."""
+        the Security of the group it would be in, or has no room for it in its security tables."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -5924,6 +6026,8 @@ class ProjectService(
         )
         if self._step_blocked(step):
             return False
+        if (reason := self._group_place_full(step)) is not None:
+            raise GroupAddressSecurityError(reason)
         try:
             with self._native_group_edit():
                 step()
@@ -5954,6 +6058,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -5987,6 +6093,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -6389,7 +6497,8 @@ class ProjectService(
             if self._step_blocked(step):
                 return None
             try:
-                link_id = step()
+                with self.noticing_unsecured():
+                    link_id = step()
             except GroupAddressSecurityError:
                 refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
@@ -7449,6 +7558,7 @@ class ProjectService(
             return
         pid = self._pid
         with (
+            self.noticing_unsecured(),
             self._svc.keep_security_tables(pid),
             self.rollback_on_error(group=True),
         ):

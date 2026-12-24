@@ -14,12 +14,15 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from xknx import XKNX
 from xknx.core.connection_state import XknxConnectionState
+from xknx.exceptions import CommunicationError
 from xknx.io.gateway_scanner import GatewayDescriptor
 
 import editor_gui.plugins.connection.plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionType
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
+from editor_gui.plugins.monitor.records import RecordKind
+from editor_gui.plugins.monitor.service import LINK_LAYER_KINDS, MonitorService
 
 from .conftest import until
 from .server.conftest import FakeInterface
@@ -290,3 +293,129 @@ async def test_a_typed_address_shown_as_the_name_is_known_as_such(
         await plugin._disconnect_async()
         await server.stop()
     assert connection.typed_address is None
+
+
+def _reopening_plugin(monkeypatch: pytest.MonkeyPatch, failures: list[str]) -> Any:
+    """A plugin whose connection is opened anew without any network: every attempt fails with the
+    next of ``failures`` (the user disconnects during the last one). What it logs is in
+    ``plugin.logged``."""
+    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0)
+    monkeypatch.setattr(
+        plugin_module, "request_description", AsyncMock(side_effect=OSError)
+    )
+    plugin = _connectable_plugin()
+    plugin._api.connection = ConnectionService()
+    plugin._api.connection.set_logger(MagicMock())
+    plugin._session = 1
+    logged: list[tuple[str, str]] = []
+    plugin.logged = logged
+
+    def record(level: str) -> Any:
+        return lambda event, **kwargs: logged.append((event, kwargs.get("error", "")))
+
+    plugin._log = SimpleNamespace(
+        **{level: record(level) for level in ("debug", "info", "warning", "error")}
+    )
+    left = iter(failures)
+    remaining = len(failures)
+
+    async def start(_interface: Any) -> None:
+        nonlocal remaining
+        remaining -= 1
+        if not remaining:
+            plugin._session += 1
+        raise CommunicationError(next(left))
+
+    monkeypatch.setattr(plugin_module.ObservableKNXIPInterfaceThreaded, "start", start)
+    return plugin
+
+
+def _failed(plugin: Any) -> list[str]:
+    return [error for event, error in plugin.logged if event == "connection failed"]
+
+
+async def test_a_long_outage_logs_each_failure_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    failures = [*["unreachable"] * 50, *["refused", "unreachable"] * 20, "end"]
+    plugin = _reopening_plugin(monkeypatch, failures)
+    await plugin._reopen(1)
+    # Each is a toast as well. The last attempt is of a session that ended.
+    assert _failed(plugin)[:2] == [
+        "CommunicationError: unreachable",
+        "CommunicationError: refused",
+    ]
+    assert len(_failed(plugin)) == 3
+    assert [event for event, _ in plugin.logged].count("connecting") == 1
+    assert len(plugin.logged) < 10
+
+
+async def test_a_failure_is_logged_again_in_the_next_outage_and_by_hand(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = _reopening_plugin(monkeypatch, ["unreachable"] * 9)
+    unreachable = "CommunicationError: unreachable"
+    await plugin._reopen(1, retry=False)
+    await plugin._reopen(1, retry=False)
+    assert _failed(plugin) == [unreachable] * 2
+    await plugin._connect_async()
+    assert _failed(plugin) == [unreachable] * 3
+    # Connecting by hand while the connection is still opened anew.
+    plugin._reopen_failures = (1, {plugin._connection_target: {unreachable}})
+    plugin._session = 2
+    await plugin._connect_async()
+    assert _failed(plugin) == [unreachable] * 4
+
+
+async def test_another_interface_chosen_in_an_outage_has_its_own_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plugin = _reopening_plugin(monkeypatch, ["unreachable"] * 10)
+    connect = plugin._connect_async
+    attempts = 0
+
+    async def connect_and_choose(reopen: bool = False) -> None:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 5:
+            plugin._controller_ip = "192.0.2.7"
+        await connect(reopen)
+
+    plugin._connect_async = connect_and_choose
+    await plugin._reopen(1)
+    # One for each interface, and the last attempt's, of a session that ended.
+    assert _failed(plugin) == ["CommunicationError: unreachable"] * 3
+
+
+async def test_the_group_monitor_records_a_real_loss_once() -> None:
+    """xknx reports the loss again with each of its attempts to reconnect."""
+    server = await _tunnelling_server()
+    port = server.port
+    plugin = _connectable_plugin()
+    connection = plugin._api.connection = ConnectionService()
+    connection.set_logger(MagicMock())
+    plugin._connection_type = ConnectionType.TUNNELING_TCP
+    plugin._controller_ip = f"127.0.0.1:{port}"
+    monitor = MonitorService(connection)
+    reports: list[bool] = []
+    connection.add_link_state_listener(reports.append)
+    connection.add_link_state_listener(monitor.on_link_state)
+    connection.add_connected_listener(monitor.on_connected)
+    await plugin._connect_async()
+    try:
+        assert plugin.connected, plugin._error_message
+        plugin._interface._interface.auto_reconnect_wait = 0.01
+        await server.stop()
+        # On Windows, each attempt to reach the closed port takes 2 s.
+        await until(lambda: reports.count(False) >= 3, timeout=20)
+        server = await _tunnelling_server(port)
+        await until(lambda: reports[-1], timeout=10)
+        for kind in LINK_LAYER_KINDS:
+            assert [r.kind for r in monitor.channel(kind).log.snapshot()] == [
+                RecordKind.START,
+                RecordKind.CONNECTION_LOST,
+                RecordKind.CONNECTION_ESTABLISHED,
+            ]
+    finally:
+        await plugin._disconnect_async()
+        await server.stop()

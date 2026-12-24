@@ -388,6 +388,18 @@ msgstr[0] "No se ha importado {count} instalación más del archivo original ({f
 msgstr[1] "No se han importado {count} de instalaciones más del archivo original ({files}). Sus dispositivos y direcciones de grupo faltan aquí y en todas las exportaciones. Conserve el archivo original."
 msgstr[2] "No se han importado {count} instalaciones más del archivo original ({files}). Sus dispositivos y direcciones de grupo faltan aquí y en todas las exportaciones. Conserve el archivo original."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "No se ha importado {count} dispositivo del archivo original ({devices}). Falta aquí y en todas las exportaciones. Conserve el archivo original."
+msgstr[1] "No se han importado {count} de dispositivos del archivo original ({devices}). Faltan aquí y en todas las exportaciones. Conserve el archivo original."
+msgstr[2] "No se han importado {count} dispositivos del archivo original ({devices}). Faltan aquí y en todas las exportaciones. Conserve el archivo original."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "Se ha importado {count} dispositivo sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelo antes de programarlo."
+msgstr[1] "Se han importado {count} de dispositivos sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelos antes de programarlos."
+msgstr[2] "Se han importado {count} dispositivos sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelos antes de programarlos."
+
 msgid "For example: {examples}"
 msgstr "Por ejemplo: {examples}"
 
@@ -642,6 +654,12 @@ msgstr "Operaciones sin terminar"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Todavía hay operaciones en curso o en espera en el bus. Si sale ahora, una descarga en curso se interrumpe a medias y puede dejar el dispositivo cargado solo en parte, y las operaciones en espera se descartan."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Todavía hay tareas en curso. Si sale ahora, se cancelan o, si no se pueden cancelar, se terminan antes:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "El editor se cierra en cuanto terminen estas tareas. Una tarea que no termina se interrumpe al cabo de un rato."
 
 msgid "Exit Anyway"
 msgstr "Salir de todos modos"
@@ -955,8 +973,32 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registrado"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} ya estaba en el catálogo, no se ha importado nada nuevo"
+msgid "Not imported"
+msgstr "No importado"
+
+msgid "Program missing"
+msgstr "Falta el programa"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Omitido porque no se pudo convertir ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Programa de aplicación {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Archivo adicional {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Más, todos están en el registro: {count}"
+
+msgid "No products found in {name}, nothing was imported"
+msgstr "No se han encontrado productos en {name}, no se ha importado nada"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Error al importar {name}: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Archivos no importados ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Importación del Catálogo de Productos"
@@ -1122,6 +1164,9 @@ msgstr "Tamaño antes"
 
 msgid "Size after"
 msgstr "Tamaño después"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "El proyecto se ha modificado entretanto y ahora se eliminarían más datos. Todavía no se ha eliminado nada, compruebe la lista de nuevo."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compactación cancelada, el proyecto no se ha modificado"
@@ -1311,6 +1356,15 @@ msgstr "Iniciar Otra"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ese XKNX Editor se ha cerrado entretanto."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Ese XKNX Editor no responde."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se abrirá cuando terminen las operaciones en el bus."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "No abierto, ya que solo puede haber un proyecto abierto a la vez: {names}"
 
 msgid "Project Already Open"
 msgstr "Proyecto ya Abierto"
@@ -1548,6 +1602,24 @@ msgstr "Buscar en la configuración"
 
 msgid "No setting matches the search."
 msgstr "Ninguna opción coincide con la búsqueda."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Este valor no se puede usar y no se guarda."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "El archivo de configuración {file} está dañado. Sus ajustes vuelven a los valores predeterminados."
+
+msgid "The damaged file was kept as {file}."
+msgstr "El archivo dañado se conservó como {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "No se puede leer el archivo de configuración {file}. Sus ajustes vuelven a los valores predeterminados."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "La configuración no se puede guardar en {folder}. Los cambios se pierden al cerrar el editor."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "No se puede leer la configuración que protege el bus, por lo que «Bloquear Escrituras en el Bus» está activado. Compruébelo, junto con las «Direcciones de Grupo Protegidas», en Configuración > Conexión."
 
 msgid "General"
 msgstr "General"

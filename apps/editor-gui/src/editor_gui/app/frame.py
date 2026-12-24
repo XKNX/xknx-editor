@@ -18,6 +18,7 @@ from editor_gui.local_time import iso_date_text
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection.strings import S as _connection_strings
 from editor_gui.plugins.project.ui.program_queue import operation_status
+from editor_gui.settings import SettingsProblem, take_problems
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets import limited_text
@@ -108,6 +109,21 @@ def _window_shown(label: str) -> bool:
     window = imgui.internal.find_window_by_name(label)
     # The bindings type it as non-optional, but it is None for a window never drawn.
     return window is not None and window.active and not window.hidden  # pyright: ignore[reportUnnecessaryComparison]
+
+
+def _settings_problem_text(problem: SettingsProblem) -> str:
+    """What the user is told about a settings file."""
+    file = problem.path.name
+    if problem.kind == "not_saved":
+        return S.SETTINGS_NOT_SAVED.format(folder=problem.path.parent)
+    if problem.kind == "protection":
+        return S.SETTINGS_PROTECTION_LOST
+    if problem.kind == "unreadable":
+        return S.SETTINGS_FILE_UNREADABLE.format(file=file)
+    text = S.SETTINGS_FILE_DAMAGED.format(file=file)
+    if problem.kept is not None:
+        text += " " + S.SETTINGS_FILE_KEPT.format(file=problem.kept.name)
+    return text
 
 
 class FrameMixin(Declared):
@@ -350,6 +366,7 @@ class FrameMixin(Declared):
         self._project_service.take_rechecked_devices()
         self._project_service.take_calculated_values()
         self._project_service.take_product_data()
+        self._restore_hidden_tabs()
         self._sync_device_section()
         self._sync_project_log()
         self._keep_selected_tab()
@@ -516,14 +533,22 @@ class FrameMixin(Declared):
         if self._read_only_notice is not None:
             self._toasts.add(self._read_only_notice, "warning", 15.0)
             self._read_only_notice = None
+        # The protection of the bus last: of many toasts, only the newest show.
+        problems = take_problems()
+        problems.sort(key=lambda problem: problem.kind == "protection")
+        for problem in problems:
+            self._log.warning(
+                "settings file",
+                problem=problem.kind,
+                path=str(problem.path),
+                shown="toast",
+            )
+            self._toasts.add(_settings_problem_text(problem), "warning", 30.0)
         for level, text in self._project_service.take_notices():
             self._toasts.add(text, level, 15.0)
         for text in limited_text.take_notices():
             self._toasts.add(text, "warning", 8.0)
-        for rec in self._log_service.get_records():
-            if rec.timestamp <= self._toast_seen_ts:
-                continue
-            self._toast_seen_ts = rec.timestamp
+        for rec in self._log_service.take_new():
             text = log_toast(rec.level, rec.plugin, rec.event, rec.payload)
             if text is not None:
                 self._toasts.add(text, rec.level, 6.0)

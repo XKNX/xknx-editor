@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from xknxeditor.vendor.ibus import ABB, BUSCH_JAEGER, CONTROL4, VIMAR
 from xknxeditor.vendor.ibus.bus import Bus
 from xknxeditor.vendor.ibus.model import (
+    STORE_SCENE_CONFIRM,
     Action,
     Choice,
     Column,
@@ -563,10 +564,7 @@ class BlindActuator(Device):
                                     Action(
                                         "store_scene",
                                         "Store",
-                                        confirm=(
-                                            "Store the current position of the output "
-                                            "in the scene?"
-                                        ),
+                                        confirm=STORE_SCENE_CONFIRM,
                                     ),
                                 ),
                             ),

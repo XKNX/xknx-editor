@@ -388,6 +388,18 @@ msgstr[0] "{count} další instalace z původního souboru nebyla importována (
 msgstr[1] "{count} další instalace z původního souboru nebyly importovány ({files}). Jejich zařízení a skupinové adresy chybí zde i v každém exportu. Původní soubor si ponechte."
 msgstr[2] "{count} dalších instalací z původního souboru nebylo importováno ({files}). Jejich zařízení a skupinové adresy chybí zde i v každém exportu. Původní soubor si ponechte."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} zařízení z původního souboru nebylo importováno ({devices}). Chybí zde i v každém exportu. Původní soubor si ponechte."
+msgstr[1] "{count} zařízení z původního souboru nebyla importována ({devices}). Chybí zde i v každém exportu. Původní soubor si ponechte."
+msgstr[2] "{count} zařízení z původního souboru nebylo importováno ({devices}). Chybí zde i v každém exportu. Původní soubor si ponechte."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} zařízení bylo importováno bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním ho zkontrolujte."
+msgstr[1] "{count} zařízení byla importována bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním je zkontrolujte."
+msgstr[2] "{count} zařízení bylo importováno bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním je zkontrolujte."
+
 msgid "For example: {examples}"
 msgstr "Například: {examples}"
 
@@ -642,6 +654,12 @@ msgstr "Operace nejsou dokončeny"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Na sběrnici ještě běží nebo čekají operace. Pokud nyní program ukončíte, probíhající stahování se přeruší uprostřed a zařízení může zůstat načteno jen částečně. Čekající operace se zahodí."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ještě běží úlohy. Pokud nyní program ukončíte, zruší se, nebo se nejprve dokončí, pokud je zrušit nelze:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editor se ukončí, jakmile tyto úlohy skončí. Úloha, která neskončí, se po chvíli přeruší."
 
 msgid "Exit Anyway"
 msgstr "Přesto ukončit"
@@ -955,8 +973,32 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registrováno"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} už bylo v katalogu, nic nového nebylo importováno"
+msgid "Not imported"
+msgstr "Neimportováno"
+
+msgid "Program missing"
+msgstr "Chybí program"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Vynecháno, protože převod nebyl možný ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Aplikační program {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Doplňkový soubor {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Další, všechny jsou v protokolu: {count}"
+
+msgid "No products found in {name}, nothing was imported"
+msgstr "V {name} nebyly nalezeny žádné produkty, nic nebylo importováno"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import {name} selhal: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Neimportované soubory ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import produktového katalogu"
@@ -1122,6 +1164,9 @@ msgstr "Velikost předtím"
 
 msgid "Size after"
 msgstr "Velikost poté"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Projekt byl mezitím změněn a nyní by se odstranilo více dat. Zatím nebylo nic odstraněno, zkontrolujte prosím seznam znovu."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimace zrušena, projekt nebyl změněn"
@@ -1311,6 +1356,15 @@ msgstr "Spustit další"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Tento XKNX Editor byl mezitím ukončen."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Tento XKNX Editor neodpovídá."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se otevře, jakmile skončí operace na sběrnici."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Neotevřeno, protože najednou může být otevřen jen jeden projekt: {names}"
 
 msgid "Project Already Open"
 msgstr "Projekt už je otevřen"
@@ -1548,6 +1602,24 @@ msgstr "Hledat v nastavení"
 
 msgid "No setting matches the search."
 msgstr "Hledání neodpovídá žádné nastavení."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Tuto hodnotu nelze použít a neuloží se."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Soubor nastavení {file} je poškozený. Jeho nastavení mají opět výchozí hodnoty."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Poškozený soubor byl zachován jako {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Soubor nastavení {file} nelze přečíst. Jeho nastavení mají opět výchozí hodnoty."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Nastavení nelze uložit do {folder}. Změny se po ukončení editoru ztratí."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Nastavení, která chrání sběrnici, nelze přečíst, proto je „Blokovat zápisy na sběrnici“ zapnuto. Zkontrolujte je i „Chráněné skupinové adresy“ v Nastavení > Připojení."
 
 msgid "General"
 msgstr "Všeobecně"

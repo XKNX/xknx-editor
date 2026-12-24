@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import cast
+from typing import Any, cast
+
+from xknx.telegram.address import IndividualAddress
 
 from xknxeditor.download.merge import (
     mask_authorize_levels,
@@ -345,6 +347,31 @@ def test_bcu1_mask_has_no_property_services() -> None:
     assert mask_has_property_services(master, "MV-0701") is True
     assert mask_has_property_services(None, "MV-0011") is True
     assert mask_has_property_services(master, "MV-9999") is True
+
+
+def test_a_secured_line_coupler_has_property_services() -> None:
+    """Its mask counts as a BCU 1 in the master data. Without them its APDU length is not read,
+    and no Tool Key fits the 15 octets of a BCU 1."""
+    from xknxeditor.download.data_secure import DeviceSecurity
+    from xknxeditor.download.download import (
+        _property_services,  # pyright: ignore[reportPrivateUsage]
+    )
+    from xknxeditor.namespaces.intermediate.mask_version_t_management_model import (
+        MaskVersionManagementModel,
+    )
+    from xknxeditor.prod import Application
+
+    mask = SimpleNamespace(
+        id="MV-0912", management_model=MaskVersionManagementModel.BCU1
+    )
+    raw = SimpleNamespace(mask_versions=SimpleNamespace(mask_version=[mask]))
+    master = cast(Any, SimpleNamespace(raw=raw))
+    coupler = cast(
+        Application, SimpleNamespace(program=SimpleNamespace(mask_version="MV-0912"))
+    )
+    security = DeviceSecurity(IndividualAddress("1.1.0"), bytes(16))
+    assert _property_services(coupler, master, security)
+    assert not _property_services(coupler, master, None)
 
 
 def test_mask_authorize_levels_returns_feature_value() -> None:

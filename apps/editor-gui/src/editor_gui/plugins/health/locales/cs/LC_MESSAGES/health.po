@@ -79,11 +79,8 @@ msgstr "{address} {name}: bez typu datového bodu"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: v projektu není znám žádný zdroj hodnot"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} zařízení přeskočeno – aplikace není v katalogu"
-msgstr[1] "{count} zařízení přeskočena – aplikace není v katalogu"
-msgstr[2] "{count} zařízení přeskočeno – aplikace není v katalogu"
+msgid "{device}: product data missing"
+msgstr "{device}: chybí produktová data"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -148,8 +145,8 @@ msgstr "Router bez zabezpečeného směrování"
 msgid "Group Object Size Mismatch"
 msgstr "Nesouhlasí velikost skupinového objektu"
 
-msgid "Application Not in Catalog"
-msgstr "Aplikace není v katalogu"
+msgid "Product Data Missing"
+msgstr "Chybí produktová data"
 
 msgid "Programming Pending"
 msgstr "Čeká na naprogramování"
@@ -166,7 +163,8 @@ msgstr "Žádný známý zdroj hodnot"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Několik skupinových objektů schopných vysílat"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Skupinové adresy, na které nevysílá žádné zařízení projektu.\nZa zdroj se počítá také:\n- Home Assistant\n- značka „Zapisováno jiným programem“\n- telegramy Skupinového monitoru z vnějšku projektu"
 
 msgid "Shown Checks"

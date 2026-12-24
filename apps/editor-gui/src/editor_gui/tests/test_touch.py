@@ -111,6 +111,37 @@ def test_tap_does_not_click_what_its_press_opened_under_the_finger() -> None:
     assert ui.calls[-3:] == [("leave",), ("button", 0, False), ("leave",)]
 
 
+def test_tap_does_not_click_what_opened_under_the_resting_finger() -> None:
+    """A submenu opens as soon as the finger is on it: on a phone right over it, where the tap
+    clicked "Show All" in View > Panels."""
+    ui = FakeUi()
+    g = TouchGestures(ui)
+    finger(g, ui, "down", 10, 20)
+    _frames(g, ui, 2)
+    ui.window = 2
+    _frames(g, ui, 2)
+    finger(g, ui, "up", 10, 20)
+    _frames(g, ui, 3)
+    assert ui.buttons() == []
+    assert ui.calls[-1] == ("leave",)
+    assert not g.active
+    # The next tap clicks in it.
+    finger(g, ui, "down", 10, 20)
+    _frames(g, ui, 2)
+    finger(g, ui, "up", 10, 20)
+    _frames(g, ui, 2)
+    assert ui.buttons() == [("button", 0, True), ("button", 0, False)]
+
+
+def test_a_quick_tap_waits_for_the_frame_after_the_touch() -> None:
+    ui = FakeUi()
+    g = TouchGestures(ui)
+    finger(g, ui, "down", 10, 20)
+    assert g.needs_frame({"t": "touch", "p": "up", "x": 10, "y": 20})
+    ui.frames += 1
+    assert not g.needs_frame({"t": "touch", "p": "up", "x": 10, "y": 20})
+
+
 def test_next_finger_releases_a_waiting_tap() -> None:
     ui = FakeUi()
     g = TouchGestures(ui)
