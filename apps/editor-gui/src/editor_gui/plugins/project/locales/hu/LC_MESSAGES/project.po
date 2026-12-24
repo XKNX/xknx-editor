@@ -229,6 +229,18 @@ msgstr "Nem futtatható: nincs KNX-kapcsolat. Csatlakozzon egy átjáróhoz ({me
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Nincs betöltve: az eszköz nem futtatja ezt a konfigurációt, még ha a memóriája egyezik is. A teljes programozás betölti ezeket a részeket:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Semmi sem lett összehasonlítva, ezért a teszt nem tudja megmondani, hogy az eszköz egyezik-e."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nem lehetett mindent összehasonlítani. Az összehasonlított adatokban nincs konfigurált eltérés."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "A projekt vagy az eszköz megváltozott a teszt indítása óta. Az aktuális eredményhez futtassa újra a tesztet."
+
+msgid "Not fully read"
+msgstr "Nem teljesen beolvasva"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Egyezés: minden összehasonlított memóriabájt és tulajdonság egyezik az eszközzel."
 
@@ -837,6 +849,11 @@ msgid "Not changed in {count} channel: {channels}"
 msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Nem módosult {count} csatornán: {channels}"
 msgstr[1] "Nem módosult {count} csatornán: {channels}"
+
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Nem módosult {count} készüléken: {devices}"
+msgstr[1] "Nem módosult {count} készüléken: {devices}"
 
 msgid "No matching parameter found in other channels"
 msgstr "Más csatornán nem található megfelelő paraméter"
@@ -1883,6 +1900,18 @@ msgstr "Csoportok programozása…"
 msgid "Scenes"
 msgstr "Jelenetek"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Csak a bejelölt értékek kerülnek programozásra. Az összes többi változatlan marad az átjáróban."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "A lámpa nélküli csoportok értékei nem kerülnek programozásra: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Az átvizsgálás ezeknél a számoknál másik lámpát talált, vagy egyet sem. A csoportmódosításaik elvesztek: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "A lámpáknak most új címük lehet. A csoportok programozása előtt vizsgálja át a buszt."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "A jelenetek megadásához rendelje fent csoportokhoz az előtéteket."
 
@@ -2127,6 +2156,9 @@ msgstr "Szakasz hozzáadása"
 
 msgid "Create group address {address}"
 msgstr "Csoportcím létrehozása: {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Csoportcím létrehozása és összekapcsolása: {address} → {target}"
 
 msgid "Import group addresses"
 msgstr "Csoportcímek importálása"
@@ -2424,6 +2456,15 @@ msgstr "Csatorna {n}"
 
 msgid "Program DCA State"
 msgstr "DCA-állapot programozása"
+
+msgid "Program DCA State…"
+msgstr "DCA-állapot programozása…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programozza a következőt: {device}? Az eszköz DALI-konfigurációját a projektben mentett konfiguráció váltja fel."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "A projekt megváltozott, amíg a kérdés nyitva volt. Semmi sem lett beprogramozva. Próbálja újra."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "A DALI-készülékbeállításokat tulajdonságértékekként küldi az átjárónak."
@@ -3181,6 +3222,9 @@ msgstr "A készülék nem válaszolt ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "A(z) {address} címen lévő készülék elutasította a kapcsolatot. Lehet, hogy egy másik program csatlakozik hozzá. Próbálja újra kis idő múlva."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "A(z) {address} címen egy készülék nyugtáz, de nem válaszol, ezért a cím nem szabad. Ellenőrizze, melyik készülék az, és indítsa újra, vagy használjon másik címet. Ezután próbálja újra."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Egy készülék már használja a(z) {address} címet, de nem programozható ({detail}). Ellenőrizze, melyik készülék az."
 
@@ -3337,6 +3381,14 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} csoportcím hozzáadva ide: „{target}”."
 msgstr[1] "{count} csoportcím hozzáadva ide: „{target}”."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Törli ezt: „{name}”, a benne lévő összes készülékkel együtt? Ez visszavonható."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Ez {count} biztonságosan letöltött készülék KNX Secure kulcsát is törli. A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. Őrizze meg a projekt egy másolatát, vagy előbb ürítse ki vagy állítsa alaphelyzetbe a készüléket."
+msgstr[1] "Ez {count} biztonságosan letöltött készülék KNX Secure kulcsát is törli. A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. Őrizze meg a projekt egy másolatát, vagy előbb ürítse ki vagy állítsa alaphelyzetbe a készüléket."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3714,6 +3766,18 @@ msgstr "Szín"
 
 msgid "Transparency"
 msgstr "Átlátszóság"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Még nincs mentve: {pages}. Ezek a módosítások elvesznek a projekt vagy a szerkesztő bezárásakor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "A mentett oldal időközben megváltozott. Írd felül a módosításaiddal, vagy vesd el őket a megtekintéséhez."
+
+msgid "Overwrite Stored Page"
+msgstr "Mentett oldal felülírása"
+
+msgid "Discard Changes"
+msgstr "Módosítások elvetése"
 
 msgid "Program Symbols…"
 msgstr "Szimbólumok programozása…"
@@ -4669,6 +4733,12 @@ msgstr "A központi címzési mód aktív. A csoport- és egyedi eszköz-hozzár
 msgid "Gateway commissioning is currently busy."
 msgstr "Az átjáró üzembe helyezése jelenleg foglalt."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Lehet, hogy a DALI-vonal még zárolva van. Amint az átjáró elérhető, futtassa újra a parancsot: a végén feloldja a zárolást."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "A keresés befejeződött, de az átjáró nem közölte, hány eszközt talált. A beolvasás mutatja, mi található a vonalon."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "A busz projektazonosítója eltér a mentett projekttől. Felülírás előtt erősítse meg."
 
@@ -5120,6 +5190,12 @@ msgstr "Visszaállítja a panel összes paraméterét az alapértékére? Az esz
 msgid "The panel is repaired."
 msgstr "A panel kijavítva."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "A módosítás eltávolítja ezeket a csoportcím-kapcsolatokat. A Visszavonás visszaállítja őket."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "A panel időközben megváltozott. Próbálja újra."
+
 msgid "There was nothing to repair."
 msgstr "Nem volt mit javítani."
 
@@ -5547,6 +5623,9 @@ msgstr "Egyes területek elvesznek, mert nem minden új területet sikerült lé
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Egyes készülékek elvesznek, mert a kommunikációs objektumaikat nem lehet bővített csoportcímekhez rendelni."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Egyes készülékek elvesznek, mert hiányoznak a termékadataik."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Egyes vonalak elvesznek, mert nem minden új vonalat sikerült létrehozni."
 
@@ -5793,6 +5872,9 @@ msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl nem írható. E
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "A módosítás nem lett mentve: egy másik szerkesztő módosította a(z) {path} projektet, mióta itt megnyitották. Nyissa meg újra a projektet, hogy az aktuális állapotával folytathassa."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Az eszköz mostani Tool Key kulcsát nem sikerült menteni a(z) {path} projektbe: a letöltés közben egy másik szerkesztő eltávolította az eszközt, vagy megváltoztatta a kulcsát és a projekt jelszavát. Vonja vissza ezt ott. Különben az eszköz csak a gyári beállítások visszaállítása után érhető el."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem menthetők. A projekt szerkesztéséhez mentse máshová a {save_as} paranccsal."
 
@@ -5831,3 +5913,9 @@ msgstr "A projektet nem sikerült ide írni: {home}: {error}\nA módosításai m
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Ez a fájl máshol módosult, miközben a projekt nyitva volt, ezért nem lett felülírva: {home}. A módosításai megmaradnak a szerkesztő helyi másolatában. Nyissa meg újra a projektet, és válasszon a két változat közül."
+
+msgid "Linked: {addresses}"
+msgstr "Összekapcsolva: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."

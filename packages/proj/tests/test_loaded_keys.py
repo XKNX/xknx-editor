@@ -43,7 +43,9 @@ class _Project:
     def loaded(self, serial: str) -> None:
         """Record a secure download into the device with ``serial``."""
         self.serial(serial, download=True, individual_address_loaded=True)
-        self.svc.set_tool_key_loaded(self.pid, self.device)
+        keys = self.svc.device_keys(self.pid, self.device)
+        assert keys is not None and keys.tool_key is not None
+        self.svc.set_tool_key_loaded(self.pid, self.device, keys.tool_key)
         self.svc.set_ip_secure_loaded(
             self.pid, self.device, authentication_code_hash=bytes(16)
         )
@@ -227,3 +229,17 @@ def test_a_knxproj_only_has_the_keys_of_its_device(
     assert (row.serial_number, project.key) == (_NEW, None)
     assert project.secrets == secrets
     assert "LoadedKeys" not in (row.extra_subtrees or {})
+
+
+def test_the_devices_that_hold_a_key(tmp_path: Path) -> None:
+    project = _Project(tmp_path)
+    svc, pid = project.svc, project.pid
+    assert svc.loaded_key_devices(pid) == {project.device}
+    # Another device in its place does not hold it, though it is commissioned securely.
+    project.serial(_NEW)
+    assert svc.secure_commissioned_devices(pid) == {project.device}
+    assert svc.loaded_key_devices(pid) == set()
+    project.serial(_OLD)
+    assert svc.loaded_key_devices(pid) == {project.device}
+    svc.set_tool_key_unloaded(pid, project.device)
+    assert svc.loaded_key_devices(pid) == set()

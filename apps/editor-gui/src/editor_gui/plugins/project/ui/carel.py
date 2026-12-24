@@ -3,9 +3,9 @@ and its string tables, changed through the project service's ``carel_*`` operati
 
 from __future__ import annotations
 
-from collections.abc import Callable, Generator, Mapping
+from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from editor_gui.file_dialogs import OpenFileDialog
     from editor_gui.plugins.project.service import ProjectService
     from editor_gui.plugins.project.service_mixins.carel import CarelState
+    from xknxeditor.vendor.carel.blob import Variable
     from xknxeditor.vendor.carel.gateway import DataPoint
 
 _log = structlog.get_logger(__name__)
@@ -72,6 +73,9 @@ class _Question:
 @dataclass
 class _State:
     selected: int | None = None  # the datapoint's object number
+    # The number of datapoints and the selected one, as last seen: a change elsewhere can
+    # move it to another object.
+    seen: tuple[int, DataPoint] | None = None
     scroll: bool = False
     table: int = 0
     error: str = ""
@@ -87,16 +91,61 @@ class _State:
     crosstable: int = 1
     open_crosstable: bool = False
     open_add: bool = False
-    add_choice: int | None = None
+    # The variable chosen in the Add dialog, with its index in the imported file.
+    add_choice: tuple[int, Variable] | None = None
 
 
-def clamped(text: str, low: int, high: int) -> int:
-    """A number as typed, kept within its limits; 0 for text that is no number."""
+def clamped(text: str, low: int, high: int) -> int | None:
+    """A number as typed, kept within its limits; None for text that is no whole number."""
     try:
         value = int(text.strip())
     except ValueError:
-        value = 0
+        return None
     return min(max(value, low), high)
+
+
+def _content(point: DataPoint) -> DataPoint:
+    """``point`` without what changes when it moves to another object."""
+    return replace(point, number=0, skip=0, next_object=0)
+
+
+def _variable_of(point: DataPoint) -> tuple[object, ...]:
+    """What the user cannot change in a datapoint."""
+    p = point
+    return p.varname, p.modbus, p.access, p.address_read, p.address_write, p.dimension
+
+
+def _select(state: _State, points: Sequence[DataPoint], number: int | None) -> None:
+    point = next((p for p in points if p.number == number), None)
+    state.selected = None if point is None else number
+    state.seen = None if point is None else (len(points), _content(point))
+    state.buffers.clear()
+
+
+def _follow_selected(state: _State, points: Sequence[DataPoint]) -> None:
+    """Keep the selection on its datapoint when a change elsewhere (undo, another client)
+    moved it to another object; none is selected when it is gone."""
+    if state.seen is None:
+        return
+    count, seen = state.seen
+    here = next((p for p in points if p.number == state.selected), None)
+    # Another content on the same object is an edit only when the variable is still the same and
+    # no datapoint came or went.
+    edited = (
+        here is not None
+        and count == len(points)
+        and _variable_of(here) == _variable_of(seen)
+    )
+    if here is None or not (edited or _content(here) == seen):
+        moved = [p for p in points if _content(p) == seen]
+        if not moved:
+            _select(state, points, None)
+            return
+        selected = state.selected or 0
+        here = min(moved, key=lambda p: abs(p.number - selected))
+        state.selected = here.number
+        state.scroll = True
+    state.seen = (len(points), _content(here))
 
 
 def _pick(texts: dict[int, str], index: int) -> str:
@@ -158,8 +207,12 @@ class CarelPanel:
         self._open: OpenFileDialog | None = None
         # The project generation and device the file dialog is for.
         self._file_target: tuple[int, int] | None = None
-        # The Add dialog's filter, kept between openings.
+        # The Add dialog's filter, kept between openings, and the device it is open for.
         self._add_filter = ""
+        self._add_device: int | None = None
+        # The project and device shown: the fields of another one are other fields, so what is
+        # being typed does not go there.
+        self._scope = ""
 
     def render(
         self, device: Device, project: ProjectService, dpt_names: Mapping[str, str]
@@ -167,6 +220,8 @@ class CarelPanel:
         if self._generation != project.generation:
             self._states.clear()
             self._generation = project.generation
+            self._add_device = None
+        self._scope = f"{project.generation}_{device.node_id}"
         self._poll(project)
         state = self._states.setdefault(device.node_id, _State())
         try:
@@ -174,6 +229,7 @@ class CarelPanel:
         except ValueError as exc:
             imgui.text_wrapped(str(exc))
             return
+        _follow_selected(state, carel.datapoints)
         imgui.push_id("carel")
         try:
             if state.error:
@@ -184,7 +240,9 @@ class CarelPanel:
                 imgui.text_wrapped(state.notice)
             if begin_tab_bar("##carel_tabs"):
                 if imgui.begin_tab_item(f"{S.TAB_GENERAL}###general")[0]:
+                    imgui.push_id(self._scope)
                     self._general(state, device, project, carel)
+                    imgui.pop_id()
                     imgui.end_tab_item()
                 if imgui.begin_tab_item(f"{S.TAB_DATAPOINTS}###datapoints")[0]:
                     self._datapoints(state, device, project, carel, dpt_names)
@@ -254,9 +312,13 @@ class CarelPanel:
         commit: Callable[[int], None],
     ) -> None:
         low, high = limits
-        self._text_field(
-            state, key, str(value), lambda text: commit(clamped(text, low, high))
-        )
+
+        def typed(text: str) -> None:
+            number = clamped(text, low, high)
+            if number is not None:
+                commit(number)
+
+        self._text_field(state, key, str(value), typed)
 
     # -- general settings ----------------------------------------------------------------
 
@@ -349,7 +411,7 @@ class CarelPanel:
         data, translations = files
 
         def imported(count: object) -> None:
-            state.selected = None
+            _select(state, (), None)
             state.notice = S.imported(count if isinstance(count, int) else 0)
 
         self._run(
@@ -403,14 +465,12 @@ class CarelPanel:
             imgui.text_wrapped(S.NO_IMPORT)
             return
         node_id = device.node_id
-        numbers = [p.number for p in points]
-        if state.selected not in numbers:
-            state.selected = None
         full = len(points) >= carel.count
         imgui.begin_disabled(not variables or full)
         if imgui.button(S.ADD):
             state.open_add = True
             state.add_choice = None
+            self._add_device = node_id
         imgui.end_disabled()
         same_line_if_fits(button_width(S.DELETE))
         selected = state.selected
@@ -434,7 +494,7 @@ class CarelPanel:
             if points:
                 imgui.text_disabled(S.SELECT_DATAPOINT)
             return
-        imgui.push_id(f"point{point.number}")
+        imgui.push_id(f"{self._scope}_point")
         try:
             self._detail(state, project, node_id, point, carel, dpt_names)
         finally:
@@ -456,7 +516,7 @@ class CarelPanel:
             if row_selectable(f"{p.number}##row{p.number}", p.number == state.selected)[
                 0
             ]:
-                state.selected = p.number
+                _select(state, points, p.number)
             if state.scroll and p.number == state.selected:
                 imgui.set_scroll_here_y()
                 state.scroll = False
@@ -472,7 +532,7 @@ class CarelPanel:
             numbers = [p.number for p in points]
             if step and state.selected in numbers:
                 index = numbers.index(state.selected) + step
-                state.selected = numbers[min(max(index, 0), len(numbers) - 1)]
+                _select(state, points, numbers[min(max(index, 0), len(numbers) - 1)])
                 state.scroll = True
         imgui.end_table()
 
@@ -481,9 +541,12 @@ class CarelPanel:
         state: _State, project: ProjectService, node_id: int, number: int
     ) -> None:
         """Keep the selection on the row it was on: the next datapoint moved there."""
-        numbers = [p.number for p in project.carel(node_id).datapoints]
-        state.selected = (
-            number if number in numbers else (numbers[-1] if numbers else None)
+        points = project.carel(node_id).datapoints
+        numbers = [p.number for p in points]
+        _select(
+            state,
+            points,
+            number if number in numbers else (numbers[-1] if numbers else None),
         )
 
     def _detail(
@@ -505,11 +568,11 @@ class CarelPanel:
         with _form("modbus") as shown:
             if shown:
                 _label(S.NAME)
-                self._text_field(state, f"{n}name", p.name, partial(set_field, "name"))
+                self._text_field(state, "name", p.name, partial(set_field, "name"))
                 _label(S.DESCRIPTION)
                 self._text_field(
                     state,
-                    f"{n}description",
+                    "description",
                     p.description,
                     partial(set_field, "description"),
                 )
@@ -544,7 +607,7 @@ class CarelPanel:
                     _label(S.BIT_POSITION)
                     self._int_field(
                         state,
-                        f"{n}bit_position",
+                        "bit_position",
                         p.bit_position,
                         (0, rules.max_bit_position(p.registers, p.num_bits)),
                         partial(set_field, "bit_position"),
@@ -552,7 +615,7 @@ class CarelPanel:
                     _label(S.BITS)
                     self._int_field(
                         state,
-                        f"{n}num_bits",
+                        "num_bits",
                         p.num_bits,
                         (1, rules.max_bits(p.registers)),
                         partial(set_field, "num_bits"),
@@ -562,7 +625,7 @@ class CarelPanel:
                     imgui.begin_disabled(not register)
                     self._int_field(
                         state,
-                        f"{n}truth_value",
+                        "truth_value",
                         p.truth_value,
                         rules.truth_limits(p.value_kind, p.num_bits),
                         partial(set_field, "truth_value"),
@@ -578,11 +641,11 @@ class CarelPanel:
                 else:
                     _label(S.FACTOR)
                     self._text_field(
-                        state, f"{n}factor", p.factor, partial(set_field, "factor")
+                        state, "factor", p.factor, partial(set_field, "factor")
                     )
                     _label(S.OFFSET)
                     self._text_field(
-                        state, f"{n}offset", p.offset, partial(set_field, "offset")
+                        state, "offset", p.offset, partial(set_field, "offset")
                     )
                     _label(S.ROUNDING)
                     _choice(
@@ -597,7 +660,7 @@ class CarelPanel:
                 _label(S.KNX_TYPE)
                 token = knx_type_token(p.knx_type, carel.datapoint_types.get(n))
                 changed, chosen = dpt_combo(
-                    f"carel_type{n}", token, dpt_names or _MAIN_NAMES, S.FILTER, _MAINS
+                    "carel_type", token, dpt_names or _MAIN_NAMES, S.FILTER, _MAINS
                 )
                 if changed and chosen and chosen != token:
                     self._run(
@@ -631,7 +694,7 @@ class CarelPanel:
                     _label(S.DIFFERENCE)
                     self._text_field(
                         state,
-                        f"{n}difference",
+                        "difference",
                         rules.difference_text(p.difference),
                         partial(set_field, "difference"),
                     )
@@ -646,7 +709,7 @@ class CarelPanel:
                     _label(S.INTERVAL)
                     self._int_field(
                         state,
-                        f"{n}interval",
+                        "interval",
                         p.interval,
                         (1, gateway.MAX_INTERVAL),
                         partial(set_field, "interval"),
@@ -661,7 +724,15 @@ class CarelPanel:
             imgui.open_popup(title)
         if not begin_dialog(title, width=560):
             return
+        if self._add_device != device.node_id:
+            imgui.close_current_popup()
+            end_dialog()
+            return
         variables = carel.catalogue.variables or ()
+        if state.add_choice is not None:
+            index, variable = state.add_choice
+            if index >= len(variables) or variables[index] != variable:
+                state.add_choice = None  # another file was imported meanwhile
         descriptions = carel.descriptions
         self._add_filter = filter_box("##carel_add_filter", S.FILTER, self._add_filter)
         needle = self._add_filter.strip().casefold()
@@ -691,32 +762,36 @@ class CarelPanel:
                     imgui.table_next_column()
                     if row_selectable(
                         f"{variables[i].mnemonic}##variable{i}",
-                        state.add_choice == i,
+                        state.add_choice == (i, variables[i]),
                         imgui.SelectableFlags_.allow_double_click,
                     )[0]:
-                        state.add_choice = i
+                        state.add_choice = (i, variables[i])
                         if imgui.is_mouse_double_clicked(imgui.MouseButton_.left):
                             chosen = i
                     imgui.table_next_column()
                     imgui.text(descriptions[i])
             imgui.end_table()
         full = len(carel.datapoints) >= carel.count
-        choice = state.add_choice if state.add_choice in rows else None
+        choice = state.add_choice[0] if state.add_choice is not None else None
+        if choice not in rows:
+            choice = None
         clicked = dialog_buttons(
             S.OK, S.CANCEL, enabled=[choice is not None and not full, True]
         )
         if clicked == 0:
             chosen = choice
         if chosen is not None and not full:
-            variable = chosen
+            added_variable = chosen
 
             def added(number: object) -> None:
                 if isinstance(number, int):
-                    state.selected = number
+                    _select(state, project.carel(device.node_id).datapoints, number)
                     state.scroll = True
 
             self._run(
-                state, lambda _c: project.carel_add(device.node_id, variable), added
+                state,
+                lambda _c: project.carel_add(device.node_id, added_variable),
+                added,
             )
             clicked = 1
         if clicked == 1:
@@ -750,6 +825,7 @@ class CarelPanel:
         self, state: _State, device: Device, project: ProjectService, carel: CarelState
     ) -> None:
         node_id = device.node_id
+        shown = state.table
 
         def set_table(table: int, name: str | None, count: int | None) -> None:
             self._run(
@@ -763,7 +839,7 @@ class CarelPanel:
             self._run(
                 state,
                 lambda _c: project.carel_set_entry(
-                    node_id, state.table, entry, value=value, text=text
+                    node_id, shown, entry, value=value, text=text
                 ),
             )
 
@@ -776,12 +852,12 @@ class CarelPanel:
             data_table_headers()
             for table in carel.tables:
                 t = table.index
-                imgui.push_id(f"table{t}")
+                imgui.push_id(f"{self._scope}_table{t}")
                 imgui.table_next_row()
                 imgui.table_next_column()
                 imgui.align_text_to_frame_padding()
                 if row_selectable(
-                    f"{t + 1}", state.table == t, imgui.SelectableFlags_.allow_overlap
+                    f"{t + 1}", shown == t, imgui.SelectableFlags_.allow_overlap
                 )[0]:
                     state.table = t
                 imgui.table_next_column()
@@ -806,7 +882,9 @@ class CarelPanel:
                     state.table = t
                 imgui.pop_id()
             imgui.end_table()
-        table = carel.tables[state.table]
+        # Still the table shown before a click above: a field of its entries that is left by
+        # the click stores its text now.
+        table = carel.tables[shown]
         imgui.separator_text(_table_name(table))
         if not table.count or not begin_data_table("carel_entries", 3, _TABLE_FLAGS):
             return
@@ -815,7 +893,7 @@ class CarelPanel:
         imgui.table_setup_column(S.TEXT, imgui.TableColumnFlags_.width_stretch, 2.0)
         data_table_headers()
         for entry in range(table.count):
-            imgui.push_id(f"entry{state.table}_{entry}")
+            imgui.push_id(f"{self._scope}_entry{shown}_{entry}")
             imgui.table_next_row()
             imgui.table_next_column()
             imgui.align_text_to_frame_padding()
@@ -824,7 +902,7 @@ class CarelPanel:
             imgui.set_next_item_width(-1)
             self._int_field(
                 state,
-                f"entry{state.table}_{entry}value",
+                f"entry{shown}_{entry}value",
                 table.values[entry],
                 (0, 32767),
                 lambda value, e=entry: set_entry(e, value, None),
@@ -833,7 +911,7 @@ class CarelPanel:
             imgui.set_next_item_width(-1)
             self._text_field(
                 state,
-                f"entry{state.table}_{entry}text",
+                f"entry{shown}_{entry}text",
                 table.texts[entry],
                 lambda text, e=entry: set_entry(e, None, text),
             )

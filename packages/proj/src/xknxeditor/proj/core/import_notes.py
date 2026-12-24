@@ -31,10 +31,21 @@ NEWER_PROJECT_SCHEMA = "newer_project_schema"
 NEWER_PRODUCT_SCHEMA = "newer_product_schema"
 # Further installations in files of their own next to ``0.xml``; ``detail`` lists the files.
 SKIPPED_INSTALLATIONS = "skipped_installations"
+# Devices that could not be read, or whose line was dropped (see DROPPED_DUPLICATE_LINES);
+# ``detail`` lists all of them.
+SKIPPED_DEVICES = "skipped_devices"
+# Devices imported without some of their data, as it could not be read; ``detail`` lists them.
+INCOMPLETE_DEVICES = "incomplete_devices"
 
 # The losses that leave out parts of the project a user works with, not only details.
 MISSING_DATA = frozenset(
-    {NEWER_PROJECT_SCHEMA, NEWER_PRODUCT_SCHEMA, SKIPPED_INSTALLATIONS}
+    {
+        NEWER_PROJECT_SCHEMA,
+        NEWER_PRODUCT_SCHEMA,
+        SKIPPED_INSTALLATIONS,
+        SKIPPED_DEVICES,
+        INCOMPLETE_DEVICES,
+    }
 )
 
 

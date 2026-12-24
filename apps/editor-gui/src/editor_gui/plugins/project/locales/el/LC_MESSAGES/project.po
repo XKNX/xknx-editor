@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Δεν άλλαξε σε {count} κανάλι: {channels}"
 msgstr[1] "Δεν άλλαξε σε {count} κανάλια: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Δεν άλλαξε σε {count} συσκευή: {devices}"
+msgstr[1] "Δεν άλλαξε σε {count} συσκευές: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Δεν βρέθηκε αντίστοιχη παράμετρος σε άλλο κανάλι"
 
@@ -1108,6 +1113,18 @@ msgstr "Δεν είναι δυνατή η εκτέλεση: δεν υπάρχε�
 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Μη φορτισμένο: η συσκευή δεν εκτελεί αυτή τη διαμόρφωση, ακόμη κι αν η μνήμη της συμφωνεί. Μια πλήρης φόρτιση φορτίζει αυτά τα μέρη:"
+
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Δεν συγκρίθηκε τίποτα, επομένως η δοκιμή δεν μπορεί να δείξει αν η συσκευή συμφωνεί."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Δεν ήταν δυνατή η σύγκριση όλων. Όσα συγκρίθηκαν δεν δείχνουν καμία διαμορφωμένη διαφορά."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Το έργο ή η συσκευή άλλαξε από την έναρξη αυτής της δοκιμής. Εκτελέστε ξανά τη δοκιμή για ένα τρέχον αποτέλεσμα."
+
+msgid "Not fully read"
+msgstr "Μη πλήρης ανάγνωση"
 
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Συμφωνία: όλα τα συγκρινόμενα byte μνήμης και οι ιδιότητες συμφωνούν με τη συσκευή."
@@ -1943,6 +1960,18 @@ msgstr "Προγραμματισμός Ομάδων…"
 msgid "Scenes"
 msgstr "Σκηνές"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Προγραμματίζονται μόνο οι επιλεγμένες τιμές. Όλες οι άλλες παραμένουν στην πύλη ως έχουν."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Οι τιμές ομάδων χωρίς φωτιστικό δεν προγραμματίζονται: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Η σάρωση βρήκε άλλο φωτιστικό ή κανένα σε αυτούς τους αριθμούς. Οι αλλαγές ομάδας τους απορρίφθηκαν: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Τα φωτιστικά μπορεί να έχουν τώρα νέες διευθύνσεις. Σαρώστε το bus πριν προγραμματίσετε τις ομάδες."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Αντιστοιχίστε τα ECG σε ομάδες παραπάνω για να ορίσετε σκηνές."
 
@@ -2088,6 +2117,9 @@ msgstr "Προσθήκη τμήματος"
 
 msgid "Create group address {address}"
 msgstr "Δημιουργία διεύθυνσης ομάδας {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Δημιουργία διεύθυνσης ομάδας {address} και σύνδεση με {target}"
 
 msgid "Import group addresses"
 msgstr "Εισαγωγή διευθύνσεων ομάδων"
@@ -2397,6 +2429,15 @@ msgstr "Η εφαρμογή δεν διαθέτει στατικές παραμ�
 
 msgid "Program DCA State"
 msgstr "Προγραμματισμός κατάστασης DCA"
+
+msgid "Program DCA State…"
+msgstr "Προγραμματισμός κατάστασης DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Να προγραμματιστεί η συσκευή {device}; Η διαμόρφωση DALI της αντικαθίσταται από αυτήν που είναι αποθηκευμένη στο έργο."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Το έργο άλλαξε όσο η ερώτηση ήταν ανοιχτή. Δεν προγραμματίστηκε τίποτα. Δοκιμάστε ξανά."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Στέλνει τις ρυθμίσεις των συσκευών DALI στην πύλη ως τιμές ιδιοτήτων."
@@ -3154,6 +3195,9 @@ msgstr "Η συσκευή δεν απάντησε ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Η συσκευή στη διεύθυνση {address} αρνήθηκε τη σύνδεση. Ίσως είναι συνδεδεμένο σε αυτήν άλλο πρόγραμμα. Δοκιμάστε ξανά σε λίγο."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Μια συσκευή στη διεύθυνση {address} επιβεβαιώνει τη λήψη, αλλά δεν απαντά, επομένως η διεύθυνση δεν είναι ελεύθερη. Ελέγξτε ποια συσκευή είναι και επανεκκινήστε την ή χρησιμοποιήστε άλλη διεύθυνση. Έπειτα δοκιμάστε ξανά."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Μια συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}, αλλά δεν μπορεί να προγραμματιστεί ({detail}). Ελέγξτε ποια συσκευή είναι."
 
@@ -3310,6 +3354,14 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "Προστέθηκε {count} διεύθυνση ομάδας στο '{target}'."
 msgstr[1] "Προστέθηκαν {count} διευθύνσεις ομάδας στο '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Να διαγραφεί το '{name}' και κάθε συσκευή που περιέχει; Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Έτσι διαγράφεται και το κλειδί KNX Secure {count} συσκευής που φορτίστηκε με ασφάλεια. Χωρίς το κλειδί της, η συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά. Κρατήστε ένα αντίγραφο του έργου ή πρώτα αποφορτίστε ή επαναφέρετε τη συσκευή."
+msgstr[1] "Έτσι διαγράφονται και τα κλειδιά KNX Secure {count} συσκευών που φορτίστηκαν με ασφάλεια. Χωρίς το κλειδί της, μια συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά. Κρατήστε ένα αντίγραφο του έργου ή πρώτα αποφορτίστε ή επαναφέρετε αυτές τις συσκευές."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3687,6 +3739,18 @@ msgstr "Χρώμα"
 
 msgid "Transparency"
 msgstr "Διαφάνεια"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Δεν έχουν αποθηκευτεί ακόμη: {pages}. Αυτές οι αλλαγές χάνονται όταν κλείσει το έργο ή το πρόγραμμα."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Η αποθηκευμένη σελίδα άλλαξε στο μεταξύ. Αντικαταστήστε την με τις αλλαγές σας ή απορρίψτε τις για να τη δείτε."
+
+msgid "Overwrite Stored Page"
+msgstr "Αντικατάσταση αποθηκευμένης σελίδας"
+
+msgid "Discard Changes"
+msgstr "Απόρριψη αλλαγών"
 
 msgid "Program Symbols…"
 msgstr "Προγραμματισμός συμβόλων…"
@@ -4644,6 +4708,12 @@ msgstr "Η λειτουργία κεντρικής διευθυνσιοδότη�
 msgid "Gateway commissioning is currently busy."
 msgstr "Η θέση σε λειτουργία της πύλης είναι απασχολημένη."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Η γραμμή DALI μπορεί να είναι ακόμη κλειδωμένη. Μόλις η πύλη είναι προσβάσιμη, εκτελέστε ξανά την εντολή: απελευθερώνει το κλείδωμα όταν τελειώσει."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Η αναζήτηση ολοκληρώθηκε, αλλά η πύλη δεν ανέφερε πόσες συσκευές βρήκε. Η σάρωση δείχνει τι υπάρχει."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Το αναγνωριστικό έργου διαύλου διαφέρει από το αποθηκευμένο έργο. Επιβεβαιώστε πριν την αντικατάσταση."
 
@@ -5095,6 +5165,12 @@ msgstr "Επαναφορά όλων των παραμέτρων του πίνα�
 msgid "The panel is repaired."
 msgstr "Ο πίνακας επιδιορθώθηκε."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Η αλλαγή αφαιρεί αυτές τις συνδέσεις διευθύνσεων ομάδων. Η Αναίρεση τις επαναφέρει."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Ο πίνακας άλλαξε στο μεταξύ. Δοκιμάστε ξανά."
+
 msgid "There was nothing to repair."
 msgstr "Δεν υπήρχε τίποτα για επιδιόρθωση."
 
@@ -5522,6 +5598,9 @@ msgstr "Ορισμένες περιοχές χάνονται, επειδή δε�
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Ορισμένες συσκευές θα χαθούν, επειδή τα αντικείμενα επικοινωνίας τους δεν μπορούν να συσχετιστούν με εκτεταμένες διευθύνσεις ομάδων."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Ορισμένες συσκευές θα χαθούν, επειδή λείπουν τα δεδομένα προϊόντος τους."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Ορισμένες γραμμές χάνονται, επειδή δεν ήταν δυνατή η δημιουργία όλων των νέων γραμμών."
 
@@ -5768,6 +5847,9 @@ msgstr "Η αλλαγή δεν αποθηκεύτηκε: δεν ήταν δυν�
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένας άλλος επεξεργαστής έχει αλλάξει το έργο {path} από τότε που ανοίχτηκε εδώ. Ανοίξτε ξανά το έργο για να συνεχίσετε με την τρέχουσα κατάστασή του."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Το Tool Key που έχει τώρα η συσκευή δεν ήταν δυνατό να αποθηκευτεί στο έργο {path}: κατά τη λήψη, ένας άλλος επεξεργαστής αφαίρεσε τη συσκευή ή άλλαξε το κλειδί της και τον κωδικό πρόσβασης του έργου. Αναιρέστε το εκεί. Διαφορετικά, η συσκευή θα είναι προσβάσιμη μόνο μετά από επαναφορά εργοστασιακών ρυθμίσεων."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Το αρχείο έργου {path} έχει προστασία εγγραφής, επομένως οι αλλαγές δεν μπορούν να αποθηκευτούν. Για να επεξεργαστείτε το έργο, αποθηκεύστε το σε άλλη θέση με {save_as}."
 
@@ -5806,3 +5888,9 @@ msgstr "Δεν ήταν δυνατή η εγγραφή του έργου στο 
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Το {home} άλλαξε αλλού όσο το έργο ήταν ανοιχτό και γι’ αυτό δεν αντικαταστάθηκε. Οι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Ανοίξτε ξανά το έργο για να επιλέξετε μία από τις δύο εκδόσεις."
+
+msgid "Linked: {addresses}"
+msgstr "Συνδεδεμένα: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Τα ζεύγη που έχουν ήδη κοινή διεύθυνση ομάδας παραλείπονται, εκτός αν εισαγάγετε νέα."

@@ -57,6 +57,15 @@ class ProjectStrings:
         )
 
     @property
+    def WRITE_ERROR_KEY_NOT_STORED(self) -> str:
+        return _(
+            "The Tool Key the device has now could not be stored in the project {path}: during "
+            "the download, another editor has removed the device, or changed its key and the "
+            "project password. Undo this there. Otherwise the device can only be reached after "
+            "a factory reset."
+        )
+
+    @property
     def PROJECT_READ_ONLY(self) -> str:
         return _(
             "The project file {path} is write-protected, so changes cannot be saved. "
@@ -769,6 +778,22 @@ class ProjectStrings:
         )
 
     @property
+    def E64_PROGRAM(self) -> str:
+        return _("Program DCA State…")
+
+    @property
+    def E64_PROGRAM_CONFIRM(self) -> str:
+        return _(
+            "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+        )
+
+    @property
+    def E64_PROGRAM_CHANGED(self) -> str:
+        return _(
+            "The project changed while the question was open. Nothing was programmed. Please try again."
+        )
+
+    @property
     def E64_IMPORTED(self) -> str:
         return _("DCA configuration imported.")
 
@@ -1040,6 +1065,26 @@ class ProjectStrings:
         return _(
             "Select the device type and enable a page in Parameters to edit its layout."
         )
+
+    @property
+    def MDT_UNSAVED_PAGES(self) -> str:
+        return _(
+            "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+        )
+
+    @property
+    def MDT_PAGE_CHANGED(self) -> str:
+        return _(
+            "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+        )
+
+    @property
+    def MDT_OVERWRITE_PAGE(self) -> str:
+        return _("Overwrite Stored Page")
+
+    @property
+    def MDT_DISCARD_PAGE(self) -> str:
+        return _("Discard Changes")
 
     @property
     def MDT_PROGRAM_SYMBOLS(self) -> str:
@@ -1961,6 +2006,13 @@ class ProjectStrings:
         return _('"{link_all}" creates the group addresses and links them.')
 
     @property
+    def ML_GUIDE_CO_CO_4(self) -> str:
+        return _(
+            "Pairs that already share a group address are left out, unless you enter a new "
+            "one."
+        )
+
+    @property
     def ML_LINK_ALL_NAME(self) -> str:
         return _("Link All")
 
@@ -2122,6 +2174,15 @@ class ProjectStrings:
     @property
     def ML_COL_GA_NAME(self) -> str:
         return _("Group Address Name")
+
+    @property
+    def ML_COL_STATUS(self) -> str:
+        return _("Status")
+
+    @property
+    def ML_PAIR_LINKED(self) -> str:
+        """The state of a pair of objects, with the group addresses both are linked to."""
+        return _("Linked: {addresses}")
 
     @property
     def ML_TARGET_NONE(self) -> str:
@@ -2769,6 +2830,10 @@ class ProjectStrings:
             "Some devices will get lost, because their group objects can not be associated "
             "with extended group addresses."
         )
+
+    @property
+    def COPY_LOST_PRODUCT_DATA(self) -> str:
+        return _("Some devices will get lost, because their product data is missing.")
 
     @property
     def COPY_CONTINUE(self) -> str:
@@ -4280,6 +4345,18 @@ class ProjectStrings:
         return _("Gateway commissioning is currently busy.")
 
     @property
+    def GIRA_DALI_MAY_BE_LOCKED(self) -> str:
+        return _(
+            "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+        )
+
+    @property
+    def GIRA_DALI_SEARCH_WITHOUT_NUMBERS(self) -> str:
+        return _(
+            "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+        )
+
+    @property
     def GIRA_DALI_PROJECT_ID_MISMATCH(self) -> str:
         return _(
             "Bus Project ID differs from the saved project. Confirm before overwriting."
@@ -5038,6 +5115,19 @@ class ProjectStrings:
             )
         return "\n".join(lines) or _("No matching parameter found in other channels")
 
+    def DEVICES_LEFT_OUT(self, devices: list[str]) -> str:
+        """The devices that did not take the value of an edit of several devices (the first of
+        a long list)."""
+        shown, more = devices[:10], len(devices) - 10
+        text = _.plural(
+            "Not changed in {count} device: {devices}",
+            "Not changed in {count} devices: {devices}",
+            len(devices),
+        ).format(count=len(devices), devices=", ".join(shown))
+        if more <= 0:
+            return text
+        return f"{text}\n{self.PARAMETER_REMOVED_LINKS_MORE.format(count=more)}"
+
     def CONFIGURE_MULTI_EDIT(self, count: int) -> str:
         return _.plural(
             "Editing {count} device — edits apply to all, diverging values show "
@@ -5186,6 +5276,30 @@ class ProjectStrings:
     @property
     def PREFLIGHT_MATCH(self) -> str:
         return _("Match: all compared memory bytes and properties match the device.")
+
+    @property
+    def PREFLIGHT_NOTHING_COMPARED(self) -> str:
+        return _(
+            "Nothing was compared, so the test cannot tell whether the device matches."
+        )
+
+    @property
+    def PREFLIGHT_INCOMPLETE(self) -> str:
+        return _(
+            "Not everything could be compared. What was compared shows no configured "
+            "difference."
+        )
+
+    @property
+    def PREFLIGHT_OUTDATED(self) -> str:
+        return _(
+            "The project or the device was changed since this test started. Run the test "
+            "again for a current result."
+        )
+
+    @property
+    def PREFLIGHT_STATUS_NOT_READ(self) -> str:
+        return _("Not fully read")
 
     @property
     def PREFLIGHT_NOT_LOADED(self) -> str:
@@ -5719,6 +5833,21 @@ class ProjectStrings:
             "Delete the {count} selected devices? Their group objects and "
             "group-address links are removed and their individual addresses are freed. "
             "This can be undone.",
+            count,
+        )
+
+    @property
+    def TOPOLOGY_DELETE_CONFIRM(self) -> str:
+        return _("Delete '{name}' and every device in it? This can be undone.")
+
+    def DELETE_LOADED_KEYS(self, count: int) -> str:
+        return _.plural(
+            "This also deletes the KNX Secure key of {count} device that was downloaded "
+            "securely. Without its key, the device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset the device first.",
+            "This also deletes the KNX Secure keys of {count} devices that were downloaded "
+            "securely. Without its key, a device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset these devices first.",
             count,
         )
 
@@ -6453,6 +6582,14 @@ class ProjectStrings:
         return _(
             "The device at {address} refused the connection. Another program may be "
             "connected to it. Try again in a moment."
+        )
+
+    @property
+    def ADDRESS_NOT_ANSWERING(self) -> str:
+        return _(
+            "A device at {address} acknowledges, but does not answer, so the address is "
+            "not free. Check which device it is and restart it, or use another address. "
+            "Then try again."
         )
 
     @property
@@ -7220,6 +7357,28 @@ class ProjectStrings:
         return _("Assign the ECGs to groups above to define scenes.")
 
     @property
+    def DALI_SCENE_LEVELS_HINT(self) -> str:
+        return _(
+            "Only ticked levels are programmed. The gateway keeps all others as they are."
+        )
+
+    @property
+    def DALI_SCENE_LEVELS_HIDDEN(self) -> str:
+        return _("Levels of groups without a lamp are not programmed: {groups}")
+
+    @property
+    def DALI_GROUP_EDITS_LOST(self) -> str:
+        return _(
+            "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+        )
+
+    @property
+    def DALI_SCAN_OUTDATED(self) -> str:
+        return _(
+            "The lamps may have new addresses now. Scan the bus before you program the groups."
+        )
+
+    @property
     def DALI_SCENE(self) -> str:
         return _("Scene")
 
@@ -7550,6 +7709,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_CREATE_GA(self) -> str:
         return _("Create group address {address}")
+
+    @property
+    def HISTORY_EV_CREATE_AND_LINK_GA(self) -> str:
+        return _("Create group address {address} and link {target}")
 
     @property
     def HISTORY_EV_IMPORT_GAS(self) -> str:
@@ -8479,6 +8642,14 @@ class ProjectStrings:
     @property
     def SMARTTOUCH_REPAIRED(self) -> str:
         return _("The panel is repaired.")
+
+    @property
+    def SMARTTOUCH_REMOVES_LINKS(self) -> str:
+        return _("The change removes these group address links. Undo brings them back.")
+
+    @property
+    def SMARTTOUCH_CHANGED_MEANWHILE(self) -> str:
+        return _("The panel has changed meanwhile. Please try again.")
 
     @property
     def SMARTTOUCH_NOTHING_TO_REPAIR(self) -> str:

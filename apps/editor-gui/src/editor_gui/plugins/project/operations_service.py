@@ -2,9 +2,10 @@
 
 import asyncio
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine, Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.canceled_operation import gira_lock_hint
 from editor_gui.device import device_label
 from editor_gui.device_info import (
     application_of_id,
@@ -37,6 +38,7 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    TestView,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
@@ -48,6 +50,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device, UnloadedDevice
     from editor_gui.device_info import DeviceInfo
+    from editor_gui.identifying import Gateway, OnMainThread
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.download.errors import SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
@@ -150,7 +153,19 @@ class OperationsService:
     comparison_view: Callable[["Device"], "GenericView | None"] | None = None
     ask_certificate: Callable[["Device", QueueItem], None] | None = None
     on_eval_done: (
-        Callable[[str, str, set[int], dict[int, int], "Future[Any]", bool], None] | None
+        Callable[
+            [
+                str,
+                str,
+                set[int],
+                Mapping[int, int],
+                "Future[Any]",
+                bool,
+                Callable[[], bool],
+            ],
+            None,
+        ]
+        | None
     ) = None
 
     def __init__(self, api: PluginAPI) -> None:
@@ -179,7 +194,7 @@ class OperationsService:
             submit=api.main_thread.submit if api.main_thread is not None else None,
             connection=self._connection_label,
             on_finished=self._on_operation_finished,
-            describe_error=self._describe_program_error,
+            describe_error=self._describe_error,
             error_text=self.program_error_text,
         )
         api.project.set_programming_guard(
@@ -292,6 +307,7 @@ class OperationsService:
             name=device.name,
             scope=None,
             script=ScriptRun(button),
+            download_target=DownloadTarget.capture(self._api.project, device),
             origin=origin,
             ended=Future() if origin is not None else None,
         )
@@ -477,7 +493,7 @@ class OperationsService:
             if future is not None:
                 item.address = current.individual_address or ""
             elif conn.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = conn.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
             return future
 
         def start_action() -> Future[Any] | None:
@@ -768,7 +784,9 @@ class OperationsService:
         if future is not None:
             item.address = device.individual_address or ""
         elif self._api.connection.xknx is None:
-            item.message = S.SCRIPT_NOT_CONNECTED
+            item.message = (
+                self._api.connection.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
+            )
         return future
 
     def _wait_for_button(self, item: QueueItem) -> None:
@@ -878,8 +896,8 @@ class OperationsService:
             # device with the number before.
             same_device=keys is not None and keys.loaded_tool_key == key,
         )
-        if keys is not None and keys.tool_key == key:
-            self._api.project.set_tool_key_loaded(device)
+        if key is not None and keys is not None and keys.tool_key == key:
+            self._api.project.set_tool_key_loaded(device, key)
         self.program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -907,6 +925,7 @@ class OperationsService:
             SecureSystemBroadcastBlocked,
         )
         from xknxeditor.download.errors import (
+            AddressNotAnswering,
             AddressUsedByOtherDevice,
             DeviceBusyError,
             MasterDataRequired,
@@ -931,6 +950,8 @@ class OperationsService:
             )
         if isinstance(error, DeviceBusyError):
             return S.DEVICE_BUSY.format(address=error.address)
+        if isinstance(error, AddressNotAnswering):
+            return S.ADDRESS_NOT_ANSWERING.format(address=error.address)
         if isinstance(error, AddressUsedByOtherDevice):
             return S.ADDRESS_USED_BY_OTHER_DEVICE.format(
                 address=error.address, detail=error.reason
@@ -962,6 +983,14 @@ class OperationsService:
                 coupler=str(error.coupler), detail=error.reason
             )
         return None
+
+    def _describe_error(self, item: QueueItem, error: BaseException) -> str | None:
+        """What to add to the message of a failed operation: what to check, and what it may
+        have left behind."""
+        hints = [self._describe_program_error(item, error)]
+        if item.action is not None and item.action.kind == "gira_dali":
+            hints.append(gira_lock_hint(error))
+        return " ".join(hint for hint in hints if hint) or None
 
     def _describe_program_error(
         self, item: QueueItem, error: BaseException
@@ -1180,6 +1209,12 @@ class OperationsService:
         future = self._start_queued(item)
         if future is None and (reason := connection.take_refusal()) is not None:
             item.message = reason
+        elif (
+            future is None
+            and not item.message
+            and self._api.project.find_device_by_node_id(item.node_id) is None
+        ):
+            item.message = S.DEVICE_CHANGED
         return future
 
     def _start_queued(self, item: QueueItem) -> "Future[Any] | None":
@@ -1280,7 +1315,10 @@ class OperationsService:
                     else S.PLUGIN_DOWNLOAD_REQUIRED
                 )
             elif self._api.connection.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = (
+                    self._api.connection.no_connection_reason()
+                    or S.SCRIPT_NOT_CONNECTED
+                )
             self._api.log.debug(
                 "program: cannot start, not connected",
                 plugin="project",
@@ -1308,7 +1346,8 @@ class OperationsService:
             )
 
             error = None if f.cancelled() else f.exception()
-            if isinstance(error, SerialNumberTakenOver):
+            # Canceled right after the answer: nothing was written, and nothing starts again.
+            if isinstance(error, SerialNumberTakenOver) and not item.canceled_by_user:
                 if self._held_by_other(item, error):
                     item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
                         device=self.serial_owner(item.node_id, error.serial_number)
@@ -1327,6 +1366,7 @@ class OperationsService:
                 self._record_interrupted(
                     item,
                     scope_value,
+                    tool_key=tool_key,
                     tool_key_loaded=error.tool_key_loaded,
                     tool_key_sent=error.tool_key_sent,
                 )
@@ -1354,6 +1394,7 @@ class OperationsService:
                 getattr(result, "mac_address", None),
                 target=item.download_target,
                 result=result,
+                tool_key=tool_key,
                 ip_secure=ip_secure,
                 medium_config=parts.medium_config,
                 # The one written: links may have changed during the download.
@@ -1392,6 +1433,7 @@ class OperationsService:
         *,
         target: DownloadTarget | None,
         result: object = None,
+        tool_key: bytes | None = None,
         ip_secure: "IpSecureConfig | None" = None,
         medium_config: bool = False,
         filter_table: bytes | None = None,
@@ -1414,7 +1456,7 @@ class OperationsService:
             # because another editor has changed the project: without the Tool Key it uses, the
             # device could not be reached any more.
             if result is not None and device is not None:
-                self._api.project.record_secure_download(device, result)
+                self._api.project.record_secure_download(device, result, tool_key)
         # IP Secure settings are only written over a secured connection.
         if (
             device is not None
@@ -1430,6 +1472,7 @@ class OperationsService:
         item: QueueItem,
         scope_value: str,
         *,
+        tool_key: bytes | None = None,
         tool_key_loaded: bool = False,
         tool_key_sent: bool = False,
     ) -> None:
@@ -1442,6 +1485,7 @@ class OperationsService:
             item.node_id,
             scope_value,
             medium_config=item.medium_config,
+            tool_key=tool_key,
             tool_key_loaded=tool_key_loaded,
             tool_key_sent=tool_key_sent,
         )
@@ -1449,7 +1493,62 @@ class OperationsService:
     def _on_project_closing(self) -> None:
         """The project closes while a download to one of its devices runs (the editor ends, or
         another project is opened): how it ends can't be recorded any more, and the device may
-        be left partially loaded."""
+        be left partially loaded. What was started to find a device is stopped."""
+        self._record_cut_download()
+        self.stop_identifying()
+
+    def stop_identifying(self) -> None:
+        """Stop the lamps and sensors the editor made blink, before the project or the editor
+        closes. It never keeps them from closing, and waits only for a short time (see
+        :data:`editor_gui.identifying.STOP_TIMEOUT`)."""
+        try:
+            failed = self._api.connection.identifying.stop_all(
+                self._api.connection, self._api.project.find_device_by_node_id
+            )
+        except Exception as exc:
+            self._api.log.error(
+                "could not stop the identification", plugin="project", error=str(exc)
+            )
+            return
+        self._warn_still_identifying(failed)
+
+    def stop_identifying_first(
+        self, on_main_thread: "OnMainThread"
+    ) -> Coroutine[Any, Any, None] | None:
+        """What the bus loop awaits before it closes the open connection, so that nothing the
+        editor made blink is left behind; None when there is nothing to stop on it. See
+        :meth:`editor_gui.identifying.Identifying.stop_before_disconnect`."""
+        stopping = self._api.connection.identifying.stop_before_disconnect(
+            self._api.connection,
+            self._api.project.find_device_by_node_id,
+            on_main_thread,
+        )
+        if stopping is None:
+            return None
+
+        async def stop() -> None:
+            try:
+                failed = await stopping
+            except Exception as exc:
+                self._api.log.error(
+                    "could not stop the identification",
+                    plugin="project",
+                    error=str(exc),
+                )
+                return
+            self._warn_still_identifying(failed)
+
+        return stop()
+
+    def _warn_still_identifying(self, gateways: "Iterable[Gateway]") -> None:
+        for gateway in gateways:
+            self._api.log.warning(
+                "could not stop the identification, a lamp or sensor may go on blinking",
+                plugin="project",
+                address=gateway.address,
+            )
+
+    def _record_cut_download(self) -> None:
         item = self.program_queue.current
         if item is not None and item.finish_download is not None and not item.test:
             try:
@@ -1498,8 +1597,11 @@ class OperationsService:
         if item.scope is None:
             return None
         label = device_label(device)
-        runtime = self._runtime_managed_addresses(device)
-        driven = self._parameter_driven_bits(device)
+        view = TestView(
+            self._runtime_managed_addresses(device),
+            self._parameter_driven_bits(device),
+            self._api.project.state_key(),
+        )
         future = self._api.connection.evaluate_device(
             device,
             item.scope,
@@ -1510,22 +1612,70 @@ class OperationsService:
         )
         if future is None:
             if self._api.connection.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = (
+                    self._api.connection.no_connection_reason()
+                    or S.SCRIPT_NOT_CONNECTED
+                )
             return None
         item.address = device.individual_address or ""
+        item.test_view = view
         if item.origin is None:
             from editor_gui.plugin_params import mapping_for_device
 
             mapping = mapping_for_device(device)
             powertool = mapping is not None and mapping.provider == "powertool"
             scope_name = scope_label(item.scope)
+            changed = self._changed_since_test(item)
 
             def done(f: "Future[Any]") -> None:
                 if not item.canceled_by_user and self.on_eval_done is not None:
-                    self.on_eval_done(label, scope_name, runtime, driven, f, powertool)
+                    self.on_eval_done(
+                        label,
+                        scope_name,
+                        view.runtime,
+                        view.driven,
+                        f,
+                        powertool,
+                        changed,
+                    )
 
             future.add_done_callback(done)
         return future
+
+    def _changed_since_test(self, item: QueueItem) -> Callable[[], bool]:
+        """Whether the result of the test ``item`` may be outdated, asked in every frame its
+        window is open: the project was edited or closed, or the device written to. A test only
+        starts in a project without edits."""
+        project = self._api.project
+        generation = project.download_generation
+        revision: int | None = None
+        edited = written = False
+
+        def changed() -> bool:
+            nonlocal revision, edited, written
+            if not project.is_open or project.download_generation != generation:
+                return True
+            # Compares the whole history: only after a change, and not while a save holds the
+            # project (it has no state key then, and would tell no edits).
+            if project.revision != revision and project.state_key():
+                revision, edited = project.revision, project.edited_since_open()
+            queue = self.program_queue
+            # Kept: the history can be cleared.
+            written = written or any(
+                other is not item
+                and other.node_id == item.node_id
+                and other.writes_device
+                and other.started_at is not None
+                and item.started_at is not None
+                and other.started_at >= item.started_at
+                for other in (
+                    *queue.history,
+                    *([queue.current] if queue.current is not None else []),
+                )
+            )
+            return edited or written
+
+        return changed
 
     @staticmethod
     def _runtime_managed_addresses(device: "Device") -> set[int]:
@@ -1538,14 +1688,15 @@ class OperationsService:
             return set()
 
     @staticmethod
-    def _parameter_driven_bits(device: "Device") -> dict[int, int]:
-        """Best-effort {address: parameter-driven bitmask}; empty on error."""
-        from editor_gui.programming import parameter_driven_bits
+    def _parameter_driven_bits(device: "Device") -> Mapping[int, int]:
+        """{address: parameter-driven bitmask}; on an error every bit, as a difference must not
+        pass for a mere default then."""
+        from editor_gui.programming import EveryBit, parameter_driven_bits
 
         try:
             return parameter_driven_bits(device)
         except Exception:
-            return {}
+            return EveryBit()
 
     def _group_communication_for(self, device: "Device") -> "GroupCommunication | None":
         """Collect the device's group address links into a GroupCommunication."""

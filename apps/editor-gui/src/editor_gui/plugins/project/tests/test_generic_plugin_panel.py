@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -389,6 +390,7 @@ def test_single_plugin_tab_includes_comparison_only_devices(
         _begin_details=lambda: None,
         _follow_project=lambda _window: None,
         _render_title_row=lambda _device: None,
+        _joint_devices=lambda device: [device],
         _render_native_confirmation=lambda _device: None,
         _ready=lambda _device: True,
         _ui_derived_tables=lambda _ui: (0, []),
@@ -555,6 +557,8 @@ def test_native_import_error_stays_with_its_device(context, tmp_path, monkeypatc
 
     project = SimpleNamespace(
         generation=1,
+        revision=1,
+        refuse_removed_links=nullcontext,
         find_device_by_node_id=lambda _: first,
         import_plugin_config=import_config,
         plugin_mapping=lambda _: PluginMapping(
