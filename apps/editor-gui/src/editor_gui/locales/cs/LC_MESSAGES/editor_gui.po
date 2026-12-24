@@ -388,6 +388,18 @@ msgstr[0] "{count} další instalace z původního souboru nebyla importována (
 msgstr[1] "{count} další instalace z původního souboru nebyly importovány ({files}). Jejich zařízení a skupinové adresy chybí zde i v každém exportu. Původní soubor si ponechte."
 msgstr[2] "{count} dalších instalací z původního souboru nebylo importováno ({files}). Jejich zařízení a skupinové adresy chybí zde i v každém exportu. Původní soubor si ponechte."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} zařízení z původního souboru nebylo importováno ({devices}). Chybí zde i v každém exportu. Původní soubor si ponechte."
+msgstr[1] "{count} zařízení z původního souboru nebyla importována ({devices}). Chybí zde i v každém exportu. Původní soubor si ponechte."
+msgstr[2] "{count} zařízení z původního souboru nebylo importováno ({devices}). Chybí zde i v každém exportu. Původní soubor si ponechte."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} zařízení bylo importováno bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním ho zkontrolujte."
+msgstr[1] "{count} zařízení byla importována bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním je zkontrolujte."
+msgstr[2] "{count} zařízení bylo importováno bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním je zkontrolujte."
+
 msgid "For example: {examples}"
 msgstr "Například: {examples}"
 
