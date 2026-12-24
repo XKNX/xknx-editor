@@ -8,8 +8,6 @@ can be hidden per project (kept in the settings file ``health.json``, by the pro
 
 from __future__ import annotations
 
-import csv
-import io
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from collections.abc import Set as AbstractSet
@@ -21,6 +19,7 @@ from typing import TYPE_CHECKING, Any, cast
 from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
+from editor_gui.csv_file import csv_text
 from editor_gui.device import device_label
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.health.strings import S
@@ -221,14 +220,6 @@ def group_findings(
     return groups
 
 
-def _safe_cell(text: str) -> str:
-    """A CSV cell that a spreadsheet will not run as a formula: a leading =, +, -, @, tab,
-    carriage return or newline is prefixed with an apostrophe."""
-    if text[:1] in ("=", "+", "-", "@", "\t", "\r", "\n"):
-        return "'" + text
-    return text
-
-
 @dataclass(frozen=True)
 class ExportLabels:
     """All text needed to write Health CSV without consulting the project or UI."""
@@ -239,29 +230,21 @@ class ExportLabels:
     devices: Mapping[int, str]
     addresses: Mapping[int, str]
 
-    def to_csv(self, findings: Iterable[Finding]) -> str:
-        buffer = io.StringIO()
-        writer = csv.writer(buffer)
-        writer.writerow(self.header)
-        for f in findings:
-            device = (
-                "" if f.device_node_id is None else self.devices.get(f.device_node_id)
-            )
-            address = "" if f.ga_id is None else self.addresses.get(f.ga_id)
-            writer.writerow(
-                [
-                    _safe_cell(cell)
-                    for cell in (
-                        self.severities[f.severity],
-                        self.names.get(f.check, f.check),
-                        f.category,
-                        f.message,
-                        (device or "").replace("  ", " "),
-                        address or "",
-                    )
-                ]
-            )
-        return buffer.getvalue()
+    def to_csv(self, findings: Iterable[Finding], delimiter: str | None = None) -> str:
+        """``findings`` as CSV text; ``delimiter`` None: the one of the user's region."""
+        return csv_text(self.header, map(self._row, findings), delimiter)
+
+    def _row(self, f: Finding) -> tuple[str, ...]:
+        device = "" if f.device_node_id is None else self.devices.get(f.device_node_id)
+        address = "" if f.ga_id is None else self.addresses.get(f.ga_id)
+        return (
+            self.severities[f.severity],
+            self.names.get(f.check, f.check),
+            f.category,
+            f.message,
+            (device or "").replace("  ", " "),
+            address or "",
+        )
 
 
 def datapoint_type_size(main: int) -> str | None:
@@ -421,10 +404,10 @@ class HealthService:
     # --- export -----------------------------------------------------------
 
     def export_csv(self, findings: Iterable[Finding]) -> str:
-        """``findings`` as CSV text: comma separated, a header row, then one row per finding
-        with its kind, check, category, message, device (individual address and name) and group
-        address (address and name). Written with a byte order mark (``utf-8-sig``) so that
-        spreadsheets read the umlauts right."""
+        """``findings`` as CSV text for a spreadsheet in the user's region (see
+        :mod:`editor_gui.csv_file`): a header row, then one row per finding with its kind, check,
+        category, message, device (individual address and name) and group address (address and
+        name)."""
         rows = tuple(findings)
         return self.export_labels(rows).to_csv(rows)
 

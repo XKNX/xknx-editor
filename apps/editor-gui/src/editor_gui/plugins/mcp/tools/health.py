@@ -210,14 +210,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         checks: list[str] | None = None,
         include_hidden: bool = False,
     ) -> dict[str, Any]:
-        """The health findings as the CSV file Health's "Export…" writes: comma separated, a
-        header row (Severity, Check, Category, Message, Device, Group Address, in the UI
+        """The health findings as CSV text, with what the file of Health's "Export…" has: comma
+        separated, a header row (Severity, Check, Category, Message, Device, Group Address, in the UI
         language), then one row per finding; Device is the individual address and name,
         Group Address the address and name ("" when the finding has none). As in Health,
         the findings of hidden checks are left out unless ``include_hidden``; ``severities``
         (error, warning, info) and ``checks`` filter as in project_health. Returns {csv,
-        count}; the editor writes the file with a UTF-8 byte order mark, ``csv`` is the text
-        without it."""
+        count}; the editor writes the file with a UTF-8 byte order mark, and with semicolons where
+        the decimal sign of the user's region is a comma; ``csv`` always has commas."""
         _check_args(severities, checks)
 
         def _read() -> tuple[HealthSnapshot, frozenset[str], ExportLabels]:
@@ -228,7 +228,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         found = _selected(
             snapshot.findings(), hidden, None, severities, checks, include_hidden
         )
-        return {"csv": labels.to_csv(found), "count": len(found)}
+        return {"csv": labels.to_csv(found, ","), "count": len(found)}
 
     @tool("write")
     def project_set_group_address_written_by_another_program(

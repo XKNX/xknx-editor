@@ -12,6 +12,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.csv_file import separator
 from editor_gui.plugins.base import API_VERSION, PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health import HealthPlugin
@@ -191,7 +192,11 @@ def test_an_export_has_the_names_of_the_project_it_was_asked_for_in(
         editor.open("B")
     answered.append(True)
     editor.frames()
-    rows = list(csv.DictReader(target.read_text(encoding="utf-8-sig").splitlines()))
+    rows = list(
+        csv.DictReader(
+            target.read_text(encoding="utf-8-sig").splitlines(), delimiter=separator()
+        )
+    )
     names = {row[S.EXPORT_GROUP_ADDRESS] for row in rows}
     assert "1/1/1 A light" in names
     assert names <= {"", "1/1/1 A light"}
