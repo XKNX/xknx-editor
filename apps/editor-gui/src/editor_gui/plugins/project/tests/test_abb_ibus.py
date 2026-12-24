@@ -613,7 +613,7 @@ def _click(monkeypatch, text, *, dialog=None, title="abb_ibus_confirm"):
     prefix = "editor_gui.plugins.project.ui.abb_ibus"
     monkeypatch.setattr(
         f"{prefix}.begin_dialog",
-        lambda name, *_: dialog is not None and name.endswith(title),
+        lambda name, **_: dialog is not None and name.endswith(title),
     )
     monkeypatch.setattr(f"{prefix}.dialog_buttons", lambda *_: dialog)
     monkeypatch.setattr(f"{prefix}.end_dialog", lambda: None)
