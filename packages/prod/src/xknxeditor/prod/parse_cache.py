@@ -70,6 +70,15 @@ _CANCEL_POLL = 0.2
 CACHE_VERSION = "7"
 # The cache folders whose entries of other cache versions this process removed.
 _SWEPT: set[Path] = set()
+# The memory of a parsed program and its tree per octet of its cache entry, as a load leaves it.
+# Measured in a new process with programs of 0.6 to 101 MB XML, with and without modules: 4.1 to
+# 4.8 for the first one, 3.4 to 4.2 for each of several together. Encoding a device's memory
+# adds up to 0.4.
+_MEMORY_PER_ENTRY_OCTET = 5
+# The same per octet of its XML, for a program without an entry, or one whose tree is not kept
+# there: 1.6 to 4.2, by how much of the XML are translations, which are not kept, and how often
+# its texts repeat.
+_MEMORY_PER_XML_OCTET = 5
 # The identity of the code that builds the evaluation trees (see set_tree_code); None: no trees
 # are kept.
 _tree_code: list[str | None] = [None]
@@ -464,6 +473,11 @@ class CacheReference:
     version: str
     size: int
 
+    @property
+    def memory(self) -> int:
+        """The memory its programs take once loaded, estimated (see _memory)."""
+        return _memory(self.path, self.size)
+
     def remember(self, source: str) -> None:
         """Register this entry for a known source without reopening the source XML."""
         digest = self.path.stem.rsplit("_", 1)[1]
@@ -487,7 +501,7 @@ class CacheReference:
             return None
         with file:
             if before_load is not None:
-                before_load(self.size)
+                before_load(self.memory)
             try:
                 entry = _entry(_read_entry(file))
             except Exception as exc:
@@ -517,6 +531,27 @@ class CacheHit:
         self.size = size
         self.trees = trees
         self.path = path
+
+    @property
+    def memory(self) -> int:
+        """The memory its programs take, estimated (see _memory)."""
+        return _memory(self.path, self.size)
+
+
+def estimated_memory(xml_size: int) -> int:
+    """The memory an application takes, estimated from the size of its XML, when it has no cache
+    entry yet."""
+    return xml_size * _MEMORY_PER_XML_OCTET
+
+
+def _memory(entry: Path | None, xml_size: int) -> int:
+    """The memory the programs of a cache entry take, estimated from its size, which goes with
+    the number of their objects and the length of their texts; from the size of the XML when
+    there is no entry, or entries are kept without the trees."""
+    if entry is not None and _tree_code[0] is not None:
+        with contextlib.suppress(OSError):
+            return entry.stat().st_size * _MEMORY_PER_ENTRY_OCTET
+    return estimated_memory(xml_size)
 
 
 def _entry(loaded: Any) -> tuple[Knx, Trees | None] | None:
@@ -585,7 +620,7 @@ def cached_for_source(
 ) -> CacheHit | None:
     """The parse of the XML of ``source`` (see CacheReference.remember) without reading the XML; None
     when the cache has no entry for it (the XML is read and parsed then). If given,
-    ``before_load`` gets the stored XML size before unpickling."""
+    ``before_load`` gets the estimated memory (see CacheReference.memory) before unpickling."""
     alias = _source_path(source, cache_dir)
     try:
         version, digest, size_text = alias.read_text(encoding="ascii").split()

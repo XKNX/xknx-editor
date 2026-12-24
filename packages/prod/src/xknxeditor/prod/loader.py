@@ -20,7 +20,7 @@ from .application import (
     Application,
     ApplicationHeader,
     applications_from_ir,
-    note_application_size,
+    note_application_memory,
     parse_application_ir,
     parse_application_xml,
 )
@@ -114,7 +114,7 @@ def _add_applications(
     if cached_members is not None and "/" not in app_id:
         cached_members[member] = reference
     for header in headers:
-        note_application_size(header.id, reference.size)
+        note_application_memory(header.id, reference.memory)
         registry.applications[header.id] = Application.unloaded(
             header.id,
             header.name,

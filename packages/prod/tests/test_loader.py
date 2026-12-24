@@ -209,7 +209,9 @@ def test_applications_parsed_by_workers_are_not_loaded_here(
         )
         size = len(_xmls()[app_id])
         assert members["M-00FA", app_id].size == size
-        assert application_module._memory[app_id] == size * 5  # pyright: ignore[reportPrivateUsage]
+        entry = members["M-00FA", app_id].path
+        octets = size if tree_code is None else entry.stat().st_size
+        assert application_module._memory[app_id] == octets * 5  # pyright: ignore[reportPrivateUsage]
         assert app.program == original.program
         hit = original_load(members["M-00FA", app_id])
         assert hit is not None
