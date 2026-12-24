@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import threading
 from collections.abc import Callable
+from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -36,7 +38,9 @@ from editor_gui.gira_gateway import (
     tree_actions,
     tree_candidates,
 )
+from editor_gui.identifying import IdentifyingOperation
 from editor_gui.native_pages import NativeConfirmationRequired, confirmed_native_changes
+from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as AppStrings
 from editor_gui.strings import mac_keys
@@ -84,6 +88,7 @@ from xknxeditor.dali.gira_gateway_model import (
 )
 from xknxeditor.dali.gira_xml import parse as parse_gateway_xml
 from xknxeditor.dali.profiles import GIRA_TW, GiraGatewayProfile
+from xknxeditor.proj.core.whole_file import write_whole, write_whole_text
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -101,7 +106,7 @@ class _Levels:
 @dataclass
 class _State:
     profile: GiraGatewayProfile = GIRA_TW
-    confirmation: tuple[str, Callable[[], object]] | None = None
+    confirmation: tuple[str, Callable[[_State], object]] | None = None
     name_action: Callable[[bool], None] | None = None
     name_decision: str = "all"
     remember_names: bool = False
@@ -158,6 +163,28 @@ class _State:
     tree_pending: str = ""
     tree_name: str = ""
     completed: tuple[dict[int, str], str, bool] | None = None
+    # The queue's entry of the last operation, until its outcome was taken over.
+    operation: QueueItem | None = None
+
+    def shown(self) -> _State:
+        """What the window shows now, unchanged by later input."""
+        return replace(
+            self,
+            scene_levels=replace(self.scene_levels),
+            effect_levels=replace(self.effect_levels),
+            live_levels=replace(self.live_levels),
+        )
+
+
+def _name_parameter(kind: str, number: int) -> int:
+    """The parameter with the name of a channel, an ECG, a scene or an effect."""
+    if kind == "channel":
+        return channel_parameter(number, CHANNEL_NAME)
+    if kind == "ecg":
+        return ECG_NAME_BASE + number
+    if kind == "scene":
+        return number * 1000 + SCENE_NAME
+    return EFFECT_NAME_BASE + number
 
 
 @dataclass
@@ -185,15 +212,18 @@ class GiraGatewayPanel:
             and self.project.dali_lamps.version(device.node_id, 0) != state.scan_version
         )
 
-    def _edit(self, state: _State, edit: Callable[[], object]) -> None:
+    def _edit(self, state: _State, edit: Callable[[_State], object]) -> None:
+        """Run ``edit`` with what the window shows. If it needs an approval, that is for these
+        values, whatever is entered or selected before the answer."""
+        shown = state.shown()
         try:
-            result = edit()
+            result = edit(shown)
             if isinstance(result, GiraGatewayImportResult):
                 state.result = result.message
             state.error = ""
             state.loaded_ecg = 0
         except NativeConfirmationRequired as exc:
-            state.confirmation = (str(exc), edit)
+            state.confirmation = (str(exc), lambda _: edit(shown))
         except (ValueError, KeyError, OSError) as exc:
             state.error = str(exc)
 
@@ -291,6 +321,14 @@ class GiraGatewayPanel:
             with self._lock:
                 state.busy = False
 
+        def finished(future: Future[object]) -> None:
+            if future.cancelled() or isinstance(
+                future.exception(), asyncio.CancelledError
+            ):
+                with self._lock:
+                    state.error = S.OPERATION_CANCELED
+            ended()
+
         session = selection_test(self.project, device)
         if session is not None and not session.finished:
             if action in (
@@ -305,7 +343,7 @@ class GiraGatewayPanel:
                 ended()
                 return
             try:
-                session.submit(execute_gateway).add_done_callback(lambda _: ended())
+                session.submit(execute_gateway).add_done_callback(finished)
             except ValueError as exc:
                 state.error = str(exc)
                 ended()
@@ -320,7 +358,30 @@ class GiraGatewayPanel:
                 GiraGateway(programmer, messages=expected, profile=state.profile)
             )
 
-        self.run(device, execute, S.GIRA_DALI_COMMISSIONING, ended, action != "scan")
+        state.operation = self.run(
+            device,
+            IdentifyingOperation(execute, operation.identifies),
+            S.GIRA_DALI_COMMISSIONING,
+            ended,
+            action != "scan",
+        )
+
+    def _take_outcome(self, device: Device, state: _State) -> None:
+        """Show why the last operation did not finish, also when it never reached the gateway:
+        refused, canceled while it waited, or no connection to the device."""
+        operation = state.operation
+        if operation is None:
+            return
+        if operation.state is OperationState.CANCELED:
+            # What the interrupted exchange raised is only the cancellation.
+            state.error = operation.message or S.OPERATION_CANCELED
+        elif operation.state is OperationState.FAILED:
+            session = selection_test(self.project, device)
+            if not state.error and (session is None or not session.error):
+                state.error = operation.message or S.OPERATION_FAILED
+        elif operation.state is not OperationState.FINISHED:
+            return
+        state.operation = None
 
     def render(self, device: Device, *, connected: bool) -> None:
         with self._lock:
@@ -332,7 +393,7 @@ class GiraGatewayPanel:
             (expected, action, delete_names), state.completed = state.completed, None
             self._edit(
                 state,
-                lambda: finish_commissioning(
+                lambda _: finish_commissioning(
                     self.project,
                     device,
                     expected=expected,
@@ -340,6 +401,7 @@ class GiraGatewayPanel:
                     delete_names=delete_names,
                 ),
             )
+        self._take_outcome(device, state)
         self._files(device, state)
         if state.cached_revision != self.project.revision:
             state.values = configuration(device)
@@ -380,6 +442,8 @@ class GiraGatewayPanel:
             self._effects(device, state)
             imgui.pop_id()
         imgui.end_disabled()
+        # An answer changes the project or starts the next operation.
+        imgui.begin_disabled(state.busy)
         self._name_prompt(state)
         if state.confirmation is not None:
             message, edit = state.confirmation
@@ -391,6 +455,7 @@ class GiraGatewayPanel:
             same_line_if_fits(button_width(S.BTN_CANCEL))
             if imgui.button(S.BTN_CANCEL + "###native-cancel"):
                 state.confirmation = None
+        imgui.end_disabled()
         if collapsing_header(
             S.GIRA_DALI_COMMISSIONING + "###gira-gateway-bus",
             flags=imgui.TreeNodeFlags_.default_open,
@@ -452,17 +517,22 @@ class GiraGatewayPanel:
                 return
             if command in ("delete", "reset_all", "rename"):
                 state.tree_pending = command
+                if command == "rename":
+                    # The name it has now, also after an undo.
+                    state.tree_name = state.values.get(
+                        _name_parameter(kind, number), ""
+                    )
                 return
             self._edit(
                 state,
-                lambda: tree_action(
+                lambda shown: tree_action(
                     self.project,
                     device,
                     action=command,
                     kind=kind,
                     number=number,
                     step=step,
-                    group=state.selected_group,
+                    group=shown.selected_group,
                 ),
             )
 
@@ -507,7 +577,6 @@ class GiraGatewayPanel:
                     state.tree_pending = ""
                 state.selected_item = selected
                 state.selected_group = group
-                state.tree_name = text.split(": ", 1)[-1] if ": " in text else ""
                 if kind == "channel":
                     state.channel_kind = int(number > 32)
                     state.channel = number - 32 if number > 32 else number
@@ -566,16 +635,8 @@ class GiraGatewayPanel:
                         )
                         if kind != "ecg" and state.values.get(gate) != "1":
                             continue
-                        field = (
-                            channel_parameter(n, CHANNEL_NAME)
-                            if kind == "channel"
-                            else ECG_NAME_BASE + n
-                            if kind == "ecg"
-                            else n * 1000 + SCENE_NAME
-                            if kind == "scene"
-                            else EFFECT_NAME_BASE + n
-                        )
-                        row(kind, n, 1, f"{n}: {state.values.get(field, '')}")
+                        name = state.values.get(_name_parameter(kind, n), "")
+                        row(kind, n, 1, f"{n}: {name}")
                         if kind == "channel" and n <= 32:
                             imgui.indent()
                             row("members", n, 1, S.E64_ECG)
@@ -649,15 +710,15 @@ class GiraGatewayPanel:
                 kind, number, step = state.selected_item
                 self._edit(
                     state,
-                    lambda: tree_action(
+                    lambda shown: tree_action(
                         self.project,
                         device,
-                        action=state.tree_pending,
+                        action=shown.tree_pending,
                         kind=kind,
                         number=number,
                         step=step,
-                        name=state.tree_name,
-                        group=state.selected_group,
+                        name=shown.tree_name,
+                        group=shown.selected_group,
                     ),
                 )
                 state.tree_pending = ""
@@ -685,11 +746,11 @@ class GiraGatewayPanel:
             if path:
                 self._edit(
                     state,
-                    lambda: Path(path).write_text(
+                    lambda _: write_whole_text(
+                        path,
                         export_report(
                             self.project, device, overview=state.report_kind == 1
                         ),
-                        encoding="utf-8",
                     ),
                 )
         if state.open_file is not None and state.open_file.ready():
@@ -706,7 +767,7 @@ class GiraGatewayPanel:
             if path:
                 self._edit(
                     state,
-                    lambda: Path(path).write_bytes(export_xml(self.project, device)),
+                    lambda _: write_whole(path, export_xml(self.project, device)),
                 )
         imgui.begin_disabled(state.busy)
         if imgui.button(S.GIRA_GATEWAY_IMPORT_XML):
@@ -768,12 +829,12 @@ class GiraGatewayPanel:
                 data = state.import_data
                 self._edit(
                     state,
-                    lambda: import_xml(
+                    lambda shown: import_xml(
                         self.project,
                         device,
                         data,
                         remove_individual_emergency=emergency,
-                        include_associations=state.include_associations,
+                        include_associations=shown.include_associations,
                     ),
                 )
                 state.import_data = None
@@ -789,7 +850,7 @@ class GiraGatewayPanel:
         if changed:
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda _: edit_configuration(
                     self.project,
                     device,
                     action="parameters",
@@ -803,7 +864,7 @@ class GiraGatewayPanel:
                 lambda answer: (
                     self._edit(
                         state,
-                        lambda: edit_configuration(
+                        lambda _: edit_configuration(
                             self.project, device, action="clear_names"
                         ),
                     )
@@ -839,16 +900,16 @@ class GiraGatewayPanel:
         if imgui.button(S.E64_APPLY):
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="ecg",
-                    number=state.ecg,
-                    name=state.name,
-                    groups=parse_group_list(state.groups),
-                    device_type=None if state.profile.classic else state.device_type,
-                    long_address=state.long_address,
-                    single=state.single,
+                    number=shown.ecg,
+                    name=shown.name,
+                    groups=parse_group_list(shown.groups),
+                    device_type=None if shown.profile.classic else shown.device_type,
+                    long_address=shown.long_address,
+                    single=shown.single,
                 ),
             )
         same_line_if_fits(button_width(S.GIRA_DALI_UNASSIGN))
@@ -858,7 +919,7 @@ class GiraGatewayPanel:
                 "removed",
                 lambda answer, number=state.ecg: self._edit(
                     state,
-                    lambda: edit_configuration(
+                    lambda _: edit_configuration(
                         self.project,
                         device,
                         action="ecg",
@@ -880,7 +941,7 @@ class GiraGatewayPanel:
                         MESSAGE_RENUMBER, "Change short address %d with %d?"
                     )
                     % (source, target),
-                    lambda: edit_configuration(
+                    lambda _: edit_configuration(
                         self.project,
                         device,
                         action="renumber_ecg",
@@ -892,12 +953,12 @@ class GiraGatewayPanel:
             if imgui.button(S.TOOLS_REPLACE_RUN):
                 self._edit(
                     state,
-                    lambda: edit_configuration(
+                    lambda shown: edit_configuration(
                         self.project,
                         device,
                         action="exchange",
-                        number=state.ecg,
-                        target=state.target,
+                        number=shown.ecg,
+                        target=shown.target,
                     ),
                 )
         self._channel(state)
@@ -905,19 +966,19 @@ class GiraGatewayPanel:
         if imgui.button(S.GIRA_DALI_ASSIGN + "###create-channel"):
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="channel",
                     number=channel,
-                    name=state.name,
+                    name=shown.name,
                 ),
             )
         same_line_if_fits(button_width(S.GIRA_DALI_UNASSIGN))
         if imgui.button(S.GIRA_DALI_UNASSIGN + "###remove-channel"):
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda _: edit_configuration(
                     self.project,
                     device,
                     action="channel",
@@ -935,12 +996,12 @@ class GiraGatewayPanel:
         if imgui.button(S.E64_COPY):
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="copy_channel",
                     number=channel,
-                    target=state.copy_target,
+                    target=shown.copy_target,
                 ),
             )
 
@@ -996,11 +1057,11 @@ class GiraGatewayPanel:
         if changed:
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="scene",
-                    number=state.scene,
+                    number=shown.scene,
                     enabled=enabled,
                 ),
             )
@@ -1043,18 +1104,18 @@ class GiraGatewayPanel:
         if imgui.button(S.GIRA_DALI_ASSIGN):
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="scene_member",
-                    number=state.scene,
-                    target=state.channel + 32 * state.channel_kind,
-                    brightness=state.scene_levels.brightness,
-                    kelvin=state.scene_levels.kelvin
-                    if state.profile.tunable_white
+                    number=shown.scene,
+                    target=shown.channel + 32 * shown.channel_kind,
+                    brightness=shown.scene_levels.brightness,
+                    kelvin=shown.scene_levels.kelvin
+                    if shown.profile.tunable_white
                     else None,
-                    save_brightness=state.save_brightness,
-                    save_colour=state.save_colour,
+                    save_brightness=shown.save_brightness,
+                    save_colour=shown.save_colour,
                 ),
             )
         imgui.end_disabled()
@@ -1062,12 +1123,12 @@ class GiraGatewayPanel:
         if imgui.button(S.GIRA_DALI_UNASSIGN):
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="scene_member",
-                    number=state.scene,
-                    target=state.channel + 32 * state.channel_kind,
+                    number=shown.scene,
+                    target=shown.channel + 32 * shown.channel_kind,
                     enabled=False,
                 ),
             )
@@ -1081,11 +1142,11 @@ class GiraGatewayPanel:
         if changed:
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="effect",
-                    number=state.effect,
+                    number=shown.effect,
                     enabled=enabled,
                 ),
             )
@@ -1093,11 +1154,11 @@ class GiraGatewayPanel:
         if changed:
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="parameters",
-                    parameters={EFFECT_COUNT_BASE + state.effect: str(count)},
+                    parameters={EFFECT_COUNT_BASE + shown.effect: str(count)},
                 ),
             )
             return
@@ -1135,11 +1196,11 @@ class GiraGatewayPanel:
             steps[state.step - 1] = replace(step, values=members)
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="effect",
-                    number=state.effect,
+                    number=shown.effect,
                     steps=steps,
                 ),
             )
@@ -1151,11 +1212,11 @@ class GiraGatewayPanel:
             )
             self._edit(
                 state,
-                lambda: edit_configuration(
+                lambda shown: edit_configuration(
                     self.project,
                     device,
                     action="effect",
-                    number=state.effect,
+                    number=shown.effect,
                     steps=steps,
                 ),
             )
@@ -1181,11 +1242,11 @@ class GiraGatewayPanel:
             if changed:
                 self._edit(
                     state,
-                    lambda: edit_configuration(
+                    lambda shown: edit_configuration(
                         self.project,
                         device,
                         action="parameters",
-                        parameters={COMPATIBILITY_MODE: str(int(state.compatibility))},
+                        parameters={COMPATIBILITY_MODE: str(int(shown.compatibility))},
                     ),
                 )
         if state.profile.tunable_white:
@@ -1193,11 +1254,11 @@ class GiraGatewayPanel:
             if changed:
                 self._edit(
                     state,
-                    lambda: edit_configuration(
+                    lambda shown: edit_configuration(
                         self.project,
                         device,
                         action="parameters",
-                        parameters={PARTIAL_COMMISSIONING: str(int(state.partial))},
+                        parameters={PARTIAL_COMMISSIONING: str(int(shown.partial))},
                     ),
                 )
         for label, action in (
@@ -1353,7 +1414,7 @@ class GiraGatewayPanel:
             if imgui.button(S.GIRA_DALI_SYNC_TO_PROJECT + "###sync-scene"):
                 self._edit(
                     state,
-                    lambda: sync_scene(
+                    lambda _: sync_scene(
                         self.project, device, scene, entries, expected=expected
                     ),
                 )
@@ -1369,8 +1430,8 @@ class GiraGatewayPanel:
             if imgui.button(S.GIRA_DALI_SYNC_TO_PROJECT):
                 self._edit(
                     state,
-                    lambda: sync_inventory(
-                        self.project, device, scan, expected=state.scan_values
+                    lambda shown: sync_inventory(
+                        self.project, device, scan, expected=shown.scan_values
                     ),
                 )
             imgui.end_disabled()
@@ -1429,7 +1490,7 @@ class GiraGatewayPanel:
         imgui.begin_disabled(not connected or state.busy or running)
         if imgui.button(S.E64_START):
 
-            def start() -> None:
+            def start(_: _State) -> None:
                 started, operation = start_selection_test(
                     self.project, device, [], function=1, data=0
                 )
@@ -1438,7 +1499,7 @@ class GiraGatewayPanel:
                     started.stop()
                     started.finished = True
 
-                self.run(device, operation, S.E64_TEST, ended, True)
+                state.operation = self.run(device, operation, S.E64_TEST, ended, True)
 
             self._edit(state, start)
         imgui.end_disabled()
@@ -1453,10 +1514,12 @@ class GiraGatewayPanel:
                 continue
             if imgui.button(label):
 
-                def select(function: int = function, value: int = value) -> None:
+                def select(
+                    shown: _State, function: int = function, value: int = value
+                ) -> None:
                     numbers = [
                         int(n.strip())
-                        for n in state.test_numbers.split(",")
+                        for n in shown.test_numbers.split(",")
                         if n.strip()
                     ]
                     if running:
@@ -1471,7 +1534,9 @@ class GiraGatewayPanel:
                         started.stop()
                         started.finished = True
 
-                    self.run(device, operation, S.E64_TEST, ended, True)
+                    state.operation = self.run(
+                        device, operation, S.E64_TEST, ended, True
+                    )
 
                 self._edit(state, select)
         imgui.end_disabled()

@@ -11,7 +11,9 @@ if TYPE_CHECKING:
 
 
 def use_project_lookups(
-    connection: ConnectionService, project: ProjectService, keyring: KeyringService
+    connection: ConnectionService,
+    project: ProjectService,
+    keyring: KeyringService | None = None,
 ) -> None:
     """Use the current project's lookups and the loaded keyring for bus operations."""
     # Data Secure: programming/testing take a device's tool key from the project, else from the

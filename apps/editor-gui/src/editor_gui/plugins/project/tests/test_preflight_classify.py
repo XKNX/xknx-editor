@@ -403,7 +403,8 @@ def test_copied_and_exported_texts_name_device_scope_and_bytes() -> None:
     w.submit_result("1.1.5  Dimmer", S.SCOPE_PARAMETERS, report)
     with w._lock:
         assert w._pending is not None
-        w._label, w._scope, w._report = w._pending[:3]
+        w._label, w._scope = w._pending.label, w._pending.scope
+        w._report = w._pending.report
     first = w._clipboard_text().splitlines()[0]
     assert (
         first == f"1.1.5  Dimmer  {S.PREFLIGHT_SCOPE.format(scope=S.SCOPE_PARAMETERS)}"

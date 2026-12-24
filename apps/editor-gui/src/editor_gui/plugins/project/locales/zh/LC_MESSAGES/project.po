@@ -1041,6 +1041,10 @@ msgid "Not changed in {count} channel: {channels}"
 msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "{count} 个通道未更改：{channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "{count} 个设备未更改：{devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "在其他通道中未找到对应的参数"
 
@@ -1106,6 +1110,18 @@ msgstr "无法运行：没有 KNX 连接。请连接到网关（“{menu}”菜�
 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "未加载：即使内存一致，设备也未运行此配置。完整下载会加载以下部分："
+
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "未进行任何比较，因此测试无法判断设备是否匹配。"
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "并非所有内容都能比较。已比较的内容没有配置差异。"
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "此测试开始后，项目或设备已更改。请重新运行测试以获得最新结果。"
+
+msgid "Not fully read"
+msgstr "未完全读取"
 
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "匹配：所有比较的内存字节和属性均与设备一致。"
@@ -2089,6 +2105,9 @@ msgstr "添加段"
 
 msgid "Create group address {address}"
 msgstr "创建组地址 {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "创建组地址 {address} 并链接 {target}"
 
 msgid "Import group addresses"
 msgstr "导入组地址"
@@ -3164,6 +3183,9 @@ msgstr "设备没有响应 ({detail})。"
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "地址为 {address} 的设备拒绝了连接。可能有其他程序正在与其连接。请稍后重试。"
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "地址为 {address} 的设备确认了接收，但没有应答，因此该地址并未空闲。请检查是哪个设备并将其重启，或使用其他地址。然后重试。"
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "已有设备使用地址 {address}，但无法对其编程（{detail}）。请检查是哪个设备。"
 
@@ -3300,6 +3322,13 @@ msgstr[0] "已向“{target}”添加 {count} 个中间组。"
 msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "已向“{target}”添加 {count} 个组地址。"
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "删除“{name}”及其中的所有设备？此操作可以撤消。"
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "这还会删除 {count} 个已安全下载的设备的 KNX Secure 密钥。没有密钥，设备只有在手动复位后才能再次使用。请保留项目副本，或先卸载或复位设备。"
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3643,6 +3672,18 @@ msgstr "颜色"
 
 msgid "Transparency"
 msgstr "透明度"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "尚未保存：{pages}。关闭项目或编辑器后，这些更改将丢失。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "已保存的页面在此期间已更改。请用您的更改覆盖它，或放弃更改以查看它。"
+
+msgid "Overwrite Stored Page"
+msgstr "覆盖已保存的页面"
+
+msgid "Discard Changes"
+msgstr "放弃更改"
 
 msgid "Program Symbols…"
 msgstr "编程符号…"
@@ -4598,6 +4639,12 @@ msgstr "当前处于集中寻址模式。分组和单设备分配已锁定。"
 msgid "Gateway commissioning is currently busy."
 msgstr "网关当前正忙于调试操作。"
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI 线路可能仍处于锁定状态。网关可访问后，请再次执行该命令：命令结束时会释放锁定。"
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "搜索已结束，但网关未告知找到了多少设备。扫描结果显示实际存在的设备。"
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "总线上的项目 ID 与已保存的项目不一致。覆盖前请确认。"
 
@@ -5047,6 +5094,12 @@ msgstr "将面板的所有参数恢复为默认值？该设备的所有组地址
 msgid "The panel is repaired."
 msgstr "面板已修复。"
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "此更改将移除以下组地址链接。可通过“撤消”恢复。"
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "面板在此期间已更改。请重试。"
+
 msgid "There was nothing to repair."
 msgstr "没有需要修复的内容。"
 
@@ -5470,6 +5523,9 @@ msgstr "由于未能创建所有新区域，部分区域将丢失。"
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "由于设备的组对象无法关联到扩展组地址，部分设备将丢失。"
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "由于缺少产品数据，部分设备将丢失。"
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "由于未能创建所有新支线，部分支线将丢失。"
 
@@ -5716,6 +5772,9 @@ msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后�
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "更改未保存：项目 {path} 在此处打开后已被另一个编辑器更改。请重新打开项目，以便从其当前状态继续。"
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "无法将设备当前使用的 Tool Key 保存到项目 {path}：下载期间，另一个编辑器删除了该设备，或更改了其密钥和项目密码。请在那个编辑器中撤消此操作。否则，只有在恢复出厂设置后才能访问该设备。"
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"
 
@@ -5754,3 +5813,9 @@ msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器�
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "项目打开期间，{home} 在别处被更改，因此未被覆盖。您的更改保留在编辑器的本地副本中。请重新打开项目，在两个版本之间进行选择。"
+
+msgid "Linked: {addresses}"
+msgstr "已链接：{addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"

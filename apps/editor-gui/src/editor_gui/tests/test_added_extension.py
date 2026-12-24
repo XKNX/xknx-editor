@@ -92,8 +92,7 @@ def _memory(path: Path) -> Path:
 def _preflight(path: Path) -> Path:
     window: Any = SimpleNamespace(
         _save_dialog=_closed(path),
-        _save_report=object(),
-        _export_text=lambda _report: "new",
+        _save_text="new",
     )
     PreflightResultWindow._poll_export(window)
     return _written(path)

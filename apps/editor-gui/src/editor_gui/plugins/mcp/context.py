@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import contextlib
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar
 
 import anyio
@@ -25,6 +26,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import ProjectStorageError
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -32,6 +34,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.backups.service import BackupService
     from editor_gui.plugins.base import Logger, PluginAPI
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
+    from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.monitor.service import MonitorService
@@ -254,10 +257,39 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
     return tool
 
 
+@contextlib.contextmanager
+def writing(path: str | Path) -> Generator[None]:
+    """Around writing the file ``path`` a client chose: a ToolError says why it could not be."""
+    try:
+        yield
+    except OSError as exc:
+        raise ToolError(f"cannot write {str(path)!r}: {exc}") from exc
+
+
+def write_file(path: str | Path, data: bytes) -> None:
+    """Write ``data`` to the file ``path`` a client chose, as a whole; when it fails (ToolError), an
+    existing one is unchanged."""
+    with writing(path):
+        write_whole(path, data)
+
+
 def require_project(ctx: McpContext) -> None:
     """Raise a ToolError when no project is open (most project tools need one)."""
     if not ctx.api.project.is_open:
         raise ToolError("no project is open; call project_open or project_new first")
+
+
+def no_connection(
+    connection: ConnectionService, otherwise: str, prefix: str = ""
+) -> ToolError:
+    """Why nothing reaches the bus: the bus monitor that holds the interface (after ``prefix``),
+    or ``otherwise`` while there is just no connection."""
+    if connection.busmonitor_active:
+        return ToolError(
+            f"{prefix}the bus monitor is running, nothing can be sent or downloaded until it is "
+            "stopped (in the Bus Monitor, which connects again, or with connection_disconnect)"
+        )
+    return ToolError(otherwise)
 
 
 def send_progress(

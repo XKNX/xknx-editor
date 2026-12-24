@@ -1,0 +1,311 @@
+"""The Operations panel with a mouse and a real queue: what a click acts on while the list
+changes, and which entries are drawn."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from concurrent.futures import Future
+from typing import Any
+
+import pytest
+from imgui_bundle import imgui
+
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.project.program_queue import (
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+    operation_progress,
+)
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel
+from editor_gui.widgets.tabs import forget_shown_tab_bars
+from xknxeditor.download.scope import DownloadScope
+
+Spot = tuple[float, float]
+
+
+class _Window:
+    """The panel of a queue whose operations end when the test says so."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.started: list[QueueItem] = []
+        self.futures: dict[QueueItem, Future[Any]] = {}
+        self.stopped: list[Future[Any]] = []
+        self.reported: list[QueueItem] = []
+        self.queue = ProgramQueue(
+            is_busy=lambda: False, start=self._start, cancel=self.stopped.append
+        )
+        connection = ConnectionService()
+        self.panel = ProgramQueuePanel(
+            get_active=lambda: self.queue.active,
+            get_history=lambda: self.queue.history,
+            get_progress=lambda op: operation_progress(connection, op),
+            on_cancel=self.queue.cancel_item,
+            on_cancel_all=self.queue.cancel_all,
+            on_clear_history=self.queue.clear_history,
+            on_report=self.reported.append,
+        )
+        # What the last frame drew: the entries, and where each button and state line is.
+        self.drawn: list[QueueItem] = []
+        self.spots: dict[tuple[QueueItem | None, str], Spot] = {}
+        self._drawing: QueueItem | None = None
+        self.scroll_to: float | None = None
+        self.scroll_max = 0.0
+        self._watch(monkeypatch)
+
+    def _watch(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from editor_gui.plugins.project.ui import program_queue as ui
+
+        button, tree_node = imgui.button, ui.tree_node
+        render_item, end_child = self.panel._render_item, imgui.end_child  # pyright: ignore[reportPrivateUsage]
+
+        def note(label: str) -> None:
+            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+            self.spots[self._drawing, label] = (low.x + 5, (low.y + high.y) / 2)
+
+        def noted_button(label: str, *args: Any) -> bool:
+            pressed = button(label, *args)
+            note(label)
+            return pressed
+
+        def noted_node(label: str, *args: Any) -> bool:
+            is_open = tree_node(label, *args)
+            note("status")
+            return is_open
+
+        def noted_item(item: QueueItem, *, active: bool) -> None:
+            self.drawn.append(item)
+            self._drawing = item
+            render_item(item, active=active)
+            self._drawing = None
+
+        def scrolled_child() -> None:
+            # Not a child window within an entry (the busy bar).
+            if self._drawing is None:
+                self.scroll_max = imgui.get_scroll_max_y()
+                if self.scroll_to is not None:
+                    imgui.set_scroll_y(self.scroll_to)
+                    self.scroll_to = None
+            end_child()
+
+        monkeypatch.setattr(imgui, "button", noted_button)
+        monkeypatch.setattr(imgui, "end_child", scrolled_child)
+        monkeypatch.setattr(ui, "tree_node", noted_node)
+        monkeypatch.setattr(self.panel, "_render_item", noted_item)
+
+    def _start(self, item: QueueItem) -> Future[Any]:
+        self.started.append(item)
+        self.futures[item] = Future()
+        return self.futures[item]
+
+    def add(self, node_id: int) -> QueueItem:
+        item = QueueItem(node_id, f"1.1.{node_id}", f"D{node_id}", DownloadScope.FULL)
+        self.queue.enqueue(item)
+        return item
+
+    def frame(self, count: int = 1) -> None:
+        for _ in range(count):
+            self.drawn.clear()
+            self.spots.clear()
+            imgui.new_frame()
+            imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+            imgui.set_next_window_size(imgui.ImVec2(600, 400))
+            imgui.begin("Operations")
+            self.panel.render()
+            imgui.end()
+            imgui.end_frame()
+
+    def _mouse(self, down: bool) -> None:
+        imgui.get_io().add_mouse_button_event(0, down)
+        self.frame()
+
+    def press(self, item: QueueItem | None, label: str) -> None:
+        imgui.get_io().add_mouse_pos_event(*self.spots[item, label])
+        self.frame(2)
+        self._mouse(True)
+
+    def release(self) -> None:
+        self._mouse(False)
+
+    def click(self, item: QueueItem | None, label: str) -> None:
+        self.press(item, label)
+        self.release()
+        self.frame()
+
+
+@pytest.fixture
+def window(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Window]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    io.set_ini_filename("")
+    yield _Window(monkeypatch)
+    imgui.destroy_context(ctx)
+    forget_shown_tab_bars()
+
+
+_CANCEL = "X##cancel"
+
+
+def test_the_cancel_button_of_a_waiting_operation_ends_that_one(
+    window: _Window,
+) -> None:
+    first, second, third = (window.add(n) for n in (1, 2, 3))
+    window.frame(3)
+    window.click(second, _CANCEL)
+    assert second.state is OperationState.CANCELED
+    assert window.queue.active == [first, third]
+    assert window.stopped == []
+    window.futures[first].set_result(None)
+    # The canceled one never starts.
+    assert window.started == [first, third]
+
+
+def test_the_cancel_button_of_the_running_operation_stops_it_once(
+    window: _Window,
+) -> None:
+    first, second = window.add(1), window.add(2)
+    window.frame(3)
+    window.click(first, _CANCEL)
+    window.click(first, _CANCEL)  # disabled while it stops
+    assert window.stopped == [window.futures[first]]
+    assert first.state is OperationState.RUNNING
+    assert window.started == [first]
+    window.futures[first].cancel()
+    assert first.state is OperationState.CANCELED
+    assert window.started == [first, second]
+
+
+def test_a_click_on_a_list_that_moves_cancels_nothing(window: _Window) -> None:
+    first, second, third = (window.add(n) for n in (1, 2, 3))
+    window.frame(3)
+    spot = window.spots[second, _CANCEL]
+    window.press(second, _CANCEL)
+    # The running one ends while the button is held: another entry is under the mouse now.
+    window.futures[first].set_result(None)
+    window.frame(2)
+    assert window.spots[second, _CANCEL] != spot
+    window.release()
+    window.frame()
+    assert not second.canceled_by_user and not third.canceled_by_user
+    assert window.queue.active == [second, third]
+
+
+def test_cancel_all_starts_none_of_the_waiting_ones(window: _Window) -> None:
+    items = [window.add(n) for n in (1, 2, 3)]
+    window.frame(3)
+    window.click(None, S.OPERATIONS_CANCEL_ALL)
+    window.futures[items[0]].cancel()
+    assert window.started == items[:1]
+    assert {i.state for i in items} == {OperationState.CANCELED}
+    assert window.queue.active == []
+
+
+@pytest.mark.parametrize("answer", [True, False])
+@pytest.mark.parametrize("serial", [True, False])
+def test_the_question_is_answered_by_its_buttons(
+    window: _Window, serial: bool, answer: bool
+) -> None:
+    item = window.add(1)
+    question: Future[bool] = Future()
+    if serial:
+        item.serial_number_asked = (b"123456", b"654321")
+        item.serial_number_question = question
+    else:
+        item.full_download_question = question
+    window.frame(3)
+    name = "serial_number" if serial else "full_download"
+    text, end = (S.BTN_YES, "yes") if answer else (S.BTN_NO, "no")
+    window.click(item, f"{text}##{name}_{end}")
+    assert question.result(timeout=0) is answer
+
+
+@pytest.mark.parametrize("serial", [True, False])
+def test_a_canceled_download_asks_nothing_any_more(
+    window: _Window, serial: bool
+) -> None:
+    item = window.add(1)
+    item.serial_number_asked = (b"123456", b"654321")
+    if serial:
+        item.serial_number_question = Future()
+    else:
+        item.full_download_question = Future()
+    window.frame(3)
+
+    def asks() -> bool:
+        return any(label.startswith(f"{S.BTN_YES}##") for _, label in window.spots)
+
+    assert asks()
+    window.click(item, _CANCEL)
+    assert item.state is OperationState.RUNNING
+    assert not asks()
+
+
+def test_a_failed_operation_shows_and_reports_its_own_reason(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    texts: list[str] = []
+    text_wrapped = imgui.text_wrapped
+    monkeypatch.setattr(
+        imgui, "text_wrapped", lambda text: texts.append(text) or text_wrapped(text)
+    )
+    first, second = window.add(1), window.add(2)
+    window.frame(2)
+    window.futures[first].set_exception(RuntimeError("first reason"))
+    window.futures[second].set_exception(RuntimeError("second reason"))
+    window.frame(3)  # the last one has ended: the History tab comes to the front
+    assert window.drawn == [second, first]
+    window.click(first, "status")
+    texts.clear()
+    window.frame()
+    assert texts == ["first reason"]
+    window.click(first, f"{S.PROBLEM_REPORT}##report_problem")
+    assert window.reported == [first]
+    window.click(None, S.OPERATIONS_CLEAR_HISTORY)
+    assert window.queue.history == [] and window.drawn == []
+
+
+@pytest.mark.parametrize("active", [True, False])
+def test_a_long_list_draws_only_the_entries_in_view(
+    window: _Window, active: bool
+) -> None:
+    items = [window.add(n) for n in range(500)]
+    window.frame(3)
+    if not active:
+        window.queue.cancel_all()
+        window.futures[items[0]].cancel()
+        items = window.queue.history
+    window.frame(3)
+    assert window.drawn[0] is items[0]
+    assert len(window.drawn) < 20
+    bottom = window.scroll_max
+    for part in (0.5, 1.0):
+        window.scroll_to = bottom * part
+        window.frame(3)
+        start = items.index(window.drawn[0])
+        # The entries follow each other without a gap, wherever the list is scrolled.
+        assert window.drawn == items[start : start + len(window.drawn)]
+        assert 5 < len(window.drawn) < 20
+        assert start > 200
+    assert window.drawn[-1] is items[-1]
+    # The entries not drawn take as much room as they do when they are.
+    assert window.scroll_max == pytest.approx(bottom, abs=2)
+
+
+def test_an_open_entry_keeps_its_room_out_of_view(window: _Window) -> None:
+    items = [window.add(n) for n in range(100)]
+    window.frame(3)
+    window.queue.cancel_all()
+    window.futures[items[0]].cancel()
+    window.frame(3)
+    closed = window.scroll_max
+    window.click(window.queue.history[0], "status")
+    window.frame(2)
+    opened = window.scroll_max
+    assert opened > closed + 20
+    window.scroll_to = opened
+    window.frame(3)
+    assert window.queue.history[0] not in window.drawn
+    assert window.scroll_max == pytest.approx(opened, abs=2)

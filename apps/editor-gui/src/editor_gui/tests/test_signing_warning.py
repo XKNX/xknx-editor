@@ -8,15 +8,15 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.main import KnxGuiApp
-from editor_gui.tests.app_patch import patch_app_global
-from xknxeditor.proj import ExportInputs
+from editor_gui.tests.app_patch import NoDevices, patch_app_global
 
 
 def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
     service = SimpleNamespace(
         working_path=tmp_path / "project.xknx",
         program_refs=Mock(return_value={}),
-        export_inputs=ExportInputs,
+        capture_model_snapshot=NoDevices,
+        unloaded_devices=[],
         project_password=None,
         download_generation=1,
     )

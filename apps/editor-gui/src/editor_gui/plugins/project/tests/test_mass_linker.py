@@ -104,7 +104,9 @@ class FakeProject:
     def get_links_for_com_object(self, co_db_id: int):
         return [ln for ln in self.links if ln.com_object_id == co_db_id]
 
-    def link_com_object_to_ga(self, co_db_id, ga_id, is_sending=False):
+    def link_com_object_to_ga(
+        self, co_db_id, ga_id, is_sending=False, *, on_refused=None
+    ):
         self.links.append(
             SimpleNamespace(
                 com_object_id=co_db_id, group_address_id=ga_id, is_sending=is_sending
@@ -250,6 +252,9 @@ def test_autopair_edge_cases_from_review():
     assert autopair("Light", 1, [(9, "", 1)]) == (None, "unmatched")
     # short object name: no substring matching (would otherwise match half the project).
     assert autopair("on", 1, [(1, "on/off switch", 1)]) == (None, "unmatched")
+    # neither for a short address name, which many object names contain ("a" is in "status").
+    assert autopair("Switching status", 1, [(1, "A", 1)]) == (None, "unmatched")
+    assert autopair("WC switching", 1, [(1, "WC", 1)]) == (1, "ready")
     # several equally valid compatible targets -> ambiguous (assigns the first).
     assert autopair("Light", 1, [(1, "Light", 1), (2, "Light", 1)]) == (1, "ambiguous")
 
@@ -260,7 +265,7 @@ def _panel_with_target(ga_id: int) -> MassLinkerPanel:
         get_range_tree=list,
         is_open=lambda: True,
         on_link_ga_co=lambda pairs: (0, []),
-        on_link_co_co=lambda pairs: (0, []),
+        on_link_co_co=lambda pairs, on_refused: (0, []),
         get_selected_node_id=lambda: None,
         group_style=lambda: GroupAddressStyle.THREE_LEVEL,
     )
@@ -423,7 +428,7 @@ def test_an_edited_group_address_shows_as_a_target_at_once(tmp_path: Path) -> No
         get_range_tree=project.get_group_range_tree,
         is_open=lambda: True,
         on_link_ga_co=lambda pairs: (0, []),
-        on_link_co_co=lambda pairs: (0, []),
+        on_link_co_co=lambda pairs, on_refused: (0, []),
         get_selected_node_id=lambda: None,
         group_style=lambda: GroupAddressStyle.THREE_LEVEL,
     )

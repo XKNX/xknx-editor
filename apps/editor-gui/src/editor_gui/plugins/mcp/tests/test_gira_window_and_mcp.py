@@ -76,7 +76,7 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
     renumbers: bool,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_: None)
+    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: None)
     window.gateway._tables[11, PID_EVG_ADDRESSES] = (
         (0x0ABCDE).to_bytes(3, "big") + b"\xff" * 189,
         3,
@@ -90,7 +90,7 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
     window.frame(S.DALI_PROGRAM_GROUPS)
     assert (S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS in window.messages) is not renumbers
     await _scan(window)
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_: 0)
+    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
     window.frame(S.DALI_PROGRAM_GROUPS)
     await window.execute(writes=True)
     assert window.gateway.writes
@@ -115,7 +115,7 @@ async def test_groups_queued_behind_a_search_are_refused(
     window: GiraWindow, ctx: McpContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await _scan(window)
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_: 0)
+    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
     window.frame(S.DALI_PROGRAM_GROUPS)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, _SEARCH, node_id=30)
@@ -128,7 +128,7 @@ async def test_a_result_is_not_saved_after_a_later_search(
     window: GiraWindow, ctx: McpContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The window saves the result in the next frame it is shown in, which can be much later."""
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_: 0)
+    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
     window.frame(S.DALI_PROGRAM_GROUPS)
     await window.execute(writes=True)
     _bind_programmer(ctx, _FakeGiraProgrammer())
@@ -142,7 +142,9 @@ async def test_a_question_open_during_the_search_programs_nothing(
 ) -> None:
     await _scan(window)
     answers: list[int | None] = [None, 0]
-    monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_: answers.pop(0))
+    monkeypatch.setattr(
+        dali_ui, "dialog_buttons", lambda *_, **_options: answers.pop(0)
+    )
     window.frame(S.DALI_PROGRAM_GROUPS)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, _SEARCH, node_id=30)

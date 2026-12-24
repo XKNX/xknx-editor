@@ -95,7 +95,7 @@ def test_the_gateway_menu_connects_only_to_an_address(
     monkeypatch.setattr(plugin_module.imgui, "menu_item", menu_item)
     imgui.new_frame()
     imgui.begin("Gateway")
-    conn._render_gateway_picker(retry_label=S.MENU_CONNECT)
+    conn._render_gateway_picker()
     imgui.end()
     imgui.end_frame()
     assert items[S.MENU_CONNECT] is enabled

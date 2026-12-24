@@ -1,6 +1,7 @@
 """What Recover writes into the project stays right when the project changes meanwhile: Search
-Again only replaces the device it added, nothing is written while a background task holds the
-project, and a device that could not be added leaves nothing behind for the next one."""
+Again only replaces the device it added, and not when that holds a loaded KNX Secure key, nothing
+is written while a background task holds the project, and a device that could not be added leaves
+nothing behind for the next one."""
 
 from __future__ import annotations
 
@@ -162,6 +163,118 @@ def test_search_again_replaces_a_device_added_again_by_redo(recovery: Recovery) 
     service.start_search_again()
     recovery.finish_search()
     assert [value for _id, _name, value in recovery.devices()] == ["5"]
+
+
+# --- Search Again leaves a device that holds a loaded key alone --------------------------
+
+
+def _secure(recovery: Recovery, *, loaded: bool = True) -> int:
+    """Commission the device of the project securely; ``loaded``: it was downloaded so."""
+    project = recovery.project
+    (device,) = project.devices
+    project.set_project_password("test")
+    assert project.set_secure_commissioning(device, True)
+    if loaded:
+        stored = project.device_keys(device)
+        assert stored is not None and stored.tool_key is not None
+        project.set_tool_key_loaded(device, stored.tool_key)
+    return device.node_id
+
+
+def _search_again(recovery: Recovery) -> None:
+    service, entry = recovery.service, recovery.entry
+    service.start_search_again()
+    recovery.finish_search()
+    assert entry.recovered is not None
+    assert entry.recovered.parameters.values == {recovery.parameter: "5"}
+
+
+@pytest.mark.parametrize("automatic", [False, True], ids=["by hand", "automatic"])
+def test_search_again_keeps_a_device_that_holds_a_loaded_key(
+    recovery: Recovery, automatic: bool
+) -> None:
+    service, project, entry = recovery.service, recovery.project, recovery.entry
+    assert service.apply_to_open_project() == 1
+    node_id = _secure(recovery)
+    keys = project.device_keys(project.devices[0])
+    assert keys is not None and keys.loaded_tool_key is not None
+    service.auto_apply = automatic
+    before, cursor = recovery.devices(), project.cursor
+    _search_again(recovery)
+    service.poll()
+    assert project.loaded_key_ids() == {node_id}
+    assert (recovery.devices(), project.cursor) == (before, cursor)
+    # The window and an MCP client say why, without the key.
+    told = _entry(service, entry)
+    assert (told["error"], told["applied"]) == (S.NOT_REPLACED_LOADED_KEY, False)
+    assert S.NOT_REPLACED_LOADED_KEY in service.entry_detail(entry)
+    assert keys.loaded_tool_key.hex() not in str(told).lower()
+
+
+def test_adding_a_result_not_used_for_a_loaded_key_tells_the_reason_again(
+    recovery: Recovery,
+) -> None:
+    service, project, entry = recovery.service, recovery.project, recovery.entry
+    assert service.apply_to_open_project() == 1
+    node_id = _secure(recovery)
+    _search_again(recovery)
+    # Reading the device again takes the earlier reason away.
+    entry.error = None
+    before, cursor = recovery.devices(), project.cursor
+    assert service.apply_to_open_project() == 0
+    assert (recovery.devices(), project.cursor) == (before, cursor)
+    assert entry.error == S.NOT_REPLACED_LOADED_KEY
+    assert service.apply_error == S.APPLY_FAILED(1) % {"count": 1}
+    # Once the user deleted the device, the result can be added.
+    project.remove_device(node_id)
+    assert service.apply_to_open_project() == 1
+    assert [value for _id, _name, value in recovery.devices()] == ["5"]
+    assert (entry.error, service.apply_error) == (None, "")
+
+
+def test_a_result_not_used_for_a_loaded_key_is_added_to_a_new_project(
+    recovery: Recovery,
+) -> None:
+    service = recovery.service
+    assert service.apply_to_open_project() == 1
+    _secure(recovery)
+    _search_again(recovery)
+    assert service.create_project_and_apply(recovery.folder / "new.xknx") == 1
+    assert [value for _id, _name, value in recovery.devices()] == ["5"]
+    assert recovery.entry.error is None
+
+
+def _reset(recovery: Recovery) -> None:
+    _secure(recovery)
+    (device,) = recovery.project.devices
+    recovery.project.record_factory_reset(device)
+
+
+@pytest.mark.parametrize(
+    "prepare",
+    [lambda recovery: _secure(recovery, loaded=False), _reset],
+    ids=["never downloaded", "reset since"],
+)
+def test_search_again_replaces_a_secured_device_without_a_loaded_key(
+    recovery: Recovery, prepare: Callable[[Recovery], Any]
+) -> None:
+    service = recovery.service
+    assert service.apply_to_open_project() == 1
+    prepare(recovery)
+    _search_again(recovery)
+    assert [value for _id, _name, value in recovery.devices()] == ["5"]
+    assert (recovery.entry.error, service.is_applied(recovery.entry)) == (None, True)
+
+
+def test_a_loaded_key_of_another_device_keeps_nothing(recovery: Recovery) -> None:
+    service, project = recovery.service, recovery.project
+    _add_by_hand(recovery, address=7, same_product=True)
+    other = _secure(recovery)
+    assert service.apply_to_open_project() == 1
+    _search_again(recovery)
+    values = {name: value for _id, name, value in recovery.devices()}
+    assert values["Recovered"] == "5" and set(values) == {"Recovered", "By hand"}
+    assert project.loaded_key_ids() == {other}
 
 
 # --- nothing is written while a background task holds the project ------------------------

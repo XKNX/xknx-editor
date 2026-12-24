@@ -988,6 +988,24 @@ class MenuStrings:
             count,
         )
 
+    def IMPORT_NOTE_SKIPPED_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device of the original file was not imported ({devices}). It is missing "
+            "here and in every export. Keep the original file.",
+            "{count} devices of the original file were not imported ({devices}). They are "
+            "missing here and in every export. Keep the original file.",
+            count,
+        )
+
+    def IMPORT_NOTE_INCOMPLETE_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device was imported without some of its data, which could not be read "
+            "({devices}). Check it before you program it.",
+            "{count} devices were imported without some of their data, which could not be "
+            "read ({devices}). Check them before you program them.",
+            count,
+        )
+
     @property
     def IMPORT_NOTES_CLOSE(self) -> str:
         return _("Close")
@@ -2535,6 +2553,10 @@ class MenuStrings:
     @property
     def WEB_DELETE_FAILED(self) -> str:
         return _("{name} could not be deleted: {error}")
+
+    @property
+    def WEB_NAME_REFUSED(self) -> str:
+        return _("{name} cannot be used here. Choose another name.")
 
     @property
     def WEB_SHOW(self) -> str:

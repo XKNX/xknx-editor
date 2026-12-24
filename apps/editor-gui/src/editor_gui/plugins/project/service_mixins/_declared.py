@@ -34,11 +34,14 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
+        DeviceSnap,
     )
+    from editor_gui.plugins.project.project_snapshot import ProjectRead
     from editor_gui.plugins.project.service import Assignment, GroupAddressInfo
     from editor_gui.plugins.project.service_mixins import ParamMode
     from editor_gui.plugins.project.service_mixins.carry_over import ObjectSettings
     from editor_gui.plugins.project.service_mixins.downloads import IpSettings
+    from editor_gui.plugins.project.service_mixins.group_links import PassThrough
     from editor_gui.plugins.project.service_mixins.navigation import _NavigationState
     from editor_gui.plugins.project.service_mixins.product_data import (
         _ProductJob,
@@ -125,6 +128,7 @@ class Declared:
         _loading_lock: threading.Lock
         _log: Logger
         _read_only: bool
+        _refuse_removed_links: bool
         _filter_table_writers: dict[str, bool]
         _model_snapshot: bool
         _mdt_firmware_reads: dict[int, tuple[FirmwareReadTarget, FirmwareInfo, str]]
@@ -231,13 +235,16 @@ class Declared:
             device: Device,
             device_address: int,
             links: dict[int, set[int]] | None = None,
+            pass_through: PassThrough | None = None,
         ) -> bytes | None: ...
         def _routed_group_addresses_for(
             self,
             device: Device,
             device_address: int,
             links: dict[int, set[int]] | None = None,
+            pass_through: PassThrough | None = None,
         ) -> list[int] | None: ...
+        def _pass_through_of(self, node_ids: Iterable[int]) -> PassThrough: ...
         @revision_cached
         def _coupler_node_ids(self) -> frozenset[int]: ...
         def _coupler_sides(
@@ -252,8 +259,8 @@ class Declared:
         def couplers_needing_download(self) -> frozenset[int]: ...
         def _device_differences(
             self,
-            mine: tuple[_ProjectService, str, Any],
-            theirs: tuple[_ProjectService, str, Any],
+            mine: "tuple[ProjectRead, DeviceSnap]",
+            theirs: "tuple[ProjectRead, DeviceSnap]",
             resolve_app: "Callable[[str | None, str | None], Application | None]",
         ) -> "list[DetailRow]": ...
         def _committed_device(self, row: Any) -> Device | None: ...
@@ -358,6 +365,8 @@ class Declared:
         def _line_couplers(self) -> set[int]: ...
         def set_segment_medium(self, segment_id: int, medium_type: str) -> None: ...
         def segment_medium(self, segment_id: int) -> tuple[str, bool] | None: ...
+        def _device_media(self, hardware2program_ref_id: str | None) -> set[str]: ...
+
         def _coupler_device(
             self, hardware2program_ref_id: str | None
         ) -> CouplerDevice | None: ...
@@ -540,7 +549,7 @@ class Declared:
         @property
         def project_password(self) -> str | None: ...
         def device_keys(self, device: Device) -> "DeviceKeys | None": ...
-        def set_tool_key_loaded(self, device: Device) -> None: ...
+        def set_tool_key_loaded(self, device: Device, tool_key: bytes) -> None: ...
         @io_guarded(list)
         def get_group_range_tree(self) -> list["GroupRangeInfo"]: ...
         @io_guarded(list)

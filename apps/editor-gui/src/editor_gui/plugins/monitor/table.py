@@ -6,13 +6,16 @@ import os
 import tempfile
 import threading
 import time
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from operator import attrgetter
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
@@ -46,6 +49,7 @@ from editor_gui.widgets.tables import (
     data_table_headers,
     row_selectable,
 )
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
@@ -73,6 +77,9 @@ _VALUE_MIN_WIDTH = 240.0
 # The rows of records that are no telegram, and of telegrams with flags.
 _EVENT_COLOR = imgui.ImVec4(0.55, 0.7, 0.95, 1.0)
 _FLAGGED_COLOR = imgui.ImVec4(0.95, 0.6, 0.15, 1.0)
+# What separates columns and rows in copied text, so a space inside a cell.
+_SEPARATORS = str.maketrans("\t\n\r", "   ")
+_by_number = attrgetter("number")
 _FILE_NAMES = {
     MonitorKind.GROUP: "GroupMonitor",
     MonitorKind.BUS: "BusMonitor",
@@ -168,6 +175,10 @@ class TelegramView:
         # Selected rows by record number, and the row clicked last.
         self.selected: set[int] = set()
         self.focused: MonitorRecord | None = None
+        # Counts how often the log was replaced or cleared, as its telegrams are numbered from 1
+        # again then: the row a range (Shift) starts from is none of the new rows.
+        self._log_count = 0
+        self._forget_range_start = False
         self._question: _Question | None = None
         self._scope_action: str | None = None
         self._scope_choice = 0
@@ -180,7 +191,7 @@ class TelegramView:
         self._message: tuple[str, bool] | None = None
         self._replay_reported: tuple[int, bool] | None = None
         self._last_index = ProjectIndex()
-        # Columns the user has not hidden, as of the last frame.
+        # Columns the user has not hidden, from left to right, as of the last frame.
         self._enabled_columns: list[int] = list(PRINT_COLUMNS)
         # Start in the compact column set; the "Show extended information" toggle next to the
         # filter reveals the full detail table.
@@ -229,7 +240,11 @@ class TelegramView:
         if rebuild:
             self._view_gen = log.generation
             chosen = self.selected_records()
+            last = self._source[-1] if self._source else None
             self._source = log.snapshot()
+            if not any(record is last for record in reversed(self._source)):
+                self._log_count += 1
+                self._forget_range_start = True
             self._view = []
             self._pos = 0
             self._view_filter = needle
@@ -403,7 +418,6 @@ class TelegramView:
 
     def _render_state(self) -> bool:
         """The recording state in the toolbar row; returns whether the monitor records."""
-        color = status_color("success")
         recording = False
         if self.kind is MonitorKind.BUS:
             state = self._connection.busmonitor_state
@@ -412,15 +426,13 @@ class TelegramView:
             elif state is BusmonitorState.STOPPING:
                 self._toolbar_text(S.STATUS_BUSMON_STOPPING, status_color("warning"))
             elif state is BusmonitorState.RUNNING:
-                self._toolbar_text(S.STATUS_RECORDING, color)
-                recording = True
+                recording = self._render_recording()
             elif not self._service.is_connected():
                 self._toolbar_text(S.MONITOR_DISCONNECTED)
             else:
                 self._toolbar_text(S.STATUS_STOPPED)
         elif self._channel.session:
-            self._toolbar_text(S.STATUS_RECORDING, color)
-            recording = True
+            recording = self._render_recording()
         elif not self._service.is_connected():
             self._toolbar_text(S.MONITOR_DISCONNECTED)
         else:
@@ -433,6 +445,15 @@ class TelegramView:
                     status_color("warning"),
                 )
         return recording
+
+    def _render_recording(self) -> bool:
+        """The state of a running recording; False while its connection is lost: it goes on once
+        that is back, but no telegram arrives until then."""
+        if self._connection.interrupted:
+            self._toolbar_text(S.INFO_LOST, status_color("error"))
+            return False
+        self._toolbar_text(S.STATUS_RECORDING, status_color("success"))
+        return True
 
     def _render_status(self) -> None:
         """Notes below the toolbar: the bus monitor mode, its errors and other messages."""
@@ -483,7 +504,8 @@ class TelegramView:
             "unsupported": S.BUSMON_UNSUPPORTED,
             "busy": S.BUSMON_BUSY,
         }.get(error or "", S.BUSMON_FAILED)
-        return f"{text} {S.BUSMON_RESTORED}"
+        # It is opened again after the bus monitor failed, which can fail too.
+        return f"{text} {S.BUSMON_RESTORED}" if self._service.is_connected() else text
 
     # --- table -----------------------------------------------------------
 
@@ -551,11 +573,17 @@ class TelegramView:
             )
             imgui.table_setup_column(column.label, column_flags, width)
         data_table_headers()
-        self._enabled_columns = [
-            column
-            for column in range(len(COLUMNS))
-            if imgui.table_get_column_flags(column) & imgui.TableColumnFlags_.is_enabled
-        ]
+        current = internal.get_current_table()
+        # In the order the user moved them to.
+        self._enabled_columns = sorted(
+            (
+                column
+                for column in range(len(COLUMNS))
+                if imgui.table_get_column_flags(column)
+                & imgui.TableColumnFlags_.is_enabled
+            ),
+            key=lambda column: internal.table_get_cell_bg_rect(current, column).min.x,
+        )
         at_bottom = imgui.get_scroll_y() >= imgui.get_scroll_max_y() - 2.0
         key = (index.revision, get_locale())
         rows = self._view
@@ -564,14 +592,19 @@ class TelegramView:
             | imgui.MultiSelectFlags_.box_select1d
         )
         ms_io = imgui.begin_multi_select(ms_flags, len(self.selected), len(rows))
+        if self._forget_range_start:
+            self._forget_range_start = False
+            ms_io.range_src_reset = True
         self._apply_requests(ms_io)
         clipper = imgui.ListClipper()
         clipper.begin(len(rows))
         if ms_io.range_src_item != -1:
-            clipper.include_item_by_index(int(ms_io.range_src_item))
+            start = bisect_left(rows, int(ms_io.range_src_item), key=_by_number)
+            if start < len(rows):
+                clipper.include_item_by_index(start)
         while clipper.step():
             for i in range(clipper.display_start, clipper.display_end):
-                self._render_row(i, rows[i], record_cells(rows[i], index, key))
+                self._render_row(rows[i], record_cells(rows[i], index, key))
         ms_io = imgui.end_multi_select()
         self._apply_requests(ms_io)
         if at_bottom and len(rows) > self._last_rows:
@@ -579,15 +612,17 @@ class TelegramView:
         self._last_rows = len(rows)
         imgui.end_table()
 
-    def _render_row(
-        self, i: int, record: MonitorRecord, cells: tuple[str, ...]
-    ) -> None:
+    def _render_row(self, record: MonitorRecord, cells: tuple[str, ...]) -> None:
         imgui.table_next_row()
-        imgui.table_set_column_index(0)
-        imgui.set_next_item_selection_user_data(i)
+        # In a column that is shown: in a hidden one, such as the number in the compact set, imgui
+        # leaves the row out, and no click reaches it.
+        first = self._enabled_columns[0] if self._enabled_columns else 0
+        imgui.table_set_column_index(first)
+        # Not its index, which changes when old telegrams drop out or the filter changes.
+        imgui.set_next_item_selection_user_data(record.number)
         selected = record.number in self.selected
         if row_selectable(
-            f"{cells[0]}##row{record.number}",
+            f"##row{self._log_count}_{record.number}",
             selected,
             imgui.SelectableFlags_.span_all_columns
             | imgui.SelectableFlags_.allow_overlap,
@@ -606,14 +641,16 @@ class TelegramView:
             color = _EVENT_COLOR
         elif cells[COLUMN_INDEX["flags"]]:
             color = _FLAGGED_COLOR
-        for column in range(1, len(COLUMNS)):
+        imgui.same_line(0.0, 0.0)
+        # The first one goes on after the selectable, before another column is begun.
+        for column in sorted(range(len(COLUMNS)), key=lambda c: c != first):
             if not imgui.table_set_column_index(column):
                 continue
             text = cells[column]
             if not text:
                 continue
             width = imgui.get_content_region_avail().x
-            if color is not None:
+            if color is not None and column != COLUMN_INDEX["number"]:
                 imgui.text_colored(color, text)
             else:
                 imgui.text_unformatted(text)
@@ -633,13 +670,23 @@ class TelegramView:
                 else:
                     self.selected = set()
             elif request.type == imgui.SelectionRequestType.set_range:
-                first = max(int(request.range_first_item), 0)
-                last = min(int(request.range_last_item), len(rows) - 1)
-                for i in range(first, last + 1):
-                    if request.selected:
-                        self.selected.add(rows[i].number)
-                    else:
-                        self.selected.discard(rows[i].number)
+                # Record numbers; imgui does not know their order when the row the range starts
+                # from is not shown any more in the frame of the click.
+                first, last = sorted(
+                    (int(request.range_first_item), int(request.range_last_item))
+                )
+                numbers = {
+                    record.number
+                    for record in rows[
+                        bisect_left(rows, first, key=_by_number) : bisect_right(
+                            rows, last, key=_by_number
+                        )
+                    ]
+                }
+                if request.selected:
+                    self.selected |= numbers
+                else:
+                    self.selected -= numbers
 
     # --- actions ---------------------------------------------------------
 
@@ -667,7 +714,12 @@ class TelegramView:
         lines = ["\t".join(COLUMNS[column].label for column in columns)]
         for record in records:
             cells = record_cells(record, self._last_index, key)
-            lines.append("\t".join(cells[column] for column in columns))
+            lines.append(
+                "\t".join(
+                    cells[column].replace("\r\n", " ").translate(_SEPARATORS)
+                    for column in columns
+                )
+            )
         return "\n".join(lines)
 
     def _start(self) -> None:
@@ -882,7 +934,13 @@ class TelegramView:
             S.SCOPE_FILTERED.format(count=len(self._view)), self._scope_choice == 2
         ):
             self._scope_choice = 2
-        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
+        # Not while there is less than the choice says: the selected telegrams dropped out of the
+        # log meanwhile, or the filter is not through yet.
+        ready = not (
+            (self._scope_choice == 1 and selected == 0)
+            or (self._scope_choice == 2 and self.filtering)
+        )
+        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL, enabled=[ready, True])
         ok = clicked == 0
         cancel = clicked == 1
         if ok or cancel:
@@ -912,7 +970,7 @@ class TelegramView:
         path = file_dialogs.with_extension(path, ".xml")
         records = self._pending_export
         try:
-            Path(path).write_bytes(export_xml(records))
+            write_whole(path, export_xml(records))
         except OSError as err:
             self._message = (S.EXPORT_FAILED.format(error=err), True)
             return

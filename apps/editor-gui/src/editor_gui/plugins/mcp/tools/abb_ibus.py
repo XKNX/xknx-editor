@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 from editor_gui.plugins.mcp.tools.connection import (
     await_operation,
     not_started,
@@ -210,7 +210,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         device, operation, target, guarded = ctx.run_locked(prepare)
         if not service.can_reach_bus():
-            raise ToolError("No KNX connection")
+            raise no_connection(service, "No KNX connection")
         # The queue puts the tab's name in front.
         text = f"{action or 'read'} ({page})"
         wait = timeout + 15

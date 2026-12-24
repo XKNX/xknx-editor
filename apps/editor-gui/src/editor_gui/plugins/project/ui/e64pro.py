@@ -30,10 +30,15 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
-from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.tables import (
+    begin_data_table,
+    columns_width,
+    data_table_headers,
+)
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.widgets.x_button import x_button
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
@@ -51,7 +56,14 @@ def table(
     height: float = 260,
     min_width: float = 630,
     weights: list[float] | None = None,
+    needed_height: float = 0.0,
+    needed_width: float = 0.0,
+    actions_width: float = 0.0,
 ) -> Generator[bool]:
+    """A table ``height`` high (at 100 % scaling) with columns sharing its width by ``weights``.
+
+    In pixels: it is at least ``needed_height`` high, scrolls sideways where it has less than
+    ``needed_width``, and its last column starts ``actions_width`` wide if given."""
     flags = (
         imgui.TableFlags_.row_bg
         | imgui.TableFlags_.borders_inner
@@ -61,13 +73,19 @@ def table(
         name,
         len(columns),
         flags | imgui.TableFlags_.scroll_y,
-        imgui.ImVec2(0, px(height)),
+        imgui.ImVec2(0, max(px(height), needed_height)),
         min_width=min_width,
+        needed_width=needed_width,
     )
     try:
         if opened:
             imgui.table_setup_scroll_freeze(1, 1)
             for index, column in enumerate(columns):
+                if actions_width and index == len(columns) - 1:
+                    imgui.table_setup_column(
+                        column, imgui.TableColumnFlags_.width_fixed, actions_width
+                    )
+                    continue
                 imgui.table_setup_column(
                     column,
                     imgui.TableColumnFlags_.width_stretch,
@@ -85,6 +103,37 @@ def cells(values: list[str]) -> None:
     for value in values:
         imgui.table_next_column()
         imgui.text_unformatted(value)
+
+
+def row_buttons_width(section: str) -> float:
+    """The width of the buttons at the end of a row of ``section``, side by side."""
+    if section == "effects":
+        widths = [imgui.get_frame_height()] * 3  # two arrows and an "x"
+    elif section == "templates":
+        widths = [button_width(t) for t in (S.E64_INSERT, S.E64_COPY, S.E64_REMOVE)]
+    else:
+        widths = [button_width(S.E64_REMOVE)]
+    return sum(widths) + imgui.get_style().item_spacing.x * (len(widths) - 1)
+
+
+def colour_buttons_width(root: ET.Element, section: str, item: ET.Element) -> float:
+    """The width of the widest colour button in the rows of ``item``; 0 without one."""
+    widths = [0.0]
+    for entry in dca.rows(item, section):
+        if section == "templates":
+            mode = dca.TEMPLATE_COLOURS.get(entry.get("func", ""), "")
+            if not mode:
+                continue
+            value = entry.get("value", "")
+            if mode == "2":
+                value = value.removesuffix(dca.LEGACY_KELVIN_SUFFIX)
+        else:
+            mode, value = entry.get("color-type", ""), entry.get("color", "")
+            if not value and not dca.colour_modes(root, entry):
+                continue
+        colour = Colour.parse(mode, value)
+        widths.append(button_width(colour.summary if colour else S.E64_COLOR + "…"))
+    return max(widths)
 
 
 def pick(label: str, current: str, options: dict[str, str]) -> str:
@@ -214,7 +263,7 @@ class XmlExchange:
             self.save_dialog = None
             if path:
                 try:
-                    Path(path).write_bytes(self.export_data)
+                    write_whole(path, self.export_data)
                     self.message = S.E64_EXPORTED if selection == self.selection else ""
                 except OSError as exc:
                     self.message = str(exc)
@@ -1224,12 +1273,31 @@ class Workspace:
                 *([1.0, 1.0] if section == "effects" else []),
                 1.45 if section == "effects" else 1.25,
             ]
+        min_width = {"scenes": 690, "effects": 835, "templates": 780}[section]
+        actions_width = row_buttons_width(section)
+        # The other columns share the rest: as wide as before, and wide enough for the colour.
+        shared = sum(weights[:-1])
+        colour_weight = weights[1 if section == "templates" else 2]
+        others_width = max(
+            px(min_width) * shared / sum(weights),
+            colour_buttons_width(root, section, item) * shared / colour_weight,
+        )
+        style = imgui.get_style()
+        row_height = imgui.get_frame_height() + 2 * style.cell_padding.y
         with table(
             "sequence",
             columns,
             height=min(450, 55 + 30 * len(sequence)),
-            min_width={"scenes": 690, "effects": 835, "templates": 780}[section],
+            min_width=min_width,
             weights=weights,
+            needed_height=min(
+                px(450), row_height * (len(sequence) + 1) + style.scrollbar_size
+            ),
+            needed_width=columns_width(
+                [others_width, *([0.0] * (len(columns) - 2)), actions_width]
+            )
+            + style.scrollbar_size,
+            actions_width=actions_width,
         ) as show:
             if show:
                 for n, e in enumerate(sequence):
@@ -1354,26 +1422,31 @@ class Workspace:
                                     EDITABLE_ENUMS[field_name],
                                 )
                     imgui.table_next_column()
+                    # The buttons wrap in a column made narrower than they are side by side.
+                    start = imgui.get_cursor_screen_pos()
+                    right = start.x + imgui.get_content_region_avail().x
+                    # Sizing the column to its content makes it wide enough for all of them.
+                    imgui.dummy(imgui.ImVec2(actions_width, 0))
+                    imgui.set_cursor_screen_pos(start)
                     if section == "templates":
                         if imgui.button(S.E64_INSERT):
                             submit("insert", n)
-                        imgui.same_line()
+                        same_line_if_fits(button_width(S.E64_COPY), right=right)
                         if imgui.button(S.E64_COPY):
                             submit("copy", n)
-                        imgui.same_line()
+                        same_line_if_fits(button_width(S.E64_REMOVE), right=right)
                     if section == "effects":
+                        size = imgui.get_frame_height()
                         imgui.begin_disabled(n == 0)
                         if imgui.arrow_button("##previous_step", imgui.Dir.up):
                             submit("up", n)
                         imgui.end_disabled()
-                        imgui.same_line()
+                        same_line_if_fits(size, right=right)
                         imgui.begin_disabled(n + 1 == len(sequence))
                         if imgui.arrow_button("##next_step", imgui.Dir.down):
                             submit("down", n)
                         imgui.end_disabled()
-                        imgui.same_line()
-                    if section == "effects":
-                        size = imgui.get_frame_height()
+                        same_line_if_fits(size, right=right)
                         removed = x_button("remove_step", imgui.ImVec2(size, size))
                         if imgui.is_item_hovered():
                             imgui.set_tooltip(S.E64_REMOVE)
