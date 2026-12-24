@@ -112,6 +112,12 @@ msgstr "Ustvari in poveži"
 msgid "Link Group Address"
 msgstr "Povezava skupinskega naslova"
 
+msgid "Only fitting group addresses"
+msgstr "Samo ustrezni skupinski naslovi"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, objekt ima {object_size}"
+
 msgid "<differs>"
 msgstr "<različno>"
 

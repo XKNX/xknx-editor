@@ -1,5 +1,5 @@
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -28,6 +28,7 @@ from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.local_time import stamp_text
 from editor_gui.native_pages import native_pages
 from editor_gui.os_open import open_url
+from editor_gui.plugins.health.service import datapoint_type_size
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.carel.strings import S as CAREL
 from editor_gui.plugins.project.operation_text import reset_presets
@@ -384,6 +385,7 @@ class ConfigurePanel:
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
         next_free_sub: Callable[[int, int], int] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
+        dpt_names: Callable[[], Mapping[str, str]] = dict,
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
         on_param_change_channels: Callable[[Device, str, str], None] | None = None,
@@ -547,6 +549,8 @@ class ConfigurePanel:
             on_set_description=set_description,
             ga_menu=ga_menu,
             get_latest_value=get_latest_value,
+            dpt_names=dpt_names,
+            type_size=datapoint_type_size,
         )
         self._name_buffer: str = ""
         self._original_name = ""

@@ -183,6 +183,16 @@ class WidgetStrings(BaseStrings):
     def GA_LINK_TITLE(self) -> str:
         return _("Link Group Address")
 
+    # A checkbox: list only the group addresses whose datapoint type has the size of the object.
+    @property
+    def GA_LINK_FITTING_ONLY(self) -> str:
+        return _("Only fitting group addresses")
+
+    # Why a group address does not fit; both are sizes as product data spells them ("1 Bit").
+    @property
+    def GA_LINK_OTHER_SIZE(self) -> str:
+        return _("{size}, the object has {object_size}")
+
     @property
     def GA_CREATE_NEW(self) -> str:
         return _("New Group Address")
