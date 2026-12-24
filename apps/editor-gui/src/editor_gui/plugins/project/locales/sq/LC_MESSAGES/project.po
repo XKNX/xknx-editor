@@ -1109,6 +1109,18 @@ msgstr "Nuk mund të ekzekutohet: pa lidhje KNX. Lidhuni me një gateway (menyja
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "E pangarkuar: pajisja nuk e ekzekuton këtë konfigurim, edhe nëse memoria e saj përputhet. Një programim i plotë i ngarkon këto pjesë:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Asgjë nuk u krahasua, prandaj testi nuk mund të tregojë nëse pajisja përputhet."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nuk mund të krahasohej gjithçka. Ajo që u krahasua nuk tregon asnjë ndryshim të konfiguruar."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekti ose pajisja ka ndryshuar që nga fillimi i këtij testi. Ekzekutojeni përsëri testin për një rezultat aktual."
+
+msgid "Not fully read"
+msgstr "Lexim jo i plotë"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Përputhje: të gjithë bajtet e memories dhe vetitë e krahasuara përputhen me pajisjen."
 

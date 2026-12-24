@@ -3,7 +3,7 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
@@ -50,6 +50,7 @@ from editor_gui.plugins.project.paste import (
 )
 from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
+    OperationState,
     ProgramQueue,
     QueueItem,
     operation_progress,
@@ -3680,17 +3681,29 @@ class ProjectPlugin:
                 medium_config=parts.medium_config,
                 download_target=DownloadTarget.capture(self._api.project, device),
                 test=True,
+                on_ended=functools.partial(self._on_test_ended, label),
             )
         )
+
+    def _on_test_ended(self, label: str, item: QueueItem) -> None:
+        """A test canceled, or refused before it started, has no result: the window must not go
+        on showing an earlier one as if it were this one's."""
+        if item.canceled_by_user or item.state is OperationState.CANCELED:
+            self._preflight_result.submit_canceled(label, scope_label(item.scope))
+        elif item.state is OperationState.FAILED and item.test_view is None:
+            self._preflight_result.submit_error(
+                label, scope_label(item.scope), item.message or S.OPERATION_FAILED
+            )
 
     def _on_eval_done(
         self,
         label: str,
         scope_name: str,
         runtime: set[int],
-        driven: dict[int, int],
+        driven: Mapping[int, int],
         future: "Future[Any]",
         powertool: bool = False,
+        changed: Callable[[], bool] | None = None,
     ) -> None:
         """Runs on the async loop thread; only hands the result to the (thread-safe) window."""
         if future.cancelled():
@@ -3706,7 +3719,7 @@ class ProjectPlugin:
             self._preflight_result.submit_error(label, scope_name, text)
             return
         self._preflight_result.submit_result(
-            label, scope_name, future.result(), runtime, driven, powertool
+            label, scope_name, future.result(), runtime, driven, powertool, changed
         )
 
     def _get_history_entries(self):

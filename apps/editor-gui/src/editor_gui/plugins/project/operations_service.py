@@ -2,7 +2,7 @@
 
 import asyncio
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import device_label
@@ -37,6 +37,7 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    TestView,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
@@ -150,7 +151,19 @@ class OperationsService:
     comparison_view: Callable[["Device"], "GenericView | None"] | None = None
     ask_certificate: Callable[["Device", QueueItem], None] | None = None
     on_eval_done: (
-        Callable[[str, str, set[int], dict[int, int], "Future[Any]", bool], None] | None
+        Callable[
+            [
+                str,
+                str,
+                set[int],
+                Mapping[int, int],
+                "Future[Any]",
+                bool,
+                Callable[[], bool],
+            ],
+            None,
+        ]
+        | None
     ) = None
 
     def __init__(self, api: PluginAPI) -> None:
@@ -1494,8 +1507,11 @@ class OperationsService:
         if item.scope is None:
             return None
         label = device_label(device)
-        runtime = self._runtime_managed_addresses(device)
-        driven = self._parameter_driven_bits(device)
+        view = TestView(
+            self._runtime_managed_addresses(device),
+            self._parameter_driven_bits(device),
+            self._api.project.state_key(),
+        )
         future = self._api.connection.evaluate_device(
             device,
             item.scope,
@@ -1509,19 +1525,64 @@ class OperationsService:
                 item.message = S.SCRIPT_NOT_CONNECTED
             return None
         item.address = device.individual_address or ""
+        item.test_view = view
         if item.origin is None:
             from editor_gui.plugin_params import mapping_for_device
 
             mapping = mapping_for_device(device)
             powertool = mapping is not None and mapping.provider == "powertool"
             scope_name = scope_label(item.scope)
+            changed = self._changed_since_test(item)
 
             def done(f: "Future[Any]") -> None:
                 if not item.canceled_by_user and self.on_eval_done is not None:
-                    self.on_eval_done(label, scope_name, runtime, driven, f, powertool)
+                    self.on_eval_done(
+                        label,
+                        scope_name,
+                        view.runtime,
+                        view.driven,
+                        f,
+                        powertool,
+                        changed,
+                    )
 
             future.add_done_callback(done)
         return future
+
+    def _changed_since_test(self, item: QueueItem) -> Callable[[], bool]:
+        """Whether the result of the test ``item`` may be outdated, asked in every frame its
+        window is open: the project was edited or closed, or the device written to. A test only
+        starts in a project without edits."""
+        project = self._api.project
+        generation = project.download_generation
+        revision: int | None = None
+        edited = written = False
+
+        def changed() -> bool:
+            nonlocal revision, edited, written
+            if not project.is_open or project.download_generation != generation:
+                return True
+            # Compares the whole history: only after a change, and not while a save holds the
+            # project (it has no state key then, and would tell no edits).
+            if project.revision != revision and project.state_key():
+                revision, edited = project.revision, project.edited_since_open()
+            queue = self.program_queue
+            # Kept: the history can be cleared.
+            written = written or any(
+                other is not item
+                and other.node_id == item.node_id
+                and other.writes_device
+                and other.started_at is not None
+                and item.started_at is not None
+                and other.started_at >= item.started_at
+                for other in (
+                    *queue.history,
+                    *([queue.current] if queue.current is not None else []),
+                )
+            )
+            return edited or written
+
+        return changed
 
     @staticmethod
     def _runtime_managed_addresses(device: "Device") -> set[int]:
@@ -1534,14 +1595,15 @@ class OperationsService:
             return set()
 
     @staticmethod
-    def _parameter_driven_bits(device: "Device") -> dict[int, int]:
-        """Best-effort {address: parameter-driven bitmask}; empty on error."""
-        from editor_gui.programming import parameter_driven_bits
+    def _parameter_driven_bits(device: "Device") -> Mapping[int, int]:
+        """{address: parameter-driven bitmask}; on an error every bit, as a difference must not
+        pass for a mere default then."""
+        from editor_gui.programming import EveryBit, parameter_driven_bits
 
         try:
             return parameter_driven_bits(device)
         except Exception:
-            return {}
+            return EveryBit()
 
     def _group_communication_for(self, device: "Device") -> "GroupCommunication | None":
         """Collect the device's group address links into a GroupCommunication."""

@@ -1109,6 +1109,18 @@ msgstr "Δεν είναι δυνατή η εκτέλεση: δεν υπάρχε�
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Μη φορτισμένο: η συσκευή δεν εκτελεί αυτή τη διαμόρφωση, ακόμη κι αν η μνήμη της συμφωνεί. Μια πλήρης φόρτιση φορτίζει αυτά τα μέρη:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Δεν συγκρίθηκε τίποτα, επομένως η δοκιμή δεν μπορεί να δείξει αν η συσκευή συμφωνεί."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Δεν ήταν δυνατή η σύγκριση όλων. Όσα συγκρίθηκαν δεν δείχνουν καμία διαμορφωμένη διαφορά."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Το έργο ή η συσκευή άλλαξε από την έναρξη αυτής της δοκιμής. Εκτελέστε ξανά τη δοκιμή για ένα τρέχον αποτέλεσμα."
+
+msgid "Not fully read"
+msgstr "Μη πλήρης ανάγνωση"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Συμφωνία: όλα τα συγκρινόμενα byte μνήμης και οι ιδιότητες συμφωνούν με τη συσκευή."
 

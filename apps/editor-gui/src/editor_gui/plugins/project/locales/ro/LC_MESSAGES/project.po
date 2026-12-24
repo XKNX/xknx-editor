@@ -229,6 +229,18 @@ msgstr "Nu se poate executa: nicio conexiune KNX. Conectați-vă la un gateway (
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Neîncărcat: dispozitivul nu rulează această configurație, chiar dacă memoria lui corespunde. O programare completă încarcă aceste părți:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Nu s-a comparat nimic, deci testul nu poate spune dacă dispozitivul corespunde."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nu s-a putut compara totul. Ce s-a comparat nu arată nicio diferență configurată."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Proiectul sau dispozitivul a fost modificat de la începerea acestui test. Rulați din nou testul pentru un rezultat actual."
+
+msgid "Not fully read"
+msgstr "Citire incompletă"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Potrivire: toți octeții de memorie și toate proprietățile comparate corespund dispozitivului."
 

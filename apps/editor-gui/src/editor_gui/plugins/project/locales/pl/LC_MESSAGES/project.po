@@ -1111,6 +1111,18 @@ msgstr "Nie można uruchomić: brak połączenia KNX. Należy połączyć się z
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Niezaładowane: urządzenie nie wykonuje tej konfiguracji, nawet jeśli jego pamięć jest zgodna. Pełne programowanie załaduje te części:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Niczego nie porównano, więc test nie może stwierdzić, czy urządzenie jest zgodne."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nie wszystko udało się porównać. W porównanych danych nie ma skonfigurowanych różnic."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekt lub urządzenie zmieniono od rozpoczęcia tego testu. Uruchom test ponownie, aby uzyskać aktualny wynik."
+
+msgid "Not fully read"
+msgstr "Odczyt niepełny"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Zgodność: wszystkie porównane bajty pamięci i właściwości są zgodne z urządzeniem."
 

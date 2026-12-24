@@ -1111,6 +1111,18 @@ msgstr "Невозможно выполнить: нет подключения K
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Не загружено: устройство не выполняет эту конфигурацию, даже если его память совпадает. Полная загрузка загрузит эти части:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Ничего не сравнивалось, поэтому тест не может показать, совпадает ли устройство."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Не всё удалось сравнить. В том, что сравнивалось, нет настроенных различий."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Проект или устройство изменились после начала этого теста. Запустите тест снова, чтобы получить актуальный результат."
+
+msgid "Not fully read"
+msgstr "Прочитано не полностью"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Совпадение: все сравниваемые байты памяти и свойства совпадают с устройством."
 

@@ -229,6 +229,18 @@ msgstr "Nedá sa spustiť: žiadne pripojenie KNX. Pripojte sa k bráne (ponuka 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Nenačítané: zariadenie túto konfiguráciu nevykonáva, aj keď jeho pamäť zodpovedá. Tieto časti načíta úplné nahratie:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Nič nebolo porovnané, test preto nemôže povedať, či zariadenie zodpovedá."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nebolo možné porovnať všetko. V tom, čo bolo porovnané, nie je žiadny nakonfigurovaný rozdiel."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekt alebo zariadenie sa od spustenia tohto testu zmenili. Pre aktuálny výsledok spustite test znova."
+
+msgid "Not fully read"
+msgstr "Neprečítané celé"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Zhoda: všetky porovnané bajty pamäte a vlastnosti zodpovedajú zariadeniu."
 

@@ -1111,6 +1111,18 @@ msgstr "No se puede ejecutar: no hay conexión KNX. Conéctese a una pasarela (m
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "No cargado: el dispositivo no ejecuta esta configuración, aunque su memoria coincida. Una programación completa carga estas partes:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "No se comparó nada, por lo que la prueba no puede indicar si el dispositivo coincide."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "No se pudo comparar todo. Lo comparado no muestra ninguna diferencia configurada."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "El proyecto o el dispositivo ha cambiado desde que se inició esta prueba. Repita la prueba para obtener un resultado actual."
+
+msgid "Not fully read"
+msgstr "Lectura incompleta"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Coincidencia: todos los bytes de memoria y propiedades comparados coinciden con el dispositivo."
 

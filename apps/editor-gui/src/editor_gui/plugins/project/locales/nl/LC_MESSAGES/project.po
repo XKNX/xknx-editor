@@ -1223,6 +1223,18 @@ msgstr "Op naam toewijzen"
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Niet geladen: het apparaat voert deze configuratie niet uit, ook al komt het geheugen overeen. Een volledige download laadt deze delen:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Er is niets vergeleken, dus de test kan niet zeggen of het apparaat overeenkomt."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Niet alles kon worden vergeleken. Wat is vergeleken, toont geen geconfigureerd verschil."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Het project of het apparaat is gewijzigd sinds deze test begon. Voer de test opnieuw uit voor een actueel resultaat."
+
+msgid "Not fully read"
+msgstr "Niet volledig gelezen"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Overeenkomst: alle vergeleken geheugenbytes en eigenschappen komen overeen met het apparaat."
 

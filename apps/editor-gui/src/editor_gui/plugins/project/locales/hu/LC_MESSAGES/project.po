@@ -229,6 +229,18 @@ msgstr "Nem futtatható: nincs KNX-kapcsolat. Csatlakozzon egy átjáróhoz ({me
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Nincs betöltve: az eszköz nem futtatja ezt a konfigurációt, még ha a memóriája egyezik is. A teljes programozás betölti ezeket a részeket:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Semmi sem lett összehasonlítva, ezért a teszt nem tudja megmondani, hogy az eszköz egyezik-e."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nem lehetett mindent összehasonlítani. Az összehasonlított adatokban nincs konfigurált eltérés."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "A projekt vagy az eszköz megváltozott a teszt indítása óta. Az aktuális eredményhez futtassa újra a tesztet."
+
+msgid "Not fully read"
+msgstr "Nem teljesen beolvasva"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Egyezés: minden összehasonlított memóriabájt és tulajdonság egyezik az eszközzel."
 

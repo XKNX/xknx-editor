@@ -1111,6 +1111,18 @@ msgstr "Неможливо виконати: немає з'єднання KNX. �
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Не завантажено: пристрій не виконує цю конфігурацію, навіть якщо його пам’ять збігається. Повне завантаження завантажить ці частини:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Нічого не порівнювалося, тому тест не може показати, чи збігається пристрій."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Не все вдалося порівняти. У тому, що порівнювалося, немає налаштованих відмінностей."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Проєкт або пристрій змінилися після початку цього тесту. Запустіть тест знову, щоб отримати актуальний результат."
+
+msgid "Not fully read"
+msgstr "Прочитано не повністю"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Збіг: усі порівняні байти пам’яті та властивості збігаються з пристроєм."
 
