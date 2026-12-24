@@ -6118,6 +6118,39 @@ msgstr "Povezano: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pari, ki že imajo skupen skupinski naslov, se izpustijo, razen če vnesete novega."
 
+msgid "Switch Programming LED On"
+msgstr "Vklopi LED za programiranje"
+
+msgid "Switch Programming LED Off"
+msgstr "Izklopi LED za programiranje"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Pokaže, katera od več naprav je ta. Dokler LED za programiranje sveti, je naprava v načinu programiranja. LED ugasne sama po 10 minutah, pred prenosom ter ko prekinete povezavo, zaprete projekt ali program."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Najprej se izklopi LED za programiranje naprave {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "LED za programiranje sveti in ugasne čez {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če še sveti, lahko naprava prevzame naslednji dodeljeni fizični naslov. Preverite LED na napravi."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "LED za programiranje naprave {device} sveti in je ni bilo mogoče izklopiti. Naprava bi prevzela naslov, namenjen drugi. Pritisnite njeno tipko za programiranje in poskusite znova."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "LED za programiranje naprave {address} od tukaj ni mogoče preklopiti: urejevalnik ne ve, kako se to naredi pri tej vrsti naprave ({mask}). Namesto tega pritisnite tipko za programiranje na napravi."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Ni mogoče, dokler se operacija na vodilu izvaja ali čaka"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "Vklopljeno je »Blokiraj pisanje na vodilo« (Nastavitve > Povezava)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena, in lahko prevzame naslov, namenjen drugi napravi. Preverite LED na napravi in poskusite znova."
+
 msgid "Suggest Functions…"
 msgstr "Predlagaj funkcije…"
 

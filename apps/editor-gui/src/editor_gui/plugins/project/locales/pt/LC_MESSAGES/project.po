@@ -6033,6 +6033,39 @@ msgstr "Vinculados: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Os pares que já partilham um endereço de grupo são omitidos, a menos que introduza um novo."
 
+msgid "Switch Programming LED On"
+msgstr "Ligar LED de Programação"
+
+msgid "Switch Programming LED Off"
+msgstr "Desligar LED de Programação"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Mostra qual de vários dispositivos é este. Enquanto o LED de programação está aceso, o dispositivo está em modo de programação. O LED apaga-se sozinho após 10 minutos, antes de uma transferência e quando desconecta, fecha o projeto ou sai."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Primeiro é desligado o LED de programação de {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "O LED de programação está aceso e apaga-se em {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} não confirmou que o seu LED de programação está apagado. Se ainda estiver aceso, o dispositivo pode ficar com o próximo endereço individual atribuído. Verifique o LED no dispositivo."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "O LED de programação de {device} está aceso e não foi possível desligá-lo. O dispositivo ficaria com o endereço destinado a outro. Prima o seu botão de programação e tente novamente."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "O LED de programação de {address} não pode ser comutado a partir daqui: o editor não sabe como o fazer neste tipo de dispositivo ({mask}). Em vez disso, prima o botão de programação no dispositivo."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Não é possível enquanto uma operação no bus está em curso ou em espera"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "«Bloquear Escritas no Barramento» está ativado (Definições > Ligação)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} não confirmou que o seu LED de programação está apagado e pode ficar com o endereço destinado a outro dispositivo. Verifique o LED no dispositivo e tente novamente."
+
 msgid "Suggest Functions…"
 msgstr "Sugerir funções…"
 

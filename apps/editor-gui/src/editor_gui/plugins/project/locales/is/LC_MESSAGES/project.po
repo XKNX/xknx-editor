@@ -5989,6 +5989,39 @@ msgstr "Tengt: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pörum sem deila þegar hópvistfangi er sleppt nema þú sláir inn nýtt."
 
+msgid "Switch Programming LED On"
+msgstr "Kveikja á forritunarljósi"
+
+msgid "Switch Programming LED Off"
+msgstr "Slökkva á forritunarljósi"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Sýnir hvert af nokkrum tækjum þetta er. Meðan kveikt er á forritunarljósinu er tækið í forritunarham. Ljósið slokknar af sjálfu sér eftir 10 mínútur, á undan niðurhali og þegar þú aftengist, lokar verkefninu eða hættir."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Fyrst er slökkt á forritunarljósi tækisins {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Kveikt er á forritunarljósinu og það slokknar eftir {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef enn er kveikt á því gæti tækið tekið næsta einstaklingsvistfang sem er úthlutað. Athugaðu ljósið á tækinu."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Kveikt er á forritunarljósi tækisins {device} og ekki tókst að slökkva á því. Tækið myndi taka vistfangið sem ætlað er öðru. Ýttu á forritunarhnapp þess og reyndu aftur."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Ekki er hægt að stjórna forritunarljósi {address} héðan: ritillinn veit ekki hvernig það er gert fyrir þessa gerð tækis ({mask}). Ýttu í staðinn á forritunarhnappinn á tækinu."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Ekki hægt meðan aðgerð er í gangi eða í bið á tengibrautinni"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "Kveikt er á „Loka á skrif á bus“ (Stillingar > Tenging)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu og gæti tekið vistfangið sem ætlað er öðru tæki. Athugaðu ljósið á tækinu og reyndu aftur."
+
 msgid "Suggest Functions…"
 msgstr "Stinga upp á aðgerðum…"
 

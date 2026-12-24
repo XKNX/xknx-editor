@@ -393,6 +393,19 @@ class ProgrammingModeStillOn(ProgrammingModeError):
         self.address = address
 
 
+class ProgrammingModeNotSwitchable(ProgrammingModeError):
+    """The programming mode of this device can't be switched over the bus: the editor does not know
+    how for its type (``mask_id``). Nothing was written."""
+
+    def __init__(self, address: str, mask_id: str) -> None:
+        super().__init__(
+            f"The programming LED of {address} can't be switched over the bus: the editor does not "
+            f"know how for its type ({mask_id}). Press the programming button on the device instead."
+        )
+        self.address = address
+        self.mask_id = mask_id
+
+
 class AddressInUseError(DownloadError):
     """The individual address to download is already used by another device."""
 

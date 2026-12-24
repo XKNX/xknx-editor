@@ -4964,6 +4964,70 @@ class ProjectStrings:
         return _("Restart")
 
     @property
+    def BTN_PROGRAMMING_LED_ON(self) -> str:
+        return _("Switch Programming LED On")
+
+    @property
+    def BTN_PROGRAMMING_LED_OFF(self) -> str:
+        return _("Switch Programming LED Off")
+
+    @property
+    def PROGRAMMING_LED_HINT(self) -> str:
+        # The time is editor_gui.programming_led.ON_SECONDS.
+        return _(
+            "Shows which of several devices this one is. While its programming LED is on, the "
+            "device is in programming mode. The LED goes off by itself after 10 minutes, before a "
+            "download, and when you disconnect, close the project or exit."
+        )
+
+    @property
+    def PROGRAMMING_LED_OTHER_FIRST(self) -> str:
+        return _("The programming LED of {device} is switched off first.")
+
+    @property
+    def PROGRAMMING_LED_IS_ON(self) -> str:
+        return _("The programming LED is on and goes off in {time}.")
+
+    @property
+    def PROGRAMMING_LED_UNCONFIRMED(self) -> str:
+        return _(
+            "{device} did not confirm that its programming LED is off. If it is still on, the "
+            "device may take the next individual address that is assigned. Check the LED on the "
+            "device."
+        )
+
+    @property
+    def PROGRAMMING_LED_STILL_ON(self) -> str:
+        return _(
+            "The programming LED of {device} is on and could not be switched off. The device "
+            "would take the address meant for another one. Press its programming button, then "
+            "try again."
+        )
+
+    @property
+    def PROGRAMMING_LED_CHECK_FIRST(self) -> str:
+        return _(
+            "{device} did not confirm that its programming LED is off, and may take the address "
+            "meant for another device. Check the LED on the device, then try again."
+        )
+
+    @property
+    def PROGRAMMING_LED_UNKNOWN_TYPE(self) -> str:
+        return _(
+            "The programming LED of {address} can't be switched from here: the editor does not "
+            "know how for this type of device ({mask}). Press the programming button on the "
+            "device instead."
+        )
+
+    @property
+    def PROGRAMMING_LED_BUS_BUSY(self) -> str:
+        return _("Not possible while a bus operation is running or waiting")
+
+    @property
+    def PROGRAMMING_LED_WRITES_BLOCKED(self) -> str:
+        return _("Block Bus Writes is on (Settings > Connection)")
+
+    @property
     def BTN_RESET_DEVICE(self) -> str:
         return _("Reset…")
 

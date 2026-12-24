@@ -6028,6 +6028,39 @@ msgstr "Зв'язані: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Пари, які вже мають спільну групову адресу, пропускаються, якщо не ввести нову."
 
+msgid "Switch Programming LED On"
+msgstr "Увімкнути світлодіод програмування"
+
+msgid "Switch Programming LED Off"
+msgstr "Вимкнути світлодіод програмування"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Показує, який із кількох пристроїв це. Поки світлодіод програмування світиться, пристрій перебуває в режимі програмування. Світлодіод гасне сам через 10 хвилин, перед завантаженням, а також коли ви від'єднуєтеся, закриваєте проєкт або виходите."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Спочатку буде вимкнено світлодіод програмування пристрою {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Світлодіод програмування світиться й згасне через {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} не підтвердив, що його світлодіод програмування згас. Якщо він ще світиться, пристрій може прийняти наступну індивідуальну адресу, яку буде призначено. Перевірте світлодіод на пристрої."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Світлодіод програмування пристрою {device} світиться, і вимкнути його не вдалося. Пристрій прийняв би адресу, призначену для іншого. Натисніть його кнопку програмування та спробуйте ще раз."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Світлодіод програмування пристрою {address} не можна перемкнути звідси: редактор не знає, як це зробити для пристрою цього типу ({mask}). Натомість натисніть кнопку програмування на пристрої."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Неможливо, поки операція на шині виконується або очікує"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "Увімкнено «Блокувати запис на шину» (Налаштування > Підключення)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} не підтвердив, що його світлодіод програмування згас, і може прийняти адресу, призначену для іншого пристрою. Перевірте світлодіод на пристрої та спробуйте ще раз."
+
 msgid "Suggest Functions…"
 msgstr "Запропонувати функції…"
 

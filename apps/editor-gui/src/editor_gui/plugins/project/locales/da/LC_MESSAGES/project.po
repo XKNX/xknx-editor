@@ -5963,6 +5963,39 @@ msgstr "Sammenkædet: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par, der allerede deler en gruppeadresse, udelades, medmindre du angiver en ny."
 
+msgid "Switch Programming LED On"
+msgstr "Tænd programmerings-LED"
+
+msgid "Switch Programming LED Off"
+msgstr "Sluk programmerings-LED"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Viser, hvilken af flere enheder dette er. Mens programmerings-LED'en lyser, er enheden i programmeringstilstand. LED'en slukker af sig selv efter 10 minutter, før en download, og når du afbryder forbindelsen, lukker projektet eller afslutter."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Programmerings-LED'en på {device} slukkes først."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Programmerings-LED'en lyser og slukker om {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis den stadig lyser, kan enheden overtage den næste individuelle adresse, der tildeles. Kontrollér LED'en på enheden."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Programmerings-LED'en på {device} lyser og kunne ikke slukkes. Enheden ville overtage den adresse, der er beregnet til en anden. Tryk på dens programmeringsknap, og prøv igen."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Programmerings-LED'en på {address} kan ikke skiftes herfra: Editoren ved ikke, hvordan det gøres for denne enhedstype ({mask}). Tryk i stedet på programmeringsknappen på enheden."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Ikke muligt, mens en bushandling kører eller venter"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "“Bloker skrivning til bussen” er slået til (Indstillinger > Forbindelse)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket, og kan overtage den adresse, der er beregnet til en anden enhed. Kontrollér LED'en på enheden, og prøv igen."
+
 msgid "Suggest Functions…"
 msgstr "Foreslå funktioner…"
 
