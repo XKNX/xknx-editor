@@ -74,6 +74,7 @@ from editor_gui.plugins.project.service import (
     rejection_text,
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
+from editor_gui.plugins.project.service_mixins.group_links import ObjectsChanged
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
 from editor_gui.plugins.project.service_mixins.topology import SegmentGone
 from editor_gui.plugins.project.strings import S
@@ -122,6 +123,7 @@ from editor_gui.plugins.project.ui.tools import LinkResult, shifted_ia
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
+from editor_gui.widgets.group_objects_widgets import CheckedEdits
 from editor_gui.widgets.icons import (
     Icon,
     Picture,
@@ -422,6 +424,11 @@ class ProjectPlugin:
             set_flag=self._handle_flag_change,
             set_dpt=self._handle_com_object_datapoint_type,
             set_priority=self._handle_com_object_priority,
+            checked_object_edits=CheckedEdits(
+                self._handle_flag_of_several,
+                self._handle_priority_of_several,
+                self._handle_remove_links,
+            ),
             set_description=self._handle_com_object_description,
             get_links_for_com_object=self._links_for_com_object,
             get_all_group_addresses=self._all_group_addresses,
@@ -3747,6 +3754,32 @@ class ProjectPlugin:
             self._api.project.set_com_object_priority(device, co_id, value)
         except ValueError as exc:
             self._api.tell_refused(str(exc))
+
+    def _handle_flag_of_several(
+        self, device: "Device", co_ids: Sequence[str], flag: str, value: bool
+    ) -> None:
+        self._tell_objects_changed(
+            self._api.project.set_com_object_flags(device, co_ids, flag, value)
+        )
+
+    def _handle_priority_of_several(
+        self, device: "Device", co_ids: Sequence[str], value: str | None
+    ) -> None:
+        self._tell_objects_changed(
+            self._api.project.set_com_object_priorities(device, co_ids, value)
+        )
+
+    def _tell_objects_changed(self, result: ObjectsChanged) -> None:
+        """Say why several group objects were not changed, or how many were left out."""
+        self._api.tell_refused(result.refused)
+        if result.locked and not result.refused and self._api.notify is not None:
+            count = result.locked
+            self._api.notify(S.FLAGS_LOCKED_SKIPPED(count).format(count=count))
+
+    def _handle_remove_links(self, link_ids: Sequence[int]) -> None:
+        self._api.tell_refused(
+            self._api.project.remove_links(link_ids, name_refused=False)
+        )
 
     def _handle_com_object_description(
         self, device: "Device", co_id: str, value: str | None

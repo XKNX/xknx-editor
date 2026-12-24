@@ -6284,3 +6284,23 @@ msgstr "与接口的连接已中断。请恢复连接后重试。"
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "编辑器只了解项目中的内容。其他程序（例如可视化软件）可能仍在使用其中某个地址。"
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "打开标志 {flag}：{count} 个组对象"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "关闭标志 {flag}：{count} 个组对象"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "设置优先级：{count} 个组对象 → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "重置优先级：{count} 个组对象"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "已跳过 {count} 个组对象，因为其标志已锁定。"

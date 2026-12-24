@@ -6449,3 +6449,33 @@ msgstr "A ligação à interface foi interrompida. Restabeleça-a e tente novame
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "O editor só conhece o que está no projeto. Outro programa, por exemplo uma visualização, pode ainda usar um destes endereços."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Ativar o sinalizador {flag} de {count} objeto de grupo"
+msgstr[1] "Ativar o sinalizador {flag} de {count} de objetos de grupo"
+msgstr[2] "Ativar o sinalizador {flag} de {count} objetos de grupo"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Desativar o sinalizador {flag} de {count} objeto de grupo"
+msgstr[1] "Desativar o sinalizador {flag} de {count} de objetos de grupo"
+msgstr[2] "Desativar o sinalizador {flag} de {count} objetos de grupo"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Definir a prioridade de {count} objeto de grupo como {value}"
+msgstr[1] "Definir a prioridade de {count} de objetos de grupo como {value}"
+msgstr[2] "Definir a prioridade de {count} objetos de grupo como {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Repor a prioridade de {count} objeto de grupo"
+msgstr[1] "Repor a prioridade de {count} de objetos de grupo"
+msgstr[2] "Repor a prioridade de {count} objetos de grupo"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} objeto de grupo foi ignorado, pois o seu sinalizador está bloqueado."
+msgstr[1] "{count} de objetos de grupo foram ignorados, pois o seu sinalizador está bloqueado."
+msgstr[2] "{count} objetos de grupo foram ignorados, pois o seu sinalizador está bloqueado."

@@ -6366,3 +6366,28 @@ msgstr "Arabirimle bağlantı kesildi. Bağlantıyı yeniden kurup tekrar deneyi
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "Düzenleyici yalnızca projede bulunanları bilir. Başka bir program, örneğin bir görselleştirme, bu adreslerden birini hâlâ kullanıyor olabilir."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "{flag} bayrağını aç: {count} grup nesnesi"
+msgstr[1] "{flag} bayrağını aç: {count} grup nesnesi"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "{flag} bayrağını kapat: {count} grup nesnesi"
+msgstr[1] "{flag} bayrağını kapat: {count} grup nesnesi"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Önceliği belirle: {count} grup nesnesi → {value}"
+msgstr[1] "Önceliği belirle: {count} grup nesnesi → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Önceliği sıfırla: {count} grup nesnesi"
+msgstr[1] "Önceliği sıfırla: {count} grup nesnesi"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} grup nesnesi, bayrağı kilitli olduğu için atlandı."
+msgstr[1] "{count} grup nesnesi, bayrakları kilitli olduğu için atlandı."

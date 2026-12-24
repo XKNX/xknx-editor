@@ -6448,3 +6448,33 @@ msgstr "Se perdió la conexión con la interfaz. Restablézcala e inténtelo de 
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "El editor solo conoce lo que hay en el proyecto. Otro programa, por ejemplo una visualización, puede seguir usando alguna de estas direcciones."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Activar el indicador {flag} de {count} objeto de grupo"
+msgstr[1] "Activar el indicador {flag} de {count} de objetos de grupo"
+msgstr[2] "Activar el indicador {flag} de {count} objetos de grupo"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Desactivar el indicador {flag} de {count} objeto de grupo"
+msgstr[1] "Desactivar el indicador {flag} de {count} de objetos de grupo"
+msgstr[2] "Desactivar el indicador {flag} de {count} objetos de grupo"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Establecer la prioridad de {count} objeto de grupo en {value}"
+msgstr[1] "Establecer la prioridad de {count} de objetos de grupo en {value}"
+msgstr[2] "Establecer la prioridad de {count} objetos de grupo en {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Restablecer la prioridad de {count} objeto de grupo"
+msgstr[1] "Restablecer la prioridad de {count} de objetos de grupo"
+msgstr[2] "Restablecer la prioridad de {count} objetos de grupo"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "Se omitió {count} objeto de grupo porque su indicador está bloqueado."
+msgstr[1] "Se omitieron {count} de objetos de grupo porque su indicador está bloqueado."
+msgstr[2] "Se omitieron {count} objetos de grupo porque su indicador está bloqueado."
