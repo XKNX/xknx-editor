@@ -233,6 +233,10 @@ def test_the_question_says_when_no_links_are_lost(user: TreeUser) -> None:
     user.mark("One", "Two")
     user.hit(KEY.delete)
     assert S.GA_DELETE_SEVERAL_NO_LINKS in user.texts
+    # Also a link made elsewhere while it is open.
+    _link(user, "Two")
+    user.frames(2)
+    assert S.GA_DELETE_SEVERAL_LINKS(1).format(count=1) in user.texts
 
 
 def test_the_menu_of_another_address_takes_only_that_one(user: TreeUser) -> None:
