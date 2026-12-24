@@ -10,6 +10,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 import xknxeditor.download.commissioning as commissioning
 from editor_gui.device_info import (
@@ -20,6 +21,8 @@ from editor_gui.device_info import (
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import overwrite_current_address
+from xknxeditor.download.download import DownloadResult
+from xknxeditor.download.errors import RestartUnconfirmed
 from xknxeditor.download.scope import DownloadScope
 
 
@@ -90,6 +93,29 @@ def test_address_download_goes_to_the_device_in_programming_mode(
     assert kwargs["current_address"] is None
     assert kwargs["waiting"] is waiting
     assert service.busy_operation is None
+
+
+def test_an_address_download_tells_that_the_device_may_need_a_restart(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, _ = _service(monkeypatch)
+    serial = bytes.fromhex("00FA12345678")
+    doubts: list[RestartUnconfirmed] = []
+
+    async def download(*_args: Any, restart_doubt: Any, **_kwargs: Any) -> bytes:
+        for doubt in doubts:
+            restart_doubt(doubt)
+        return serial
+
+    monkeypatch.setattr(commissioning, "download_individual_address", download)
+    future = service.program_device(_device(), DownloadScope.INDIVIDUAL_ADDRESS)
+    assert future is not None and future.result() == serial
+    doubts.append(RestartUnconfirmed(IndividualAddress("1.1.5")))
+    future = service.program_device(_device(), DownloadScope.INDIVIDUAL_ADDRESS)
+    assert future is not None
+    assert future.result() == DownloadResult(
+        serial_number=serial, restart_doubt=doubts[0]
+    )
 
 
 def test_overwrite_passes_the_current_address(monkeypatch: pytest.MonkeyPatch) -> None:

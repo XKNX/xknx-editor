@@ -68,6 +68,9 @@ from .errors import (
     OtherDeviceInProgrammingMode,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
+    ProgrammingModeNotSwitchable,
+    RestartDoubt,
+    RestartNotTaken,
     SerialNumberDeclined,
     SerialNumberDiffers,
     SerialNumberNotCompared,
@@ -76,6 +79,7 @@ from .errors import (
     SerialNumberTakenOver,
     SeveralDevicesInProgrammingMode,
     UnsupportedProcedureError,
+    VerificationError,
 )
 from .rf_commissioning import (
     domain_address_serial_number_write,
@@ -801,6 +805,10 @@ async def _send_restart(
         if mask != _NO_MASK:
             restarted = True
             await programmer.restart()
+    except RestartNotTaken as exc:
+        # It stays in programming mode, as one that cannot be restarted.
+        logger.warning("%s could not be restarted: %s", address, exc)
+        restarted = False
     except (CommunicationError, ManagementConnectionError, DownloadError) as exc:
         if not restarted:
             raise NoAnswerAfterAddressWrite(address) from exc
@@ -841,28 +849,21 @@ async def switch_programming_mode(
     *,
     security: DeviceSecurity | None = None,
     master: MasterData | None = None,
+    access_key: int | None = None,
+    before_write: Callable[[], None] | None = None,
+    verify: bool = False,
 ) -> None:
-    """Switch the programming mode of the device at ``individual_address``.
+    """Switch the programming mode of the device at ``individual_address``, which its programming
+    LED shows. While it is on, the device also takes an individual address written by broadcast.
 
-    The mask's ``ProgrammingMode`` resource selects the Device Object property
-    PID_PROGMODE or the memory octet at 60h (read, modify, write).
-    """
-    await _switch_programming_mode(
-        xknx, individual_address, enable, security=security, master=master
-    )
+    The mask's ``ProgrammingMode`` resource selects the Device Object property PID_PROGMODE or the
+    memory octet at 60h (read, modify, write). ``access_key`` is presented to a device with access
+    protection besides the free one. ``before_write`` is called once the device was reached, right
+    before it is switched: when that ends early, it may have been switched all the same.
 
-
-async def _switch_programming_mode(
-    xknx: XKNX,
-    individual_address: IndividualAddressableType,
-    enable: bool,
-    *,
-    security: DeviceSecurity | None,
-    master: MasterData | None,
-    switching: Callable[[], None] | None = None,
-) -> None:
-    """:func:`switch_programming_mode`. ``switching`` is called once the device was reached,
-    right before it is switched: when that ends early, it may have been switched all the same."""
+    Raises :class:`.errors.ProgrammingModeNotSwitchable`, with nothing written, when the editor
+    does not know how for the mask, and with ``verify``, which reads the mode back,
+    :class:`.errors.ProgrammingModeError` when it stayed as it was."""
     from .merge import mask_authorize_levels
     from .programmer import DEFAULT_MAX_APDU_LENGTH, DeviceProgrammer
     from .resources import mask_resources
@@ -882,20 +883,56 @@ async def _switch_programming_mode(
         )
         mask_id = f"MV-{await programmer.read_device_descriptor():04X}"
         resources = mask_resources(master, mask_id)
-        if resources is None:
-            raise UnsupportedProcedureError(f"no resources known for mask {mask_id}")
+        if resources is None or (
+            resources.property_ref(ResourceName.PROGRAMMING_MODE) is None
+            and resources.memory_address(ResourceName.PROGRAMMING_MODE) is None
+        ):
+            raise ProgrammingModeNotSwitchable(str(address), mask_id)
         if security is None and mask_authorize_levels(
             master.raw if master is not None else None, mask_id
         ):
-            await programmer.authorize()
-        if switching is not None:
-            switching()
-        await set_programming_mode(programmer, resources, enable)
+            if access_key is None:
+                await programmer.authorize()
+            else:
+                await programmer.authorize_best(access_key)
+        if before_write is not None:
+            before_write()
+        if verify:
+            await _set_and_verify_programming_mode(
+                programmer, resources, enable, address
+            )
+        else:
+            await set_programming_mode(programmer, resources, enable)
         logger.debug(
             "Switched programming mode of %s %s.", address, "on" if enable else "off"
         )
     finally:
         await manager.close()
+
+
+async def _set_and_verify_programming_mode(
+    programmer: DeviceProgrammer,
+    resources: MaskResources,
+    enable: bool,
+    address: IndividualAddress,
+) -> None:
+    """:func:`set_programming_mode`, and read back whether the device did it."""
+    not_switched = ProgrammingModeError(
+        f"The programming LED of {address} did not switch {'on' if enable else 'off'}."
+    )
+    prop = resources.property_ref(ResourceName.PROGRAMMING_MODE)
+    memory = resources.memory_address(ResourceName.PROGRAMMING_MODE)
+    try:
+        await set_programming_mode(programmer, resources, enable)
+        if prop is not None:
+            value = await programmer.read_property(*prop)
+        else:
+            assert memory is not None
+            value = await programmer.read_memory(memory, 1)
+    except VerificationError as exc:
+        raise not_switched from exc
+    if not value or bool(value[0] & _PROG_MODE_BIT) != enable:
+        raise not_switched
 
 
 async def set_programming_mode(
@@ -934,6 +971,7 @@ async def download_individual_address(
     serial_number_known: bool = False,
     confirm_serial_number: ConfirmSerialNumber | None = None,
     mask_check: DeviceMaskCheck | None = None,
+    restart_doubt: Callable[[RestartDoubt], None] | None = None,
 ) -> bytes | None:
     """Download ``individual_address`` to the single device in programming mode.
 
@@ -966,8 +1004,12 @@ async def download_individual_address(
     When an overwrite ends early, a device that is not a KNX RF one is switched off again;
     ``ProgrammingModeLeftOn`` when it cannot be, also instead of a cancellation.
 
+    ``restart_doubt`` is called when the device has its address, but may still need a restart.
+    One that is known to be in programming mode still is ``ProgrammingModeLeftOn``.
+
     Returns the device's serial number when it could be read, else ``None``.
     """
+    restart_doubt = restart_doubt or _ignored
     address = IndividualAddress(individual_address)
     current = IndividualAddress(current_address) if current_address else None
     if current == address:
@@ -1014,6 +1056,7 @@ async def download_individual_address(
                 current_security=current_security,
                 serial_number=serial_number,
                 path=path,
+                restart_doubt=restart_doubt,
             )
         if medium is KnxMedium.RF and domain_address is not None:
             if current is None:
@@ -1036,6 +1079,7 @@ async def download_individual_address(
                 waiting=waiting,
                 serial_number=serial_number,
                 path=path,
+                restart_doubt=restart_doubt,
             )
         return await _download_tp(
             xknx,
@@ -1046,7 +1090,12 @@ async def download_individual_address(
             master=master,
             waiting=waiting,
             serial_number=serial_number,
+            restart_doubt=restart_doubt,
         )
+
+
+def _ignored(_doubt: RestartDoubt) -> None:
+    """Nobody asked for it: the log has it."""
 
 
 async def _download_tp(
@@ -1059,6 +1108,7 @@ async def _download_tp(
     master: MasterData | None,
     waiting: Callable[[], None] | None,
     serial_number: bytes | None,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """The address download of any other device: by serial number, else through programming
     mode (see :func:`download_individual_address`)."""
@@ -1076,13 +1126,19 @@ async def _download_tp(
             security=security,
             current_security=current_security,
             master=master,
+            restart_doubt=restart_doubt,
         )
     devices = await wait_for_programming_mode(xknx, waiting)
     if occupied is not None and devices[0] != address:
         raise occupied
     if devices[0] != address:
         await _write_address(xknx, address, devices[0])
-    return await _verify_and_restart(xknx, address, security)
+    serial, doubt = await _verify_and_restart(xknx, address, security)
+    if isinstance(doubt, RestartNotTaken):
+        raise ProgrammingModeLeftOn(str(doubt), address) from doubt
+    if doubt is not None:
+        restart_doubt(doubt)
+    return serial
 
 
 async def _write_address(
@@ -1104,6 +1160,7 @@ async def _overwrite_tp(
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
     master: MasterData | None,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """Switch the device at ``current`` to programming mode and give it ``address``. When that
     ends early (an error, a cancellation), the device is switched off again: left in programming
@@ -1133,20 +1190,20 @@ async def _overwrite_tp(
         restarted = True
 
     try:
-        await _switch_programming_mode(
+        await switch_programming_mode(
             xknx,
             current,
             True,
             security=current_security,
             master=master,
-            switching=switching,
+            before_write=switching,
         )
         (found,) = await wait_for_programming_mode(xknx, None)
         if found != current:
             raise OtherDeviceInProgrammingMode(found, current)
         switched[address] = security
         await _write_address(xknx, address, found)
-        return await _verify_and_restart(xknx, address, security, restarting)
+        serial, doubt = await _verify_and_restart(xknx, address, security, restarting)
     except (Exception, asyncio.CancelledError) as exc:
         canceled = isinstance(exc, asyncio.CancelledError)
         # After an error the restart was not confirmed as sent.
@@ -1157,6 +1214,13 @@ async def _overwrite_tp(
                 *switched,
             ) from exc
         raise
+    # The restart was only to end the programming mode.
+    if doubt is None or await _switched_off(xknx, {address: security}, False, master):
+        return serial
+    if isinstance(doubt, RestartNotTaken):
+        raise ProgrammingModeLeftOn(str(doubt), address) from doubt
+    restart_doubt(doubt)
+    return serial
 
 
 async def _switched_off(
@@ -1181,7 +1245,7 @@ async def _switched_off(
                 # The restart ends the programming mode. Without it, it may still be on.
                 return restarted
         for address in addresses:
-            await _switch_programming_mode(
+            await switch_programming_mode(
                 xknx, address, False, security=switched[address], master=master
             )
     except (XKNXException, DownloadError, TimeoutError, asyncio.CancelledError) as exc:
@@ -1202,6 +1266,7 @@ async def _download_rf(
     waiting: Callable[[], None] | None,
     serial_number: bytes | None,
     path: BroadcastPath,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """The address download of a KNX RF device: by serial number (secured with ``security``
     when given), as a secured overwrite of a device that uses ``current_security`` (a device in
@@ -1256,7 +1321,12 @@ async def _download_rf(
             ),
             plain(serial),
         )
-        return await _verify_and_restart(xknx, address, security or current_security)
+        verified, doubt = await _verify_and_restart(
+            xknx, address, security or current_security
+        )
+        if doubt is not None:
+            restart_doubt(doubt)
+        return verified
     occupied = await in_use()
     if occupied is not None and current is not None:
         raise occupied
@@ -1288,6 +1358,7 @@ async def _download_ip(
     current_security: DeviceSecurity | None,
     serial_number: bytes | None,
     path: BroadcastPath,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """The address download of a KNX IP device by serial number: the given one, or for the
     overwrite of a device that uses ``current_security`` the one read from it; it is then
@@ -1305,7 +1376,12 @@ async def _download_ip(
     await _ip_addresses(
         xknx, address, domain_address, serial, current_security, path, in_use
     )
-    return await _verify_and_restart(xknx, address, security or current_security)
+    verified, doubt = await _verify_and_restart(
+        xknx, address, security or current_security
+    )
+    if doubt is not None:
+        restart_doubt(doubt)
+    return verified
 
 
 async def _read_serial_number(
@@ -1425,25 +1501,27 @@ async def _verify_and_restart(
     address: IndividualAddress,
     security: DeviceSecurity | None,
     restarting: Callable[[], None] | None = None,
-) -> bytes | None:
+) -> tuple[bytes | None, RestartDoubt | None]:
     """Read the device descriptor at ``address``, then its serial number, and restart it.
-    ``restarting`` is called right before the restart is sent."""
+    ``restarting`` is called right before the restart is sent. Returns the serial number, and why
+    the device may still need the restart (None when it restarted)."""
     from .programmer import DeviceProgrammer
     from .session import apdu_overhead, management_session
 
     manager = management_session(xknx, address, security)
+    serial: bytes | None = None
     try:
         connection = await manager.open()
         programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
         mask = await programmer.read_device_descriptor()
-        serial: bytes | None = None
         if mask & 0xFFF0 != _BCU1_MASK:
             with contextlib.suppress(ManagementConnectionError, DownloadError):
                 serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
         if restarting is not None:
             restarting()
-        await programmer.restart()
-        return serial
+        return serial, await programmer.restart()
+    except RestartNotTaken as exc:
+        return serial, exc
     except (ManagementConnectionError, DownloadError) as exc:
         raise NoAnswerAfterAddressWrite(address) from exc
     finally:

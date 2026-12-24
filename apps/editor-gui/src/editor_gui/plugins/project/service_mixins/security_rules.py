@@ -330,7 +330,17 @@ def _secured_families(
 
 def _bus_interfaces(device: Device) -> list[tuple[str, str, int]]:
     """The application's bus interfaces as ``(@Id, @AccessType, @AddressIndex)``, in order."""
-    return _app_bus_interfaces(device.app) if device.app is not None else []
+    from xknxeditor.proj.core.application_digest import program_bus_interfaces
+
+    app = device.app
+    if app is None:
+        return []
+    # Asked for every device shown, and most have none: a digest not kept yet takes half a second
+    # for a large program. With interfaces it is made: the next opening of the project reads them
+    # from it, without the program.
+    if app.loaded and not program_bus_interfaces(app.program):
+        return []
+    return _app_bus_interfaces(app)
 
 
 def _app_bus_interfaces(app: Application) -> list[tuple[str, str, int]]:

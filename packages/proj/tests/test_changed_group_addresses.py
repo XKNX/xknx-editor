@@ -22,13 +22,20 @@ from test_security_table_reads import _rows_read
 from xknxeditor.proj import ProjectService, ProjectWriteError
 from xknxeditor.proj.core import events as ev
 from xknxeditor.proj.core.address_writes import (
+    NEW_OR_GONE,
     READ_EACH_TIME,
     changed_addresses,
 )
 from xknxeditor.proj.core.event_store import EventStore
 from xknxeditor.proj.core.ga_security import ProjectSecurity
 from xknxeditor.proj.core.service import GroupAddressInfo
-from xknxeditor.proj.models import Base, Device, GroupAddress, GroupRange
+from xknxeditor.proj.models import (
+    Base,
+    Device,
+    GroupAddress,
+    GroupRange,
+    ModuleInstance,
+)
 
 __all__ = ["_closed", "project", "site"]
 
@@ -145,6 +152,94 @@ def test_one_changed_group_address_has_one_read(
     assert read[1] == read[0]
 
 
+def _grown(session: Session, ga: int, more: int) -> None:
+    """``more`` group addresses in the group of ``ga``."""
+    group = session.get_one(GroupAddress, ga).group_range_id
+    session.add_all(
+        GroupAddress(group_range_id=group, address=0x3100 + number)
+        for number in range(more)
+    )
+    session.commit()
+
+
+def test_new_and_deleted_group_addresses_leave_the_others_unread(site: _Site) -> None:
+    """However many group addresses the project has, only those created are read."""
+    svc, pid, com_object, ga = _plain(site)
+    svc.link_com_object(pid, com_object, ga, sending=True)
+    session = _session(svc, pid)
+    _grown(session, ga, 400)
+    before = svc.grouped_addresses(pid)
+
+    def read_after(step: Callable[[], object]) -> list[int]:
+        """The group addresses read for the list after ``step``; the others stay the same
+        objects."""
+        nonlocal before
+        step()
+        with _rows_read(session, "group_addresses.central") as addresses:
+            after = svc.grouped_addresses(pid)
+        kept = {id(entry) for entry in before}
+        assert sum(id(entry) not in kept for entry in after) == sum(addresses)
+        before = _check(svc, pid)
+        return addresses
+
+    assert read_after(lambda: svc.create_group_address(pid, 0, 0x30F0, "New")) == [1]
+    assert read_after(lambda: svc.undo(pid)) in ([], [0])
+    assert read_after(lambda: svc.redo(pid)) == [1]
+    # A linked one, which comes back with its link.
+    assert read_after(lambda: svc.remove_group_address(pid, ga)) in ([], [0])
+    assert read_after(lambda: svc.undo(pid)) == [1]
+
+    def several() -> None:
+        """The id of the one deleted last is given to the next one created."""
+        newest = max(info.id for _range_id, info in before)
+        svc.remove_group_address(pid, newest)
+        assert svc.create_group_address(pid, 0, 0x30F1, "Same id") == newest
+        svc.create_group_address(pid, 0, 0x30F2, "One more")
+
+    assert read_after(several) == [2]
+
+    # A new group, and a group deleted with what is in it.
+    assert read_after(lambda: svc.create_group_address(pid, 0, 0x3801, "Else")) == [1]
+    group = next(g for g in svc.group_ranges(pid, 0) if g.address == "7")
+    assert read_after(lambda: svc.remove_group_range(pid, group.id)) in ([], [0])
+    assert read_after(lambda: svc.undo(pid)) == [1]
+
+
+def test_a_device_that_comes_or_goes_has_only_its_group_addresses_read(
+    site: _Site,
+) -> None:
+    """However many group addresses the project has: those linked to the device."""
+    svc, pid, com_object, ga = _plain(site)
+    svc.link_com_object(pid, com_object, ga, sending=True)
+    session = _session(svc, pid)
+    _grown(session, ga, 400)
+    device = site.devices["P1"]
+    segment = session.get_one(Device, device).segment_id
+    assert segment is not None
+    session.add(
+        ModuleInstance(
+            device_id=device, instance_id="MD-1_M-1_MI-1", ref_id="M-1_A-1_MD-1_M-1"
+        )
+    )
+    session.commit()
+    _check(svc, pid)
+
+    def read_after(step: Callable[[], object]) -> int:
+        step()
+        with _rows_read(session, "group_addresses.central") as addresses:
+            svc.grouped_addresses(pid)
+        _check(svc, pid)
+        return sum(addresses)
+
+    modules = [("MD-1_M-1_MI-1", "M-1_A-1_MD-1_M-1")]
+    assert read_after(lambda: svc.remove_device(pid, device)) == 1
+    assert read_after(lambda: svc.undo(pid)) == 1
+    added = lambda: svc.add_device(  # noqa: E731
+        pid, segment, "M-1_H-1_P-1", address=99, module_instances=modules
+    )
+    assert read_after(added) == 0
+
+
 @pytest.mark.parametrize("secured", [False, True])
 def test_the_list_and_a_group_address_have_the_security_decided_once(
     site: _Site, evaluated: Counter[str], secured: bool
@@ -221,6 +316,12 @@ def test_the_list_is_the_one_read_anew(
                 lambda: svc.rename_group_address(pid, ga, str(raw)),
                 lambda: svc.set_group_address_address(pid, ga, raw),
                 lambda: svc.create_group_address(pid, 0, raw, "New"),
+                lambda: svc.remove_group_address(pid, ga),
+                lambda: svc.create_group_range(pid, 0, None, "New"),
+                lambda: svc.create_group_range(pid, 0, group, "New"),
+                lambda: svc.remove_group_range(pid, group),
+                lambda: svc.move_group_range(pid, group, some(GroupRange)),
+                lambda: svc.move_group_address(pid, ga, group),
                 lambda: svc.set_comment(pid, "group_address", ga, str(raw)),
                 lambda: svc.rename_group_range(pid, group, str(raw)),
                 lambda: svc.set_group_range_security(
@@ -392,8 +493,43 @@ def test_two_projects_keep_their_own(site: _Site, tmp_path: Path) -> None:
             False,
             None,
         ),
-        ("INSERT INTO group_addresses (id) VALUES (?)", (7,), False, None),
-        ("DELETE FROM group_addresses WHERE group_addresses.id = ?", (7,), False, None),
+        ("INSERT INTO group_addresses (id) VALUES (?)", (7,), False, {NEW_OR_GONE}),
+        (
+            "INSERT INTO group_addresses (address, name) VALUES (?, ?), (?, ?)",
+            (1, "x", 2, "y"),
+            False,
+            {NEW_OR_GONE},
+        ),
+        ("DELETE FROM group_addresses WHERE group_addresses.id = ?", (7,), False, {7}),
+        (
+            "DELETE FROM group_addresses WHERE group_addresses.id = ?",
+            [(7,), (8,)],
+            True,
+            {7, 8},
+        ),
+        ("INSERT INTO group_addresses SELECT * FROM old", (), False, None),
+        (
+            "INSERT INTO group_addresses (id, name) VALUES (?, ?) "
+            "ON CONFLICT (id) DO UPDATE SET name = excluded.name",
+            (7, "x"),
+            False,
+            None,
+        ),
+        ("INSERT INTO group_ranges (id) VALUES (?)", (7,), False, {NEW_OR_GONE}),
+        (
+            "DELETE FROM group_ranges WHERE group_ranges.id = ?",
+            (7,),
+            False,
+            {NEW_OR_GONE},
+        ),
+        ("DELETE FROM group_ranges WHERE parent_id = ?", (7,), False, None),
+        (
+            "DELETE FROM group_addresses WHERE group_addresses.group_range_id = ?",
+            (7,),
+            False,
+            None,
+        ),
+        ("DELETE FROM group_addresses", (), False, None),
         (
             "UPDATE group_ranges SET name=? WHERE group_ranges.id = ?",
             ("x", 7),

@@ -1,7 +1,7 @@
 """Health plugin: a docked panel listing actionable commissioning checks for the open project."""
 
 from editor_gui.plugins.base import PanelDefinition, PluginAPI
-from editor_gui.plugins.health.service import HealthService
+from editor_gui.plugins.health.service import CHECK_NO_VALUE_SOURCE, HealthService
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.health.ui import HealthPanel
 
@@ -12,6 +12,7 @@ class HealthPlugin:
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
         self._service = HealthService(api.project)
+        self._service.may_follow = lambda: api.late_view("health")
         self._panel = HealthPanel(
             service=self._service,
             on_navigate=self._navigate,
@@ -43,8 +44,14 @@ class HealthPlugin:
     def _mark_written(self, ga_ids: list[int]) -> None:
         """Mark the group addresses as written by another program, in one undo step."""
         project = self._api.project
+        # The list can be a few frames behind an edit, and an id can be another address's by now.
+        without_source = {
+            f.ga_id
+            for f in self._service.findings()
+            if f.check == CHECK_NO_VALUE_SOURCE
+        }
         with project.one_undo_step():
-            for ga_id in ga_ids:
+            for ga_id in filter(without_source.__contains__, ga_ids):
                 project.set_group_address_written_by_another_program(ga_id, True)
 
     @property

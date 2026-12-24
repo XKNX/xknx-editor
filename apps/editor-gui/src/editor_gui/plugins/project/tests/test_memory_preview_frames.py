@@ -474,3 +474,20 @@ def test_random_edits_never_show_an_old_image(
     # The edits did reach the memory.
     assert len(images) > 5
     project.close()
+
+
+def test_the_window_forgets_its_device_only_when_the_project_closes(
+    project, frame
+) -> None:
+    window = _window(project)
+    frame(window)
+    device = window._device
+    assert device is not None
+    window._get_devices = lambda: []  # another thread works on the project
+    frame(window)
+    assert window._device is device
+
+    window.release()
+    assert window._device is None
+    assert not window._segments and not window._param_maps
+    frame(window)

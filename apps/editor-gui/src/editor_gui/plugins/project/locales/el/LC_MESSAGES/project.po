@@ -664,6 +664,9 @@ msgstr "Οι κωδικοί δεν ταιριάζουν."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Το ιστορικό αυτού του έργου περιέχει ακόμη κλειδιά συσκευών KNX Secure. Χωρίς κωδικό θα ήταν αναγνώσιμα στο αρχείο του έργου."
+
 msgid "No project log entries"
 msgstr "Δεν υπάρχουν εγγραφές στο ημερολόγιο έργου"
 
@@ -1604,6 +1607,9 @@ msgstr "Ο κατασκευαστής διαμορφώνει αυτή τη συ�
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Ο κατασκευαστής προγραμματίζει αυτή τη συσκευή με το δικό του plugin· εδώ χρησιμοποιείται η τυπική φόρτιση."
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Ο κατασκευαστής προγραμματίζει αυτή τη συσκευή με το δικό του plugin, το οποίο μπορεί να γράψει σε αυτήν περισσότερα από την τυπική φόρτιση. Η τυπική φόρτιση αρκεί μόνο αν η συσκευή έχει ήδη προγραμματιστεί με το plugin και δεν έχει αποφορτιστεί από τότε."
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Ο κατασκευαστής διαχειρίζεται μέρος των δεδομένων αυτής της συσκευής με το δικό του plugin, το οποίο δεν είναι διαθέσιμο εδώ."
@@ -5984,6 +5990,15 @@ msgstr "Η επαναφορά στάλθηκε, αλλά η συσκευή δε�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Η επανεκκίνηση στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές αγνοούν αυτήν την εντολή, άλλες επανεκκινούν χωρίς να την επιβεβαιώσουν, γι' αυτό ελέγξτε τη συσκευή. Αν η συσκευή δεν επανεκκίνησε, χρησιμοποιήστε την «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Η επανεκκίνηση στάλθηκε, αλλά η σύνδεση διαταράχθηκε. Ελέγξτε αν η συσκευή επανεκκινήθηκε και, αν όχι, επανεκκινήστε την ξανά."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Η λειτουργία ολοκληρώθηκε, αλλά η σύνδεση διαταράχθηκε κατά την επανεκκίνηση της συσκευής. Ελέγξτε αν η συσκευή επανεκκινήθηκε. Αν όχι, χρησιμοποιήστε «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Η λειτουργία ολοκληρώθηκε, αλλά η συσκευή δεν εκτέλεσε την επανεκκίνηση και συνεχίζει να λειτουργεί όπως πριν. Χρησιμοποιήστε «{button}». Αν αυτό δεν βοηθήσει, αποσυνδέστε για λίγο τη συσκευή από τον δίαυλο."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Η συσκευή απέρριψε την επαναφορά (κωδικός σφάλματος {code})."
 
@@ -6008,6 +6023,9 @@ msgstr "Το τοπικό αντίγραφο του επεξεργαστή γι�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Δεν είναι δυνατή η πρόσβαση στο {home}. Ανοίχτηκε το τοπικό αντίγραφο του επεξεργαστή."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Ο επεξεργαστής δεν μπορεί να γράψει στον φάκελο {path}, επομένως μπορεί να εργαστεί μόνο σε ένα τοπικό αντίγραφο του έργου. Οι αλλαγές σας παραμένουν σε αυτό το αντίγραφο μέχρι να είναι δυνατή η εγγραφή στον φάκελο. Για να αποθηκεύσετε το έργο σε άλλη θέση, χρησιμοποιήστε {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Δεν ήταν δυνατή η εγγραφή του έργου στο {home}: {error}\nΟι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Για να δοκιμάσετε ξανά, ανοίξτε το έργο και κλείστε το."
 
@@ -6020,20 +6038,14 @@ msgstr "Συνδεδεμένα: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Τα ζεύγη που έχουν ήδη κοινή διεύθυνση ομάδας παραλείπονται, εκτός αν εισαγάγετε νέα."
 
-msgid "Switch Programming LED On"
-msgstr "Ενεργοποίηση LED Προγραμματισμού"
+msgid "Switch Programming Mode On"
+msgstr "Ενεργοποίηση Λειτουργίας Προγραμματισμού"
 
-msgid "Switch Programming LED Off"
-msgstr "Απενεργοποίηση LED Προγραμματισμού"
+msgid "Switch Programming Mode Off"
+msgstr "Απενεργοποίηση Λειτουργίας Προγραμματισμού"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Δείχνει ποια από πολλές συσκευές είναι αυτή. Όσο το LED προγραμματισμού είναι αναμμένο, η συσκευή βρίσκεται σε κατάσταση προγραμματισμού. Το LED σβήνει μόνο του μετά από 10 λεπτά, πριν από μια λήψη και όταν αποσυνδεθείτε, κλείσετε το έργο ή κάνετε έξοδο."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Πρώτα απενεργοποιείται το LED προγραμματισμού της συσκευής {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Το LED προγραμματισμού είναι αναμμένο και σβήνει σε {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Η συσκευή είναι σε λειτουργία προγραμματισμού και το LED προγραμματισμού της είναι αναμμένο. Αυτό τελειώνει σε {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε. Αν είναι ακόμη αναμμένο, η συσκευή μπορεί να πάρει την επόμενη ατομική διεύθυνση που θα εκχωρηθεί. Ελέγξτε το LED στη συσκευή."
@@ -6043,12 +6055,6 @@ msgstr "Το LED προγραμματισμού της συσκευής {device}
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Το LED προγραμματισμού της συσκευής {address} δεν μπορεί να ελεγχθεί από εδώ: ο επεξεργαστής δεν γνωρίζει πώς γίνεται σε αυτόν τον τύπο συσκευής ({mask}). Πατήστε το πλήκτρο προγραμματισμού στη συσκευή."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Δεν είναι δυνατό όσο εκτελείται ή αναμένει μια εργασία στο bus"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Η επιλογή «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργή (Ρυθμίσεις > Σύνδεση)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε και μπορεί να πάρει τη διεύθυνση που προορίζεται για άλλη συσκευή. Ελέγξτε το LED στη συσκευή και δοκιμάστε ξανά."
@@ -6187,6 +6193,9 @@ msgstr "Η διεύθυνση {address} γράφτηκε, αλλά καμία σ
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Η συσκευή πήρε τη διεύθυνση {address}, αλλά δεν απάντησε πλέον μετά την επανεκκίνησή της. Τίποτα από την εφαρμογή της δεν γράφτηκε. Ξεκινήστε ξανά τον προγραμματισμό μόλις λειτουργεί η συσκευή."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Η συσκευή με τη διεύθυνση {address} δεν εκτέλεσε την επανεκκίνηση και συνεχίζει να λειτουργεί όπως πριν. Ξεκινήστε ξανά τη λειτουργία. Αν αποτύχει πάλι, αποσυνδέστε για λίγο τη συσκευή από τον δίαυλο."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Η συσκευή με τη διεύθυνση {address} σταμάτησε να απαντά. Ξεκινήστε ξανά τη λειτουργία."

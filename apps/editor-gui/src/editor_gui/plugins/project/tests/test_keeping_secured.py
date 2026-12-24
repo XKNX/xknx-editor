@@ -27,6 +27,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import (
 from xknxeditor.download.errors import SerialNumberTakenOver
 from xknxeditor.proj import ProjectPasswordRequired
 from xknxeditor.proj.core.fdsk import Fdsk
+from xknxeditor.proj.core.ga_security import ProjectSecurity
 from xknxeditor.proj.models import Project
 
 from .test_application_change_tunnels import _PASSWORD, _Interface, interface
@@ -326,6 +327,112 @@ def test_only_what_stays_in_the_clear_is_told(
     proj.close()
     proj.open(path, "test")
     assert proj.take_notices() == []
+
+
+def _unlink_all(proj: ProjectService) -> None:
+    for co_id in {link.com_object_id for link in proj.device_links()}:
+        for link in proj.get_links_for_com_object(co_id):
+            proj.unlink_com_object_from_ga(link.id)
+
+
+def _evaluations(monkeypatch: pytest.MonkeyPatch) -> list[None]:
+    """One entry per evaluation of the whole project's security from now on, without the smaller
+    ones for the security tables."""
+    made: list[None] = []
+    evaluate = ProjectSecurity.__init__
+
+    def counted(
+        self: ProjectSecurity, session: Any, *, for_tables: bool = False
+    ) -> None:
+        if not for_tables:
+            made.append(None)
+        evaluate(self, session, for_tables=for_tables)
+
+    monkeypatch.setattr(ProjectSecurity, "__init__", counted)
+    return made
+
+
+@pytest.mark.parametrize("secured", [True, False])
+def test_many_links_in_one_step_evaluate_the_project_once_before_and_once_after(
+    proj: ProjectService,
+    plain: tuple[int, int, int],
+    monkeypatch: pytest.MonkeyPatch,
+    secured: bool,
+) -> None:
+    node, secure, shared = plain
+    if not secured:
+        _unlink_all(proj)
+        assert _secured(proj) == set()
+    free = _addresses(proj, *(f"Free{n}" for n in range(8)))
+    target = _output(proj, node).db_id
+    made = _evaluations(monkeypatch)
+    with proj.one_undo_step(atomic=True, structural=False):
+        for ga in [*free, shared]:
+            # A step within the step does not end it.
+            with proj.one_undo_step():
+                assert proj.link_com_object_to_ga(target, ga) is not None
+    # With nothing secured before, there is nothing to compare at the end.
+    assert len(made) == (2 if secured else 1)
+    # Told as for a single link, and once.
+    notices = proj.take_notices()
+    assert [text.splitlines()[0] for _level, text in notices] == (
+        [S.GA_NO_LONGER_SECURED(2).format(count=2)] if secured else []
+    )
+    # The next edit looks again.
+    assert proj.undo()
+    _pick(proj, node, secure, shared)
+    assert len(proj.take_notices()) == (1 if secured else 0)
+
+
+@pytest.mark.parametrize("secured", [True, False])
+def test_links_noticed_together_evaluate_the_project_once_without_an_undo_step(
+    proj: ProjectService,
+    plain: tuple[int, int, int],
+    monkeypatch: pytest.MonkeyPatch,
+    secured: bool,
+) -> None:
+    """As Recover makes them. Also with nothing secured, as in most projects with a password."""
+    node, _secure, shared = plain
+    if not secured:
+        _unlink_all(proj)
+    free = _addresses(proj, "First", "Second", "Third")
+    target = _output(proj, node).db_id
+    made = _evaluations(monkeypatch)
+    with proj.noticing_unsecured() as unsecured:
+        for ga in [*free, shared]:
+            assert proj.link_com_object_to_ga(target, ga) is not None
+    assert len(made) == (2 if secured else 1)
+    assert unsecured == ({shared, _id(proj, "Other")} if secured else set())
+
+
+def test_a_step_that_fails_tells_nothing(
+    proj: ProjectService, plain: tuple[int, int, int]
+) -> None:
+    node, secure, shared = plain
+    history, links = proj.history(), proj.device_links()
+    with pytest.raises(ValueError, match="stop"), proj.one_undo_step(atomic=True):
+        _pick(proj, node, secure, shared)
+        assert _secured(proj) == set()
+        raise ValueError("stop")
+    assert proj.history() == history and proj.device_links() == links
+    assert _secured(proj) == {"Shared", "Other"} and proj.take_notices() == []
+    # What stays of a step that is not atomic is told.
+    with pytest.raises(ValueError, match="stop"), proj.one_undo_step():
+        _pick(proj, node, secure, shared)
+        raise ValueError("stop")
+    assert _secured(proj) == set() and len(proj.take_notices()) == 1
+
+
+def test_links_taken_away_in_a_step_are_not_told(
+    proj: ProjectService, plain: tuple[int, int, int]
+) -> None:
+    """A group address without links is not secured, but nothing communicates in the clear."""
+    node, _secure, _shared = plain
+    (free,) = _addresses(proj, "Free")
+    with proj.one_undo_step():
+        _unlink_all(proj)
+        assert proj.link_com_object_to_ga(_output(proj, node).db_id, free)
+    assert _secured(proj) == set() and proj.take_notices() == []
 
 
 def test_a_long_list_is_cut(proj: ProjectService, plain: tuple[int, int, int]) -> None:
