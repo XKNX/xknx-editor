@@ -210,13 +210,16 @@ def wait_for_operation(
     """The operation of the queue once it has ended. One that does not end within ``timeout`` s
     is canceled (ToolError), unless it finishes within ``unwind`` s after that all the same (a
     master reset that was sent already). ``on_tick`` (if given) runs every poll interval while
-    waiting, to push a progress update to the client."""
+    waiting, to push a progress update to the client. The error names the question the
+    operation was asking, if any."""
     assert item.ended is not None
     try:
         return _await_result(item.ended, timeout, on_tick)
     except TimeoutError as exc:
+        question: str | None = None
 
         def cancel_if_running() -> QueueItem | None:
+            nonlocal question
             # The bus can finish while the caller waits for the UI thread, or
             # project I/O can delay recording a successful write.
             if item.ended is not None and item.ended.done():
@@ -232,6 +235,8 @@ def wait_for_operation(
                 from editor_gui.plugins.project.strings import S
 
                 raise ToolError(S.DOWNLOAD_RECORDING_PENDING)
+            # Read first: canceling the operation takes its question back.
+            question = _open_question(item)
             if ctx.api.cancel_operation is not None:
                 ctx.api.cancel_operation(item)
             return None
@@ -255,7 +260,26 @@ def wait_for_operation(
                 return last
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
+            + (f"; it was waiting for an answer: {question}" if question else "")
         ) from exc
+
+
+def _open_question(item: QueueItem) -> str | None:
+    """What a download asks that nobody has answered yet, with the tool that answers it."""
+    serial = item.serial_number_question
+    if serial is not None and not serial.done() and item.serial_number_asked:
+        found, stored = (number.hex().upper() for number in item.serial_number_asked)
+        return (
+            f"the device has the serial number {found}, the project {stored} "
+            "(connection_answer_serial_number)"
+        )
+    overwrite = item.full_download_question
+    if overwrite is not None and not overwrite.done():
+        return (
+            "whether to overwrite the application in the device "
+            "(connection_answer_overwrite)"
+        )
+    return None
 
 
 def finished(ended: QueueItem) -> QueueItem:
@@ -1208,7 +1232,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project records it when it has none for the device. When the project has another one, the
         download asks before it writes anything (awaiting_serial_number_answer in
         connection_operations, answered with connection_answer_serial_number); without the editor's
-        operations queue it fails and names both numbers.
+        operations queue it fails and names both numbers. A question nobody answers ends the call
+        after ``timeout``; the error then names it.
 
         A FULL download gives the address to a new device only when no device answers there. It
         fails when the device at the address refuses the connection (busy with another one: retry

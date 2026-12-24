@@ -621,8 +621,10 @@ async def _after_unload_procedure(
     connection it removes the project's access key, and the programming mode, the additional
     addresses and the serial number are seen to; then the address of an unload of everything
     is written."""
+    from .commissioning import set_programming_mode
     from .resources import mask_resources
     from .unload import (
+        ProgrammingModeGuard,
         on_device_connection,
         unloaded_address,
         write_unloaded_address,
@@ -633,32 +635,61 @@ async def _after_unload_procedure(
     levels = _authorize_levels(application, master, security)
     unlock = access_key != FREE_ACCESS_KEY and levels > 0
     serial: bytes | None = None
-    if unload_address or unlock or not restarted:
+    resources = mask_resources(master, mask)
+
+    async def authorize(programmer: DeviceProgrammer) -> int:
+        if levels == 0:
+            return 0
+        return await programmer.authorize_best(
+            access_key, swapped=swapped_access_key(application)
+        )
+
+    async def switch_off() -> None:
+        # With the resources it was switched on with.
+        assert resources is not None
         manager = _connection_manager(xknx, address, security)
         try:
             programmer = DeviceProgrammer(
                 await manager.open(), apdu_overhead=_apdu_overhead(security)
             )
-            if levels > 0:
-                level = await programmer.authorize_best(
-                    access_key, swapped=swapped_access_key(application)
+            await authorize(programmer)
+            await set_programming_mode(programmer, resources, False)
+        finally:
+            await manager.close()
+
+    async with ProgrammingModeGuard(
+        address, None if in_programming_mode else switch_off
+    ) as guard:
+        if unload_address or unlock or not restarted:
+            manager = _connection_manager(xknx, address, security)
+            try:
+                programmer = DeviceProgrammer(
+                    await manager.open(), apdu_overhead=_apdu_overhead(security)
                 )
+                level = await authorize(programmer)
                 if unlock:
                     logger.info("download: unlocking %s", address)
                     for locked in range(level, levels):
                         await programmer.key_write(locked, FREE_ACCESS_KEY)
-            serial = await on_device_connection(
-                programmer,
-                mask_resources(master, mask),
-                unload_address=unload_address,
-                in_programming_mode=in_programming_mode,
-                restarted=restarted,
-                own_address=xknx.current_address,
+                serial = await on_device_connection(
+                    programmer,
+                    resources,
+                    unload_address=unload_address,
+                    in_programming_mode=in_programming_mode,
+                    restarted=restarted,
+                    own_address=xknx.current_address,
+                    guard=guard,
+                )
+            finally:
+                await manager.close()
+        if unload_address:
+            await write_unloaded_address(
+                xknx,
+                unloaded_address(raw, mask),
+                serial,
+                current=address,
+                guard=guard,
             )
-        finally:
-            await manager.close()
-    if unload_address:
-        await write_unloaded_address(xknx, unloaded_address(raw, mask), serial)
 
 
 # Erase codes of a Master Reset: the factory state, with and without the individual address.

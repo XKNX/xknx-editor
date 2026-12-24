@@ -1248,7 +1248,7 @@ class OperationsService:
                 routing_blocking=self._api.project.download_routing_blocking(device),
                 # An unload of everything from the editor waits for the user's programming
                 # mode; over MCP it writes the address by serial number or switches it on.
-                in_programming_mode=True,
+                in_programming_mode=item.origin is None,
                 confirm_serial_number=functools.partial(
                     self._confirm_serial_number, item
                 ),
