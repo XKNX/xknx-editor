@@ -112,6 +112,12 @@ msgstr "Creare și legare"
 msgid "Link Group Address"
 msgstr "Legare adresă de grup"
 
+msgid "Only fitting group addresses"
+msgstr "Doar adresele de grup potrivite"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, obiectul are {object_size}"
+
 msgid "<differs>"
 msgstr "<diferă>"
 

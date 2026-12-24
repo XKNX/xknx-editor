@@ -103,6 +103,12 @@ msgstr "precedente"
 msgid "Link Group Address"
 msgstr "Collega Indirizzo di Gruppo"
 
+msgid "Only fitting group addresses"
+msgstr "Solo indirizzi di gruppo compatibili"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, l'oggetto ha {object_size}"
+
 msgid "New Group Address"
 msgstr "Nuovo indirizzo di gruppo"
 

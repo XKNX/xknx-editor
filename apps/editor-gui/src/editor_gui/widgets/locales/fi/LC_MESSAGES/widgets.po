@@ -103,6 +103,12 @@ msgstr "vanhempi"
 msgid "Link Group Address"
 msgstr "Linkitä ryhmäosoite"
 
+msgid "Only fitting group addresses"
+msgstr "Vain sopivat ryhmäosoitteet"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, objektin koko on {object_size}"
+
 msgid "New Group Address"
 msgstr "Uusi ryhmäosoite"
 
