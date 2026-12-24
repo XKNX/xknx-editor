@@ -271,7 +271,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_abb_ibus_read and connection_abb_ibus_run."""
         return ctx.run_locked(lambda: describe(ibus_device(node_id, device_address)))
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_abb_ibus_read(
         page: str,
         node_id: int | None = None,
@@ -290,7 +290,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Bus Writes refuses reads too."""
         return run(node_id, device_address, page, channel, timeout, item=item)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_abb_ibus_run(
         page: str,
         action: str,

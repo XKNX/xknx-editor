@@ -226,7 +226,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "action": action,
         }
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_siemens_dali2_read(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -245,7 +245,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """
         return run("read", node_id, device_address, line, sensors, timeout)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali2_discover(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -260,7 +260,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """
         return run("discover", node_id, device_address, line, sensors, timeout)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali2_identify(
         address: int,
         action: Literal["blink", "stop", "on", "off"] = "blink",
@@ -292,7 +292,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             duration=duration,
         )
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali2_set_level(
         address: int,
         level: int,
@@ -313,7 +313,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "level", node_id, device_address, line, False, timeout, address, level=level
         )
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali2_status(
         address: int,
         node_id: int | None = None,
@@ -333,7 +333,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """
         return run("status", node_id, device_address, line, False, timeout, address)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali2_color_temperature(
         address: int,
         kelvin: int | None = None,
@@ -362,7 +362,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             kelvin=kelvin,
         )
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali2_rgbw(
         address: int,
         channels: tuple[int, int, int, int] | None = None,
@@ -391,7 +391,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             rgbw=channels,
         )
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali2_address(
         address: int,
         new_address: int,

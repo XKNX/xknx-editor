@@ -45,7 +45,8 @@ class _Link:
         self.refuse: str | None = None
         self.projects: list[dict[str, Any]] = []
 
-    def receive(self) -> list[dict[str, Any]]:
+    def receive(self, generation: int) -> list[dict[str, Any]]:
+        assert generation == self.generation
         messages, self.inbox = self.inbox, []
         return messages
 

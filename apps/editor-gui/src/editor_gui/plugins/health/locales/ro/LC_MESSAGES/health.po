@@ -79,11 +79,8 @@ msgstr "{address} {name}: niciun tip de punct de date"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: nicio sursă cunoscută de valori în proiect"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} dispozitiv omis (aplicația nu este în catalog)"
-msgstr[1] "{count} dispozitive omise (aplicația nu este în catalog)"
-msgstr[2] "{count} de dispozitive omise (aplicația nu este în catalog)"
+msgid "{device}: product data missing"
+msgstr "{device}: lipsesc datele de produs"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -148,8 +145,8 @@ msgstr "Router fără rutare securizată"
 msgid "Group Object Size Mismatch"
 msgstr "Dimensiunea obiectului de comunicare nu se potrivește"
 
-msgid "Application Not in Catalog"
-msgstr "Aplicația nu este în catalog"
+msgid "Product Data Missing"
+msgstr "Lipsesc datele de produs"
 
 msgid "Programming Pending"
 msgstr "Programare în așteptare"
@@ -166,7 +163,8 @@ msgstr "Nicio sursă de valori cunoscută"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Mai multe obiecte de comunicare capabile să transmită"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Adrese de grup către care nu trimite niciun dispozitiv al proiectului.\nSe numără ca sursă și:\n- Home Assistant\n- marcajul „Scrisă de alt program”\n- telegramele monitorului de grup din afara proiectului"
 
 msgid "Shown Checks"

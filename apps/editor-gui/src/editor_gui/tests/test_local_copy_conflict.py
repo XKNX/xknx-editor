@@ -47,7 +47,7 @@ class _App:
                 location_needs_local_copy=lambda _path: False,
             ),
             "_bg_thread": None,
-            "_run_bg": lambda _text, work: work(),
+            "_run_bg": lambda _text, work, **_options: work(),
             "_prepare_views": lambda: None,
             "_add_recent": lambda _path: None,
             "_require_password_if_secure": lambda: None,
@@ -149,8 +149,7 @@ def test_messages_about_local_copies_are_shown_once() -> None:
         "_mirror_notice": None,
         "_read_only_notice": None,
         "_toasts": Toasts(),
-        "_toast_seen_ts": 0.0,
-        "_log_service": SimpleNamespace(get_records=list),
+        "_log_service": SimpleNamespace(take_new=list),
         "_project_service": SimpleNamespace(
             take_notices=lambda: [notices.pop(0) for _ in list(notices)]
         ),

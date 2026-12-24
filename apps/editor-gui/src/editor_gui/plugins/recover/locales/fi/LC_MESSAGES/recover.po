@@ -277,3 +277,40 @@ msgstr "%(name)s on avoin projekti, eikä sitä korvata. Valitse toinen nimi."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projektia ei voitu luoda: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Palautettu (osia lukematta)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Ei voitu lukea: %(what)s"
+
+msgid "group addresses"
+msgstr "ryhmäosoitteet"
+
+msgid "links of the group objects"
+msgstr "ryhmäobjektien linkit"
+
+msgid "flags of the group objects"
+msgstr "ryhmäobjektien liput"
+
+msgid "settings in memory area %(name)s"
+msgstr "asetukset muistialueella %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "asetukset objektin %(object)s ominaisuudessa %(property)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "asetukset objektityypin %(type)s (nro %(number)d) ominaisuudessa %(property)s"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (osittain)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d muu osa"
+msgstr[1] "%(count)d muuta osaa"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d laite lisättiin ilman osia, joita ei voitu lukea; ne näkyvät sarakkeessa ”Tulos”."
+msgstr[1] "%(count)d laitetta lisättiin ilman osia, joita ei voitu lukea; ne näkyvät sarakkeessa ”Tulos”."

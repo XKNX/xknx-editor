@@ -98,6 +98,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import Device
+    from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.project.service import ProjectService
 
 
@@ -759,7 +760,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply_edit)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_gira_dali_scan(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -850,7 +851,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["diff"] = diff
         return payload
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def connection_gira_dali_sync(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -910,7 +911,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         payload["updated_parameters"] = updated
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_identify(
         action: Literal[
             "blink",
@@ -1039,7 +1040,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["active"] = res.active
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_brightness(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1106,7 +1107,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["error"] = result.error
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_color_temperature(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1173,7 +1174,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["channel_no"] = result.channel_no
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_rgbw(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1275,7 +1276,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_scene(
         scene: int,
         action: Literal["activate", "learn"] = "activate",
@@ -1319,7 +1320,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "action": action,
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_search(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1434,7 +1435,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["updated_parameters"] = updated_params
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_program(
         mode: Literal["groups", "short_addresses", "all"] = "groups",
         node_id: int | None = None,
@@ -1563,7 +1564,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["diff"] = diff
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_reset(
         target: Literal["groups", "evgs", "control_devices"],
         node_id: int | None = None,
@@ -1805,6 +1806,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         1..255 cycles), 3 identifies emergency gear (data 0/1; unavailable on C00C-13/14).
         Returns immediately;
         read test_session in project_gira_gateway_read for active/finished/error state.
+        start also returns operation_id, the session's entry in connection_operations (left out
+        when nothing was queued).
         The session keeps its watchdog alive and occupies the bus operation queue
         until stop, cancellation or disconnect. connection_gira_gateway_control sends
         commands through the running session. Effects are polled every second.
@@ -1816,6 +1819,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def change() -> dict[str, Any]:
             device = require_device(ctx.api.project, node_id, device_address)
             session = selection_test(ctx.api.project, device)
+            queued: QueueItem | None = None
             if action == "start":
                 if not ctx.api.connection.can_reach_bus():
                     raise no_connection(ctx.api.connection, "No KNX connection")
@@ -1853,6 +1857,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "node_id": device.node_id,
                 "active": session.active,
                 "finished": session.finished,
+                **({} if queued is None else {"operation_id": queued.operation_id}),
             }
 
         return ctx.run_locked(change)
@@ -2004,7 +2009,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(edit)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_gira_gateway_scan(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -2018,7 +2023,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """
         return run_gateway_bus("scan", node_id, device_address)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_gateway_control(
         action: str,
         node_id: int | None = None,

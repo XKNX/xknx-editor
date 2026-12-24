@@ -79,10 +79,8 @@ msgstr "{address} {name}: kein Datenpunkttyp"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: keine bekannte Wertquelle im Projekt"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} Gerät übersprungen: Applikation nicht im Katalog"
-msgstr[1] "{count} Geräte übersprungen: Applikation nicht im Katalog"
+msgid "{device}: product data missing"
+msgstr "{device}: Produktdaten fehlen"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Router ohne gesichertes Routing"
 msgid "Group Object Size Mismatch"
 msgstr "Größe des Kommunikationsobjekts passt nicht"
 
-msgid "Application Not in Catalog"
-msgstr "Applikation nicht im Katalog"
+msgid "Product Data Missing"
+msgstr "Produktdaten fehlen"
 
 msgid "Programming Pending"
 msgstr "Programmierung ausstehend"
@@ -163,7 +161,8 @@ msgstr "Keine bekannte Wertquelle"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Mehrere sendefähige Kommunikationsobjekte"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Gruppenadressen, an die kein Gerät des Projekts sendet.\nAuch als Quelle zählen:\n- Home Assistant\n- die Markierung „Von einem anderen Programm geschrieben“\n- Gruppenmonitor-Telegramme von außerhalb des Projekts"
 
 msgid "Shown Checks"

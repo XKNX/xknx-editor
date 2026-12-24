@@ -19,11 +19,10 @@ def load_cached_key() -> tuple[bytes, bytes, str] | None:
     """Return the cached ``(key, iv, marker)``, or ``None`` if unset/invalid."""
     data = load_settings(_NAME)
     try:
-        return (
-            bytes.fromhex(data["key"]),
-            bytes.fromhex(data["iv"]),
-            data["marker"],
-        )
+        marker = data["marker"]
+        if not isinstance(marker, str):
+            return None
+        return bytes.fromhex(data["key"]), bytes.fromhex(data["iv"]), marker
     except (KeyError, TypeError, ValueError):
         return None
 
@@ -45,5 +44,8 @@ def apply_cached_key() -> bool:
     key = load_cached_key()
     if key is None:
         return False
-    set_trace_key(*key)
+    try:
+        set_trace_key(*key)
+    except ValueError:  # of the wrong length, in a damaged file
+        return False
     return True

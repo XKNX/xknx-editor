@@ -652,6 +652,12 @@ msgstr "Veprimet nuk kanë përfunduar"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Në bus ka ende veprime në ekzekutim ose në pritje. Nëse dilni tani, programimi në vazhdim ndërpritet në mes dhe pajisja mund të mbetet e ngarkuar vetëm pjesërisht, ndërsa veprimet në pritje hidhen poshtë."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ka ende detyra në ekzekutim. Nëse dilni tani, ato anulohen ose, nëse nuk mund të anulohen, përfundohen më parë:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Redaktori mbyllet sapo këto detyra të kenë përfunduar. Një detyrë që nuk përfundon ndërpritet pas pak."
+
 msgid "Exit Anyway"
 msgstr "Dil gjithsesi"
 
@@ -964,8 +970,14 @@ msgstr "Hardueri"
 msgid "Registered"
 msgstr "Regjistrimi"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} ishte tashmë në katalog, nuk u importua asgjë e re"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nuk u gjet asnjë produkt në {name}, nuk u importua asgjë"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importimi i {name} dështoi: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Skedarë të paimportuar ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Importimi i katalogut të produkteve"
@@ -1321,6 +1333,15 @@ msgstr "Nis një tjetër"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ndërkohë, ai XKNX Editor është mbyllur."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Ai XKNX Editor nuk përgjigjet."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} hapet sapo të përfundojnë operacionet në bus."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nuk u hap, sepse vetëm një projekt mund të jetë i hapur në të njëjtën kohë: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekti është tashmë i hapur"
 
@@ -1557,6 +1578,24 @@ msgstr "Kërko në cilësime"
 
 msgid "No setting matches the search."
 msgstr "Asnjë cilësim nuk përputhet me kërkimin."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Kjo vlerë nuk mund të përdoret dhe nuk ruhet."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Skedari i cilësimeve {file} është i dëmtuar. Cilësimet e tij janë kthyer në vlerat e parazgjedhura."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Skedari i dëmtuar u ruajt si {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Skedari i cilësimeve {file} nuk mund të lexohet. Cilësimet e tij janë kthyer në vlerat e parazgjedhura."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Cilësimet nuk mund të ruhen në {folder}. Ndryshimet humbasin kur mbyllet redaktori."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Cilësimet që mbrojnë bus-in nuk mund të lexohen, prandaj «Blloko shkrimet në bus» është aktiv. Kontrollojeni atë dhe «Adresa grupi të mbrojtura» te Cilësimet > Lidhja."
 
 msgid "General"
 msgstr "Të përgjithshme"

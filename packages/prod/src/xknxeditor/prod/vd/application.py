@@ -191,6 +191,9 @@ _CO_SIZES = {
 # an integer as .NET parses it with NumberStyles.Integer
 _DOTNET_INT = re.compile(r"[ \t\n\v\f\r]*[+-]?[0-9]+[ \t\n\v\f\r]*")
 
+# the bits of the largest parameter type converted (128 KB, more than a device's memory)
+_MAX_TYPE_SIZE = 1 << 20
+
 _PRIORITIES = {0: "Alert", 1: "High", 2: "Alert"}
 _ACCESS = {0: "None", 1: "Read", 2: "ReadWrite"}
 
@@ -995,6 +998,8 @@ class AppConverter:
                 if r["PARAMETER_TYPE_SIZE"] is not None
                 else 0
             )
+            if not 0 <= size <= _MAX_TYPE_SIZE:
+                raise ValueError(f"Parameter type {name!r} has {size} bits")
             if atomic in (1, 2):
                 unsigned = atomic == 1
                 pt.kind = "number"
@@ -2059,9 +2064,12 @@ class AppConverter:
             return None
         result: list[Condition] = []
         while True:
-            result.insert(0, info)
+            if len(result) > len(self.conditions):
+                raise ValueError("A parameter depends on itself")
+            result.append(info)
             info = self.conditions[self._ref_by_dbid(info.parent)]
             if info.parent == 0:
+                result.reverse()
                 return result
 
     def _dynamic(self) -> None:
