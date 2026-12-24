@@ -91,6 +91,12 @@ def test_two_different_limits_agree_on_the_longer_one() -> None:
     assert learned_memory_cap(_APP, _LINE_1) == 52
 
 
+def test_a_shorter_limit_that_was_disproved_is_not_suspected_any_more() -> None:
+    # The path passes 52 octets, the first and the third download were disturbed as well.
+    assert [_download(limit) for limit in (15, 52, 15)] == [0, 0, 52]
+    assert learned_memory_cap(_APP, _LINE_1) == 52
+
+
 def test_a_download_without_long_frames_tells_nothing() -> None:
     _download(15)
     # Only a few parameters: no frame was longer than the suspected limit.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from collections.abc import Coroutine
 from concurrent.futures import Future
 from pathlib import Path
@@ -36,6 +37,8 @@ class _Editor:
     def __init__(self, monkeypatch: pytest.MonkeyPatch, link: LinkInfo | None) -> None:
         self.started: int | None = None
         self.fails = False
+        # Whether the path to line 1.1 loses long frames.
+        self.disturbed = True
 
         async def download(
             _xknx: object, device: Any, *_args: object, **options: Any
@@ -43,7 +46,7 @@ class _Editor:
             self.started = options["memory_service_count"]
             if self.fails:
                 raise RuntimeError("failed")
-            if device.individual_address.startswith("1.1."):
+            if self.disturbed and device.individual_address.startswith("1.1."):
                 return DownloadResult(memory_service_count=15, longest_frame=18)
             return DownloadResult(longest_frame=239)
 
@@ -86,6 +89,46 @@ def test_what_a_path_passes_is_learned_for_that_path(
     assert editor.starts_with("1.2.5") is None
     editor.service.link_info = _tunnel("192.0.2.2")
     assert editor.starts_with("1.1.5") is None
+
+
+def test_couplers_and_the_line_of_the_interface_belong_to_the_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    editor = _Editor(monkeypatch, _tunnel("192.0.2.1"))
+    for _ in range(2):
+        editor.starts_with("1.1.5")
+    assert editor.starts_with("1.1.5") == 15
+    # The project gets a coupler on the way.
+    editor.service.project_device = lambda _address: cast(Any, object())
+    assert editor.starts_with("1.1.5") is None
+    editor.service.project_device = None
+    assert editor.starts_with("1.1.5") == 15
+    editor.service._xknx = MagicMock(current_address=IndividualAddress("1.2.100"))  # pyright: ignore[reportPrivateUsage]
+    assert editor.starts_with("1.1.5") is None
+
+
+def test_a_long_frame_that_gets_through_ends_the_suspicion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    editor = _Editor(monkeypatch, _tunnel("192.0.2.1"))
+    editor.starts_with("1.1.5")
+    editor.disturbed = False
+    editor.starts_with("1.1.5")
+    editor.disturbed = True
+    assert [editor.starts_with("1.1.5") for _ in range(2)] == [None, None]
+
+
+def test_using_a_learned_limit_does_not_prolong_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    editor = _Editor(monkeypatch, _tunnel("192.0.2.1"))
+    for _ in range(2):
+        editor.starts_with("1.1.5")
+    learned = time.time()
+    for days, expected in ((20, 15), (31, None)):
+        now = learned + days * 24 * 3600
+        monkeypatch.setattr("editor_gui.memory_cap_cache.time.time", lambda n=now: n)
+        assert editor.starts_with("1.1.5") == expected
 
 
 def test_a_usb_interface_is_known_by_its_name(monkeypatch: pytest.MonkeyPatch) -> None:

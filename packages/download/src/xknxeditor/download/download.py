@@ -12,6 +12,7 @@ import asyncio
 import contextlib
 import functools
 import inspect
+import itertools
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
@@ -76,6 +77,7 @@ from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     FREE_ACCESS_KEY,
     MAX_COMMUNICATION_APDU_LENGTH,
+    MEMORY_SERVICE_FALLBACKS,
     DeviceProgrammer,
 )
 from .resources import property_group_tables
@@ -187,7 +189,7 @@ _PID_MANAGEMENT_DESCRIPTOR = 72
 _PID_SERIAL_NUMBER = 11
 
 
-# A memory service that got no answer, long or short.
+# A memory write that got no answer, long or short, or a long standard memory read.
 _MEMORY_FAILURES = (MemoryWriteNotAcknowledged, MemoryReadNotAnswered)
 
 
@@ -203,7 +205,7 @@ def _next_memory_cap(
 
     A long frame that got no answer may be longer than the path passes, or than the device takes:
     the next attempt keeps to the next length shorter than it. A memory service that no shorter
-    one replaces was disturbed: with ``repeat`` it is repeated as it was."""
+    one replaces was disturbed: with ``repeat`` the procedure is repeated as it was."""
     shorter = runner.shorter_memory_service_count(runner.lost_frame)
     if shorter is not None:
         return (shorter,)
@@ -1328,8 +1330,7 @@ async def download(
     canceled = False
     try:
         memory_cap = memory_service_count
-        repeated = False
-        while True:
+        for attempt in itertools.count():
             manager = _connection_manager(xknx, address, security)
             runner = new_runner(image, manager, memory_cap, application_loaded)
             try:
@@ -1340,9 +1341,14 @@ async def download(
                 # Found on the first connection, before anything was written.
                 raise
             except Exception as exc:
-                again = _next_memory_cap(runner, exc, memory_cap, repeat=not repeated)
+                # Four attempts at most when none of them can be shorter.
+                again = _next_memory_cap(
+                    runner,
+                    exc,
+                    memory_cap,
+                    repeat=attempt < len(MEMORY_SERVICE_FALLBACKS),
+                )
                 if again is not None:
-                    repeated = repeated or again == (memory_cap,)
                     (memory_cap,) = again
                     logger.warning(
                         "download: %s left a frame unanswered; retrying on a fresh connection "
@@ -1577,7 +1583,7 @@ async def preflight(
                     ),
                 )
             return report
-        except (MemoryReadNotAnswered, ManagementConnectionError) as exc:
+        except (DownloadError, ManagementConnectionError) as exc:
             again = _next_memory_cap(runner, exc, memory_cap, repeat=False)
             if again is None:
                 raise

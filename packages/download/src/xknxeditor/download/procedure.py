@@ -35,7 +35,11 @@ from collections.abc import Awaitable, Callable, Generator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
-from xknx.exceptions import ManagementConnectionError, XKNXException
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionTimeout,
+    XKNXException,
+)
 from xknx.profile.const import ResourceGenericPropertyId, ResourceObjectType
 
 from xknxeditor.namespaces.intermediate.hawk_configuration_data_t_features_feature_name import (
@@ -1388,16 +1392,20 @@ class LoadProcedureRunner:
         used = self._frame_sizes(self._fallback_count)
         for count in MEMORY_SERVICE_FALLBACKS:
             apdu, memory = self._frame_sizes(count)
-            if memory < lost and (apdu, memory) < used:
+            # A secured session keeps its length, only its memory services get shorter.
+            longest = memory if self._apdu_overhead else apdu
+            if longest < lost and (apdu, memory) < used:
                 return count
         return None
 
     def _frame_sizes(self, count: int | None) -> tuple[int, int]:
         """The APDU length of a session with the memory-service cap ``count`` and of its longest
-        memory service. The extended ones follow the session's length alone."""
+        memory service. The extended ones follow the session's length alone, unless the
+        device may fall back to the standard ones."""
         apdu = self._session_apdu_length(count)
         cap = self._memory_services.cap(count)
-        if self._memory_services.extended or cap is None:
+        services = self._memory_services
+        if cap is None or (services.extended and not services.fallback):
             return apdu, apdu
         return apdu, min(apdu, cap + MEMORY_OVERHEAD + self._apdu_overhead)
 
@@ -3288,7 +3296,7 @@ class LoadProcedureRunner:
             await self._ensure_property_width(index, control)
         elif self.shortened and control.count > 1:
             # Without the width of its elements the range is not split.
-            with contextlib.suppress(VerificationError):
+            with contextlib.suppress(DownloadError, ManagementConnectionTimeout):
                 await self._ensure_property_width(index, control)
         width = self._property_width(index, control.prop_id) or 0
         extended = await self._extended_fits(index, control.prop_id)

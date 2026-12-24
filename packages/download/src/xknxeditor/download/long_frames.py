@@ -94,27 +94,37 @@ class LongFrames:
         # is a long one and shorter ones carry the same, else 0. The loss may only show in the
         # exchange after it: a device that hears nothing ends the connection.
         self.lost = 0
+        # The longest frame a device only acknowledged since its last answer: it may have ended
+        # the connection over it, which the next exchange finds out.
+        self._acknowledged = 0
 
     def watch(self, connection: BusConnection) -> BusConnection:
         """``connection``, with its frames noted here."""
-        self.lost = 0
+        self.lost = self._acknowledged = 0
         return _WatchedConnection(connection, self)
 
     def passed(self, *payloads: object) -> None:
-        self.lost = 0
+        self.lost = self._acknowledged = 0
         for payload in payloads:
             length = getattr(payload, "calculated_length", None)
             if length is not None:
                 self.longest = max(self.longest, length() + self._overhead)
 
+    def acknowledged(self, payload: APCI) -> None:
+        """``payload`` was sent, and the device acknowledged it on the transport layer."""
+        self.passed(payload)
+        self._acknowledged = self._long(payload, 0)
+
     def failed(self, payload: APCI) -> None:
-        if not _splits(payload):
-            return
-        length = (
-            max(payload.calculated_length(), _answer_length(payload)) + self._overhead
+        self.lost = max(
+            self.lost, self._acknowledged, self._long(payload, _answer_length(payload))
         )
-        if length > DEFAULT_MAX_APDU_LENGTH:
-            self.lost = max(self.lost, length)
+
+    def _long(self, payload: APCI, answer: int) -> int:
+        """The length of ``payload`` or of an answer of ``answer`` octets to it, 0 when that is
+        no long frame or shorter ones do not carry the same."""
+        length = max(payload.calculated_length(), answer) + self._overhead
+        return length if length > DEFAULT_MAX_APDU_LENGTH and _splits(payload) else 0
 
 
 class _WatchedConnection:
@@ -129,7 +139,7 @@ class _WatchedConnection:
             self._frames.failed(payload)
             raise
         if wait_for_ack:
-            self._frames.passed(payload)
+            self._frames.acknowledged(payload)
 
     async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
         try:

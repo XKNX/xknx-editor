@@ -16,7 +16,7 @@ from xknxeditor.download.download import (
     _apdu_settings,  # pyright: ignore[reportPrivateUsage]
     preflight,
 )
-from xknxeditor.download.errors import MemoryReadNotAnswered
+from xknxeditor.download.errors import LoadStateError, MemoryReadNotAnswered
 from xknxeditor.download.programmer import (
     ApduRestriction,
     DeviceProgrammer,
@@ -123,6 +123,7 @@ class _Runner:
     response."""
 
     attempts: ClassVar[list[dict[str, Any]]] = []
+    error: ClassVar[Exception]
 
     def __init__(self, *args: object, **kwargs: Any) -> None:
         self.kwargs = kwargs
@@ -130,7 +131,7 @@ class _Runner:
 
     async def preflight(self, read_more: object = None) -> str:
         if self.kwargs["memory_service_count"] is None:
-            raise MemoryReadNotAnswered("no response to a 52-octet read")
+            raise _Runner.error
         return "report"
 
     lost_frame = 55
@@ -147,10 +148,20 @@ class _Manager:
         _Manager.closed += 1
 
 
+@pytest.mark.parametrize(
+    "error",
+    [
+        MemoryReadNotAnswered("no response to a 52-octet read"),
+        ManagementConnectionTimeout("no response to a property read"),
+        # The lost answer was the list of the interface objects.
+        LoadStateError("interface object type 3 occurrence 0 not found"),
+    ],
+)
 async def test_preflight_retries_with_smaller_blocks_within_the_interface(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, error: Exception
 ) -> None:
     _Runner.attempts = []
+    _Runner.error = error
     _Manager.closed = 0
 
     async def same_image(*args: object, **_kwargs: object) -> object:

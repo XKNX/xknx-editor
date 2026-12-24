@@ -118,6 +118,13 @@ def note_download(
 def _after(
     entry: _Entry, started: int | None, used: int | None, longest_frame: int
 ) -> _Entry:
+    def passed(cap: int | None) -> int | None:
+        """``cap``, unless a frame longer than it allows got through. A download that kept to
+        it tells nothing: a single long property value goes beyond it."""
+        if cap is None or (used is not None and used <= cap):
+            return cap
+        return None if longest_frame > cap + MEMORY_OVERHEAD else cap
+
     if used is not None and (started is None or used < started):
         # A long frame was lost. The cap that ran out counts as found once.
         found = entry.suspected
@@ -127,14 +134,7 @@ def _after(
             return _Entry(entry.cap, used, entry.since)
         # Both downloads needed the longer one of the two caps at least.
         cap, shorter = max(found, used), min(found, used)
-        return _Entry(cap, shorter if shorter < cap else None, int(time.time()))
-
-    def passed(cap: int | None) -> int | None:
-        """``cap``, unless a frame longer than it allows got through. A download that kept to
-        it tells nothing: a single long property value goes beyond it."""
-        if cap is None or (used is not None and used <= cap):
-            return cap
-        return None if longest_frame > cap + MEMORY_OVERHEAD else cap
+        return _Entry(cap, passed(shorter) if shorter < cap else None, int(time.time()))
 
     cap, suspected = passed(entry.cap), passed(entry.suspected)
     return _Entry(cap, suspected, entry.since if cap is not None else 0)

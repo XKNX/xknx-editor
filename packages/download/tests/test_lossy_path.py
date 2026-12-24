@@ -23,7 +23,10 @@ from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import (
     APCI,
     MemoryExtendedWrite,
+    MemoryRead,
     MemoryWrite,
+    PropertyDescriptionRead,
+    PropertyDescriptionResponse,
     PropertyValueRead,
     PropertyValueWrite,
 )
@@ -38,7 +41,7 @@ from xknxeditor.download.errors import (
 )
 from xknxeditor.download.image import DownloadImage, RelativeSegment, build_image
 from xknxeditor.download.long_frames import LongFrames
-from xknxeditor.download.procedure import LoadProcedureRunner
+from xknxeditor.download.procedure import LoadProcedureRunner, MemoryServices
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
@@ -67,9 +70,12 @@ _master = functools.cache(capture_master)
 
 
 @functools.cache
-def _application(extended: bool) -> tuple[Application, DownloadImage]:
+def _application(
+    extended: bool, capture: str = ""
+) -> tuple[Application, DownloadImage]:
     """The captured System B application with a segment that takes several long frames, and a
-    read of its seven memory control blocks in one control (an answer of 61 octets)."""
+    read of its seven memory control blocks in one control (an answer of 61 octets). ``capture``
+    is a load control before it."""
     app, ui = seeded_application((4, 0, _DATA))
     app.load_procedure_style = LoadProcedureStyle.MERGED_PROCEDURE  # type: ignore[misc]
     app.program.id = "M-00FA_A-1000-10-0001"
@@ -81,8 +87,8 @@ def _application(extended: bool) -> tuple[Application, DownloadImage]:
         .read_text()
         .replace('Size="16"', f'Size="{_SIZE}"')
         .replace(
-            'LdCtrlLoadImageProp ObjIdx="4" PropId="27"',
-            f'LdCtrlLoadImageProp ObjIdx="4" PropId="27" Count="{_MCB_ENTRIES}"',
+            '<LdCtrlLoadImageProp ObjIdx="4" PropId="27"',
+            f'{capture}<LdCtrlLoadImageProp ObjIdx="4" PropId="27" Count="{_MCB_ENTRIES}"',
         )
         .replace("00000010003200000000", f"{_SIZE:08X}003200000000")
     )
@@ -106,6 +112,8 @@ class _Device(CaptureDevice):
     def __init__(self, apdu: int) -> None:
         super().__init__()
         self.apdu = apdu
+        # The property type it describes each property with, when given.
+        self.described: int | None = None
         self.properties[0, _PID_MAX_APDU_LENGTH] = apdu.to_bytes(2, "big")
         # Its segments lie apart, and hold other data than the download writes.
         self.table_references = {i: 0x1000 * i for i in range(1, 5)}
@@ -120,6 +128,8 @@ class _Device(CaptureDevice):
 
     async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
         answer = await FakeDevice.request(self, payload, expected)
+        if isinstance(answer.payload, PropertyDescriptionResponse) and self.described:
+            answer.payload.type_ = self.described
         if (
             isinstance(payload, PropertyValueRead)
             and payload.property_id == _PID_MCB_TABLE
@@ -213,9 +223,10 @@ async def _run(
     *,
     extended: bool,
     scope: DownloadScope = DownloadScope.FULL,
+    capture: str = "",
     **options: Any,
 ) -> DownloadResult:
-    app, image = _application(extended)
+    app, image = _application(extended, capture)
     if path.overhead:
         options["security"] = DeviceSecurity(IndividualAddress(_ADDRESS), _KEY)
     return await _download.download(
@@ -308,8 +319,8 @@ async def test_a_secured_session_is_not_shortened_below_what_it_needs() -> None:
     with pytest.raises(PartialDownloadError):
         await _run(path, extended=True)
     # Nothing shorter than 55 octets would make a difference to the extended services, so the
-    # last one is repeated once as it was.
-    assert path.connections == 3
+    # last one is only repeated as it was.
+    assert path.connections == 4
 
 
 @pytest.mark.parametrize("extended", [False, True])
@@ -347,11 +358,93 @@ async def test_the_next_attempt_is_shorter_than_the_lost_frame() -> None:
     assert runner.shorter_memory_service_count(15) is None
 
 
+@pytest.mark.parametrize(
+    ("services", "overhead", "lost", "count"),
+    [
+        # Short memory services anyway: the properties get shorter than the lost one.
+        (MemoryServices(max_count=12), 0, 37, 15),
+        # In a secured session the extended services stay as long, the standard ones a device
+        # may fall back to do not.
+        (MemoryServices(extended=True), 13, 55, None),
+        (MemoryServices(extended=True, fallback=True), 13, 55, 15),
+    ],
+)
+def test_what_gets_shorter_depends_on_the_memory_services(
+    monkeypatch: pytest.MonkeyPatch,
+    services: MemoryServices,
+    overhead: int,
+    lost: int,
+    count: int | None,
+) -> None:
+    monkeypatch.setattr(
+        "xknxeditor.download.procedure.memory_services", lambda _: services
+    )
+    app, image = _application(False)
+    runner = LoadProcedureRunner(
+        app,
+        image,
+        connection_manager=_Path(_Device(254)),
+        controls=[],
+        max_apdu_length=239 if not overhead else 55,
+        apdu_overhead=overhead,
+    )
+    assert runner.shorter_memory_service_count(lost) == count
+
+
 async def test_a_standard_frame_is_not_repeated_for_ever() -> None:
     path = _Path(_Device(15), lose=lambda _count, sent: isinstance(sent, MemoryWrite))
     with pytest.raises(PartialDownloadError):
         await _run(path, extended=False)
-    assert path.connections == 2
+    assert path.connections == 4
+
+
+@pytest.mark.parametrize("extended", [False, True])
+async def test_several_disturbances_do_not_end_a_download_with_standard_frames(
+    extended: bool,
+) -> None:
+    writes = 0
+
+    def now_and_then(_count: int, payload: APCI) -> bool:
+        nonlocal writes
+        if not isinstance(payload, MemoryWrite | MemoryExtendedWrite):
+            return False
+        writes += 1
+        return writes in (3, 8, 13)
+
+    path = _Path(_Device(15), lose=now_and_then)
+    result = await _run(path, extended=extended)
+    assert (path.connections, result.memory_service_count) == (4, None)
+    assert path.device.state() == (await _undisturbed(15, extended=extended)).state()
+
+
+@pytest.mark.parametrize("described", [16, 47, None])
+@pytest.mark.parametrize("limit", [55, 254])
+async def test_shorter_frames_do_not_need_a_property_description(
+    described: int | None, limit: int
+) -> None:
+    """A type without a known size, or a description that never comes: the property is read as
+    one, as at full length."""
+    capture = '<LdCtrlLoadImageProp ObjIdx="4" PropId="200" Count="4"/>'
+    device = _Device(254)
+    device.properties[4, 200] = bytes(range(8))
+    device.property_element_sizes[4, 200] = 2
+    device.described = described
+
+    class Path_(_Path):
+        async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+            if described is None and isinstance(payload, PropertyDescriptionRead):
+                raise ManagementConnectionTimeout("no response")
+            return await super().request(payload, expected)
+
+    path = Path_(device, limit)
+    result = await _run(
+        path,
+        extended=False,
+        capture=capture,
+        # Also from the start, over a path that is well.
+        memory_service_count=52 if limit == 254 else None,
+    )
+    assert result.memory_service_count == 52
 
 
 async def test_a_lost_short_property_exchange_is_no_reason_for_shorter_frames() -> None:
@@ -451,6 +544,58 @@ async def test_a_long_property_element_still_goes_up_to_the_negotiated_length() 
     assert programmer.fits_extended_property(16)
     with pytest.raises(InsufficientApduLength, match="restricted to 55"):
         programmer.property_chunk_size(51)
+
+
+@pytest.mark.parametrize("negotiate", [False, True])
+async def test_a_shortened_session_knows_the_length_it_may_go_up_to(
+    negotiate: bool,
+) -> None:
+    app, image = _application(False)
+    runner = LoadProcedureRunner(
+        app,
+        image,
+        connection_manager=_Path(_Device(55)),
+        controls=[],
+        max_apdu_length=239 if negotiate else 55,
+        negotiate_apdu=negotiate,
+        memory_service_count=12,
+    )
+    programmer = await runner._bus()  # pyright: ignore[reportPrivateUsage]
+    assert programmer.max_apdu_length == 15
+    assert programmer.property_chunk_size(16) == 1
+    with pytest.raises(InsufficientApduLength, match="restricted to 55"):
+        programmer.property_chunk_size(51)
+
+
+def test_a_lost_frame_is_forgotten_once_an_exchange_gets_through() -> None:
+    frames = LongFrames()
+    long_read = MemoryRead(address=0x1000, count=60)
+    short_read = PropertyValueRead(
+        object_index=4, property_id=5, count=1, start_index=1
+    )
+    frames.failed(long_read)
+    assert frames.lost == 63
+    # Repeated on the same connection, it was answered.
+    frames.passed(long_read)
+    frames.failed(short_read)
+    assert frames.lost == 0
+
+
+def test_a_long_write_that_ended_the_connection_shows_in_the_exchange_after_it() -> (
+    None
+):
+    frames = LongFrames()
+    long_write = MemoryWrite(address=0x1000, data=bytes(60))
+    short_write = MemoryWrite(address=0x103C, data=bytes(8))
+    # Acknowledged only: the device may still have refused it by ending the connection.
+    frames.acknowledged(long_write)
+    assert frames.lost == 0
+    frames.failed(short_write)
+    assert frames.lost == 63
+    frames.acknowledged(long_write)
+    frames.acknowledged(short_write)
+    frames.failed(short_write)
+    assert frames.lost == 0
 
 
 async def test_a_lost_long_answer_shows_in_the_exchange_after_it() -> None:
