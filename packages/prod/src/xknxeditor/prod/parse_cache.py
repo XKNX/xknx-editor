@@ -238,12 +238,19 @@ class _CompactPickler(pickle.Pickler):
         super().__init__(file, protocol=pickle.HIGHEST_PROTOCOL)
         # The layouts written, by class and attribute names.
         self._layouts: dict[tuple[type[Any], tuple[str, ...]], _Layout] = {}
+        # The ids of the objects asked for. The pickler keeps those it has written alive.
+        self._begun: set[int] = set()
 
     def reducer_override(self, obj: object) -> Any:
         cls = type(obj)
         compact = _compact_class(cls)
         if compact is None:
             return NotImplemented
+        # An object is asked for once, unless its own values lead back to it. Going on until the
+        # interpreter stops it can use up the stack before, which ends the process.
+        if id(obj) in self._begun:
+            raise RecursionError("reference cycle")
+        self._begun.add(id(obj))
         slots, get = compact
         names = slots
         try:
