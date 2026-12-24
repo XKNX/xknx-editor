@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Pa ndryshuar në {count} kanal: {channels}"
 msgstr[1] "Pa ndryshuar në {count} kanale: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Pa ndryshuar në {count} pajisje: {devices}"
+msgstr[1] "Pa ndryshuar në {count} pajisje: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Nuk u gjet parametër përkatës në kanalet e tjera"
 

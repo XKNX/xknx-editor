@@ -4823,7 +4823,14 @@ class ProjectService(
         )
         return target
 
-    def set_param_on_matching(self, device: Device, param_id: str, value: str) -> int:
+    def set_param_on_matching(
+        self,
+        device: Device,
+        param_id: str,
+        value: str,
+        *,
+        left_out: list[int] | None = None,
+    ) -> int:
         """Set a parameter on every device running the same application (multi-fill).
 
         Same-application devices share parameter ref-ids (they come from the one application
@@ -4836,13 +4843,19 @@ class ProjectService(
             d.node_id for d in self.devices if getattr(d.app, "id", None) == app_id
         ]
         targets.sort(key=lambda node_id: node_id != device.node_id)
-        return self.set_param_on_selected(targets, param_id, value)
+        return self.set_param_on_selected(targets, param_id, value, left_out=left_out)
 
     def set_param_on_selected(
-        self, node_ids: list[int], param_id: str, value: str
+        self,
+        node_ids: list[int],
+        param_id: str,
+        value: str,
+        *,
+        left_out: list[int] | None = None,
     ) -> int:
         """Set a parameter on each of the given devices (multi-device edit over a chosen
-        subset). Same as :meth:`set_param` per device; returns how many were changed."""
+        subset). Same as :meth:`set_param` per device; returns how many were changed. The
+        devices that did not take the value are added to ``left_out``."""
         if self._pid is None or any(self._edit_blocked(n) for n in node_ids):
             return 0
         from editor_gui.native_pages import NativeConfirmationRequired
@@ -4864,6 +4877,8 @@ class ProjectService(
                         param=param_id,
                         error=str(exc),
                     )
+                    if left_out is not None:
+                        left_out.append(nid)
                     continue
                 count += 1
         return count

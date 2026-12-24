@@ -837,6 +837,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Ekki breytt í {count} rás: {channels}"
 msgstr[1] "Ekki breytt í {count} rásum: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Ekki breytt í {count} tæki: {devices}"
+msgstr[1] "Ekki breytt í {count} tækjum: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Engin samsvarandi færibreyta fannst í öðrum rásum"
 

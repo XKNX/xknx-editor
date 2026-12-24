@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Δεν άλλαξε σε {count} κανάλι: {channels}"
 msgstr[1] "Δεν άλλαξε σε {count} κανάλια: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Δεν άλλαξε σε {count} συσκευή: {devices}"
+msgstr[1] "Δεν άλλαξε σε {count} συσκευές: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Δεν βρέθηκε αντίστοιχη παράμετρος σε άλλο κανάλι"
 

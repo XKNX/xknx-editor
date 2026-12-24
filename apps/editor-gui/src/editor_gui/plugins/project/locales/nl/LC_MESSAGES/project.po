@@ -509,6 +509,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Niet gewijzigd in {count} kanaal: {channels}"
 msgstr[1] "Niet gewijzigd in {count} kanalen: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Niet gewijzigd in {count} apparaat: {devices}"
+msgstr[1] "Niet gewijzigd in {count} apparaten: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Geen overeenkomstige parameter gevonden in andere kanalen"
 

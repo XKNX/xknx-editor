@@ -596,6 +596,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _begin_details=lambda: None,
         _follow_project=lambda _window: None,
         _render_title_row=lambda _device: None,
+        _joint_devices=lambda device: [device],
         _render_native_confirmation=lambda _device: None,
         _ready=lambda _device: True,
         _ui_derived_tables=lambda _ui: (0, []),

@@ -1045,6 +1045,12 @@ msgstr[0] "Non modifié dans {count} canal : {channels}"
 msgstr[1] "Non modifié dans {count} de canaux : {channels}"
 msgstr[2] "Non modifié dans {count} canaux : {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Non modifié dans {count} participant : {devices}"
+msgstr[1] "Non modifié dans {count} de participants : {devices}"
+msgstr[2] "Non modifié dans {count} participants : {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Aucun paramètre correspondant trouvé dans les autres canaux"
 

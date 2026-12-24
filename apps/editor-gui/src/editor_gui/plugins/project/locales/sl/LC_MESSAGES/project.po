@@ -842,6 +842,13 @@ msgstr[1] "Ni spremenjeno v {count} kanalih: {channels}"
 msgstr[2] "Ni spremenjeno v {count} kanalih: {channels}"
 msgstr[3] "Ni spremenjeno v {count} kanalih: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Ni spremenjeno v {count} napravi: {devices}"
+msgstr[1] "Ni spremenjeno v {count} napravah: {devices}"
+msgstr[2] "Ni spremenjeno v {count} napravah: {devices}"
+msgstr[3] "Ni spremenjeno v {count} napravah: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "V drugih kanalih ni ustreznega parametra"
 

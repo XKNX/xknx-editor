@@ -1041,6 +1041,10 @@ msgid "Not changed in {count} channel: {channels}"
 msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "{count} 个通道未更改：{channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "{count} 个设备未更改：{devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "在其他通道中未找到对应的参数"
 
