@@ -12,6 +12,7 @@ from xml.etree import ElementTree as ET
 from editor_gui.plugin_blob_readers.siemens_dali.reader import (
     parse_ref_id,
 )
+from editor_gui.plugins.project.strings import S
 
 if TYPE_CHECKING:
     from editor_gui.plugin_blob_readers.siemens_dali.schema import (
@@ -26,7 +27,12 @@ _IMEXPORT_NS = "http://www.siemens.com/knx/ImExportSchema.xsd"
 
 
 class EditError(RuntimeError):
-    """Raised when a BLOB edit cannot be applied (bad locator, locked element, …)."""
+    """Raised when a BLOB edit cannot be applied (bad locator, locked element, …). ``reason``
+    says it to the user, None for one only damaged or outdated data causes."""
+
+    def __init__(self, message: str, reason: str | None = None) -> None:
+        super().__init__(message)
+        self.reason = reason
 
 
 def apply_edit(blob: bytes, ref_id: str, new_value: str) -> bytes:
@@ -105,9 +111,9 @@ def _address(value: str, limit: int, label: str) -> int:
     try:
         number = int(value)
     except ValueError as exc:
-        raise EditError(f"Invalid {label}") from exc
+        raise EditError(f"Invalid {label}", S.SIEMENS_VALUE_INVALID) from exc
     if not (0 <= number < limit or number == 255):
-        raise EditError(f"Invalid {label}")
+        raise EditError(f"Invalid {label}", S.SIEMENS_VALUE_INVALID)
     return number
 
 
@@ -115,9 +121,11 @@ def _sensor_number(value: str) -> int:
     try:
         number = int(value or "0")
     except ValueError as exc:
-        raise EditError("Invalid Siemens sensor number") from exc
+        raise EditError(
+            "Invalid Siemens sensor number", S.SIEMENS_VALUE_INVALID
+        ) from exc
     if not 0 <= number <= 64:
-        raise EditError("Invalid Siemens sensor number")
+        raise EditError("Invalid Siemens sensor number", S.SIEMENS_VALUE_INVALID)
     return number
 
 
@@ -256,7 +264,7 @@ def add_item(
         raise EditError(f"container not found: {binding.container_locator}")
     item = _find_free_item_slot(container, spec)
     if item is None:
-        raise EditError("no free slot")
+        raise EditError("no free slot", S.SIEMENS_LIST_FULL)
     # Allocate a new sensor-number across the line and apply type-specific side effects.
     line_idx = binding.container_locator[-1][1] if binding.container_locator else 0
     if binding.container_tag == "SensorList":
@@ -346,9 +354,11 @@ def _check_sensor_capacity(
         if _value(ecg.find(_NS + "GenericEcgEcgEmergencyType")) == "EMERG_TYPE_2DEV":
             current += 2
     if current > 190:
-        raise EditError("DALI line current exceeds 190 mA")
+        raise EditError("DALI line current exceeds 190 mA", S.SIEMENS_LINE_CURRENT)
     if addresses > 64:
-        raise EditError("DALI sensor address capacity exceeds 64")
+        raise EditError(
+            "DALI sensor address capacity exceeds 64", S.SIEMENS_LINE_ADDRESSES
+        )
 
 
 def remove_item(blob: bytes, binding: CollectionBinding, item_id: str) -> bytes:
@@ -442,7 +452,7 @@ def _allocate_in_sibling(
         raise EditError(f"Missing {container_tag} table")
     item = _find_free_item_slot(container, spec)
     if item is None:
-        raise EditError(f"No free {container_tag} channel")
+        raise EditError(f"No free {container_tag} channel", S.SIEMENS_LIST_FULL)
     _reset_channel(item, spec.item_tag)
     _set_leaf_value(item, spec.activity_field, str(sensor_nr))
     _set_leaf_value(item, spec.item_tag + "ChannelNr", str(channel_number))

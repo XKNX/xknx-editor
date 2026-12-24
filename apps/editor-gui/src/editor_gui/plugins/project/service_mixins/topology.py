@@ -60,6 +60,10 @@ __all__ = [
 ]
 
 
+class SegmentGone(ValueError):
+    """The segment a device is to be moved to is not in the project (any more)."""
+
+
 def additional_address_error_text(exc: AdditionalAddressError) -> str:
     """The message shown for a rejected additional individual address."""
     if exc.kind == AdditionalAddressError.NOT_ENOUGH:
@@ -205,7 +209,8 @@ class TopologyMixin(Declared):
         step = functools.partial(self._svc.remove_area, self._pid, area_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def rename_area(self, area_id: int, old_name: str, new_name: str) -> None:
@@ -242,7 +247,8 @@ class TopologyMixin(Declared):
         step = functools.partial(self._svc.remove_line, self._pid, line_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def rename_line(self, line_id: int, old_name: str, new_name: str) -> None:
@@ -494,7 +500,8 @@ class TopologyMixin(Declared):
         step = functools.partial(self._svc.remove_segment, self._pid, segment_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def rename_segment(self, segment_id: int, name: str) -> None:
@@ -962,7 +969,8 @@ class TopologyMixin(Declared):
         )
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def park_device(self, node_id: int) -> None:
@@ -975,7 +983,8 @@ class TopologyMixin(Declared):
         )
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     @io_guarded(dict)
@@ -1032,7 +1041,7 @@ class TopologyMixin(Declared):
             None,
         )
         if target_line is None:
-            raise ValueError(f"no segment with id {segment_id}")
+            raise SegmentGone(f"no segment with id {segment_id}")
         coupler = self._starts_at_zero(placement.hardware2program_ref_id, segment_id)
         if target_line.id != placement.line_id:
             address = self._svc.next_free_individual_address(

@@ -18,7 +18,11 @@ from xknx.telegram.apci import MemoryWrite, PropertyValueRead, PropertyValueWrit
 from xsdata.formats.dataclass.parsers import XmlParser
 
 from xknxeditor.download.crc import segment_crc
-from xknxeditor.download.errors import CompareMismatch, PartialDownloadError
+from xknxeditor.download.errors import (
+    CompareMismatch,
+    PartialDownloadError,
+    UnexpectedAnswer,
+)
 from xknxeditor.download.image import DownloadImage, RelativeSegment, build_image
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.merge import resolve_download_controls
@@ -665,8 +669,6 @@ async def test_user_memory_serialization_limits(apdu, expected_counts) -> None:
 )
 async def test_malformed_pid7_never_becomes_write_address(data) -> None:
 
-    from xknxeditor.download.errors import VerificationError
-
     class BadReference(FakeDevice):
         def _handle_property_read(self, request: PropertyValueRead):
             response = super()._handle_property_read(request)
@@ -674,7 +676,7 @@ async def test_malformed_pid7_never_becomes_write_address(data) -> None:
                 response.data = data
             return response
 
-    with pytest.raises(VerificationError, match="reference width"):
+    with pytest.raises(UnexpectedAnswer, match="reference width"):
         await DeviceProgrammer(BadReference()).read_table_reference(4)
 
 
@@ -1224,15 +1226,13 @@ async def test_short_memory_compare_mask_defaults_to_ff() -> None:
 async def test_memory_read_rejects_wrong_address_or_count(address, count, data) -> None:
     from xknx.telegram.apci import MemoryResponse
 
-    from xknxeditor.download.errors import VerificationError
-
     class WrongResponse(FakeDevice):
         async def request(self, payload, expected):
             return self._telegram(
                 MemoryResponse(address=address, count=count, data=data)
             )
 
-    with pytest.raises(VerificationError, match="address/count mismatch"):
+    with pytest.raises(UnexpectedAnswer, match="address/count mismatch"):
         await DeviceProgrammer(WrongResponse()).read_memory(0x100, 2)
 
 

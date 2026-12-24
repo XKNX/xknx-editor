@@ -35,9 +35,12 @@ from xknx.telegram.tpci import TDataBroadcast
 
 from .errors import (
     AddressInUseError,
+    AddressNotTaken,
     DownloadError,
-    ProgrammingModeError,
+    NoAnswerAfterAddressWrite,
+    NoDeviceInProgrammingMode,
     SerialNumberNotFoundError,
+    SeveralDevicesInProgrammingMode,
 )
 from .serial_numbers import SERIAL_NUMBER_LENGTH
 
@@ -178,11 +181,11 @@ async def wait_for_rf_programming_mode(
             multi = not multi
         devices = await rf_devices_in_programming_mode(xknx, system_broadcast)
         if len(devices) > 1:
-            raise ProgrammingModeError("More than one device is in programming mode.")
+            raise SeveralDevicesInProgrammingMode
         if devices:
             return devices[0]
         if waiting is None:
-            raise ProgrammingModeError("No device is in programming mode.")
+            raise NoDeviceInProgrammingMode
         if not notified:
             waiting()
             notified = True
@@ -250,9 +253,7 @@ async def domain_and_individual_address_write2(
             await programmer.restart()
         return current, serial
     except (ManagementConnectionError, DownloadError) as exc:
-        raise ManagementConnectionError(
-            f"No device answered at {individual_address} after the address write."
-        ) from exc
+        raise NoAnswerAfterAddressWrite(individual_address) from exc
     finally:
         await manager.close()
 
@@ -288,7 +289,8 @@ async def domain_address_serial_number_write(
             return
     raise SerialNumberNotFoundError(
         f"The device with the serial number {serial_number.hex().upper()} "
-        "could not be found."
+        "could not be found.",
+        serial_number,
     )
 
 
@@ -390,7 +392,8 @@ async def ip_addresses_by_serial_number(
     if current is None:
         raise SerialNumberNotFoundError(
             f"No device with the serial number {serial_number.hex().upper()} answered "
-            f"within {int(_SERIAL_NUMBER_WAIT_S)} s."
+            f"within {int(_SERIAL_NUMBER_WAIT_S)} s.",
+            serial_number,
         )
     if current == individual_address:
         logger.debug("The device has the individual address %s already.", current)
@@ -423,10 +426,12 @@ async def _verify_by_serial_number(
         if loop.time() >= deadline:
             break
         await asyncio.sleep(_SERIAL_NUMBER_POLL_S)
-    raise SerialNumberNotFoundError(
+    raise AddressNotTaken(
         f"The device with the serial number {serial_number.hex().upper()} did not take "
         f"the individual address {individual_address}"
-        + (f" (it answers with {found})." if found is not None else ".")
+        + (f" (it answers with {found})." if found is not None else "."),
+        serial_number,
+        individual_address,
     )
 
 
@@ -538,7 +543,8 @@ async def secure_addresses_by_serial_number(
             if current is None:
                 raise SerialNumberNotFoundError(
                     f"The device with the serial number {serial_number.hex().upper()} "
-                    "could not be found."
+                    "could not be found.",
+                    serial_number,
                 )
         if current == individual_address:
             return
@@ -562,9 +568,11 @@ async def secure_addresses_by_serial_number(
         await asyncio.sleep(_ADDRESS_ADOPTION_DELAY_S)
         found = await _serial_number_read(xknx, serial_number)
         if found != individual_address:
-            raise ManagementConnectionError(
+            raise AddressNotTaken(
                 f"The device with the serial number {serial_number.hex().upper()} answers "
-                f"at {found} instead of {individual_address}."
+                f"at {found} instead of {individual_address}.",
+                serial_number,
+                individual_address,
             )
     finally:
         remove_securer(handler, securer)
@@ -579,7 +587,7 @@ async def _secure_sync(
 ) -> None:
     """Synchronise the Sequence Numbers by system broadcast (or broadcast) with the first key
     the device answers to."""
-    from .data_secure import SecureProgrammingError
+    from .data_secure import KeysNotAccepted
 
     loop = asyncio.get_running_loop()
     for key in security.keys:
@@ -598,7 +606,7 @@ async def _secure_sync(
             await asyncio.sleep(_SYNC_POLL_S)
         if management.synchronized:
             return
-    raise SecureProgrammingError(
+    raise KeysNotAccepted(
         f"The device with the serial number {serial_number.hex().upper()} did not answer "
         "the secure synchronisation with its Tool Key or FDSK."
     )

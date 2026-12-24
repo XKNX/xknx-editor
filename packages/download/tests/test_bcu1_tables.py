@@ -18,7 +18,7 @@ import pytest
 from xknx.profile.const import ResourceObjectType
 from xknx.telegram.apci import PropertyValueWrite
 
-from xknxeditor.download.errors import ImageError
+from xknxeditor.download.errors import ImageError, TooManyEntries
 from xknxeditor.download.factory_image import (
     FactoryImage,
     FactoryLocation,
@@ -773,7 +773,7 @@ def test_dynamic_bcu1_tables_share_the_declared_room() -> None:
     """Both tables share the room declared for them: 3 + 2 * 0 address entries and
     1 + 2 * 17 association entries. 8 links need 19 + 17 octets, 9 links 21 + 19."""
     _dynamic_tables(8)
-    with pytest.raises(ImageError, match="the product data declares 38"):
+    with pytest.raises(TooManyEntries, match="the product data declares 38"):
         _dynamic_tables(9)
 
 
@@ -860,7 +860,7 @@ def test_an_association_table_past_the_memory_names_a_download_plug_in() -> None
     application.program.static.extension = SimpleNamespace(
         ets_download_plugin="{00000000-0000-0000-0000-000000000001}"
     )
-    with pytest.raises(ImageError, match=r"manufacturer's download plug-in$"):
+    with pytest.raises(TooManyEntries, match=r"manufacturer's download plug-in$"):
         _group_communication_segments(
             application,
             _UI(_NODES),
@@ -915,7 +915,7 @@ def test_dynamic_bcu2_association_table_ends_where_declared() -> None:
     """The moved table still ends with the declared one, at 015Eh (013Bh + 1 + 2 * 17):
     16 links put it at 013Bh for 33 octets, 17 links at 013Dh for 35."""
     _dynamic_tables(16, mask="MV-0021", controls=[_lsm1(0x80)])
-    with pytest.raises(ImageError, match="octets are left for it"):
+    with pytest.raises(TooManyEntries, match="octets are left for it"):
         _dynamic_tables(17, mask="MV-0021", controls=[_lsm1(0x80)])
 
 

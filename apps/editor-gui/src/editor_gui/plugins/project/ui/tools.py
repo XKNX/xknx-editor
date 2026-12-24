@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Protocol
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.csv_file import csv_text, write_csv
 from editor_gui.device import device_label
 from editor_gui.os_open import open_path
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
@@ -977,7 +978,7 @@ class ToolsPanel:
         records = [self._label_record(d) for d in devices]
         header, rows = label_render.build_table(records, fields, S.TOOLS_LABEL_FIELDS)
         if self._label_mode == _MODE_CSV:
-            self._label_content = label_render.labels_csv(header, rows)
+            self._label_content = csv_text(header, rows)
             self._label_open_after = False
             self._label_dialog = file_dialogs.save_file(
                 S.TOOLS_LABELS_EXPORT, "labels.csv", ["CSV", "*.csv"]
@@ -1034,10 +1035,7 @@ class ToolsPanel:
             if is_html:
                 write_whole_text(path, self._label_content)
             else:
-                # utf-8-sig: the BOM makes Excel open the CSV with correct umlauts by default.
-                write_whole_text(
-                    path, self._label_content, encoding="utf-8-sig", newline=""
-                )
+                write_csv(path, self._label_content)
             self._status = S.TOOLS_LABELS_DONE.format(path=path)
             if is_html:
                 open_path(path)

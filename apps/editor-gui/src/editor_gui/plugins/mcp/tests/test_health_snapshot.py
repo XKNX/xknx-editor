@@ -61,7 +61,7 @@ async def test_health_formats_one_revision_after_leaving_ui(
         "snapshot",
         lambda self: replace(snapshot, device_findings=tuple(findings), addresses=()),
     )
-    expected_csv = service.export_csv(visible)
+    expected_csv = service.export_labels(visible).to_csv(visible, ",")
     expected_group = group_findings(visible)[0]
     locale = get_locale()
 
@@ -116,7 +116,7 @@ async def test_group_checks_run_after_ui_read_even_if_project_closes(
     assert ga_id is not None
     service = HealthService(project)
     expected = service.findings()
-    expected_csv = service.export_csv(expected)
+    expected_csv = service.export_labels(expected).to_csv(expected, ",")
     locale = get_locale()
     original = health.HealthSnapshot.findings
     calls = 0

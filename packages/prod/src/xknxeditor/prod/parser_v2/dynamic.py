@@ -85,6 +85,8 @@ from .encode import (
     PropWrite,
     TypedPropertyKey,
     Writes,
+    WrittenField,
+    WrittenFields,
     build_memory_param_map,
     build_property_param_map,
     collect_writes,
@@ -172,6 +174,8 @@ __all__ = [
     "RepeatNode",
     "TypedPropertyKey",
     "Writes",
+    "WrittenField",
+    "WrittenFields",
     "build_memory_param_map",
     "build_property_param_map",
     "collect_writes",
@@ -2003,6 +2007,18 @@ class DynamicUI:
             self._idx,
             download_param_values(self._app, self._idx, self._state),
             self._state,
+        )
+
+    def written_fields(self) -> WrittenFields:
+        """The fields a download writes the parameters' values to, as they are now (see
+        :class:`~xknxeditor.prod.parser_v2.encode.WrittenFields`)."""
+        self.ui()
+        return WrittenFields(
+            self._app,
+            self._idx,
+            download_param_values(self._app, self._idx, self._state),
+            self._state,
+            self.text_encoding,
         )
 
     def written_parameter_cells(self) -> dict[tuple[str, int], set[str]]:

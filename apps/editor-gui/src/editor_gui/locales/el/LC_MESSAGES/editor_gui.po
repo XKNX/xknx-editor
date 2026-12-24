@@ -1904,3 +1904,6 @@ msgstr "Δεν αποθηκεύτηκε ως {path}: το έργο έκλεισ�
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Δεν έγινε εξαγωγή σε {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε. Αν κάνετε έξοδο τώρα, μπορεί να μείνει αναμμένο και η συσκευή να πάρει την επόμενη ατομική διεύθυνση που θα εκχωρηθεί."

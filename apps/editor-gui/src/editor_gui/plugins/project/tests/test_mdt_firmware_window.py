@@ -73,8 +73,8 @@ def _disconnected(editor: FirmwareEditor) -> None:
         (lambda e: e.device.fail("silent", 1), S.NO_RESPONSE_HINT),
         # The device goes away after it told its manufacturer.
         (lambda e: e.device.fail("silent", 2), S.NO_RESPONSE_HINT),
-        (lambda e: e.device.fail("drop", 1), "disconnected"),
-        (lambda e: e.device.fail("drop", 2), "disconnected"),
+        (lambda e: e.device.fail("drop", 1), S.CONNECTION_ENDED),
+        (lambda e: e.device.fail("drop", 2), S.CONNECTION_ENDED),
     ],
     ids=["other", "no bus", "silent", "silent later", "dropped", "dropped later"],
 )

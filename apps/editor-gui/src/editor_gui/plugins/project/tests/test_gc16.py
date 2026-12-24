@@ -228,16 +228,17 @@ def test_a_value_the_parameter_does_not_take_changes_nothing(gateway):
     assert device.get_param_value(_ref(device, 1, 2, "DCA1-Description")) == ""
 
 
-def test_a_refused_panel_edit_is_raised_when_asked_and_logged_otherwise(gateway):
+def test_a_refused_panel_edit_is_raised_when_asked_and_told_otherwise(gateway):
     # The panel and the MCP tool ask for the error so they can give the reason; the default
-    # only logs it.
+    # tells it.
     project, node = gateway
     warnings = []
+    told = []
     plugin = ProjectPlugin.__new__(ProjectPlugin)
     log = SimpleNamespace(
         info=lambda *_a, **_k: None, warning=lambda *a, **_k: warnings.append(a)
     )
-    plugin._api = SimpleNamespace(project=project, log=log)  # pyright: ignore[reportAttributeAccessIssue]
+    plugin._api = SimpleNamespace(project=project, log=log, tell_refused=told.append)  # pyright: ignore[reportAttributeAccessIssue]
     ref = f"dali_backup:{NAME}:groups:1:description"
     with pytest.raises(ValueError, match="30"):
         plugin.handle_param_change(
@@ -245,6 +246,7 @@ def test_a_refused_panel_edit_is_raised_when_asked_and_logged_otherwise(gateway)
         )
     plugin.handle_param_change(project.find_device_by_node_id(node), ref, "x" * 31)
     assert warnings == [("dali backup edit rejected",)]
+    assert len(told) == 1 and "30" in told[0]
     assert (
         project.device_binary_data(project.find_device_by_node_id(node), NAME) == BLOB
     )
