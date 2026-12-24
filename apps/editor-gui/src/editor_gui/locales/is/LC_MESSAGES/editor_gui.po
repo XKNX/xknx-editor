@@ -417,6 +417,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} önnur uppsetning úr upprunalegu skránni var ekki flutt inn ({files}). Tæki hennar og hópvistföng vantar hér og í hvern útflutning. Geymdu upprunalegu skrána."
 msgstr[1] "{count} aðrar uppsetningar úr upprunalegu skránni voru ekki fluttar inn ({files}). Tæki þeirra og hópvistföng vantar hér og í hvern útflutning. Geymdu upprunalegu skrána."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} tæki úr upprunalegu skránni var ekki flutt inn ({devices}). Það vantar hér og í hvern útflutning. Geymdu upprunalegu skrána."
+msgstr[1] "{count} tæki úr upprunalegu skránni voru ekki flutt inn ({devices}). Þau vantar hér og í hvern útflutning. Geymdu upprunalegu skrána."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} tæki var flutt inn án hluta af gögnum sínum, sem ekki var hægt að lesa ({devices}). Athugaðu það áður en þú forritar það."
+msgstr[1] "{count} tæki voru flutt inn án hluta af gögnum sínum, sem ekki var hægt að lesa ({devices}). Athugaðu þau áður en þú forritar þau."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Tæki sem höfðu engan stað í upprunalegu skránni og var því sleppt: {count}"
 
