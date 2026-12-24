@@ -132,11 +132,11 @@ def _fake_bus(
         address: IndividualAddress,
         enable: bool,
         *,
-        switching: Callable[[], None] | None = None,
+        before_write: Callable[[], None] | None = None,
         **kwargs: object,
     ) -> None:
-        if switching is not None:
-            switching()
+        if before_write is not None:
+            before_write()
         calls.append(("switch", (address, enable)))
 
     async def fake_verify(
@@ -144,15 +144,16 @@ def _fake_bus(
         address: IndividualAddress,
         security: object,
         restarting: object = None,
-    ) -> None:
+    ) -> tuple[None, None]:
         calls.append(("verify", address))
+        return None, None
 
     async def fake_sleep(delay: float) -> None:
         calls.append(("sleep", delay))
 
     monkeypatch.setattr(commissioning, "address_in_use", fake_check)
     monkeypatch.setattr(commissioning, "nm_individual_address_read", fake_read)
-    monkeypatch.setattr(commissioning, "_switch_programming_mode", fake_switch)
+    monkeypatch.setattr(commissioning, "switch_programming_mode", fake_switch)
     monkeypatch.setattr(commissioning, "_verify_and_restart", fake_verify)
     monkeypatch.setattr(commissioning.asyncio, "sleep", fake_sleep)
     return calls
@@ -437,11 +438,11 @@ async def test_verify_returns_the_serial_number(
     device.properties[(0, 11)] = _SERIAL
     _use_device(monkeypatch, device)
 
-    serial = await commissioning._verify_and_restart(  # pyright: ignore[reportPrivateUsage]
+    serial, doubt = await commissioning._verify_and_restart(  # pyright: ignore[reportPrivateUsage]
         cast("XKNX", _XKNX()), _NEW, None
     )
 
-    assert serial == _SERIAL
+    assert (serial, doubt) == (_SERIAL, None)
     assert device.restarted
 
 
@@ -451,10 +452,10 @@ async def test_verify_does_not_read_a_serial_number_from_bcu1(
     device = FakeDevice(descriptor=0x0012)
     _use_device(monkeypatch, device)
 
-    serial = await commissioning._verify_and_restart(  # pyright: ignore[reportPrivateUsage]
+    serial, doubt = await commissioning._verify_and_restart(  # pyright: ignore[reportPrivateUsage]
         cast("XKNX", _XKNX()), _NEW, None
     )
 
-    assert serial is None
+    assert (serial, doubt) == (None, None)
     assert not any(isinstance(p, apci.PropertyValueRead) for p in device.sent)
     assert device.restarted

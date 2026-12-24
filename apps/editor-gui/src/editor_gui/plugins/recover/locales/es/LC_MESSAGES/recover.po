@@ -342,3 +342,30 @@ msgid_plural "%(count)d devices were added without the parts that could not be r
 msgstr[0] "Se ha añadido %(count)d dispositivo sin las partes que no se han podido leer; aparecen en la columna «Resultado»."
 msgstr[1] "Se han añadido %(count)d de dispositivos sin las partes que no se han podido leer; aparecen en la columna «Resultado»."
 msgstr[2] "Se han añadido %(count)d dispositivos sin las partes que no se han podido leer; aparecen en la columna «Resultado»."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Note"
+msgstr "Nota"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Dispositivos que no respondieron (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "El proyecto contiene estos dispositivos, pero nada respondió en sus direcciones. Posibles motivos: sin alimentación, no conectados al bus, otra dirección que en el proyecto o un acoplador intermedio que no transmite los telegramas."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Según el proyecto, nunca se programó con esta dirección: todavía no puede responder en ella"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Dispositivos que no se pudieron leer (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Un dispositivo reaccionó en estas direcciones, pero no se pudieron leer sus datos."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Solo se escaneó una parte del rango. No se sabe nada de las demás direcciones."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "La conexión con la interfaz se interrumpió durante el escaneo. Las direcciones que no respondieron a partir de entonces no se muestran."

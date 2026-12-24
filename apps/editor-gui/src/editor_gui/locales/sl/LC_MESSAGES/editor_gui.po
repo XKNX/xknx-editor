@@ -748,6 +748,12 @@ msgstr "To mesto je na omrežnem pogonu:\n{home}\n\nProjektne datoteke KNX upora
 msgid "Use a Local Copy"
 msgstr "Uporabi lokalno kopijo"
 
+msgid "Folder Not Writable"
+msgstr "V mapo ni mogoče pisati"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Urejevalnik ne more pisati v to mapo:\n{folder}\n\nIzberite drugo mapo za projekt."
+
 msgid "Two Versions of the Project"
 msgstr "Dve različici projekta"
 

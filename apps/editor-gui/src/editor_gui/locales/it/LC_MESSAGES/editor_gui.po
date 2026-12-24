@@ -43,6 +43,12 @@ msgstr "Questo percorso si trova su un'unità di rete:\n{home}\n\nI file di prog
 msgid "Use a Local Copy"
 msgstr "Usa una copia locale"
 
+msgid "Folder Not Writable"
+msgstr "Cartella non scrivibile"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "L'editor non può scrivere in questa cartella:\n{folder}\n\nScegliere un'altra cartella per il progetto."
+
 msgid "Two Versions of the Project"
 msgstr "Due versioni del progetto"
 

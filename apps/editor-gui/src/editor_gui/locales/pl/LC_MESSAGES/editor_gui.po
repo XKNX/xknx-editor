@@ -43,6 +43,12 @@ msgstr "Ta lokalizacja znajduje się na dysku sieciowym:\n{home}\n\nPliki projek
 msgid "Use a Local Copy"
 msgstr "Użyj kopii lokalnej"
 
+msgid "Folder Not Writable"
+msgstr "Brak możliwości zapisu w folderze"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Edytor nie może zapisywać w tym folderze:\n{folder}\n\nWybierz inny folder dla projektu."
+
 msgid "Two Versions of the Project"
 msgstr "Dwie wersje projektu"
 

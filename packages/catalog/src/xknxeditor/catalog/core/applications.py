@@ -250,9 +250,10 @@ def _load_application(
     from xknxeditor.prod.application import (
         ApplicationSource,
         cached_applications,
-        note_application_size,
+        note_application_memory,
         reserve_application_memory,
     )
+    from xknxeditor.prod.parse_cache import estimated_memory
 
     # A stored product file and an application in it: another content of the file has another
     # size or time (the catalog names its files by their content as well).
@@ -272,16 +273,16 @@ def _load_application(
     with ExitStack() as stack:
         reserved = False
 
-        def make_room(xml_size: int) -> None:
+        def make_room(memory: int) -> None:
             nonlocal reserved
             if reserve and not reserved:
                 stack.enter_context(
-                    reserve_application_memory(application_id, xml_size=xml_size)
+                    reserve_application_memory(application_id, memory=memory)
                 )
                 reserved = True
             else:
                 # A wrapper resolving this program already has a reservation.
-                note_application_size(application_id, xml_size)
+                note_application_memory(application_id, memory)
 
         if source is not None:
             cached = cached_applications(
@@ -293,7 +294,11 @@ def _load_application(
                 return found
         with Archive(knxprod_path, require_catalog=False) as archive:
             if application_id in archive.application_ids(manufacturer_id):
-                make_room(archive.application_xml_size(manufacturer_id, application_id))
+                make_room(
+                    estimated_memory(
+                        archive.application_xml_size(manufacturer_id, application_id)
+                    )
+                )
             xml_bytes = archive.get_application_xml(manufacturer_id, application_id)
         if xml_bytes is None:
             logger.debug(

@@ -289,6 +289,65 @@ class UnloadedDevice:
         return self.name or self.product_name
 
 
+@dataclass(frozen=True, slots=True)
+class Evaluation:
+    """A device's parameters evaluated apart from the device (see :meth:`Device.evaluation`):
+    the evaluator (``None`` for an application without parameters), what calculating the device
+    anew changed with the parameter-driven group objects active before it (``None`` when it was
+    not calculated anew), and the groups of its group objects (``None`` when not known)."""
+
+    dynamic_ui: DynamicUI | None
+    calculated: tuple[ChangeSet, set[str]] | None = None
+    modules: list[ComObjectModule] | None = None
+
+
+def _new_dynamic_ui(
+    app: Application,
+    parameter_instance_refs: list[ParameterInstanceRef],
+    module_instances: list[ModuleInstance],
+    com_object_instance_refs: list[ComObjectInstanceRef],
+) -> DynamicUI:
+    from xknxeditor.prod.parser_v2.dynamic import DynamicUI as _DynamicUI
+
+    program, tree_builder, program_pin = app.resolved(pin=True)
+    if pages := native_pages(app.id):
+        tree_builder = pages.parameter_tree(tree_builder)
+    # The stored values are what the device's evaluation left (it is built again after
+    # each edit and after a release): an Assign target set directly keeps its value,
+    # unless the device is calculated anew (see calculate_anew).
+    dynamic_ui = _DynamicUI(
+        program,
+        parameter_instance_refs=parameter_instance_refs or None,
+        module_instances=module_instances or None,
+        com_object_instance_refs=com_object_instance_refs or None,
+        tree_builder=tree_builder,
+        keep_assigned=True,
+        program_pin=program_pin,
+    )
+    if pages is not None:
+        pages.initialize_parameters(dynamic_ui)
+    return dynamic_ui
+
+
+def _calculate_anew(dynamic_ui: DynamicUI) -> tuple[ChangeSet, set[str]]:
+    """Calculate anew: what that changed, and the parameter-driven group objects active
+    before it."""
+    before = (
+        dynamic_ui.active_parameter_driven_com_object_ref_ids()
+        if dynamic_ui.has_assigns
+        else set[str]()
+    )
+    return dynamic_ui.calculate_anew(), before
+
+
+def _parameter_pages(app: Application | None, dynamic_ui: DynamicUI) -> list[UiNode]:
+    if pages := native_pages(app.id if app else None):
+        return pages.parameter_ui(dynamic_ui)
+    # Inactive channels are pruned centrally in DynamicUI.ui() (from the device's
+    # instantiated group objects), so both display and encoding stay consistent.
+    return dynamic_ui.ui()
+
+
 @dataclass
 class Device:
     node_id: int
@@ -442,47 +501,95 @@ class Device:
             and self.app is not None
             and self.app.program.dynamic is not None
         ):
-            from xknxeditor.prod.parser_v2.dynamic import DynamicUI as _DynamicUI
-
-            program, tree_builder, program_pin = self.app.resolved(pin=True)
-            if pages := native_pages(self.app.id):
-                tree_builder = pages.parameter_tree(tree_builder)
-            # The stored values are what the device's evaluation left (it is built again after
-            # each edit and after a release): an Assign target set directly keeps its value,
-            # unless the device is calculated anew (see calculate_anew).
-            self._dynamic_ui = _DynamicUI(
-                program,
-                parameter_instance_refs=self.parameter_instance_refs or None,
-                module_instances=self.module_instances or None,
-                com_object_instance_refs=self.com_object_instance_refs or None,
-                tree_builder=tree_builder,
-                keep_assigned=True,
-                program_pin=program_pin,
+            self._dynamic_ui = _new_dynamic_ui(
+                self.app,
+                self.parameter_instance_refs,
+                self.module_instances,
+                self.com_object_instance_refs,
             )
-            if pages is not None:
-                pages.initialize_parameters(self._dynamic_ui)
         if self._dynamic_ui is not None and self.project_code_page is not None:
             # Read every time: the project's code page can change (and be undone) any time.
             self._dynamic_ui.project_code_page = self.project_code_page()
         if self._dynamic_ui is not None and self.calculate_anew:
             self.calculate_anew = False
-            dyn = self._dynamic_ui
-            before = (
-                dyn.active_parameter_driven_com_object_ref_ids()
-                if dyn.has_assigns
-                else set[str]()
-            )
-            changes = dyn.calculate_anew()
-            if changes:
-                # Not in the stored values until they are stored: kept resident till then.
-                self._touched()
-            if self.calculated_anew is not None:
-                self.calculated_anew(self, changes, before)
+            self._take_calculated(*_calculate_anew(self._dynamic_ui))
         # Read once: the UI thread may release it at any time (release_unused_dynamic_ui).
         dynamic_ui = self._dynamic_ui
-        if dynamic_ui is not None and self.dynamic_ui_used is not None:
-            self.dynamic_ui_used(self)
+        used = self.dynamic_ui_used
+        if dynamic_ui is not None and used is not None:
+            used(self)
         return dynamic_ui
+
+    def _take_calculated(self, changes: ChangeSet, before: set[str]) -> None:
+        if changes:
+            # Not in the stored values until they are stored: kept resident till then.
+            self._touched()
+        if self.calculated_anew is not None:
+            self.calculated_anew(self, changes, before)
+
+    @property
+    def parameters_ready(self) -> bool:
+        """Whether the parameters can be read without loading the application or evaluating
+        them first."""
+        if self.app is None or self.evaluated:
+            return True
+        return self.app.loaded and self.app.program.dynamic is None
+
+    def evaluation(
+        self,
+    ) -> tuple[Callable[[], Evaluation], Callable[[Evaluation], bool]]:
+        """What evaluates the parameters as they are now, on any thread and without changing the
+        device, and what gives the device the result (on the thread that owns the device):
+        ``False`` when it was edited, evaluated or changed otherwise meanwhile, which leaves it
+        as it is."""
+        app = self.app
+        refs = self.parameter_instance_refs
+        instances = self.module_instances
+        objects = self.com_object_instance_refs
+        anew = self.calculate_anew
+        code_page = self.project_code_page
+        visible = self._cached_visible_cos if self.native_objects is None else None
+        shown = None if visible is None else {co.id for co in visible}
+
+        def evaluate() -> Evaluation:
+            if app is None or app.program.dynamic is None:
+                return Evaluation(None)
+            dynamic_ui = _new_dynamic_ui(app, refs, instances, objects)
+            if code_page is not None:
+                dynamic_ui.project_code_page = code_page()
+            calculated = _calculate_anew(dynamic_ui) if anew else None
+            pages = _parameter_pages(app, dynamic_ui)
+            modules = None
+            if shown is not None and not (calculated and calculated[0]):
+                modules = com_object_modules(
+                    dynamic_ui.group_object_tree(), pages, shown
+                )
+            return Evaluation(dynamic_ui, calculated, modules)
+
+        def take(evaluation: Evaluation) -> bool:
+            if (
+                self._dynamic_ui is not None
+                or self._dynamic_ui_dirty
+                or self.app is not app
+                or self.parameter_instance_refs is not refs
+                or self.module_instances is not instances
+                or self.com_object_instance_refs is not objects
+                or self.calculate_anew is not anew
+            ):
+                return False
+            self._dynamic_ui = evaluation.dynamic_ui
+            if self._cached_modules is None and self._cached_visible_cos is visible:
+                self._cached_modules = evaluation.modules
+            if evaluation.calculated is not None:
+                self.calculate_anew = False
+                self._take_calculated(*evaluation.calculated)
+            used = self.dynamic_ui_used
+            if self._dynamic_ui is not None and used is not None:
+                # Released again when nobody comes to show it.
+                used(self)
+            return True
+
+        return evaluate, take
 
     def release_dynamic_ui(self) -> None:
         """Drop the heavy DynamicUI evaluator to free memory, keeping the lightweight cached views.
@@ -584,11 +691,7 @@ class Device:
         dyn = self._ensure_dynamic_ui()
         if dyn is None:
             return []
-        if pages := native_pages(self.app.id if self.app else None):
-            return pages.parameter_ui(dyn)
-        # Inactive channels are pruned centrally in DynamicUI.ui() (from the device's
-        # instantiated group objects), so both display and encoding stay consistent.
-        return dyn.ui()
+        return _parameter_pages(self.app, dyn)
 
     def get_visible_com_objects(self) -> list[ComObject]:
         if self.native_objects is not None:

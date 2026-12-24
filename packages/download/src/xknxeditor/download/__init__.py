@@ -76,7 +76,6 @@ from .programmer import (
     apdu_restriction,
     negotiated_apdu_length,
 )
-from .programming_led import switch_programming_led
 from .project_data import (
     GroupObjectLink,
     SeedDevice,
@@ -173,7 +172,6 @@ __all__ = [
     "relative_segment_fills",
     "resolve_download_controls",
     "routed_group_addresses",
-    "switch_programming_led",
     "switch_programming_mode",
     "written_properties",
 ]

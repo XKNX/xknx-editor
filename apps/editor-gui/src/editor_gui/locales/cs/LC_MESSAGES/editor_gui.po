@@ -43,6 +43,12 @@ msgstr "Toto umístění je na síťové jednotce:\n{home}\n\nSoubory projektů 
 msgid "Use a Local Copy"
 msgstr "Použít místní kopii"
 
+msgid "Folder Not Writable"
+msgstr "Do složky nelze zapisovat"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editor nemůže zapisovat do této složky:\n{folder}\n\nVyberte pro projekt jinou složku."
+
 msgid "Two Versions of the Project"
 msgstr "Dvě verze projektu"
 

@@ -103,6 +103,12 @@ msgstr "以前"
 msgid "Link Group Address"
 msgstr "グループ・アドレスをリンクする"
 
+msgid "Only fitting group addresses"
+msgstr "適合するグループ・アドレスのみ"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}（オブジェクトは {object_size}）"
+
 msgid "New Group Address"
 msgstr "新しいグループ・アドレス"
 
@@ -367,3 +373,6 @@ msgstr "長すぎます：{length}/{limit}。保存するにはテキストを�
 
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "変更されませんでした。テキストがまだ長すぎます：{length}/{limit}。"
+
+msgid "The parameters of the device hide this group object at the moment."
+msgstr "現在、デバイスのパラメータによりこのグループオブジェクトは非表示です。"

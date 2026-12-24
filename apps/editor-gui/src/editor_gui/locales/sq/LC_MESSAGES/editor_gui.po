@@ -43,6 +43,12 @@ msgstr "Kjo vendndodhje ndodhet në një disk rrjeti:\n{home}\n\nSkedarët e pro
 msgid "Use a Local Copy"
 msgstr "Përdor një kopje lokale"
 
+msgid "Folder Not Writable"
+msgstr "Nuk mund të shkruhet në dosje"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editori nuk mund të shkruajë në këtë dosje:\n{folder}\n\nZgjidhni një dosje tjetër për projektin."
+
 msgid "Two Versions of the Project"
 msgstr "Dy versione të projektit"
 

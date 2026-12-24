@@ -218,8 +218,7 @@ class FrameMixin(Declared):
             path = self._project_service.path
             if not name and path is not None:
                 name = path.name
-            devices = len(self._project_service.devices)
-            gas = len(self._project_service.group_addresses)
+            devices, gas = self._project_counts()
             self._status_part(
                 S.STATUS_PROJECT.format(
                     name=name or "?",
@@ -246,6 +245,22 @@ class FrameMixin(Declared):
 
         if self._show_status_fps:
             self._render_status_fps()
+
+    def _project_counts(self) -> tuple[int, int]:
+        """How many devices and group addresses the project has; after an edit once it is the
+        status bar's turn (see ``LateViews``)."""
+        project = self._project_service
+        at, counts = self._counts
+        now = (project.generation, project.revision)
+        if at != now and (
+            at is None or at[0] != now[0] or self._late_views.turn("status bar")
+        ):
+            # Both reads in one hold of the project: no task starts between them.
+            with project.reading() as real:
+                counts = len(project.devices), len(project.group_addresses)
+                if real:
+                    self._counts = now, counts
+        return counts
 
     def _status_part(
         self,
@@ -366,6 +381,7 @@ class FrameMixin(Declared):
         self._project_service.take_rechecked_devices()
         self._project_service.take_calculated_values()
         self._project_service.take_product_data()
+        self._project_service.load_applications_ahead()
         self._restore_hidden_tabs()
         self._sync_device_section()
         self._sync_project_log()

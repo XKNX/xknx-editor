@@ -43,6 +43,12 @@ msgstr "此位置位于网络驱动器上：\n{home}\n\nKNX 项目文件使用�
 msgid "Use a Local Copy"
 msgstr "使用本地副本"
 
+msgid "Folder Not Writable"
+msgstr "文件夹不可写"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "编辑器无法写入此文件夹：\n{folder}\n\n请为项目选择其他文件夹。"
+
 msgid "Two Versions of the Project"
 msgstr "项目的两个版本"
 

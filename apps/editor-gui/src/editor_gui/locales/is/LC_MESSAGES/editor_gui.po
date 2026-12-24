@@ -742,6 +742,12 @@ msgstr "Þessi staðsetning er á netdrifi:\n{home}\n\nKNX-verkefnisskrár nota 
 msgid "Use a Local Copy"
 msgstr "Nota staðbundið afrit"
 
+msgid "Folder Not Writable"
+msgstr "Ekki hægt að skrifa í möppuna"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Ritillinn getur ekki skrifað í þessa möppu:\n{folder}\n\nVeldu aðra möppu fyrir verkefnið."
+
 msgid "Two Versions of the Project"
 msgstr "Tvær útgáfur af verkefninu"
 

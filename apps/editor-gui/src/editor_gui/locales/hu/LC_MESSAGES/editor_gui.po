@@ -742,6 +742,12 @@ msgstr "Ez a hely hálózati meghajtón van:\n{home}\n\nA KNX-projektfájlok oly
 msgid "Use a Local Copy"
 msgstr "Helyi másolat használata"
 
+msgid "Folder Not Writable"
+msgstr "A mappa nem írható"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "A szerkesztő nem tud írni ebbe a mappába:\n{folder}\n\nVálasszon másik mappát a projekthez."
+
 msgid "Two Versions of the Project"
 msgstr "A projekt két változata"
 

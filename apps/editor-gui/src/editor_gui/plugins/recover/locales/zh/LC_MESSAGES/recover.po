@@ -310,3 +310,30 @@ msgstr[0] "另外 %(count)d 个部分"
 msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "已添加 %(count)d 个设备，但不包含无法读取的部分；这些部分见“结果”列。"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Note"
+msgstr "备注"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "未应答的设备 (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "项目中有这些设备，但它们的地址上没有任何应答。可能的原因：没有供电、未连接到总线、地址与项目中的不同，或中间的耦合器没有转发报文。"
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "根据项目，该设备从未使用此地址编程：目前还无法在此地址应答"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "无法读取的设备 (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "这些地址上有设备作出反应，但无法读取其数据。"
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "只扫描了范围的一部分。其他地址的情况未知。"
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "扫描期间与接口的连接中断。此后未应答的地址不会列出。"

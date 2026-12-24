@@ -35,7 +35,11 @@ from collections.abc import Awaitable, Callable, Generator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
-from xknx.exceptions import ManagementConnectionError, XKNXException
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionTimeout,
+    XKNXException,
+)
 from xknx.profile.const import ResourceGenericPropertyId, ResourceObjectType
 
 from xknxeditor.namespaces.intermediate.hawk_configuration_data_t_features_feature_name import (
@@ -121,6 +125,8 @@ from .errors import (
     LoadStateError,
     LoadStateMachineInError,
     PropertyAccessRejected,
+    RestartDoubt,
+    RestartNotTaken,
     SegmentNotAllocated,
     ToolKeyNotTaken,
     TooManyEntries,
@@ -134,6 +140,7 @@ from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
 from .log_text import data_text
+from .long_frames import LongFrames
 from .master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
 from .preflight import (
@@ -148,12 +155,15 @@ from .preflight import (
 from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     FREE_ACCESS_KEY,
+    MEMORY_OVERHEAD,
+    MEMORY_SERVICE_FALLBACKS,
     PID_OBJECT_TYPE,
     PID_TABLE_REFERENCE,
     ApduRestriction,
     DeviceProgrammer,
     apdu_restriction,
     extended_object,
+    fallback_apdu_length,
     negotiated_apdu_length,
 )
 from .property_layout import STANDARD_WRITE_WIDTHS, property_width
@@ -657,6 +667,10 @@ class LoadProcedureRunner:
         ``full_controls`` is the application's full procedure when ``controls`` is a part of
         it (a partial one): a preflight tells the steps of the procedure from it (see
         :func:`_procedure_steps`), which the part alone may write only once.
+
+        ``memory_service_count`` caps the octets per standard memory service and with them the
+        APDU length of the whole session (see :func:`~.programmer.fallback_apdu_length`), for a
+        path that loses longer frames.
         """
         if programmer is None and connection_manager is None:
             raise DownloadError("provide a programmer or a connection manager")
@@ -676,6 +690,10 @@ class LoadProcedureRunner:
         self._property_captures: dict[tuple[int, int, int], bytes] = {}
         self.property_reads: dict[tuple[int, int, int], bytes] = {}
         self._memory_captures: dict[
+            tuple[LdCtrlMemAddrSpace | int | None, int], int
+        ] = {}
+        # What a failed attempt of the same download captured (see repeats).
+        self._earlier_memory_captures: dict[
             tuple[LdCtrlMemAddrSpace | int | None, int], int
         ] = {}
         self._enable_segment_write = True
@@ -699,6 +717,10 @@ class LoadProcedureRunner:
         # Object type of each object a control addressed by type.
         self._index_types: dict[int, int] = {}
         self.restarted = False
+        # Why the device may still need the restart at the end of the procedure, when it does.
+        self.restart_doubt: RestartDoubt | None = None
+        # The controls behind the one being executed.
+        self._following: Sequence[object] = ()
         # A Master Reset the device did not confirm: it may have been reset or not.
         self.reset_unconfirmed = False
         # A Master Reset is on its way to the device or was answered: it can't be called back.
@@ -737,7 +759,9 @@ class LoadProcedureRunner:
         # fallback); None keeps the programmer's APDU-derived default. Devices that take only
         # short memory services never get more.
         self._memory_services = memory_services(application)
+        self._fallback_count = memory_service_count
         self._memory_service_count = self._memory_services.cap(memory_service_count)
+        self._long_frames = LongFrames(self._apdu_overhead)
         # (legacy control filter, original error) -> mapped error; 0 is wildcard.
         self._error_mappings: dict[tuple[int, int], int] = {}
         self._unloaded: set[int] = set()
@@ -787,6 +811,14 @@ class LoadProcedureRunner:
         # The octets of the memory a control writes, reported while it runs (see run).
         self._memory_progress: Callable[[int, int], None] | None = None
 
+    def repeats(self, earlier: LoadProcedureRunner) -> None:
+        """This run repeats the download ``earlier`` failed in: what that read of the device's
+        memory to write it back stays, as the device may hold by now what ``earlier`` wrote in
+        between. The masks of BCU 1 and BCU 2 read the length of the address table, set it to 1
+        while they load, and write back what they read: read again, a length of 1 would stay,
+        and the device had no group addresses left."""
+        self._earlier_memory_captures = dict(earlier._memory_captures)
+
     async def run(
         self,
         progress: Callable[[int, int], None] | None = None,
@@ -804,7 +836,7 @@ class LoadProcedureRunner:
         in_scope = self.prevalidate()
         self._property_captures.clear()
         self.property_reads.clear()
-        self._memory_captures.clear()
+        self._memory_captures = dict(self._earlier_memory_captures)
         self._factory_registered.clear()
         self._fill_registered.clear()
         self._enable_segment_write = True
@@ -826,6 +858,7 @@ class LoadProcedureRunner:
         )
         for done, control in enumerate(in_scope, start=1):
             self._position = (done, total)
+            self._following = in_scope[done:]
             self._active_control = control
             if type(control).__name__ in _STATE_MUTATING_CONTROLS:
                 self.state_mutated = True
@@ -1356,6 +1389,52 @@ class LoadProcedureRunner:
             f"occurrence={getattr(control, 'occurrence', 0)}"
         )
 
+    @property
+    def lost_frame(self) -> int:
+        """The length of the long frame the run ended at because it got no answer, when shorter
+        ones carry the same, else 0 (see :class:`~.long_frames.LongFrames`)."""
+        return self._long_frames.lost
+
+    @property
+    def longest_frame(self) -> int:
+        """The longest APDU that got through to the device or back."""
+        return self._long_frames.longest
+
+    @property
+    def shortened(self) -> bool:
+        """Whether the run's ``memory_service_count`` made its frames shorter."""
+        return self._frame_sizes(self._fallback_count) != self._frame_sizes(None)
+
+    def shorter_memory_service_count(self, lost: int) -> int | None:
+        """The next of :data:`~.programmer.MEMORY_SERVICE_FALLBACKS` that makes frames shorter
+        than those of this run and than the ``lost`` one, ``None`` when none does."""
+        used = self._frame_sizes(self._fallback_count)
+        for count in MEMORY_SERVICE_FALLBACKS:
+            apdu, memory = self._frame_sizes(count)
+            # A secured session keeps its length, only its memory services get shorter.
+            longest = memory if self._apdu_overhead else apdu
+            if longest < lost and (apdu, memory) < used:
+                return count
+        return None
+
+    def _frame_sizes(self, count: int | None) -> tuple[int, int]:
+        """The APDU length of a session with the memory-service cap ``count`` and of its longest
+        memory service. The extended ones follow the session's length alone, unless the
+        device may fall back to the standard ones."""
+        apdu = self._session_apdu_length(count)
+        cap = self._memory_services.cap(count)
+        services = self._memory_services
+        if cap is None or (services.extended and not services.fallback):
+            return apdu, apdu
+        return apdu, min(apdu, cap + MEMORY_OVERHEAD + self._apdu_overhead)
+
+    def _session_apdu_length(self, count: int | None) -> int:
+        """The negotiated APDU length, lowered to what the memory-service cap ``count`` needs."""
+        length = self._negotiated_apdu or self._max_apdu_length
+        if count is None:
+            return length
+        return min(length, fallback_apdu_length(count, self._apdu_overhead))
+
     async def _bus(self) -> DeviceProgrammer:
         """Return the connected programmer, opening a connection if needed."""
         if self._programmer is not None:
@@ -1369,12 +1448,13 @@ class LoadProcedureRunner:
             raise DownloadError("no connection available")
         await self._await_restart_cooldown()
         logger.debug("opening device connection")
-        connection = await self._manager.open()
+        connection = self._long_frames.watch(await self._manager.open())
         self._programmer = DeviceProgrammer(
             connection,
-            max_apdu_length=self._max_apdu_length,
+            max_apdu_length=self._session_apdu_length(self._fallback_count),
             apdu_overhead=self._apdu_overhead,
         )
+        self._programmer.negotiated_apdu_length = self._max_apdu_length
         self._programmer.diagnostic_context = self._diagnostic_context()
         if self.application.program.mask_version == "MV-07B0":
             self._programmer.table_reference_width = 4
@@ -1433,7 +1513,8 @@ class LoadProcedureRunner:
                     # does not exist there; reading it times out.
                     self._negotiated_apdu = DEFAULT_MAX_APDU_LENGTH
                     self._apdu_restricted_by = ApduRestriction.DEVICE
-            programmer.max_apdu_length = self._negotiated_apdu
+            programmer.max_apdu_length = self._session_apdu_length(self._fallback_count)
+            programmer.negotiated_apdu_length = self._negotiated_apdu
             programmer.apdu_restricted_by = self._apdu_restricted_by
         if self._authorize_levels > 0:
             # Access protection is per connection, so authorize on every open (a
@@ -1904,8 +1985,18 @@ class LoadProcedureRunner:
             return
         if isinstance(control, LdCtrlRestart):
             programmer = await self._bus()
-            await programmer.restart()
-            self.restarted = True
+            try:
+                self.restart_doubt = await programmer.restart()
+                self.restarted = True
+            except RestartNotTaken as exc:
+                # What comes behind it relies on the restart; at the end everything is written.
+                if any(
+                    type(control).__name__ in _STATE_MUTATING_CONTROLS
+                    or isinstance(control, LdCtrlMasterReset)
+                    for control in self._following
+                ):
+                    raise
+                self.restart_doubt = exc
             # A Restart tears down the connection device-side; drop it and
             # arm the cooldown so the next control reconnects after a pause.
             await self._close()
@@ -1926,6 +2017,7 @@ class LoadProcedureRunner:
             # One that was refused or could not be sent changed nothing.
             self.reset_sent = self.state_mutated = True
             self.reset_unconfirmed = process_time is None
+            self.restart_doubt = None
             self.restarted = True
             # Like a Restart, the device drops the connection; additionally it
             # reports how long it stays unreachable, so honour that as the
@@ -2862,7 +2954,7 @@ class LoadProcedureRunner:
 
     def _factory_gap(self) -> int:
         """From which length a run of factory contents inside a write is left out."""
-        apdu = self._negotiated_apdu or self._max_apdu_length
+        apdu = self._session_apdu_length(self._fallback_count)
         return max(1, min(_FACTORY_MIN_GAP, apdu - 7))
 
     def _leave_factory_property(
@@ -3232,6 +3324,10 @@ class LoadProcedureRunner:
         programmer = await self._bus()
         if index in self._extended_targets:
             await self._ensure_property_width(index, control)
+        elif self.shortened and control.count > 1:
+            # Without the width of its elements the range is not split.
+            with contextlib.suppress(DownloadError, ManagementConnectionTimeout):
+                await self._ensure_property_width(index, control)
         width = self._property_width(index, control.prop_id) or 0
         extended = await self._extended_fits(index, control.prop_id)
         per_frame = (

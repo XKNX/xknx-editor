@@ -38,6 +38,7 @@ from .errors import (
     NoDeviceInProgrammingMode,
     OtherDeviceInProgrammingMode,
     ProgrammingModeStillOn,
+    RestartNotTaken,
 )
 from .partial import read_resource
 from .serial_numbers import SERIAL_NUMBER_LENGTH, suspicious_serial_number
@@ -302,13 +303,16 @@ async def write_unloaded_address(
             )
         except CommunicationError:
             # The device may have got it all the same.
-            with contextlib.suppress(ManagementConnectionError, CommunicationError):
+            with contextlib.suppress(
+                ManagementConnectionError, CommunicationError, RestartNotTaken
+            ):
                 await restart()
                 if not await nm_individual_address_read(xknx):
                     guard.addressed()
             raise
         guard.addressed()
-        with contextlib.suppress(ManagementConnectionError):
+        # Whether it left programming mode is checked below.
+        with contextlib.suppress(ManagementConnectionError, RestartNotTaken):
             await restart()
 
     # Without its restart it would stay in programming mode.

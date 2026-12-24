@@ -43,6 +43,12 @@ msgstr "この場所はネットワーク・ドライブ上にあります：\n{
 msgid "Use a Local Copy"
 msgstr "ローカル・コピーを使用"
 
+msgid "Folder Not Writable"
+msgstr "フォルダーに書き込めません"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "エディターはこのフォルダーに書き込めません：\n{folder}\n\nプロジェクト用に別のフォルダーを選択してください。"
+
 msgid "Two Versions of the Project"
 msgstr "プロジェクトの2つのバージョン"
 

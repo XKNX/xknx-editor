@@ -111,6 +111,52 @@ def test_edits_that_leave_the_addresses_alone_keep_both(tmp_path: Path) -> None:
         project.close()
 
 
+def test_a_new_or_deleted_address_keeps_the_other_entries(
+    project: ProjectService,
+) -> None:
+    created: list[int | None] = []
+    steps: dict[str, tuple[Callable[[], object], int]] = {
+        "create": (
+            lambda: created.append(project.create_group_address("1/1/3", "New")),
+            1,
+        ),
+        "delete": (
+            lambda: project.remove_group_address(project.group_address_ids("1/1/1")[0]),
+            0,
+        ),
+        "undo": (project.undo, 1),
+        "redo": (project.redo, 0),
+        "delete a group": (
+            lambda: project.remove_group_range(project.get_group_range_tree()[1].id),
+            0,
+        ),
+    }
+    for name, (step, made) in steps.items():
+        kept = project.group_addresses
+        before = {id(ga) for ga in kept}
+        step()
+        after = project.group_addresses
+        assert after is not kept and len(after) != len(kept), name
+        assert sum(id(ga) not in before for ga in after) == made, name
+        _check_current(project)
+
+
+def test_a_group_without_addresses_shows_in_the_tree_and_goes_again(
+    project: ProjectService,
+) -> None:
+    def groups() -> list[str]:
+        _check_current(project)
+        return sorted(group.name for group in project.get_group_range_tree())
+
+    before = groups()
+    empty = project.create_group_range(None, "Empty")
+    assert empty is not None and groups() == sorted([*before, "Empty"])
+    assert project.undo() and groups() == before
+    assert project.redo() and groups() == sorted([*before, "Empty"])
+    project.remove_group_range(empty)
+    assert groups() == before
+
+
 def test_only_the_entry_of_a_changed_address_is_made_again(tmp_path: Path) -> None:
     _catalog, project, _product = _project_with_device(tmp_path)
     try:
