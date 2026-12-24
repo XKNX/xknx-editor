@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 from editor_gui.device_info import application_version_text
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from editor_gui.settings import load_settings, save_settings
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     import httpx
@@ -548,21 +549,12 @@ class AlternativeCatalogClient:
                     path = self._cache_path()
                     try:
                         path.parent.mkdir(parents=True, exist_ok=True)
-                        import tempfile
-
-                        with tempfile.NamedTemporaryFile(
-                            dir=path.parent, delete=False
-                        ) as handle:
-                            temporary = Path(handle.name)
-                            try:
-                                with gzip.GzipFile(fileobj=handle, mode="wb") as zipped:
-                                    zipped.write(
-                                        json.dumps(cached, ensure_ascii=False).encode()
-                                    )
-                                handle.close()
-                                temporary.replace(path)
-                            finally:
-                                temporary.unlink(missing_ok=True)
+                        write_whole(
+                            path,
+                            gzip.compress(
+                                json.dumps(cached, ensure_ascii=False).encode()
+                            ),
+                        )
                     except OSError:
                         pass
                     self._etag = etag

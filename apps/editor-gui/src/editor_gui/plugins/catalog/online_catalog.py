@@ -31,8 +31,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypeGuard, cast
 
-from editor_gui.atomic_file import write_whole
 from editor_gui.languages import culture, ui_cultures
+from xknxeditor.proj.core.whole_file import write_whole
 
 DEFAULT_BASE_URL = "https://onlinecatalog.knx.org"
 MASTER_DATA_URL = "https://update.knx.org/data/XML/project-23/knx_master.xml"

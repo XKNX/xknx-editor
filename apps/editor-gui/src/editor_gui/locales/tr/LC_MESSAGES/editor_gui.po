@@ -387,6 +387,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "Orijinal dosyadaki {count} kurulum daha içe aktarılmadı ({files}). Bu kurulumun cihazları ve grup adresleri burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
 msgstr[1] "Orijinal dosyadaki {count} kurulum daha içe aktarılmadı ({files}). Bu kurulumların cihazları ve grup adresleri burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "Orijinal dosyadaki {count} cihaz içe aktarılmadı ({devices}). Burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
+msgstr[1] "Orijinal dosyadaki {count} cihaz içe aktarılmadı ({devices}). Burada ve her dışa aktarmada eksiktir. Orijinal dosyayı saklayın."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} cihaz, okunamayan bazı verileri olmadan içe aktarıldı ({devices}). Programlamadan önce kontrol edin."
+msgstr[1] "{count} cihaz, okunamayan bazı verileri olmadan içe aktarıldı ({devices}). Programlamadan önce kontrol edin."
+
 msgid "For example: {examples}"
 msgstr "Örneğin: {examples}"
 
@@ -641,6 +651,12 @@ msgstr "İşlemler tamamlanmadı"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Bus üzerinde hâlâ çalışan veya bekleyen işlemler var. Şimdi çıkarsanız süren indirme yarıda kesilir ve cihaz yalnızca kısmen yüklenmiş kalabilir; bekleyen işlemler ise silinir."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Hâlâ çalışan görevler var. Şimdi çıkarsanız iptal edilirler; iptal edilemeyenler önce tamamlanır:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Bu görevler bitince düzenleyici kapanır. Bitmeyen bir görev bir süre sonra kesilir."
 
 msgid "Exit Anyway"
 msgstr "Yine de çık"
@@ -954,8 +970,14 @@ msgstr "Donanım"
 msgid "Registered"
 msgstr "Kayıtlı"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} zaten katalogdaydı, yeni bir şey içe aktarılmadı"
+msgid "No products found in {name}, nothing was imported"
+msgstr "{name} içinde ürün bulunamadı, hiçbir şey içe aktarılmadı"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name} içe aktarılamadı: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "İçe aktarılmayan dosyalar ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Ürün Kataloğu İçe Aktarma"
@@ -1310,6 +1332,15 @@ msgstr "Başka Birini Başlat"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "O XKNX Editor bu arada kapandı."
+
+msgid "That XKNX Editor does not answer."
+msgstr "O XKNX Editor yanıt vermiyor."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name}, hattaki işlemler bittiğinde açılacak."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Aynı anda yalnızca bir proje açık olabileceği için açılmadı: {names}"
 
 msgid "Project Already Open"
 msgstr "Proje Zaten Açık"

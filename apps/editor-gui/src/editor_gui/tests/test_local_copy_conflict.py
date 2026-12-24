@@ -47,7 +47,7 @@ class _App:
                 location_needs_local_copy=lambda _path: False,
             ),
             "_bg_thread": None,
-            "_run_bg": lambda _text, work: work(),
+            "_run_bg": lambda _text, work, **_options: work(),
             "_prepare_views": lambda: None,
             "_add_recent": lambda _path: None,
             "_require_password_if_secure": lambda: None,

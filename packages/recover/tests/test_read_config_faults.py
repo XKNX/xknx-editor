@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from _read_device import (
@@ -34,7 +34,8 @@ from _read_device import (
     system_300,
     system_b,
 )
-from xknx.exceptions import ManagementConnectionError
+from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
+from xknx.telegram import Telegram
 from xknx.telegram.apci import (
     APCI,
     MemoryRead,
@@ -44,7 +45,11 @@ from xknx.telegram.apci import (
 
 import xknxeditor.download.programmer as programmer_module
 from xknxeditor.download import DeviceProgrammer
-from xknxeditor.download.errors import SegmentNotAllocated, VerificationError
+from xknxeditor.download.errors import (
+    LoadStateError,
+    SegmentNotAllocated,
+    VerificationError,
+)
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 from xknxeditor.namespaces.intermediate.load_procedures_t import LoadProcedures
 from xknxeditor.namespaces.intermediate.load_procedures_t_load_procedure import (
@@ -53,6 +58,7 @@ from xknxeditor.namespaces.intermediate.load_procedures_t_load_procedure import 
 from xknxeditor.recover import devices_from_snapshot, snapshots_json
 from xknxeditor.recover.read_config import (
     RawGroupCommunication,
+    absent_properties,
     read_group_communication,
     read_object_indices,
     read_parameter_memory,
@@ -295,6 +301,89 @@ async def test_a_recovered_device_and_its_snapshot_name_what_was_not_read() -> N
     assert device.unread == (f"memory segment {RELATIVE}",)
     (again,) = devices_from_snapshot(snapshots_json([device]))
     assert again.unread == device.unread
+
+
+_PROPERTY_READ = PropertyValueRead(object_index=4, property_id=201)
+_PROPERTY_DESCRIPTION = PropertyDescriptionRead(object_index=4, property_id=201)
+
+
+async def _recovered(contents: Contents, *disturbed: tuple[APCI, Fault]) -> Any:
+    """What ``recover_device`` tells of a device that meets each of ``disturbed``."""
+    device = Device(contents)
+    answer = device.request
+
+    async def request(payload: APCI, expected: type[APCI] | None) -> Telegram:
+        for refused, fault in disturbed:
+            if payload == refused:
+                if fault is Fault.NO_ANSWER:
+                    raise ManagementConnectionTimeout("no response received")
+                return await Device(contents, 1, fault).request(payload, expected)
+        return await answer(payload, expected)
+
+    device.request = request
+    assert contents.application is not None
+    return await recover_device(
+        DeviceProgrammer(device), contents.application, address="1.1.5"
+    )
+
+
+async def test_a_property_the_device_does_not_have_is_not_missing() -> None:
+    whole = await _recovered(system_b())
+    assert (whole.unread, whole.property_values) == ((), {PROPERTY: PROPERTY_VALUE})
+    contents = system_b()
+    del contents.properties[4, 201]
+    device = await _recovered(contents)
+    assert (device.unread, device.property_values) == ((), {})
+    # Another part it does not give is still named.
+    contents.properties[4, 7] = (4, bytes(4))
+    contents.properties[4, 5] = (1, b"\x00")
+    assert (await _recovered(contents)).unread == (f"memory segment {RELATIVE}",)
+
+
+async def test_a_property_the_device_protects_is_named() -> None:
+    device = await _recovered(system_b(), (_PROPERTY_READ, Fault.ACCESS_DENIED))
+    assert device.unread == (_PROPERTY_NAME,)
+    # One read in part is there: nobody asks whether it is.
+    count = PropertyValueRead(object_index=4, property_id=201, count=1, start_index=0)
+    device = await _recovered(system_b(), (count, Fault.ACCESS_DENIED))
+    assert device.unread == (f"{_PROPERTY_NAME} after octet 1",)
+
+
+async def test_a_device_that_does_not_describe_its_properties_is_recovered() -> None:
+    contents = system_b()
+    del contents.properties[4, 201]
+    device = await _recovered(contents, (_PROPERTY_DESCRIPTION, Fault.NO_ANSWER))
+    assert device.unread == (_PROPERTY_NAME,)
+    assert len(device.links) == 44
+
+
+async def test_a_property_is_absent_with_its_object() -> None:
+    """Of properties addressed by the type of their object: one there, one the object does not
+    have, one of an object the device does not have."""
+    refused = {
+        "there": (None, 3, 0, 201),
+        "no property": (None, 3, 0, 202),
+        "no object": (None, 50001, 0, 201),
+        "no second object": (None, 3, 1, 201),
+    }
+    contents = system_b()
+    programmer = DeviceProgrammer(Device(contents))
+    assert await absent_properties(programmer, refused) == set(refused) - {"there"}
+    # The object at index 4 does not tell its type: what is there or behind it is not known.
+    types = PropertyValueRead(object_index=4, property_id=1, count=1, start_index=1)
+    probe = Device(contents)
+    with pytest.raises(LoadStateError):
+        await DeviceProgrammer(probe).locate_object(50001)
+    step = probe.requests.index(types) + 1
+    programmer = DeviceProgrammer(Device(contents, step, Fault.ACCESS_DENIED))
+    assert await absent_properties(programmer, refused) == set()
+
+
+async def test_an_object_past_the_one_octet_index_is_not_known_to_be_absent() -> None:
+    device = Device(system_b())
+    index = programmer_module.extended_object_index(3, 1)
+    assert not await DeviceProgrammer(device).lacks_property(index, 201)
+    assert device.requests == []
 
 
 async def test_fewer_elements_than_asked_for_do_not_move_the_next_ones() -> None:

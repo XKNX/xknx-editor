@@ -189,13 +189,13 @@ def test_a_cache_that_cannot_be_written_keeps_the_one_before(
     path = _cache(tmp_path)
     before = path.read_bytes()
 
-    def disk_full(self: gzip.GzipFile, _data: bytes) -> int:
+    def disk_full(_path: Path, _data: bytes) -> int:
         raise OSError("disk full")
 
     changed = index()
     changed["entries"][0]["name"] = "New"
     c = client(tmp_path, lambda _r: httpx.Response(200, json=changed))
-    monkeypatch.setattr(gzip.GzipFile, "write", disk_full)
+    monkeypatch.setattr(Path, "write_bytes", disk_full)
     assert c.refresh()["error"] == ""
     assert c.search("New")[1] == 1
     assert path.read_bytes() == before

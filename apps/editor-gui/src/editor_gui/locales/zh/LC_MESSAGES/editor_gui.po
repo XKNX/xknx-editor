@@ -386,6 +386,14 @@ msgid "{count} more installation of the original file was not imported ({files})
 msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
 msgstr[0] "原始文件中另有 {count} 个安装未导入（{files}）。其设备和组地址在此处以及所有导出中都会缺失。请保留原始文件。"
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "原始文件中有 {count} 个设备未导入（{devices}）。它们在此处以及所有导出中都会缺失。请保留原始文件。"
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "有 {count} 个设备导入时缺少部分无法读取的数据（{devices}）。请在编程前检查。"
+
 msgid "For example: {examples}"
 msgstr "例如：{examples}"
 
@@ -640,6 +648,12 @@ msgstr "操作尚未完成"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "总线上仍有正在运行或等待的操作。如果现在退出，正在进行的下载会中途停止，设备可能只加载了一部分，等待中的操作将被丢弃。"
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "仍有任务正在运行。如果现在退出，这些任务将被取消；无法取消的任务会先完成："
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "这些任务结束后，编辑器将退出。一直不结束的任务会在一段时间后被中断。"
 
 msgid "Exit Anyway"
 msgstr "仍然退出"
@@ -953,8 +967,14 @@ msgstr "硬件"
 msgid "Registered"
 msgstr "已注册"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} 已在产品目录中，未导入新内容"
+msgid "No products found in {name}, nothing was imported"
+msgstr "在 {name} 中未找到产品，未导入任何内容"
+
+msgid "Import of {name} failed: {error}"
+msgstr "导入 {name} 失败：{error}"
+
+msgid "Files not imported ({count}):"
+msgstr "未导入的文件（{count}）："
 
 msgid "Product Catalog Import"
 msgstr "产品目录导入"
@@ -1309,6 +1329,15 @@ msgstr "再启动一个"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "该 XKNX Editor 已在此期间结束。"
+
+msgid "That XKNX Editor does not answer."
+msgstr "该 XKNX Editor 没有响应。"
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "总线上的操作结束后将打开 {name}。"
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "未打开，因为同一时间只能打开一个项目：{names}"
 
 msgid "Project Already Open"
 msgstr "项目已打开"

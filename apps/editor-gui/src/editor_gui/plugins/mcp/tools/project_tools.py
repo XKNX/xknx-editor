@@ -13,7 +13,12 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    require_project,
+    write_file,
+)
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
     Name,
@@ -488,7 +493,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 require_device(project, node_id, device_address).node_id
             )
         )
-        Path(path).write_bytes(data)
+        write_file(path, data)
         return {"path": path, "bytes": len(data)}
 
     @tool("write")
@@ -523,7 +528,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 require_device(project, node_id, device_address).node_id
             )
         )
-        Path(path).write_bytes(data)
+        write_file(path, data)
         return {"path": path, "bytes": len(data)}
 
     @tool("read")
@@ -685,9 +690,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         if symbol is None:
             raise ToolError("No symbol pixels available in this slot")
-        Path(path).write_bytes(
-            export_symbol_image(bytes.fromhex(symbol["grayscale_hex"]))
-        )
+        write_file(path, export_symbol_image(bytes.fromhex(symbol["grayscale_hex"])))
         return {"path": path}
 
     def _line_id(address: str) -> int:
@@ -2043,10 +2046,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     f"device {device.node_id} has no triton LCD configuration to export"
                 )
-            try:
-                Path(path).write_bytes(data)
-            except OSError as exc:
-                raise ToolError(f"cannot write {path!r}: {exc}") from exc
+            write_file(path, data)
             return {"path": path, "bytes": len(data)}
 
         return ctx.run_locked(_export)

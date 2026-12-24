@@ -24,6 +24,7 @@ from xknxeditor.datasecure import (
     serialize_keyring,
 )
 from xknxeditor.datasecure.files.knx_keyring import InterfaceType, Keyring
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
@@ -109,7 +110,7 @@ class KeyringService:
             created=self._created,
             new_created=new_created,
         )
-        path.write_bytes(serialize_keyring(converted))
+        write_whole(path, serialize_keyring(converted))
         self._log.info("keyring exported", path=str(path))
 
     def clear(self) -> None:

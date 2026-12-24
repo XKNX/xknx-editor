@@ -387,6 +387,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} instalim tjetër i skedarit origjinal nuk u importua ({files}). Pajisjet dhe adresat e tij të grupit mungojnë këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
 msgstr[1] "{count} instalime të tjera të skedarit origjinal nuk u importuan ({files}). Pajisjet dhe adresat e tyre të grupit mungojnë këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} pajisje e skedarit origjinal nuk u importua ({devices}). Ajo mungon këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
+msgstr[1] "{count} pajisje të skedarit origjinal nuk u importuan ({devices}). Ato mungojnë këtu dhe në çdo eksport. Ruajeni skedarin origjinal."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} pajisje u importua pa një pjesë të të dhënave të saj, që nuk mund të lexohej ({devices}). Kontrollojeni para se ta programoni."
+msgstr[1] "{count} pajisje u importuan pa një pjesë të të dhënave të tyre, që nuk mund të lexohej ({devices}). Kontrollojini para se t'i programoni."
+
 msgid "For example: {examples}"
 msgstr "Për shembull: {examples}"
 
@@ -641,6 +651,12 @@ msgstr "Veprimet nuk kanë përfunduar"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Në bus ka ende veprime në ekzekutim ose në pritje. Nëse dilni tani, programimi në vazhdim ndërpritet në mes dhe pajisja mund të mbetet e ngarkuar vetëm pjesërisht, ndërsa veprimet në pritje hidhen poshtë."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ka ende detyra në ekzekutim. Nëse dilni tani, ato anulohen ose, nëse nuk mund të anulohen, përfundohen më parë:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Redaktori mbyllet sapo këto detyra të kenë përfunduar. Një detyrë që nuk përfundon ndërpritet pas pak."
 
 msgid "Exit Anyway"
 msgstr "Dil gjithsesi"
@@ -954,8 +970,14 @@ msgstr "Hardueri"
 msgid "Registered"
 msgstr "Regjistrimi"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} ishte tashmë në katalog, nuk u importua asgjë e re"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nuk u gjet asnjë produkt në {name}, nuk u importua asgjë"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importimi i {name} dështoi: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Skedarë të paimportuar ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Importimi i katalogut të produkteve"
@@ -1310,6 +1332,15 @@ msgstr "Nis një tjetër"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ndërkohë, ai XKNX Editor është mbyllur."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Ai XKNX Editor nuk përgjigjet."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} hapet sapo të përfundojnë operacionet në bus."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nuk u hap, sepse vetëm një projekt mund të jetë i hapur në të njëjtën kohë: {names}"
 
 msgid "Project Already Open"
 msgstr "Projekti është tashmë i hapur"

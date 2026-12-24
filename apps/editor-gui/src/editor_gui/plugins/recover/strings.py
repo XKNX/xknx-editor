@@ -301,6 +301,60 @@ class RecoverStrings:
         return _("Recovered (incomplete)")
 
     @property
+    def STATE_UNREAD(self) -> str:
+        return _("Recovered (parts not read)")
+
+    @property
+    def DETAIL_UNREAD(self) -> str:
+        return _("Could not be read: %(what)s")
+
+    @property
+    def UNREAD_GROUP_ADDRESSES(self) -> str:
+        return _("group addresses")
+
+    @property
+    def UNREAD_LINKS(self) -> str:
+        return _("links of the group objects")
+
+    @property
+    def UNREAD_FLAGS(self) -> str:
+        return _("flags of the group objects")
+
+    @property
+    def UNREAD_MEMORY(self) -> str:
+        return _("settings in memory area %(name)s")
+
+    @property
+    def UNREAD_PROPERTY(self) -> str:
+        return _("settings in property %(property)s of object %(object)s")
+
+    @property
+    def UNREAD_PROPERTY_OF_TYPE(self) -> str:
+        return _(
+            "settings in property %(property)s of object type %(type)s, no. %(number)d"
+        )
+
+    @property
+    def UNREAD_IN_PART(self) -> str:
+        return _("%(part)s (in part)")
+
+    def UNREAD_MORE(self, count: int) -> str:
+        return _.plural(
+            "%(count)d more part",
+            "%(count)d more parts",
+            count,
+        )
+
+    def ADDED_UNREAD(self, count: int) -> str:
+        return _.plural(
+            "%(count)d device was added without the parts that could not be read; they are "
+            "named in the Result column.",
+            "%(count)d devices were added without the parts that could not be read; they are "
+            "named in the Result column.",
+            count,
+        )
+
+    @property
     def SEARCH_EFFORT(self) -> str:
         return _("Search Effort")
 
