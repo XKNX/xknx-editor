@@ -406,7 +406,8 @@ async def test_the_group_monitor_records_a_real_loss_once() -> None:
         assert plugin.connected, plugin._error_message
         plugin._interface._interface.auto_reconnect_wait = 0.01
         await server.stop()
-        await until(lambda: reports.count(False) >= 5)
+        # On Windows, each attempt to reach the closed port takes 2 s.
+        await until(lambda: reports.count(False) >= 3, timeout=20)
         server = await _tunnelling_server(port)
         await until(lambda: reports[-1], timeout=10)
         for kind in LINK_LAYER_KINDS:
