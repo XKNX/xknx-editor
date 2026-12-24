@@ -326,15 +326,13 @@ class GroupLinksMixin(Declared):
             return []
         grouped = self._grouped_addresses()
         if self._ga_cache is None or self._ga_cache[0] is not grouped:
+            # An edit leaves the entries it does not change the same objects.
             before, shown = self._ga_cache or ([], [])
-            if len(before) == len(grouped):
-                # An edit leaves the entries it does not change the same objects.
-                listed = [
-                    known if entry is old else _shown_group_address(entry[1])
-                    for entry, old, known in zip(grouped, before, shown, strict=True)
-                ]
-            else:
-                listed = [_shown_group_address(g) for _range_id, g in grouped]
+            known = {id(entry): ga for entry, ga in zip(before, shown, strict=True)}
+            listed = [
+                known.get(id(entry)) or _shown_group_address(entry[1])
+                for entry in grouped
+            ]
             self._ga_cache = (grouped, listed)
         return self._ga_cache[1]
 
