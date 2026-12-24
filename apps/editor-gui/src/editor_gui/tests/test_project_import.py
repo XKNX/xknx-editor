@@ -508,7 +508,8 @@ def test_a_file_that_cannot_be_put_back_is_kept_and_named(
         app.wait()
     (kept,) = [p for p in tmp_path.iterdir() if p.name.endswith(".old")]
     assert kept.read_bytes() == before
-    assert str(kept) in _logged(app)
+    # The log shows the payload as a dict, which doubles the backslashes of a Windows path.
+    assert str(kept) in _logged(app).replace("\\\\", "\\")
     assert app.state() == app.untouched
 
 
