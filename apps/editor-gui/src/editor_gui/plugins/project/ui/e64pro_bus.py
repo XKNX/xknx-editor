@@ -100,7 +100,9 @@ class BusView:
                     device,
                     plan.expected,
                     generation,
-                    operation,
+                    project.dali_lamps.renumbering(device.node_id, 0, operation)
+                    if action in ("replace", "restore")
+                    else operation,
                     identifies=plan.identifies,
                 ),
                 0,

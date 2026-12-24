@@ -18,6 +18,7 @@ if TYPE_CHECKING:
         revision_cached,
         revision_cached_by_args,
     )
+    from editor_gui.dali_lamps import LampNumbers
     from editor_gui.device import (
         ComObject,
         Device,
@@ -105,6 +106,7 @@ class Declared:
         _comment_cache: dict[tuple[str, int, str], tuple[int, str | None]]
         _comment_target: tuple[str, int] | None
         _dali_reports: dict[tuple[int, int], tuple[str, str, DiagnosticReport]]
+        dali_lamps: LampNumbers
         _device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]]
         _dynui_idle: dict[int, Device]
         _dynui_keep: int

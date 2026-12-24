@@ -15,6 +15,7 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.gira_dali import parse_group_list
 from editor_gui.gira_gateway import (
+    RENUMBERING,
     GiraGatewayImportResult,
     configuration,
     device_profile,
@@ -137,6 +138,8 @@ class _State:
     error: str = ""
     result: str = ""
     scan: GiraGatewayBusState | None = None
+    # The version of the lamps' numbers (``LampNumbers``) the scan was made for.
+    scan_version: int = 0
     pending: str = ""
     revision: int = -1
     loaded_ecg: int = 0
@@ -200,6 +203,14 @@ class GiraGatewayPanel:
         self._states = {k: v for k, v in self._states.items() if k[0] == key[0]}
         return self._states.setdefault(key, _State(profile=device_profile(device)))
 
+    def _outdated(self, device: Device, state: _State) -> bool:
+        """Whether the lamps may have other numbers than the scan says: a search was started
+        over MCP, or one did not finish."""
+        return (
+            state.scan is not None
+            and self.project.dali_lamps.version(device.node_id, 0) != state.scan_version
+        )
+
     def _edit(self, state: _State, edit: Callable[[_State], object]) -> None:
         """Run ``edit`` with what the window shows. If it needs an approval, that is for these
         values, whatever is entered or selected before the answer."""
@@ -225,6 +236,8 @@ class GiraGatewayPanel:
         value: int = 0,
         delete_names: bool = False,
     ) -> None:
+        if action == "program_groups" and self._outdated(device, state):
+            return  # a search ran while the question was open; the window asks for a scan
         try:
             operation = prepare_bus_operation(
                 device,
@@ -245,14 +258,26 @@ class GiraGatewayPanel:
         state.error = ""
         generation = self.project.generation
         expected = configuration(device)
+        lamps = self.project.dali_lamps
+        run_operation = operation.execute
+        if action == "program_groups":  # they are written by ECG number
+            run_operation = lamps.expecting(
+                device.node_id, 0, lamps.version(device.node_id, 0), run_operation
+            )
 
         async def execute_gateway(gateway: GiraGateway) -> object:
+            version = (
+                lamps.changed(device.node_id, 0)
+                if action in RENUMBERING
+                else lamps.version(device.node_id, 0)
+            )
             try:
-                result = await operation.execute(gateway)
+                result = await run_operation(gateway)
                 with self._lock:
                     if generation == self.project.generation:
                         if isinstance(result, GiraGatewayBusState):
                             state.scan = result
+                            state.scan_version = version
                             state.scan_values = expected
                         elif action == "scene_read":
                             state.scene_readback = (
@@ -1245,7 +1270,12 @@ class GiraGatewayPanel:
         ):
             if state.profile.classic and action in ("program_addresses", "reset"):
                 continue
-            if imgui.button(label.removesuffix("…")):
+            imgui.begin_disabled(
+                action == "program_groups" and self._outdated(device, state)
+            )
+            clicked = imgui.button(label.removesuffix("…"))
+            imgui.end_disabled()
+            if clicked:
                 if action == "scan":
                     self._bus(device, state, action)
                 else:
@@ -1389,7 +1419,9 @@ class GiraGatewayPanel:
                 )
             imgui.end_disabled()
         scan = state.scan
-        if scan is not None:
+        if scan is not None and self._outdated(device, state):
+            imgui.text_wrapped(S.DALI_SCAN_OUTDATED)
+        elif scan is not None:
             imgui.text_unformatted(
                 f"{S.GIRA_DALI_BUS_PROJECT_ID}: {scan.project_id.hex()}"
             )

@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui.concurrency import raise_on_refusal
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import Device
 from editor_gui.identifying import IdentifyingOperation
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
@@ -124,7 +125,7 @@ _MAX_LEVEL = 255
 # The operations that change neither the gateway nor the DALI bus.
 _READS = frozenset({"scan", "read-templates"})
 # The operations that may give the lamps new addresses. Until the scan that ends them is through,
-# the scan shown before may name other lamps.
+# the scans made before, here or by MCP, may name other lamps.
 _READDRESSES = frozenset({"new-install", "post-install", "replace"})
 
 
@@ -211,6 +212,7 @@ def _blink(slot: int, start: bool) -> IdentifyingOperation[MdtDaliCommissioner, 
 @dataclass
 class _Programmed:
     scan: DaliBusState
+    version: int  # of the lamps' numbers, as in ``_DeviceUi``
     assignments: list[EcgAssignment]
     scenes: list[Scene]
     # The gateway's scene tables, read after the write when the project has no blob yet.
@@ -232,8 +234,8 @@ class _DeviceUi:
     group_edits: dict[int, int] = field(default_factory=dict[int, int])  # slot -> group
     # The group edits the last scan dropped, as it found another lamp there or none.
     lost_edits: dict[int, int] = field(default_factory=dict[int, int])
-    # The lamps may have other addresses than ``scan`` says: an installation did not finish.
-    outdated: bool = False
+    # The version of the lamps' numbers (``LampNumbers``) that ``scan`` was made for.
+    version: int = 0
     scene_sel: int = 0  # scene currently being edited
     scene_edits: dict[int, dict[int, int]] = field(
         default_factory=dict[int, "dict[int, int]"]
@@ -269,6 +271,20 @@ class DaliCommissioningPanel:
     )
     _lock: threading.Lock = field(default_factory=threading.Lock)
     _project: ProjectService | None = None
+    _own_lamps: LampNumbers = field(default_factory=LampNumbers)
+
+    @property
+    def _lamps(self) -> LampNumbers:
+        """The lamps' numbers, shared with the other windows and MCP."""
+        return self._own_lamps if self._project is None else self._project.dali_lamps
+
+    def _outdated(self, device: Device, channel: int, state: _DeviceUi) -> bool:
+        """Whether the lamps may have other addresses than the scan says: an installation was
+        started elsewhere (MCP, the e64 Pro window), or one did not finish."""
+        return (
+            state.scan is not None
+            and self._lamps.version(device.node_id, channel) != state.version
+        )
 
     def _key(self, device: Device) -> tuple[int, str]:
         generation = self._generation()
@@ -320,7 +336,12 @@ class DaliCommissioningPanel:
             state.run += 1
             run = state.run
         programmed = (
-            _Programmed(copy.deepcopy(state.scan), assignments or [], scenes or [])
+            _Programmed(
+                copy.deepcopy(state.scan),
+                state.version,
+                assignments or [],
+                scenes or [],
+            )
             if state.scan is not None and (assignments or scenes)
             else None
         )
@@ -328,7 +349,9 @@ class DaliCommissioningPanel:
             op = reading_gateway_scenes(
                 self._project, device, channel, op, programmed.gateway_scenes
             )
-        wrapped = self._wrap(state, label, op, store_scan, programmed)
+        wrapped = self._wrap(
+            state, label, op, store_scan, (device.node_id, channel), programmed
+        )
         if isinstance(op, GuardedDaliOperation):
             wrapped = replace(op, execute=wrapped)
         elif isinstance(op, IdentifyingOperation):
@@ -373,12 +396,18 @@ class DaliCommissioningPanel:
         label: str,
         op: Callable[[MdtDaliCommissioner], Awaitable[object]],
         store_scan: bool,
+        line: tuple[int, int],
         programmed: _Programmed | None = None,
     ) -> Callable[[MdtDaliCommissioner], Awaitable[object]]:
+        lamps = self._lamps
+        if programmed is not None:
+            # An installation may run while this waits in the queue.
+            op = lamps.expecting(*line, programmed.version, op)
+
         async def runner(commissioner: MdtDaliCommissioner) -> object:
             if label in _READDRESSES:
-                with self._lock:
-                    state.outdated = True
+                lamps.changed(*line)
+            version = lamps.version(*line)
             try:
                 result = await op(commissioner)
             except Exception as exc:  # surface any bus/protocol error in the UI
@@ -397,7 +426,7 @@ class DaliCommissioningPanel:
                     for slot in st.lost_edits:
                         del st.group_edits[slot]
                     st.scan = result
-                    st.outdated = False
+                    st.version = version
                 if programmed is not None:
                     groups = {a.slot: a.group_index for a in programmed.assignments}
                     for scan in (programmed.scan, st.scan):
@@ -482,7 +511,7 @@ class DaliCommissioningPanel:
         if not connected:
             state.pending = ""  # a question that was open is not asked again later
             imgui.text_disabled(S.DALI_CONNECT_HINT)
-            self._render_outcome(state)
+            self._render_outcome(state, self._outdated(device, channel, state))
             return
 
         read_only = profile is not None and profile.read_only
@@ -519,7 +548,8 @@ class DaliCommissioningPanel:
         if busy:
             running = S.DALI_RUNNING.format(task=_task_text(busy))
             imgui.text_disabled(f"{running}  ({progress})" if progress else running)
-        self._render_outcome(state)
+        outdated = self._outdated(device, channel, state)
+        self._render_outcome(state, outdated)
 
         self._render_confirm(device, key)
         if state.templates is not None:
@@ -536,13 +566,15 @@ class DaliCommissioningPanel:
         if scan.firmware is not None:
             version = ".".join(str(x) for x in scan.firmware)
             imgui.text_disabled(S.DALI_FIRMWARE.format(version=version))
+        # Nothing is programmed from an old scan; its edits wait for the next one.
+        blocked = bool(busy) or outdated
         self._render_ecg_table(
-            device, scan, state, busy=bool(busy), read_only=read_only
+            device, scan, state, busy=bool(busy), blocked=blocked, read_only=read_only
         )
         if not read_only:
-            self._render_scenes(scan, state, busy=bool(busy))
+            self._render_scenes(scan, state, blocked=blocked)
 
-    def _render_outcome(self, state: _DeviceUi) -> None:
+    def _render_outcome(self, state: _DeviceUi, outdated: bool) -> None:
         """Why the last operation did not finish, and what that means for the tables."""
         if state.busy:
             return
@@ -555,7 +587,7 @@ class DaliCommissioningPanel:
             imgui.text_wrapped(reason)
             imgui.pop_style_color()
         warnings: list[str] = []
-        if state.outdated and state.scan is not None:
+        if outdated:
             warnings.append(S.DALI_SCAN_OUTDATED)
         if state.lost_edits:
             names = _group_items()
@@ -809,8 +841,9 @@ class DaliCommissioningPanel:
             )
 
     def _start_program_groups(self, device: Device, key: tuple[int, str]) -> None:
-        st = self._state(key, self._current_channel(key))
-        if st.scan is None or st.outdated:
+        channel = self._current_channel(key)
+        st = self._state(key, channel)
+        if st.scan is None or self._outdated(device, channel, st):
             return
         assignments = _assignments_from(st.scan, st.group_edits)
         if not assignments:
@@ -824,8 +857,9 @@ class DaliCommissioningPanel:
         )
 
     def _start_program_scenes(self, device: Device, key: tuple[int, str]) -> None:
-        st = self._state(key, self._current_channel(key))
-        if st.scan is None:
+        channel = self._current_channel(key)
+        st = self._state(key, channel)
+        if st.scan is None or self._outdated(device, channel, st):
             return
         scenes = _scenes_from(st.scene_edits, _groups_in_use(st.scan, st.group_edits))
         if not scenes:
@@ -845,6 +879,7 @@ class DaliCommissioningPanel:
         state: _DeviceUi,
         *,
         busy: bool,
+        blocked: bool,
         read_only: bool,
     ) -> None:
         present = scan.present_ecgs
@@ -923,13 +958,13 @@ class DaliCommissioningPanel:
             return
 
         changed = any(ecg.slot in state.group_edits for ecg in present)
-        imgui.begin_disabled(busy or state.outdated or not changed)
+        imgui.begin_disabled(blocked or not changed)
         if imgui.button(S.DALI_PROGRAM_GROUPS):
             state.pending = "groups"
         imgui.end_disabled()
 
     def _render_scenes(
-        self, scan: DaliBusState, state: _DeviceUi, *, busy: bool
+        self, scan: DaliBusState, state: _DeviceUi, *, blocked: bool
     ) -> None:
         groups_in_use = _groups_in_use(scan, state.group_edits)
         imgui.separator()
@@ -985,7 +1020,7 @@ class DaliCommissioningPanel:
                 levels[group] = max(0, min(_MAX_LEVEL, value))
 
         planned = _scenes_from(state.scene_edits, groups_in_use)
-        imgui.begin_disabled(busy or not planned)
+        imgui.begin_disabled(blocked or not planned)
         if imgui.button(S.DALI_PROGRAM_SCENES):
             state.pending = "scenes"
         imgui.end_disabled()

@@ -44,10 +44,12 @@ GroupChoice = int | Literal["single", "unassigned"]
 
 @dataclass
 class _Channel:
-    """The last scan of one DALI channel, and the application the gateway had then."""
+    """The last scan of one DALI channel, with the application the gateway had then and the
+    version of the lamps' numbers (``LampNumbers``)."""
 
-    scan: DaliBusState | None = None
-    app_id: str | None = None
+    scan: DaliBusState
+    app_id: str | None
+    version: int
 
 
 def _group_value(group_index: int) -> int | str | None:
@@ -476,28 +478,49 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).decode("utf-8"),
         }
 
-    def _keep_scan(device: Device, channel: int, scan: DaliBusState) -> None:
+    def _keep_scan(
+        device: Device, channel: int, scan: DaliBusState, version: int
+    ) -> None:
         channels[device.node_id, channel] = _Channel(
-            scan, device.app.id if device.app is not None else None
+            scan, device.app.id if device.app is not None else None, version
         )
 
     def _last_scan(device: Device, channel: int) -> DaliBusState | None:
-        """The channel's scan, unless the gateway got another application since."""
+        """The channel's scan, unless the gateway got another application since or its lamps may
+        have got other numbers, here or in the window."""
         state = channels.get((device.node_id, channel))
         app_id = device.app.id if device.app is not None else None
-        return state.scan if state is not None and state.app_id == app_id else None
+        version = ctx.api.project.dali_lamps.version(device.node_id, channel)
+        if state is None or (state.app_id, state.version) != (app_id, version):
+            return None
+        return state.scan
 
-    def _readdressing(
-        device: Device, channel: int, op: Callable[[Any], Awaitable[Any]]
-    ) -> Callable[[Any], Awaitable[Any]]:
-        """``op``, which may give the lamps new addresses: the scan before it no longer counts,
-        also when ``op`` fails or is canceled midway."""
+    def _scanning[T](
+        device: Device,
+        channel: int,
+        op: Callable[[Any], Awaitable[T]],
+        *,
+        renumbers: bool = False,
+    ) -> Callable[[Any], Awaitable[tuple[T, int]]]:
+        """``op``, whose result has a scan, with the version of the lamps' numbers the scan is
+        for. ``renumbers``: ``op`` may give the lamps other numbers, so older scans no longer
+        count, also when it fails or is canceled midway."""
+        lamps = ctx.api.project.dali_lamps
+        line = device.node_id, channel
 
-        async def run(commissioner: Any) -> Any:
-            channels.pop((device.node_id, channel), None)
-            return await op(commissioner)
+        async def run(commissioner: Any) -> tuple[T, int]:
+            version = lamps.changed(*line) if renumbers else lamps.version(*line)
+            return await op(commissioner), version
 
         return run
+
+    def _from_scan[T](
+        device: Device, channel: int, op: Callable[[Any], Awaitable[T]]
+    ) -> Callable[[Any], Awaitable[T]]:
+        """``op``, planned from the last scan: refused when the lamps may have got other numbers
+        while it waited in the queue."""
+        line = device.node_id, channel
+        return ctx.api.project.dali_lamps.expecting(*line, channels[line].version, op)
 
     def _ensure_connected() -> None:
         # Without an open connection the editor connects for the operation (see connection.py).
@@ -612,10 +635,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         async def program(commissioner: MdtDaliCommissioner) -> DaliBusState:
             return await commissioner.write_configuration(plan.configuration)
 
-        result = _run(
+        result, version = _run(
             device,
             GuardedDaliOperation(
-                ctx.api.project, device, plan.expected, generation, program, channel
+                ctx.api.project,
+                device,
+                plan.expected,
+                generation,
+                # It also gives the lamps the ECG numbers the project has for them.
+                _scanning(device, channel, program, renumbers=True),
+                channel,
             ),
             channel,
             timeout,
@@ -626,7 +655,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ctx.api.project, device, plan, generation, channel
             )
         )
-        _keep_scan(device, channel, result)
+        _keep_scan(device, channel, result, version)
         return scan_dict(device.node_id, channel, result)
 
     def _workspace_operation(
@@ -670,7 +699,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if backup_revision(plan.expected) != revision:
             raise ToolError("DALI revision changed")
         execute = (
-            _readdressing(device, 0, plan.execute)
+            ctx.api.project.dali_lamps.renumbering(device.node_id, 0, plan.execute)
             if action == "restore"
             else plan.execute
         )
@@ -801,14 +830,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         plan = ctx.run_locked(lambda: prepare_dali_replacement(device, channel))
         if backup_revision(plan.expected) != revision:
             raise ToolError("DALI revision changed")
-        scan, data = _run(
+        (scan, data), version = _run(
             device,
             GuardedDaliOperation(
                 ctx.api.project,
                 device,
                 plan.expected,
                 generation,
-                _readdressing(device, channel, plan.execute),
+                _scanning(device, channel, plan.execute, renumbers=True),
                 channel,
             ),
             channel,
@@ -820,7 +849,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ctx.api.project, device, plan, generation, data
             )
         )
-        _keep_scan(device, channel, scan)
+        _keep_scan(device, channel, scan, version)
         return scan_dict(device.node_id, channel, scan)
 
     @tool("destructive", open_world=True)
@@ -920,8 +949,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def op(c: Any) -> Any:
             return c.scan()
 
-        scan = _run(device, op, channel, timeout, S.DALI_SCAN, writes=False)
-        _keep_scan(device, channel, scan)
+        scan, version = _run(
+            device,
+            _scanning(device, channel, op),
+            channel,
+            timeout,
+            S.DALI_SCAN,
+            writes=False,
+        )
+        _keep_scan(device, channel, scan, version)
         return scan_dict(device.node_id, channel, scan)
 
     @tool("read", open_world=True)
@@ -1145,7 +1181,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         one are added) on an MDT or Theben gateway (by ``node_id`` OR ``device_address``), then
         read the channel. Run it only when the user asked for it. Returns what
         connection_dali_scan returns. When it fails or is canceled midway, the lamps may have
-        other addresses: scan the channel again before programming groups."""
+        other addresses: scan the channel again before programming groups. The editor's window
+        asks for a scan as well, and keeps its changes not programmed yet."""
         device = _gateway(node_id, device_address, channel)
         if installation == "new":
 
@@ -1161,8 +1198,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if installation == "new"
             else S.DALI_POST_INSTALLATION
         )
-        scan = _run(device, _readdressing(device, channel, op), channel, timeout, text)
-        _keep_scan(device, channel, scan)
+        scan, version = _run(
+            device,
+            _scanning(device, channel, op, renumbers=True),
+            channel,
+            timeout,
+            text,
+        )
+        _keep_scan(device, channel, scan, version)
         return scan_dict(device.node_id, channel, scan)
 
     @tool("destructive", open_world=True)
@@ -1174,7 +1217,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         timeout: float = 300.0,
     ) -> dict[str, Any]:
         """CHANGES THE DALI BUS: program the group of the ECGs of a channel of an MDT or Theben
-        gateway (by ``node_id`` OR ``device_address``). Needs a connection_dali_scan of the channel first.
+        gateway (by ``node_id`` OR ``device_address``). Needs a connection_dali_scan of the channel first,
+        and another one after an installation, replacement or restore in the editor's window.
         ``groups`` is a nonempty list of {slot, group} with group 0-15, "single" or "unassigned".
         Requested ECGs keep their scanned logical number; all other assignments are read from
         the device immediately before writing. Completed edits are saved in the project's
@@ -1204,7 +1248,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         gateway_scenes: list[Scene] = []
         _run(
             device,
-            _reading_gateway_scenes(device, channel, op, gateway_scenes),
+            _from_scan(
+                device,
+                channel,
+                _reading_gateway_scenes(device, channel, op, gateway_scenes),
+            ),
             channel,
             timeout,
             S.DALI_PROGRAM_GROUPS,
