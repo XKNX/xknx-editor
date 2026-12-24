@@ -1662,7 +1662,7 @@ class ConfigurePanel:
         evaluated, in the same tabs. Returns whether that is all to show now: not once they are,
         and with another tab open (which the device may have, too) only for the moment in which
         the notice that it loads would only flash."""
-        if self._holding or all([self._ready(d) for d in joint]):
+        if all([self._ready(d) for d in joint]):
             self._loading_since = None
             # Set again by the tab that is open.
             self._tab = ""
