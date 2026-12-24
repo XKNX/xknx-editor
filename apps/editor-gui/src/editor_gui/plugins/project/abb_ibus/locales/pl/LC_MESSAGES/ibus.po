@@ -2989,9 +2989,6 @@ msgstr "Zapisz scenę"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Zapisać bieżącą pozycję wyjścia jako wybraną pozycję?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Zapisać bieżącą pozycję wyjścia w scenie?"
-
 msgid "Subline"
 msgstr "Linia podrzędna"
 
@@ -3127,6 +3124,12 @@ msgstr "Test pozycji nadajnika"
 msgid "Text (*.txt)"
 msgstr "Tekst (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Urządzenia DALI mogą mieć teraz inne adresy. Odczytaj stronę ponownie."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Statecznik otrzyma wybrany adres. Statecznik, który ma już ten adres, otrzyma dotychczasowy adres zaznaczonego. Zamienić adresy?"
+
 msgid "The ECG is not on the output"
 msgstr "Statecznika nie ma na wyjściu"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanał nie jest używany"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanały są połączone dla pompy podwójnej: kanał A pokazuje obie pompy"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Bieżący stan zastąpi to, co jest zapisane dla sceny. Zapisać scenę?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Urządzenie zostało zmienione w projekcie, gdy operacja czekała. Spróbuj ponownie."
@@ -3198,6 +3204,12 @@ msgstr "Grupa nie monitoruje energii"
 
 msgid "The input is not used"
 msgstr "Wejście nie jest używane"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Wyjście zostanie skalibrowane dla światła sztucznego, co zastąpi zapisaną kalibrację. Kontynuować?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Wyjście zostanie skalibrowane dla światła dziennego, co zastąpi zapisaną kalibrację. Kontynuować?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Wyjście nie jest wyjściem żaluzji ani rolety"

@@ -125,6 +125,8 @@ def _usage(value: object) -> dict[int, GroupAddressUsage]:
             raw = int(str(key))
         except ValueError:
             continue
+        if not 0 < raw <= 0xFFFF:
+            continue
         data = cast("dict[str, Any]", entry)
         users: object = data.get("users")
         listed = cast("list[object]", users) if isinstance(users, list) else []
@@ -157,6 +159,13 @@ def _texts(value: object) -> dict[str, str]:
         str(k): "" if v is None else str(v)
         for k, v in cast("dict[object, object]", value).items()
     }
+
+
+def _count(value: object) -> int:
+    """How many entities an answer names (a list, or an object by key)."""
+    if isinstance(value, list | dict):
+        return len(cast("list[object] | dict[object, object]", value))
+    return 0
 
 
 @dataclass(frozen=True)
@@ -634,7 +643,7 @@ class HomeAssistantService:
         if isinstance(links, dict):
             for key, ha_id in cast("dict[object, object]", links).items():
                 prefix, _, space_id = str(key).rpartition(":")
-                if prefix == guid and space_id.isdigit():
+                if prefix == guid and space_id.isdecimal():
                     floor_spaces.setdefault(str(ha_id), int(space_id))
         by_name = {p.name.casefold(): p.space_id for p in planned if p.kind == "floor"}
         for ha_id, floor in by_id(state.get("floors"), "floor_id").items():
@@ -1017,18 +1026,14 @@ class HomeAssistantService:
         entities = [{"key": r.candidate.key, "knx": r.candidate.knx} for r in rows]
         return bool(entities) and self._ask(
             {"type": "update_entities", "entities": entities},
-            lambda answer: S.DONE_UPDATED.format(
-                count=len(answer.get("updated") or [])
-            ),
+            lambda answer: S.DONE_UPDATED.format(count=_count(answer.get("updated"))),
         )
 
     def remove_entities(self, keys: list[str]) -> bool:
         """Remove the entities of these keys (their functions are gone) from Home Assistant."""
         return bool(keys) and self._ask(
             {"type": "delete_entities", "keys": keys},
-            lambda answer: S.DONE_REMOVED.format(
-                count=len(answer.get("removed") or [])
-            ),
+            lambda answer: S.DONE_REMOVED.format(count=_count(answer.get("removed"))),
         )
 
     def set_time_server(self, addresses: dict[str, str | None]) -> bool:
@@ -1097,6 +1102,7 @@ class HomeAssistantService:
             self.cancel_build()
             self._wanted = None
             self._sent = None
+            self.error = None
             self.usage = {}
             self.connection = None
             self._history_request = None
@@ -1116,8 +1122,16 @@ class HomeAssistantService:
             self.function_suggestion_hints = {}
             self._suggested_for = None
             self._suggestion_request = None
-        for message in link.receive():
-            self._handle(message)
+        for message in link.receive(self._link_generation):
+            try:
+                self._handle(message)
+            except Exception as exc:  # a strange message must not stop the editor
+                if self._log is not None:
+                    self._log.error(
+                        "message of Home Assistant not understood",
+                        kind=str(message.get("type"))[:40],
+                        error=type(exc).__name__,
+                    )
         self._ask_for_suggestions()
         key = self._key()
         if key != self._seen:
@@ -1143,8 +1157,11 @@ class HomeAssistantService:
 
     def _handle(self, message: dict[str, Any]) -> None:
         kind = message.get("type")
+        if kind == "result" and type(message.get("id")) is not int:
+            # No answer to a request of the editor.
+            return
         if kind == "hello":
-            self.home_assistant_version = str(message.get("home_assistant", ""))
+            self.home_assistant_version = str(message.get("home_assistant") or "")
             # Missing from an older integration, null when Home Assistant cannot tell.
             version = message.get("xknxproject")
             self.xknxproject_version = (
@@ -1217,14 +1234,8 @@ class HomeAssistantService:
             self.entity_errors = _texts(message.get("errors"))
             if (error := message.get("error")) is not None:
                 self.entity_errors[""] = str(error)
-            created = message.get("created")
-            count = (
-                len(cast("dict[object, object]", created))
-                if isinstance(created, dict)
-                else 0
-            )
             if self.on_entities_created is not None:
-                self.on_entities_created(count)
+                self.on_entities_created(_count(message.get("created")))
         elif kind == "result" and message.get("id") == self._areas_request:
             self._areas_request = None
             if (error := message.get("error")) is not None:

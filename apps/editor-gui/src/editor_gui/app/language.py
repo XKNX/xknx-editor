@@ -143,7 +143,7 @@ class LanguageMixin(Declared):
             cancel.set()
             self.set_progress(None, S.PROGRESS_CANCELLING)
 
-        self._run_bg(S.PROGRESS_LANGUAGE, _reresolve)
+        self._run_bg(S.PROGRESS_LANGUAGE, _reresolve, ask_on_exit=False)
         if self._progress_running:
             self._progress_cancel = _cancel
 

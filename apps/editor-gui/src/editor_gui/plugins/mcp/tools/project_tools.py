@@ -83,20 +83,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _result(count: int, errors: list[str], key: str) -> dict[str, Any]:
         return {key: count, "errors": errors}
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def project_compare_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 120,
-    ) -> dict[int, bool]:
+    ) -> dict[str, Any]:
         """Read device CRCs and compare all symbols including defaults, without writing or restarting.
         Address by node_id OR device_address. Missing default pixels must be available in
         the attached app library; otherwise the operation fails before bus access.
-        Returns zero-based slot -> equal.
+        Returns {equal: {zero-based slot: whether it is}}.
         """
-        return _run_symbols(
+        equal = _run_symbols(
             node_id, device_address, timeout, False, include_defaults=True
         )
+        return {"equal": equal}
 
     @tool("read")
     def mdt_display_text_width(
@@ -180,7 +181,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def project_read_mdt_firmware(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -256,7 +257,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def project_read_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -313,36 +314,38 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ctx.run_locked(lambda: project.apply_mdt_symbol_read(target, symbols))
         return ctx.run_locked(lambda: project.mdt_symbols(target.node_id))
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def project_program_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float | None = None,
         include_defaults: bool = False,
-    ) -> int:
+    ) -> dict[str, Any]:
         """Write every stored custom MDT symbol, verify CRCs, then restart the device.
-        Address by node_id OR device_address. Honors Block Bus Writes; returns symbols written.
+        Address by node_id OR device_address. Honors Block Bus Writes. Returns {written}: the number of symbols.
         Set include_defaults=true for the entire library, including protected original defaults.
         Requires the attached library for missing slots. Does not program firmware.
         timeout: seconds before the transfer is canceled (the device then keeps what was
         written so far); by default 180 s plus 10 s per symbol written.
         """
-        return _run_symbols(
+        written = _run_symbols(
             node_id, device_address, timeout, True, include_defaults=include_defaults
         )
+        return {"written": written}
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def project_synchronize_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 120,
-    ) -> dict[int, bool]:
+    ) -> dict[str, Any]:
         """Refresh Smart device CRCs, then compare all custom and default symbols.
         Address by node_id OR device_address. Requires the complete attached library.
         Writes checksum control on Smart, only reads on Central. Honors Block Bus Writes.
-        Does not write pixels, restart, or change the project. Returns zero-based slot -> equal.
+        Does not write pixels, restart, or change the project.
+        Returns {equal: {zero-based slot: whether it is}}.
         """
-        return _run_symbols(
+        equal = _run_symbols(
             node_id,
             device_address,
             timeout,
@@ -350,6 +353,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             include_defaults=True,
             synchronize=True,
         )
+        return {"equal": equal}
 
     def _run_symbols(
         node_id: int | None,

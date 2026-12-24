@@ -13,7 +13,7 @@ from pathlib import Path
 
 from imgui_bundle import imgui
 
-from editor_gui import file_dialogs
+from editor_gui import file_dialogs, running_tasks
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.backups.service import BackupJob, BackupService
 from editor_gui.plugins.backups.settings import (
@@ -289,9 +289,12 @@ class BackupsPlugin:
         else:
             fn()
 
-    def _in_list(self, label: str, fn: Callable[[], None]) -> None:
+    def _in_list(
+        self, label: str, fn: Callable[[], None], *, ask_on_exit: bool = True
+    ) -> None:
         """Run ``fn`` on a worker thread while the list of backups shows ``label`` with a
-        progress bar (the app's progress dialog would close the list); without a UI at once."""
+        progress bar (the app's progress dialog would close the list); without a UI at once.
+        ``ask_on_exit``: see :func:`running_tasks.start`."""
         if self._api.main_thread is None:
             fn()
             return
@@ -305,7 +308,7 @@ class BackupsPlugin:
             finally:
                 self._busy = ""
 
-        threading.Thread(target=run, name="backup-task", daemon=True).start()
+        running_tasks.start(label, run, name="backup-task", asks=ask_on_exit)
 
     # --- the window -------------------------------------------------------------
 
@@ -526,7 +529,7 @@ class BackupsPlugin:
 
             self._on_ui(show)
 
-        self._in_list(S.PROGRESS_CHECK, work)
+        self._in_list(S.PROGRESS_CHECK, work, ask_on_exit=False)
 
     def _restore_damaged(self, path: Path, backup: Backup) -> None:
         def work() -> None:

@@ -79,6 +79,7 @@ class Context:
     comfort_plugin: Replacer
     optimized_download: Replacer
     baggage_docs: list[BaggageDoc]
+    baggage_size: int  # bytes of the baggage files so far
     _groups: dict[tuple[str, str], dict[Value, list[Row]]]
     _primary_keys: dict[str, str | None]
     _texts: dict[int, list[TextAttr]] | None
@@ -97,6 +98,7 @@ class Context:
         self.optimized_download = optimized_download()
         # the baggages converted so far (programs move some to their manufacturer)
         self.baggage_docs = []
+        self.baggage_size = 0
         self._groups = {}
         self._primary_keys = {}
         self._texts = None

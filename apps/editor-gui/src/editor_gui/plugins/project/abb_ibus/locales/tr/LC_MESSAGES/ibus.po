@@ -2989,9 +2989,6 @@ msgstr "Sahneyi kaydet"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Çıkışın mevcut konumu seçili konum olarak kaydedilsin mi?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Çıkışın mevcut konumu sahneye kaydedilsin mi?"
-
 msgid "Subline"
 msgstr "Alt hat"
 
@@ -3127,6 +3124,12 @@ msgstr "Verici konumunu test et"
 msgid "Text (*.txt)"
 msgstr "Metin (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "DALI cihazlarının adresleri değişmiş olabilir. Sayfayı yeniden okuyun."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Balast seçilen adresi alır. Bu adrese zaten sahip olan bir balast, seçili balastın eski adresini alır. Adresler değiştirilsin mi?"
+
 msgid "The ECG is not on the output"
 msgstr "Balast çıkışta değil"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanal kullanılmıyor"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanallar çift pompa için birleştirildi: kanal A her iki pompayı gösterir"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Mevcut durum, sahne için kayıtlı olanın yerini alır. Sahne kaydedilsin mi?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "İşlem beklerken cihaz projede değiştirildi. Yeniden deneyin."
@@ -3198,6 +3204,12 @@ msgstr "Grup enerji izlemiyor"
 
 msgid "The input is not used"
 msgstr "Giriş kullanılmıyor"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Çıkış yapay ışık için kalibre edilir ve bu, kayıtlı kalibrasyonun yerini alır. Devam edilsin mi?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Çıkış gün ışığı için kalibre edilir ve bu, kayıtlı kalibrasyonun yerini alır. Devam edilsin mi?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Çıkış bir jaluzi veya panjur çıkışı değil"

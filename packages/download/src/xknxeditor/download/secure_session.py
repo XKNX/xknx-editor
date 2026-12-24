@@ -20,7 +20,10 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, ClassVar, Final
 
-from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionTimeout,
+)
 from xknx.telegram.apci import (
     APCIRequest,
     APCIService,
@@ -36,7 +39,7 @@ from .data_secure import (
     ToolKeyCemiSecure,
     remove_securer,
 )
-from .errors import ManagementAckTimeout
+from .errors import ConnectionEndedUnanswered, ManagementAckTimeout
 from .session import connect
 
 if TYPE_CHECKING:
@@ -50,6 +53,8 @@ logger = logging.getLogger(__name__)
 # The S-AL user starts a 6 s timeout for the S-A_Sync response, and the device
 # will not answer two requests within 1 s of each other (3/3/7 5.3.2).
 _SYNC_RETRY_DELAY: Final = 1.0
+# How often the keys are tried in turn at least; the first one always twice, and without a
+# transport connection, where a telegram gets lost more easily, each one that often.
 _SYNC_ATTEMPTS: Final = 3
 # That holds across connections too: a download opens a few short sessions to the same device in
 # a row, so each S-A_Sync waits until the device's last S-A_Sync response is that long ago.
@@ -124,12 +129,13 @@ class SecureConnectionManager:
                 self._connection = await self._transport.open()
             else:
                 self._connection = await connect(self._xknx, self._address)
-            await self._synchronize(self._connection)
+            await self._synchronize()
         except BaseException:
             # What the closing raises does not hide why it did not open.
             with contextlib.suppress(Exception):
                 await self.close()
             raise
+        assert self._connection is not None
         return self._connection
 
     async def close(self) -> None:
@@ -172,43 +178,76 @@ class SecureConnectionManager:
         """The next request writes the Tool Key ``key``; see :meth:`SecureManagement.change_tool_key`."""
         self._management.change_tool_key(key)
 
-    async def _synchronize(self, connection: BusConnection) -> None:
-        """Run the S-A_Sync exchange, retrying within the device's answer rules. The key that
-        worked last is tried first, then the Tool Key and its alternatives (3/5/2 4.1, Note 18)."""
+    async def _synchronize(self) -> None:
+        """Run the S-A_Sync exchange with the keys the device may have: the one that worked last
+        first, then the Tool Key and its alternatives (3/5/2 4.1, Note 18). Each is tried once,
+        and again in turn up to ``_SYNC_ATTEMPTS`` tries in all, the first one always twice: an
+        answer may get lost. Without a transport connection, which repeats a lost telegram, each
+        gets ``_SYNC_ATTEMPTS`` tries.
+
+        The first try tells whether a device is there (:class:`ManagementAckTimeout` when not). One
+        that is lost later is there all the same: nobody else may get its address."""
         keys = [self._management.active_key]
         keys += [key for key in self._security.keys if key not in keys]
-        for number, key in enumerate(keys):
-            if number:
-                logger.info("S-A_Sync: trying the next key for %s", self._address)
-            self._management.use_key(key)
-            if await self._synchronize_with(connection):
-                return
+        tries = max(_SYNC_ATTEMPTS, len(keys) + 1)
+        if self._transport is not None:
+            tries = _SYNC_ATTEMPTS * len(keys)
+        for count in range(tries):
+            number = count % len(keys)
+            self._management.use_key(keys[number])
+            try:
+                if count:
+                    await asyncio.sleep(_SYNC_RETRY_DELAY)
+                    await self._reconnect()
+                if await self._synchronize_once():
+                    return
+            except ManagementAckTimeout as exc:
+                if not count:
+                    raise
+                raise ManagementConnectionError(
+                    f"The device at {self._address} stopped responding while its key was looked "
+                    f"for: {exc}"
+                ) from exc
+            logger.warning(
+                "S-A_Sync response not received from %s (key %d of %d, attempt %d/%d)",
+                self._address,
+                number + 1,
+                len(keys),
+                count + 1,
+                tries,
+            )
         raise SecureProgrammingError(
             "no S-A_Sync response received - the device answered none of the known keys "
             "(Tool Key, FDSK); check the device address and the device certificate"
         )
 
-    async def _synchronize_with(self, connection: BusConnection) -> bool:
-        for attempt in range(_SYNC_ATTEMPTS):
-            await self._wait_for_sync_interval()
-            self._management.arm_sync()
-            try:
-                await connection.request(_SYNC_TRIGGER, SecureAPDU)
-            except ManagementAckTimeout:
-                raise
-            except ManagementConnectionTimeout:
-                logger.warning(
-                    "S-A_Sync response not received (attempt %d/%d)",
-                    attempt + 1,
-                    _SYNC_ATTEMPTS,
-                )
-                await asyncio.sleep(_SYNC_RETRY_DELAY)
-                continue
-            if self._management.synchronized:
-                _last_sync_response[self._address.raw] = time.monotonic()
-                return True
-            await asyncio.sleep(_SYNC_RETRY_DELAY)
-        return False
+    async def _synchronize_once(self) -> bool:
+        """Whether the device answers an S-A_Sync request secured with the current key. One that
+        has not the key acknowledges it and says nothing. It ends the connection it hears nothing
+        more on after 6 s (3/3/4), about when the wait for the response ends. One that ends it
+        without an acknowledgement is busy, which is raised."""
+        assert self._connection is not None
+        await self._wait_for_sync_interval()
+        self._management.arm_sync()
+        try:
+            await self._connection.request(_SYNC_TRIGGER, SecureAPDU)
+        except ManagementAckTimeout:
+            raise
+        except (ManagementConnectionTimeout, ConnectionEndedUnanswered):
+            return False
+        if self._management.synchronized:
+            _last_sync_response[self._address.raw] = time.monotonic()
+        return self._management.synchronized
+
+    async def _reconnect(self) -> None:
+        """Open the connection again for another try: the device has ended the one it did not
+        answer on. Without a transport connection there is none to end."""
+        if self._transport is not None:
+            return
+        self._connection = None
+        with contextlib.suppress(ManagementConnectionError):
+            await self._xknx.management.disconnect(self._address)
+        self._connection = await connect(self._xknx, self._address)
 
     async def _wait_for_sync_interval(self) -> None:
         """Wait until the device's last S-A_Sync response is long enough ago for it to answer a

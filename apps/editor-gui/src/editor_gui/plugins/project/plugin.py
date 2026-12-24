@@ -1567,22 +1567,22 @@ class ProjectPlugin:
         ended: Callable[[], None],
         writes: bool = False,
         background: bool = False,
-    ) -> None:
+    ) -> "QueueItem | None":
         """Queue an operation of an ABB i-bus Tool device; call ``ended`` once it has ended, or now when
-        the device is gone. A ``background`` one is a periodic refresh."""
-        if (
-            self.operations.enqueue_action(
-                device.node_id,
-                "abb_ibus",
-                op=op,
-                text=text,
-                ended=ended,
-                writes=writes,
-                background=background,
-            )
-            is None
-        ):
+        the device is gone. A ``background`` one is a periodic refresh. Returns its entry in the
+        queue, ``None`` when the device is gone."""
+        item = self.operations.enqueue_action(
+            device.node_id,
+            "abb_ibus",
+            op=op,
+            text=text,
+            ended=ended,
+            writes=writes,
+            background=background,
+        )
+        if item is None:
             ended()
+        return item
 
     def _run_siemens_dali(
         self,
@@ -1591,9 +1591,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Siemens DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Siemens DALI operation; call ``ended`` once it has ended, or now when the device
+        is gone. Returns its entry in the queue, ``None`` when the device is gone."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "siemens_dali",
             op=op,
@@ -1601,6 +1602,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_plugin_params_tab(self, device: "Device") -> None:
         """Render configuration actions, optional comparison and editable parameters."""

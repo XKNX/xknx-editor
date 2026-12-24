@@ -86,7 +86,7 @@ from editor_gui.plugin_blob_readers.siemens_dali.layout import (
 )
 from editor_gui.plugin_params import mapping_for_device
 from editor_gui.plugin_providers import PluginCapabilities, provider_for
-from editor_gui.settings import load_settings, save_settings
+from editor_gui.settings import load_settings, number, save_settings
 from editor_gui.theme import status_color
 from editor_gui.widgets import (
     ButtonActions,
@@ -146,6 +146,8 @@ _HELP_LINE = 3.0
 # The help's height (at 100 % scaling) until the user drags it, and the app setting that keeps
 # the dragged one.
 _HELP_HEIGHT = 166.0
+# More than any window has room for: a broken setting is kept within it.
+_HELP_HEIGHT_MAX = 10_000.0
 _HELP_HEIGHT_SETTING = "help_height"
 # The same where the editor puts its pages above the parameters (a phone): there it is apart.
 _HELP_HEIGHT_NARROW = 100.0
@@ -1909,10 +1911,8 @@ class ConfigurePanel:
     def _help_pane_height(self) -> float:
         key, default = self._help_setting()
         if key not in self._help_pane_h:
-            stored = load_settings("app").get(key)
-            if not isinstance(stored, int | float) or stored <= 0:
-                stored = default
-            self._help_pane_h[key] = px(float(stored))
+            stored = number(load_settings("app").get(key), 0.0, _HELP_HEIGHT_MAX)
+            self._help_pane_h[key] = px(stored or default)
         return self._help_pane_h[key]
 
     def reset_help_height(self) -> None:

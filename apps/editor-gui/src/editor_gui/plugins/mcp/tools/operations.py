@@ -48,6 +48,7 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
     progress = operation_progress(connection, item)
     run = item.script
     entry: dict[str, Any] = {
+        "operation_id": item.operation_id,
         "node_id": item.node_id,
         "device_address": item.address,
         "name": item.name,
@@ -117,6 +118,41 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nid = require_device(ctx.api.project, node_id, device_address).node_id
         return [i for i in active if i.node_id == nid]
 
+    def _by_id(service: OperationsService, operation_id: int) -> QueueItem:
+        """The running or waiting operation with this id; ToolError when there is none."""
+        item = service.program_queue.find(operation_id)
+        if item is None:
+            raise ToolError(
+                f"no operation with operation_id {operation_id} (it never started, or it has "
+                "ended and is no longer in the history)"
+            )
+        if item.ended_at is not None:
+            raise ToolError(
+                f"the operation with operation_id {operation_id} has ended already "
+                f"({item.state.value})"
+            )
+        return item
+
+    def _asked(
+        service: OperationsService,
+        operation_id: int | None,
+        node_id: int | None,
+        device_address: str | None,
+    ) -> list[QueueItem]:
+        """The operations an answer is meant for: exactly one, or those of the device."""
+        if operation_id is None:
+            return _active_of(service, node_id, device_address)
+        if node_id is not None or device_address is not None:
+            raise ToolError("pass either operation_id or the device, not both")
+        return [_by_id(service, operation_id)]
+
+    def _nothing_asked(operation_id: int | None) -> ToolError:
+        if operation_id is None:
+            return ToolError("no download of this device is waiting for an answer")
+        return ToolError(
+            f"the operation with operation_id {operation_id} is not waiting for this answer"
+        )
+
     def _snapshot(history: bool) -> dict[str, Any]:
         service = _operations()
 
@@ -165,7 +201,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``bus_operation`` is the running bus operation without a queue entry (a restart, reset, DALI or DCA commissioning, the programming mode scan, the project
         recovery) as {kind, address, text, progress?: [done, total], progress_bytes?: [done, total]}, or null; ``active`` the
         running operation followed by the waiting ones, ``history`` the ended ones, newest first
-        (left out with history=false). Each entry: {node_id, device_address, name, operation (e.g.
+        (left out with history=false). Each entry: {operation_id (names this operation from waiting to
+        the history; never given to another one while the editor runs, not kept over a restart of it), node_id, device_address, name, operation (e.g.
         "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
         state_text (e.g. "Connecting" while a running one waits for the connection opened for
         it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
@@ -186,7 +223,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         subscribe to xknx://editor/operations for updates."""
         return _snapshot(history)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_read_device_info(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -261,7 +298,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_read_memory(
         segment: str,
         node_id: int | None = None,
@@ -303,7 +340,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "data": result.data.hex(),
         }
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_read_plugin_memory(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -359,32 +396,43 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_ids: list[int] | None = None,
         device_addresses: list[str] | None = None,
         force: bool = False,
+        operation_ids: list[int] | None = None,
     ) -> dict[str, Any]:
         """Cancel operations in the Operations panel as its cancel buttons do: those of the
         devices given by ``node_ids`` and/or ``device_addresses`` (individual addresses like
-        "1.0.30", as the device has it or as its operation shows it), or all of them as Cancel All
-        does when neither is given (an empty list cancels nothing). A waiting operation
+        "1.0.30", as the device has it or as its operation shows it), exactly those given by
+        ``operation_ids`` (operation_id in connection_operations), e.g. one of two of the same
+        device, or all of them as Cancel All does when none of the three is given (an empty list
+        cancels nothing). An unknown operation_id, or one of an operation that has ended, is refused
+        by name, and then nothing at all is canceled. A waiting operation
         ends at once; a running download stops at its next bus exchange (the device then needs a
         new download); a parameter script is asked to stop. ``force`` is the panel's Force stop:
         it aborts a parameter script that has ignored its cancel for 10 s, and leaves the other
         operations as they are. Returns {canceled}:
-        how many operations were canceled (or force-stopped)."""
+        how many operations were canceled (or force-stopped), and ``already_ended`` with those of the
+        ``operation_ids`` that ended by themselves in the moment of the cancel, when there are any."""
         service = _operations()
 
         def _cancel() -> dict[str, Any]:
             queue = service.program_queue
-            if node_ids is None and device_addresses is None:
+            # First: a refused id leaves everything as it is.
+            named = [_by_id(service, wanted) for wanted in operation_ids or ()]
+            if node_ids is None and device_addresses is None and operation_ids is None:
                 items = queue.active
             else:
-                items = [
-                    item
-                    for nid in node_ids or ()
-                    for item in _active_of(service, nid, None)
-                ] + [
-                    item
-                    for address in device_addresses or ()
-                    for item in _active_of(service, None, address)
-                ]
+                items = (
+                    named
+                    + [
+                        item
+                        for nid in node_ids or ()
+                        for item in _active_of(service, nid, None)
+                    ]
+                    + [
+                        item
+                        for address in device_addresses or ()
+                        for item in _active_of(service, None, address)
+                    ]
+                )
             items = list(dict.fromkeys(items))
             if force:
                 # Beside a script that can be stopped, the others are left as they are.
@@ -400,7 +448,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             for item in sorted(items, key=lambda i: i is queue.current):
                 queue.cancel_item(item)
             # One that had just ended was not canceled.
-            return {"canceled": sum(not i.ended_before_cancel for i in items)}
+            result: dict[str, Any] = {
+                "canceled": sum(not i.ended_before_cancel for i in items)
+            }
+            if ended := [
+                i.operation_id for i in items if i.ended_before_cancel and i in named
+            ]:
+                result["already_ended"] = ended
+            return result
 
         return ctx.run_locked(_cancel)
 
@@ -409,20 +464,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         overwrite: bool,
         node_id: int | None = None,
         device_address: str | None = None,
+        operation_id: int | None = None,
     ) -> dict[str, Any]:
-        """Answer the question a running download of the device (``node_id`` or
-        ``device_address``) asks in the Operations panel when the device holds another
+        """Answer the question a running download (``operation_id`` of connection_operations, or
+        its device by ``node_id`` or ``device_address``) asks in the Operations panel when the device holds another
         application (awaiting_overwrite_answer in connection_operations): ``overwrite`` true
         is its Yes (a full download overwrites the application), false its No. Returns
         {answered: true}."""
         service = _operations()
 
         def _answer() -> dict[str, Any]:
-            for item in _active_of(service, node_id, device_address):
+            for item in _asked(service, operation_id, node_id, device_address):
                 question = item.open_overwrite_question
                 if question is not None and answer_question(question, overwrite):
                     return {"answered": True}
-            raise ToolError("no download of this device is waiting for an answer")
+            raise _nothing_asked(operation_id)
 
         return ctx.run_locked(_answer)
 
@@ -431,13 +487,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         take_over: bool,
         node_id: int | None = None,
         device_address: str | None = None,
+        operation_id: int | None = None,
     ) -> dict[str, Any]:
-        """Answer the question a running download of the device (``node_id`` or
-        ``device_address``) asks in the Operations panel when the secured device in programming
+        """Answer the question a running download (``operation_id`` of connection_operations, or
+        its device by ``node_id`` or ``device_address``) asks in the Operations panel when the secured device in programming
         mode, or the device that answers at the address, has another serial number than the one
         stored for it (awaiting_serial_number_answer in connection_operations: {found, stored,
         at_address, other_device}): ``take_over`` true is its Yes (the serial number found is
-        stored for the device and the download starts again with it, which overwrites that device),
+        stored for the device and the download starts again with it, as a new operation with an
+        operation_id of its own, which overwrites that device),
         false its No (the download is canceled, nothing was written). Only take over a serial
         number the user confirmed: it may be the wrong device. For a secured device the project
         needs its certificate: a download started over MCP then fails with that message in
@@ -448,11 +506,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         service = _operations()
 
         def _answer() -> dict[str, Any]:
-            for item in _active_of(service, node_id, device_address):
+            for item in _asked(service, operation_id, node_id, device_address):
                 question = item.open_serial_number_question
                 if question is not None and answer_question(question, take_over):
                     return {"answered": True}
-            raise ToolError("no download of this device is waiting for an answer")
+            raise _nothing_asked(operation_id)
 
         return ctx.run_locked(_answer)
 

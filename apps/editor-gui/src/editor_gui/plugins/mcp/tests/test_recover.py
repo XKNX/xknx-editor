@@ -186,6 +186,10 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         assert entry["kept_reason"] == "kept: no answer"
         assert "kept: no answer" in entry["details"]
         assert (entry["error"], entry["recovered"] is None) == (None, False)
+        assert entry["recovered"]["not_read"] == ["group object table"]
+        assert "flags of the group objects" in entry["details"]
+        status = await _data(client, "recover_status")
+        assert (status["apply_warning"], status["added_partly_read"]) == (None, [])
 
         with pytest.raises(Exception, match="no project is open"):
             await client.call_tool("recover_add_to_project", {})
@@ -195,8 +199,10 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         result = await _data(client, "recover_add_to_project")
         assert (result["added"], result["failed"]) == (1, 0)
+        assert result["added_partly_read"] == ["1.1.3"]
+        assert "could not be read" in result["apply_warning"]
         entry = result["entries"][0]
-        assert entry["applied"] is True
+        assert (entry["applied"], entry["status"]) == (True, "partly_read")
         assert entry["recovered"]["group_addresses"] == ["1/2/3"]
         assert entry["recovered"]["complete"] is True
         assert entry["recovered"]["not_read"] == ["group object table"]

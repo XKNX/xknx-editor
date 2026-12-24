@@ -79,11 +79,8 @@ msgstr "{address} {name}: sem tipo de datapoint"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: nenhuma fonte de valores conhecida no projeto"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} dispositivo ignorado: aplicação fora do catálogo"
-msgstr[1] "{count} de dispositivos ignorados: aplicação fora do catálogo"
-msgstr[2] "{count} dispositivos ignorados: aplicação fora do catálogo"
+msgid "{device}: product data missing"
+msgstr "{device}: faltam os dados de produto"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -148,8 +145,8 @@ msgstr "Roteador sem roteamento seguro"
 msgid "Group Object Size Mismatch"
 msgstr "Tamanho do Objeto de Grupo Incompatível"
 
-msgid "Application Not in Catalog"
-msgstr "Aplicação Fora do Catálogo"
+msgid "Product Data Missing"
+msgstr "Dados de Produto em Falta"
 
 msgid "Programming Pending"
 msgstr "Programação Pendente"
@@ -166,7 +163,8 @@ msgstr "Nenhuma Fonte de Valores Conhecida"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Vários Objetos de Grupo Capazes de Transmitir"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Endereços de grupo para os quais nenhum dispositivo do projeto envia.\nTambém contam como fonte:\n- Home Assistant\n- a marca “Escrito por Outro Programa”\n- telegramas do Monitor de Grupos de fora do projeto"
 
 msgid "Shown Checks"

@@ -277,3 +277,40 @@ msgstr "%(name)s är det öppna projektet och ersätts inte. Välj ett annat nam
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projektet kunde inte skapas: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Återskapad (delar inte lästa)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Kunde inte läsas: %(what)s"
+
+msgid "group addresses"
+msgstr "gruppadresser"
+
+msgid "links of the group objects"
+msgstr "gruppobjektens kopplingar"
+
+msgid "flags of the group objects"
+msgstr "gruppobjektens flaggor"
+
+msgid "settings in memory area %(name)s"
+msgstr "inställningar i minnesområde %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "inställningar i egenskap %(property)s för objekt %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "inställningar i egenskap %(property)s för objekttyp %(type)s, nr %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (delvis)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d del till"
+msgstr[1] "%(count)d delar till"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d apparat lades till utan de delar som inte kunde läsas; de står i kolumnen ”Resultat”."
+msgstr[1] "%(count)d apparater lades till utan de delar som inte kunde läsas; de står i kolumnen ”Resultat”."
