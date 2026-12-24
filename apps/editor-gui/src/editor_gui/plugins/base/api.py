@@ -60,6 +60,9 @@ class PluginAPI:
     # "dali", "siemens_dali" or "siemens_dca", origin and options) the same way. Set by the
     # operations service.
     queue_action: Callable[..., "QueueItem | None"] | None = None
+    # Whether a view (by its name) that only tells something about the project may follow an edit
+    # in this frame (see ``LateViews``); until it may, it shows what it showed.
+    late_view: Callable[[str], bool] = lambda _view: True
     # Cancels a queued or running operation. Set by the operations service.
     cancel_operation: Callable[["QueueItem"], None] | None = None
 
