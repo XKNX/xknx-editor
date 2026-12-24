@@ -44,7 +44,7 @@ from sqlalchemy.orm import (
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
 from xknxeditor.proj.core import ip_secure
-from xknxeditor.proj.core.address_writes import AddressWrites
+from xknxeditor.proj.core.address_writes import NEW_OR_GONE, AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
@@ -8122,8 +8122,8 @@ class ProjectService:
     def _ga_infos(self, state: _Open) -> list[tuple[int, GroupAddressInfo]]:
         """Every group address as :meth:`_ga_info` gives it, with the id of its group, in the
         order of the ids. This runs after every edit, and few of them change with it: only those
-        are read again that were written, are linked to other group objects or are secured now
-        and were not (or the other way round)."""
+        are read again that were written or are new, are linked to other group objects or are
+        secured now and were not (or the other way round)."""
         session = state.session
         # Those left out of it are secured with Security ``On`` only, see _ga_info.
         secured = project_security(session, for_tables=True).secured_anywhere
@@ -8137,8 +8137,17 @@ class ProjectService:
         listed, state.listed = state.listed, None
         writes = state.address_writes
         changed, writes.changed = writes.changed, set()
-        infos: list[tuple[int, GroupAddressInfo]] | None = None
-        if listed is not None and changed is not None:
+        if listed is None or changed is None:
+            infos = self._read_ga_infos(state, links, secured)
+        else:
+            if NEW_OR_GONE in changed:
+                changed.remove(NEW_OR_GONE)
+                # A new list also when only a group is new or gone: the tree is made anew then.
+                listed = replace(listed, infos=listed.infos.copy())
+                known = {info.id for _range_id, info in listed.infos}
+                changed |= known ^ {
+                    ga_id for (ga_id,) in session.query(GroupAddress.id)
+                }
             changed |= secured ^ listed.secured
             changed |= {
                 ga_id
@@ -8146,8 +8155,6 @@ class ProjectService:
                 if links.get(ga_id) != listed.links.get(ga_id)
             }
             infos = self._renewed_ga_infos(state, listed.infos, changed, links, secured)
-        if infos is None:
-            infos = self._read_ga_infos(state, links, secured)
         state.listed = _ListedAddresses(infos, links, secured)
         return infos
 
@@ -8158,19 +8165,27 @@ class ProjectService:
         changed: Collection[int],
         links: Mapping[int, list[int]],
         secured: Collection[int],
-    ) -> list[tuple[int, GroupAddressInfo]] | None:
-        """``infos`` with the ``changed`` group addresses read again; None when one of them is
-        not among them."""
+    ) -> list[tuple[int, GroupAddressInfo]]:
+        """``infos`` with the ``changed`` group addresses read again: those that are new are in it
+        then, those that are gone are not."""
         if not changed:
             return infos
         renewed = infos.copy()
+        new: list[tuple[int, GroupAddressInfo]] = []
+        gone = set(changed)
         for entry in self._read_ga_infos(state, links, secured, changed):
             ga_id = entry[1].id
+            gone.remove(ga_id)
             place = bisect_left(infos, ga_id, key=lambda known: known[1].id)
-            if place == len(infos) or infos[place][1].id != ga_id:
-                return None
-            renewed[place] = entry
-        return renewed
+            if place < len(infos) and infos[place][1].id == ga_id:
+                renewed[place] = entry
+            else:
+                new.append(entry)
+        if gone:
+            renewed = [entry for entry in renewed if entry[1].id not in gone]
+        return (
+            sorted([*renewed, *new], key=lambda entry: entry[1].id) if new else renewed
+        )
 
     def _read_ga_infos(
         self,
