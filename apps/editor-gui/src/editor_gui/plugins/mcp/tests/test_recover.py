@@ -163,6 +163,7 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
             links=[],
             group_objects={},
             parameters=RecoveredParameters(values={}, unknown=[]),
+            unread=("group object table",),
         )
         service.entries = [
             RecoverEntry(
@@ -197,6 +198,8 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         entry = result["entries"][0]
         assert entry["applied"] is True
         assert entry["recovered"]["group_addresses"] == ["1/2/3"]
+        assert entry["recovered"]["complete"] is True
+        assert entry["recovered"]["not_read"] == ["group object table"]
         devices = (await _data(client, "project_list_devices"))["items"]
         assert [d["individual_address"] for d in devices] == ["1.1.3"]
 

@@ -94,6 +94,7 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
                 "unrecoverable_parameters": len(recovered.parameters.unrecoverable),
                 "parameters_not_found": len(recovered.parameters.not_found),
                 "complete": recovered.parameters.complete,
+                "not_read": list(recovered.unread),
                 "differing_bytes": recovered.parameters.differing_bytes,
                 "differing_objects": recovered.parameters.differing_objects,
                 "more_effort_may_help": recovered.parameters.limited,
@@ -263,6 +264,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         verification. online_versions [{catalog_item_id, product_name, order_number,
         application_version (raw byte)}] lists other versions offered for manual product loading.
         recovered ({group_addresses, links, parameters, unknown_parameters,
+        complete (the values found fit what was read), not_read [the parts the device gave
+        nothing of, e.g. "group object table" or "memory segment ...": what they hold is
+        missing, also when complete is true],
         order_info} once read back, else null), verify_changed_bytes (configured bytes that
         differ, 0 = verified when verify_not_loaded is empty; null before Verify),
         verify_default_bytes and verify_runtime_bytes
