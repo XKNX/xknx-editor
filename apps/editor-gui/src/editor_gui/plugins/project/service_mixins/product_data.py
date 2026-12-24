@@ -298,6 +298,19 @@ class ProductDataMixin(Declared):
                 _ = self.devices
             self._load_ahead_anew(dropped)
 
+    @io_guarded(frozenset[str])
+    def product_data_in_use(self) -> frozenset[str]:
+        """The ids of the hardware programs and application programs the devices of the open
+        project use."""
+        if self._pid is None:
+            return frozenset()
+        return frozenset(
+            ref
+            for row in self._svc.devices(self._pid)
+            for ref in (row.hardware2program_ref_id, row.application_program_ref_id)
+            if ref
+        )
+
     @io_guarded(int)
     def count_devices_losing_product(self, deletion: "ProductDeletion") -> int:
         """How many devices of the open project could no longer be loaded once ``deletion`` is

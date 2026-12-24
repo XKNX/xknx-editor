@@ -168,7 +168,8 @@ project whose group-address tree mirrors the export.
 <img src="docs/images/import-export.png" alt="Import and export" width="700">
 
 **Product catalog** — import product files into a searchable catalog of manufacturers, hardware, and
-applications, independent of any project, and drag entries in as new devices. You can also browse the
+applications, independent of any project, and drag entries in as new devices. The products of imported
+projects are in it too. You can also browse the
 online catalog, cached locally for offline use.
 
 The **Alternative** tab searches [KNX Product Search Database](https://reko.x3muha.de)

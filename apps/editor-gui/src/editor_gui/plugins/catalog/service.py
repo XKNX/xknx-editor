@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 _CATALOG_SETTINGS = "catalog"
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Collection
 
     from editor_gui.plugins.catalog.alternative import AlternativeCatalogClient
     from editor_gui.plugins.catalog.online_catalog import (
@@ -591,17 +591,33 @@ class CatalogService:
 
     @io_guarded(lambda: None)
     def plan_delete_product(
-        self, product_ref_id: str, hardware_program_id: str | None = None
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
     ) -> ProductDeletion | None:
-        """What deleting ``product_ref_id`` would remove, without changing anything."""
-        return self._service.plan_product_deletion(product_ref_id, hardware_program_id)
+        """What deleting ``product_ref_id`` would remove, without changing anything; ``needed``
+        as in :meth:`delete_product`."""
+        return self._service.plan_product_deletion(
+            product_ref_id, hardware_program_id, needed=needed
+        )
 
     def delete_product(
-        self, product_ref_id: str, hardware_program_id: str | None = None
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
     ) -> ProductDeletion | None:
-        """Delete a product from the local catalog, holding :attr:`io_lock` while it writes."""
+        """Delete a product from the local catalog, holding :attr:`io_lock` while it writes. One
+        that came with a project without a catalog item only leaves the list while its hardware
+        program or application program is among ``needed`` (``product_data_in_use`` of the
+        project service)."""
         with self._io_lock:
-            deletion = self._service.delete_product(product_ref_id, hardware_program_id)
+            deletion = self._service.delete_product(
+                product_ref_id, hardware_program_id, needed=needed
+            )
             self._forget_products()
         return deletion
 
