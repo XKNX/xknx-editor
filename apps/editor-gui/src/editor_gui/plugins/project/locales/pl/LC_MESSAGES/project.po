@@ -6068,3 +6068,6 @@ msgstr "Pomocy i obrazów dla {device} nie można odczytać z pliku produktu. Za
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Nie udało się otworzyć w przeglądarce formularza zgłoszenia błędu."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Urządzenia nie przeniesiono, ponieważ linia nie ma wolnego adresu indywidualnego."

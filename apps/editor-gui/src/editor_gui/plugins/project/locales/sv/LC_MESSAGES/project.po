@@ -6004,3 +6004,6 @@ msgstr "Hjälpen och bilderna för {device} kan inte läsas från produktfilen. 
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Formuläret för felrapporten kunde inte öppnas i en webbläsare."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Enheten flyttades inte, eftersom linjen inte har någon ledig individuell adress."

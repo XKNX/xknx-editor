@@ -75,6 +75,7 @@ from editor_gui.plugins.project.service import (
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
+from editor_gui.plugins.project.service_mixins.topology import SegmentGone
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import (
     ConfigurePanel,
@@ -879,11 +880,13 @@ class ProjectPlugin:
         except MediumError as error:
             self._medium_error(error)
         except ValueError as error:
-            self._tell(
-                "could not move the device",
-                S.REFUSED_SEGMENT_GONE,
-                error=str(error),
-            )
+            if isinstance(error, AdditionalAddressError):
+                reason = additional_address_error_text(error)
+            elif isinstance(error, SegmentGone):
+                reason = S.REFUSED_SEGMENT_GONE
+            else:
+                reason = S.REFUSED_LINE_FULL
+            self._tell("could not move the device", reason, error=str(error))
 
     def _on_select_device(self, device: "Device") -> None:
         self._api.project.selected_device = device

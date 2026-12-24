@@ -6135,3 +6135,6 @@ msgstr "Die Hilfe und die Bilder von {device} können nicht aus der Produktdatei
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Das Formular für den Fehlerbericht konnte nicht im Browser geöffnet werden."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Das Gerät wurde nicht verschoben, weil die Linie keine freie physikalische Adresse hat."

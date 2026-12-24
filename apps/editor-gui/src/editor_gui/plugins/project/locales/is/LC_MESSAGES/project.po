@@ -6030,3 +6030,6 @@ msgstr "Ekki er hægt að lesa hjálp og myndir fyrir {device} úr vöruskránni
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Ekki tókst að opna eyðublaðið fyrir villuskýrsluna í vafra."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Tækið var ekki fært því línan hefur ekkert laust einstaklingsvistfang."

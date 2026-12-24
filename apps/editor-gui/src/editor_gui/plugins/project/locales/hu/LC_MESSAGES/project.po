@@ -6032,3 +6032,6 @@ msgstr "A(z) {device} súgója és képei nem olvashatók ki a termékfájlból.
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "A hibajelentés űrlapját nem sikerült megnyitni böngészőben."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Az eszköz nem lett áthelyezve, mert a vonalon nincs szabad fizikai cím."

@@ -186,6 +186,10 @@ def test_without_a_connection_the_status_bar_tells_it(editor: _Editor) -> None:
     assert editor.service.not_connected_notice()
     assert editor.service.take_refusal() is None  # MCP says it in more detail
     assert editor.service.take_refusal(common=True) == S.REFUSED_NOT_CONNECTED
+    editor.service.set_busmonitor_state(BusmonitorState.RUNNING)
+    assert editor.service.not_connected("restart_device")
+    assert editor.take()[0] == []
+    assert editor.service.take_refusal(common=True) == S.STATUS_BUSMONITOR_BLOCKED
 
 
 def test_a_reason_the_caller_shows_is_not_told_too(editor: _Editor) -> None:
@@ -273,6 +277,43 @@ def test_a_damaged_telegram_is_told(editor: _Editor) -> None:
     shown, (record,) = editor.take()
     assert shown == [S.SEND_DAMAGED]
     assert record.event == "send_cemi: could not parse CEMI, not delivered"
+
+
+def test_a_telegram_sent_in_another_form_is_only_in_the_log(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
+    from xknx.telegram import GroupAddress, Telegram
+    from xknx.telegram.apci import GroupValueRead
+
+    raw = CEMIFrame(
+        code=CEMIMessageCode.L_DATA_REQ,
+        data=CEMILData.init_from_telegram(
+            Telegram(
+                destination_address=GroupAddress("1/2/3"), payload=GroupValueRead()
+            )
+        ),
+    ).to_knx()
+
+    async def send(_cemi: Any) -> None: ...
+
+    interface = SimpleNamespace(send_cemi=send)
+    editor.service.set_connection(
+        cast(Any, SimpleNamespace(knxip_interface=interface)), None
+    )
+    monkeypatch.setattr(CEMIFrame, "to_knx", lambda _self: raw + b"\x00")
+    editor.service.send_cemi(raw)
+    shown, (record,) = editor.take()
+    assert shown == [] and "round-trip mismatch" in record.event
+
+
+@pytest.mark.parametrize("done", ["_mdt_firmware_done", "_mdt_symbols_done"])
+def test_a_failed_read_of_an_mdt_device_is_told_by_the_operations_panel(
+    editor: _Editor, done: str
+) -> None:
+    getattr(editor.service, done)(_failed(OSError("gone")))
+    shown, (record,) = editor.take()
+    assert shown == [] and record.payload["error"] == "gone"
 
 
 def test_a_gateway_that_kept_not_everything_is_told(editor: _Editor) -> None:
@@ -486,15 +527,71 @@ def test_a_scan_for_programming_mode_tells_it_in_its_window(window: Any) -> None
     assert window.editor.take()[0] == []
 
 
+@pytest.mark.parametrize(
+    ("error", "text"),
+    [
+        (OSError("gone"), lambda: S.PROGMODE_SCAN_FAILED.format(error="gone")),
+        (ConfirmationError("no L_DATA.con"), lambda: S.PROGMODE_NO_CONFIRM),
+    ],
+)
 def test_a_failed_scan_for_programming_mode_is_told_in_its_window_only(
-    window: Any, monkeypatch: pytest.MonkeyPatch
+    window: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception,
+    text: Callable[[], str],
 ) -> None:
     service = window._api.connection
     scan: Future[Any] = Future()
     scan.add_done_callback(service._log_progmode_scan_result)
     monkeypatch.setattr(service, "scan_programming_mode", lambda: scan)
     window._scan_progmode()
-    scan.set_exception(OSError("gone"))
+    scan.set_exception(error)
     shown, records = window.editor.take()
     assert shown == [] and len(records) == 2
-    assert window._progmode_error == S.PROGMODE_SCAN_FAILED.format(error="gone")
+    assert window._progmode_error == text()
+
+
+def test_a_failed_check_of_an_address_is_told_in_the_dialog(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    check: Future[Any] = Future()
+    monkeypatch.setattr(
+        window._api.connection, "individual_address_occupied", lambda _a: check
+    )
+    window.check_usb_interface_address("1.1.5")
+    check.set_exception(OSError("gone"))
+    assert window.editor.take()[0] == []
+    assert window._usb_address_error == S.USB_ADDRESS_CHECK_FAILED.format(error="gone")
+
+
+def test_the_bus_monitor_tells_its_failure_in_its_own_window(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class Refusing:
+        def __init__(self, *_args: Any, **_kwargs: Any) -> None: ...
+
+        async def connect(self) -> None:
+            raise OSError("refused")
+
+        async def disconnect(self) -> None:
+            raise OSError("no answer")
+
+    async def fail(*_args: Any, **_kwargs: Any) -> None:
+        raise OSError("no answer")
+
+    monkeypatch.setattr(plugin_module, "BusmonitorConnection", Refusing)
+    monkeypatch.setattr(window, "_disconnect_async", fail)
+    window._controller_ip, window._xknx = "10.0.0.5", object()
+    window._busmonitor_restores = False
+    asyncio.run(window._start_busmonitor_async())
+    shown, records = window.editor.take()
+    assert shown == []
+    assert [r.event for r in records] == [
+        "disconnect before the bus monitor failed",
+        "bus monitor connection rejected",
+    ]
+    assert window._api.connection.busmonitor_error == "failed"
+    window._busmonitor = Refusing()
+    asyncio.run(window._stop_busmonitor_async(restore=False))
+    shown, (record,) = window.editor.take()
+    assert shown == [] and record.event == "bus monitor disconnect failed"

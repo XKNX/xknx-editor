@@ -6007,3 +6007,6 @@ msgstr "Ndihma dhe figurat e {device} nuk mund të lexohen nga skedari i produkt
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Formulari për raportin e gabimit nuk mund të hapej në shfletues."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Pajisja nuk u zhvendos, sepse linja nuk ka adresë individuale të lirë."

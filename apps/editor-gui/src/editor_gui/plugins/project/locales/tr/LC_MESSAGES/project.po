@@ -6004,3 +6004,6 @@ msgstr "{device} cihazının yardımı ve resimleri ürün dosyasından okunamı
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Hata raporu formu tarayıcıda açılamadı."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Hatta boş bireysel adres olmadığı için cihaz taşınmadı."

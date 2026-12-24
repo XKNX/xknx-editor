@@ -6159,3 +6159,6 @@ msgstr "Pomoči in slik za {device} ni mogoče prebrati iz datoteke izdelka. Zno
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Obrazca za poročilo o napaki ni bilo mogoče odpreti v brskalniku."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Naprava ni bila premaknjena, ker linija nima prostega fizičnega naslova."

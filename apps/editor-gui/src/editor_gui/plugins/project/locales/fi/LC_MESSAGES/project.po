@@ -6004,3 +6004,6 @@ msgstr "Laitteen {device} ohjetta ja kuvia ei voi lukea tuotetiedostosta. Tuo tu
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Virheraportin lomaketta ei voitu avata selaimessa."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Laitetta ei siirretty, koska linjassa ei ole vapaata yksilöllistä osoitetta."

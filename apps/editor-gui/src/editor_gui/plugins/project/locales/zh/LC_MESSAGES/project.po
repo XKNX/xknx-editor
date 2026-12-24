@@ -5935,3 +5935,6 @@ msgstr "无法从产品文件中读取 {device} 的帮助和图片。请重新�
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "无法在浏览器中打开错误报告表单。"
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "设备未移动，因为该线路没有空闲的物理地址。"

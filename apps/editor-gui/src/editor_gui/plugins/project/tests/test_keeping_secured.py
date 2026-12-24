@@ -162,7 +162,7 @@ def test_activating_without_a_password_is_told_and_changes_nothing(
 ) -> None:
     plugin: Any = _plugin(proj)
     told: list[str] = []
-    plugin._api.log.error = lambda text, **_: told.append(text)
+    plugin._api.tell_refused = told.append
     history = proj.history()
     plugin._change_secure_commissioning(proj.devices[0], True)
     assert told == [S.SECURE_DOWNLOAD_PASSWORD_REQUIRED]

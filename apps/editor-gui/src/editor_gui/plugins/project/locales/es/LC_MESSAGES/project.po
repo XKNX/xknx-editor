@@ -6073,3 +6073,6 @@ msgstr "La ayuda y las imágenes de {device} no se pueden leer del archivo de pr
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "No se ha podido abrir en un navegador el formulario para el informe de error."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "El dispositivo no se ha movido porque la línea no tiene ninguna dirección individual libre."

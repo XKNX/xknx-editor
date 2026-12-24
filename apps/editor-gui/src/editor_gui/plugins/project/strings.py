@@ -6841,6 +6841,12 @@ class ProjectStrings:
         return _("Device changed while the operation was queued")
 
     @property
+    def REFUSED_LINE_FULL(self) -> str:
+        return _(
+            "The device was not moved, because the line has no free individual address."
+        )
+
+    @property
     def REFUSED_SEGMENT_GONE(self) -> str:
         return _("The device was not moved, because the segment no longer exists.")
 

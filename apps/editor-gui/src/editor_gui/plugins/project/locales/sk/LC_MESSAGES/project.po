@@ -6095,3 +6095,6 @@ msgstr "Pomocníka a obrázky pre {device} nemožno načítať zo súboru produk
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Formulár na nahlásenie chyby sa nepodarilo otvoriť v prehliadači."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Zariadenie sa nepresunulo, pretože línia nemá voľnú individuálnu adresu."

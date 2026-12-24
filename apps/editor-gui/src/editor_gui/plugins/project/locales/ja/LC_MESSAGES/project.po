@@ -5936,3 +5936,6 @@ msgstr "{device} のヘルプと画像を製品ファイルから読み取れま
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "バグ報告のフォームをブラウザーで開けませんでした。"
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "ラインに空きの個別アドレスがないため、デバイスは移動されませんでした。"

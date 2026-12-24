@@ -6068,3 +6068,6 @@ msgstr "Nápovědu a obrázky pro {device} nelze načíst ze souboru produktu. I
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Formulář pro hlášení chyby se nepodařilo otevřít v prohlížeči."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Zařízení nebylo přesunuto, protože linka nemá volnou individuální adresu."

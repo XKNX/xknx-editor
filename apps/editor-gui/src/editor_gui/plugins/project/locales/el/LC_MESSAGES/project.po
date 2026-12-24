@@ -6007,3 +6007,6 @@ msgstr "Η βοήθεια και οι εικόνες της συσκευής {de
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Δεν ήταν δυνατό το άνοιγμα της φόρμας αναφοράς σφάλματος σε πρόγραμμα περιήγησης."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Η συσκευή δεν μετακινήθηκε, επειδή η γραμμή δεν έχει ελεύθερη ατομική διεύθυνση."

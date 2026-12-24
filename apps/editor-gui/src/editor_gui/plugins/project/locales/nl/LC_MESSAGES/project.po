@@ -6038,3 +6038,6 @@ msgstr "De hulp en afbeeldingen van {device} kunnen niet uit het productbestand 
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Het formulier voor het foutrapport kon niet in een browser worden geopend."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Het apparaat is niet verplaatst, omdat de lijn geen vrij individueel adres heeft."

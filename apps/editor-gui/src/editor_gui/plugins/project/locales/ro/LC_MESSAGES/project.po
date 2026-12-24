@@ -6095,3 +6095,6 @@ msgstr "Ajutorul și imaginile pentru {device} nu pot fi citite din fișierul de
 
 msgid "The form for the bug report could not be opened in a browser."
 msgstr "Formularul pentru raportul de eroare nu a putut fi deschis într-un browser."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Dispozitivul nu a fost mutat, deoarece linia nu are nicio adresă fizică liberă."

@@ -226,6 +226,19 @@ def test_a_segment_that_is_gone_is_told(editor: _Editor) -> None:
     assert record.payload["error"] == "no segment with id 999999"
 
 
+def test_a_line_without_room_for_the_additional_addresses_is_told(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.proj import AdditionalAddressError
+
+    error = AdditionalAddressError(AdditionalAddressError.NOT_ENOUGH, "too few")
+    monkeypatch.setattr(editor.project, "move_device_to_segment", _raising(error))
+    editor.plugin._on_move_device_to_segment(
+        editor.device, cast(Any, SimpleNamespace(id=1))
+    )
+    assert editor.take()[0] == [S.ADDITIONAL_ADDRESSES_NOT_ENOUGH]
+
+
 def test_an_invalid_start_address_is_told(editor: _Editor) -> None:
     editor.plugin.auto_create_gas(editor.device, [], "no address")
     assert editor.take()[0] == [S.GA_START_ADDRESS_INVALID.format(address="no address")]
@@ -235,6 +248,56 @@ def test_a_triton_file_that_fails_is_told_once(editor: _Editor, tmp_path: Any) -
     editor.plugin._import_triton_prj(editor.device, str(tmp_path / "missing.prj"))
     shown, record = editor.take()
     assert shown == [S.PLUGIN_PARAMS_PRJ_FAILED.format(error=record.payload["error"])]
+
+
+def test_a_triton_display_that_fails_is_told_once(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch, tmp_path: Any
+) -> None:
+    fail = _raising(ValueError("too long"))
+    monkeypatch.setattr(editor.project, "setup_triton_display", fail)
+    monkeypatch.setattr(editor.project, "export_triton_prj", fail)
+    from xknxeditor.vendor.triton import DeviceType
+
+    plugin = cast(Any, editor.plugin)
+    plugin._handle_setup_display(editor.device, next(iter(DeviceType)).value)
+    assert editor.take()[0] == [S.PLUGIN_PARAMS_PRJ_FAILED.format(error="too long")]
+    plugin._triton_prj_save = None
+    plugin._handle_export_prj(editor.device)
+    failed = S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED
+    assert editor.take()[0] == [failed.format(error="too long")]
+    target = str(tmp_path / "missing" / "display.prj")
+    plugin._triton_prj_save = SimpleNamespace(ready=lambda: True, result=lambda: target)
+    plugin._triton_prj_save_data = b"x"
+    plugin._poll_triton_prj_save()
+    shown, record = editor.take()
+    assert shown == [failed.format(error=record.payload["error"])]
+
+
+def test_plugin_settings_that_cannot_be_read_are_told(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    device: Any = SimpleNamespace(
+        node_id=editor.device.node_id,
+        app=SimpleNamespace(
+            program=SimpleNamespace(
+                static=SimpleNamespace(
+                    extension=SimpleNamespace(baggage=[SimpleNamespace(ref_id="b")])
+                )
+            )
+        ),
+        binary_data=[SimpleNamespace(name="BLOB", data=b"x")],
+    )
+    plugin = cast(Any, editor.plugin)
+    monkeypatch.setattr(plugin_module, "is_xml_baggage", lambda _id: True)
+    monkeypatch.setattr(plugin_module, "device_label", lambda _d: editor.label)
+    monkeypatch.setattr(
+        plugin_module, "read_generic_view", _raising(ValueError("damaged"))
+    )
+    plugin._generic_plugin_sources = lambda *_a: object()
+    assert plugin._build_generic_plugin_view(device, False, "en", None) is None
+    assert editor.take()[0] == [
+        S.PLUGIN_SETTINGS_UNREADABLE.format(device=editor.label)
+    ]
 
 
 def test_a_project_that_cannot_be_compared_is_told_in_the_window(
