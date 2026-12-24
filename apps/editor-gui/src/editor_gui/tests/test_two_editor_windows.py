@@ -68,6 +68,7 @@ class _App(KnxGuiApp):
         self._idle_frames = 0
         self._session_started = True
         self._exit_requested = False
+        self._progress_cancel = None
         self._elsewhere = None
         self.running_editors = []
         self.startup_file = self.startup_password_file = None
@@ -628,7 +629,9 @@ def test_this_editor_registers_and_wakes_for_a_request(
 ) -> None:
     woken = threading.Event()
     if mode == BROWSER:
-        monkeypatch.setattr(web, "active_hub", SimpleNamespace(wake=woken))
+        monkeypatch.setattr(
+            web, "active_hub", SimpleNamespace(wake=woken, exit_request="")
+        )
         monkeypatch.setattr(web, "page_url", "http://nas:8080/")
     patch_app_global(monkeypatch, "wake", woken.set)
     app._register_editor()

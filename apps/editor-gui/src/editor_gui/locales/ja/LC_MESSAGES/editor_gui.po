@@ -649,6 +649,12 @@ msgstr "操作が完了していません"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "バス上で実行中または待機中の操作があります。今終了すると、実行中のダウンロードは途中で止まり、デバイスが一部しかロードされていない状態になる可能性があります。待機中の操作は破棄されます。"
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "実行中のタスクがあります。今終了すると、タスクはキャンセルされます。キャンセルできないものは完了してから終了します:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "これらのタスクが終わるとエディターは終了します。終わらないタスクはしばらくすると打ち切られます。"
+
 msgid "Exit Anyway"
 msgstr "それでも終了"
 

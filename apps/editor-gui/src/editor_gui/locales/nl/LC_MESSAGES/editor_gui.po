@@ -727,6 +727,12 @@ msgstr "Bewerkingen niet voltooid"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Er zijn nog bewerkingen actief of in de wachtrij op de bus. Als u nu afsluit, stopt een lopende download halverwege en is het apparaat mogelijk maar gedeeltelijk geladen. Wachtende bewerkingen vervallen."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Er zijn nog taken actief. Als u nu afsluit, worden ze geannuleerd of eerst voltooid als annuleren niet mogelijk is:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "De editor wordt afgesloten zodra deze taken klaar zijn. Een taak die niet eindigt, wordt na een tijdje afgebroken."
+
 msgid "Exit Anyway"
 msgstr "Toch afsluiten"
 

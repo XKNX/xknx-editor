@@ -34,6 +34,9 @@ class _App:
         self.input: list[tuple[float, list[dict[str, Any]]]] = []
         self.double_clicks = 0
         self.steps = 0
+        # The signal handlers, and each time the app's own question was drawn in a dialog.
+        self.handlers: dict[int, Callable[[int, object], None]] = {}
+        self.nested: list[bool] = []
 
     def pass_time(self, seconds: float) -> None:
         self.now += seconds
@@ -96,8 +99,9 @@ def app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[_App]:
 
     monkeypatch.setattr(web, "active_hub", None)
     monkeypatch.setattr(web, "page_url", "")
-    monkeypatch.setattr(dialog, "nested_content", dialog.nested_content)
-    monkeypatch.setattr(signal, "signal", lambda *_: None)
+    monkeypatch.setattr(signal, "signal", app.handlers.__setitem__)
+    # What the app shows in every dialog, as main() sets it before.
+    monkeypatch.setattr(dialog, "nested_content", lambda: app.nested.append(True))
     monkeypatch.setattr(WebHub, "start", lambda *_, **__: None)
     monkeypatch.setattr(WebHub, "connected", True)
     monkeypatch.setattr(
@@ -219,3 +223,44 @@ def test_the_first_key_after_a_pause_scrolls_a_text_as_far_as_the_next(
     soon = press_down()
     app.run(6.0, draw)
     assert 0 < press_down() <= 2 * soon
+
+
+def test_a_dialog_shows_the_apps_own_question_too(app: _App) -> None:
+    assert dialog.nested_content is not None
+    app.nested.clear()
+    imgui.new_frame()
+    dialog.nested_content()
+    imgui.end_frame()
+    assert app.nested == [True]
+
+
+def test_a_signal_lets_the_app_end_its_tasks_first(app: _App) -> None:
+    stop = app.handlers[signal.SIGTERM]
+    app.params.app_shall_exit = False
+    stop(signal.SIGTERM, None)
+    assert app.hub.exit_request == "now"
+    assert app.hub.wake.is_set()
+    assert not app.params.app_shall_exit
+    # The app did not take it: it draws no frames any more.
+    stop(signal.SIGTERM, None)
+    assert app.params.app_shall_exit
+
+
+def test_stop_in_the_tray_asks_the_app(
+    monkeypatch: pytest.MonkeyPatch, app: _App, tmp_path: Path
+) -> None:
+    stops: list[Callable[[], None]] = []
+
+    def start_tray(_url: str, stop: Callable[[], None]) -> list[Any]:
+        stops.append(stop)
+        return []
+
+    monkeypatch.setattr(web, "_start_tray", start_tray)
+    app.params.app_shall_exit = False
+    hub = web.enable_web_mode(
+        app.params, web.WebOptions(files=str(tmp_path), open_browser=False, tray=True)
+    )
+    stops[0]()
+    stops[0]()  # a double click on it is no answer to the question
+    assert hub.exit_request == "ask"
+    assert not app.params.app_shall_exit

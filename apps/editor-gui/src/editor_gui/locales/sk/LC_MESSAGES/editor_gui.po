@@ -181,6 +181,12 @@ msgstr "Operácie nie sú dokončené"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Na zbernici ešte prebiehajú alebo čakajú operácie. Ak teraz program ukončíte, prebiehajúce sťahovanie sa preruší uprostred a zariadenie môže zostať načítané len čiastočne. Čakajúce operácie sa zahodia."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ešte prebiehajú úlohy. Ak teraz program ukončíte, zrušia sa, alebo sa najprv dokončia, ak ich nemožno zrušiť:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editor sa ukončí, hneď ako sa tieto úlohy skončia. Úloha, ktorá sa neskončí, sa po chvíli preruší."
+
 msgid "Exit Anyway"
 msgstr "Napriek tomu ukončiť"
 

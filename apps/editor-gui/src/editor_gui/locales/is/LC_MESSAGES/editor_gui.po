@@ -181,6 +181,12 @@ msgstr "Aðgerðum ekki lokið"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Aðgerðir eru enn í gangi eða í bið á tengibrautinni. Ef þú hættir núna stöðvast niðurhal sem er í gangi í miðju kafi og tækið gæti verið aðeins hlaðið að hluta, og aðgerðum í bið er sleppt."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Verk eru enn í gangi. Ef þú hættir núna er hætt við þau, eða þau kláruð fyrst ef ekki er hægt að hætta við þau:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Ritillinn lokast þegar þessum verkum er lokið. Verk sem lýkur ekki er stöðvað eftir nokkra stund."
+
 msgid "Exit Anyway"
 msgstr "Hætta samt"
 

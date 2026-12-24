@@ -198,6 +198,12 @@ msgstr "Vorgänge nicht abgeschlossen"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Auf dem Bus laufen oder warten noch Vorgänge. Wenn Sie jetzt beenden, bricht eine laufende Programmierung mittendrin ab und das Gerät ist danach möglicherweise nur teilweise geladen. Wartende Vorgänge werden verworfen."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Es laufen noch Aufgaben. Wenn Sie jetzt beenden, werden sie abgebrochen oder, wenn das nicht möglich ist, erst fertiggestellt:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Der Editor wird beendet, sobald diese Aufgaben zu Ende sind. Eine Aufgabe, die nicht endet, wird nach einer Weile abgebrochen."
+
 msgid "Exit Anyway"
 msgstr "Trotzdem beenden"
 

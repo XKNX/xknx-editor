@@ -1625,6 +1625,20 @@ class MenuStrings:
         )
 
     @property
+    def EXIT_TASKS_TEXT(self) -> str:
+        return _(
+            "Tasks are still running. If you exit now, they are canceled, or finished first "
+            "if they cannot be canceled:"
+        )
+
+    @property
+    def EXIT_ENDING_TEXT(self) -> str:
+        return _(
+            "The editor exits once these tasks have ended. A task that does not end is cut off "
+            "after a while."
+        )
+
+    @property
     def EXIT_ANYWAY(self) -> str:
         return _("Exit Anyway")
 

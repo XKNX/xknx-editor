@@ -5,7 +5,7 @@ from pathlib import Path
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import file_dialogs
+from editor_gui import file_dialogs, running_tasks
 from editor_gui.app._declared import Declared
 from editor_gui.import_note_texts import note_text, notes_intro, notes_title
 from editor_gui.strings import S
@@ -62,14 +62,12 @@ class ProjectImportMixin(Declared):
         self._begin_progress(S.IMPORT_PROGRESS_TEXT)
         cancel = threading.Event()
         self._offer_cancel(cancel)
-        self._import_thread = threading.Thread(
-            target=self._run_import,
-            args=(source, dest, password, project_password, cancel),
-            daemon=True,
+        self._import_cancel = cancel
+        self._import_thread = running_tasks.start(
+            S.IMPORT_PROGRESS_TEXT,
+            lambda: self._run_import(source, dest, password, project_password, cancel),
             name="knxproj-import",
         )
-        self._import_cancel = cancel
-        self._import_thread.start()
         atexit.register(self._end_import_at_exit)
         self._log.debug("knxproj import dispatched", thread=self._import_thread.name)
 

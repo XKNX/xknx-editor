@@ -4,12 +4,13 @@ import threading
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import chain
 from typing import TYPE_CHECKING, NamedTuple
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import file_dialogs
+from editor_gui import file_dialogs, running_tasks
 from editor_gui.device_info import application_version_text
 from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.languages import product_text_languages
@@ -603,7 +604,9 @@ class CatalogPanel:
             return
         if imgui.button(S.MISSING_APPS_FETCH(count).format(count=count)):
             self._fetching_missing = True
-            threading.Thread(target=self._run_fetch_missing, daemon=True).start()
+            running_tasks.start(
+                S.MISSING_APPS_FETCHING, self._run_fetch_missing, name="catalog-fetch"
+            )
         imgui.separator()
 
     def _run_fetch_missing(self) -> None:
@@ -855,7 +858,11 @@ class CatalogPanel:
         self._deleting = product.name or product.product_ref_id
         if _same(self._selected_product, product):
             self._selected_product = None
-        threading.Thread(target=self._run_delete, args=(product,), daemon=True).start()
+        running_tasks.start(
+            S.DELETING.format(name=self._deleting),
+            lambda: self._run_delete(product),
+            name="catalog-delete",
+        )
 
     def _run_delete(self, product: ProductSummary) -> None:
         assert self._delete_product is not None
@@ -1259,9 +1266,20 @@ class CatalogPanel:
                 adds.append(add)
         if running:
             return
-        threading.Thread(
-            target=self._download_item, args=(item_id,), daemon=True
-        ).start()
+        running_tasks.start(
+            S.ONLINE_DOWNLOADING.format(name=self._online_name(item_id)),
+            lambda: self._download_item(item_id),
+            name="catalog-download",
+        )
+
+    def _online_name(self, item_id: str) -> str:
+        """The name of the online product ``item_id`` as the tab shows it."""
+        with self._online_lock:
+            groups = [items or [] for items in self._online_items.values()]
+        shown = chain(self._flat_results, *groups)
+        locale = product_text_languages()
+        names = (item.name_in(locale) for item in shown if item.id == item_id)
+        return next(names, item_id)
 
     def _download_item(self, item_id: str) -> None:
         assert self._download_online_item is not None

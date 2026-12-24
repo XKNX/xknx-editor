@@ -652,6 +652,12 @@ msgstr "İşlemler tamamlanmadı"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Bus üzerinde hâlâ çalışan veya bekleyen işlemler var. Şimdi çıkarsanız süren indirme yarıda kesilir ve cihaz yalnızca kısmen yüklenmiş kalabilir; bekleyen işlemler ise silinir."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Hâlâ çalışan görevler var. Şimdi çıkarsanız iptal edilirler; iptal edilemeyenler önce tamamlanır:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Bu görevler bitince düzenleyici kapanır. Bitmeyen bir görev bir süre sonra kesilir."
+
 msgid "Exit Anyway"
 msgstr "Yine de çık"
 

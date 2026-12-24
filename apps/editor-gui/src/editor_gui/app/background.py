@@ -5,7 +5,7 @@ from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import file_dialogs, web
+from editor_gui import file_dialogs, running_tasks, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.strings import S
@@ -143,10 +143,12 @@ class BackgroundMixin(Declared):
         fn: "Callable[[], None]",
         *,
         cancel: threading.Event | None = None,
+        ask_on_exit: bool = True,
     ) -> None:
         """Run ``fn`` on a worker thread behind the progress modal. ``fn`` must hold the shared IO
         lock while it writes so per-frame UI reads bail (see ProjectService/CatalogService). With
-        ``cancel``, the modal offers Cancel, which sets it."""
+        ``cancel``, the modal offers Cancel, which sets it. ``ask_on_exit`` False: nothing is lost
+        when the app exits meanwhile, so it does not ask."""
         if self._bg_thread is not None or self._import_thread is not None:
             busy_threads: dict[str, Any] = {}
             if self._bg_thread is not None:
@@ -173,10 +175,9 @@ class BackgroundMixin(Declared):
                     "background task failed", error=f"{type(e).__name__}: {e}"
                 )
 
-        self._bg_thread = threading.Thread(
-            target=worker, daemon=True, name="background-task"
+        self._bg_thread = running_tasks.start(
+            text, worker, name="background-task", asks=ask_on_exit
         )
-        self._bg_thread.start()
         self._log.debug(
             "background task dispatched", task=text, thread=self._bg_thread.name
         )

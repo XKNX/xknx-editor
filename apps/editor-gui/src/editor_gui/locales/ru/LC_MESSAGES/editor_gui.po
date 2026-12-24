@@ -655,6 +655,12 @@ msgstr "Операции не завершены"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "На шине ещё выполняются или ожидают операции. Если выйти сейчас, текущая загрузка прервётся на середине и устройство может остаться загруженным лишь частично, а ожидающие операции будут отброшены."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ещё выполняются задачи. Если выйти сейчас, они будут отменены или, если отменить их нельзя, сначала завершены:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Редактор закроется, как только эти задачи закончатся. Задача, которая не заканчивается, через некоторое время прерывается."
+
 msgid "Exit Anyway"
 msgstr "Всё равно выйти"
 
