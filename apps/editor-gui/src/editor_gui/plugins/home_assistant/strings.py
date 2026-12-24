@@ -56,6 +56,10 @@ class HomeAssistantStrings:
         return _("Home Assistant: other project")
 
     @property
+    def STATUS_OLDER_COPY(self) -> str:
+        return _("Home Assistant: this copy is not sent")
+
+    @property
     def STATUS_KNX_MISSING(self) -> str:
         return _("Home Assistant: KNX integration not set up")
 
@@ -107,6 +111,13 @@ class HomeAssistantStrings:
         )
 
     @property
+    def DETAIL_OLDER_COPY(self) -> str:
+        return _(
+            "This copy is or may be older than the project in Home Assistant, so it is only sent "
+            "when you decide so: with Update Home Assistant Now in the Home Assistant menu."
+        )
+
+    @property
     def DETAIL_KNX_MISSING(self) -> str:
         return _(
             "Set up the KNX integration in Home Assistant to use this project there "
@@ -139,6 +150,28 @@ class HomeAssistantStrings:
         return _(
             'Home Assistant\'s KNX integration holds the project "{other}" ({tool}, {date}). '
             'Replace it with "{name}"?'
+        )
+
+    @property
+    def QUESTION_OLDER(self) -> str:
+        return _(
+            'Home Assistant has a newer version of "{name}" (last change: {held}). The copy you '
+            "opened is older (last change: {opened}). Replace the newer version with it?"
+        )
+
+    @property
+    def QUESTION_MAYBE_OLDER(self) -> str:
+        return _(
+            'Home Assistant got "{name}" from an earlier version of the editor (sent: {held}), '
+            "which did not say when the project was last changed. The copy you opened may be older "
+            "(last change: {opened}). Replace the project in Home Assistant with it?"
+        )
+
+    @property
+    def QUESTION_OLDER_NOT_NOW(self) -> str:
+        return _(
+            "With Not Now, Home Assistant keeps its version, and changes to this copy are not "
+            "sent either."
         )
 
     @property

@@ -85,6 +85,14 @@ class MemoryPreviewWindow:
         self._sync_device(device)
         self._show = True
 
+    def release(self) -> None:
+        """Forget the device chosen last, when its project closes. An empty list of devices does
+        not tell that: it is empty too while another thread works on the project."""
+        self._device = None
+        self._kept = None
+        self._segments = {}
+        self._param_maps = {}
+
     def _sync_device(self, device: Device) -> None:
         owner = (
             self._generation(),

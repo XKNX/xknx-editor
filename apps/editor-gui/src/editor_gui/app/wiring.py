@@ -28,6 +28,7 @@ from editor_gui.app.settings_pages import (
     _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
     _MCP_TOOLS_SETTINGS,  # pyright: ignore[reportPrivateUsage]
 )
+from editor_gui.cache import repeat_index_dir
 from editor_gui.dock_proportions import SectionProportions
 from editor_gui.instances import (
     Instance,
@@ -75,6 +76,7 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
+from editor_gui.window_title import wake
 from xknxeditor.prod import MasterData
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
@@ -88,9 +90,19 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.import_notes import ImportLoss
+from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
     from editor_gui.main import KnxGuiApp
+
+
+def wake_for_request() -> None:
+    """Draw the next frame now, of the idle window or the browser UI: another thread queued work
+    for the main thread, e.g. the end of a download, which the next one waits for."""
+    if web.active_hub is None:
+        wake()
+    else:
+        wake_frame()
 
 
 def create_dockable_windows(app: "KnxGuiApp") -> list[hello_imgui.DockableWindow]:
@@ -474,6 +486,7 @@ class WiringMixin(Declared):
 
         hooks = RuntimeHooks(
             wake=wake_frame,
+            wake_for_request=wake_for_request,
             master_reloaded=self._set_master,
             notify=self._flash_toast,
             warn=self._warn_toast,
@@ -665,6 +678,8 @@ class WiringMixin(Declared):
         from editor_gui.device_snapshot import code_fingerprint
 
         set_tree_code(code_fingerprint())
+        # The first .knxproj export of a session uses what earlier ones computed.
+        repeat_index_cache.folder = repeat_index_dir()
         self._can_launch_file_dialog(show_error=False)
         # In the browser UI, notes about downloads show as this app's toasts.
         if web.active_hub is not None:

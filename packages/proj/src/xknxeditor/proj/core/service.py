@@ -270,6 +270,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
     has_secure_data,
+    history_has_secure_data,
     new_salt,
     recrypt,
 )
@@ -3853,8 +3854,8 @@ class ProjectService:
         """Set or change the project password, or remove it with ``None``. Every secret of the
         project, the undo history included, is encrypted again with the new password (or stored in
         the clear without one), so this is not an undoable step. A project with KNX Secure data
-        keeps a password: removing it raises :class:`ValueError`. It changes the project's "Last
-        Modified"."""
+        keeps a password, also with such data in its history only: removing it raises
+        :class:`ValueError`. It changes the project's "Last Modified"."""
         self._store_password(project_id, password, stamp=True)
 
     def _store_password(
@@ -3867,6 +3868,15 @@ class ProjectService:
         state.store.require_unchanged()
         if not password and has_secure_data(state.session):
             raise ValueError("a project with KNX Secure data needs a password")
+        # A project without a password has nothing to lose.
+        if (
+            not password
+            and state.cipher is not None
+            and history_has_secure_data(state.session)
+        ):
+            raise ValueError(
+                "the history of the project holds KNX Secure keys, which need its password"
+            )
         salt = new_salt() if password else None
         cipher = ProjectCipher.derive(password, salt) if password and salt else None
         try:
@@ -3903,6 +3913,11 @@ class ProjectService:
     def has_secure_data(self, project_id: str) -> bool:
         """Whether the project holds KNX Secure data (see :func:`project_secrets.has_secure_data`)."""
         return has_secure_data(self._state(project_id).session)
+
+    def history_has_secure_data(self, project_id: str) -> bool:
+        """Whether the undo history holds KNX Secure keys, which only the project password
+        protects (see :func:`project_secrets.history_has_secure_data`)."""
+        return history_has_secure_data(self._state(project_id).session)
 
     def device_certificates(self, project_id: str) -> dict[str, Fdsk]:
         """The project's device certificates by serial number (base64, as on the devices)."""
