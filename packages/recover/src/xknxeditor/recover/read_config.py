@@ -48,6 +48,7 @@ from .tables_decode import (
     DecodedGroupObject,
     DecodedLink,
     TableDecodeError,
+    association_width_certain,
     decode_association_table,
     decode_association_table_b,
     decode_com_object_table,
@@ -91,6 +92,10 @@ class RawGroupCommunication:
 _ADDRESS_TABLE = "group address table"
 _ASSOCIATION_TABLE = "association table"
 _GROUP_OBJECT_TABLE = "group object table"
+
+
+class _TableRefused(Exception):
+    """The device does not give what is needed to read a table: the table is unread."""
 
 
 @contextlib.contextmanager
@@ -684,19 +689,23 @@ async def _read_property_array(
     programmer: DeviceProgrammer, object_index: int, property_id: int, width: int
 ) -> bytes:
     """Every element of an array property: its count (element 0), then the elements in
-    frames that fit the APDU."""
-    count = int.from_bytes(
-        await programmer.read_property(object_index, property_id, start_index=0),
-        "big",
-    )
+    frames that fit the APDU. Raises :class:`_TableRefused` when the device does not give
+    the count or any of the elements: those after a missing one would move up."""
+    counted = await programmer.read_property(object_index, property_id, start_index=0)
+    if len(counted) < 2:
+        raise _TableRefused
+    count = int.from_bytes(counted, "big")
     per_frame = max(programmer.property_chunk_size(width), 1)
     data = b""
     start = 1
     while start <= count:
         frame = min(per_frame, count - start + 1)
-        data += await programmer.read_property(
+        elements = await programmer.read_property(
             object_index, property_id, count=frame, start_index=start
         )
+        if len(elements) != frame * width:
+            raise _TableRefused
+        data += elements
         start += frame
     return data
 
@@ -705,12 +714,24 @@ async def _read_system_300(programmer: DeviceProgrammer) -> RawGroupCommunicatio
     """The group addresses and links of a System 300 device, which keeps its tables as
     properties (see :mod:`xknxeditor.download.tables_system300`): the address table and the
     association table elements without their count. Its group object elements carry the
-    flags but no size, so the group objects are not read."""
+    flags but no size, so the group objects are not read. A table the device refuses, or a
+    part of it, is unread: a device that is not programmed may refuse its tables as well,
+    which the answers do not tell apart. One that tells 0 elements has an empty table."""
     with _reading(_ADDRESS_TABLE):
         address_object = await programmer.locate_object(ADDRESS_TABLE[0])
-        addresses = await _read_property_array(
-            programmer, address_object, ADDRESS_TABLE[1], 2
-        )
+        try:
+            addresses = await _read_property_array(
+                programmer, address_object, ADDRESS_TABLE[1], 2
+            )
+        except _TableRefused:
+            # The associations only refer to the addresses: no link is known either.
+            return RawGroupCommunication(
+                device_address=None,
+                group_addresses=[],
+                links=[],
+                group_objects={},
+                unread=(_ADDRESS_TABLE, _ASSOCIATION_TABLE),
+            )
         group_addresses = decode_group_address_table_b(
             (len(addresses) // 2).to_bytes(2, "big") + addresses
         )
@@ -719,9 +740,18 @@ async def _read_system_300(programmer: DeviceProgrammer) -> RawGroupCommunicatio
         width = await programmer.read_property_element_size(
             association_object, ASSOCIATION_TABLE[1]
         )
-        associations = await _read_property_array(
-            programmer, association_object, ASSOCIATION_TABLE[1], width
-        )
+        try:
+            associations = await _read_property_array(
+                programmer, association_object, ASSOCIATION_TABLE[1], width
+            )
+        except _TableRefused:
+            return RawGroupCommunication(
+                device_address=None,
+                group_addresses=group_addresses,
+                links=[],
+                group_objects={},
+                unread=(_ASSOCIATION_TABLE,),
+            )
         links = decode_association_table_b(
             (len(associations) // max(width, 1)).to_bytes(2, "big") + associations,
             group_addresses,
@@ -739,7 +769,9 @@ async def _association_table_address(
 ) -> int | None:
     """The association table's address the device reports through the mask's pointer to
     it (``GroupAssociationTablePtr``: the table reference of object 2 on BIM M112, the octet
-    at 0111h plus 100h on BCU1); ``None`` when the mask has no pointer or it reads 0."""
+    at 0111h plus 100h on BCU1); ``None`` when the mask has no pointer or it reads 0.
+    Raises :class:`_TableRefused` when the device does not give the pointer: the table may
+    then lie elsewhere than declared."""
     resources = bundled_mask_resources(device_mask_version(application))
     if resources is None:
         return None
@@ -751,6 +783,8 @@ async def _association_table_address(
         reference = resources.property_ref(pointer)
         if reference is not None:
             data = await programmer.read_property(*reference)
+            if len(data) < 2:
+                raise _TableRefused
         else:
             address = resources.memory_address(pointer)
             if address is None:
@@ -758,8 +792,8 @@ async def _association_table_address(
             data = await programmer.read_memory(address, resources.length(pointer) or 1)
     except ManagementConnectionError:
         raise
-    except (LoadStateError, VerificationError, XKNXException):
-        return None
+    except (LoadStateError, VerificationError, XKNXException) as exc:
+        raise _TableRefused from exc
     value = int.from_bytes(data[:2], "big")
     if resources.flavour(pointer) is ResourceFlavour.PTR_STANDARD_MEMORY100:
         value += 0x100
@@ -786,6 +820,7 @@ async def _read_memory_mapped(
         device_address, group_addresses = decode_group_address_table(addr_bytes)
 
     links: list[DecodedLink] = []
+    unread: list[str] = []
     association_table = static.association_table
     if association_table is not None and association_table.code_segment is not None:
         # Where the device keeps it, when the mask points to it (a download with dynamic
@@ -794,25 +829,28 @@ async def _read_memory_mapped(
         # reference: the table lies at its offset in it, where the download writes it.
         segment_address = base_addresses[association_table.code_segment]
         with _reading(_ASSOCIATION_TABLE):
-            pointer = await _association_table_address(programmer, application)
-            assoc_address = (
-                pointer
-                if pointer is not None and pointer != segment_address
-                else segment_address + (association_table.offset or 0)
-            )
-            assoc_bytes = await _read_count_table(
-                programmer, assoc_address, count_width=1, entry_width=2
-            )
-            mask_version = device_mask_version(application)
-            links = decode_association_table(
-                assoc_bytes,
-                group_addresses,
-                reserved_slots=bcu1_association_table(mask_version)
-                or bcu2_association_table(mask_version),
-            )
+            try:
+                pointer = await _association_table_address(programmer, application)
+            except _TableRefused:
+                unread.append(_ASSOCIATION_TABLE)
+            else:
+                assoc_address = (
+                    pointer
+                    if pointer is not None and pointer != segment_address
+                    else segment_address + (association_table.offset or 0)
+                )
+                assoc_bytes = await _read_count_table(
+                    programmer, assoc_address, count_width=1, entry_width=2
+                )
+                mask_version = device_mask_version(application)
+                links = decode_association_table(
+                    assoc_bytes,
+                    group_addresses,
+                    reserved_slots=bcu1_association_table(mask_version)
+                    or bcu2_association_table(mask_version),
+                )
 
     group_objects: dict[int, DecodedGroupObject] = {}
-    unread: tuple[str, ...] = ()
     com_object_table = static.com_object_table
     if (
         com_object_table is not None
@@ -853,7 +891,7 @@ async def _read_memory_mapped(
                 raise
             except (LoadStateError, VerificationError, XKNXException):
                 co_bytes = b""
-                unread = (_GROUP_OBJECT_TABLE,)
+                unread.append(_GROUP_OBJECT_TABLE)
             if co_bytes:
                 group_objects = (
                     decode_short_com_object_table(co_bytes)
@@ -870,7 +908,7 @@ async def _read_memory_mapped(
         group_addresses=group_addresses,
         links=links,
         group_objects=group_objects,
-        unread=unread,
+        unread=tuple(unread),
     )
 
 
@@ -1024,6 +1062,7 @@ async def _read_system_b(
         )
     with _reading(_ASSOCIATION_TABLE):
         wide = await programmer.read_association_table_wide()
+    told = wide is not None
     if wide is None:
         if application is not None:
             highest_number = _highest_com_object_number(application)
@@ -1038,6 +1077,22 @@ async def _read_system_b(
             programmer, assoc_base, count_width=2, entry_width=4 if wide else 2
         )
         links = decode_association_table_b(assoc_bytes, group_addresses)
+    unread: tuple[str, ...] = ()
+    if not told and not association_width_certain(
+        assoc_bytes, len(group_addresses), wide=wide
+    ):
+        # The device may use the other width: these need not be its links.
+        links = []
+        unread = (_ASSOCIATION_TABLE,)
+        if linked_objects_only:
+            # Which group objects to read is not known either.
+            return RawGroupCommunication(
+                device_address=None,
+                group_addresses=group_addresses,
+                links=[],
+                group_objects={},
+                unread=(_ASSOCIATION_TABLE, _GROUP_OBJECT_TABLE),
+            )
 
     # The group object table's count is the highest object number; every number
     # 1..highest has a two-octet record.
@@ -1066,4 +1121,5 @@ async def _read_system_b(
         group_addresses=group_addresses,
         links=links,
         group_objects=group_objects,
+        unread=unread,
     )

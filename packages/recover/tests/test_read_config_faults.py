@@ -62,6 +62,8 @@ from xknxeditor.recover.recover import recover_device
 from xknxeditor.recover.tables_decode import TableDecodeError
 
 _KINDS = list(kinds())
+_ADDRESSES = "group address table"
+_ASSOCIATIONS = "association table"
 _GROUP_OBJECTS = "group object table"
 _PROPERTY_NAME = "property 201 of object 4"
 _ASSOCIATION_POINTERS = (
@@ -192,24 +194,16 @@ async def test_devices_without_tables_give_only_their_parameters() -> None:
 # --- disturbed at each telegram ---------------------------------------------------
 
 
-def _known_to_go_wrong(kind: str, fault: Fault, disturbed: APCI | None) -> bool:
-    """What is wrong for one kind of device only (see the tests at the end)."""
-    if kind == "System 300":
-        return (
-            fault in (Fault.TOO_FEW_OCTETS, Fault.ACCESS_DENIED)
-            and isinstance(disturbed, PropertyValueRead)
-            and disturbed.property_id == 23
-        )
-    return fault is Fault.ACCESS_DENIED and disturbed in _ASSOCIATION_POINTERS
-
-
 def _wrong(read: _Read, whole: _Read) -> list[str]:
     """What ``read`` tells other than ``whole`` without naming it as not read."""
     wrong: list[str] = []
-    if read.tables.group_addresses != whole.tables.group_addresses:
-        wrong.append("group addresses")
-    if read.tables.links != whole.tables.links:
-        wrong.append("links")
+    # A table named as not read gives nothing, not a part of it.
+    for name, got, held in (
+        (_ADDRESSES, read.tables.group_addresses, whole.tables.group_addresses),
+        (_ASSOCIATIONS, read.tables.links, whole.tables.links),
+    ):
+        if got != ([] if name in read.unread else held):
+            wrong.append(name)
     if read.tables.group_objects != whole.tables.group_objects and (
         read.tables.group_objects or _GROUP_OBJECTS not in read.unread
     ):
@@ -242,8 +236,7 @@ async def test_what_a_fault_leaves_unread_is_named(kind: str, fault: Fault) -> N
             assert str(exc).count(" while reading the ") == 1, (step, exc)
             ended += 1
             continue
-        if not _known_to_go_wrong(kind, fault, device.disturbed):
-            assert _wrong(read, whole) == [], (step, device.disturbed, read.unread)
+        assert _wrong(read, whole) == [], (step, device.disturbed, read.unread)
         named += read.unread != whole.unread
     if fault in (Fault.LOST, Fault.WRONG_KEY):
         # Nothing read before is given out as the device's configuration.
@@ -524,23 +517,33 @@ async def test_empty_system_300_tables() -> None:
     assert await _tables(contents) == RawGroupCommunication(None, [], [], {})
 
 
-# --- wrong for one kind of device ----------------------------------------------------
-# Not changed here: strict, so the fix turns each into a normal test. What these assert is the
-# proposal, that an error names the table.
+# --- tables the device refuses a part of ----------------------------------------------
+
+
+def _within(request: MemoryRead, block: APCI) -> bool:
+    return (
+        isinstance(block, MemoryRead)
+        and block.address <= request.address
+        and request.address + request.count <= block.address + block.count
+    )
 
 
 async def _read_disturbed(contents: Contents, disturbed: APCI, fault: Fault) -> _Read:
     undisturbed = Device(contents)
     await _read(undisturbed)
     step = undisturbed.requests.index(disturbed) + 1
-    return await _read(Device(contents, step, fault))
+    device = Device(contents, step, fault)
+    read = await _read(device)
+    # Nothing is asked for that is not asked for undisturbed, but parts of what was refused
+    # (the programmer asks for a refused block of memory again in smaller ones).
+    assert all(
+        request in undisturbed.requests
+        or (isinstance(request, MemoryRead) and _within(request, disturbed))
+        for request in device.requests
+    )
+    return read
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=(AssertionError, pytest.fail.Exception),
-    reason="the links are read where the application declares the table, not the device",
-)
 @pytest.mark.parametrize(
     ("make", "pointer"),
     [
@@ -553,57 +556,137 @@ async def _read_disturbed(contents: Contents, disturbed: APCI, fault: Fault) -> 
 async def test_a_refused_pointer_to_the_association_table_gives_no_links(
     make: Callable[[], Contents], pointer: APCI
 ) -> None:
-    contents = make()
-    links = _links((await _read(Device(contents))).tables)
-    try:
-        read = await _read_disturbed(contents, pointer, Fault.ACCESS_DENIED)
-    except VerificationError as exc:
-        assert "association table" in str(exc)
-    else:
-        assert _links(read.tables) == links or "association table" in read.unread
+    whole = await _read(Device(make()))
+    read = await _read_disturbed(make(), pointer, Fault.ACCESS_DENIED)
+    assert (read.tables.links, read.tables.unread) == ([], (_ASSOCIATIONS,))
+    # The rest of the device is still read.
+    assert read.tables.group_addresses == whole.tables.group_addresses
+    assert read.tables.group_objects == whole.tables.group_objects
+    assert read.segments[PARAMETERS] == whole.segments[PARAMETERS]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=(AssertionError, pytest.fail.Exception),
-    reason="elements System 300 does not give are left out of the table without a word",
-)
+@pytest.mark.parametrize("make", [bcu2, bim_m112])
+async def test_half_a_pointer_to_the_association_table_gives_no_links(
+    make: Callable[[], Contents],
+) -> None:
+    # One octet of the two is another address, which the device may well answer at.
+    read = await _read_disturbed(make(), _ASSOCIATION_POINTERS[2], Fault.TOO_FEW_OCTETS)
+    assert (read.tables.links, read.tables.unread) == ([], (_ASSOCIATIONS,))
+
+
+async def test_a_pointer_of_0_leaves_an_unprogrammed_device_empty() -> None:
+    contents = _patch(bim_m112(), _M112_TABLE, b"\x01")
+    contents.properties[2, 7] = (2, bytes(2))
+    tables = await _tables(_patch(contents, 0x4000 + 100, b"\x00"))
+    assert (tables.group_addresses, tables.links, tables.unread) == ([], [], ())
+
+
 @pytest.mark.parametrize("fault", [Fault.ACCESS_DENIED, Fault.TOO_FEW_OCTETS])
 @pytest.mark.parametrize(
-    "disturbed",
-    [
-        PropertyValueRead(object_index=1, property_id=23, count=1, start_index=0),
-        PropertyValueRead(object_index=1, property_id=23, count=3, start_index=6),
-        PropertyValueRead(object_index=2, property_id=23, count=1, start_index=0),
-    ],
+    ("table", "start", "count"), [(1, 0, 1), (1, 6, 3), (2, 0, 1), (2, 1, 5)]
 )
 async def test_a_system_300_table_read_in_part_is_no_table(
-    disturbed: APCI, fault: Fault
+    table: int, start: int, count: int, fault: Fault
 ) -> None:
-    with pytest.raises(VerificationError, match="while reading the"):
-        await _read_disturbed(system_300(), disturbed, fault)
+    disturbed = PropertyValueRead(
+        object_index=table, property_id=23, count=count, start_index=start
+    )
+    read = await _read_disturbed(system_300(), disturbed, fault)
+    assert read.tables.links == []
+    if table == 1:
+        # Without the addresses, the associations tell no link either.
+        assert read.tables.group_addresses == []
+        assert read.tables.unread == (_ADDRESSES, _ASSOCIATIONS)
+    else:
+        assert read.tables.group_addresses == list(range(0x0800, 0x0808))
+        assert read.tables.unread == (_ASSOCIATIONS,)
+    assert read.segments == {PARAMETERS: bytes(range(0x30, 0x44))}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=(AssertionError, pytest.fail.Exception),
-    reason="the width of the associations is computed, and may be another one",
-)
+_WIDTH = PropertyDescriptionRead(object_index=2, property_id=23)
+
+
+def _system_b_tables(
+    addresses: list[int], associations: list[tuple[int, int]], *, wide: bool
+) -> Contents:
+    """A System B device with tables of its own, whose associations have two octets for each
+    number (``wide``) or one."""
+    contents = system_b()
+    octets = 2 if wide else 1
+    entries = b"".join(
+        number.to_bytes(octets, "big") for entry in associations for number in entry
+    )
+    for index, base, data in (
+        (
+            1,
+            0x5000,
+            len(addresses).to_bytes(2, "big")
+            + b"".join(address.to_bytes(2, "big") for address in addresses),
+        ),
+        # More octets follow, as in the memory of a device.
+        (2, 0x6000, len(associations).to_bytes(2, "big") + entries + b"\xff" * 64),
+    ):
+        contents.memory[base] = data
+        contents.properties[index, 7] = (4, base.to_bytes(4, "big"))
+    contents.properties[2, 23] = (2 * octets, entries)
+    return contents
+
+
+_FEW = [0x0B08, 0x0B09]
+_MANY = list(range(1, 601))
+
+
 @pytest.mark.parametrize("fault", [Fault.ACCESS_DENIED, Fault.NO_ANSWER])
+@pytest.mark.parametrize(
+    ("addresses", "associations", "wide", "known"),
+    [
+        # Computed with one octet for each number, as few addresses and objects need it.
+        (_FEW, [(1, 1), (2, 200)], False, True),
+        (_FEW, [(1, 1), (2, 2)], True, False),
+        # Computed with two, as so many addresses need it.
+        (_MANY, [(1, 1), (600, 200)], True, True),
+        (_MANY, [(1, 5), (2, 6)], False, False),
+        # 0105h and 0206h are addresses of the table as well: they may be either.
+        (_MANY, [(0x0105, 0x0206), (0x0107, 0x0208)], True, False),
+        # No entry has no width.
+        (_FEW, [], True, True),
+        (_MANY, [], False, True),
+    ],
+)
 async def test_an_untold_width_of_the_system_b_associations_gives_no_other_links(
+    addresses: list[int],
+    associations: list[tuple[int, int]],
+    wide: bool,
+    known: bool,
     fault: Fault,
 ) -> None:
-    # Two octets for each number, where one would do for the numbers of the application.
-    contents = _patch(
-        system_b(), _B_ASSOCIATIONS, bytes.fromhex("0002 0001 0001 0002 0002")
+    contents = _system_b_tables(addresses, associations, wide=wide)
+    links = [(addresses[index - 1], number, True) for index, number in associations]
+    whole = await _read(Device(contents))
+    assert (_links(whole.tables), whole.unread) == (links, [])
+    undisturbed = Device(contents)
+    await _read(undisturbed)
+    step = undisturbed.requests.index(_WIDTH) + 1
+    read = await _read(Device(contents, step, fault))
+    assert _links(read.tables) == (links if known else [])
+    assert read.tables.unread == (() if known else (_ASSOCIATIONS,))
+    assert read.tables.group_addresses == addresses
+    assert read.tables.group_objects == whole.tables.group_objects
+
+
+async def test_the_recorded_system_b_links_need_no_told_width() -> None:
+    whole = await _read(Device(system_b()))
+    read = await _read_disturbed(system_b(), _WIDTH, Fault.ACCESS_DENIED)
+    assert read == whole
+
+
+async def test_without_the_links_the_linked_group_objects_are_not_read() -> None:
+    contents = _system_b_tables(_FEW, [(1, 1), (2, 2)], wide=True)
+    device = Device(contents)
+    del contents.properties[2, 23]
+    tables = await read_group_communication(
+        DeviceProgrammer(device), contents.application, linked_objects_only=True
     )
-    contents.properties[2, 23] = (4, bytes.fromhex("0001 0001 0002 0002"))
-    links = [(0x0B08, 1, True), (0x0B09, 2, True)]
-    assert _links((await _read(Device(contents))).tables) == links
-    width = PropertyDescriptionRead(object_index=2, property_id=23)
-    try:
-        read = await _read_disturbed(contents, width, fault)
-    except Exception as exc:
-        assert "association table" in str(exc)
-    else:
-        assert _links(read.tables) == links
+    assert tables == RawGroupCommunication(
+        None, _FEW, [], {}, unread=(_ASSOCIATIONS, _GROUP_OBJECTS)
+    )
