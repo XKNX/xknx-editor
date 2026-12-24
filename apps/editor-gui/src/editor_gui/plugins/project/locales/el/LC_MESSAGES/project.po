@@ -1000,6 +1000,12 @@ msgstr "Ενημέρωση Έκδοσης Προγράμματος Εφαρμο�
 msgid "Update"
 msgstr "Ενημέρωση"
 
+msgid "Pasting…"
+msgstr "Επικόλληση…"
+
+msgid "Duplicating the device…"
+msgstr "Δημιουργία διπλοτύπου της συσκευής…"
+
 msgid "Updating the application program…"
 msgstr "Ενημέρωση του προγράμματος εφαρμογής…"
 

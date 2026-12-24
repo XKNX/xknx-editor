@@ -313,6 +313,11 @@ class WiringMixin(Declared):
         self._bg_thread: threading.Thread | None = None
         # What runs on the UI thread once no worker is left (see _after_bg).
         self._bg_followups: collections.deque[Callable[[], None]] = collections.deque()
+        # The short tasks whose toast is not shown yet, each with the frame it starts in (see
+        # _run_short).
+        self._short_tasks: collections.deque[tuple[int, Callable[[], None]]] = (
+            collections.deque()
+        )
         # Shared progress-modal state, driven by both the importer and generic background ops.
         self._progress_running = False
         self._progress_requested = False
@@ -478,6 +483,7 @@ class WiringMixin(Declared):
             notify=self._flash_toast,
             warn=self._warn_toast,
             run_background=self._run_bg,
+            run_short=self._run_short,
             after_background=self._after_bg,
             can_run_background=self._can_run_bg,
             request_project_password=self._ask_project_password,

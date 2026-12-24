@@ -1,3 +1,4 @@
+import logging
 import threading
 import time
 from collections.abc import Callable, Generator
@@ -20,6 +21,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.text_util import fit_text
+from xknxeditor.proj import ProjectWriteError
 
 # Refresh rate (Hz) once input stops, and while a progress dialog shows work going on (on the
 # desktop, in the browser view: as often as its animations move there, see widgets.animation).
@@ -30,6 +32,18 @@ _FPS_PROGRESS = 30.0
 
 
 _FPS_PROGRESS_WEB = 2.0
+
+
+# Goes to the app's log with the traceback (see the logger plugin's service).
+logger = logging.getLogger(__name__)
+
+# How long the window stands still for a short task (see _run_short) before it shows its progress
+# (seconds): set, not measured. Up to a second it is enough to see that the click arrived.
+_SHORT_TASK = 1.0
+
+
+# In how many frames its toast is drawn first: a new window is hidden in the first one.
+_TOAST_FRAMES = 2
 
 
 def progress_fps() -> float:
@@ -230,6 +244,37 @@ class BackgroundMixin(Declared):
             "background task dispatched", task=text, thread=self._bg_thread.name
         )
 
+    def _run_short(self, text: str, fn: "Callable[[], None]") -> None:
+        """Run ``fn``, an edit that is mostly over at once, on a worker thread as ``_run_bg`` does.
+        The next frames still show the window as it is, with ``text`` as a toast. Then the task
+        starts, once the one running now is over, and the window stands still for ``_SHORT_TASK``:
+        drawn while the worker holds the project, its views would be empty for a moment. Only a
+        task that takes longer shows the progress modal."""
+        toast = self._toasts.add(text, "working", 60.0)
+
+        def work() -> None:
+            try:
+                fn()
+            except ProjectWriteError as e:
+                error = e
+                self._after_bg(lambda: self._show_not_saved(error))
+            except Exception as e:
+                logger.exception(
+                    "background task failed", extra={"error": error_text(e)}
+                )
+
+        def start() -> None:
+            self._run_bg(text, work)
+            thread = self._bg_thread
+            if thread is not None:
+                thread.join(_SHORT_TASK)
+                if not thread.is_alive():
+                    self._progress_requested = False
+            # Over, or told by the progress modal from now on.
+            self._toasts.remove(toast)
+
+        self._short_tasks.append((imgui.get_frame_count() + _TOAST_FRAMES, start))
+
     def _can_run_bg(self) -> bool:
         """Whether _run_bg would run a task now, and no question of the task before is left. Such a
         question comes over the UI thread's queue and is a popup only at the end of the next frame,
@@ -244,6 +289,7 @@ class BackgroundMixin(Declared):
         busy = (
             self._bg_thread is not None
             or self._import_thread is not None
+            or bool(self._short_tasks)
             # Requests are left for the next frame, a question of the task may be among them.
             or self._ui_executor.pending
             or _any_popup_open()
@@ -278,6 +324,11 @@ class BackgroundMixin(Declared):
     def _poll_background(self) -> None:
         """What other threads handed over, and the background work that is due, every frame."""
         self._ui_executor.drain()
+        if self._short_tasks:
+            frame = imgui.get_frame_count()
+            for start in [start for due, start in self._short_tasks if due <= frame]:
+                self._short_tasks.popleft()
+                self._after_bg(start)
         if self._master_loader is not None:
             self._master_loader.poll()
         self._home_assistant_plugin.poll()

@@ -1000,6 +1000,12 @@ msgstr "更新应用程序版本"
 msgid "Update"
 msgstr "更新"
 
+msgid "Pasting…"
+msgstr "正在粘贴…"
+
+msgid "Duplicating the device…"
+msgstr "正在创建设备副本…"
+
 msgid "Updating the application program…"
 msgstr "正在更新应用程序…"
 

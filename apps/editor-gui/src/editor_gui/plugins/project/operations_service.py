@@ -714,10 +714,12 @@ class OperationsService:
             confirmed: bool = f.result().confirmed
 
             def apply() -> None:
-                if self._api.project.generation == generation:
-                    self._api.project.record_master_reset(
-                        device, erase_code, confirmed=confirmed
-                    )
+                project = self._api.project
+                with project.io_lock:
+                    if project.generation == generation:
+                        project.record_master_reset(
+                            device, erase_code, confirmed=confirmed
+                        )
 
             if self._api.main_thread is not None:
                 self._api.main_thread.submit(apply)
@@ -1749,11 +1751,13 @@ class OperationsService:
                 return
 
             def keep() -> None:
-                if (
-                    self._api.project.download_generation == generation
-                    and self._api.project.serial_to_find_ip(node_id) == serial
-                ):
-                    self._api.project.record_found_ip(node_id, address)
+                project = self._api.project
+                with project.io_lock:
+                    if (
+                        project.download_generation == generation
+                        and project.serial_to_find_ip(node_id) == serial
+                    ):
+                        project.record_found_ip(node_id, address)
 
             if self._api.main_thread is not None:
                 self._api.main_thread.submit(keep)

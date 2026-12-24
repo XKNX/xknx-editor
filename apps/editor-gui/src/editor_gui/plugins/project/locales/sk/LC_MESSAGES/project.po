@@ -1203,6 +1203,12 @@ msgstr "Názvy kanálov ({count})"
 msgid "Updating the application program failed"
 msgstr "Aktualizácia aplikačného programu zlyhala"
 
+msgid "Pasting…"
+msgstr "Prilepuje sa…"
+
+msgid "Duplicating the device…"
+msgstr "Zariadenie sa duplikuje…"
+
 msgid "Updating the application program…"
 msgstr "Aktualizuje sa aplikačný program…"
 

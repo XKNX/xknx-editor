@@ -182,13 +182,15 @@ class OnlineButtonRunner:
         def commit(changes: ChangeSet, description: str | None) -> None:
             def persist() -> None:
                 try:
-                    stored = self._project.persist_script_changes(
-                        node_id,
-                        changes,
-                        description or S.BUTTON_EXECUTED.format(run.button.text),
-                        generation=generation,
-                        app_id=app_id,
-                    )
+                    # Waits for an edit on another thread: the device has the values already.
+                    with self._project.io_lock:
+                        stored = self._project.persist_script_changes(
+                            node_id,
+                            changes,
+                            description or S.BUTTON_EXECUTED.format(run.button.text),
+                            generation=generation,
+                            app_id=app_id,
+                        )
                 except Exception as exc:
                     not_stored.append(exc)
                     return
@@ -310,6 +312,7 @@ class OnlineButtonRunner:
     def _finish(self, device: Device, old_active: set[str], generation: int) -> None:
         self._connection.end_operation()
         device.end_script()
-        self._project.finish_script_changes(
-            device.node_id, old_active, generation=generation
-        )
+        with self._project.io_lock:
+            self._project.finish_script_changes(
+                device.node_id, old_active, generation=generation
+            )

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.concurrency import io_guarded
 from editor_gui.device import (
     Device,
 )
@@ -334,9 +335,11 @@ class NavigationMixin(Declared):
         function) was selected: the Comment panel shows its comment."""
         self._comment_target = (kind, element_id)
 
+    @io_guarded(lambda: None)
     def comment(self, kind: str, element_id: int, field: str = "comment") -> str | None:
         """An element's comment (RTF as stored) or a device's installation hints (``field``
-        "installation_hints"); None when the element does not exist (any more)."""
+        "installation_hints"); None when the element does not exist (any more), and while another
+        thread holds the project."""
         if self._pid is None:
             return None
         key = (kind, element_id, field)

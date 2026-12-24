@@ -362,7 +362,7 @@ class SpacesPanel:
         if imgui.get_id("##spaces_filter") == internal.get_active_id():
             self._search.prepare(self._view)
         found = self._search.find(self._view, self._filter_text)
-        begin_tree_area("##spaces_tree")
+        begin_tree_area("##spaces_tree", real=self._frame_is_real)
         self._shortcut_row = None
         self._forget_deleted()
         self._render_tree(self._view.spaces, found)

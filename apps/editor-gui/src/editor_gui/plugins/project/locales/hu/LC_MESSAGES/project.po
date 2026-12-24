@@ -1200,6 +1200,12 @@ msgstr "Csatornák nevei ({count})"
 msgid "Updating the application program failed"
 msgstr "Az alkalmazási program frissítése nem sikerült"
 
+msgid "Pasting…"
+msgstr "Beillesztés…"
+
+msgid "Duplicating the device…"
+msgstr "Eszköz duplikálása…"
+
 msgid "Updating the application program…"
 msgstr "Az alkalmazási program frissítése…"
 

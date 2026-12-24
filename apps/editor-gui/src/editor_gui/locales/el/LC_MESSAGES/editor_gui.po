@@ -1036,6 +1036,9 @@ msgstr "Επανάληψη Κωδικού"
 msgid "The passwords do not match."
 msgstr "Οι κωδικοί δεν ταιριάζουν."
 
+msgid "Saving the project…"
+msgstr "Αποθήκευση του έργου…"
+
 msgid "Protecting the project with the password…"
 msgstr "Προστασία του έργου με τον κωδικό…"
 

@@ -1000,6 +1000,12 @@ msgstr "Actualizar Versión del Programa de Aplicación"
 msgid "Update"
 msgstr "Actualizar"
 
+msgid "Pasting…"
+msgstr "Pegando…"
+
+msgid "Duplicating the device…"
+msgstr "Duplicando el dispositivo…"
+
 msgid "Updating the application program…"
 msgstr "Actualizando el programa de aplicación…"
 

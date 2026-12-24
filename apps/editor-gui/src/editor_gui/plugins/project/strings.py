@@ -5263,6 +5263,14 @@ class ProjectStrings:
         return _("Update")
 
     @property
+    def PASTING(self) -> str:
+        return _("Pasting…")
+
+    @property
+    def DUPLICATING_DEVICE(self) -> str:
+        return _("Duplicating the device…")
+
+    @property
     def UPDATING_APPLICATION(self) -> str:
         return _("Updating the application program…")
 

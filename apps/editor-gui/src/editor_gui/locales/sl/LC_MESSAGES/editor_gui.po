@@ -922,6 +922,9 @@ msgstr "Ponovite geslo"
 msgid "The passwords do not match."
 msgstr "Gesli se ne ujemata."
 
+msgid "Saving the project…"
+msgstr "Shranjevanje projekta…"
+
 msgid "Protecting the project with the password…"
 msgstr "Zaščita projekta z geslom…"
 

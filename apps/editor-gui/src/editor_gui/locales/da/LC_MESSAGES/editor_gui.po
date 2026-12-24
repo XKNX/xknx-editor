@@ -1036,6 +1036,9 @@ msgstr "Gentag adgangskode"
 msgid "The passwords do not match."
 msgstr "Adgangskoderne stemmer ikke overens."
 
+msgid "Saving the project…"
+msgstr "Gemmer projektet…"
+
 msgid "Protecting the project with the password…"
 msgstr "Beskytter projektet med adgangskoden…"
 

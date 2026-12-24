@@ -1206,6 +1206,12 @@ msgstr "Imena kanalov ({count})"
 msgid "Updating the application program failed"
 msgstr "Posodobitev aplikacijskega programa ni uspela"
 
+msgid "Pasting…"
+msgstr "Lepljenje…"
+
+msgid "Duplicating the device…"
+msgstr "Podvajanje naprave…"
+
 msgid "Updating the application program…"
 msgstr "Posodabljanje aplikacijskega programa…"
 

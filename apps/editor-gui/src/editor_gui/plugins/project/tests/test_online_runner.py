@@ -97,8 +97,25 @@ def loop() -> Iterator[asyncio.AbstractEventLoop]:
     loop.close()
 
 
+def _hold_for_a_moment(lock: threading.RLock) -> None:
+    """Another thread holds ``lock``, as a paste does, and lets go of it by itself."""
+    held = threading.Event()
+
+    def hold() -> None:
+        with lock:
+            held.set()
+            time.sleep(0.05)
+
+    threading.Thread(target=hold).start()
+    assert held.wait(10)
+
+
+@pytest.mark.parametrize("pasting", [False, True])
 def test_online_writes_are_kept_one_step_each(
-    tmp_path: Path, loop: asyncio.AbstractEventLoop, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    loop: asyncio.AbstractEventLoop,
+    monkeypatch: pytest.MonkeyPatch,
+    pasting: bool,
 ) -> None:
     # The download package's fake device, loaded by its path: a plain ``import conftest`` gets
     # whichever conftest module the run imported first.
@@ -146,6 +163,8 @@ def test_online_writes_are_kept_one_step_each(
     deadline = time.monotonic() + 10
     while (not future.done() or pending) and time.monotonic() < deadline:
         while pending:
+            if pasting:
+                _hold_for_a_moment(proj.io_lock)
             pending.pop(0)()
         time.sleep(0.01)
 

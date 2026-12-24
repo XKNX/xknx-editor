@@ -916,6 +916,9 @@ msgstr "Jelszó megismétlése"
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
 
+msgid "Saving the project…"
+msgstr "Projekt mentése…"
+
 msgid "Protecting the project with the password…"
 msgstr "A projekt védelme jelszóval…"
 

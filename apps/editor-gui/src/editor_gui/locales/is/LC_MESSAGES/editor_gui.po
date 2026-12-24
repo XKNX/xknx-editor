@@ -916,6 +916,9 @@ msgstr "Endurtaka aðgangsorð"
 msgid "The passwords do not match."
 msgstr "Aðgangsorðin passa ekki saman."
 
+msgid "Saving the project…"
+msgstr "Vista verkefnið…"
+
 msgid "Protecting the project with the password…"
 msgstr "Ver verkefnið með aðgangsorðinu…"
 
