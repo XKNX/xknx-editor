@@ -735,14 +735,16 @@ class HealthService:
         return out
 
     def _check_missing_apps(self) -> list[Finding]:
-        refs = self._project.missing_program_refs()
-        if not refs:
+        refs = set(self._project.missing_program_refs())
+        # Several devices can be of the same missing product.
+        count = sum(d.program_ref in refs for d in self._project.unloaded_devices)
+        if not count:
             return []
         return [
             Finding(
                 Severity.WARNING,
                 "catalog",
-                S.HEALTH_SKIPPED(len(refs)).format(count=len(refs)),
+                S.HEALTH_SKIPPED(count).format(count=count),
                 check=CHECK_MISSING_APPLICATION,
             )
         ]

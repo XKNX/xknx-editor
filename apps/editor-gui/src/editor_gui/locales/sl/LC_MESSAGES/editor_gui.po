@@ -419,6 +419,20 @@ msgstr[1] "{count} dodatni inštalaciji iz izvirne datoteke nista bili uvoženi 
 msgstr[2] "{count} dodatne inštalacije iz izvirne datoteke niso bile uvožene ({files}). Njihove naprave in skupinski naslovi manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
 msgstr[3] "{count} dodatnih inštalacij iz izvirne datoteke ni bilo uvoženih ({files}). Njihove naprave in skupinski naslovi manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} naprava iz izvirne datoteke ni bila uvožena ({devices}). Manjka tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+msgstr[1] "{count} napravi iz izvirne datoteke nista bili uvoženi ({devices}). Manjkata tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+msgstr[2] "{count} naprave iz izvirne datoteke niso bile uvožene ({devices}). Manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+msgstr[3] "{count} naprav iz izvirne datoteke ni bilo uvoženih ({devices}). Manjkajo tukaj in v vsakem izvozu. Izvirno datoteko obdržite."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} naprava je bila uvožena brez dela svojih podatkov, ki ga ni bilo mogoče prebrati ({devices}). Pred programiranjem jo preverite."
+msgstr[1] "{count} napravi sta bili uvoženi brez dela svojih podatkov, ki ga ni bilo mogoče prebrati ({devices}). Pred programiranjem ju preverite."
+msgstr[2] "{count} naprave so bile uvožene brez dela svojih podatkov, ki ga ni bilo mogoče prebrati ({devices}). Pred programiranjem jih preverite."
+msgstr[3] "{count} naprav je bilo uvoženih brez dela svojih podatkov, ki ga ni bilo mogoče prebrati ({devices}). Pred programiranjem jih preverite."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Naprave, ki v izvirni datoteki niso imele mesta in so bile zato izpuščene: {count}."
 
@@ -1918,6 +1932,9 @@ msgstr "{name} pripada odprtemu projektu in se ne izbriše."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} ni bilo mogoče izbrisati: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} tukaj ni mogoče uporabiti. Izberite drugo ime."
 
 msgid "Delete File"
 msgstr "Izbriši datoteko"

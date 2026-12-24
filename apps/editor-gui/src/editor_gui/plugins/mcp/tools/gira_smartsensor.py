@@ -11,7 +11,12 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugin_providers import PluginConfirmation, provider_for
 from editor_gui.plugin_providers.gira_lkext import PROVIDER
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    require_project,
+    write_file,
+)
 from editor_gui.plugins.mcp.tools.project import require_device
 from editor_gui.plugins.project.strings import S
 
@@ -131,7 +136,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         try:
             data = ctx.run_locked(read)
-            Path(path).write_bytes(data)
+            write_file(path, data)
             return {
                 "path": path,
                 "bytes": len(data),
@@ -154,7 +159,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             data = ctx.run_locked(
                 lambda: project.export_plugin_image(sensor(node_id, device_address))
             )
-            Path(path).write_bytes(data)
+            write_file(path, data)
             return {
                 "path": path,
                 "bytes": len(data),
@@ -206,7 +211,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             data = ctx.run_locked(
                 lambda: project.export_plugin_project(sensor(node_id, device_address))
             )
-            Path(path).write_bytes(data)
+            write_file(path, data)
             return {
                 "path": path,
                 "bytes": len(data),

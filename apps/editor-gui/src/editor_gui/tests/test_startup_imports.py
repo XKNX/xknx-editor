@@ -111,8 +111,14 @@ from unittest.mock import patch
 before = set(sys.modules)
 from editor_gui.main import KnxGuiApp
 
-with patch("editor_gui.main.load_master", side_effect=OSError):
-    KnxGuiApp(Path("catalog.xknxcatalog"))
+with patch("editor_gui.runtime.load_master", side_effect=OSError):
+    app = KnxGuiApp(Path("catalog.xknxcatalog"))
+assert app._master_loader is not None
+assert app._master_info is None
+assert app._connection_service.keyring is app._keyring_plugin.service
+assert app._plugin_api.notify == app._flash_toast
+assert app._plugin_api.warn == app._warn_toast
+
 # Ignore interpreter startup hooks, synthetic modules (e.g. Cython's runtime)
 # and the platform-dependent name of Python's build configuration.
 packages = [

@@ -366,3 +366,12 @@ msgstr "Più largo del campo: il display taglia il testo su entrambi i lati."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Più caratteri di quanti il display ne mostri in questo campo: taglia il resto."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Lunghezza massima: {limit}. Il testo è stato accorciato."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Troppo lungo: {length}/{limit}. Accorciare il testo per salvarlo."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Non modificato, il testo era ancora troppo lungo: {length}/{limit}."

@@ -515,6 +515,8 @@ def clear_ecg_names(
 
 
 def swap_word(value: int, size: int = 4) -> int:
+    if not 0 <= value < 1 << 8 * size:
+        raise ValueError(f"Value {value} does not fit in {size} bytes")
     return int.from_bytes(value.to_bytes(size, "little"), "big")
 
 

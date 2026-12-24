@@ -366,3 +366,15 @@ def test_a_prefix_runs_with_the_script_and_its_rewrite_is_reused(
     assert ScriptContext(script="var a = 12;" + body).invoke("out", []).value == 24
     assert rewritten.count(body) == 2
     assert all("var a" not in source for source in rewritten[:2])
+
+
+def test_an_error_without_a_text_is_told_by_its_name() -> None:
+    def fail() -> None:
+        raise TimeoutError
+
+    ctx = ScriptContext(
+        script="function f(online) { online.connect(); }", host={"o.connect": fail}
+    )
+    with pytest.raises(ScriptError) as err:
+        ctx.invoke("f", [{"$host": "online"}])
+    assert err.value.message == "TimeoutError"

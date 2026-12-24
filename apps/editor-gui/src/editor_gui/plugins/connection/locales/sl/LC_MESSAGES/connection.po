@@ -196,6 +196,18 @@ msgstr "Neprogramirana naprava (tovarniški naslov 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Vmesnik zahteva KNX IP Secure, vendar njegovih gesel nima niti projekt niti naložena zbirka ključev."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Vmesnik ni dosegljiv ali ne odgovarja."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Vsi tuneli vmesnika so zasedeni."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Vmesnik je zavrnil povezavo ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Vmesnik ni sprejel gesel za KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Napaka: {error}"
 
@@ -214,8 +226,17 @@ msgstr "Različica jedra: {version}"
 msgid "Services: {services}"
 msgstr "Storitve: {services}"
 
-msgid "Retry"
-msgstr "Poskusi znova"
+msgid "Retry: {target}"
+msgstr "Poskusi znova: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Ta konfigurirana povezava je bila izbrisana ali pa je bil spremenjen njen naslov."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Ta povezava projekta je bila spremenjena ali se ne uporablja več."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Vmesnik USB ni več priključen na računalnik."
 
 msgid "Select Connection"
 msgstr "Izbira povezave"
@@ -563,6 +584,24 @@ msgstr "Uporabi način NAT"
 
 msgid "No configured connections yet."
 msgstr "Konfiguriranih povezav še ni."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "To je naslov multicast. Noben vmesnik ga ne more imeti."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Urejevalnik se ne more povezati z naslovom IPv6. Vnesite naslov IPv4 ali ime gostitelja."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Vnos {mine} je bil spremenjen tudi drugje, v {theirs}. OK ohrani vnos tak, kot je tukaj."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Vnos {mine} je bil drugje izbrisan. OK ga znova doda."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Vnos {theirs} je bil tukaj izbrisan, drugje pa spremenjen, zato je znova na seznamu. OK ga ohrani."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekt ni več odprt. Povezava ni bila nastavljena kot njegova povezava."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Naslov ni niti naslov IP niti veljavno ime gostitelja."

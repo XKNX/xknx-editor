@@ -16,6 +16,7 @@ from xknx.telegram import IndividualAddress
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import ConnectionService, SecureTunnel
+from editor_gui.plugins.connection.strings import S
 
 # user 2 -> tunnel 1.1.251, 3 -> 1.1.254, 4 -> 1.1.253 (the project's mapping)
 _TUNNELS = [
@@ -270,7 +271,11 @@ def test_waiter_sees_the_interface_address_or_failure(
     if accepted:
         assert waiter.result() == (ConnectionState.CONNECTED, "1.1.1", None)
     else:
-        assert waiter.result() == (ConnectionState.ERROR, None, str(plugin._failure))
+        assert waiter.result() == (
+            ConnectionState.ERROR,
+            None,
+            S.CONNECT_NO_FREE_TUNNEL,
+        )
 
 
 @pytest.mark.parametrize("fails", [True, False])
