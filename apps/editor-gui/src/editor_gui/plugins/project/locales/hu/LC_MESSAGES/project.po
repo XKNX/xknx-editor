@@ -6368,3 +6368,6 @@ msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunne
 msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
 msgstr[0] "Közülük {count} máshol használatban van, például a Home Assistantban, egy alagútban vagy egy épületfunkcióban."
 msgstr[1] "Közülük {count} máshol használatban van, például a Home Assistantban, egy alagútban vagy egy épületfunkcióban."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Megszakadt a kapcsolat az interfésszel. Állítsa helyre, majd próbálja újra."

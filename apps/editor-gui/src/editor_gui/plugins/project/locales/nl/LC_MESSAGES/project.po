@@ -6374,3 +6374,6 @@ msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunne
 msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
 msgstr[0] "{count} ervan wordt elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."
 msgstr[1] "{count} ervan worden elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "De verbinding met de interface is verbroken. Herstel deze en probeer het opnieuw."

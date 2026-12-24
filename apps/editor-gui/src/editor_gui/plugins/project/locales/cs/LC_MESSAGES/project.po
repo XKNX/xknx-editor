@@ -6416,3 +6416,6 @@ msgid_plural "{count} of them are used elsewhere, for example by Home Assistant,
 msgstr[0] "{count} z nich se používá jinde, například v Home Assistant, tunelu nebo funkci budovy."
 msgstr[1] "{count} z nich se používají jinde, například v Home Assistant, tunelu nebo funkci budovy."
 msgstr[2] "{count} z nich se používá jinde, například v Home Assistant, tunelu nebo funkci budovy."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Spojení s rozhraním bylo přerušeno. Obnovte je a zkuste to znovu."

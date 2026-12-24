@@ -6366,3 +6366,6 @@ msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunne
 msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
 msgstr[0] "{count} þeirra er notað annars staðar, til dæmis af Home Assistant, göngum eða byggingaraðgerð."
 msgstr[1] "{count} þeirra eru notuð annars staðar, til dæmis af Home Assistant, göngum eða byggingaraðgerð."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Tengingin við viðmótið rofnaði. Komdu henni aftur á og reyndu aftur."

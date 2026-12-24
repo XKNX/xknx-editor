@@ -6343,3 +6343,6 @@ msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunne
 msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
 msgstr[0] "{count} από αυτές χρησιμοποιείται αλλού, για παράδειγμα από το Home Assistant, μια σήραγγα ή μια λειτουργία κτιρίου."
 msgstr[1] "{count} από αυτές χρησιμοποιούνται αλλού, για παράδειγμα από το Home Assistant, μια σήραγγα ή μια λειτουργία κτιρίου."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Η σύνδεση με τη διεπαφή διακόπηκε. Αποκαταστήστε την και δοκιμάστε ξανά."

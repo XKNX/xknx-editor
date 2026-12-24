@@ -6424,3 +6424,6 @@ msgid_plural "{count} of them are used elsewhere, for example by Home Assistant,
 msgstr[0] "{count} di essi è usato altrove, ad esempio da Home Assistant, da un tunnel o da una funzione dell'edificio."
 msgstr[1] "{count} di essi sono usati altrove, ad esempio da Home Assistant, da un tunnel o da una funzione dell'edificio."
 msgstr[2] "{count} di essi sono usati altrove, ad esempio da Home Assistant, da un tunnel o da una funzione dell'edificio."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "La connessione all'interfaccia si è interrotta. Ripristinarla e riprovare."

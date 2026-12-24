@@ -6340,3 +6340,6 @@ msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunne
 msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
 msgstr[0] "{count} niistä on käytössä muualla, esimerkiksi Home Assistantissa, tunnelissa tai rakennuksen toiminnossa."
 msgstr[1] "{count} niistä on käytössä muualla, esimerkiksi Home Assistantissa, tunnelissa tai rakennuksen toiminnossa."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Yhteys liitäntään katkesi. Palauta yhteys ja yritä uudelleen."
