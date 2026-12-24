@@ -934,7 +934,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address ``individual_address`` (e.g. "1.1.250"), as the "Address Free?" button of
         Gateway menu > USB Interface… does: a connection and a device descriptor read
         to it (NM_IndividualAddress_Check). Returns ``{individual_address, free}``; ``free`` is
-        true when no device answered."""
+        true when no device acknowledged: one that acknowledges, but does not answer, is there."""
         try:
             future = ctx.run_on_ui(
                 lambda: conn.check_usb_interface_address(individual_address)
