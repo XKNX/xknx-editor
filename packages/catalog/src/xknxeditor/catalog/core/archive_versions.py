@@ -17,8 +17,8 @@ class ArchiveVersions:
     """The catalog items and hardware programs of a product archive, and its product versions
     (product and hardware program of each catalog item). ``loadable`` are the hardware programs
     whose application program the archive holds. ``uncataloged`` are those of ``versions``
-    no ``Catalog.xml`` tells of and whose application program the archive holds, with the name of
-    the product."""
+    no ``Catalog.xml`` tells of and whose application program the archive holds, or whose hardware
+    program names none (a power supply), with the name of the product."""
 
     items: frozenset[str]
     programs: frozenset[str]
@@ -95,12 +95,15 @@ def _loadable(hardware: _HardwareVersions, applications: set[str]) -> set[str]:
 def _uncataloged(
     hardware: _HardwareVersions, applications: set[str]
 ) -> dict[tuple[str, str], str | None]:
-    """The versions of ``hardware`` that can be loaded with ``applications``."""
-    loadable = _loadable(hardware, applications)
+    """The versions of ``hardware`` that can be loaded with ``applications``, and those that need no
+    application program: their hardware program names none."""
+    usable = _loadable(hardware, applications) | {
+        program for program, named in hardware.programs.items() if not named
+    }
     return {
         version: name
         for version, name in hardware.versions.items()
-        if version[1] in loadable
+        if version[1] in usable
     }
 
 

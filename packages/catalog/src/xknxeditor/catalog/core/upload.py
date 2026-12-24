@@ -560,10 +560,7 @@ def _list_imported_before(session: Session, dest_dir: Path) -> bool:
     item = CatalogSectionProduct
     stored = session.scalars(
         select(HardwareProgram.knxprod_path)
-        .where(
-            HardwareProgram.application_id.is_not(None),
-            ~exists().where(item.hardware_program_id == HardwareProgram.id),
-        )
+        .where(~exists().where(item.hardware_program_id == HardwareProgram.id))
         .distinct()
     ).all()
     uncataloged: dict[tuple[str, str], str | None] = {}

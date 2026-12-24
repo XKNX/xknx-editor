@@ -91,7 +91,7 @@ def _own[T](
 
 def _list_products(db: Session) -> list[ProductSummary]:
     """The products of the catalog items, joined to program/application/manufacturer, then those
-    that came without one (from a project) but with their application program."""
+    that came without one (from a project) but with their application program, or need none."""
     item, other = CatalogSectionProduct, UncatalogedProduct
     items = _product_rows(
         item.product_ref_id, item.hardware_program_id, item.name
@@ -183,7 +183,7 @@ def _summaries(db: Session, rows: Select[*tuple[Any, ...]]) -> list[ProductSumma
 
 def list_products(db: Session) -> list[ProductSummary]:
     """All products of the catalog: the catalog items with a ProductRefId, and the products a
-    project brought with their application program but without a catalog item."""
+    project brought without a catalog item, with their application program or needing none."""
     return _list_products(db)
 
 
@@ -194,8 +194,9 @@ def products_for_versions(
     see :func:`~xknxeditor.catalog.core.archive_versions.archive_versions`), whichever file each
     is stored from. Lets an import list every version its file provides, also the ones the
     catalog has from another file, instead of reporting nothing. A version the catalog does not list
-    (product data without ``Catalog.xml`` and without its application program) is taken from its hardware program, with the name the
-    catalog keeps for its hardware and the product's own order number."""
+    (product data without ``Catalog.xml`` and without the application program it names) is taken
+    from its hardware program, with the name the catalog keeps for its hardware and the product's
+    own order number."""
     wanted = set(versions)
     found = [
         product

@@ -13,6 +13,21 @@ from editor_gui.plugins.mcp.server import build_server
 from .test_server import _build_ctx, _data
 
 
+async def test_a_projects_power_supply_is_listed_and_added(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    ctx.api.catalog.import_project_archive(
+        project_archive((BLACK, OLD), needs_none=True)
+    )
+    async with Client(build_server(ctx)) as client:
+        (product,) = (await _data(client, "catalog_list_products"))["items"]
+        assert (product["product_ref_id"], product["name"]) == (BLACK, "Black")
+        assert product["application_id"] is None
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "project_add_device", product_ref_id=BLACK)
+        assert len(ctx.api.project.devices) == 1
+    ctx.api.project.close()
+
+
 async def test_a_projects_product_is_listed_added_and_deleted(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     ctx.api.catalog.import_project_archive(project_archive((WHITE, OLD), (BLACK, OLD)))

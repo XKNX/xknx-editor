@@ -337,8 +337,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         or manufacturer of a product, whatever the spaces in those; "mdt akd" finds MDT's AKD
         devices. manufacturer_contains matches a part of the manufacturer name. Both filters are
         case-insensitive. Products that came with an imported project are listed too, when the
-        project brought their application program; without a catalog in the project, each product
-        of a hardware is listed with each such program of it.
+        project brought their application program or they need none (a power supply; application_id
+        is null then); without a catalog in the project, each product of a hardware is listed with
+        each such program of it.
         Returns {items, count}; each item has {product_ref_id, hardware2program_ref_id, name,
         order_number, application_id, application_version, manufacturer_id, manufacturer_name}.
         Pass product_ref_id and optional hardware2program_ref_id to project_add_device; pass

@@ -30,11 +30,15 @@ ALL = {(p, h) for p in (_PRODUCT, _PRODUCT_2) for h in (_PROGRAM, _PROGRAM_2)}
 
 
 def _product_data(
-    *items: Version, applications: tuple[str, ...] = (_APP, _APP_2)
+    *items: Version,
+    applications: tuple[str, ...] = (_APP, _APP_2),
+    needs_none: bool = False,
 ) -> bytes:
     """A hardware with two products and two programs, each with its own application program, of
     which only ``applications`` are in the file. With a ``Catalog.xml`` of ``items``; without
-    items, a project's product data."""
+    items, a project's product data. With ``needs_none`` the second program names no application
+    program, like that of a power supply."""
+    ref = "" if needs_none else f'<ApplicationProgramRef RefId="{_APP_2}" />'
     buffer = io.BytesIO()
     with (
         zipfile.ZipFile(_FIXTURE) as src,
@@ -50,8 +54,7 @@ def _product_data(
                 ).replace(
                     b"</Hardware2Programs>",
                     f'<Hardware2Program Id="{_PROGRAM_2}" MediumTypes="MT-0">'
-                    f'<ApplicationProgramRef RefId="{_APP_2}" />'
-                    "</Hardware2Program></Hardware2Programs>".encode(),
+                    f"{ref}</Hardware2Program></Hardware2Programs>".encode(),
                 )
             elif name.endswith("/Catalog.xml"):
                 if not items:
@@ -143,6 +146,55 @@ def test_a_program_the_project_did_not_bring_is_not_listed(
     # A project that brings less takes nothing away.
     _import_project(svc, _APP)
     assert _listed(svc).keys() == ALL
+
+
+def _needing_none(*applications: str) -> bytes:
+    return _product_data(applications=applications, needs_none=True)
+
+
+def test_a_product_that_needs_no_application_program_is_listed(
+    svc: CatalogService,
+) -> None:
+    """A power supply is listed, but not a product whose application program is missing: the
+    first program names one the project did not bring."""
+    data = _needing_none()
+    svc.import_knxprod(data, require_catalog=False)
+    listed = _listed(svc)
+    assert {
+        version: (p.name, p.order_number, p.application_id, p.application_version)
+        for version, p in listed.items()
+    } == {
+        (_PRODUCT, _PROGRAM_2): (_WHITE, "5192 00", None, None),
+        (_PRODUCT_2, _PROGRAM_2): (_BLACK, "5192 01", None, None),
+    }
+    # Deleted, and back with the project; one a device uses keeps its program.
+    for product in (_PRODUCT, _PRODUCT_2):
+        deletion = svc.delete_product(product, needed={_PROGRAM_2})
+        assert deletion is not None and deletion.removed_programs == []
+    assert svc.list_products() == []
+    svc.import_knxprod(data, require_catalog=False)
+    assert _listed(svc).keys() == listed.keys()
+
+
+def test_products_that_need_none_are_listed_with_the_others(
+    svc: CatalogService,
+) -> None:
+    svc.import_knxprod(_needing_none(_APP), require_catalog=False)
+    assert {v: p.application_id for v, p in _listed(svc).items()} == {
+        (product, program): app
+        for product in (_PRODUCT, _PRODUCT_2)
+        for program, app in ((_PROGRAM, _APP), (_PROGRAM_2, None))
+    }
+
+
+def test_a_product_that_needs_none_imported_by_an_older_version_is_listed(
+    svc: CatalogService, tmp_path: Path
+) -> None:
+    svc.import_knxprod(_needing_none(), require_catalog=False)
+    with sqlite3.connect(tmp_path / "cat.xknxcatalog") as db:
+        db.execute("DELETE FROM uncataloged_products")
+    svc.tidy_store()
+    assert _listed(svc).keys() == {(_PRODUCT, _PROGRAM_2), (_PRODUCT_2, _PROGRAM_2)}
 
 
 def test_a_program_known_from_a_product_file_is_not_the_projects(

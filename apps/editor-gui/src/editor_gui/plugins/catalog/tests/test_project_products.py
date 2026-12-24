@@ -4,6 +4,7 @@ another project, deleted without what the open project uses, and told apart when
 from __future__ import annotations
 
 import io
+import re
 import zipfile
 from pathlib import Path
 
@@ -29,9 +30,10 @@ GIRA = "GIRA Giersiepen"
 PROJECT_ROW = "Button interface, 2-gang Komfort  (5192 00)  V2.1"
 
 
-def project_archive(*versions: Version) -> bytes:
+def project_archive(*versions: Version, needs_none: bool = False) -> bytes:
     """The product data of these versions as a project has them: without ``Catalog.xml``, and with
-    the application programs of their hardware programs only."""
+    the application programs of their hardware programs only. With ``needs_none`` the hardware
+    programs name no application program, like that of a power supply."""
     unused = {OLD: "-22-", NEW: "-21-"}
     programs = {program for _product, program in versions}
     left_out = [mark for program, mark in unused.items() if programs == {program}]
@@ -45,7 +47,14 @@ def project_archive(*versions: Version) -> bytes:
                 f"_A-7072{mark}" in name for mark in left_out
             ):
                 continue
-            out.writestr(name, src.read(name))
+            data = src.read(name)
+            if needs_none:
+                if "_A-7072-" in name:
+                    continue
+                if name.endswith("/Hardware.xml"):
+                    data, found = re.subn(rb"<ApplicationProgramRef [^>]*/>", b"", data)
+                    assert found
+            out.writestr(name, data)
         out.writestr("P-0001/0.xml", b"project")
     return buffer.getvalue()
 
@@ -73,6 +82,17 @@ def test_a_product_of_one_project_is_added_to_another(window: CatalogWindow) -> 
     # Both can be edited: their application program is there.
     devices = window.project.devices
     assert len(devices) == 2 and all(d.app is not None for d in devices)
+
+
+def test_a_power_supply_of_a_project_is_added_to_another(empty: CatalogWindow) -> None:
+    empty.catalog.import_project_archive(project_archive((BLACK, OLD), needs_none=True))
+    empty.click(GIRA)
+    # It has no application program, so no version either.
+    row = BLACK_ROW.removesuffix("  V2.1")
+    assert empty.listed() == [GIRA, row]
+    empty.double_click(row)
+    assert [device[:2] for device in empty.devices()] == [(BLACK, OLD)]
+    assert empty.told == []
 
 
 def test_the_product_file_replaces_the_row(window: CatalogWindow) -> None:
