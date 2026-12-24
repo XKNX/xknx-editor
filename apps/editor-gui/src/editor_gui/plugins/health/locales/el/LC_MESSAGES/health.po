@@ -19,8 +19,11 @@ msgstr "Δεν βρέθηκαν προβλήματα"
 msgid "{device}: no individual address"
 msgstr "{device}: χωρίς ατομική διεύθυνση"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Διπλότυπη ατομική διεύθυνση {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Διπλότυπη ατομική διεύθυνση {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (επιπλέον διεύθυνση {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Μη έγκυρη ατομική διεύθυνση {address} ({device})"

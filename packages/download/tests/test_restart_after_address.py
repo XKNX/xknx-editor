@@ -10,12 +10,13 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest
-from xknx.exceptions import ConfirmationError, ManagementConnectionError
+from xknx.exceptions import ConfirmationError
 from xknx.telegram import IndividualAddress, apci
 
 from xknxeditor.download import communication_path
 from xknxeditor.download.commissioning import program_individual_address
 from xknxeditor.download.data_secure import DeviceSecurity
+from xknxeditor.download.errors import NoAnswerAfterRestart
 from xknxeditor.prod import MasterData
 
 from .address_bus import FACTORY, AddressBus, Device, jump_to_the_next_timer
@@ -95,8 +96,9 @@ async def test_a_connection_through_the_device_itself_comes_back(
 async def test_a_device_that_stays_away_is_reported() -> None:
     device = Device(FACTORY, _SERIAL, programming_mode=True, restart_time=10_000)
     bus = AddressBus(device)
-    with pytest.raises(ManagementConnectionError, match=r"1\.1\.5.*restart"):
+    with pytest.raises(NoAnswerAfterRestart, match=r"1\.1\.5.*restart") as raised:
         await program_individual_address(bus.xknx, _ADDRESS, restart=True)
+    assert str(raised.value.address) == "1.1.5"
     await bus.assert_closed()
 
 

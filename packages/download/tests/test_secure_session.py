@@ -13,7 +13,6 @@ from typing import Any
 
 import pytest
 from xknx.exceptions import (
-    ManagementConnectionError,
     ManagementConnectionRefused,
     ManagementConnectionTimeout,
 )
@@ -24,6 +23,7 @@ from xknx.telegram.apci import APCI
 from xknxeditor.download import secure_session
 from xknxeditor.download.data_secure import (
     DeviceSecurity,
+    KeysNotAccepted,
     SecureProgrammingError,
     ToolKeyCemiSecure,
 )
@@ -31,6 +31,7 @@ from xknxeditor.download.download import _connection_manager
 from xknxeditor.download.errors import (
     ConnectionEndedUnanswered,
     ConnectionNotTaken,
+    DeviceStoppedAnswering,
     ManagementAckTimeout,
 )
 from xknxeditor.download.secure_session import SecureConnectionManager
@@ -285,7 +286,7 @@ async def test_the_keys_are_tried_in_turn_and_not_forever(
     first, *others = known = [bytes([n]) * 16 for n in range(keys)]
     security = DeviceSecurity(DEVICE, first, others)
     manager = SecureConnectionManager(xknx, DEVICE, security)  # type: ignore[arg-type]
-    with pytest.raises(SecureProgrammingError, match="none of the known keys"):
+    with pytest.raises(KeysNotAccepted, match="none of the known keys"):
         await manager.open()
     assert device.tried == (known * 3)[:tries]
     assert xknx.management.connected == [DEVICE] * tries
@@ -338,7 +339,7 @@ async def test_each_key_is_tried_often_where_nothing_repeats_a_lost_telegram() -
         DeviceSecurity(DEVICE, _OTHER_KEY, [_THIRD_KEY]),
         transport=Channel(),
     )
-    with pytest.raises(SecureProgrammingError, match="none of the known keys"):
+    with pytest.raises(KeysNotAccepted, match="none of the known keys"):
         await manager.open()
     assert device.tried == [_OTHER_KEY, _THIRD_KEY] * 3
 
@@ -374,8 +375,9 @@ async def test_a_device_that_is_gone_ends_the_tries(
     monkeypatch.setattr(xknx.management, "connect", once)
     security = DeviceSecurity(DEVICE, _OTHER_KEY, [TOOL_KEY])
     manager = SecureConnectionManager(xknx, DEVICE, security)  # type: ignore[arg-type]
-    with pytest.raises(ManagementConnectionError, match="stopped responding") as error:
+    with pytest.raises(DeviceStoppedAnswering, match="stopped responding") as error:
         await manager.open()
+    assert str(error.value.address) == "15.15.0"
     assert not isinstance(error.value, ManagementAckTimeout)
     assert xknx.management.disconnected == [DEVICE]
     assert xknx.cemi_handler.data_secure is None

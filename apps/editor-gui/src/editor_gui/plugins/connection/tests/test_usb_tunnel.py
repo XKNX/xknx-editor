@@ -95,6 +95,13 @@ class TestUSBTunnel:
             )
         )
 
+    def was_disconnected(self) -> bool:
+        """Whether the connection was lost. With ``auto_reconnect_wait=0`` that is not the last state
+        for long, and a slow machine would miss it."""
+        return any(
+            state is XknxConnectionState.DISCONNECTED for state, _ in self.states
+        )
+
     def tunnel(self, **kwargs: object) -> USBTunnel:
         """Create a tunnel."""
         return USBTunnel(
@@ -624,9 +631,7 @@ class TestUSBTunnel:
         interface.answers = False
         interface.reset()
         # Both wait until requests without an answer are given up.
-        await until(
-            lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED, timeout=10
-        )
+        await until(self.was_disconnected, timeout=10)
         interface.answers = True
         await until(
             lambda: self.states[-1][0] is XknxConnectionState.CONNECTED, timeout=10
@@ -775,7 +780,7 @@ class TestUSBTunnel:
         await tunnel.connect()
         interface = fake_hid.interface
         interface.unplugged.set()
-        await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
+        await until(self.was_disconnected)
         # reconnect attempts fail while it is unplugged
         await until(
             lambda: (
@@ -801,7 +806,7 @@ class TestUSBTunnel:
         )
         await tunnel.connect()
         fake_hid.interface.unplugged.set()
-        await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
+        await until(self.was_disconnected)
         await tunnel.stop_reconnect()
         await asyncio.sleep(0.1)
         await tunnel.disconnect()

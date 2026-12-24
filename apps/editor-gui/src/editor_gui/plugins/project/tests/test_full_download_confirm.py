@@ -14,6 +14,7 @@ from xknx.exceptions import (
 )
 from xknx.telegram import IndividualAddress
 
+from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
     OperationState,
@@ -112,7 +113,7 @@ def test_a_device_of_another_type_says_what_to_check() -> None:
 
 def test_a_device_that_did_not_respond_says_what_to_check() -> None:
     timeout = "No ACK received for repeated telegram."
-    not_responding = S.DEVICE_NOT_RESPONDING.format(detail=timeout)
+    not_responding = S.DEVICE_NOT_RESPONDING
     # A full download may be for a new device, which has to be in programming mode.
     item = _finish(ManagementConnectionTimeout(timeout), _error_text, None, _describe)
     assert item.message == f"{not_responding} {S.NO_RESPONSE_NEW_DEVICE_HINT}"
@@ -145,9 +146,8 @@ def test_an_address_in_use_says_so() -> None:
     error = AddressUsedByOtherDevice(address, "no response")
     error.__cause__ = ManagementConnectionTimeout("no response")
     other = _finish(error, _error_text, None, _describe)
-    assert other.message == S.ADDRESS_USED_BY_OTHER_DEVICE.format(
-        address=address, detail="no response"
-    )
+    used = S.ADDRESS_USED_BY_OTHER_DEVICE.format(address=address)
+    assert other.message == f"{used} {S.DEVICE_NOT_RESPONDING}"
     # The download of the address alone. No hint to check the power or the line: it is there.
     silent = _finish(AddressNotAnswering(address), _error_text, None, _describe)
     assert silent.message == S.ADDRESS_NOT_ANSWERING.format(address=address)
@@ -158,7 +158,7 @@ def test_a_download_that_failed_after_writing_names_its_cause() -> None:
     error = PartialDownloadError("Downloading 1.0.1 failed after ...")
     error.__cause__ = timeout
     item = _finish(error, _error_text, None, _describe)
-    cause = S.DEVICE_NOT_RESPONDING.format(detail=str(timeout))
+    cause = S.DEVICE_NOT_RESPONDING
     assert item.message == (
         f"{S.PARTIAL_DOWNLOAD_FAILED.format(cause=cause)} {S.NO_RESPONSE_HINT}"
     )
@@ -185,16 +185,38 @@ def _not_confirmed() -> ManagementConnectionError:
 def test_a_frame_the_interface_did_not_confirm_points_to_the_timeouts() -> None:
     sent = _not_confirmed()
     item = _finish(sent, _error_text, None, _describe)
-    assert item.message == (
-        f"{S.INTERFACE_NOT_CONFIRMING.format(detail=str(sent))} "
-        f"{S.SLOW_CONNECTION_HINT}"
-    )
+    assert item.message == (f"{S.INTERFACE_NOT_CONFIRMING} {S.SLOW_CONNECTION_HINT}")
     # Also when it broke off a download that had begun writing.
     error = PartialDownloadError("Downloading 1.0.1 failed after ...")
     error.__cause__ = sent
-    cause = S.INTERFACE_NOT_CONFIRMING.format(detail=str(sent))
+    cause = S.INTERFACE_NOT_CONFIRMING
     assert _finish(error, _error_text, None, _describe).message == (
         f"{S.PARTIAL_DOWNLOAD_FAILED.format(cause=cause)} {S.SLOW_CONNECTION_HINT}"
+    )
+
+
+def _connection_lost() -> ManagementConnectionError:
+    """A frame of a download that found no connection to the interface any more."""
+    error = ManagementConnectionError("Error while sending Telegram")
+    error.__cause__ = InterfaceConnectionLost("KNX/IP interface not connected")
+    return error
+
+
+def test_a_lost_connection_does_not_blame_the_device() -> None:
+    item = _finish(_connection_lost(), _error_text, None, _describe)
+    assert item.message == S.CONNECTION_LOST
+    # Also one lost while the end of a longer wait was handled, or before anything was sent to
+    # a device (looking for one in programming mode).
+    silent = ManagementConnectionTimeout("No ACK")
+    silent.__cause__ = _connection_lost()
+    assert _finish(silent, _error_text, None, _describe).message == S.CONNECTION_LOST
+    searching = InterfaceConnectionLost("KNX/IP interface not connected")
+    assert _finish(searching, _error_text, None, _describe).message == S.CONNECTION_LOST
+    # A download that had begun writing still says what it left behind.
+    error = PartialDownloadError("Downloading 1.0.1 failed after ...")
+    error.__cause__ = _connection_lost()
+    assert _finish(error, _error_text, None, _describe).message == (
+        S.PARTIAL_DOWNLOAD_FAILED.format(cause=S.CONNECTION_LOST)
     )
 
 
@@ -221,9 +243,7 @@ def test_a_coupler_on_the_way_that_could_not_be_prepared_is_named() -> None:
 
     error = CommunicationPathError(IndividualAddress("1.2.0"), "no answer")
     item = _finish(error, _error_text, None, _describe)
-    assert item.message == S.COMMUNICATION_PATH_NOT_OPENED.format(
-        coupler="1.2.0", detail="no answer"
-    )
+    assert item.message == S.COMMUNICATION_PATH_NOT_OPENED.format(coupler="1.2.0")
 
 
 def test_a_coupler_that_stops_the_secured_domain_address_is_named() -> None:
