@@ -246,6 +246,12 @@ msgstr "バージョン %(version)s の製品データを読み込む"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "アプリケーションバージョンが異なります：デバイス %(installed)s、復元 %(used)s。プロジェクトには自動的に追加されません。"
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "再読み取りに失敗したため、以前の結果を保持します: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "再読み取りの結果が不完全なため、以前の完全な結果を保持します。"
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "プロジェクト内で置き換えませんでした。以前に追加したデバイスが削除されたか、そのアドレスまたは製品が変更されています。「開いているプロジェクトに追加」で結果を新しいデバイスとして追加します。"
 

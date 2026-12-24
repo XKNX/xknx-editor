@@ -18,7 +18,7 @@ The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`,
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
@@ -29,6 +29,7 @@ from editor_gui import file_dialogs
 from editor_gui.device import device_label
 from editor_gui.os_open import open_path
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
+from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.project_diff import (
     DiffEntry,
     DiffJob,
@@ -303,6 +304,7 @@ class ToolsPanel:
         get_copy_level: Callable[[SourceKind, list[int]], str | None] = lambda _k, _i: (
             None
         ),
+        get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
@@ -310,7 +312,9 @@ class ToolsPanel:
         the target lines of ``get_segment_choices`` for devices, the other sources of
         ``get_copy_sources`` with their targets of ``get_copy_targets`` (group ranges by their
         level, ``get_copy_level``) and starts with ``load_copy_options`` of the kind of source,
-        keeping them with ``save_copy_options`` once used."""
+        keeping them with ``save_copy_options`` once used. ``get_loaded_key_ids`` gives the
+        devices (ids) that hold a KNX Secure key of the project, which Replace Device warns
+        of."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -334,6 +338,7 @@ class ToolsPanel:
         self._on_shift_addresses = on_shift_addresses
         self._on_navigate = on_navigate
         self._on_replace_device = on_replace_device
+        self._get_loaded_key_ids = get_loaded_key_ids
         self._get_space_path = get_space_path
         self._get_device_gas = get_device_gas
         self._get_group_addresses = get_group_addresses
@@ -610,6 +615,13 @@ class ToolsPanel:
         imgui.text_disabled(
             why_not or S.TOOLS_REPLACE_COUNT(mapped).format(count=mapped)
         )
+        # The device replaced is deleted, with the key it holds.
+        if (
+            target is not None
+            and not why_not
+            and (text := loaded_key_text([target.node_id], self._get_loaded_key_ids()))
+        ):
+            imgui.text_wrapped(text)
         imgui.begin_disabled(mapped == 0)
         if (
             imgui.button(S.TOOLS_REPLACE_RUN, imgui.ImVec2(-1, 0))

@@ -397,7 +397,10 @@ class MdtDcaPanel:
         _, state.ink = checkbox(S.MDT_DRAW_SYMBOL, state.ink)
         imgui.end_disabled()
         if item is not None or slot["editable"]:
+            # A stroke held while another device or project comes up must not go on in it.
+            imgui.push_id(f"{project.generation}_{device.node_id}")
             self._canvas(state, editable=slot["editable"])
+            imgui.pop_id()
         self._symbol_format_help()
         imgui.begin_disabled(not slot["editable"])
         if imgui.button(S.MDT_IMPORT_SYMBOL):
@@ -765,6 +768,8 @@ class MdtDcaPanel:
         state: _SymbolState, node_id: int, project: ProjectService
     ) -> None:
         state.drawing = False
+        # Show what is stored, also when the project refuses the stroke (and tells why).
+        state.source = None
         try:
             project.set_mdt_symbol(node_id, state.slot, state.pixels.hex())
             state.error = ""
@@ -818,13 +823,12 @@ class MdtDcaPanel:
             result = self._save.result()
             self._save = None
             if result:
+                error = ""
                 try:
                     Path(result).write_bytes(self._export)
                 except OSError as exc:
-                    if (
-                        self._target is not None
-                        and self._target[0] == project.generation
-                    ):
-                        self._states.setdefault(
-                            self._target[1], _SymbolState()
-                        ).error = str(exc)
+                    error = str(exc)
+                if self._target is not None and self._target[0] == project.generation:
+                    self._states.setdefault(
+                        self._target[1], _SymbolState()
+                    ).error = error

@@ -17,15 +17,12 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.bus_diagram.flow import Scope
 from editor_gui.plugins.bus_diagram.plugin import BusDiagramPlugin
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.application_update import ApplicationChangeLoss
 from editor_gui.plugins.project.button_runner import ButtonOutcome, _Run
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
@@ -42,7 +39,9 @@ from editor_gui.plugins.project.ui import (
 )
 from editor_gui.plugins.project.ui.paste_special import ShortcutRow
 from editor_gui.plugins.project.ui.tree_drag import Dragged
+from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.widgets.strings import S as WIDGETS_S
+from xknxeditor.prod import MasterData
 
 from ._clicks import Clicks
 from .test_device_config_copy_paste import _APP_ID, _add, _com_object, _fixture
@@ -86,20 +85,14 @@ class Editor:
         for name in ("A.xknx", "B.xknx", "c.xknxcatalog"):
             shutil.copy(files / name, folder / name)
         self.folder = folder
-        log = LogService()
-        catalog = CatalogService(folder / "c.xknxcatalog")
-        self.project = ProjectService(catalog)
-        self.project.set_logger(Logger(log, "project"))
         self.told: list[str] = []
-        self.api = PluginAPI(
-            API_VERSION,
-            self.project,
-            catalog,
-            ConnectionService(),
-            log,
-            warn=self.told.append,
+        runtime = build_runtime(
+            folder / "c.xknxcatalog",
+            RuntimeHooks(warn=self.told.append),
+            master=MasterData(None),
         )
-        self.api.operations = OperationsService(self.api)
+        self.api = runtime.api
+        self.project = runtime.project
         self.plugin: Any = ProjectPlugin(self.api)
         self.open("A")
 
@@ -861,3 +854,12 @@ def test_the_bus_diagram_shows_the_whole_other_project(editor: Editor) -> None:
     editor.project.show_in_bus_diagram(_SECOND)
     _frames(panel.render, 1)
     assert panel._links._scope == Scope("device", _SECOND)
+
+
+def test_connection_finds_the_device_in_the_current_project(editor: Editor) -> None:
+    lookup = editor.api.connection.project_device
+    assert lookup is not None
+    first = lookup("1.1.1")
+    assert first is not None and first is editor.project.devices[0]
+    editor.open("B")
+    assert lookup("1.1.1") is editor.project.devices[0] is not first

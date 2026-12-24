@@ -562,6 +562,12 @@ msgstr "Folosire mod NAT"
 msgid "No configured connections yet."
 msgstr "Încă nu există conexiuni configurate."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Aceasta este o adresă multicast. Nicio interfață nu o poate avea."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Proiectul nu mai este deschis. Conexiunea nu a fost setată drept conexiunea acestuia."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adresa nu este nici o adresă IP, nici un nume de gazdă valid."
 

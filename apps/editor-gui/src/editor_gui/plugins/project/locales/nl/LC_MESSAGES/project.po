@@ -2422,6 +2422,15 @@ msgstr "Kanaal {n}"
 msgid "Program DCA State"
 msgstr "DCA-status programmeren"
 
+msgid "Program DCA State…"
+msgstr "DCA-status programmeren…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} programmeren? De DALI-configuratie van het apparaat wordt vervangen door de configuratie die in het project is opgeslagen."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Het project is gewijzigd terwijl de vraag openstond. Er is niets geprogrammeerd. Probeer het opnieuw."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Verstuurt de DALI-apparaatinstellingen als eigenschapswaarden naar de gateway."
 
@@ -3334,6 +3343,14 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} groepsadres toegevoegd aan '{target}'."
 msgstr[1] "{count} groepsadressen toegevoegd aan '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "'{name}' en alle apparaten erin verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Hiermee wordt ook de KNX Secure-sleutel verwijderd van {count} apparaat dat beveiligd is geladen. Zonder zijn sleutel is het apparaat pas na een handmatige reset weer te gebruiken. Bewaar een kopie van het project, of ontlaad of reset het apparaat eerst."
+msgstr[1] "Hiermee worden ook de KNX Secure-sleutels verwijderd van {count} apparaten die beveiligd zijn geladen. Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te gebruiken. Bewaar een kopie van het project, of ontlaad of reset deze apparaten eerst."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"

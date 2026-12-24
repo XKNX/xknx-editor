@@ -6,11 +6,15 @@ from __future__ import annotations
 
 import io
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
 
+import pytest
+
 from xknxeditor.proj import export_knxproj
+from xknxeditor.proj.core import product_data
 from xknxeditor.proj.core.manufacturer_xml import DeviceProduct, add_product_members
-from xknxeditor.proj.core.product_data import unzip_members, zip_members
+from xknxeditor.proj.core.product_data import stored_members, unzip_members, zip_members
 from xknxeditor.proj.core.service import ProjectService
 
 _NS = "http://knx.org/xml/project/23"
@@ -151,6 +155,83 @@ def test_the_archives_carry_a_master(tmp_path: Path) -> None:
     (archive,) = svc.product_archives(pid, b"<master/>")
     with zipfile.ZipFile(io.BytesIO(archive)) as zf:
         assert zf.read("knx_master.xml") == b"<own/>"
+    svc.close(pid)
+
+
+def _packed_again(svc: ProjectService, pid: str, master: bytes) -> bytes:
+    """The archive of the stored rows with every member unpacked and packed again."""
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    return zip_members({"knx_master.xml": master, **stored_members(session)})
+
+
+def _record_packed(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The names of the members that are packed from now on."""
+    packed: list[str] = []
+
+    def record(members: Mapping[str, bytes]) -> bytes:
+        packed.extend(sorted(members))
+        return zip_members(members)
+
+    monkeypatch.setattr(product_data, "zip_members", record)
+    return packed
+
+
+def test_the_stored_archive_only_packs_what_is_merged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The rows are packed already: their members are taken over as they are stored, and the
+    archive is the same, octet for octet, as with all of them packed again (the catalog names its
+    file by the content)."""
+    svc, pid = _project(tmp_path, "1", "2")
+    svc.add_product_data(pid, _SOURCE)
+    packed = _record_packed(monkeypatch)
+    (archive,) = svc.product_archives(pid, b"<master/>")
+    assert packed == [f"{_M}/Hardware.xml", "knx_master.xml"]
+    assert archive == _packed_again(svc, pid, b"<master/>")
+    svc.close(pid)
+
+
+def test_a_member_of_several_rows_is_in_the_stored_archive_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Manufacturer files that are alike in all rows are not packed again, and a master a row has
+    wins over the given one."""
+    svc, pid = _project(tmp_path)
+    shared = {f"{_M}/Hardware.xml": _SOURCE[f"{_M}/Hardware.xml"], f"{_M}/a.png": b"p"}
+    svc.store_product_rows(
+        pid,
+        {
+            f"{_M}_H-1_HP-10": ([], zip_members({**shared, f"{_M}/1.bin": b"1"})),
+            f"{_M}_H-2_HP-20": (
+                [],
+                zip_members({**shared, "knx_master.xml": b"<row/>"}),
+            ),
+        },
+    )
+    packed = _record_packed(monkeypatch)
+    (archive,) = svc.product_archives(pid, b"<master/>")
+    assert packed == []
+    assert archive == _packed_again(svc, pid, b"<master/>")
+    assert unzip_members(archive) == {
+        **shared,
+        f"{_M}/1.bin": b"1",
+        "knx_master.xml": b"<row/>",
+    }
+    svc.close(pid)
+
+
+def test_the_stored_archive_is_packed_when_its_members_cannot_be_copied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    svc, pid = _project(tmp_path, "1", "2")
+    svc.add_product_data(pid, _SOURCE)
+    expected = svc.product_archives(pid, b"<master/>")
+
+    def refuse(members: object) -> None:
+        return None
+
+    monkeypatch.setattr(product_data, "join_members", refuse)
+    assert svc.product_archives(pid, b"<master/>") == expected
     svc.close(pid)
 
 

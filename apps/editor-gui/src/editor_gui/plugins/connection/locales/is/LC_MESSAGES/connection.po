@@ -560,6 +560,12 @@ msgstr "Nota NAT-ham"
 msgid "No configured connections yet."
 msgstr "Engar stilltar tengingar enn."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Þetta er fjölvarpsvistfang. Ekkert viðmót getur haft það."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Verkefnið er ekki lengur opið. Tengingin var ekki stillt sem tenging þess."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Vistfangið er hvorki IP-tala né gilt hýsilheiti."
 
