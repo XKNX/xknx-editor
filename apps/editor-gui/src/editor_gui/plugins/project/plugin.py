@@ -129,6 +129,7 @@ from editor_gui.widgets.icons import (
     load_icon,
     load_picture,
 )
+from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
@@ -514,6 +515,11 @@ class ProjectPlugin:
             find_serial_owner=self._serial_owner,
             find_product=api.catalog.find_product,
             get_session=lambda: api.project.download_generation,
+            object_jump=ObjectJump(
+                lambda: api.project.requested_group_object,
+                api.project.group_object_shown,
+                api.tell_refused,
+            ),
         )
         from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
         from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
@@ -586,6 +592,7 @@ class ProjectPlugin:
                 remove=api.project.remove_links,
                 send=api.project.set_com_object_sending,
                 can_send=api.project.sending_can_be_chosen,
+                show=api.project.request_group_object,
             ),
         )
 

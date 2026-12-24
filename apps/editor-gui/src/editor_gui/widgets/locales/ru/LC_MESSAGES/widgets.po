@@ -375,3 +375,6 @@ msgstr "Слишком длинный: {length}/{limit}. Сократите те
 
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Не изменено, текст всё ещё был слишком длинным: {length}/{limit}."
+
+msgid "The parameters of the device hide this group object at the moment."
+msgstr "Параметры устройства сейчас скрывают этот групповой объект."

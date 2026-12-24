@@ -4760,6 +4760,10 @@ class ProjectStrings:
         )
 
     @property
+    def GA_LINK_SHOW_OBJECT(self) -> str:
+        return _("Show Group Object")
+
+    @property
     def GA_LINK_REMOVE(self) -> str:
         return _("Remove Link")
 

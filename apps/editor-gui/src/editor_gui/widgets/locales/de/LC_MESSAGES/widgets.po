@@ -390,3 +390,6 @@ msgstr "Zu lang: {length}/{limit}. Kürzen Sie den Text, damit er gespeichert wi
 
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Nicht geändert, der Text war noch zu lang: {length}/{limit}."
+
+msgid "The parameters of the device hide this group object at the moment."
+msgstr "Die Parameter des Geräts blenden dieses Kommunikationsobjekt derzeit aus."

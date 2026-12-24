@@ -6218,6 +6218,9 @@ msgstr "メーカーからのメッセージ: 「{text}」"
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure で保護されている可能性もあります。その場合、デバイスは自身のキーを使ったときにのみ応答します。デバイス証明書をプロジェクトに追加するか、その Tool Key を含むキーリングを読み込んでください。"
 
+msgid "Show Group Object"
+msgstr "グループオブジェクトを表示"
+
 msgid "Remove Link"
 msgstr "リンクを削除"
 

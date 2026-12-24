@@ -34,6 +34,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
 from editor_gui.widgets.limited_text import limited_input
+from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import (
@@ -298,9 +299,11 @@ class GroupObjectsTable:
         | None = None,
         get_session: GetSession = one_session,
         tell: Callable[[str], None] | None = None,
+        jump: ObjectJump | None = None,
     ) -> None:
         """What was copied in another ``get_session`` is not pasted: its links are ids of that
-        project. ``tell`` says so after Ctrl+V."""
+        project. ``tell`` says so after Ctrl+V. ``jump`` gives the object to scroll to."""
+        self._jump = jump
         self._get_session = get_session
         self._session = SessionWatch(get_session)
         self._tell = tell
@@ -395,6 +398,7 @@ class GroupObjectsTable:
             self._object_search = ""
             self._selected.clear()
             self._batch_open = False
+        self._show_requested(device, get_links)
         self._render_module_filter(device)
         if self._module_ids is not None:
             visible = {
@@ -514,6 +518,21 @@ class GroupObjectsTable:
         # other left-hand tabs and can be docked.
         self._render_add_window(get_links, get_all_group_addresses)
         self._render_description_popup()
+
+    def _show_requested(self, device: Device, get_links: GroupLinkResolver) -> None:
+        """Clear the filters that hide the object the table is to scroll to."""
+        wanted = self._jump.arrived(device) if self._jump is not None else None
+        if wanted is None:
+            return
+        com_object = next(c for c in device.com_objects if c.db_id == wanted)
+        if self._module_ids is not None and all(
+            c.db_id != wanted
+            for c in device.get_filtered_com_objects(list(self._module_ids))
+        ):
+            self._module_ids = None
+        words = search_words(self._object_search)
+        if not _object_matches(com_object, get_links, words):
+            self._object_search = ""
 
     def _render_headers(self, com_objects: list[ComObject]) -> None:
         """The header row: a checkbox before "#" that checks every listed object (or none), then
@@ -780,6 +799,8 @@ class GroupObjectsTable:
         imgui.table_next_row()
 
         imgui.table_set_column_index(0)
+        if self._jump is not None:
+            self._jump.mark_row(com_object.db_id)
         if self._on_auto_create_gas is not None:
             sel = com_object.id in self._selected
             changed, new_sel = checkbox(f"##sel_{row_id}", sel)

@@ -6465,6 +6465,9 @@ msgstr "Sporočilo proizvajalca: »{text}«."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Morda je tudi zaščitena s KNX Secure: takrat odgovarja le s svojim ključem. V tem primeru dodajte njen certifikat naprave v projekt ali naložite zbirko ključev, ki vsebuje njen Tool Key."
 
+msgid "Show Group Object"
+msgstr "Prikaži komunikacijski objekt"
+
 msgid "Remove Link"
 msgstr "Odstrani povezavo"
 

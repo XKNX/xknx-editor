@@ -6294,6 +6294,9 @@ msgstr "Meddelande från tillverkaren: ”{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan också vara säkrad med KNX Secure: då svarar den bara med sin nyckel. Lägg i så fall till dess enhetscertifikat i projektet eller läs in nyckelringen som har dess Tool Key."
 
+msgid "Show Group Object"
+msgstr "Visa gruppobjekt"
+
 msgid "Remove Link"
 msgstr "Ta bort koppling"
 

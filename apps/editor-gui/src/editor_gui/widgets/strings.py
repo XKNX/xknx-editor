@@ -160,6 +160,10 @@ class WidgetStrings(BaseStrings):
         return _("Sending Group Address")
 
     @property
+    def GROUP_OBJECTS_HIDDEN_BY_PARAMETERS(self) -> str:
+        return _("The parameters of the device hide this group object at the moment.")
+
+    @property
     def GA_RECEIVING(self) -> str:
         return _("Receiving Group Address")
 

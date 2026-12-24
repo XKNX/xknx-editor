@@ -1,5 +1,5 @@
 """The list below the Group Addresses tree: the group objects linked with the selected group
-address. A click opens the device; the menu of a row lets the object send on the group
+address. A click opens the device; the menu of a row shows the object, lets it send on the group
 address and removes its link, or the links of all rows selected."""
 
 from __future__ import annotations
@@ -32,11 +32,12 @@ if TYPE_CHECKING:
 class LinkActions:
     """What the menu of a linked group object does. ``remove`` removes links (by id), all or none,
     and gives the reason it cannot; ``send`` lets an object send on a group address (both by id)
-    where ``can_send``."""
+    where ``can_send``; ``show`` opens an object in the Group Objects tab."""
 
     remove: Callable[[Sequence[int]], str | None]
     send: Callable[[int, int], object]
     can_send: Callable[[int], bool]
+    show: Callable[[int], object]
 
 
 class ObjectNames(NamedTuple):
@@ -262,7 +263,7 @@ class LinkedObjectsList:
         if names is not None and self._on_open_device and imgui.is_item_hovered():
             imgui.set_tooltip(S.GA_OBJECT_OPEN_TOOLTIP)
         if self._actions is not None:
-            self._render_menu(self._actions, link)
+            self._render_menu(self._actions, link, known=names is not None)
         imgui.table_set_column_index(1)
         imgui.text_disabled(str(names.order[1]) if names is not None else "")
         imgui.table_set_column_index(2)
@@ -290,13 +291,18 @@ class LinkedObjectsList:
             if node_id is not None and self._on_open_device is not None:
                 self._on_open_device(node_id)
 
-    def _render_menu(self, actions: LinkActions, link: Assignment) -> None:
-        """The menu of a row; on one of several selected ones only what acts on all of them."""
+    def _render_menu(
+        self, actions: LinkActions, link: Assignment, *, known: bool
+    ) -> None:
+        """The menu of a row; on one of several selected ones only what acts on all of them.
+        ``known``: whether the object's product data is there."""
         if not imgui.begin_popup_context_item(f"##ga_link_ctx{link.id}"):
             return
         taken = self._selection.taken_with(link.id)
         several = len(taken) > 1
         if not several:
+            if imgui.menu_item(S.GA_LINK_SHOW_OBJECT, "", False, known)[0]:
+                actions.show(link.com_object_id)
             can_send = not link.is_sending and actions.can_send(link.com_object_id)
             if imgui.menu_item(WIDGET_S.GA_SENDING, "", link.is_sending, can_send)[0]:
                 actions.send(link.com_object_id, link.group_address_id)

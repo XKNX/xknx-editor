@@ -1,5 +1,5 @@
 """The list of the group objects linked with a group address, with a real mouse and keyboard: its
-menu removes links and chooses the sending address; several links are removed in
+menu removes links, chooses the sending address and shows the object; several links are removed in
 one undo step, or none."""
 
 from __future__ import annotations
@@ -99,6 +99,8 @@ def test_a_click_opens_the_device(user: TreeUser) -> None:
     assert device is not None and device.name == "Beta"
     assert user.project.take_focus_editor()
     assert _marked(user) == ["Beta"]
+    # Nothing asks for the object.
+    assert user.project.requested_group_object is None
 
 
 def test_the_list_shows_the_number_of_the_object(
@@ -180,7 +182,7 @@ def test_an_object_without_product_data_can_only_lose_its_link(
     user.press(_row(user, "Beta"))
     assert user.project.selected_device is None
     user.press(_row(user, "Beta"), button=RIGHT)
-    assert not user.enabled[WIDGET_S.GA_SENDING]
+    assert not user.enabled[S.GA_LINK_SHOW_OBJECT]
     user.press(S.GA_LINK_REMOVE)
     assert _linked(user) == ["Alpha", "Delta", "Gamma"]
 
@@ -262,6 +264,7 @@ def test_the_menu_of_several_holds_only_what_acts_on_all(user: TreeUser) -> None
     user.press(_row(user, "Beta"), CTRL)
     user.press(_row(user, "Alpha"), button=RIGHT)
     assert S.GA_LINKS_REMOVE in user.drawn
+    assert S.GA_LINK_SHOW_OBJECT not in user.drawn
     assert WIDGET_S.GA_SENDING not in user.drawn
     user.hit(KEY.escape)
     # That of another row takes only this one.

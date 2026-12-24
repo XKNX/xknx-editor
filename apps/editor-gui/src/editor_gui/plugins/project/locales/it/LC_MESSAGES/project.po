@@ -6374,6 +6374,9 @@ msgstr "Messaggio del produttore: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Potrebbe anche essere protetto con KNX Secure: in tal caso risponde solo con la sua chiave. Aggiungere allora il suo certificato del dispositivo al progetto o caricare il keyring che contiene la sua Tool Key."
 
+msgid "Show Group Object"
+msgstr "Mostra oggetto di gruppo"
+
 msgid "Remove Link"
 msgstr "Rimuovi collegamento"
 

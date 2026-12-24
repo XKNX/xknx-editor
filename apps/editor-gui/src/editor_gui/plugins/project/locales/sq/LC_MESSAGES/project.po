@@ -6297,6 +6297,9 @@ msgstr "Mesazhi i prodhuesit: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Mund të jetë edhe e siguruar me KNX Secure: atëherë përgjigjet vetëm me çelësin e saj. Në këtë rast shtoni certifikatën e pajisjes në projekt ose ngarkoni keyring-un që përmban Tool Key të saj."
 
+msgid "Show Group Object"
+msgstr "Shfaq objektin e grupit"
+
 msgid "Remove Link"
 msgstr "Hiq lidhjen"
 
