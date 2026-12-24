@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib
 import io
+import lzma
 import re
 import struct
 import zipfile
@@ -31,6 +32,9 @@ if TYPE_CHECKING:
 
 _INIT_KEYS: tuple[int, int, int] = (0x12345678, 0x23456789, 0x34567890)
 _CHUNK = 1 << 20
+MAX_DUMP_SIZE = 2 << 30
+"""The largest table dump read, in bytes (the dump of a manufacturer's whole range has some
+hundred megabytes)."""
 _DUMP_NAME = re.compile(r"\.[^./\\]*_$")
 VD_SUFFIX = re.compile(r"\.vd[1-5]$", re.IGNORECASE)
 _END_SIGNATURE = b"PK\x05\x06"
@@ -157,6 +161,29 @@ def _central_directory_moved(data: bytes) -> bytes | None:
     )
 
 
+UNREADABLE_ENTRY = (
+    zipfile.BadZipFile,
+    zlib.error,
+    lzma.LZMAError,
+    struct.error,
+    NotImplementedError,
+    RuntimeError,
+    OverflowError,
+    ValueError,
+    EOFError,
+    OSError,
+)
+"""What :mod:`zipfile` raises for an entry that is damaged, encrypted or of an unknown
+compression."""
+
+
+def read_entry(archive: zipfile.ZipFile, entry: zipfile.ZipInfo) -> bytes:
+    """The content of ``entry``, unpacking no more than the size it gives (``ZipFile.read``
+    unpacks everything first)."""
+    with archive.open(entry) as file:
+        return file.read(max(1, entry.file_size))
+
+
 def _dump_entry(archive: zipfile.ZipFile) -> zipfile.ZipInfo:
     candidates = [i for i in archive.infolist() if _DUMP_NAME.search(i.filename)]
     if not candidates:
@@ -178,8 +205,15 @@ def _read_entry(
     opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
 ) -> bytes:
+    if entry.file_size > MAX_DUMP_SIZE:
+        raise ArchiveError(
+            f"The table dump of the product database is too large ({entry.file_size} bytes)"
+        )
     if not entry.flag_bits & 0x1:
-        return archive.read(entry)
+        try:
+            return read_entry(archive, entry)
+        except UNREADABLE_ENTRY as e:
+            raise ArchiveError(f"The product database is damaged: {e}") from e
     if entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
         raise ArchiveError(
             f"Unsupported compression in the product database: {entry.compress_type}"
@@ -192,6 +226,8 @@ def _read_entry(
     name_length, extra_length = struct.unpack_from("<HH", data, offset + 26)
     start = offset + 30 + name_length + extra_length
     encrypted = data[start : start + entry.compress_size]
+    if len(encrypted) < max(12, entry.compress_size):
+        raise ArchiveError("The product database is damaged: it ends early")
     # The last byte of the 12-byte encryption header checks the password: the high byte of the CRC,
     # or of the modification time when the sizes follow the data (flag bit 3).
     check = (entry._raw_time >> 8) & 0xFF if entry.flag_bits & 0x8 else entry.CRC >> 24  # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType]
@@ -210,7 +246,8 @@ def _read_entry(
         del plain[:12]
         try:
             content = (
-                zlib.decompress(plain, -15)
+                # no more than the size the entry gives, and a byte to tell that there is more
+                zlib.decompressobj(-15).decompress(plain, entry.file_size + 1)
                 if entry.compress_type == zipfile.ZIP_DEFLATED
                 else bytes(plain)
             )
