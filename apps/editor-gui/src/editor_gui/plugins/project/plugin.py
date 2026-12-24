@@ -451,6 +451,7 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             next_free_sub=self._next_free_sub,
             get_ga_range_tree=api.project.get_group_range_tree,
+            dpt_names=lambda: cached_master_names(api.connection.master),
             render_dali=self._render_dali_tab,
             render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,

@@ -122,6 +122,12 @@ msgstr "Erstellen & verbinden"
 msgid "Link Group Address"
 msgstr "Gruppenadresse verbinden"
 
+msgid "Only fitting group addresses"
+msgstr "Nur passende Gruppenadressen"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, das Objekt hat {object_size}"
+
 msgid "<differs>"
 msgstr "<unterschiedlich>"
 
