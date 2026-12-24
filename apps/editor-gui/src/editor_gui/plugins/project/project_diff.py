@@ -312,37 +312,56 @@ def _diff_devices(
 ) -> list[DiffEntry]:
     differing = [bool(b and o and b.settings.differs(o.settings)) for b, o in pairs]
     total = sum(differing) if details else 0
-    done = 0
     if progress is not None:
-        progress(done, total)
+        progress(0, total)
+    rows: dict[int, tuple[DetailRow, ...]] = {}
+    if details is not None:
+        for index in _by_application(pairs, differing):
+            b, o = pairs[index]
+            assert b is not None and o is not None
+            rows[index] = tuple(details(b, o))
+            if progress is not None:
+                progress(len(rows), total)
     entries: list[DiffEntry] = []
-    for (b, o), settings_differ in zip(pairs, differing, strict=True):
+    for index, ((b, o), settings_differ) in enumerate(
+        zip(pairs, differing, strict=True)
+    ):
         if b is None:
             assert o is not None
             entries.append(DiffEntry(_device_key(o), "added", _device_label(o)))
         elif o is None:
             entries.append(DiffEntry(_device_key(b), "removed", _device_label(b)))
         else:
-            entry = _changed_device(b, o, settings_differ, details)
+            entry = _changed_device(b, o, settings_differ, rows.get(index, ()))
             if entry is not None:
                 entries.append(entry)
-            if details is not None and settings_differ:
-                done += 1
-                if progress is not None:
-                    progress(done, total)
     return sorted(entries, key=lambda e: e.key)
 
 
+def _by_application(
+    pairs: list[tuple[DeviceSnap | None, DeviceSnap | None]], differing: list[bool]
+) -> list[int]:
+    """The indexes of the ``differing`` pairs, those of one application one after the other: only
+    some applications stay in memory, so going back and forth would load them again each time."""
+
+    def application(index: int) -> tuple[str, str]:
+        b, o = pairs[index]
+        assert b is not None and o is not None
+        return b.application or b.product_ref, o.application or o.product_ref
+
+    return sorted(
+        (i for i, differs in enumerate(differing) if differs), key=application
+    )
+
+
 def _changed_device(
-    b: DeviceSnap, o: DeviceSnap, settings_differ: bool, details: DeviceDetails | None
+    b: DeviceSnap, o: DeviceSnap, settings_differ: bool, rows: tuple[DetailRow, ...]
 ) -> DiffEntry | None:
-    """The entry of a device in both projects, None when nothing differs."""
+    """The entry of a device in both projects, with the ``rows`` of its details; None when
+    nothing differs."""
     changes = _device_changes(b, o)
-    rows: tuple[DetailRow, ...] = ()
-    if settings_differ:
-        rows = tuple(details(b, o)) if details is not None else ()
-        if not rows:
-            changes = (*changes, FieldChange("settings"))
+    if settings_differ and not rows:
+        changes = (*changes, FieldChange("settings"))
     if not changes and not rows:
         return None
     # Named by its address in the open project, where it is looked for.

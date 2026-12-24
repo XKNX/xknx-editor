@@ -1938,6 +1938,18 @@ msgstr "Programmera grupper…"
 msgid "Scenes"
 msgstr "Scener"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Endast markerade värden programmeras. Gatewayen behåller alla andra som de är."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Värden för grupper utan lampa programmeras inte: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Avsökningen hittade en annan lampa eller ingen vid dessa nummer. Deras gruppändringar förkastades: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lamporna kan nu ha nya adresser. Avsök bussen innan du programmerar grupperna."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Tilldela driftdonen ovan till grupper för att definiera scener."
 
@@ -2392,6 +2404,15 @@ msgstr "Applikationen har inga statiska parametrar."
 
 msgid "Program DCA State"
 msgstr "Programmera DCA-tillstånd"
+
+msgid "Program DCA State…"
+msgstr "Programmera DCA-tillstånd…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programmera {device}? Enhetens DALI-konfiguration ersätts med den som är sparad i projektet."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projektet ändrades medan frågan var öppen. Ingenting programmerades. Försök igen."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Skickar DALI-enhetsinställningarna till gatewayen som egenskapsvärden."
@@ -3306,6 +3327,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} gruppadress tillagd i '{target}'."
 msgstr[1] "{count} gruppadresser tillagda i '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Ta bort '{name}' och alla apparater i den? Detta kan ångras."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Detta tar även bort KNX Secure-nyckeln för {count} apparat som programmerats säkert. Utan sin nyckel kan apparaten bara användas igen efter en manuell återställning. Behåll en kopia av projektet, eller avprogrammera eller återställ apparaten först."
+msgstr[1] "Detta tar även bort KNX Secure-nycklarna för {count} apparater som programmerats säkert. Utan sin nyckel kan en apparat bara användas igen efter en manuell återställning. Behåll en kopia av projektet, eller avprogrammera eller återställ dessa apparater först."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Ta bort {count} apparat"
@@ -3682,6 +3711,18 @@ msgstr "Färg"
 
 msgid "Transparency"
 msgstr "Genomskinlighet"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Inte sparat ännu: {pages}. Ändringarna går förlorade när projektet eller redigeraren stängs."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Den sparade sidan ändrades under tiden. Skriv över den med dina ändringar eller ignorera dem för att se den."
+
+msgid "Overwrite Stored Page"
+msgstr "Skriv över sparad sida"
+
+msgid "Discard Changes"
+msgstr "Ignorera ändringar"
 
 msgid "Program Symbols…"
 msgstr "Programmera symboler…"
@@ -5798,3 +5839,9 @@ msgstr "Projektet kunde inte skrivas till {home}: {error}\nDina ändringar finns
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} ändrades på ett annat ställe medan projektet var öppet och skrevs därför inte över. Dina ändringar finns kvar i redigerarens lokala kopia. Öppna projektet igen för att välja mellan de två versionerna."
+
+msgid "Linked: {addresses}"
+msgstr "Förbundna: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Par som redan delar en gruppadress utelämnas om du inte anger en ny."

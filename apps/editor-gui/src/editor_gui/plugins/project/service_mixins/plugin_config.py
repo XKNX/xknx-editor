@@ -629,10 +629,15 @@ class PluginConfigMixin(Declared):
         return found
 
     def prepared_download(self, device: Device) -> "PreparedDownload | None":
-        """Build the mapped provider's complete image for preview and preflight."""
-        from editor_gui.plugin_providers import prepared_for
+        """Build the mapped provider's complete image for preview and preflight; None for a
+        device without a provider."""
+        from editor_gui.plugin_providers import prepared_for, provider_for
 
         current = self.find_device_by_node_id(device.node_id) or device
+        # Asked first: the Memory Preview asks in every frame, and the links, filter table and
+        # security tables of a coupler in a large project take a few hundred milliseconds.
+        if provider_for(current) is None:
+            return None
         return prepared_for(current, self.group_communication_for(current))
 
     def preview_plugin(
