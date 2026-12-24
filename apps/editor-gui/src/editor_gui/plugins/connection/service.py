@@ -1544,6 +1544,18 @@ class ConnectionService(ConnectionStateMonitor):
     def security_for(self, device: Device) -> DeviceSecurity | None:
         return self._security_for(device)
 
+    def has_key(self, device: Device) -> bool:
+        """Whether ``device`` is reached secured, with a key of the project or of the keyring."""
+        return self._known_security(device) is not None
+
+    def _known_security(self, device: Device) -> DeviceSecurity | None:
+        keys = self.project_keys(device) if self.project_keys is not None else None
+        if keys is not None:
+            return self._project_security(device, device.individual_address, keys)
+        if self.keyring is None:
+            return None
+        return self.keyring.device_security(device.individual_address)
+
     def _security_for(self, device: Device) -> DeviceSecurity | None:
         """KNX Data Secure tool key for ``device``, or ``None`` (program in the clear). A non-``None``
         result secures every management APDU of the download.
@@ -1552,17 +1564,17 @@ class ConnectionService(ConnectionStateMonitor):
         whose tool key was never loaded into it still has its factory key; loading the tool key
         (secure commissioning) is not supported, so it is programmed in the clear. Without project
         keys for the device, the tool key comes from the loaded keyring."""
-        keys = self.project_keys(device) if self.project_keys is not None else None
-        if keys is not None:
-            return self._project_security(device, device.individual_address, keys)
-        if self.keyring is None:
-            return None
-        security = self.keyring.device_security(device.individual_address)
+        security = self._known_security(device)
         # Fail loud, not open: if a keyring is loaded but has no tool key for this device, we are
         # about to program it in the CLEAR. That is correct for a non-secure device, but if the
         # device was commissioned secure it is a misconfiguration (wrong/incomplete keyring), so
         # warn rather than silently downgrade. (No keyring loaded at all = plaintext is expected.)
-        if security is None and self.keyring.is_loaded():
+        if (
+            security is None
+            and self.keyring is not None
+            and self.keyring.is_loaded()
+            and (self.project_keys is None or self.project_keys(device) is None)
+        ):
             self._log.warning(
                 "programming in the clear: loaded keyring has no tool key for this device; "
                 "if it was commissioned secure, load the matching keyring first",

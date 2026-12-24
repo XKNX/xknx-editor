@@ -85,6 +85,13 @@ _QUEUED_OPERATIONS = frozenset(
 )
 
 
+def _no_response_hint(item: QueueItem, hint: str | None) -> str | None:
+    """``hint``, and that a device addressed without a key may be secured."""
+    if not item.without_key:
+        return hint
+    return f"{hint} {S.NO_RESPONSE_SECURE_HINT}" if hint else S.NO_RESPONSE_SECURE_HINT
+
+
 def _unqueued(operation: tuple[str, str] | None) -> tuple[str, str] | None:
     """The running bus operation when the queue has no entry for it (a restart, a scan …)."""
     if operation is None or operation[0] in _QUEUED_OPERATIONS:
@@ -919,77 +926,26 @@ class OperationsService:
 
     @staticmethod
     def program_error_text(error: BaseException) -> str | None:
-        """Translated text of the download errors the editor explains itself."""
-        from xknx.exceptions import ManagementConnectionTimeout
-
+        """Translated text of the errors the editor explains itself."""
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
-        from xknxeditor.download.communication_path import (
-            CommunicationPathError,
-            SecureSystemBroadcastBlocked,
-        )
-        from xknxeditor.download.errors import (
-            AddressNotAnswering,
-            AddressUsedByOtherDevice,
-            DeviceBusyError,
-            MasterDataRequired,
-            MasterResetRefused,
-            PartialDownloadError,
-        )
-        from xknxeditor.download.partial import (
-            DifferentProgramLoaded,
-            IncompatibleMaskVersion,
-        )
-        from xknxeditor.download.timeouts import confirmation_timed_out
+        from editor_gui.plugins.project.download_error_text import download_error_text
 
         if isinstance(error, DeviceCertificateRequired):
             return S.DEVICE_CERTIFICATE_REQUIRED
-        if isinstance(error, DifferentProgramLoaded):
-            return S.DIFFERENT_PROGRAM_LOADED
-        if isinstance(error, MasterDataRequired):
-            return S.MASTER_DATA_REQUIRED
-        if isinstance(error, IncompatibleMaskVersion):
-            return S.INCOMPATIBLE_MASK_VERSION.format(
-                found=error.found, expected=error.expected
-            )
-        if isinstance(error, DeviceBusyError):
-            return S.DEVICE_BUSY.format(address=error.address)
-        if isinstance(error, AddressNotAnswering):
-            return S.ADDRESS_NOT_ANSWERING.format(address=error.address)
-        if isinstance(error, AddressUsedByOtherDevice):
-            return S.ADDRESS_USED_BY_OTHER_DEVICE.format(
-                address=error.address, detail=error.reason
-            )
-        if isinstance(error, MasterResetRefused):
-            match error.error_code:
-                case 1:
-                    return S.RESET_REFUSED_ACCESS
-                case 2:
-                    return S.RESET_REFUSED_TYPE
-                case code:
-                    return S.RESET_REFUSED.format(code=code)
-        if isinstance(error, ManagementConnectionTimeout):
-            return S.DEVICE_NOT_RESPONDING.format(detail=str(error))
-        if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
-            cause = error.__cause__
-            text = (
-                S.PARTIAL_UNLOAD_FAILED if error.unload else S.PARTIAL_DOWNLOAD_FAILED
-            )
-            return text.format(
-                cause=OperationsService.program_error_text(cause) or str(cause)
-            )
-        if confirmation_timed_out(error):
-            return S.INTERFACE_NOT_CONFIRMING.format(detail=str(error))
-        if isinstance(error, SecureSystemBroadcastBlocked):
-            return S.SECURE_SYSTEM_BROADCAST_BLOCKED.format(coupler=str(error.coupler))
-        if isinstance(error, CommunicationPathError):
-            return S.COMMUNICATION_PATH_NOT_OPENED.format(
-                coupler=str(error.coupler), detail=error.reason
-            )
-        return None
+        return download_error_text(error)
 
     def _describe_error(self, item: QueueItem, error: BaseException) -> str | None:
         """What to add to the message of a failed operation: what to check, and what it may
         have left behind."""
+        if item.action is not None:
+            # Not each of them logs its error, and the message shown has no technical details.
+            self._api.log.info(
+                "operation failed",
+                plugin="project",
+                kind=item.action.kind,
+                address=item.address,
+                error=str(error) or type(error).__name__,
+            )
         hints = [self._describe_program_error(item, error)]
         if item.action is not None and item.action.kind == "gira_dali":
             hints.append(gira_lock_hint(error))
@@ -1031,11 +987,14 @@ class OperationsService:
                 and not item.test
                 and item.device_info is None
             )
-            return S.NO_RESPONSE_NEW_DEVICE_HINT if new_device else S.NO_RESPONSE_HINT
-        if isinstance(error.__cause__, ManagementConnectionTimeout) and not isinstance(
-            error, AddressInUseError
-        ):
-            return S.NO_RESPONSE_HINT
+            return _no_response_hint(
+                item,
+                S.NO_RESPONSE_NEW_DEVICE_HINT if new_device else S.NO_RESPONSE_HINT,
+            )
+        if isinstance(error.__cause__, ManagementConnectionTimeout):
+            # One that uses the address is there: nothing to check on the way to it.
+            there = isinstance(error, AddressInUseError)
+            return _no_response_hint(item, None if there else S.NO_RESPONSE_HINT)
         mismatch = compare_mismatch(error)
         if mismatch is None:
             return None
@@ -1220,6 +1179,14 @@ class OperationsService:
             item.message = S.DEVICE_CHANGED
         return future
 
+    def _addressed_without_key(self, device: "Device") -> bool:
+        """Whether ``device`` supports KNX Secure, but no key is known that reaches it."""
+        return (
+            device.app is not None
+            and device.app.facts.is_secure_enabled
+            and not self._api.connection.has_key(device)
+        )
+
     def _start_queued(self, item: QueueItem) -> "Future[Any] | None":
         """Start one queued programming via the normal single-device path (slot, progress, notice,
         commissioning all handled by ``program_device`` + the commissioning callback). Returns the
@@ -1239,6 +1206,7 @@ class OperationsService:
         if not self._matches_download_target(item, device):
             item.message = S.DEVICE_CHANGED
             return None
+        item.without_key = self._addressed_without_key(device)
         if item.device_info is not None:
             return self._start_device_info(item, device)
         if item.scope is None:
@@ -1266,6 +1234,7 @@ class OperationsService:
         except ProjectPasswordRequired:
             item.message = S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
             return None
+        item.without_key = item.without_key and tool_key is None
         parts = PartialDownload(item.scope, item.medium_config)
         ip_secure = self._api.project.download_ip_secure(
             device, parts, self._api.connection.keyring

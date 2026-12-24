@@ -390,10 +390,11 @@ async def test_download_by_serial_number_device_not_found(
 ) -> None:
     calls = _fake_serial_bus(monkeypatch, found=None)
 
-    with pytest.raises(SerialNumberNotFoundError, match="00837AA2039C"):
+    with pytest.raises(SerialNumberNotFoundError, match="00837AA2039C") as raised:
         await commissioning.download_individual_address(
             cast("XKNX", _XKNX()), _NEW, serial_number=_SERIAL
         )
+    assert raised.value.serial_number == bytes.fromhex("00837AA2039C")
     assert [c[0] for c in calls] == ["programming_mode", "serial_read"]
 
 

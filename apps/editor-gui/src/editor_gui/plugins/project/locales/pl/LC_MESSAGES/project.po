@@ -3218,8 +3218,8 @@ msgstr "Ustaw stronę kodową na {code_page}"
 msgid "Encrypted"
 msgstr "Zaszyfrowany"
 
-msgid "The device did not respond ({detail})."
-msgstr "Urządzenie nie odpowiedziało ({detail})."
+msgid "The device did not respond."
+msgstr "Urządzenie nie odpowiedziało."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Urządzenie o adresie {address} odrzuciło połączenie. Być może jest z nim połączony inny program. Spróbuj ponownie za chwilę."
@@ -3227,8 +3227,8 @@ msgstr "Urządzenie o adresie {address} odrzuciło połączenie. Być może jest
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Urządzenie o adresie {address} potwierdza odbiór, ale nie odpowiada, więc adres nie jest wolny. Sprawdź, które to urządzenie, i uruchom je ponownie albo użyj innego adresu. Następnie spróbuj ponownie."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Adresu {address} używa już urządzenie, którego nie można zaprogramować ({detail}). Sprawdź, które to urządzenie."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Adresu {address} używa już urządzenie, którego nie można zaprogramować. Sprawdź, które to urządzenie."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Sprawdź, czy urządzenie jest zasilane i osiągalne z tego interfejsu (linia, sprzęgło)."
@@ -4166,14 +4166,14 @@ msgstr "Zmień nazwę zakresu grup {target} na {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Zmień nazwę zakładu {target} na {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Interfejs nie potwierdził wysłania na czas ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Interfejs nie potwierdził wysłania na czas."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Wolne połączenie, np. zdalny tunel lub VPN, wymaga dłuższego czekania: zwiększ Limit czasu potwierdzenia w Ustawienia > Połączenie."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Nie udało się otworzyć ścieżki komunikacji przez sprzęgło {coupler} ({detail}). Sprawdź sprzęgło i jego ustawienia zabezpieczeń."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Nie udało się otworzyć ścieżki komunikacji przez sprzęgło {coupler}. Sprawdź sprzęgło i jego ustawienia zabezpieczeń."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Nie udało się załadować adresu domeny tego zabezpieczonego urządzenia, ponieważ sprzęgło {coupler} nie obsługuje zabezpieczeń."
@@ -6032,3 +6032,93 @@ msgstr "Do utworzenia: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez pokoju: {count}"
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Żadne urządzenie nie jest w trybie programowania. Naciśnij przycisk programowania urządzenia, a następnie uruchom operację ponownie."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Więcej niż jedno urządzenie jest w trybie programowania. Zakończ tryb programowania pozostałych, a następnie uruchom operację ponownie."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Urządzenie w trybie programowania ma adres {found}, a nie {expected}. Zakończ jego tryb programowania, a następnie uruchom operację ponownie."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Urządzenie o adresie {address} może być nadal w trybie programowania. Jeśli jego dioda programowania świeci, naciśnij jego przycisk programowania. W przeciwnym razie może przejąć następny programowany adres."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Żadne urządzenie o numerze seryjnym {serial} nie odpowiada. Sprawdź numer seryjny w projekcie oraz czy urządzenie jest zasilane i osiągalne z tego interfejsu (linia, sprzęgło)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Nie udało się odczytać numeru seryjnego urządzenia o adresie {address}, a urządzenie otrzymuje nowy adres właśnie według niego. Sprawdź, czy to właściwe urządzenie, a następnie uruchom operację ponownie."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Urządzenie o numerze seryjnym {serial} nie potwierdziło adresu {address}. Sprawdź, czy jest zasilane i osiągalne, a następnie uruchom operację ponownie."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Urządzenie ma numer seryjny {found}, a projekt ma dla niego {stored}. Sprawdź, czy to właściwe urządzenie, lub popraw numer seryjny w projekcie."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Urządzenie w trybie programowania nie podało numeru seryjnego, więc może nie być urządzeniem o numerze seryjnym {stored}. Sprawdź, czy to właściwe urządzenie, a następnie uruchom operację ponownie."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Adresu {address} używa już inne urządzenie. Nadaj jednemu z nich inny adres, a następnie uruchom operację ponownie."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Urządzenie nie odpowiedziało na żaden ze znanych kluczy. Sprawdź, czy to właściwe urządzenie oraz czy jego certyfikat urządzenia w projekcie lub załadowany plik kluczy do niego należy."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Klucz zabezpieczonej sieci szkieletowej IP otrzymuje tylko zabezpieczone urządzenie. Dodaj certyfikat tego urządzenia do projektu, a następnie zaprogramuj je w całości."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Adres {address} został zapisany, ale żadne urządzenie nie jest pod nim osiągalne. Sprawdź, jaki adres ma teraz urządzenie, a następnie uruchom operację ponownie."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Urządzenie otrzymało adres {address}, ale po ponownym uruchomieniu już nie odpowiedziało. Nic z jego aplikacji nie zostało zapisane. Uruchom programowanie ponownie, gdy urządzenie będzie działać."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Urządzenie o adresie {address} przestało odpowiadać. Uruchom operację ponownie."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "Połączenie z urządzeniem zostało zakłócone. Uruchom operację ponownie. Jeśli znów się nie powiedzie, sprawdź magistralę i interfejs."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Urządzenie zakończyło połączenie. Być może połączony jest z nim inny program. Spróbuj ponownie za chwilę."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Nie udało się wysłać telegramu. Sprawdź połączenie z interfejsem oraz czy interfejs jest podłączony do magistrali."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Urządzenie przyjmuje tylko krótkie telegramy, a ta operacja wymaga dłuższych (możliwe: {usable}, potrzebne: {required}). Sprawdź, czy aplikacja pasuje do urządzenia."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "Połączenie przenosi tylko krótkie telegramy, a ta operacja wymaga dłuższych (możliwe: {usable}, potrzebne: {required}). Użyj interfejsu i sprzęgieł, które przenoszą długie telegramy."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Urządzenie odpowiedziało w nieoczekiwany sposób. Uruchom operację ponownie. Jeśli znów się nie powiedzie, uruchom ponownie urządzenie i sprawdź, czy aplikacja do niego pasuje."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Urządzenie zgłasza {read}, aplikacja oczekuje {expected} (obiekt {object}, właściwość {property}). Sprawdź, czy aplikacja pasuje do urządzenia."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Urządzenie nie zawiera oczekiwanych danych. Zaprogramuj je w całości. Jeśli to się nie powiedzie, sprawdź, czy aplikacja pasuje do urządzenia."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Urządzenie odmówiło dostępu do części swoich danych. Sprawdź, czy aplikacja pasuje do urządzenia."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Urządzenie nie odpowiedziało podczas odczytu lub zapisu jego pamięci. Uruchom operację ponownie."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Urządzenie nie wykonało jednego z kroków operacji. Uruchom je ponownie, a następnie uruchom ponownie operację. Jeśli znów się nie powiedzie, sprawdź, czy aplikacja pasuje do urządzenia."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Projekt ma dla tego urządzenia więcej adresów grupowych, powiązań lub kluczy KNX Secure, niż może ono pomieścić. Usuń niektóre z nich, a następnie uruchom operację ponownie."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Urządzenie nie przyjęło nowego klucza Tool Key i nadal używa poprzedniego. Zaprogramuj je ponownie."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Komunikat producenta: „{text}”."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Może też być zabezpieczone za pomocą KNX Secure: wtedy odpowiada tylko ze swoim kluczem. W takim przypadku dodaj jego certyfikat urządzenia do projektu lub załaduj plik kluczy, który zawiera jego Tool Key."
