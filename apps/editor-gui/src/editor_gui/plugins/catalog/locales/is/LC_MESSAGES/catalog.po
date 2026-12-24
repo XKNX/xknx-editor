@@ -342,3 +342,27 @@ msgstr "(ekki í boði til niðurhals)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Netvörulistinn býður þessa vöru ekki til niðurhals á neinum markaði. Hlaðið í staðinn inn .knxprod-skrá framleiðandans með {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Fjöldi"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Bæti við {count} tæki…"
+msgstr[1] "Bæti við {count} tækjum…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "{count} tæki bætt við: {name}"
+msgstr[1] "{count} tækjum bætt við: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "{added} af {count} tæki bætt við: {name}."
+msgstr[1] "{added} af {count} tækjum bætt við: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "Línan hefur ekkert laust einstaklingsvistfang lengur."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Beðið er um vottorð hvers tækis þegar því er hlaðið niður."

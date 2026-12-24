@@ -155,7 +155,10 @@ class BaseStrings:
 
     @property
     def PALETTE_HINT(self) -> str:
-        return _("Search commands, settings, panels, devices and group addresses")
+        return _("Search commands, settings, panels and the project")
+
+    def PALETTE_MORE(self, count: int) -> str:
+        return _.plural("{count} more match", "{count} more matches", count)
 
     @property
     def PALETTE_NO_MATCH(self) -> str:
@@ -193,6 +196,17 @@ class BaseStrings:
     @property
     def NETWORK_CONSENT_USE_LOCAL(self) -> str:
         return _("Use a Local Copy")
+
+    @property
+    def FOLDER_NOT_WRITABLE_TITLE(self) -> str:
+        return _("Folder Not Writable")
+
+    @property
+    def FOLDER_NOT_WRITABLE(self) -> str:
+        return _(
+            "The editor cannot write to this folder:\n{folder}\n\n"
+            "Choose another folder for the project."
+        )
 
     @property
     def COPY_CONFLICT_TITLE(self) -> str:
@@ -2290,6 +2304,10 @@ class MenuStrings:
     @property
     def PASSWORD_MISMATCH(self) -> str:
         return _("The passwords do not match.")
+
+    @property
+    def PROGRESS_SAVE_AS(self) -> str:
+        return _("Saving the project…")
 
     @property
     def PROGRESS_PROTECT_PROJECT(self) -> str:

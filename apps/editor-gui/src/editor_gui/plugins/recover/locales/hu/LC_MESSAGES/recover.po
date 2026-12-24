@@ -332,3 +332,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "%(count)d készülék hozzáadva a nem beolvasható részek nélkül; ezek az „Eredmény” oszlopban láthatók."
 msgstr[1] "%(count)d készülék hozzáadva a nem beolvasható részek nélkül; ezek az „Eredmény” oszlopban láthatók."
+
+msgid "Name"
+msgstr "Név"
+
+msgid "Note"
+msgstr "Megjegyzés"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Nem válaszoló eszközök (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "A projekt tartalmazza ezeket az eszközöket, de a címükön semmi sem válaszolt. Lehetséges okok: nincs tápellátás, nincs a buszra csatlakoztatva, más a címe, mint a projektben, vagy egy közbeeső csatoló nem továbbítja a táviratokat."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "A projekt szerint még soha nem programozták ezzel a címmel: ott még nem tud válaszolni"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Nem olvasható eszközök (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Ezeken a címeken egy eszköz reagált, de az adatait nem lehetett kiolvasni."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "A tartománynak csak egy része lett átvizsgálva. A többi címről semmi sem ismert."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Az interfésszel való kapcsolat a keresés közben megszakadt. Az ettől kezdve nem válaszoló címek nem szerepelnek a listában."

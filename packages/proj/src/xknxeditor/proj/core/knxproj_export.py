@@ -83,6 +83,7 @@ from uuid import uuid4
 
 from sqlalchemy.orm import Session, load_only, object_session, selectinload
 
+from xknxeditor.namespaces import current_element_names
 from xknxeditor.proj.core import import_notes
 from xknxeditor.proj.core._dll_signer import sign_member_map
 from xknxeditor.proj.core.acknowledgements import exported_acknowledgements
@@ -122,7 +123,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
 )
-from xknxeditor.proj.core.repeat_index_cache import RepeatIndexCache
+from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 from xknxeditor.proj.core.schema_attributes import (
     DEVICE,
     INSTALLATION,
@@ -518,14 +519,16 @@ def _heal_manufacturer_member(data: bytes, schema: str) -> bytes:
     An object size "Variable" is written as "LegacyVarData" (see :func:`_schema_object_sizes`).
 
     A member of an older schema than the project's (a project/20 product inside a project/23
-    archive, or a legacy project/<=14 one) is converted up to the project schema: namespace and
-    released tool identity, the rest unchanged — exactly what ETS writes (a project/20 OpenKNX
-    application in an ETS6 export differs from its .knxprod only in the root's namespace and
-    ``CreatedBy``/``ToolVersion``), and ETS6 rejects an archive with a project/20 member
-    ("unsupported namespace"). A member of a newer schema cannot be converted down: it is kept
-    verbatim and reported (:func:`_schema_incompatible_folders`). A member already at the project
-    schema has an unreleased tool identity restamped. Childless parameter types are always filled
-    (ETS aborts the import with a NullReferenceException otherwise)."""
+    archive, or a legacy project/<=14 one) is converted up to the project schema: namespace,
+    released tool identity and the names of elements renamed since (see
+    :func:`~xknxeditor.namespaces.current_element_names`), the rest unchanged — exactly what ETS
+    writes for a project/20 product (an OpenKNX application in an ETS6 export differs from its
+    .knxprod only in the root's namespace and ``CreatedBy``/``ToolVersion``), and ETS6 rejects an
+    archive with a project/20 member ("unsupported namespace"). A member of a newer schema cannot
+    be converted down: it is kept verbatim and reported (:func:`_schema_incompatible_folders`). A
+    member already at the project schema has an unreleased tool identity restamped, and an element
+    still under its older name renamed (earlier exports of this editor left it). Childless
+    parameter types are always filled (ETS aborts the import with a NullReferenceException otherwise)."""
     data = _schema_object_sizes(data)
     detected = _schema_from_knx_xml(data)
     if detected is not None and detected != schema:
@@ -534,8 +537,10 @@ def _heal_manufacturer_member(data: bytes, schema: str) -> bytes:
                 f'xmlns="http://knx.org/xml/project/{detected}"'.encode(),
                 f'xmlns="http://knx.org/xml/project/{schema}"'.encode(),
             )
+            data = current_element_names(data, schema)
             data = _restamp_tool_identity(data, schema)
         return _fill_empty_parameter_types(data)
+    data = current_element_names(data, schema)
     data = _restamp_tool_identity(data, schema)
     return _fill_empty_parameter_types(data)
 
@@ -1341,10 +1346,6 @@ def _module_instance_of(ref: str) -> str | None:
 
 # The iterations of a repeat counted at most (see module_repeat_indexes).
 _MAX_REPEAT_COUNT = 1024
-
-
-# The repeat indexes of the programs exported last, for the next export.
-repeat_index_cache = RepeatIndexCache()
 
 
 def _repeat_index_program(app_xml: bytes) -> ET.Element | None:

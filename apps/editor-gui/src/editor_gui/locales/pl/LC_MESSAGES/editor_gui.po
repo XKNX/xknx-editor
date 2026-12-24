@@ -43,6 +43,12 @@ msgstr "Ta lokalizacja znajduje się na dysku sieciowym:\n{home}\n\nPliki projek
 msgid "Use a Local Copy"
 msgstr "Użyj kopii lokalnej"
 
+msgid "Folder Not Writable"
+msgstr "Brak możliwości zapisu w folderze"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Edytor nie może zapisywać w tym folderze:\n{folder}\n\nWybierz inny folder dla projektu."
+
 msgid "Two Versions of the Project"
 msgstr "Dwie wersje projektu"
 
@@ -1039,6 +1045,9 @@ msgstr "Powtórz hasło"
 msgid "The passwords do not match."
 msgstr "Hasła nie pasują."
 
+msgid "Saving the project…"
+msgstr "Zapisywanie projektu…"
+
 msgid "Protecting the project with the password…"
 msgstr "Zabezpieczanie projektu hasłem…"
 
@@ -1660,8 +1669,14 @@ msgstr "Więcej motywów…"
 msgid "Panels"
 msgstr "Panele"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Szukaj poleceń, ustawień, paneli, urządzeń i adresów grupowych"
+msgid "Search commands, settings, panels and the project"
+msgstr "Szukaj w poleceniach, ustawieniach, panelach i projekcie"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "jeszcze {count} trafienie"
+msgstr[1] "jeszcze {count} trafienia"
+msgstr[2] "jeszcze {count} trafień"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Czy wyświetlać również teksty danych produktu (parametry, obiekty grupowe) w języku {language}?"

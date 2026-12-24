@@ -53,6 +53,7 @@ class Screen:
     # The file dialogs opened so far.
     saving: list[SaveDialog] = field(default_factory=list[SaveDialog])
     opening: list[OpenDialog] = field(default_factory=list[OpenDialog])
+    size: tuple[float, float] = (1000, 700)
     _press: str | None = None
 
     def __post_init__(self) -> None:
@@ -102,7 +103,7 @@ class Screen:
     def frame(self) -> None:
         self.texts, self.buttons = [], {}
         imgui.new_frame()
-        imgui.set_next_window_size(imgui.ImVec2(1000, 700))
+        imgui.set_next_window_size(imgui.ImVec2(*self.size))
         imgui.begin("monitor")
         self.draw()
         imgui.end()

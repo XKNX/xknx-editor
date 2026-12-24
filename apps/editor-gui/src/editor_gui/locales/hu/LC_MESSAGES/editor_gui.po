@@ -742,6 +742,12 @@ msgstr "Ez a hely hálózati meghajtón van:\n{home}\n\nA KNX-projektfájlok oly
 msgid "Use a Local Copy"
 msgstr "Helyi másolat használata"
 
+msgid "Folder Not Writable"
+msgstr "A mappa nem írható"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "A szerkesztő nem tud írni ebbe a mappába:\n{folder}\n\nVálasszon másik mappát a projekthez."
+
 msgid "Two Versions of the Project"
 msgstr "A projekt két változata"
 
@@ -915,6 +921,9 @@ msgstr "Jelszó megismétlése"
 
 msgid "The passwords do not match."
 msgstr "A jelszavak nem egyeznek."
+
+msgid "Saving the project…"
+msgstr "Projekt mentése…"
 
 msgid "Protecting the project with the password…"
 msgstr "A projekt védelme jelszóval…"
@@ -1729,8 +1738,13 @@ msgstr "További témák…"
 msgid "Panels"
 msgstr "Panelek"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Parancsok, beállítások, panelek, eszközök és csoportcímek keresése"
+msgid "Search commands, settings, panels and the project"
+msgstr "Keresés a parancsokban, beállításokban, panelekben és a projektben"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "további {count} találat"
+msgstr[1] "további {count} találat"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "A termékadatok szövegei (paraméterek, csoportobjektumok) is ezen a nyelven jelenjenek meg: {language}?"

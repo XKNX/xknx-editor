@@ -4,8 +4,9 @@ import dataclasses
 import datetime
 from collections.abc import Collection
 from dataclasses import dataclass
+from typing import Any
 
-from sqlalchemy import Case, case, select
+from sqlalchemy import Case, ColumnElement, Select, case, exists, func, select
 from sqlalchemy.orm import InstrumentedAttribute, Session
 
 from xknxeditor.catalog.models import (
@@ -16,6 +17,7 @@ from xknxeditor.catalog.models import (
     HardwareProgram,
     HardwareProgramMediumType,
     Manufacturer,
+    UncatalogedProduct,
 )
 
 
@@ -88,12 +90,37 @@ def _own[T](
 
 
 def _list_products(db: Session) -> list[ProductSummary]:
-    """Catalog items with a ProductRefId, joined to program/application/manufacturer."""
-    stmt = (
+    """The products of the catalog items, joined to program/application/manufacturer, then those
+    that came without one (from a project) but with their application program, or need none."""
+    item, other = CatalogSectionProduct, UncatalogedProduct
+    items = _product_rows(
+        item.product_ref_id, item.hardware_program_id, item.name
+    ).where(item.product_ref_id.is_not(None))
+    uncataloged = _product_rows(
+        other.product_ref_id,
+        other.hardware_program_id,
+        func.coalesce(other.name, Hardware.name),
+    ).where(
+        # An older editor on the same catalog may have imported the item since.
+        ~exists().where(
+            item.product_ref_id == other.product_ref_id,
+            item.hardware_program_id == other.hardware_program_id,
+        ),
+    )
+    return _summaries(db, items) + _summaries(db, uncataloged)
+
+
+def _product_rows(
+    product_ref_id: InstrumentedAttribute[str] | InstrumentedAttribute[str | None],
+    hardware_program_id: InstrumentedAttribute[str],
+    name: ColumnElement[str | None] | InstrumentedAttribute[str | None],
+) -> Select[*tuple[Any, ...]]:
+    """What :func:`_summaries` reads, for products of a table with these columns."""
+    return (
         select(
-            CatalogSectionProduct.product_ref_id,
-            CatalogSectionProduct.hardware_program_id,
-            CatalogSectionProduct.name,
+            product_ref_id,
+            hardware_program_id,
+            name,
             _own(HardwareProduct.order_number, Hardware.order_number),
             HardwareProgram.application_id,
             Manufacturer.id,
@@ -106,23 +133,18 @@ def _list_products(db: Session) -> list[ProductSummary]:
             Hardware.bus_current,
             Hardware.is_power_supply,
         )
-        .join(
-            HardwareProgram,
-            HardwareProgram.id == CatalogSectionProduct.hardware_program_id,
-        )
+        .join(HardwareProgram, HardwareProgram.id == hardware_program_id)
         .join(Hardware, Hardware.id == HardwareProgram.hardware_id)
-        .join(
-            HardwareProduct,
-            HardwareProduct.id == CatalogSectionProduct.product_ref_id,
-            isouter=True,
-        )
+        .join(HardwareProduct, HardwareProduct.id == product_ref_id, isouter=True)
         .join(Manufacturer, Manufacturer.id == Hardware.manufacturer_id)
         .join(
             Application, Application.id == HardwareProgram.application_id, isouter=True
         )
-        .where(CatalogSectionProduct.product_ref_id.is_not(None))
+        .distinct()
     )
-    rows = db.execute(stmt.distinct()).all()
+
+
+def _summaries(db: Session, rows: Select[*tuple[Any, ...]]) -> list[ProductSummary]:
     return [
         ProductSummary(
             product_ref_id=product_ref_id,
@@ -155,13 +177,13 @@ def _list_products(db: Session) -> list[ProductSummary]:
             width_mm,
             bus_current,
             is_power_supply,
-        ) in rows
-        if product_ref_id is not None
+        ) in db.execute(rows)
     ]
 
 
 def list_products(db: Session) -> list[ProductSummary]:
-    """All catalog items with a ProductRefId, joined to program/application/manufacturer."""
+    """All products of the catalog: the catalog items with a ProductRefId, and the products a
+    project brought without a catalog item, with their application program or needing none."""
     return _list_products(db)
 
 
@@ -171,9 +193,10 @@ def products_for_versions(
     """The catalog's product versions among ``versions`` (pairs of product and hardware program,
     see :func:`~xknxeditor.catalog.core.archive_versions.archive_versions`), whichever file each
     is stored from. Lets an import list every version its file provides, also the ones the
-    catalog has from another file, instead of reporting nothing. A version no catalog item lists
-    (product data without ``Catalog.xml``) is taken from its hardware program, with the name the
-    catalog keeps for its hardware and the product's own order number."""
+    catalog has from another file, instead of reporting nothing. A version the catalog does not list
+    (product data without ``Catalog.xml`` and without the application program it names) is taken
+    from its hardware program, with the name the catalog keeps for its hardware and the product's
+    own order number."""
     wanted = set(versions)
     found = [
         product

@@ -43,6 +43,12 @@ msgstr "Toto umístění je na síťové jednotce:\n{home}\n\nSoubory projektů 
 msgid "Use a Local Copy"
 msgstr "Použít místní kopii"
 
+msgid "Folder Not Writable"
+msgstr "Do složky nelze zapisovat"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editor nemůže zapisovat do této složky:\n{folder}\n\nVyberte pro projekt jinou složku."
+
 msgid "Two Versions of the Project"
 msgstr "Dvě verze projektu"
 
@@ -1039,6 +1045,9 @@ msgstr "Opakování hesla"
 msgid "The passwords do not match."
 msgstr "Hesla se neshodují."
 
+msgid "Saving the project…"
+msgstr "Projekt se ukládá…"
+
 msgid "Protecting the project with the password…"
 msgstr "Ochrana projektu heslem…"
 
@@ -1660,8 +1669,14 @@ msgstr "Další motivy…"
 msgid "Panels"
 msgstr "Panely"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Hledat příkazy, nastavení, panely, zařízení a skupinové adresy"
+msgid "Search commands, settings, panels and the project"
+msgstr "Hledat příkazy, nastavení, panely a v projektu"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} další shoda"
+msgstr[1] "{count} další shody"
+msgstr[2] "{count} dalších shod"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Zobrazovat texty produktových dat (parametry, skupinové objekty) také v jazyce {language}?"

@@ -496,3 +496,27 @@ msgstr "Ikke sendt: en beskyttet gruppeadresse er blant dem (Innstillinger > Til
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Beskyttet gruppeadresse: ingenting sendes til den (Innstillinger > Tilkobling)"
+
+msgid "Only Group Address {address}"
+msgstr "Bare gruppeadresse {address}"
+
+msgid "Only Device {address}"
+msgstr "Bare enhet {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Skjul gruppeadresse {address}"
+
+msgid "Hide Device {address}"
+msgstr "Skjul enhet {address}"
+
+msgid "Only: {address}"
+msgstr "Bare: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Skjult: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Klikk for å fjerne dette filteret"
+
+msgid "Remove Address Filters"
+msgstr "Fjern adressefiltre"

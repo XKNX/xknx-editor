@@ -29,6 +29,7 @@ from editor_gui.widgets.tables import (
     row_selectable,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.word_search import Words, has_words, search_text, search_words
 
 
 def _one_line(text: str) -> str:
@@ -67,7 +68,7 @@ class CockpitPanel:
         )
         self._filter = filter_box("##cockpit_filter", S.COCKPIT_SEARCH, self._filter)
 
-        self._render_table(self._filter.lower().strip())
+        self._render_table(search_words(self._filter))
 
     def _sorted_rows(self) -> list[CockpitRow]:
         specs = imgui.table_get_sort_specs()
@@ -86,20 +87,15 @@ class CockpitPanel:
             self._sorted_source = rows
         return self._sorted
 
-    def _matches(self, r: CockpitRow, needle: str) -> bool:
+    def _matches(self, r: CockpitRow, words: Words) -> bool:
         if self._attention_only and not r.needs_attention:
             return False
-        if not needle:
+        if not words:
             return True
-        return (
-            needle in r.name.lower()
-            or needle in r.address_text.lower()
-            or needle in r.product_name.lower()
-            or needle in r.order_number.lower()
-            or needle in r.commissioning.lower()
-        )
+        texts = r.name, r.address_text, r.product_name, r.order_number, r.commissioning
+        return has_words(words, search_text(texts))
 
-    def _render_table(self, needle: str) -> None:
+    def _render_table(self, words: Words) -> None:
         flags = (
             imgui.TableFlags_.row_bg
             | imgui.TableFlags_.borders_inner_h
@@ -136,7 +132,7 @@ class CockpitPanel:
                 column_flags |= imgui.TableColumnFlags_.default_sort
             imgui.table_setup_column(label, column_flags, width + extra * share)
         data_table_headers()
-        rows = [r for r in self._sorted_rows() if self._matches(r, needle)]
+        rows = [r for r in self._sorted_rows() if self._matches(r, words)]
         clipper = imgui.ListClipper()
         clipper.begin(len(rows))
         while clipper.step():

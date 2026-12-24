@@ -231,7 +231,7 @@ def test_a_missing_product_file_does_not_hide_the_other_findings(
 ) -> None:
     """The product file tells whether the editor writes the IP settings: without it nobody
     knows, and all other checks go on."""
-    _catalog, project, db = _setup(tmp_path)
+    catalog, project, db = _setup(tmp_path)
     (device,) = project.devices
     try:
         with sqlite3.connect(db) as con:
@@ -240,6 +240,7 @@ def test_a_missing_product_file_does_not_hide_the_other_findings(
                 Path(f)
                 for (f,) in con.execute("SELECT knxprod_path FROM hardware_programs")
             ]
+        catalog.refresh()
         assert project.set_ip_settings(device.node_id, assign="Fixed") is None
         assert [f.check for f in _found(project)] == [CHECK_INCOMPLETE_IP_SETTINGS] * 2
         for file in set(files):

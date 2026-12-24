@@ -342,3 +342,30 @@ msgid_plural "%(count)d devices were added without the parts that could not be r
 msgstr[0] "%(count)d participant a été ajouté sans les parties qui n’ont pas pu être lues ; elles figurent dans la colonne « Résultat »."
 msgstr[1] "%(count)d de participants ont été ajoutés sans les parties qui n’ont pas pu être lues ; elles figurent dans la colonne « Résultat »."
 msgstr[2] "%(count)d participants ont été ajoutés sans les parties qui n’ont pas pu être lues ; elles figurent dans la colonne « Résultat »."
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Note"
+msgstr "Remarque"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Participants qui n'ont pas répondu (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Le projet contient ces participants, mais rien n'a répondu à leurs adresses. Causes possibles : pas d'alimentation, pas de raccordement au bus, une autre adresse que dans le projet ou un coupleur intermédiaire qui ne transmet pas les télégrammes."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "D'après le projet, jamais programmé avec cette adresse : il ne peut pas encore y répondre"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Participants qui n'ont pas pu être lus (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Un participant a réagi à ces adresses, mais ses données n'ont pas pu être lues."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Seule une partie de la plage a été parcourue. On ne sait rien des autres adresses."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "La connexion à l'interface a été interrompue pendant la recherche. Les adresses qui n'ont pas répondu à partir de ce moment ne sont pas listées."

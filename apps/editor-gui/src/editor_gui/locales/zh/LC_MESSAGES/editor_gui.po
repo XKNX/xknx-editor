@@ -43,6 +43,12 @@ msgstr "此位置位于网络驱动器上：\n{home}\n\nKNX 项目文件使用�
 msgid "Use a Local Copy"
 msgstr "使用本地副本"
 
+msgid "Folder Not Writable"
+msgstr "文件夹不可写"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "编辑器无法写入此文件夹：\n{folder}\n\n请为项目选择其他文件夹。"
+
 msgid "Two Versions of the Project"
 msgstr "项目的两个版本"
 
@@ -1033,6 +1039,9 @@ msgstr "重复密码"
 msgid "The passwords do not match."
 msgstr "密码不匹配。"
 
+msgid "Saving the project…"
+msgstr "正在保存项目…"
+
 msgid "Protecting the project with the password…"
 msgstr "正在使用密码保护项目…"
 
@@ -1654,8 +1663,12 @@ msgstr "更多主题…"
 msgid "Panels"
 msgstr "面板"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "搜索命令、配置、面板、设备和组地址"
+msgid "Search commands, settings, panels and the project"
+msgstr "搜索命令、配置、面板和项目"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "另有 {count} 个匹配项"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "是否也以{language}显示产品数据的文本（参数、组对象）？"

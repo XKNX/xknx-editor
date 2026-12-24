@@ -23,9 +23,12 @@ class RuntimeHooks:
     """Without a UI, feedback goes to the log and no dialogs or background tasks run."""
 
     wake: Callable[[], None] = lambda: None
+    # Called for work queued for the main thread (``wake`` without it), not for progress.
+    wake_for_request: Callable[[], None] | None = None
     notify: Callable[[str], None] | None = None
     warn: Callable[[str], None] | None = None
     run_background: Callable[[str, Callable[[], None]], None] | None = None
+    run_short: Callable[[str, Callable[[], None]], None] | None = None
     after_background: Callable[[Callable[[], None]], None] | None = None
     can_run_background: Callable[[], bool] | None = None
     master_reloaded: Callable[[MasterData, MasterDataInfo], None] | None = None
@@ -57,7 +60,7 @@ def build_runtime(
     catalog_path: Path, hooks: RuntimeHooks, *, master: MasterData | None = None
 ) -> Runtime:
     """Supply master data to skip loading the user's master and device descriptions."""
-    executor = MainThreadExecutor(wake=hooks.wake)
+    executor = MainThreadExecutor(wake=hooks.wake_for_request or hooks.wake)
     catalog = CatalogService(catalog_path, parse_cache_dir=product_cache_dir())
     project = ProjectService(catalog)
     connection = ConnectionService(wake=hooks.wake)
@@ -76,6 +79,7 @@ def build_runtime(
         warn=hooks.warn or logger.warning,
         main_thread=executor,
         run_background=hooks.run_background,
+        run_short=hooks.run_short,
         after_background=hooks.after_background,
         can_run_background=hooks.can_run_background,
         request_project_password=hooks.request_project_password,

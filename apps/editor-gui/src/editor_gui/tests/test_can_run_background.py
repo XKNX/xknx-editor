@@ -32,6 +32,7 @@ class _App:
         self.app: Any = SimpleNamespace(
             _bg_thread=None,
             _bg_followups=collections.deque(),
+            _short_tasks=collections.deque(),
             _import_thread=None,
             _ui_executor=MainThreadExecutor(),
             _idle_frames=0,
@@ -93,6 +94,17 @@ def test_a_task_waits_for_the_question_of_the_one_before(
     assert app.popup
     app.popup = False
     assert [app.frame() for _ in range(2)] == [False, True]
+
+
+def test_a_task_waits_for_an_edit_whose_toast_shows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app = _App(monkeypatch)
+    monkeypatch.setattr(main.imgui, "get_frame_count", lambda: 1)
+    app.app._short_tasks.append((9, lambda: None))
+    assert [app.frame() for _ in range(4)] == [False] * 4
+    app.app._short_tasks.clear()
+    assert [app.frame() for _ in range(3)][-1]
 
 
 def test_a_task_waits_for_an_import(monkeypatch: pytest.MonkeyPatch) -> None:

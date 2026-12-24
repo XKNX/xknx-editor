@@ -37,6 +37,9 @@ msgstr "Home Assistant: προετοιμασία δεδομένων έργου�
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: άλλο έργο"
 
+msgid "Home Assistant: this copy is not sent"
+msgstr "Home Assistant: αυτό το αντίγραφο δεν αποστέλλεται"
+
 msgid "Home Assistant: KNX integration not set up"
 msgstr "Home Assistant: η ενσωμάτωση KNX δεν έχει ρυθμιστεί"
 
@@ -64,6 +67,9 @@ msgstr "Οι αυτόματες ενημερώσεις είναι απενεργ
 msgid "Home Assistant's KNX integration holds no project."
 msgstr "Η ενσωμάτωση KNX του Home Assistant δεν έχει έργο."
 
+msgid "This copy is or may be older than the project in Home Assistant, so it is only sent when you decide so: with Update Home Assistant Now in the Home Assistant menu."
+msgstr "Αυτό το αντίγραφο είναι ή μπορεί να είναι παλαιότερο από το έργο στο Home Assistant, γι' αυτό αποστέλλεται μόνο όταν το αποφασίσετε: με την εντολή «Ενημέρωση του Home Assistant τώρα» στο μενού Home Assistant."
+
 msgid "Home Assistant's KNX integration holds the project \"{name}\" ({tool}, {date})."
 msgstr "Η ενσωμάτωση KNX του Home Assistant έχει το έργο «{name}» ({tool}, {date})."
 
@@ -81,6 +87,15 @@ msgstr "Η ενσωμάτωση KNX του Home Assistant δεν έχει ακό
 
 msgid "Home Assistant's KNX integration holds the project \"{other}\" ({tool}, {date}). Replace it with \"{name}\"?"
 msgstr "Η ενσωμάτωση KNX του Home Assistant έχει το έργο «{other}» ({tool}, {date}). Αντικατάστασή του με το «{name}»;"
+
+msgid "Home Assistant has a newer version of \"{name}\" (last change: {held}). The copy you opened is older (last change: {opened}). Replace the newer version with it?"
+msgstr "Το Home Assistant έχει νεότερη έκδοση του «{name}» (τελευταία αλλαγή: {held}). Το αντίγραφο που ανοίξατε είναι παλαιότερο (τελευταία αλλαγή: {opened}). Αντικατάσταση της νεότερης έκδοσης με αυτό;"
+
+msgid "Home Assistant got \"{name}\" from an earlier version of the editor (sent: {held}), which did not say when the project was last changed. The copy you opened may be older (last change: {opened}). Replace the project in Home Assistant with it?"
+msgstr "Το Home Assistant έλαβε το «{name}» από προηγούμενη έκδοση του επεξεργαστή (αποστολή: {held}), η οποία δεν ανέφερε πότε άλλαξε τελευταία φορά το έργο. Το αντίγραφο που ανοίξατε μπορεί να είναι παλαιότερο (τελευταία αλλαγή: {opened}). Αντικατάσταση του έργου στο Home Assistant με αυτό;"
+
+msgid "With Not Now, Home Assistant keeps its version, and changes to this copy are not sent either."
+msgstr "Με το «Όχι τώρα» το Home Assistant κρατά την έκδοσή του και ούτε οι αλλαγές σε αυτό το αντίγραφο αποστέλλονται."
 
 msgid "Its group monitor, project view, address pickers and entity suggestions then know this project's group addresses, devices and buildings. Entities, automations and the KNX integration's other settings stay as they are."
 msgstr "Η παρακολούθηση ομάδων, η προβολή έργου, οι επιλογείς διευθύνσεων και οι προτάσεις οντοτήτων της θα γνωρίζουν τότε τις διευθύνσεις ομάδων, τις συσκευές και τα κτίρια αυτού του έργου. Οι οντότητες, οι αυτοματισμοί και οι υπόλοιπες ρυθμίσεις της ενσωμάτωσης KNX παραμένουν ως έχουν."

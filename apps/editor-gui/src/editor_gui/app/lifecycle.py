@@ -177,7 +177,9 @@ class LifecycleMixin(Declared):
             elif result:
                 self._maybe_overwrite_then(
                     result,
-                    lambda r=result, s=session: self._do_save_as(r, s),
+                    lambda r=result, s=session: self._run_short(
+                        S.PROGRESS_SAVE_AS, lambda: self._do_save_as(r, s)
+                    ),
                     save_in_place_ok=True,
                     default_suffix=".xknx",
                 )

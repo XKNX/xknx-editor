@@ -8,6 +8,7 @@ from typing import Any, cast
 
 import pytest
 
+from editor_gui.device_plugins import PluginConfirmation
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
@@ -70,6 +71,22 @@ def test_several_points_are_one_note(monkeypatch: pytest.MonkeyPatch) -> None:
         S.PLUGIN_ITEM_DATA_HANDLER,
         S.PLUGIN_EXTERNAL_SOFTWARE,
     ]
+
+
+@pytest.mark.parametrize(
+    ("reason", "text"),
+    [
+        (PluginConfirmation.CONFIGURATION, S.PLUGIN_DOWNLOAD_OVERWRITES),
+        # The parameters are on the pages below and reach the device (Merten ARGUS 6306xx).
+        (PluginConfirmation.INCOMPLETE, S.PLUGIN_DOWNLOAD),
+        (PluginConfirmation.HARDWARE, S.PLUGIN_DOWNLOAD),
+    ],
+)
+def test_a_download_plugin_says_the_settings_get_lost_only_when_they_do(
+    monkeypatch: pytest.MonkeyPatch, reason: PluginConfirmation, text: str
+) -> None:
+    monkeypatch.setattr(configure, "plugin_confirmation", lambda _d: reason)
+    assert _notices(monkeypatch, download=True) == [text]
 
 
 def test_without_plugins_nothing_is_shown(monkeypatch: pytest.MonkeyPatch) -> None:

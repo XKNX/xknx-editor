@@ -50,7 +50,7 @@ class _Rows:
         self._monkeypatch.setattr(
             module,
             "row_out_of_view",
-            lambda *, keep=False: self.skip and out_of_view(keep=keep),
+            lambda **args: self.skip and out_of_view(**args),
             raising=False,
         )
 
@@ -174,6 +174,49 @@ def test_the_selected_group_address_is_drawn_out_of_view(rows: _Rows) -> None:
     # So its shortcuts work.
     tree.input.key(_KEY.delete)
     assert tree.deleted == [1005]
+
+
+def test_a_group_out_of_view_is_asked_for_as_a_whole(
+    rows: _Rows, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rows.watch(group_addresses, "row_selectable")
+    asked: list[int] = []
+    out_of_view = group_addresses.row_out_of_view
+
+    def asking(*, keep: bool = False, rows: int = 1) -> bool:
+        asked.append(rows)
+        return out_of_view(keep=keep, rows=rows)
+
+    monkeypatch.setattr(group_addresses, "row_out_of_view", asking)
+    tree = _Addresses()
+    blinds = tree.tree[0].children[1].group_addresses
+    blinds.extend(
+        GroupAddressInfo(
+            2000 + i, 2304 + i, f"1/1/{i}", f"Blind {i}", None, [], "", "", False
+        )
+        for i in range(60)
+    )
+    heights: list[float] = []
+    tree.requested = 1005
+    tree.input.frames(4)
+    # Selected in the second group, then in the first: the second one is out of view.
+    for selected, single in ((2050, 260), (1005, 200)):
+        tree.requested = selected
+        tree.input.frames(4)
+        tree.input.scroll(0)
+        heights.append(tree.input.window.content_size.y)
+        asked.clear()
+        tree.input.frames()
+        assert asked.count(1) == single
+    assert heights[0] == heights[1]
+    # The selected one is drawn there, so its shortcuts work.
+    tree.requested = 2050
+    tree.input.frames(4)
+    tree.input.scroll(0)
+    rows.drawn.clear()
+    tree.input.frames()
+    assert "1/1/50  Blind 50##ga2050" in rows.drawn
+    assert "1/1/51  Blind 51##ga2051" not in rows.drawn
 
 
 def test_going_to_a_group_address_scrolls_to_it(rows: _Rows) -> None:

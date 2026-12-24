@@ -664,6 +664,9 @@ msgstr "Οι κωδικοί δεν ταιριάζουν."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Ένα έργο με συσκευές KNX Secure χρειάζεται κωδικό: προστατεύει τα κλειδιά τους στο έργο και στις εξαγωγές του."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Το ιστορικό αυτού του έργου περιέχει ακόμη κλειδιά συσκευών KNX Secure. Χωρίς κωδικό θα ήταν αναγνώσιμα στο αρχείο του έργου."
+
 msgid "No project log entries"
 msgstr "Δεν υπάρχουν εγγραφές στο ημερολόγιο έργου"
 
@@ -999,6 +1002,12 @@ msgstr "Ενημέρωση Έκδοσης Προγράμματος Εφαρμο�
 
 msgid "Update"
 msgstr "Ενημέρωση"
+
+msgid "Pasting…"
+msgstr "Επικόλληση…"
+
+msgid "Duplicating the device…"
+msgstr "Δημιουργία διπλοτύπου της συσκευής…"
 
 msgid "Updating the application program…"
 msgstr "Ενημέρωση του προγράμματος εφαρμογής…"
@@ -1604,6 +1613,9 @@ msgstr "Ο κατασκευαστής διαμορφώνει αυτή τη συ�
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Ο κατασκευαστής προγραμματίζει αυτή τη συσκευή με το δικό του plugin· εδώ χρησιμοποιείται η τυπική φόρτιση."
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Ο κατασκευαστής προγραμματίζει αυτή τη συσκευή με το δικό του plugin, το οποίο μπορεί να γράψει σε αυτήν περισσότερα από την τυπική φόρτιση. Η τυπική φόρτιση αρκεί μόνο αν η συσκευή έχει ήδη προγραμματιστεί με το plugin και δεν έχει αποφορτιστεί από τότε."
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Ο κατασκευαστής διαχειρίζεται μέρος των δεδομένων αυτής της συσκευής με το δικό του plugin, το οποίο δεν είναι διαθέσιμο εδώ."
@@ -2996,6 +3008,11 @@ msgstr "Δεν υπάρχει πλέον ελεύθερη διεύθυνση ο�
 
 msgid "The project has no such group object."
 msgstr "Το έργο δεν έχει αυτό το αντικείμενο επικοινωνίας."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} σύνδεση δεν δημιουργήθηκε:"
+msgstr[1] "{count} συνδέσεις δεν δημιουργήθηκαν:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -5984,6 +6001,15 @@ msgstr "Η επαναφορά στάλθηκε, αλλά η συσκευή δε�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Η επανεκκίνηση στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές αγνοούν αυτήν την εντολή, άλλες επανεκκινούν χωρίς να την επιβεβαιώσουν, γι' αυτό ελέγξτε τη συσκευή. Αν η συσκευή δεν επανεκκίνησε, χρησιμοποιήστε την «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Η επανεκκίνηση στάλθηκε, αλλά η σύνδεση διαταράχθηκε. Ελέγξτε αν η συσκευή επανεκκινήθηκε και, αν όχι, επανεκκινήστε την ξανά."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Η λειτουργία ολοκληρώθηκε, αλλά η σύνδεση διαταράχθηκε κατά την επανεκκίνηση της συσκευής. Ελέγξτε αν η συσκευή επανεκκινήθηκε. Αν όχι, χρησιμοποιήστε «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Η λειτουργία ολοκληρώθηκε, αλλά η συσκευή δεν εκτέλεσε την επανεκκίνηση και συνεχίζει να λειτουργεί όπως πριν. Χρησιμοποιήστε «{button}». Αν αυτό δεν βοηθήσει, αποσυνδέστε για λίγο τη συσκευή από τον δίαυλο."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Η συσκευή απέρριψε την επαναφορά (κωδικός σφάλματος {code})."
 
@@ -6008,6 +6034,9 @@ msgstr "Το τοπικό αντίγραφο του επεξεργαστή γι�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Δεν είναι δυνατή η πρόσβαση στο {home}. Ανοίχτηκε το τοπικό αντίγραφο του επεξεργαστή."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Ο επεξεργαστής δεν μπορεί να γράψει στον φάκελο {path}, επομένως μπορεί να εργαστεί μόνο σε ένα τοπικό αντίγραφο του έργου. Οι αλλαγές σας παραμένουν σε αυτό το αντίγραφο μέχρι να είναι δυνατή η εγγραφή στον φάκελο. Για να αποθηκεύσετε το έργο σε άλλη θέση, χρησιμοποιήστε {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Δεν ήταν δυνατή η εγγραφή του έργου στο {home}: {error}\nΟι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Για να δοκιμάσετε ξανά, ανοίξτε το έργο και κλείστε το."
 
@@ -6020,20 +6049,14 @@ msgstr "Συνδεδεμένα: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Τα ζεύγη που έχουν ήδη κοινή διεύθυνση ομάδας παραλείπονται, εκτός αν εισαγάγετε νέα."
 
-msgid "Switch Programming LED On"
-msgstr "Ενεργοποίηση LED Προγραμματισμού"
+msgid "Switch Programming Mode On"
+msgstr "Ενεργοποίηση Λειτουργίας Προγραμματισμού"
 
-msgid "Switch Programming LED Off"
-msgstr "Απενεργοποίηση LED Προγραμματισμού"
+msgid "Switch Programming Mode Off"
+msgstr "Απενεργοποίηση Λειτουργίας Προγραμματισμού"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Δείχνει ποια από πολλές συσκευές είναι αυτή. Όσο το LED προγραμματισμού είναι αναμμένο, η συσκευή βρίσκεται σε κατάσταση προγραμματισμού. Το LED σβήνει μόνο του μετά από 10 λεπτά, πριν από μια λήψη και όταν αποσυνδεθείτε, κλείσετε το έργο ή κάνετε έξοδο."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Πρώτα απενεργοποιείται το LED προγραμματισμού της συσκευής {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Το LED προγραμματισμού είναι αναμμένο και σβήνει σε {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Η συσκευή είναι σε λειτουργία προγραμματισμού και το LED προγραμματισμού της είναι αναμμένο. Αυτό τελειώνει σε {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε. Αν είναι ακόμη αναμμένο, η συσκευή μπορεί να πάρει την επόμενη ατομική διεύθυνση που θα εκχωρηθεί. Ελέγξτε το LED στη συσκευή."
@@ -6043,12 +6066,6 @@ msgstr "Το LED προγραμματισμού της συσκευής {device}
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Το LED προγραμματισμού της συσκευής {address} δεν μπορεί να ελεγχθεί από εδώ: ο επεξεργαστής δεν γνωρίζει πώς γίνεται σε αυτόν τον τύπο συσκευής ({mask}). Πατήστε το πλήκτρο προγραμματισμού στη συσκευή."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Δεν είναι δυνατό όσο εκτελείται ή αναμένει μια εργασία στο bus"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Η επιλογή «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργή (Ρυθμίσεις > Σύνδεση)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε και μπορεί να πάρει τη διεύθυνση που προορίζεται για άλλη συσκευή. Ελέγξτε το LED στη συσκευή και δοκιμάστε ξανά."
@@ -6106,6 +6123,67 @@ msgstr "Θα δημιουργηθούν: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Χωρίς δωμάτιο: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Μετακίνηση {count} διεύθυνσης ομάδας"
+msgstr[1] "Μετακίνηση {count} διευθύνσεων ομάδων"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Αφαίρεση {count} διεύθυνσης ομάδας"
+msgstr[1] "Αφαίρεση {count} διευθύνσεων ομάδων"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Ορισμός τύπου δεδομένων {count} διεύθυνσης ομάδας"
+msgstr[1] "Ορισμός τύπου δεδομένων {count} διευθύνσεων ομάδων"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Δεν μετακινήθηκε τίποτα, επειδή {count} διεύθυνση ομάδας δεν μπορεί να μετακινηθεί εκεί:"
+msgstr[1] "Δεν μετακινήθηκε τίποτα, επειδή {count} διευθύνσεις ομάδων δεν μπορούν να μετακινηθούν εκεί:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} διεύθυνση ομάδας"
+msgstr[1] "{count} διευθύνσεις ομάδων"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Επιλέχθηκε {count} διεύθυνση ομάδας"
+msgstr[1] "Επιλέχθηκαν {count} διευθύνσεις ομάδων"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Διαγραφή {count} επιλεγμένης διεύθυνσης ομάδας; Αυτό μπορεί να αναιρεθεί."
+msgstr[1] "Διαγραφή των {count} επιλεγμένων διευθύνσεων ομάδων; Αυτό μπορεί να αναιρεθεί."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Αφαιρείται επίσης {count} σύνδεση με αντικείμενο ομάδας."
+msgstr[1] "Αφαιρούνται επίσης {count} συνδέσεις με αντικείμενα ομάδας."
+
+msgid "Add to Selection"
+msgstr "Προσθήκη στην Επιλογή"
+
+msgid "Remove from Selection"
+msgstr "Αφαίρεση από την Επιλογή"
+
+msgid "Select Up to Here"
+msgstr "Επιλογή έως Εδώ"
+
+msgid "Set Data Type"
+msgstr "Ορισμός Τύπου Δεδομένων"
+
+msgid "Set Data Type…"
+msgstr "Ορισμός Τύπου Δεδομένων…"
+
+msgid "Delete Group Addresses"
+msgstr "Διαγραφή Διευθύνσεων Ομάδων"
+
+msgid "None of them is linked with a group object."
+msgstr "Καμία από αυτές δεν είναι συνδεδεμένη με αντικείμενο ομάδας."
 
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Η συσκευή δεν μετακινήθηκε, επειδή το τμήμα δεν υπάρχει πλέον."
@@ -6188,6 +6266,9 @@ msgstr "Η διεύθυνση {address} γράφτηκε, αλλά καμία σ
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Η συσκευή πήρε τη διεύθυνση {address}, αλλά δεν απάντησε πλέον μετά την επανεκκίνησή της. Τίποτα από την εφαρμογή της δεν γράφτηκε. Ξεκινήστε ξανά τον προγραμματισμό μόλις λειτουργεί η συσκευή."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Η συσκευή με τη διεύθυνση {address} δεν εκτέλεσε την επανεκκίνηση και συνεχίζει να λειτουργεί όπως πριν. Ξεκινήστε ξανά τη λειτουργία. Αν αποτύχει πάλι, αποσυνδέστε για λίγο τη συσκευή από τον δίαυλο."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Η συσκευή με τη διεύθυνση {address} σταμάτησε να απαντά. Ξεκινήστε ξανά τη λειτουργία."
 
@@ -6236,5 +6317,55 @@ msgstr "Μήνυμα του κατασκευαστή: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Μπορεί επίσης να είναι ασφαλισμένη με KNX Secure: τότε απαντά μόνο με το κλειδί της. Σε αυτή την περίπτωση προσθέστε το πιστοποιητικό συσκευής της στο έργο ή φορτώστε το keyring που έχει το Tool Key της."
 
+msgid "Show Group Object"
+msgstr "Εμφάνιση αντικειμένου ομάδας"
+
+msgid "Remove Link"
+msgstr "Αφαίρεση σύνδεσης"
+
+msgid "Remove Links…"
+msgstr "Αφαίρεση συνδέσεων…"
+
+msgid "Remove Links"
+msgstr "Αφαίρεση συνδέσεων"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Αφαίρεση {count} επιλεγμένης σύνδεσης με αντικείμενο ομάδας; Αυτό μπορεί να αναιρεθεί."
+msgstr[1] "Αφαίρεση των {count} επιλεγμένων συνδέσεων με αντικείμενα ομάδας; Αυτό μπορεί να αναιρεθεί."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Δεν αφαιρέθηκε τίποτα, επειδή {count} σύνδεση δεν μπορεί να αφαιρεθεί:"
+msgstr[1] "Δεν αφαιρέθηκε τίποτα, επειδή {count} συνδέσεις δεν μπορούν να αφαιρεθούν:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Αφαίρεση {count} σύνδεσης αντικειμένου ομάδας"
+msgstr[1] "Αφαίρεση {count} συνδέσεων αντικειμένων ομάδας"
+
+msgid "Only without a link"
+msgstr "Μόνο χωρίς σύνδεση"
+
+msgid "Every group address is linked with a group object."
+msgstr "Κάθε διεύθυνση ομάδας είναι συνδεδεμένη με αντικείμενο ομάδας."
+
+msgid "Used elsewhere"
+msgstr "Χρησιμοποιείται αλλού"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Σήραγγα ή θύρα USB της συσκευής {device}"
+
+msgid "Building function {name}"
+msgstr "Λειτουργία κτιρίου {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} από αυτές χρησιμοποιείται αλλού, για παράδειγμα από το Home Assistant, μια σήραγγα ή μια λειτουργία κτιρίου."
+msgstr[1] "{count} από αυτές χρησιμοποιούνται αλλού, για παράδειγμα από το Home Assistant, μια σήραγγα ή μια λειτουργία κτιρίου."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Η σύνδεση με τη διεπαφή διακόπηκε. Αποκαταστήστε την και δοκιμάστε ξανά."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Ο επεξεργαστής γνωρίζει μόνο ό,τι υπάρχει στο έργο. Ένα άλλο πρόγραμμα, για παράδειγμα μια οπτικοποίηση, ενδέχεται να χρησιμοποιεί ακόμη κάποια από αυτές τις διευθύνσεις."

@@ -664,6 +664,9 @@ msgstr "Пароли не совпадают."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Проекту с устройствами KNX Secure нужен пароль: он защищает их ключи в проекте и в его экспорте."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "История этого проекта всё ещё содержит ключи устройств KNX Secure. Без пароля их можно было бы прочитать в файле проекта."
+
 msgid "No project log entries"
 msgstr "Нет записей в журнале проекта"
 
@@ -999,6 +1002,12 @@ msgstr "Обновление версии прикладной программ�
 
 msgid "Update"
 msgstr "Обновить"
+
+msgid "Pasting…"
+msgstr "Вставка…"
+
+msgid "Duplicating the device…"
+msgstr "Дублирование устройства…"
 
 msgid "Updating the application program…"
 msgstr "Обновление прикладной программы…"
@@ -1607,6 +1616,9 @@ msgstr "Производитель настраивает это устройс�
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Производитель программирует это устройство собственным плагином; здесь используется стандартная загрузка."
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Производитель программирует это устройство собственным плагином, который может записать в него больше, чем стандартная загрузка. Стандартной загрузки достаточно, только если устройство уже было запрограммировано этим плагином и с тех пор не выгружалось."
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Производитель хранит часть данных этого устройства в собственном плагине, который здесь недоступен."
@@ -3001,6 +3013,12 @@ msgstr "Свободных групповых адресов больше нет
 
 msgid "The project has no such group object."
 msgstr "В проекте нет этого группового объекта."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} связь не создана:"
+msgstr[1] "{count} связи не созданы:"
+msgstr[2] "{count} связей не создано:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -6046,6 +6064,15 @@ msgstr "Сброс отправлен, но устройство его не п�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Команда перезапуска отправлена, но устройство её не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство. Если устройство не перезапустилось, используйте «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Перезапуск отправлен, но соединение было нарушено. Проверьте, перезапустилось ли устройство, и если нет, перезапустите его ещё раз."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Операция завершена, но при перезапуске устройства соединение было нарушено. Проверьте, перезапустилось ли устройство. Если нет, используйте «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Операция завершена, но устройство не выполнило перезапуск и продолжает работать как прежде. Используйте «{button}». Если это не поможет, ненадолго отключите устройство от шины."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Устройство отклонило сброс (код ошибки {code})."
 
@@ -6070,6 +6097,9 @@ msgstr "Локальная копия редактора для {home} повр�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Нет доступа к {home}. Вместо этого открыта локальная копия редактора."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Редактор не может записывать в папку {path}, поэтому он может работать только с локальной копией проекта. Ваши изменения останутся в этой копии, пока папка не станет доступна для записи. Чтобы сохранить проект в другом месте, используйте {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Не удалось записать проект в {home}: {error}\nВаши изменения сохранены в локальной копии редактора. Чтобы повторить попытку, откройте проект и закройте его."
 
@@ -6082,20 +6112,14 @@ msgstr "Связаны: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Пары, у которых уже есть общий групповой адрес, пропускаются, если не ввести новый."
 
-msgid "Switch Programming LED On"
-msgstr "Включить светодиод программирования"
+msgid "Switch Programming Mode On"
+msgstr "Включить режим программирования"
 
-msgid "Switch Programming LED Off"
-msgstr "Выключить светодиод программирования"
+msgid "Switch Programming Mode Off"
+msgstr "Выключить режим программирования"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Показывает, какое из нескольких устройств это. Пока светодиод программирования горит, устройство находится в режиме программирования. Светодиод гаснет сам через 10 минут, перед загрузкой, а также при отсоединении, закрытии проекта или выходе."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Сначала будет выключен светодиод программирования устройства {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Светодиод программирования горит и погаснет через {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Устройство в режиме программирования, его светодиод программирования горит. Режим завершится через {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} не подтвердило, что светодиод программирования погас. Если он ещё горит, устройство может принять следующий назначаемый индивидуальный адрес. Проверьте светодиод на устройстве."
@@ -6105,12 +6129,6 @@ msgstr "Светодиод программирования устройства
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Светодиод программирования устройства {address} нельзя переключить отсюда: редактор не знает, как это сделать для устройства такого типа ({mask}). Вместо этого нажмите кнопку программирования на устройстве."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Невозможно, пока операция на шине выполняется или ожидает"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Включено «Блокировать запись на шину» (Настройки > Подключение)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} не подтвердило, что светодиод программирования погас, и может принять адрес, предназначенный для другого устройства. Проверьте светодиод на устройстве и повторите попытку."
@@ -6168,6 +6186,75 @@ msgstr "Будет создано: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Без комнаты: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Переместить {count} групповой адрес"
+msgstr[1] "Переместить {count} групповых адреса"
+msgstr[2] "Переместить {count} групповых адресов"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Удалить {count} групповой адрес"
+msgstr[1] "Удалить {count} групповых адреса"
+msgstr[2] "Удалить {count} групповых адресов"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Задать тип данных {count} группового адреса"
+msgstr[1] "Задать тип данных {count} групповых адресов"
+msgstr[2] "Задать тип данных {count} групповых адресов"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Ничего не перемещено, так как туда нельзя переместить {count} групповой адрес:"
+msgstr[1] "Ничего не перемещено, так как туда нельзя переместить {count} групповых адреса:"
+msgstr[2] "Ничего не перемещено, так как туда нельзя переместить {count} групповых адресов:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} групповой адрес"
+msgstr[1] "{count} групповых адреса"
+msgstr[2] "{count} групповых адресов"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Выбран {count} групповой адрес"
+msgstr[1] "Выбрано {count} групповых адреса"
+msgstr[2] "Выбрано {count} групповых адресов"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Удалить {count} выбранный групповой адрес? Это можно отменить."
+msgstr[1] "Удалить {count} выбранных групповых адреса? Это можно отменить."
+msgstr[2] "Удалить {count} выбранных групповых адресов? Это можно отменить."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Также будет удалена {count} связь с групповым объектом."
+msgstr[1] "Также будут удалены {count} связи с групповыми объектами."
+msgstr[2] "Также будет удалено {count} связей с групповыми объектами."
+
+msgid "Add to Selection"
+msgstr "Добавить к выделению"
+
+msgid "Remove from Selection"
+msgstr "Убрать из выделения"
+
+msgid "Select Up to Here"
+msgstr "Выделить до этого места"
+
+msgid "Set Data Type"
+msgstr "Задать тип данных"
+
+msgid "Set Data Type…"
+msgstr "Задать тип данных…"
+
+msgid "Delete Group Addresses"
+msgstr "Удалить групповые адреса"
+
+msgid "None of them is linked with a group object."
+msgstr "Ни один из них не связан с групповым объектом."
 
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Устройство не перемещено, так как сегмент больше не существует."
@@ -6250,6 +6337,9 @@ msgstr "Адрес {address} записан, но ни одно устройст
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Устройство получило адрес {address}, но после перезапуска больше не ответило. Из его приложения ничего не записано. Запустите программирование снова, когда устройство заработает."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Устройство с адресом {address} не выполнило перезапуск и продолжает работать как прежде. Запустите операцию снова. Если она снова не удастся, ненадолго отключите устройство от шины."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Устройство с адресом {address} перестало отвечать. Запустите операцию снова."
 
@@ -6298,5 +6388,59 @@ msgstr "Сообщение производителя: «{text}»."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Возможно также, что оно защищено с помощью KNX Secure: тогда оно отвечает только со своим ключом. В этом случае добавьте сертификат устройства в проект или загрузите связку ключей, в которой есть его Tool Key."
 
+msgid "Show Group Object"
+msgstr "Показать групповой объект"
+
+msgid "Remove Link"
+msgstr "Удалить связь"
+
+msgid "Remove Links…"
+msgstr "Удалить связи…"
+
+msgid "Remove Links"
+msgstr "Удалить связи"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Удалить {count} выбранную связь с групповым объектом? Это можно отменить."
+msgstr[1] "Удалить {count} выбранные связи с групповыми объектами? Это можно отменить."
+msgstr[2] "Удалить {count} выбранных связей с групповыми объектами? Это можно отменить."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Ничего не удалено, так как нельзя удалить {count} связь:"
+msgstr[1] "Ничего не удалено, так как нельзя удалить {count} связи:"
+msgstr[2] "Ничего не удалено, так как нельзя удалить {count} связей:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Удалить {count} связь группового объекта"
+msgstr[1] "Удалить {count} связи групповых объектов"
+msgstr[2] "Удалить {count} связей групповых объектов"
+
+msgid "Only without a link"
+msgstr "Только без связи"
+
+msgid "Every group address is linked with a group object."
+msgstr "Каждый групповой адрес связан с групповым объектом."
+
+msgid "Used elsewhere"
+msgstr "Используется в другом месте"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Туннель или USB-порт устройства {device}"
+
+msgid "Building function {name}"
+msgstr "Функция здания {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} из них используется в другом месте, например в Home Assistant, туннеле или функции здания."
+msgstr[1] "{count} из них используются в другом месте, например в Home Assistant, туннеле или функции здания."
+msgstr[2] "{count} из них используются в другом месте, например в Home Assistant, туннеле или функции здания."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Соединение с интерфейсом прервано. Восстановите его и повторите попытку."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Редактор знает только то, что есть в проекте. Другая программа, например визуализация, может по-прежнему использовать один из этих адресов."

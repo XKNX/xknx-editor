@@ -34,6 +34,38 @@ class MonitorStrings:
         return _("Filter by address or name…")
 
     @property
+    def FILTER_ONLY_GROUP_ADDRESS(self) -> str:
+        return _("Only Group Address {address}")
+
+    @property
+    def FILTER_ONLY_DEVICE(self) -> str:
+        return _("Only Device {address}")
+
+    @property
+    def FILTER_HIDE_GROUP_ADDRESS(self) -> str:
+        return _("Hide Group Address {address}")
+
+    @property
+    def FILTER_HIDE_DEVICE(self) -> str:
+        return _("Hide Device {address}")
+
+    @property
+    def FILTER_ONLY(self) -> str:
+        return _("Only: {address}")
+
+    @property
+    def FILTER_HIDDEN(self) -> str:
+        return _("Hidden: {address}")
+
+    @property
+    def FILTER_REMOVE_HINT(self) -> str:
+        return _("Click to remove this filter")
+
+    @property
+    def FILTER_REMOVE_ALL(self) -> str:
+        return _("Remove Address Filters")
+
+    @property
     def MONITOR_WRITE(self) -> str:
         return _("Write")
 
