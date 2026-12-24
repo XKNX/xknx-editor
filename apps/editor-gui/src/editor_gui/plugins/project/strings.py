@@ -5038,6 +5038,19 @@ class ProjectStrings:
             )
         return "\n".join(lines) or _("No matching parameter found in other channels")
 
+    def DEVICES_LEFT_OUT(self, devices: list[str]) -> str:
+        """The devices that did not take the value of an edit of several devices (the first of
+        a long list)."""
+        shown, more = devices[:10], len(devices) - 10
+        text = _.plural(
+            "Not changed in {count} device: {devices}",
+            "Not changed in {count} devices: {devices}",
+            len(devices),
+        ).format(count=len(devices), devices=", ".join(shown))
+        if more <= 0:
+            return text
+        return f"{text}\n{self.PARAMETER_REMOVED_LINKS_MORE.format(count=more)}"
+
     def CONFIGURE_MULTI_EDIT(self, count: int) -> str:
         return _.plural(
             "Editing {count} device — edits apply to all, diverging values show "

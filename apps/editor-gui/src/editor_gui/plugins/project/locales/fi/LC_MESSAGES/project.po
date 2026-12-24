@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Ei muutettu {count} kanavassa: {channels}"
 msgstr[1] "Ei muutettu {count} kanavassa: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Ei muutettu {count} laitteessa: {devices}"
+msgstr[1] "Ei muutettu {count} laitteessa: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Vastaavaa parametria ei löytynyt muista kanavista"
 

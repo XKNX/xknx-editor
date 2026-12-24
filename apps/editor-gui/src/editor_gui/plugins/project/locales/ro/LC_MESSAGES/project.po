@@ -840,6 +840,12 @@ msgstr[0] "Nemodificat în {count} canal: {channels}"
 msgstr[1] "Nemodificat în {count} canale: {channels}"
 msgstr[2] "Nemodificat în {count} de canale: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Nemodificat la {count} dispozitiv: {devices}"
+msgstr[1] "Nemodificat la {count} dispozitive: {devices}"
+msgstr[2] "Nemodificat la {count} de dispozitive: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Nu s-a găsit niciun parametru corespunzător în alte canale"
 

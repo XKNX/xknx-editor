@@ -1041,6 +1041,10 @@ msgid "Not changed in {count} channel: {channels}"
 msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "{count} チャンネルは変更していません：{channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "{count} 台のデバイスは変更していません：{devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "他のチャンネルに対応するパラメーターが見つかりません"
 

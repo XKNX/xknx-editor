@@ -1045,6 +1045,12 @@ msgstr[0] "Не змінено в {count} каналі: {channels}"
 msgstr[1] "Не змінено в {count} каналах: {channels}"
 msgstr[2] "Не змінено в {count} каналах: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Не змінено в {count} пристрої: {devices}"
+msgstr[1] "Не змінено в {count} пристроях: {devices}"
+msgstr[2] "Не змінено в {count} пристроях: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "В інших каналах відповідний параметр не знайдено"
 

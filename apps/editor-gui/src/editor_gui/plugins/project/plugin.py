@@ -3109,12 +3109,23 @@ class ProjectPlugin:
     def _handle_param_change_all(
         self, device: "Device", param_id: str, new_value: str
     ) -> None:
+        left_out: list[int] = []
         with self._api.project.collect_removed_links() as removed:
-            n = self._api.project.set_param_on_matching(device, param_id, new_value)
+            n = self._api.project.set_param_on_matching(
+                device, param_id, new_value, left_out=left_out
+            )
         self._tell_removed_links(removed)
+        self._tell_left_out(left_out)
         self._api.log.info(
             "multi-fill parameter", plugin="project", param=param_id, devices=n
         )
+
+    def _tell_left_out(self, node_ids: list[int]) -> None:
+        """Tell which of several devices did not take the value of a parameter edit."""
+        devices = [self._api.project.find_device_by_node_id(n) for n in node_ids]
+        names = [device_label(d) for d in devices if d is not None]
+        if names:
+            self._api.tell_refused(S.DEVICES_LEFT_OUT(names))
 
     def _handle_param_change_channels(
         self, device: "Device", param_id: str, new_value: str
@@ -3156,9 +3167,13 @@ class ProjectPlugin:
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str
     ) -> None:
+        left_out: list[int] = []
         with self._api.project.collect_removed_links() as removed:
-            n = self._api.project.set_param_on_selected(node_ids, param_id, new_value)
+            n = self._api.project.set_param_on_selected(
+                node_ids, param_id, new_value, left_out=left_out
+            )
         self._tell_removed_links(removed)
+        self._tell_left_out(left_out)
         self._api.log.info(
             "multi-edit parameter", plugin="project", param=param_id, devices=n
         )

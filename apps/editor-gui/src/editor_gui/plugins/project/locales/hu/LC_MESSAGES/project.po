@@ -838,6 +838,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Nem módosult {count} csatornán: {channels}"
 msgstr[1] "Nem módosult {count} csatornán: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Nem módosult {count} készüléken: {devices}"
+msgstr[1] "Nem módosult {count} készüléken: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Más csatornán nem található megfelelő paraméter"
 
