@@ -107,7 +107,11 @@ class DownloadingEditor:
         self.queue = ProgramQueue(is_busy=lambda: True, start=lambda _item: None)
         api = MagicMock()
         api.connection = self.service
-        api.operations = SimpleNamespace(program_queue=self.queue)
+        api.operations = SimpleNamespace(
+            program_queue=self.queue,
+            # Nothing blinks here.
+            stop_identifying_first=lambda _on_main_thread: None,
+        )
         api.main_thread = None
         api.project.is_open = False
         self.plugin = cast("Any", ConnectionPlugin(api))

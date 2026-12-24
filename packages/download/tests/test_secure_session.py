@@ -9,9 +9,14 @@ real bus.
 from __future__ import annotations
 
 import asyncio
+from typing import Any
 
 import pytest
-from xknx.exceptions import ManagementConnectionTimeout
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+)
 from xknx.telegram import Telegram
 from xknx.telegram.address import IndividualAddress
 from xknx.telegram.apci import APCI
@@ -23,7 +28,11 @@ from xknxeditor.download.data_secure import (
     ToolKeyCemiSecure,
 )
 from xknxeditor.download.download import _connection_manager
-from xknxeditor.download.errors import ManagementAckTimeout
+from xknxeditor.download.errors import (
+    ConnectionEndedUnanswered,
+    ConnectionNotTaken,
+    ManagementAckTimeout,
+)
 from xknxeditor.download.secure_session import SecureConnectionManager
 
 from .test_data_secure import DEVICE, TOOL, TOOL_KEY, _cemi, _device_sync_response
@@ -112,6 +121,7 @@ async def test_open_restores_hook_when_sync_fails(
             raise ManagementConnectionTimeout("no S-A_Sync response")
 
     async def connect(address: IndividualAddress) -> _SilentConnection:
+        xknx.management.connected.append(address)
         return _SilentConnection(xknx.cemi_handler)
 
     xknx.management.connect = connect  # type: ignore[assignment]
@@ -120,13 +130,15 @@ async def test_open_restores_hook_when_sync_fails(
 
     with pytest.raises(SecureProgrammingError):
         await manager.open()
-    # Even on failure the previous securer is restored, and the connection closed: not every
-    # caller closes a session that did not open.
+    # Even on failure the previous securer is restored, and every connection closed (each try
+    # has its own): not every caller closes a session that did not open.
     assert xknx.cemi_handler.data_secure is sentinel
-    assert xknx.management.disconnected == [DEVICE]
+    connected = xknx.management.connected
+    assert len(connected) == secure_session._SYNC_ATTEMPTS  # pyright: ignore[reportPrivateUsage]
+    assert xknx.management.disconnected == connected
     # One that does closes nothing twice.
     await manager.close()
-    assert xknx.management.disconnected == [DEVICE]
+    assert xknx.management.disconnected == connected
 
 
 @pytest.mark.parametrize("failure", [ManagementAckTimeout, asyncio.CancelledError])
@@ -198,6 +210,203 @@ async def test_sync_does_not_retry_on_a_closed_transport(
     assert xknx.cemi_handler.data_secure is sentinel
     await manager.close()
     assert xknx.management.disconnected == [DEVICE]
+
+
+class _Device:
+    """A device with ``TOOL_KEY``. It says nothing to a request secured with another key, and
+    ends the connection then: the next request on it is refused."""
+
+    def __init__(self, xknx: _FakeXKNX, silence: type[Exception]) -> None:
+        self.tried: list[bytes] = []
+        self._xknx = xknx
+        self._silence = silence
+        xknx.management.connect = self.connect  # type: ignore[method-assign]
+
+    async def connect(self, address: IndividualAddress) -> _FakeConnection:
+        device = self
+        self._xknx.management.connected.append(address)
+
+        class Connection(_FakeConnection):
+            ended = False
+
+            async def request(
+                self, payload: APCI, expected: type[APCI] | None = None
+            ) -> Telegram:
+                if self.ended:
+                    raise ManagementConnectionRefused("disconnected by the peer")
+                hook: Any = self._cemi_handler.data_secure
+                key = hook._management.active_key
+                device.tried.append(key)
+                if key == TOOL_KEY:
+                    return await super().request(payload, expected)
+                self.ended = True
+                raise device._silence("no S-A_Sync response")
+
+        return Connection(self._xknx.cemi_handler)
+
+
+_OTHER_KEY, _THIRD_KEY = bytes(16), bytes(range(1, 17))
+
+
+@pytest.fixture
+def _no_waits(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(secure_session, "_SYNC_RETRY_DELAY", 0.0)
+    monkeypatch.setattr(secure_session, "_SYNC_INTERVAL", 0.0)
+
+
+@pytest.mark.usefixtures("_no_waits")
+@pytest.mark.parametrize(
+    "silence", [ManagementConnectionTimeout, ConnectionEndedUnanswered]
+)
+async def test_the_next_key_is_tried_on_a_new_connection(
+    silence: type[Exception],
+) -> None:
+    """After a reset at the device its FDSK is active again. Whether the wait for the answer
+    or the device's connection timeout ends first makes no difference."""
+    xknx = _FakeXKNX()
+    device = _Device(xknx, silence)
+    security = DeviceSecurity(DEVICE, _OTHER_KEY, [_THIRD_KEY, TOOL_KEY])
+    manager = SecureConnectionManager(xknx, DEVICE, security)  # type: ignore[arg-type]
+    await manager.open()
+    assert device.tried == [_OTHER_KEY, _THIRD_KEY, TOOL_KEY]
+    assert manager.active_key == TOOL_KEY
+    assert xknx.management.disconnected == [DEVICE] * 2
+    await manager.close()
+    assert xknx.management.disconnected == xknx.management.connected
+
+
+@pytest.mark.usefixtures("_no_waits")
+@pytest.mark.parametrize(("keys", "tries"), [(1, 3), (2, 3), (3, 4), (4, 5)])
+async def test_the_keys_are_tried_in_turn_and_not_forever(
+    keys: int, tries: int
+) -> None:
+    xknx = _FakeXKNX()
+    device = _Device(xknx, ManagementConnectionTimeout)
+    first, *others = known = [bytes([n]) * 16 for n in range(keys)]
+    security = DeviceSecurity(DEVICE, first, others)
+    manager = SecureConnectionManager(xknx, DEVICE, security)  # type: ignore[arg-type]
+    with pytest.raises(SecureProgrammingError, match="none of the known keys"):
+        await manager.open()
+    assert device.tried == (known * 3)[:tries]
+    assert xknx.management.connected == [DEVICE] * tries
+    assert xknx.management.disconnected == xknx.management.connected
+
+
+@pytest.mark.usefixtures("_no_waits")
+@pytest.mark.parametrize("alternatives", range(4))
+async def test_one_lost_answer_does_not_give_up_the_right_key(
+    monkeypatch: pytest.MonkeyPatch, alternatives: int
+) -> None:
+    """However many keys are known: the first one is the one the device had last."""
+    xknx = _FakeXKNX()
+    device = _Device(xknx, ManagementConnectionTimeout)
+    request = _FakeConnection.request
+
+    async def lossy(self: _FakeConnection, *args: Any) -> Telegram:
+        if device.tried.count(TOOL_KEY) == 1:
+            raise ManagementConnectionTimeout("the answer got lost")
+        return await request(self, *args)
+
+    monkeypatch.setattr(_FakeConnection, "request", lossy)
+    others = [bytes([n]) * 16 for n in range(alternatives)]
+    manager = SecureConnectionManager(
+        xknx,  # type: ignore[arg-type]
+        DEVICE,
+        DeviceSecurity(DEVICE, TOOL_KEY, others),
+    )
+    await manager.open()
+    assert device.tried == [TOOL_KEY, *others, TOOL_KEY]
+
+
+@pytest.mark.usefixtures("_no_waits")
+async def test_each_key_is_tried_often_where_nothing_repeats_a_lost_telegram() -> None:
+    xknx = _FakeXKNX()
+    device = _Device(xknx, ManagementConnectionTimeout)
+
+    class Channel:
+        async def open(self) -> _FakeConnection:
+            connection: Any = await device.connect(DEVICE)
+            type(connection).ended = property(lambda _self: False, lambda *_: None)
+            return connection
+
+        async def close(self) -> None:
+            pass
+
+    manager = SecureConnectionManager(
+        xknx,  # type: ignore[arg-type]
+        DEVICE,
+        DeviceSecurity(DEVICE, _OTHER_KEY, [_THIRD_KEY]),
+        transport=Channel(),
+    )
+    with pytest.raises(SecureProgrammingError, match="none of the known keys"):
+        await manager.open()
+    assert device.tried == [_OTHER_KEY, _THIRD_KEY] * 3
+
+
+@pytest.mark.usefixtures("_no_waits")
+async def test_a_busy_device_is_not_asked_with_every_key() -> None:
+    """It ends the connection without an acknowledgement, whatever the key and however late: the
+    caller tells that it is busy."""
+    xknx = _FakeXKNX()
+    device = _Device(xknx, ManagementConnectionRefused)
+    security = DeviceSecurity(DEVICE, _OTHER_KEY, [TOOL_KEY])
+    manager = SecureConnectionManager(xknx, DEVICE, security)  # type: ignore[arg-type]
+    with pytest.raises(ManagementConnectionRefused):
+        await manager.open()
+    assert device.tried == [_OTHER_KEY]
+    assert xknx.management.disconnected == xknx.management.connected == [DEVICE]
+
+
+@pytest.mark.usefixtures("_no_waits")
+async def test_a_device_that_is_gone_ends_the_tries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Not as one that never was there: a full download would give its address away."""
+    xknx = _FakeXKNX()
+    _Device(xknx, ManagementConnectionTimeout)
+    connect = xknx.management.connect
+
+    async def once(address: IndividualAddress) -> _FakeConnection:
+        if xknx.management.connected:
+            raise ConnectionNotTaken("no device on the bus took the connection")
+        return await connect(address)
+
+    monkeypatch.setattr(xknx.management, "connect", once)
+    security = DeviceSecurity(DEVICE, _OTHER_KEY, [TOOL_KEY])
+    manager = SecureConnectionManager(xknx, DEVICE, security)  # type: ignore[arg-type]
+    with pytest.raises(ManagementConnectionError, match="stopped responding") as error:
+        await manager.open()
+    assert not isinstance(error.value, ManagementAckTimeout)
+    assert xknx.management.disconnected == [DEVICE]
+    assert xknx.cemi_handler.data_secure is None
+
+
+@pytest.mark.usefixtures("_no_waits")
+async def test_without_a_transport_connection_the_channel_stays_open() -> None:
+    xknx = _FakeXKNX()
+    device = _Device(xknx, ManagementConnectionTimeout)
+
+    class Channel:
+        opened = closed = 0
+
+        async def open(self) -> _FakeConnection:
+            self.opened += 1
+            connection: Any = await device.connect(DEVICE)
+            # Connectionless there is nothing the device could end.
+            type(connection).ended = property(lambda _self: False, lambda *_: None)
+            return connection
+
+        async def close(self) -> None:
+            self.closed += 1
+
+    channel = Channel()
+    security = DeviceSecurity(DEVICE, _OTHER_KEY, [TOOL_KEY])
+    manager = SecureConnectionManager(xknx, DEVICE, security, transport=channel)  # type: ignore[arg-type]
+    await manager.open()
+    assert device.tried == [_OTHER_KEY, TOOL_KEY]
+    assert (channel.opened, channel.closed) == (1, 0)
+    await manager.close()
+    assert channel.closed == 1
 
 
 async def test_a_new_session_waits_for_the_sync_interval(

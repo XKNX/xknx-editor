@@ -9,10 +9,11 @@ from unittest.mock import Mock
 
 import pytest
 
+from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
-from editor_gui.tests.app_patch import patch_app_global
-from xknxeditor.proj import EtsExportError, ExportInputs
+from editor_gui.tests.app_patch import NoDevices, patch_app_global
+from xknxeditor.proj import EtsExportError
 
 
 @pytest.mark.parametrize("password", [None, "", "project-password"])
@@ -27,12 +28,15 @@ def test_local_export_forwards_password(
         download_generation=1,
         project_password=password,
         program_refs=lambda: {},
-        export_inputs=ExportInputs,
+        capture_model_snapshot=NoDevices,
+        unloaded_devices=[],
+        couplers_needing_download=frozenset,
     )
     app = SimpleNamespace(
         _project_service=service,
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _myknx_thread=None,
+        _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
         _ets_is5=False,
@@ -94,10 +98,13 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
             download_generation=1,
             project_password=None,
             program_refs=lambda: {},
-            export_inputs=ExportInputs,
+            capture_model_snapshot=NoDevices,
+            unloaded_devices=[],
+            couplers_needing_download=frozenset,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _myknx_thread=None,
+        _ui_executor=MainThreadExecutor(),
         _export_remove_unused=False,
         _export_schema="23",
         _ets_is5=False,

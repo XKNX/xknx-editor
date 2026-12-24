@@ -79,10 +79,8 @@ msgstr "{address} {name}: veri tipi yok"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: projede bilinen bir değer kaynağı yok"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} cihaz atlandı (uygulama katalogda değil)"
-msgstr[1] "{count} cihaz atlandı (uygulama katalogda değil)"
+msgid "{device}: product data missing"
+msgstr "{device}: ürün verileri eksik"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Güvenli Yönlendirmesi Olmayan Yönlendirici"
 msgid "Group Object Size Mismatch"
 msgstr "Grup Nesnesi Boyutu Uyuşmuyor"
 
-msgid "Application Not in Catalog"
-msgstr "Uygulama Katalogda Değil"
+msgid "Product Data Missing"
+msgstr "Ürün Verileri Eksik"
 
 msgid "Programming Pending"
 msgstr "Programlama Bekliyor"
@@ -163,7 +161,8 @@ msgstr "Bilinen Değer Kaynağı Yok"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "İletim Yapabilen Birden Çok Grup Nesnesi"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Projenin hiçbir cihazının göndermediği grup adresleri.\nŞunlar da kaynak sayılır:\n- Home Assistant\n- “Başka Bir Program Tarafından Yazılıyor” işareti\n- projenin dışından gelen Grup İzleme telegramları"
 
 msgid "Shown Checks"

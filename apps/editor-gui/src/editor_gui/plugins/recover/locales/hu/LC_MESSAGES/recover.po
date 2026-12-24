@@ -266,11 +266,57 @@ msgstr "A(z) %(version)s verzió termékadatainak betöltése"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Eltérő alkalmazásverzió: eszköz %(installed)s, helyreállítás %(used)s. Nem kerül automatikusan a projektbe."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Az újraolvasás nem sikerült, a korábbi eredmény megmarad: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Az újraolvasás hiányos eredményt adott, a korábbi teljes eredmény megmarad."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Nincs lecserélve a projektben: a korábban hozzáadott eszközt eltávolították, vagy megváltozott a címe vagy a terméke. A „Hozzáadás a megnyitott projekthez” új eszközként adja hozzá az eredményt."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Nincs lecserélve a projektben: az eszközt biztonságosan töltötték le, és a KNX Secure kulcsa is törlődne vele együtt. Az új eredmény itt megmarad."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "A(z) %(name)s a megnyitott projekt, ezért nem cserélődik le. Válasszon másik nevet."
 
 msgid "The project could not be created: %(error)s"
 msgstr "A projekt nem hozható létre: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Visszaállítva (nem minden rész olvasható)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Nem sikerült beolvasni: %(what)s"
+
+msgid "group addresses"
+msgstr "csoportcímek"
+
+msgid "links of the group objects"
+msgstr "a kommunikációs objektumok összekapcsolásai"
+
+msgid "flags of the group objects"
+msgstr "a kommunikációs objektumok jelzői"
+
+msgid "settings in memory area %(name)s"
+msgstr "beállítások a(z) %(name)s memóriaterületen"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "beállítások a(z) %(object)s. objektum %(property)s. tulajdonságában"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "beállítások a(z) %(type)s. objektumtípus (%(number)d. példány) %(property)s. tulajdonságában"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (részben)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d további rész"
+msgstr[1] "%(count)d további rész"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d készülék hozzáadva a nem beolvasható részek nélkül; ezek az „Eredmény” oszlopban láthatók."
+msgstr[1] "%(count)d készülék hozzáadva a nem beolvasható részek nélkül; ezek az „Eredmény” oszlopban láthatók."

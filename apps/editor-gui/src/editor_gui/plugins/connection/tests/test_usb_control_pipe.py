@@ -408,6 +408,8 @@ class TestWindowsControlPipe:
         self.hid.HidD_SetOutputReport.return_value = 1
         pipe = self.open_pipe()
         assert self.kernel.CreateFileW.call_args.args[0] == self.path.decode()
+        # shared for reading and writing: hidapi has it open already
+        assert self.kernel.CreateFileW.call_args.args[2] == 0x3
         pipe.send(REPORT)
         self.hid.HidD_SetOutputReport.assert_called_once()
         handle, buffer, length = self.hid.HidD_SetOutputReport.call_args.args

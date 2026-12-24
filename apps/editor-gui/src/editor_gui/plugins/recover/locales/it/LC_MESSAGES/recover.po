@@ -274,11 +274,59 @@ msgstr "Carica dati del prodotto per la versione %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Versione dell’applicazione diversa: dispositivo %(installed)s, recupero %(used)s. Nessuna aggiunta automatica al progetto."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "La nuova lettura non è riuscita, il risultato precedente viene mantenuto: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "La nuova lettura ha dato un risultato incompleto, quello precedente, completo, viene mantenuto."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Non sostituito nel progetto: il dispositivo aggiunto in precedenza è stato rimosso, oppure il suo indirizzo o prodotto è stato modificato. \"Aggiungi al progetto aperto\" aggiunge il risultato come nuovo dispositivo."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Non sostituito nel progetto: il dispositivo è stato scaricato in modo sicuro e la sua chiave KNX Secure verrebbe eliminata con esso. Il nuovo risultato viene conservato qui."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s è il progetto aperto e non viene sostituito. Scegliere un altro nome."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Impossibile creare il progetto: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Recuperato (parti non lette)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Impossibile leggere: %(what)s"
+
+msgid "group addresses"
+msgstr "indirizzi di gruppo"
+
+msgid "links of the group objects"
+msgstr "collegamenti degli oggetti di comunicazione"
+
+msgid "flags of the group objects"
+msgstr "flag degli oggetti di comunicazione"
+
+msgid "settings in memory area %(name)s"
+msgstr "impostazioni nell’area di memoria %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "impostazioni nella proprietà %(property)s dell’oggetto %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "impostazioni nella proprietà %(property)s del tipo di oggetto %(type)s, n. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (in parte)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d altra parte"
+msgstr[1] "%(count)d di altre parti"
+msgstr[2] "%(count)d altre parti"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d dispositivo è stato aggiunto senza le parti che non è stato possibile leggere; sono indicate nella colonna «Risultato»."
+msgstr[1] "%(count)d di dispositivi sono stati aggiunti senza le parti che non è stato possibile leggere; sono indicate nella colonna «Risultato»."
+msgstr[2] "%(count)d dispositivi sono stati aggiunti senza le parti che non è stato possibile leggere; sono indicate nella colonna «Risultato»."

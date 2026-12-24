@@ -9,6 +9,7 @@ the partial download procedure (section 3.5.3).
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import functools
 import inspect
 import logging
@@ -29,6 +30,7 @@ from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAdd
 
 from .errors import (
     AddressUsedByOtherDevice,
+    ConnectionEndedUnanswered,
     DeviceBusyError,
     DownloadError,
     ImageError,
@@ -569,8 +571,18 @@ def _authorize_levels(
     )
 
 
-def _property_services(application: Application, master: MasterData | None) -> bool:
-    """BCU1 masks have no property services. Unknown masks keep the probes."""
+def _property_services(
+    application: Application,
+    master: MasterData | None,
+    security: DeviceSecurity | None,
+) -> bool:
+    """BCU1 masks have no property services. Unknown masks keep the probes.
+
+    A device reached with ``security`` has them whatever its mask's management model says: its
+    keys are properties of its Security Interface Object. That holds for the line couplers
+    MV-0912 and MV-091A, which are managed like a BCU 1."""
+    if security is not None:
+        return True
     program = getattr(application, "program", None)
     mask_version = getattr(program, "mask_version", None)
     if not isinstance(mask_version, str):
@@ -775,10 +787,15 @@ async def _device_descriptor(
     from .timeouts import bus_timeouts, confirmation_timed_out
 
     manager = _connection_manager(xknx, address, security)
+    # A device that answered to its key is there.
+    answered = False
     try:
         connection = await manager.open()
+        answered = security is not None
         return await DeviceProgrammer(connection).read_device_descriptor()
-    except ManagementAckTimeout:
+    except ManagementAckTimeout as exc:
+        if answered:
+            raise AddressUsedByOtherDevice(address, str(exc)) from exc
         return None
     except (ManagementConnectionError, DownloadError) as exc:
         if confirmation_timed_out(exc):
@@ -787,20 +804,23 @@ async def _device_descriptor(
                 f"{bus_timeouts().confirmation:g} s (L_Data.con), so whether the device "
                 "is there is unknown"
             ) from exc
-        if isinstance(exc, ManagementConnectionRefused):
+        if isinstance(exc, ManagementConnectionRefused) and not isinstance(
+            exc, ConnectionEndedUnanswered
+        ):
             raise DeviceBusyError(address) from exc
-        if isinstance(exc, ManagementConnectionTimeout):
+        if isinstance(exc, ManagementConnectionTimeout | ConnectionEndedUnanswered):
             raise AddressUsedByOtherDevice(address, str(exc)) from exc
         if security is None or not isinstance(exc, SecureProgrammingError):
             raise
         key_error = exc
     finally:
         await manager.close()
-    # Asked in the clear, whether a device is there at all.
-    descriptor = await _device_descriptor(xknx, address, None)
-    if descriptor is None:
-        return None
-    if other_key is not None:
+    # Asked in the clear for its mask. It acknowledged the requests with the keys, so a device is
+    # there also when it says nothing now.
+    descriptor: int | None = None
+    with contextlib.suppress(AddressUsedByOtherDevice):
+        descriptor = await _device_descriptor(xknx, address, None)
+    if descriptor is not None and other_key is not None:
         await other_key(descriptor)
     if set(await devices_in_programming_mode(xknx)) == {address}:
         return None
@@ -1134,7 +1154,7 @@ async def download(
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=authorize_levels,
             memory_service_count=memory_cap,
-            property_services=_property_services(application, master),
+            property_services=_property_services(application, master, security),
             application_loaded=application_loaded,
             application2=application2,
             access_key=access_key,
@@ -1144,7 +1164,7 @@ async def download(
         """The device at the address accepts none of the keys: a replacement has another
         serial number."""
         mask_check.check(descriptor)
-        if not _property_services(application, master):
+        if not _property_services(application, master, security):
             return
         serial, _ = await _device_serial_number(xknx, address, None)
         await _check_serial_number(
@@ -1160,7 +1180,7 @@ async def download(
     answering_serial: bytes | None = None
     if found is not None:
         mask_check.check(found)
-        if _property_services(application, master):
+        if _property_services(application, master, security):
             answering_serial, key = await _device_serial_number(xknx, address, security)
             await _check_serial_number(
                 address,
@@ -1517,7 +1537,7 @@ async def preflight(
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=_authorize_levels(application, master, security),
             memory_service_count=memory_cap,
-            property_services=_property_services(application, master),
+            property_services=_property_services(application, master, security),
             application_loaded=application_loaded,
             application2=application2,
             access_key=access_key,

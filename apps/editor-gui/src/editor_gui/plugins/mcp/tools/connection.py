@@ -17,12 +17,15 @@ from fastmcp import Context
 from fastmcp.exceptions import ToolError
 from xknx.io.connection import ConnectionType
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.device import address_order
 from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.mcp.context import (
     McpContext,
     ProjectBusyError,
     make_tool,
+    no_connection,
+    note_operation,
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
@@ -95,6 +98,8 @@ _OPERATION_NAMES: dict[str, str] = {
 }
 # How long a timed-out operation may take to unwind after it was canceled.
 _UNWIND_TIMEOUT = 10.0
+# A Gira DALI command first releases the lock of its line, for up to 10 s.
+GIRA_UNWIND_TIMEOUT = 15.0
 _RECORD_TIMEOUT = 30.0
 # How often a progress-reporting wait wakes to poll the running download and update the client.
 _PROGRESS_POLL = 0.5
@@ -165,7 +170,11 @@ def not_started(service: ConnectionService, what: str) -> ToolError:
             "wait until it has ended"
         )
     if service.xknx is None:
-        return ToolError(f"{what} could not start (no KNX connection)")
+        return no_connection(
+            service,
+            f"{what} could not start (no KNX connection)",
+            f"{what} could not start: ",
+        )
     return ToolError(f"{what} could not start; see the editor log (project_log)")
 
 
@@ -175,10 +184,12 @@ def await_operation(
     timeout: float,
     what: str,
     on_tick: Callable[[], None] | None = None,
+    *,
+    unwind: float = _UNWIND_TIMEOUT,
 ) -> Any:
     """The operation's result. One that does not end within ``timeout`` s is canceled and given
-    a moment to unwind, so it does not keep the bus from later operations. ``on_tick`` (if given)
-    runs every poll interval while waiting, to push a progress update to the client."""
+    ``unwind`` s to tidy up, so it does not keep the bus from later operations. ``on_tick`` (if
+    given) runs every poll interval while waiting, to push a progress update to the client."""
     try:
         return _await_result(future, timeout, on_tick)
     except TimeoutError as exc:
@@ -192,10 +203,16 @@ def await_operation(
                 ) from own
         service.cancel_operation(future)
         # Canceled: it no longer holds the bus. One that ended all the same tells how.
-        with contextlib.suppress(Exception):
-            return future.result(timeout=_UNWIND_TIMEOUT)
+        hint = ""
+        try:
+            return future.result(timeout=unwind)
+        except CanceledWithHint as canceled:
+            hint = f". {canceled}"
+        except Exception as own:
+            if left := gira_lock_hint(own):
+                hint = f". {left}"
         raise ToolError(
-            f"{what} did not finish within {timeout} s and was canceled"
+            f"{what} did not finish within {timeout} s and was canceled{hint}"
         ) from exc
 
 
@@ -212,6 +229,7 @@ def wait_for_operation(
     master reset that was sent already). ``on_tick`` (if given) runs every poll interval while
     waiting, to push a progress update to the client. The error names the question the
     operation was asking, if any."""
+    note_operation(item)
     assert item.ended is not None
     try:
         return _await_result(item.ended, timeout, on_tick)
@@ -245,6 +263,7 @@ def wait_for_operation(
             return ended
         if unwind:
             from editor_gui.plugins.project.program_queue import OperationState
+            from editor_gui.plugins.project.strings import S
 
             try:
                 last = item.ended.result(timeout=unwind)
@@ -253,11 +272,16 @@ def wait_for_operation(
                 raise ToolError(
                     f"the operation did not finish within {timeout} s and is being canceled, "
                     "but it may have reached the device already; see connection_operations "
-                    "for how it ends"
+                    f"(operation_id {item.operation_id}) for how it ends"
                 ) from exc
             # Failed: it ran to its end, but could not be recorded in the project.
             if last.state is not OperationState.CANCELED:
                 return last
+            hint = (last.message or "").removeprefix(S.OPERATION_CANCELED_BY_USER)
+            if hint := hint.strip():
+                raise ToolError(
+                    f"the operation did not finish within {timeout} s and was canceled. {hint}"
+                ) from exc
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
             + (f"; it was waiting for an answer: {question}" if question else "")
@@ -312,6 +336,8 @@ def run_queued_action(
     if item is None or item.ended is None:
         raise ToolError(f"no device with node_id {node_id}")
     unwind = _UNWIND_TIMEOUT if kind == "reset" else 0.0
+    if kind == "gira_dali" and options.get("writes"):
+        unwind = GIRA_UNWIND_TIMEOUT
     return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
 
 
@@ -392,6 +418,29 @@ def preflight_locations(
     return locations
 
 
+def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
+    """What a download would write and the pre-flight could not compare: memory the device did
+    not return all octets of, and properties it returned no value for."""
+    return [
+        {
+            "memory": f"{segment.address:#06x}",
+            "size": len(segment.planned),
+            "unread_bytes": segment.unread_bytes,
+            **({"user_memory": True} if segment.user_memory else {}),
+            **({"filter_table": True} if segment.filter_table else {}),
+        }
+        for segment in report.unread_segments
+    ] + [
+        {
+            "object": prop.object_label,
+            "property": prop.property_id,
+            "size": len(prop.planned),
+            "unread_bytes": prop.unread_bytes,
+        }
+        for prop in report.unread_properties
+    ]
+
+
 def start_connect(
     ctx: McpContext,
     timeout: float,
@@ -414,6 +463,8 @@ def start_connect(
     def begin() -> ConnectionState:
         state = ctx.api.connection.state
         if state.can_connect:
+            if ctx.api.connection.busmonitor_active:
+                raise no_connection(ctx.api.connection, "")
             start()
         elif state != ConnectionState.CONNECTING:
             check_target()
@@ -430,7 +481,10 @@ def start_connect(
 def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
     state = ctx.api.connection.wait_for_connect(timeout)
     if state != ConnectionState.CONNECTED:
-        raise ToolError(f"connect failed (state: {state.value})")
+        reason = ctx.run_on_ui(lambda: ctx.connection_plugin.connect_error)
+        raise ToolError(
+            f"connect failed (state: {state.value})" + (f": {reason}" if reason else "")
+        )
     return {
         "state": state.value,
         "connected": True,
@@ -448,9 +502,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Without an open connection the editor connects through the backbone's Bus
         # Connection (project_set_backbone), else the user selects one in the editor.
         if not ctx.api.connection.can_reach_bus():
-            raise ToolError(
+            raise no_connection(
+                service,
                 "no KNX connection; connect first with connection_connect (configured gateway) "
-                "or connection_scan + connection_connect_gateway / connection_connect_usb"
+                "or connection_scan + connection_connect_gateway / connection_connect_usb",
             )
 
     def _device(node_id: int | None, device_address: str | None) -> Device:
@@ -610,6 +665,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself, and ``interrupted`` is false again. Routing has no link that could be lost: it is
         always false there.
 
+        ``error`` is why the last connect failed, while ``state`` is "error", else null.
+        ``retry`` {target, refused} is then what connection_retry connects to, as the Gateway
+        menu names it (``refused``: why it cannot, e.g. a configured connection deleted since,
+        else null); null while nothing failed.
+
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
         itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
@@ -646,6 +706,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
+            "error": conn.connect_error,
+            "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
+            if conn.retry_target is not None
+            else None,
         }
         gateway = conn.gateway_info if connected else None
         if gateway is not None:
@@ -796,6 +860,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             conn.connect()
 
         return start_connect(ctx, timeout, start, conn.matches_settings)
+
+    @tool("write", open_world=True)
+    def connection_retry(timeout: float = 15.0) -> dict[str, Any]:
+        """Try the connection that failed again, as Retry in the Gateway menu does: the same
+        interface over the same connection type, with its settings and passwords as they are now
+        (``retry`` of connection_status names it). Only while ``state`` is "error". Fails without
+        connecting to anything else when the interface is not plugged in any more, or when the
+        configured connection or the project's connection it came from is gone or leads to another
+        address. Waits for the result."""
+
+        def start() -> None:
+            state = ctx.api.connection.state
+            if conn.retry_target is None:
+                raise ToolError(f"no connect has failed; state: {state.value}")
+            refusal = conn.retry_refusal
+            if refusal is not None:
+                raise ToolError(refusal)
+            conn.retry()
+
+        ctx.run_on_ui(start)
+        return _await_connect(ctx, timeout)
 
     @tool("write", open_world=True)
     def connection_connect_gateway(
@@ -958,7 +1043,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address ``individual_address`` (e.g. "1.1.250"), as the "Address Free?" button of
         Gateway menu > USB Interface… does: a connection and a device descriptor read
         to it (NM_IndividualAddress_Check). Returns ``{individual_address, free}``; ``free`` is
-        true when no device answered."""
+        true when no device acknowledged: one that acknowledges, but does not answer, is there."""
         try:
             future = ctx.run_on_ui(
                 lambda: conn.check_usb_interface_address(individual_address)
@@ -1158,7 +1243,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Disconnect from the bus. Returns the resulting connection state. Refused while bus
         operations run or wait (see connection_operations), where the editor asks the user;
         ``interrupt_operation`` true disconnects all the same, e.g. when an operation hangs. That
-        cuts a running download off partway and can leave its device partially loaded."""
+        cuts a running download off partway and can leave its device partially loaded.
+
+        A lamp or sensor that a DALI identify tool or the editor made blink is stopped first, on
+        the connection still open; ``state`` stays "disconnecting" meanwhile, a few seconds at
+        most when its gateway does not answer (the log then names it)."""
 
         def disconnect() -> ConnectionState:
             _refuse_during_operation(interrupt_operation)
@@ -1167,7 +1256,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_program_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1405,6 +1494,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             nid,
                             resolved.value,
                             medium_config=parts.medium_config,
+                            tool_key=tool_key,
                             tool_key_loaded=key_loaded,
                             tool_key_sent=key_sent,
                         ),
@@ -1430,14 +1520,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             finally:
                 # As in OperationsService: also when the rest is refused.
-                project.record_secure_download(device, result)
+                project.record_secure_download(device, result, tool_key)
             if ip_secure is not None and getattr(result, "secured", False):
                 project.record_ip_secure_download(device, ip_secure)
 
         _for_target(target, record, completed=True)
         return programmed(result)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_evaluate_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1462,8 +1552,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cancel it. A project switch or a change to the device's address or application before
         the operation starts prevents the preview. It never writes to the device.
 
-        Returns {node_id, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
-        changed_segments, changed_properties, load_states, not_loaded, summary, locations}. ``changed_bytes`` is the raw total; it is split
+        Returns {node_id, result, project_changed, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
+        changed_segments, changed_properties, load_states, not_loaded, not_compared, summary,
+        locations}. ``result`` says what the test found as a whole: "match", "only_benign" (only
+        differences without a meaning: the device carries the configuration), "different" (a
+        configured value differs), "not_loaded" (the bytes match, but the device does not run
+        them), "incomplete" (no configured difference, but ``not_compared`` lists what could not
+        be compared) or "nothing_compared" (e.g. an unload scope). Only the first two say that
+        the device carries the configuration. ``project_changed`` is true when the project was
+        changed while the test ran: the result may be outdated, run it again. ``not_compared``
+        lists the memory {memory, size, unread_bytes} the device did not return all bytes of and
+        the properties {object, property, size, unread_bytes} it returned no value for.
+        ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
         - default_bytes: bytes merely reset to the application default (the device holds an older value),
@@ -1476,9 +1576,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           handshake property the procedure writes with different values, marked "(procedure step)"
           in the summary) — benign, and they typically never converge to zero even right after a
           successful download.
-        So a non-zero ``changed_bytes`` with ``config_bytes == 0`` (``config_locations == 0``) means the
-        device already carries the configuration; do not treat that as a pending change - unless
-        ``not_loaded`` names a part: a device that was unloaded, or whose download ended before its
+        So a non-zero ``changed_bytes`` with ``result`` "only_benign" means the device already carries
+        the configuration; do not treat that as a pending change. When ``not_loaded`` names a part: a device that was unloaded, or whose download ended before its
         end, can hold every byte and still not run them. It needs connection_program_device with
         scope FULL. ``load_states`` has the load state of each part the full download loads
         (application_program, address_table, association_table, group_object_table): "loaded",
@@ -1508,9 +1607,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         resolved = parts.scope
         if resolved.individual_address_only:
             raise ToolError("an individual address download cannot be evaluated")
+        from editor_gui.programming import (
+            classify_preflight,
+            parameter_driven_bits,
+            preflight_verdict,
+            runtime_managed_addresses,
+        )
+
+        # What classes the differences, of the project the test starts with: an edit meanwhile
+        # must not turn a configured difference into a default. They read the device UI, so
+        # they run on the UI thread.
+        runtime_addresses, driven_bits, state_key = ctx.run_locked(
+            lambda: (
+                runtime_managed_addresses(device),
+                parameter_driven_bits(device),
+                ctx.api.project.state_key(),
+            )
+        )
         queued = _run_queued(target, requested, timeout, test=True)
         if queued is not None:
             report = queued.result
+            if queued.test_view is not None:
+                # It waited in the queue: the project as it was when the test started.
+                runtime_addresses = queued.test_view.runtime
+                driven_bits = queued.test_view.driven
+                state_key = queued.test_view.state_key
         else:
             # Run evaluate_device under the lock on the UI thread: its synchronous security
             # lookup reads the non-thread-safe project session and must not run on this MCP
@@ -1528,19 +1649,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise _not_started("the evaluation")
             report = _await(future, timeout, "the evaluation")
         # Classify the raw changed bytes (config vs. benign default/runtime) with the same logic
-        # the GUI pre-flight uses; the classifiers read the device UI, so run them on the UI thread.
-        from editor_gui.programming import (
-            classify_preflight,
-            parameter_driven_bits,
-            runtime_managed_addresses,
-        )
-
-        runtime_addresses, driven_bits = ctx.run_locked(
-            lambda: (runtime_managed_addresses(device), parameter_driven_bits(device))
-        )
+        # the GUI pre-flight uses.
         classes = classify_preflight(report, runtime_addresses, driven_bits)
         return {
             "node_id": device.node_id,
+            "result": preflight_verdict(report, classes),
+            "project_changed": ctx.run_locked(ctx.api.project.state_key) != state_key,
             "changed_bytes": report.total_changed_bytes,
             "config_bytes": classes.config_bytes,
             "default_bytes": classes.default_bytes,
@@ -1553,11 +1667,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for p in report.load_states
             },
             "not_loaded": [p.part.value for p in report.not_loaded],
+            "not_compared": preflight_not_compared(report),
             "summary": report.summary(),
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_assign_individual_address(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1627,7 +1742,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         addresses = {str(a) for a in _await(future, timeout, "the read")}
         return {"addresses": sorted(addresses, key=address_order)}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_restart_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1650,7 +1765,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             _await(future, timeout, "the restart")
         return {"status": "restarted", "node_id": device.node_id}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_master_reset_device(
         reset: MasterReset,
         node_id: int | None = None,

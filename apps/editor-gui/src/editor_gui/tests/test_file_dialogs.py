@@ -302,25 +302,18 @@ class _SystemDialog:
         (file_dialogs.select_folder, "select_folder"),
     ],
 )
-def test_a_system_dialog_counts_as_open_until_it_is_closed_on_macos(
-    monkeypatch: pytest.MonkeyPatch, open_dialog: Any, pfd_name: str
+@pytest.mark.parametrize("platform", ["darwin", "win32", "linux"])
+def test_a_system_dialog_counts_as_open_until_it_is_closed(
+    monkeypatch: pytest.MonkeyPatch, platform: str, open_dialog: Any, pfd_name: str
 ):
     shown = _SystemDialog()
     monkeypatch.setattr(file_dialogs.web, "active_hub", None)
-    monkeypatch.setattr(file_dialogs.sys, "platform", "darwin")
+    monkeypatch.setattr(sys, "platform", platform)
     monkeypatch.setattr(file_dialogs.pfd, pfd_name, lambda *_args: shown)
     assert not file_dialogs.any_open()
     assert open_dialog("Title") is shown
     assert file_dialogs.any_open()
     shown.closed = True
-    assert not file_dialogs.any_open()
-
-
-def test_dialogs_are_not_kept_on_other_systems(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(file_dialogs.web, "active_hub", None)
-    monkeypatch.setattr(file_dialogs.sys, "platform", "win32")
-    monkeypatch.setattr(file_dialogs.pfd, "save_file", lambda *_args: _SystemDialog())
-    file_dialogs.save_file("Title")
     assert not file_dialogs.any_open()
 
 

@@ -274,11 +274,59 @@ msgstr "Charger les données produit de la version %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Version d’application différente : appareil %(installed)s, récupération %(used)s. Aucun ajout automatique au projet."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "La nouvelle lecture a échoué, le résultat précédent est conservé : %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "La nouvelle lecture a donné un résultat incomplet, le résultat précédent, complet, est conservé."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Non remplacé dans le projet : l'appareil ajouté auparavant a été supprimé, ou son adresse ou son produit a été modifié. « Ajouter au projet ouvert » ajoute le résultat comme nouvel appareil."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Non remplacé dans le projet : l'appareil a été téléchargé de manière sécurisée, et sa clé KNX Secure serait supprimée avec lui. Le nouveau résultat est conservé ici."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s est le projet ouvert et n'est pas remplacé. Choisissez un autre nom."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Le projet n'a pas pu être créé : %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Récupéré (parties non lues)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Lecture impossible : %(what)s"
+
+msgid "group addresses"
+msgstr "adresses de groupe"
+
+msgid "links of the group objects"
+msgstr "liaisons des objets de groupe"
+
+msgid "flags of the group objects"
+msgstr "drapeaux des objets de groupe"
+
+msgid "settings in memory area %(name)s"
+msgstr "réglages dans la zone mémoire %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "réglages dans la propriété %(property)s de l’objet %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "réglages dans la propriété %(property)s du type d’objet %(type)s, n° %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (en partie)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d autre partie"
+msgstr[1] "%(count)d d’autres parties"
+msgstr[2] "%(count)d autres parties"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d participant a été ajouté sans les parties qui n’ont pas pu être lues ; elles figurent dans la colonne « Résultat »."
+msgstr[1] "%(count)d de participants ont été ajoutés sans les parties qui n’ont pas pu être lues ; elles figurent dans la colonne « Résultat »."
+msgstr[2] "%(count)d participants ont été ajoutés sans les parties qui n’ont pas pu être lues ; elles figurent dans la colonne « Résultat »."

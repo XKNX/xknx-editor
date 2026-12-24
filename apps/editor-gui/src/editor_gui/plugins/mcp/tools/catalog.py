@@ -28,6 +28,7 @@ from editor_gui.doc_links import domain_for as _domain_for
 from editor_gui.doc_links import resolve_manual_url as _resolve_manual_url
 from editor_gui.plugins.mcp.context import McpContext, make_tool
 from xknxeditor.prod.vd import is_vd_file
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -623,8 +624,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("destructive")
     def catalog_delete_product(product_ref_id: str) -> dict[str, Any]:
         """Delete all versions of a local catalog product using product_ref_id from
-        catalog_list_products. Also removes exclusively used programs, hardware, applications,
-        sections, manufacturers and stored archives. This is irreversible with project_undo.
+        catalog_list_products. Other products stay, also ones that share its hardware program.
+        Also removes exclusively used programs, hardware, applications, sections, manufacturers
+        and stored archives. This is irreversible with project_undo.
         Returns {product_ref_id, removed_programs, removed_applications, removed_hardware,
         removed_sections, removed_manufacturers, removed_files, affected_devices}. The removed lists
         contain IDs, except removed_files contains filenames. affected_devices counts open-project
@@ -660,7 +662,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def catalog_get_product_details(hardware2program_ref_id: str) -> dict[str, Any]:
         """The technical facts of a local catalog product version, using hardware2program_ref_id
-        from catalog_list_products. Returns {hardware2program_ref_id, mask_version, is_secure,
+        from catalog_list_products. They belong to the hardware program, so they are the same for
+        every product that shares it. Returns {hardware2program_ref_id, mask_version, is_secure,
         registration_number, registration_date, mediums}; registration_date is ISO 8601, a value
         the product does not state is null."""
 
@@ -687,49 +690,91 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def catalog_export_knxprod(
-        hardware2program_ref_id: str, dest: str
+        hardware2program_ref_id: str, dest: str, product_ref_id: str | None = None
     ) -> dict[str, Any]:
         """Save a local catalog product version as a .knxprod to the file ``dest`` (a path on the
-        editor's machine), using hardware2program_ref_id from catalog_list_products. The archive is
-        the one the catalog reads the product from, with only the manufacturer of the product and
-        that of its application program (a product imported from a project comes without the
-        project). Product data from a project without a Catalog.xml cannot be exported: the error
-        then says so, as the editor does. Returns {hardware2program_ref_id, dest}."""
-        from editor_gui.plugins.catalog.strings import S as CatalogS
-        from xknxeditor.catalog.core.product_members import NoCatalogError
+        editor's machine), using hardware2program_ref_id and product_ref_id from the same
+        catalog_list_products item. The archive is the one the catalog reads the hardware program
+        from, with only the manufacturer of the product and that of its application program (a
+        product imported from a project comes without the project), so it can hold other products
+        too.
+
+        Several products can share a hardware program (e.g. the colours of a push button), and the
+        catalog keeps one file per program, so that file may lack some of them. A product it lacks
+        is refused and nothing is written. Without product_ref_id, the file has to hold every
+        product the catalog lists for the program; otherwise the error names those it holds.
+        Product data from a project without a Catalog.xml cannot be exported: the error then says
+        so, as the editor does.
+
+        Returns {hardware2program_ref_id, product_ref_id, dest, products}; product_ref_id is the
+        one passed, or null. products lists every product version in the written file, each
+        {product_ref_id, hardware2program_ref_id, name}; name is null when the local catalog does
+        not list that version."""
+        from editor_gui.plugins.catalog.export import ExportRefused, export_products
         from xknxeditor.prod.errors import ArchiveError
 
-        def _archive() -> bytes | None:
-            try:
-                return catalog.product_archive(hardware2program_ref_id)
-            except NoCatalogError:
-                name = next(
-                    (
-                        p.name or p.product_ref_id
-                        for p in catalog.get_products()
-                        if p.hardware2program_ref_id == hardware2program_ref_id
-                    ),
-                    hardware2program_ref_id,
-                )
+        program = hardware2program_ref_id
+
+        def _export() -> tuple[bytes, list[dict[str, str | None]]]:
+            products = catalog.get_products()
+            asked = [
+                p
+                for p in products
+                if p.hardware2program_ref_id == program
+                and product_ref_id in (None, p.product_ref_id)
+            ]
+            if product_ref_id is not None and not asked:
                 raise ToolError(
-                    CatalogS.EXPORT_KNXPROD_NO_CATALOG.format(name=name)
-                ) from None
+                    f"no catalog product {product_ref_id!r} with product version {program!r}; "
+                    "call catalog_list_products"
+                )
+            if catalog.get_program_source(program) is None:
+                raise ToolError(
+                    f"no stored .knxprod archive for product version {program!r}"
+                )
+            try:
+                export = export_products(catalog, program, asked)
+            except ExportRefused as exc:
+                # Only what can be asked for: the file may also hold a product deleted since.
+                held = [
+                    p.product_ref_id
+                    for p in asked
+                    if (p.product_ref_id, program) in exc.held
+                ]
+                if product_ref_id is None and held:
+                    raise ToolError(
+                        f"{exc}. The stored file of {program!r} holds {', '.join(held)}; pass "
+                        "product_ref_id to export one of them"
+                    ) from exc
+                raise ToolError(str(exc)) from exc
+            names = {
+                (p.product_ref_id, p.hardware2program_ref_id): p.name for p in products
+            }
+            return export.data, [
+                {
+                    "product_ref_id": version[0],
+                    "hardware2program_ref_id": version[1],
+                    "name": names.get(version),
+                }
+                for version in sorted(export.versions)
+            ]
 
         try:
-            data = ctx.run_locked(_archive)
+            data, held = ctx.run_locked(_export)
         except (OSError, ArchiveError) as exc:
             raise ToolError(
-                f"cannot export product version {hardware2program_ref_id!r}: {exc}"
+                f"cannot export product version {program!r}: {exc}"
             ) from exc
-        if data is None:
-            raise ToolError(
-                f"no stored .knxprod archive for product version {hardware2program_ref_id!r}"
-            )
         try:
-            Path(dest).write_bytes(data)
+            write_whole(dest, data)
         except OSError as exc:
             raise ToolError(f"cannot save {dest!r}: {exc}") from exc
-        return {"hardware2program_ref_id": hardware2program_ref_id, "dest": dest}
+        return {
+            "hardware2program_ref_id": program,
+            "product_ref_id": product_ref_id,
+            "dest": dest,
+            "products": held,
+        }
 
     # --- online catalog ---------------------------------------------------
 

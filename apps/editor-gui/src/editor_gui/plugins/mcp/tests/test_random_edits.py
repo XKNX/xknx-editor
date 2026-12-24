@@ -18,6 +18,7 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
 
+from . import _versions_product as versions
 from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
@@ -53,6 +54,12 @@ _NO_REFUSALS = (
     "unknown op",
     "missing params",
 )
+# The seeds are chosen so that each of them makes these edits.
+_NEW_APPLICATION_TOOLS = {
+    "project_change_application",
+    "project_update_application",
+    "project_replace_device",
+}
 # The security of the backbone is no undo step.
 _NO_UNDO_STEP = {"project_set_backbone"}
 
@@ -95,10 +102,13 @@ class _Project:
         (row,) = self._query("SELECT count(*) AS n FROM events WHERE NOT reverted")
         return row["n"]
 
+    def ids(self, table: str) -> list[int]:
+        return [row["id"] for row in self._query(f"SELECT id FROM {table} ORDER BY id")]
+
     def one(self, table: str) -> int:
         """An element of ``table``; one that does not exist when there is none."""
-        rows = self._query(f"SELECT id FROM {table} ORDER BY id")
-        return self.rng.choice(rows)["id"] if rows else 987654
+        ids = self.ids(table)
+        return self.rng.choice(ids) if ids else 987654
 
     def one_or_top(self, table: str) -> int | None:
         return self.rng.choice([None, self.one(table)])
@@ -108,9 +118,48 @@ class _Project:
         node_id, ref_id = self.rng.choice(rows) if rows else (987654, "none")
         return {"node_id": node_id, "com_object_ref_id": ref_id}
 
+    def versioned_devices(self) -> dict[int, str]:
+        """The devices of the product with several application programs, each with its
+        application."""
+        rows = self._query(
+            "SELECT id, application_program_ref_id FROM devices"
+            f" WHERE product_ref_id = '{versions.PRODUCT}' ORDER BY id"
+        )
+        return {row["id"]: row["application_program_ref_id"] for row in rows}
+
+    def versioned(self) -> int:
+        return self.rng.choice([*self.versioned_devices()] or [987654])
+
+    def versioned_object(self) -> dict[str, Any]:
+        """A group object of such a device, also one of a module."""
+        node_id = self.versioned()
+        rows = self._query(
+            "SELECT ref_id, instance_ref_id FROM com_objects"
+            f" WHERE device_id = {node_id} ORDER BY id"
+        )
+        ref_id, instance = self.rng.choice(rows) if rows else ("none", "")
+        # Of a module only the instance's id says which one.
+        ref = instance if (instance or "").startswith("M-") else ref_id
+        return {"node_id": node_id, "com_object_ref_id": ref}
+
+    def parameter(self) -> dict[str, Any]:
+        """A parameter of such a device, also one of a module, and a value for it."""
+        node_id = self.versioned()
+        app = self.versioned_devices().get(node_id, "none")
+        refs = {f"{app}_P-{n}_R-{n}": v for n, v in versions.VALUES.items()} | {
+            f"{app}_MD-1_M-{module}_MI-1_P-{n}_R-{n}": v
+            for (module, n), v in versions.MODULE_VALUES.items()
+        }
+        ref = self.rng.choice(list(refs))
+        return {
+            "node_id": node_id,
+            "parameter_ref_id": ref,
+            "value": self.rng.choice(refs[ref]),
+        }
+
 
 def _text(rng: random.Random) -> str:
-    return rng.choice(["", "Kitchen", "Küche 💡", "<b>&\"'", "two\nlines", "x" * 300])
+    return rng.choice(["", "Kitchen", "Küche 💡", "<b>&\"'", "two\nlines", "x" * 255])
 
 
 def _address(rng: random.Random) -> str:
@@ -289,6 +338,107 @@ _OTHERS: list[Callable[[_Project], _Edit]] = [
     ),
 ]
 
+# The steps that give a device another application, or put another device in its place.
+_NEW_APPLICATION: list[Callable[[_Project], _Edit]] = [
+    lambda p: (
+        "project_change_application",
+        {
+            "node_id": p.versioned(),
+            "hardware2program_ref_id": p.rng.choice(versions.PROGRAMS),
+        },
+    ),
+    lambda p: ("project_update_application", {"node_id": p.versioned()}),
+    lambda p: (
+        "project_replace_device",
+        {
+            "node_id": p.versioned(),
+            "template_node_id": p.rng.choice([p.versioned(), p.one("devices")]),
+        },
+    ),
+]
+# What such a device can lose by them: parameters, links, settings, KNX Secure.
+_TO_LOSE: list[Callable[[_Project], _Edit]] = [
+    lambda p: ("project_set_parameter", p.parameter()),
+    lambda p: ("project_set_parameter", p.parameter()),
+    lambda p: (
+        "project_link_com_object",
+        {
+            **p.versioned_object(),
+            "group_address_id": p.one("group_addresses"),
+            "is_sending": p.rng.random() < 0.5,
+        },
+    ),
+    lambda p: (
+        "project_link_com_object",
+        {**p.versioned_object(), "group_address_id": p.one("group_addresses")},
+    ),
+    lambda p: (
+        "project_set_com_object_properties",
+        {
+            **p.versioned_object(),
+            "priority": p.rng.choice(["Alert", "Low", ""]),
+            "description": _text(p.rng),
+        },
+    ),
+    lambda p: (
+        "project_set_secure_commissioning",
+        {"node_id": p.versioned(), "activated": p.rng.random() < 0.7},
+    ),
+    lambda p: (
+        "project_add_device",
+        {
+            "product_ref_id": versions.PRODUCT,
+            "hardware2program_ref_id": p.rng.choice(versions.PROGRAMS),
+            "space_id": p.one_or_top("spaces"),
+        },
+    ),
+]
+
+
+def _in_use(p: _Project, *, secure: bool) -> list[_Edit]:
+    """What makes the devices with several application programs have something to lose: links
+    of both, also with each other, and parameters of the second one, which show its modules."""
+    first, second = p.versioned_devices()
+    app = versions.FIRST_APPLICATION
+    addresses = p.ids("group_addresses")
+    edits: list[_Edit] = [
+        (
+            "project_set_parameter",
+            {
+                "node_id": second,
+                "parameter_ref_id": f"{app}_P-{number}_R-{number}",
+                "value": value,
+            },
+        )
+        for number, value in ((1, "3"), (2, "2"), (3, "Hall"))
+    ]
+    edits += [
+        (
+            "project_link_com_object",
+            {
+                "node_id": node_id,
+                "com_object_ref_id": f"{app}_{ref}",
+                "group_address_id": address,
+            },
+        )
+        for node_id, ref, address in (
+            (first, "O-1_R-1", addresses[0]),
+            (first, "O-2_R-2", addresses[1]),
+            (second, "O-1_R-1", addresses[0]),
+            (second, "O-1_R-1", addresses[2]),
+            (second, "MD-1_M-2_MI-1_O-1_R-1", addresses[0]),
+        )
+    ]
+    if secure:
+        edits += [
+            ("project_set_secure_commissioning", {"node_id": node, "activated": True})
+            for node in (first, second)
+        ]
+    return edits
+
+
+_KINDS = [_BATCHED, _OTHERS, _OTHERS, _NEW_APPLICATION, _TO_LOSE]
+
 
 def _differences(
     before: dict[tuple[str, int], dict[str, Any]],
@@ -307,6 +457,9 @@ async def _refusal(client: Client, tool: str, arguments: dict[str, Any]) -> str 
         result = await _data(client, tool, **arguments)
     except ToolError as error:
         return str(error)
+    # A replacement that is refused is no error of the tool.
+    if result.get("replaced") is False:
+        return " ".join(result["errors"])
     # A batch tells what stopped it.
     return next(
         (one["error"] for one in result.get("results", ()) if one["status"] == "error"),
@@ -344,7 +497,7 @@ async def _shown(client: Client, listed: dict[str, Any]) -> dict[str, Any]:
     return shown
 
 
-@pytest.mark.parametrize("seed", [0, 3, 7])
+@pytest.mark.parametrize("seed", [1014, 1065, 1095])
 async def test_random_edits_keep_the_project_consistent(
     tmp_path: Path, seed: int
 ) -> None:
@@ -355,6 +508,8 @@ async def test_random_edits_keep_the_project_consistent(
     async with Client(build_server(ctx)) as client:
         await _data(client, "catalog_import_product", path=str(_FIXTURE))
         products = (await _data(client, "catalog_list_products"))["items"]
+        product = versions.write_product(tmp_path / "versions.knxprod")
+        await _data(client, "catalog_import_product", path=str(product))
         await _data(client, "project_new", path=str(path))
         if seed % 2:
             ctx.api.project.set_project_password("secret")
@@ -379,15 +534,23 @@ async def test_random_edits_keep_the_project_consistent(
                 product_ref_id=project.product,
                 space_id=room,
             )
+            # Of the first version, so that it can be updated.
+            await _data(
+                client,
+                "project_add_device",
+                product_ref_id=versions.PRODUCT,
+                hardware2program_ref_id=versions.PROGRAMS[0],
+                space_id=room,
+            )
         await _data(client, "project_create_trade", name="Light")
         for number in range(4):
             await _data(client, "project_create_group_address", name=f"GA {number}")
+        for tool, arguments in _in_use(project, secure=bool(seed % 2)):
+            await _data(client, tool, **arguments)
 
         accepted: set[str] = set()
         for number in range(_STEPS):
-            tool, arguments = rng.choice(rng.choice([_BATCHED, _OTHERS, _OTHERS]))(
-                project
-            )
+            tool, arguments = rng.choice(rng.choice(_KINDS))(project)
             what = f"step {number}: {tool} {arguments}"
             # pytest shows it when anything fails.
             print(what)
@@ -416,6 +579,7 @@ async def test_random_edits_keep_the_project_consistent(
 
         # Else the edits do not fit the project, and the test checks next to nothing.
         assert len(accepted) >= 10, accepted
+        assert accepted >= _NEW_APPLICATION_TOOLS, accepted
         shown = await _shown(client, await _listed(client))
         ctx.api.project.close()
 

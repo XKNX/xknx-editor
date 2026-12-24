@@ -260,11 +260,57 @@ msgstr "Läs in produktdata för version %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Avvikande applikationsversion: enhet %(installed)s, återställning %(used)s. Läggs inte till automatiskt i projektet."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Ny läsning misslyckades, det tidigare resultatet behålls: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Ny läsning gav ett ofullständigt resultat, det tidigare fullständiga behålls."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Inte ersatt i projektet: enheten som lades till tidigare har tagits bort, eller så har dess adress eller produkt ändrats. ”Lägg till i öppet projekt” lägger till resultatet som en ny enhet."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Inte ersatt i projektet: enheten har programmerats säkert, och dess KNX Secure-nyckel skulle tas bort tillsammans med den. Det nya resultatet behålls här."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s är det öppna projektet och ersätts inte. Välj ett annat namn."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projektet kunde inte skapas: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Återskapad (delar inte lästa)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Kunde inte läsas: %(what)s"
+
+msgid "group addresses"
+msgstr "gruppadresser"
+
+msgid "links of the group objects"
+msgstr "gruppobjektens kopplingar"
+
+msgid "flags of the group objects"
+msgstr "gruppobjektens flaggor"
+
+msgid "settings in memory area %(name)s"
+msgstr "inställningar i minnesområde %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "inställningar i egenskap %(property)s för objekt %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "inställningar i egenskap %(property)s för objekttyp %(type)s, nr %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (delvis)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d del till"
+msgstr[1] "%(count)d delar till"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d apparat lades till utan de delar som inte kunde läsas; de står i kolumnen ”Resultat”."
+msgstr[1] "%(count)d apparater lades till utan de delar som inte kunde läsas; de står i kolumnen ”Resultat”."

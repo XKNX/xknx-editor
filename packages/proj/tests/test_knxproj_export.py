@@ -3,6 +3,7 @@ a ``.knxproj``, then re-import it (real xknxproject parse) and check topology/GA
 
 import io
 import json
+import os
 import re
 import threading
 import zipfile
@@ -477,6 +478,50 @@ def test_commissioning_state_round_trip(tmp_path: Path) -> None:
     # flags left unset stay False (absent attribute -> not loaded)
     assert dev.communication_part_loaded is False
     assert dev.medium_config_loaded is False
+
+
+@pytest.mark.parametrize("schema", ["14", "20", "23"])
+def test_an_outdated_coupler_is_exported_without_its_group_communication(
+    tmp_path: Path, schema: str
+) -> None:
+    src = tmp_path / "src.xknx"
+    svc = ProjectService()
+    pid = svc.create(src, "P-OC")
+    svc.create_line(pid, svc.create_area(pid, 0, 2, "Area"), 1, "Line")
+    (segment_id,) = [
+        segment.id
+        for area in svc.topology(pid, 0).areas
+        for line in area.lines
+        if (area.address, line.address) == (2, 1)
+        for segment in line.segments
+    ]
+    ids = [
+        svc.add_device(pid, segment_id, "M-1_H-1_P-1", address=address, name="Device")
+        for address in (0, 5)
+    ]
+    for device_id in ids:
+        svc.set_device_commissioning(
+            pid,
+            device_id,
+            individual_address_loaded=True,
+            application_program_loaded=True,
+            communication_part_loaded=True,
+            parameters_loaded=True,
+        )
+    svc.close(pid)
+
+    out = tmp_path / "out.knxproj"
+    export_knxproj(src, out, schema=schema, outdated_couplers={ids[0]})
+    round_path = tmp_path / "round.xknx"
+    imported = import_knxproj(out, round_path)
+    svc.open(round_path)
+    coupler, other = sorted(svc.devices(imported), key=lambda d: d.address or 0)
+    assert not coupler.communication_part_loaded
+    assert other.communication_part_loaded
+    # The rest of the coupler is loaded as before.
+    assert coupler.individual_address_loaded
+    assert coupler.application_program_loaded and coupler.parameters_loaded
+    svc.close(imported)
 
 
 def test_commissioning_set_is_undoable(tmp_path: Path) -> None:
@@ -2065,6 +2110,24 @@ def test_cancelled_export_leaves_the_existing_file(tmp_path: Path, after: int) -
     assert not [t for t in threading.enumerate() if t.name.startswith("export-pack")]
 
 
+@pytest.mark.skipif(
+    hasattr(os, "geteuid") and os.geteuid() == 0,
+    reason="permissions do not stop this user from writing",
+)
+def test_export_over_a_write_protected_file_is_refused(tmp_path: Path) -> None:
+    src = _empty_project(tmp_path)
+    out = tmp_path / "out.knxproj"
+    out.write_bytes(b"previous export")
+    out.chmod(0o444)
+    try:
+        with pytest.raises(PermissionError):
+            export_knxproj(src, out)
+    finally:
+        out.chmod(0o644)
+    assert out.read_bytes() == b"previous export"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["out.knxproj", "src.xknx"]
+
+
 def test_export_replaces_the_file_only_when_complete(tmp_path: Path) -> None:
     src = _empty_project(tmp_path)
     out = tmp_path / "out.knxproj"
@@ -2214,6 +2277,10 @@ def test_export_batches_device_contents(tmp_path: Path) -> None:
         assert param is not None and param.get("Value") == str(i)
         assert obj is not None and obj.get("Links") == "GA-1"
 
+    # The names that are too long are looked for once, however many devices there are.
+    lengths = [sql for sql in reads if "length(" in sql]
+    assert sum("FROM com_objects WHERE" in sql for sql in lengths) == 1
+    reads = [sql for sql in reads if sql not in lengths]
     # At most one read per collection for two assigned batches and one unassigned.
     for table in (
         "parameters",

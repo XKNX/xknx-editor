@@ -79,11 +79,8 @@ msgstr "{address} {name}: нет типа данных"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: в проекте нет известного источника значений"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "Пропущено {count} устройство — прикладной программы нет в каталоге"
-msgstr[1] "Пропущено {count} устройства — прикладной программы нет в каталоге"
-msgstr[2] "Пропущено {count} устройств — прикладной программы нет в каталоге"
+msgid "{device}: product data missing"
+msgstr "{device}: отсутствуют данные продукта"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -148,8 +145,8 @@ msgstr "Маршрутизатор без защищённой маршрути�
 msgid "Group Object Size Mismatch"
 msgstr "Несовпадение размера группового объекта"
 
-msgid "Application Not in Catalog"
-msgstr "Прикладной программы нет в каталоге"
+msgid "Product Data Missing"
+msgstr "Отсутствуют данные продукта"
 
 msgid "Programming Pending"
 msgstr "Ожидается программирование"
@@ -166,7 +163,8 @@ msgstr "Нет известного источника значений"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Несколько групповых объектов с возможностью передачи"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Групповые адреса, на которые не отправляет ни одно устройство проекта.\nИсточником также считаются:\n- Home Assistant\n- отметка «Записывается другой программой»\n- телеграммы группового мониторинга из-за пределов проекта"
 
 msgid "Shown Checks"

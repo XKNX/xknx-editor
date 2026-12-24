@@ -358,3 +358,12 @@ msgstr "比字段更宽：显示屏会截断文本两侧。"
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "字符数超过显示屏在此字段中显示的数量：其余部分将被截断。"
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "最大长度：{limit}。文本已缩短。"
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "过长：{length}/{limit}。请缩短文本以便保存。"
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "未更改，文本仍然过长：{length}/{limit}。"
