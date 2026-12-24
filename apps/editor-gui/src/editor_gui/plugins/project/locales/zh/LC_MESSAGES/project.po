@@ -6041,6 +6041,59 @@ msgstr "将创建：{count}/{total}"
 msgid "Without a room: {count}"
 msgstr "无房间：{count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "移动 {count} 个组地址"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "删除 {count} 个组地址"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "设置 {count} 个组地址的数据类型"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "未移动任何内容，因为有 {count} 个组地址无法移动到该处："
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} 个组地址"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "已选择 {count} 个组地址"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "删除所选的 {count} 个组地址？此操作可以撤销。"
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "还将删除 {count} 个与组对象的关联。"
+
+msgid "Add to Selection"
+msgstr "添加到选择"
+
+msgid "Remove from Selection"
+msgstr "从选择中移除"
+
+msgid "Select Up to Here"
+msgstr "选择到此处"
+
+msgid "Set Data Type"
+msgstr "设置数据类型"
+
+msgid "Set Data Type…"
+msgstr "设置数据类型…"
+
+msgid "Delete Group Addresses"
+msgstr "删除组地址"
+
+msgid "None of them is linked with a group object."
+msgstr "它们均未与组对象关联。"
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "设备未移动，因为该网段已不存在。"
 

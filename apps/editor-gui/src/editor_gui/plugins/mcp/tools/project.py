@@ -5532,6 +5532,103 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
+    def _group_address_ids_of(
+        group_address_ids: list[int] | None, group_addresses: list[str] | None
+    ) -> list[int]:
+        """The ids of the group addresses given in both forms, each once."""
+        require_project(ctx)
+        ids = [
+            *(_require_group_address_id(i, None) for i in group_address_ids or ()),
+            *(_require_group_address_id(None, a) for a in group_addresses or ()),
+        ]
+        if not ids:
+            raise ToolError("pass group_address_ids or group_addresses")
+        return list(dict.fromkeys(ids))
+
+    @tool("write")
+    def project_move_group_addresses(
+        group_range_id: int,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Move several group addresses into another group in one undo step, as dragging the
+        selected ones in the Group Addresses tree does; each as project_move_group_address does,
+        in the order given (those given by id first). Either all are moved or none: when some
+        cannot be (no free address left, KNX Data Secure, a linked device being programmed), the
+        error names them and why. Those already in the group stay as they are. Pass
+        ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
+        (printed addresses like "10/1/2"). Undoable with project_undo. Returns
+        {group_addresses: [{id, address}]} with the new addresses."""
+
+        def _move() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            _find_group_range(group_range_id)
+            reason = project.move_group_addresses(ids, group_range_id)
+            if reason:
+                raise ToolError(reason)
+            addresses = {g.id: g.address for g in project.group_addresses}
+            return {
+                "group_addresses": [{"id": i, "address": addresses[i]} for i in ids]
+            }
+
+        return ctx.run_locked(_move, timeout=_SLOW)
+
+    def _find_group_range(group_range_id: int) -> None:
+        if all(r["id"] != group_range_id for r in _group_ranges()):
+            raise ToolError(f"no group range with id {group_range_id}")
+
+    @tool("destructive")
+    def project_remove_group_addresses(
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Remove several project group addresses with their links in one undo step, as "Delete"
+        on the selected ones in the Group Addresses tree does. Either all are removed or none
+        (when a linked device is being programmed). Pass ``group_address_ids`` (ids from
+        project_list_group_addresses) and/or ``group_addresses`` (printed addresses like
+        "10/1/2"). Undoable with project_undo; program affected devices to remove links on the
+        bus. Returns {removed_group_address_ids, removed_links}, the latter the number of group
+        object links removed with them."""
+
+        def _remove() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            links = project.group_address_link_count(ids)
+            reason = project.remove_group_addresses(ids)
+            if reason:
+                raise ToolError(reason)
+            return {"removed_group_address_ids": ids, "removed_links": links}
+
+        return ctx.run_locked(_remove, timeout=_SLOW)
+
+    @tool("write")
+    def project_set_group_addresses_dpt(
+        dpt: str | None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Set the datapoint type of several project group addresses in one undo step, or clear it
+        with dpt=null, as "Set Data Type" on the selected ones in the Group Addresses tree does.
+        Either all get it or none. dpt as for project_set_group_address_dpt. Pass
+        ``group_address_ids`` (ids from project_list_group_addresses) and/or ``group_addresses``
+        (printed addresses like "10/1/2"). Undoable with project_undo. Returns
+        {updated_group_address_ids, datapoint_type} with the stored token."""
+
+        def _set() -> dict[str, Any]:
+            ids = _group_address_ids_of(group_address_ids, group_addresses)
+            try:
+                check_datapoint_type(ctx, dpt)
+            except ValueError as e:
+                raise ToolError(str(e)) from e
+            reason = project.set_group_addresses_dpt(ids, dpt)
+            if reason:
+                raise ToolError(reason)
+            return {
+                "updated_group_address_ids": ids,
+                "datapoint_type": normalize_datapoint_type(dpt),
+            }
+
+        return ctx.run_locked(_set)
+
     @tool("write")
     def project_link_com_object(
         com_object_ref_id: str,

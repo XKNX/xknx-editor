@@ -6110,6 +6110,67 @@ msgstr "Opprettes: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Uten rom: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Flytt {count} gruppeadresse"
+msgstr[1] "Flytt {count} gruppeadresser"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Fjern {count} gruppeadresse"
+msgstr[1] "Fjern {count} gruppeadresser"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Angi datatypen for {count} gruppeadresse"
+msgstr[1] "Angi datatypen for {count} gruppeadresser"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Ingenting ble flyttet, siden {count} gruppeadresse ikke kan flyttes dit:"
+msgstr[1] "Ingenting ble flyttet, siden {count} gruppeadresser ikke kan flyttes dit:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} gruppeadresse"
+msgstr[1] "{count} gruppeadresser"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} gruppeadresse valgt"
+msgstr[1] "{count} gruppeadresser valgt"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Slette {count} valgt gruppeadresse? Dette kan angres."
+msgstr[1] "Slette de {count} valgte gruppeadressene? Dette kan angres."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} kobling til et gruppeobjekt fjernes også."
+msgstr[1] "{count} koblinger til gruppeobjekter fjernes også."
+
+msgid "Add to Selection"
+msgstr "Legg til i utvalget"
+
+msgid "Remove from Selection"
+msgstr "Fjern fra utvalget"
+
+msgid "Select Up to Here"
+msgstr "Velg hit"
+
+msgid "Set Data Type"
+msgstr "Angi datatype"
+
+msgid "Set Data Type…"
+msgstr "Angi datatype…"
+
+msgid "Delete Group Addresses"
+msgstr "Slett gruppeadresser"
+
+msgid "None of them is linked with a group object."
+msgstr "Ingen av dem er koblet til et gruppeobjekt."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Enheten ble ikke flyttet, fordi segmentet ikke finnes lenger."
 

@@ -6293,6 +6293,8 @@ class ProjectService:
             .filter(
                 GroupRange.installation_id == target.installation_id,
                 GroupAddress.id != ga.id,
+                # Only what the group can hold: several may be moved, one after the other.
+                GroupAddress.address.between(target.range_start, target.range_end),
             )
         }
         own = (
@@ -6339,6 +6341,8 @@ class ProjectService:
             .filter(
                 GroupRange.installation_id == target.installation_id,
                 GroupAddress.id != ga.id,
+                # Only what the group can hold: several may be moved, one after the other.
+                GroupAddress.address.between(target.range_start, target.range_end),
             )
         }
         candidates = (

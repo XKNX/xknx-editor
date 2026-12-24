@@ -6110,6 +6110,67 @@ msgstr "Luodaan: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Ilman huonetta: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Siirrä {count} ryhmäosoite"
+msgstr[1] "Siirrä {count} ryhmäosoitetta"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Poista {count} ryhmäosoite"
+msgstr[1] "Poista {count} ryhmäosoitetta"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Aseta {count} ryhmäosoitteen tietotyyppi"
+msgstr[1] "Aseta {count} ryhmäosoitteen tietotyyppi"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Mitään ei siirretty, koska {count} ryhmäosoitetta ei voi siirtää sinne:"
+msgstr[1] "Mitään ei siirretty, koska {count} ryhmäosoitetta ei voi siirtää sinne:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} ryhmäosoite"
+msgstr[1] "{count} ryhmäosoitetta"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} ryhmäosoite valittu"
+msgstr[1] "{count} ryhmäosoitetta valittu"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Poistetaanko {count} valittu ryhmäosoite? Tämän voi kumota."
+msgstr[1] "Poistetaanko {count} valittua ryhmäosoitetta? Tämän voi kumota."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Myös {count} linkki ryhmäobjektiin poistetaan."
+msgstr[1] "Myös {count} linkkiä ryhmäobjekteihin poistetaan."
+
+msgid "Add to Selection"
+msgstr "Lisää valintaan"
+
+msgid "Remove from Selection"
+msgstr "Poista valinnasta"
+
+msgid "Select Up to Here"
+msgstr "Valitse tähän asti"
+
+msgid "Set Data Type"
+msgstr "Aseta tietotyyppi"
+
+msgid "Set Data Type…"
+msgstr "Aseta tietotyyppi…"
+
+msgid "Delete Group Addresses"
+msgstr "Poista ryhmäosoitteet"
+
+msgid "None of them is linked with a group object."
+msgstr "Yhtäkään niistä ei ole linkitetty ryhmäobjektiin."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Laitetta ei siirretty, koska segmenttiä ei enää ole."
 

@@ -507,6 +507,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         check_datapoint_type(ctx, p.get("dpt"))
         project.set_group_address_dpt(ga_id, p.get("dpt"))
 
+    def _move_group_address(ga_id: int, p: dict[str, Any]) -> None:
+        reason = project.move_group_address(ga_id, int(p["group_range_id"]))
+        if reason:
+            raise ValueError(reason)
+
     # op name -> (required params, handler). Handlers raise ValueError on bad input. The device
     # identifier (node_id | device_address) is NOT in `required` because the op itself picks the
     # right form and errors clearly; same for group_address_id | group_address on link.
@@ -783,6 +788,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             (),
             _on_group_address(_set_group_address_dpt),
         ),
+        "move_group_address": (
+            ("group_range_id",),
+            _on_group_address(_move_group_address),
+        ),
         "remove_group_address": (
             (),
             _on_group_address(lambda ga_id, _p: project.remove_group_address(ga_id)),
@@ -1012,6 +1021,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - rename_group_range: group_range_id, name -> {group_range_id}.
         - rename_function: function_id, name -> {function_id}.
         - set_group_address_dpt: ga [dpt; omitted/null clears] -> {group_address_id}.
+        - move_group_address: ga, group_range_id -> {group_address_id}; as
+          project_move_group_address. The three ops on one group address each are an undo step of
+          their own; for several group addresses in one undo step use
+          project_move_group_addresses, project_remove_group_addresses and
+          project_set_group_addresses_dpt.
         - remove_group_address: ga -> {group_address_id}.
         - link_com_object: device, com_object_ref_id, ga [is_sending] ->
           {link_id, node_id, com_object_ref_id, com_object_db_id, group_address_id, is_sending,

@@ -6136,6 +6136,67 @@ msgstr "Verður búið til: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Án herbergis: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Færa {count} hópvistfang"
+msgstr[1] "Færa {count} hópvistföng"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Fjarlægja {count} hópvistfang"
+msgstr[1] "Fjarlægja {count} hópvistföng"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Stilla gagnagerð {count} hópvistfangs"
+msgstr[1] "Stilla gagnagerð {count} hópvistfanga"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Ekkert var fært þar sem ekki er hægt að færa {count} hópvistfang þangað:"
+msgstr[1] "Ekkert var fært þar sem ekki er hægt að færa {count} hópvistföng þangað:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} hópvistfang"
+msgstr[1] "{count} hópvistföng"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} hópvistfang valið"
+msgstr[1] "{count} hópvistföng valin"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Eyða {count} völdu hópvistfangi? Hægt er að afturkalla þetta."
+msgstr[1] "Eyða {count} völdum hópvistföngum? Hægt er að afturkalla þetta."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} tenging við samskiptahlut er einnig fjarlægð."
+msgstr[1] "{count} tengingar við samskiptahluti eru einnig fjarlægðar."
+
+msgid "Add to Selection"
+msgstr "Bæta við val"
+
+msgid "Remove from Selection"
+msgstr "Fjarlægja úr vali"
+
+msgid "Select Up to Here"
+msgstr "Velja hingað"
+
+msgid "Set Data Type"
+msgstr "Stilla gagnagerð"
+
+msgid "Set Data Type…"
+msgstr "Stilla gagnagerð…"
+
+msgid "Delete Group Addresses"
+msgstr "Eyða hópvistföngum"
+
+msgid "None of them is linked with a group object."
+msgstr "Ekkert þeirra er tengt við samskiptahlut."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Tækið var ekki fært því hlutinn er ekki lengur til."
 

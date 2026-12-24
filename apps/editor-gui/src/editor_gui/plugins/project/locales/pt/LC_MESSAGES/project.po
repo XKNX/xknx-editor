@@ -6180,6 +6180,75 @@ msgstr "A criar: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Sem compartimento: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Mover {count} endereço de grupo"
+msgstr[1] "Mover {count} de endereços de grupo"
+msgstr[2] "Mover {count} endereços de grupo"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Remover {count} endereço de grupo"
+msgstr[1] "Remover {count} de endereços de grupo"
+msgstr[2] "Remover {count} endereços de grupo"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Definir o tipo de dado de {count} endereço de grupo"
+msgstr[1] "Definir o tipo de dado de {count} de endereços de grupo"
+msgstr[2] "Definir o tipo de dado de {count} endereços de grupo"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Nada foi movido, porque {count} endereço de grupo não pode ser movido para lá:"
+msgstr[1] "Nada foi movido, porque {count} de endereços de grupo não podem ser movidos para lá:"
+msgstr[2] "Nada foi movido, porque {count} endereços de grupo não podem ser movidos para lá:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} endereço de grupo"
+msgstr[1] "{count} de endereços de grupo"
+msgstr[2] "{count} endereços de grupo"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} endereço de grupo selecionado"
+msgstr[1] "{count} de endereços de grupo selecionados"
+msgstr[2] "{count} endereços de grupo selecionados"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Eliminar {count} endereço de grupo selecionado? Pode ser anulado."
+msgstr[1] "Eliminar os {count} de endereços de grupo selecionados? Pode ser anulado."
+msgstr[2] "Eliminar os {count} endereços de grupo selecionados? Pode ser anulado."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Também é removida {count} ligação a um objeto de grupo."
+msgstr[1] "Também são removidas {count} de ligações a objetos de grupo."
+msgstr[2] "Também são removidas {count} ligações a objetos de grupo."
+
+msgid "Add to Selection"
+msgstr "Adicionar à Seleção"
+
+msgid "Remove from Selection"
+msgstr "Remover da Seleção"
+
+msgid "Select Up to Here"
+msgstr "Selecionar até Aqui"
+
+msgid "Set Data Type"
+msgstr "Definir Tipo de Dado"
+
+msgid "Set Data Type…"
+msgstr "Definir Tipo de Dado…"
+
+msgid "Delete Group Addresses"
+msgstr "Apagar Endereços de Grupo"
+
+msgid "None of them is linked with a group object."
+msgstr "Nenhum deles está ligado a um objeto de grupo."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "O dispositivo não foi movido, porque o segmento já não existe."
 

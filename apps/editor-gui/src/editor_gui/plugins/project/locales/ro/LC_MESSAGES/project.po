@@ -6201,6 +6201,75 @@ msgstr "Se vor crea: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Fără cameră: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Mutare {count} adresă de grup"
+msgstr[1] "Mutare {count} adrese de grup"
+msgstr[2] "Mutare {count} de adrese de grup"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Eliminare {count} adresă de grup"
+msgstr[1] "Eliminare {count} adrese de grup"
+msgstr[2] "Eliminare {count} de adrese de grup"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Setare tip de date pentru {count} adresă de grup"
+msgstr[1] "Setare tip de date pentru {count} adrese de grup"
+msgstr[2] "Setare tip de date pentru {count} de adrese de grup"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Nu s-a mutat nimic, deoarece {count} adresă de grup nu poate fi mutată acolo:"
+msgstr[1] "Nu s-a mutat nimic, deoarece {count} adrese de grup nu pot fi mutate acolo:"
+msgstr[2] "Nu s-a mutat nimic, deoarece {count} de adrese de grup nu pot fi mutate acolo:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adresă de grup"
+msgstr[1] "{count} adrese de grup"
+msgstr[2] "{count} de adrese de grup"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} adresă de grup selectată"
+msgstr[1] "{count} adrese de grup selectate"
+msgstr[2] "{count} de adrese de grup selectate"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Ștergeți {count} adresă de grup selectată? Operația poate fi anulată."
+msgstr[1] "Ștergeți {count} adrese de grup selectate? Operația poate fi anulată."
+msgstr[2] "Ștergeți {count} de adrese de grup selectate? Operația poate fi anulată."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Se elimină și {count} legătură cu un obiect de comunicare."
+msgstr[1] "Se elimină și {count} legături cu obiecte de comunicare."
+msgstr[2] "Se elimină și {count} de legături cu obiecte de comunicare."
+
+msgid "Add to Selection"
+msgstr "Adăugare la selecție"
+
+msgid "Remove from Selection"
+msgstr "Eliminare din selecție"
+
+msgid "Select Up to Here"
+msgstr "Selectare până aici"
+
+msgid "Set Data Type"
+msgstr "Setare tip de date"
+
+msgid "Set Data Type…"
+msgstr "Setare tip de date…"
+
+msgid "Delete Group Addresses"
+msgstr "Ștergere adrese de grup"
+
+msgid "None of them is linked with a group object."
+msgstr "Niciuna dintre ele nu este legată de un obiect de comunicare."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Dispozitivul nu a fost mutat, deoarece segmentul nu mai există."
 

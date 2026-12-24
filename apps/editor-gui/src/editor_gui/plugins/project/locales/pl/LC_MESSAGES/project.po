@@ -6174,6 +6174,75 @@ msgstr "Do utworzenia: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Bez pokoju: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Przenieś {count} adres grupowy"
+msgstr[1] "Przenieś {count} adresy grupowe"
+msgstr[2] "Przenieś {count} adresów grupowych"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Usuń {count} adres grupowy"
+msgstr[1] "Usuń {count} adresy grupowe"
+msgstr[2] "Usuń {count} adresów grupowych"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Ustaw typ danych {count} adresu grupowego"
+msgstr[1] "Ustaw typ danych {count} adresów grupowych"
+msgstr[2] "Ustaw typ danych {count} adresów grupowych"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Niczego nie przeniesiono, ponieważ nie można tam przenieść {count} adresu grupowego:"
+msgstr[1] "Niczego nie przeniesiono, ponieważ nie można tam przenieść {count} adresów grupowych:"
+msgstr[2] "Niczego nie przeniesiono, ponieważ nie można tam przenieść {count} adresów grupowych:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adres grupowy"
+msgstr[1] "{count} adresy grupowe"
+msgstr[2] "{count} adresów grupowych"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Zaznaczono {count} adres grupowy"
+msgstr[1] "Zaznaczono {count} adresy grupowe"
+msgstr[2] "Zaznaczono {count} adresów grupowych"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Usunąć {count} zaznaczony adres grupowy? Można to cofnąć."
+msgstr[1] "Usunąć {count} zaznaczone adresy grupowe? Można to cofnąć."
+msgstr[2] "Usunąć {count} zaznaczonych adresów grupowych? Można to cofnąć."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Zostanie też usunięte {count} powiązanie z obiektem grupowym."
+msgstr[1] "Zostaną też usunięte {count} powiązania z obiektami grupowymi."
+msgstr[2] "Zostanie też usuniętych {count} powiązań z obiektami grupowymi."
+
+msgid "Add to Selection"
+msgstr "Dodaj do zaznaczenia"
+
+msgid "Remove from Selection"
+msgstr "Usuń z zaznaczenia"
+
+msgid "Select Up to Here"
+msgstr "Zaznacz do tego miejsca"
+
+msgid "Set Data Type"
+msgstr "Ustaw typ danych"
+
+msgid "Set Data Type…"
+msgstr "Ustaw typ danych…"
+
+msgid "Delete Group Addresses"
+msgstr "Usuń adresy grupowe"
+
+msgid "None of them is linked with a group object."
+msgstr "Żaden z nich nie jest powiązany z obiektem grupowym."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Urządzenia nie przeniesiono, ponieważ segment już nie istnieje."
 

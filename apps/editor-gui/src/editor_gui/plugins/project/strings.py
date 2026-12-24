@@ -6255,6 +6255,90 @@ class ProjectStrings:
     def GA_ADD_MIDDLE_GROUPS(self) -> str:
         return _("Add Middle Groups…")
 
+    def HISTORY_EV_MOVE_GROUP_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "Move {count} group address",
+            "Move {count} group addresses",
+            count,
+        )
+
+    def HISTORY_EV_REMOVE_GROUP_ADDRESSES(self, count: int) -> str:
+        return _.plural(
+            "Remove {count} group address",
+            "Remove {count} group addresses",
+            count,
+        )
+
+    def HISTORY_EV_SET_GROUP_ADDRESSES_DPT(self, count: int) -> str:
+        return _.plural(
+            "Set the data type of {count} group address",
+            "Set the data type of {count} group addresses",
+            count,
+        )
+
+    def GA_NONE_MOVED(self, count: int) -> str:
+        return _.plural(
+            "Nothing was moved, as {count} group address cannot be moved there:",
+            "Nothing was moved, as {count} group addresses cannot be moved there:",
+            count,
+        )
+
+    def GA_SEVERAL(self, count: int) -> str:
+        return _.plural(
+            "{count} group address",
+            "{count} group addresses",
+            count,
+        )
+
+    def GA_SELECTED(self, count: int) -> str:
+        return _.plural(
+            "{count} group address selected",
+            "{count} group addresses selected",
+            count,
+        )
+
+    @property
+    def GA_ADD_TO_SELECTION(self) -> str:
+        return _("Add to Selection")
+
+    @property
+    def GA_REMOVE_FROM_SELECTION(self) -> str:
+        return _("Remove from Selection")
+
+    @property
+    def GA_SELECT_UP_TO_HERE(self) -> str:
+        return _("Select Up to Here")
+
+    @property
+    def GA_SET_DATA_TYPE(self) -> str:
+        return _("Set Data Type…")
+
+    @property
+    def GA_SET_DATA_TYPE_TITLE(self) -> str:
+        return _("Set Data Type")
+
+    @property
+    def GA_DELETE_SEVERAL(self) -> str:
+        return _("Delete Group Addresses")
+
+    def GA_DELETE_SEVERAL_CONFIRM(self, count: int) -> str:
+        return _.plural(
+            "Delete the {count} selected group address? This can be undone.",
+            "Delete the {count} selected group addresses? This can be undone.",
+            count,
+        )
+
+    def GA_DELETE_SEVERAL_LINKS(self, count: int) -> str:
+        return _.plural(
+            "{count} link with a group object is removed too.",
+            "{count} links with group objects are removed too.",
+            count,
+        )
+
+    @property
+    def GA_DELETE_SEVERAL_NO_LINKS(self) -> str:
+        return _("None of them is linked with a group object.")
+
     @property
     def GA_ADD_GROUP_ADDRESSES(self) -> str:
         return _("Add Group Addresses…")

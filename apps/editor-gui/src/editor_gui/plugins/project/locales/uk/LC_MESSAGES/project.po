@@ -6175,6 +6175,75 @@ msgstr "Буде створено: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Без кімнати: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Перемістити {count} групову адресу"
+msgstr[1] "Перемістити {count} групові адреси"
+msgstr[2] "Перемістити {count} групових адрес"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Видалити {count} групову адресу"
+msgstr[1] "Видалити {count} групові адреси"
+msgstr[2] "Видалити {count} групових адрес"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Задати тип даних {count} групової адреси"
+msgstr[1] "Задати тип даних {count} групових адрес"
+msgstr[2] "Задати тип даних {count} групових адрес"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Нічого не переміщено, оскільки туди не можна перемістити {count} групову адресу:"
+msgstr[1] "Нічого не переміщено, оскільки туди не можна перемістити {count} групові адреси:"
+msgstr[2] "Нічого не переміщено, оскільки туди не можна перемістити {count} групових адрес:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} групова адреса"
+msgstr[1] "{count} групові адреси"
+msgstr[2] "{count} групових адрес"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Вибрано {count} групову адресу"
+msgstr[1] "Вибрано {count} групові адреси"
+msgstr[2] "Вибрано {count} групових адрес"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Видалити {count} вибрану групову адресу? Це можна скасувати."
+msgstr[1] "Видалити {count} вибрані групові адреси? Це можна скасувати."
+msgstr[2] "Видалити {count} вибраних групових адрес? Це можна скасувати."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Також буде видалено {count} зв'язок із груповим об'єктом."
+msgstr[1] "Також буде видалено {count} зв'язки з груповими об'єктами."
+msgstr[2] "Також буде видалено {count} зв'язків із груповими об'єктами."
+
+msgid "Add to Selection"
+msgstr "Додати до вибору"
+
+msgid "Remove from Selection"
+msgstr "Вилучити з вибору"
+
+msgid "Select Up to Here"
+msgstr "Вибрати до цього місця"
+
+msgid "Set Data Type"
+msgstr "Задати тип даних"
+
+msgid "Set Data Type…"
+msgstr "Задати тип даних…"
+
+msgid "Delete Group Addresses"
+msgstr "Видалити групові адреси"
+
+msgid "None of them is linked with a group object."
+msgstr "Жодна з них не пов'язана з груповим об'єктом."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Пристрій не переміщено, оскільки сегмент більше не існує."
 

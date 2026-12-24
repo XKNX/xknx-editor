@@ -6113,6 +6113,67 @@ msgstr "Do të krijohen: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Pa dhomë: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Zhvendos {count} adresë grupi"
+msgstr[1] "Zhvendos {count} adresa grupi"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Hiq {count} adresë grupi"
+msgstr[1] "Hiq {count} adresa grupi"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Vendos llojin e të dhënave të {count} adrese grupi"
+msgstr[1] "Vendos llojin e të dhënave të {count} adresave të grupit"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Asgjë nuk u zhvendos, sepse {count} adresë grupi nuk mund të zhvendoset atje:"
+msgstr[1] "Asgjë nuk u zhvendos, sepse {count} adresa grupi nuk mund të zhvendosen atje:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adresë grupi"
+msgstr[1] "{count} adresa grupi"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} adresë grupi e zgjedhur"
+msgstr[1] "{count} adresa grupi të zgjedhura"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Të fshihet {count} adresë grupi e zgjedhur? Ky veprim mund të zhbëhet."
+msgstr[1] "Të fshihen {count} adresa grupi të zgjedhura? Ky veprim mund të zhbëhet."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Hiqet edhe {count} lidhje me një objekt grupi."
+msgstr[1] "Hiqen edhe {count} lidhje me objekte grupi."
+
+msgid "Add to Selection"
+msgstr "Shto te zgjedhja"
+
+msgid "Remove from Selection"
+msgstr "Hiq nga zgjedhja"
+
+msgid "Select Up to Here"
+msgstr "Zgjidh deri këtu"
+
+msgid "Set Data Type"
+msgstr "Vendos llojin e të dhënave"
+
+msgid "Set Data Type…"
+msgstr "Vendos llojin e të dhënave…"
+
+msgid "Delete Group Addresses"
+msgstr "Fshi adresat e grupeve"
+
+msgid "None of them is linked with a group object."
+msgstr "Asnjëra prej tyre nuk është e lidhur me një objekt grupi."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Pajisja nuk u zhvendos, sepse segmenti nuk ekziston më."
 

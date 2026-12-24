@@ -6113,6 +6113,67 @@ msgstr "Θα δημιουργηθούν: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Χωρίς δωμάτιο: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Μετακίνηση {count} διεύθυνσης ομάδας"
+msgstr[1] "Μετακίνηση {count} διευθύνσεων ομάδων"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Αφαίρεση {count} διεύθυνσης ομάδας"
+msgstr[1] "Αφαίρεση {count} διευθύνσεων ομάδων"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Ορισμός τύπου δεδομένων {count} διεύθυνσης ομάδας"
+msgstr[1] "Ορισμός τύπου δεδομένων {count} διευθύνσεων ομάδων"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Δεν μετακινήθηκε τίποτα, επειδή {count} διεύθυνση ομάδας δεν μπορεί να μετακινηθεί εκεί:"
+msgstr[1] "Δεν μετακινήθηκε τίποτα, επειδή {count} διευθύνσεις ομάδων δεν μπορούν να μετακινηθούν εκεί:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} διεύθυνση ομάδας"
+msgstr[1] "{count} διευθύνσεις ομάδων"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Επιλέχθηκε {count} διεύθυνση ομάδας"
+msgstr[1] "Επιλέχθηκαν {count} διευθύνσεις ομάδων"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Διαγραφή {count} επιλεγμένης διεύθυνσης ομάδας; Αυτό μπορεί να αναιρεθεί."
+msgstr[1] "Διαγραφή των {count} επιλεγμένων διευθύνσεων ομάδων; Αυτό μπορεί να αναιρεθεί."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Αφαιρείται επίσης {count} σύνδεση με αντικείμενο ομάδας."
+msgstr[1] "Αφαιρούνται επίσης {count} συνδέσεις με αντικείμενα ομάδας."
+
+msgid "Add to Selection"
+msgstr "Προσθήκη στην Επιλογή"
+
+msgid "Remove from Selection"
+msgstr "Αφαίρεση από την Επιλογή"
+
+msgid "Select Up to Here"
+msgstr "Επιλογή έως Εδώ"
+
+msgid "Set Data Type"
+msgstr "Ορισμός Τύπου Δεδομένων"
+
+msgid "Set Data Type…"
+msgstr "Ορισμός Τύπου Δεδομένων…"
+
+msgid "Delete Group Addresses"
+msgstr "Διαγραφή Διευθύνσεων Ομάδων"
+
+msgid "None of them is linked with a group object."
+msgstr "Καμία από αυτές δεν είναι συνδεδεμένη με αντικείμενο ομάδας."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Η συσκευή δεν μετακινήθηκε, επειδή το τμήμα δεν υπάρχει πλέον."
 

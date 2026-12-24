@@ -6138,6 +6138,67 @@ msgstr "Létrejön: {count}/{total}"
 msgid "Without a room: {count}"
 msgstr "Helyiség nélkül: {count}"
 
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "{count} csoportcím áthelyezése"
+msgstr[1] "{count} csoportcím áthelyezése"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "{count} csoportcím eltávolítása"
+msgstr[1] "{count} csoportcím eltávolítása"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "{count} csoportcím adattípusának beállítása"
+msgstr[1] "{count} csoportcím adattípusának beállítása"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Semmi sem lett áthelyezve, mert {count} csoportcím nem helyezhető át oda:"
+msgstr[1] "Semmi sem lett áthelyezve, mert {count} csoportcím nem helyezhető át oda:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} csoportcím"
+msgstr[1] "{count} csoportcím"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} csoportcím kijelölve"
+msgstr[1] "{count} csoportcím kijelölve"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Törli a kijelölt csoportcímeket ({count} db)? Ez visszavonható."
+msgstr[1] "Törli a kijelölt csoportcímeket ({count} db)? Ez visszavonható."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} összekapcsolás is eltávolításra kerül a kommunikációs objektumokkal."
+msgstr[1] "{count} összekapcsolás is eltávolításra kerül a kommunikációs objektumokkal."
+
+msgid "Add to Selection"
+msgstr "Hozzáadás a kijelöléshez"
+
+msgid "Remove from Selection"
+msgstr "Eltávolítás a kijelölésből"
+
+msgid "Select Up to Here"
+msgstr "Kijelölés eddig"
+
+msgid "Set Data Type"
+msgstr "Adattípus beállítása"
+
+msgid "Set Data Type…"
+msgstr "Adattípus beállítása…"
+
+msgid "Delete Group Addresses"
+msgstr "Csoportcímek törlése"
+
+msgid "None of them is linked with a group object."
+msgstr "Egyikük sincs kommunikációs objektummal összekapcsolva."
+
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Az eszköz nem lett áthelyezve, mert a szegmens már nem létezik."
 
