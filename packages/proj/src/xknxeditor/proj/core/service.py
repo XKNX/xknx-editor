@@ -3119,7 +3119,7 @@ class ProjectService:
         ``not_rail_mounted`` the devices known not to be made for a DIN rail. ``read_channels``
         gives the channels of a device (by id) from its application, by group object id, relative
         to the application. That can take long: it is only asked for a device that may control a
-        load and has linked objects whose channel the project does not know.
+        load and has objects whose channel the project does not know.
 
         The room is that of the devices that send the commands, a push button mostly. An actuator
         that is not made for a DIN rail counts with its own room as well, a device in a cabinet
@@ -3162,7 +3162,8 @@ class ProjectService:
             for device in session.query(Device).options(selectinload(Device.space))
         }
         by_device: dict[int, list[tuple[int, LinkedObject]]] = {}
-        # The devices with a linked object whose channel is not known.
+        # The devices with an object whose channel is not known: a linked one, or one a change of
+        # a parameter added, which may tell that the channel is a push button's.
         unknown: set[int] = set()
         trees: dict[int, dict[str, str | None]] = {}
         for row in (
@@ -3179,7 +3180,9 @@ class ProjectService:
                     )
                 instance = row.instance_ref_id or relidref(row.ref_id)
                 channel_id = trees[row.device_id].get(instance)
-                if row.id in links and instance not in trees[row.device_id]:
+                if instance not in trees[row.device_id] and (
+                    row.id in links or not row.instance_ref_id
+                ):
                     unknown.add(row.device_id)
             by_device.setdefault(row.device_id, []).append(
                 (

@@ -18,6 +18,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Collection, Iterable
 from dataclasses import dataclass, field
+from itertools import pairwise
 
 # KNX FunctionType codes (verified against knx_master.xml, matching the GUI type picker).
 FT_SWITCH = "FT-1"
@@ -169,8 +170,14 @@ def _channel(
     move, control = linked(received(_MOVE)), linked(received(_BLIND_CONTROL))
     percent = [o.sending_address for o in tells(_VALUE)]
     if move or control:
-        # A blind and a light on one channel, or several blinds: not one load.
-        if switch or dims or len(percent) > 2:
+        # A blind and a light on one channel, or several blinds: not one load. Without a link, a
+        # percentage may also be a battery level or the like.
+        if (
+            switch
+            or dims
+            or sum(ga is not None for ga in percent) > 2
+            or sum(bool(o.links) for o in received(_MOVE)) > 1
+        ):
             return None
         # Actuators have the height before the slats.
         positions = (
@@ -193,10 +200,17 @@ def _channel(
             ],
         )
     switched = tells(_SWITCH_STATE)
-    if not dims and all(
+    # Several lights on one channel, as some gateways have them.
+    if dims:
+        # The same module more than once, or a second state in percent after another one that is
+        # switched. A single lamp has more switching objects of its own (a lock, a night light).
+        in_percent = [o.has_type(_VALUE) for o in tells(_SWITCH_STATE | _VALUE)]
+        again = sum(value and not before for before, value in pairwise(in_percent))
+        if len({o.order for o in dims}) < len(dims) or again > 1:
+            return None
+    elif all(
         sum(bool(o.links) for o in found) > 1 for found in (received(_SWITCH), switched)
     ):
-        # Several lights. A lamp that is dimmed has more of them of its own (a lock, a night light).
         return None
     # The next state may be that of a lock.
     states = [
@@ -260,9 +274,15 @@ def detect_loads(
         for ga in {ga for _role, obj in channel.commands for ga, _dpt, _s in obj.links}
     )
     states: dict[int, set[int]] = {}
+    # The channels that tell a state, by the group addresses that command them.
+    actuators: dict[int, set[int]] = {}
     for index, channel in enumerate(channels):
         for _role, ga in channel.states:
             states.setdefault(ga, set()).add(index)
+        if channel.states:
+            for _role, obj in channel.commands:
+                for ga, _dpt, _sends in obj.links:
+                    actuators.setdefault(ga, set()).add(index)
 
     def own_address(obj: LinkedObject) -> int | None:
         """The group address of the load itself among those the object listens to: the one that
@@ -288,6 +308,9 @@ def detect_loads(
             not channel.states
             and any(states.get(ga, set[int]()) - {index} for ga in roles)
         ):
+            continue
+        # What seems to be a state commands an actuator: the output of a presence detector.
+        if any(index not in actuators.get(ga, {index}) for _role, ga in channel.states):
             continue
         commands = frozenset(roles)
         for role, ga in channel.states:

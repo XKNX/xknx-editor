@@ -185,6 +185,63 @@ def test_a_tunable_white_lamp_with_a_lock() -> None:
     ]
 
 
+def test_several_dimmed_lamps_on_one_channel_are_not_one() -> None:
+    """Some gateways have all their lamps on one channel: as instances of one module (the objects
+    have the same numbers) or one after the other."""
+
+    def lamps(
+        *linked: tuple[int | None, ...], numbers_go_on: bool
+    ) -> list[LinkedObject]:
+        types = [
+            (SWITCH, COMMAND),
+            (DIM, COMMAND),
+            (PERCENT, COMMAND),
+            (SWITCH, TELLS),
+            (PERCENT, TELLS),
+        ]
+        return [
+            _object(ga, dpt, flags, order=number + (lamp * 5 if numbers_go_on else 0))
+            for lamp, gas in enumerate(linked)
+            for number, ((dpt, flags), ga) in enumerate(zip(types, gas, strict=True))
+        ]
+
+    one, two, none = (1, 2, 3, 4, 5), (11, 12, 13, 14, 15), (None,) * 5
+    for goes_on in (False, True):
+        assert len(_found(*lamps(one, numbers_go_on=goes_on))) == 1
+        for linked in ((one, two), (none, two), ((None, None, 3, None, 5), two)):
+            assert _found(*lamps(*linked, numbers_go_on=goes_on)) == []
+
+
+def test_a_detector_that_commands_the_light_is_not_one() -> None:
+    """OpenKNX's presence detector: its output can be read like a state, and its channel always
+    has an object for dimming."""
+    light = [
+        _object(1, SWITCH, COMMAND, device=1),
+        _object(2, SWITCH, TELLS, device=1, order=1),
+    ]
+    detector = [
+        _object(9, SWITCH, COMMAND, device=2),
+        _object(1, SWITCH, TELLS, device=2, order=1),
+        _object(None, DIM, COMMAND, device=2, order=2),
+    ]
+    expected = [(FT_SWITCH, {1: "SwitchOnOff", 2: "InfoOnOff"})]
+    assert _found(*light, *detector) == expected
+    assert _found(*detector, *light) == expected
+
+
+def test_a_blind_that_tells_its_battery_level() -> None:
+    states = [
+        _object(ga, PERCENT, TELLS, order=order)
+        for order, ga in enumerate((3, None, None, None), 2)
+    ]
+    assert _found(_object(1, MOVE, COMMAND), *states) == [
+        (
+            FT_BLIND,
+            {1: "MoveUpDown", 3: "CurrentAbsolutePositionBlindsPercentage"},
+        )
+    ]
+
+
 def test_a_blind() -> None:
     assert _found(
         _object(1, MOVE, COMMAND),
@@ -292,6 +349,10 @@ def test_a_blind() -> None:
             + [_object(n, PERCENT, TELLS) for n in (2, 3, 4)],
             id="several blinds",
         ),
+        pytest.param(
+            [_object(1, MOVE, COMMAND), _object(2, MOVE, COMMAND, order=1)],
+            id="several blinds without a position",
+        ),
     ],
 )
 def test_not_a_light_or_blind(objects: list[LinkedObject]) -> None:
@@ -349,15 +410,6 @@ def test_the_place_of_an_object_counts_also_when_the_one_before_has_no_link() ->
         _object(7, PERCENT, COMMAND, order=3),
         _object(8, DIM, COMMAND, order=4),
     ) == [(FT_SWITCH, {1: "SwitchOnOff"})]
-
-
-def test_a_detector_with_a_readable_output_does_not_hide_the_light() -> None:
-    light = [_object(1, SWITCH, COMMAND), _object(2, STATE, TELLS, order=1)]
-    detector = [
-        _object(9, SWITCH, COMMAND, device=2),
-        _object(1, SWITCH, TELLS, device=2, order=1),
-    ]
-    assert (FT_SWITCH, {1: "SwitchOnOff", 2: "InfoOnOff"}) in _found(*light, *detector)
 
 
 def test_an_object_without_links_is_not_a_command() -> None:
@@ -650,6 +702,28 @@ def test_the_application_is_only_asked_for_what_may_be_a_load(
     assert found.roles == ["SwitchOnOff", "InfoOnOff"]
     assert asked == [actuator]
     assert known not in asked
+
+
+def test_an_object_a_parameter_added_may_tell_it_is_a_push_button(
+    project: _Project,
+) -> None:
+    """Its channel is not stored, and it has no link yet."""
+    device_id = project.device(
+        [(project.ga("1/0/1", "Lock"), SWITCH, COMMAND)], space=None
+    )
+    assert len(project.candidates()) == 1
+    session = project.svc._state(project.pid).session
+    added = ComObject(device_id=device_id, ref_id="M-1_A-1_O-5_R-1")
+    session.add(added)
+    session.commit()
+    output = GroupObjectFacts(
+        SWITCH, communication=True, read=False, write=False, transmit=True
+    )
+
+    def read(_device_id: int) -> dict[int, str]:
+        return {o.id: "CH-1" for o in _objects_of(project, device_id)}
+
+    assert project.candidates(facts={added.id: output}, read_channels=read) == []
 
 
 def test_the_number_of_an_object_says_which_is_first(project: _Project) -> None:
