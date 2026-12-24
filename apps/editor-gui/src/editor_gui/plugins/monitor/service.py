@@ -638,9 +638,9 @@ class MonitorService:
             return False
         return self._send(address, GroupValueWrite(knx_value))
 
-    def send_payload(self, address: str, payload: DPTBinary | DPTArray) -> None:
-        """Send an already encoded value as a GroupValueWrite."""
-        self._send(address, GroupValueWrite(payload))
+    def send_payload(self, address: str, payload: DPTBinary | DPTArray) -> bool:
+        """Send an already encoded value as a GroupValueWrite; False when it was refused."""
+        return self._send(address, GroupValueWrite(payload))
 
     def send_read(self, address: str) -> None:
         self._send(address, GroupValueRead())

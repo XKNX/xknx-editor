@@ -13,19 +13,16 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.base import Logger
-from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
     _APP_ID,
     _fixture,
 )
+from editor_gui.runtime import RuntimeHooks, build_runtime
+from xknxeditor.prod import MasterData
 
 _WAIT = 10.0
 
@@ -36,26 +33,21 @@ class Editor:
 
     def __init__(self, folder: Path) -> None:
         self.folder = folder
-        log = LogService()
-        self.catalog = CatalogService(folder / "c.xknxcatalog")
-        self.catalog.import_knxprod(_fixture())
-        self.project = ProjectService(self.catalog)
-        self.project.set_logger(Logger(log, "project"))
-        self.project.new(folder / "A.xknx")
         self.told: list[str] = []
         self.task: Callable[[], None] | None = None
-        self.plugin = CatalogPlugin(
-            PluginAPI(
-                API_VERSION,
-                self.project,
-                self.catalog,
-                ConnectionService(),
-                log,
-                warn=self.told.append,
-                run_background=self._run_background,
-                can_run_background=lambda: self.task is None,
-            )
+        hooks = RuntimeHooks(
+            warn=self.told.append,
+            run_background=self._run_background,
+            can_run_background=lambda: self.task is None,
         )
+        runtime = build_runtime(
+            folder / "c.xknxcatalog", hooks, master=MasterData(None)
+        )
+        self.catalog = runtime.api.catalog
+        self.catalog.import_knxprod(_fixture())
+        self.project = runtime.project
+        self.project.new(folder / "A.xknx")
+        self.plugin = CatalogPlugin(runtime.api)
         self.panel: Any = self.plugin._panel  # pyright: ignore[reportPrivateUsage]
         product = next(
             p for p in self.catalog.get_products() if p.application_id == _APP_ID

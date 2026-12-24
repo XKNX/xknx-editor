@@ -439,23 +439,24 @@ class DownloadsMixin(Declared):
         coupler_ids = self._coupler_node_ids()
         if self._pid is None or not coupler_ids:
             return {}
-        # Kept until the end: the reads of each device below then need no query of their own.
-        rows = self._svc.devices(self._pid)
         loaded = {
             row.id: row.filter_table_digest
-            for row in rows
+            for row in self._svc.devices(self._pid)
             if row.communication_part_loaded
         }
-        links: dict[int, set[int]] | None = None
+        coupler_ids &= loaded.keys()
+        if not coupler_ids:
+            return {}
+        # Read once for all couplers.
+        links = self._all_device_group_addresses()
+        pass_through = self._pass_through_of(coupler_ids)
         digests: dict[int, tuple[str | None, str]] = {}
-        for node_id in coupler_ids & loaded.keys():
+        for node_id in coupler_ids:
             device = self.find_device_by_node_id(node_id)
             address = device and _parse_individual_address(device.individual_address)
             if device is None or address is None:
                 continue
-            if links is None:
-                links = self._all_device_group_addresses()
-            table = self._filter_table_for(device, address, links)
+            table = self._filter_table_for(device, address, links, pass_through)
             if table is not None:
                 digests[node_id] = (loaded[node_id], _filter_table_digest(table))
         return digests
@@ -505,12 +506,17 @@ class DownloadsMixin(Declared):
             address = addresses.get(node_id)
             if _GROUP_COMMUNICATION in parts and address is not None:
                 waiting |= links.get(address, set())
+        if not waiting:
+            return set()
+        pass_through = self._pass_through_of(coupler_ids)
         result: set[int] = set()
-        for node_id in coupler_ids if waiting else ():
+        for node_id in coupler_ids:
             device, address = self.find_device_by_node_id(node_id), addresses[node_id]
             if device is None or address is None:
                 continue
-            routed = self._routed_group_addresses_for(device, address, links)
+            routed = self._routed_group_addresses_for(
+                device, address, links, pass_through
+            )
             if waiting.intersection(routed or ()):
                 result.add(node_id)
         return result
