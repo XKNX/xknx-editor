@@ -409,10 +409,6 @@ def test_a_colour_loads_the_same_octets_after_export_and_import(
         other.close()
 
 
-# TODO: remove the mark with the new CACHE_VERSION, which waits for #1337, #1341 and #1343.
-@pytest.mark.xfail(
-    strict=True, reason="CACHE_VERSION goes up after #1337, #1341, #1343"
-)
 def test_a_project_imported_before_gets_its_colours_when_opened_again(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -67,8 +67,9 @@ _CANCEL_POLL = 0.2
 # cache entries (2: a v10/v11 colour text is a TypeColor; 3: an object size "Variable" is
 # "LegacyVarData"; 4: compact pickles and equal texts shared; 5: flat tree indexes;
 # 6: slotted evaluation nodes and tuple branches; 7: the sub type of a master data procedure is an
-# enum of the IR, so reading the master data no longer imports the model of its schema version).
-CACHE_VERSION = "7"
+# enum of the IR, so reading the master data no longer imports the model of its schema version;
+# 8: a text with a colour pattern is a TypeColor in every schema version, not only in v10/v11).
+CACHE_VERSION = "8"
 # The cache folders whose entries of other cache versions this process removed.
 _SWEPT: set[Path] = set()
 # The memory of a parsed program and its tree per octet of its cache entry, as a load leaves it.
