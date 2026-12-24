@@ -53,6 +53,7 @@ if TYPE_CHECKING:
 
     from .application import ApplicationHeader
     from .parser_v2.dynamic import DynamicTreeBuilder
+    from .translate import KeptTranslations
 
 logger = logging.getLogger(__name__)
 
@@ -76,6 +77,8 @@ _tree_code: list[str | None] = [None]
 
 # The evaluation trees of an entry's programs by program id.
 type Trees = dict[str, DynamicTreeBuilder]
+# The translations of an entry's programs, taken out of the IR.
+type Translations = Sequence[KeptTranslations]
 
 
 def set_tree_code(code: str | None) -> None:
@@ -498,7 +501,7 @@ class CacheReference:
                 )
                 return None
         return (
-            CacheHit(entry[0], self.version, self.size, entry[1], self.path)
+            CacheHit(entry[0], self.version, self.size, entry[1], self.path, entry[2])
             if entry is not None
             else None
         )
@@ -506,47 +509,67 @@ class CacheReference:
 
 class CacheHit:
     """A parse from the cache: the IR, its schema version, the size of its XML, the evaluation
-    trees kept with it by the current code (None: none), and the entry (to store trees in, see
-    store_trees)."""
+    trees kept with it by the current code (None: none), the entry (to store trees in, see
+    store_trees), and the translations kept with the trees, which the IR does not hold then."""
 
-    __slots__ = ("knx", "path", "size", "trees", "version")
+    __slots__ = ("knx", "path", "size", "translations", "trees", "version")
 
     def __init__(
-        self, knx: Knx, version: str, size: int, trees: Trees | None, path: Path | None
+        self,
+        knx: Knx,
+        version: str,
+        size: int,
+        trees: Trees | None,
+        path: Path | None,
+        translations: Translations = (),
     ) -> None:
         self.knx = knx
+        self.translations = translations
         self.version = version
         self.size = size
         self.trees = trees
         self.path = path
 
 
-def _entry(loaded: Any) -> tuple[Knx, Trees | None] | None:
-    """The IR and the trees of the current code in a loaded entry: an IR alone (as stored by
-    a process that keeps no trees, or without application programs), or ``(IR, code, trees)``."""
+def _entry(loaded: Any) -> tuple[Knx, Trees | None, Translations] | None:
+    """The IR, the trees of the current code and the translations in a loaded entry: an IR alone
+    (as stored by a process that keeps no trees, or without application programs), ``(IR, code,
+    trees)`` or ``(IR, code, trees, translations)``."""
     if isinstance(loaded, Knx):
-        return loaded, None
+        return loaded, None, ()
     if (
         isinstance(loaded, tuple)
-        and len(loaded) == 3  # pyright: ignore[reportUnknownArgumentType]
+        and len(loaded) in (3, 4)  # pyright: ignore[reportUnknownArgumentType]
         and isinstance(loaded[0], Knx)
     ):
-        knx, code, trees = cast("tuple[Knx, object, Trees]", loaded)
+        knx, code, trees, *kept = cast("tuple[Knx, object, Any, Any]", loaded)
         current = _tree_code[0]
-        return knx, trees if current is not None and code == current else None
+        same = current is not None and code == current
+        return knx, trees if same else None, kept[0] if kept else ()
     return None
 
 
-def store_trees(path: Path, knx: Knx, trees: Trees) -> None:
-    """Keep ``trees`` (built by the current code from the programs of ``knx``, not translated)
-    with ``knx`` in the cache entry ``path``."""
+def _entry_with_trees(
+    knx: Knx, code: str, trees: Trees, translations: Translations
+) -> object:
+    return (knx, code, trees, translations) if translations else (knx, code, trees)
+
+
+def store_trees(hit: CacheHit, trees: Trees) -> None:
+    """Keep ``trees`` (built by the current code from the programs of ``hit``, not translated)
+    in its cache entry, and take the translations out of the IR if it still holds them."""
+    from .translate import take_translations
+
     code = _tree_code[0]
-    if code is None:
+    if code is None or hit.path is None:
         return
+    hit.translations = hit.translations or take_translations(hit.knx)
     try:
-        _write_entry(path, (knx, code, trees))
+        _write_entry(
+            hit.path, _entry_with_trees(hit.knx, code, trees, hit.translations)
+        )
     except OSError as exc:  # a cache write failure must never break loading
-        logger.debug("could not store the trees in %s: %s", path.name, exc)
+        logger.debug("could not store the trees in %s: %s", hit.path.name, exc)
 
 
 # Parsing in worker processes pays off from about this much application XML besides the largest
@@ -627,7 +650,8 @@ def _remove_other_versions(cache_dir: Path) -> None:
 
 
 def cached_to_ir(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Knx:
-    """``to_ir`` with an optional on-disk cache keyed by the XML content hash.
+    """``to_ir`` with an optional on-disk cache keyed by the XML content hash. The IR of an
+    application kept with its trees is without the translations (see CacheHit).
 
     With ``cache_dir=None`` this is a plain ``to_ir`` (no caching)."""
     return cached_parse(xml_bytes, version, cache_dir).knx
@@ -674,17 +698,26 @@ def _cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Cac
     knx = _staged_to_ir(xml_bytes, version)
     code = _tree_code[0]
     trees: Trees | None = None
+    translations: Translations = ()
     if code is not None:
         from .application import build_trees
+        from .translate import take_translations
 
         trees = build_trees(knx) or None  # none for the master data
+        if trees is not None:
+            translations = take_translations(knx)
     try:
         cache_dir.mkdir(parents=True, exist_ok=True)
         _remove_other_versions(cache_dir)
-        _write_entry(path, knx if trees is None else (knx, code, trees))
+        _write_entry(
+            path,
+            knx
+            if trees is None or code is None
+            else _entry_with_trees(knx, code, trees, translations),
+        )
     except OSError as exc:  # a cache write failure must never break parsing
         logger.debug("could not write parse cache %s: %s", path.name, exc)
-    return CacheHit(knx, version, len(xml_bytes), trees, path)
+    return CacheHit(knx, version, len(xml_bytes), trees, path, translations)
 
 
 def parse_workers(sizes: Sequence[int]) -> int:
