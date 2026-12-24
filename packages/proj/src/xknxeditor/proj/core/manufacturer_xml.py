@@ -5,6 +5,7 @@ project's own product data, each ``.knxprod``); :func:`merge_manufacturer_xml` a
 source's file has to a base file. :func:`combine_product_members` builds an export's product data
 from the project's own (kept exactly) plus what its devices need from other sources;
 :func:`add_product_members` the same for what the project stores itself.
+:func:`sort_manufacturer_xml` gives a merged file an order that does not depend on its sources.
 """
 
 from __future__ import annotations
@@ -19,6 +20,20 @@ _KNX_PROJECT_NS = "http://knx.org/xml/project/"
 
 # Attributes that identify an element among its siblings in manufacturer data, in order.
 _KEY_ATTRIBUTES = ("Id", "RefId", "Identifier", "AttributeName")
+
+# The elements :func:`sort_manufacturer_xml` sorts among their siblings, in the order of the schema
+# where two of them are siblings. Not here: the applications of a hardware program, of which the
+# first one counts.
+_SORTED_ELEMENTS = {
+    name: position
+    for position, name in enumerate(
+        (
+            *("Hardware", "Product", "Hardware2Program"),
+            *("CatalogSection", "CatalogItem", "Baggage"),
+            *("Language", "TranslationUnit", "TranslationElement", "Translation"),
+        )
+    )
+}
 
 
 def _localname(tag: str) -> str:
@@ -95,12 +110,36 @@ def merge_manufacturer_xml(base: bytes, extra: bytes) -> bytes:
                 element.tag = f"{{{base_ns}}}{_localname(element.tag)}"
     if base_root.tag != extra_root.tag or not _merge_elements(base_root, extra_root):
         return base
-    # Keep the default namespace unprefixed so the merged file parses like the originals.
-    if base_root.tag.startswith("{"):
-        ET.register_namespace("", base_root.tag[1:].split("}", 1)[0])
+    return _serialize(base_root)
+
+
+def _serialize(root: ET.Element) -> bytes:
+    # Keep the default namespace unprefixed so the file parses like the originals.
+    if root.tag.startswith("{"):
+        ET.register_namespace("", _namespace(root.tag))
     return b'<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(
-        base_root, encoding="unicode"
+        root, encoding="unicode"
     ).encode("utf-8")
+
+
+def sort_manufacturer_xml(data: bytes) -> bytes:
+    """A merged manufacturer file (``Hardware.xml``, ``Catalog.xml``, ``Baggages.xml``) with its
+    entries sorted by their ids and evenly indented, so that it does not show which entry came
+    from which source, nor in which order they were merged. Not for application programs, where
+    the order has a meaning."""
+    root = ET.fromstring(data)
+    for parent in root.iter():
+        keyed: list[tuple[tuple[int, tuple[str, str]], ET.Element]] = []
+        for child in parent:
+            position = _SORTED_ELEMENTS.get(_localname(child.tag))
+            key = _element_key(child)
+            if position is None or key is None:
+                break
+            keyed.append(((position, key), child))
+        else:
+            parent[:] = [child for _, child in sorted(keyed, key=lambda item: item[0])]
+    ET.indent(root)
+    return _serialize(root)
 
 
 @dataclass(frozen=True, slots=True)

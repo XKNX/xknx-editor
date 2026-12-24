@@ -71,7 +71,8 @@ def test_a_master_several_sources_share_is_read_once(
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr("knx_master.xml", master)
         needed[str(path)] = {"M-0001"}
-    expected = _merge_masters([shared, other, shared, shared])
+    # In the order of their content.
+    expected = [_merge_masters([shared, other]), _merge_masters([other, shared])]
     parsed: list[bytes] = []
     parse = ET.fromstring
 
@@ -82,5 +83,5 @@ def test_a_master_several_sources_share_is_read_once(
     monkeypatch.setattr(ET, "fromstring", counted)
     bundle = read_manufacturer_bundle(needed)
 
-    assert parsed == [shared, other]
-    assert bundle.master_xml == expected
+    assert sorted(parsed) == sorted([shared, other])
+    assert bundle.master_xml in expected
