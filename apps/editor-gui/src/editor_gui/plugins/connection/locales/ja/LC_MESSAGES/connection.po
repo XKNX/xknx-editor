@@ -558,6 +558,12 @@ msgstr "NAT モードを使用"
 msgid "No configured connections yet."
 msgstr "構成済みの接続はまだありません。"
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "これはマルチキャストアドレスです。インターフェースのアドレスには使用できません。"
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "プロジェクトはすでに開かれていません。接続はプロジェクトの接続として設定されませんでした。"
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "このアドレスは IP アドレスでも有効なホスト名でもありません。"
 

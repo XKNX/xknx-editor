@@ -560,6 +560,12 @@ msgstr "NAT modunu kullan"
 msgid "No configured connections yet."
 msgstr "Henüz yapılandırılmış bağlantı yok."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Bu bir multicast adresidir. Hiçbir arayüz bu adrese sahip olamaz."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Proje artık açık değil. Bağlantı, projenin bağlantısı olarak ayarlanmadı."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adres ne bir IP adresi ne de geçerli bir ana bilgisayar adı."
 
