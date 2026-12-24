@@ -13,6 +13,7 @@ from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import PropertyValueRead, PropertyValueResponse
 
 from xknxeditor.download import DeviceProgrammer
+from xknxeditor.download.errors import DownloadError
 from xknxeditor.vendor.mdt.firmware import (
     FirmwareCatalog,
     FirmwareInfo,
@@ -486,3 +487,67 @@ def test_bootloader_fields_from_live_controller_capture():
         captured[:3] + b"\x0b" + captured[4:],
     ):
         assert decode_bootloader_info(invalid) is None
+
+
+class _Lost(PropertyTransport):
+    """Tells its manufacturer and answers the next ``more`` requests, then nothing."""
+
+    def __init__(self, more):
+        super().__init__()
+        self.more = more
+
+    async def request(self, payload, response_type):
+        if len(self.calls) > self.more:
+            raise ManagementConnectionError("Connection lost")
+        return await super().request(payload, response_type)
+
+
+async def test_a_connection_lost_after_the_manufacturer_is_no_readout():
+    with pytest.raises(ManagementConnectionError, match="Connection lost"):
+        await read_firmware(VersionReader(_Lost(0)))
+    # With one answer it is a device that lacks the rest.
+    info = await read_firmware(VersionReader(_Lost(1)))
+    assert info.order_info is not None and info.version is None
+    assert info.identity_error == "Identity not readable"
+
+
+async def test_a_device_that_refuses_every_property_but_the_manufacturer():
+    """It answered, so nothing is lost: it has nothing of it."""
+    reader = SimpleNamespace(
+        read_property=AsyncMock(
+            side_effect=[b"\x00\x83", DownloadError("refused"), b""]
+        ),
+        read_bsl_info_packet=AsyncMock(side_effect=ManagementConnectionError()),
+    )
+    info = await read_firmware(reader)
+    assert info.version is info.order_info is info.hardware_type is None
+    # An error without a text is named all the same.
+    assert info.identity_error == "ManagementConnectionError"
+
+
+@pytest.mark.parametrize(
+    ("older", "newer"),
+    [
+        ("1.9", "1.10"),
+        ("1.2-beta", "1.2"),
+        ("1.2", "1.3-beta"),
+        ("1.2.3", "1.2.3.0"),
+        ("0.0", "0.0.1"),
+    ],
+)
+def test_older_and_newer_versions(older, newer):
+    assert version_key(older) < version_key(newer)
+    assert not version_key(newer) < version_key(older)
+
+
+def test_versions_written_differently_are_the_same():
+    assert version_key("1.2") == version_key("1.2.0") == version_key("01.02")
+
+
+@pytest.mark.parametrize(
+    "version",
+    ["", " ", "v1.2", "1.", ".1", "1..2", "1.2.3.4.5", "1.2 ", "1.2-", "1,2", "1.2\n"],
+)
+def test_a_strange_version_is_refused_not_guessed(version):
+    with pytest.raises(ValueError, match="Invalid firmware version"):
+        version_key(version)

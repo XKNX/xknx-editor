@@ -3901,6 +3901,30 @@ msgstr "Täydellistä oletuskirjastoa ei ole liitetty tähän projektiin."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekti muuttui kirjastoa valittaessa. Tuo se uudelleen."
 
+msgid "This is not an MDT device."
+msgstr "Tämä ei ole MDT-laite."
+
+msgid "The device at this address is not from MDT."
+msgstr "Tässä osoitteessa oleva laite ei ole MDT:n valmistama."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Laite muuttui lukemisen aikana. Lue se uudelleen."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Tämä laite ei ilmoita laitteisto-/ohjelmistotunnistettaan."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Laite vastasi virheellisellä laitteisto-/ohjelmistotunnisteella."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Laite lakkasi vastaamasta ennen kuin sen laitteisto-/ohjelmistotunniste oli luettu. Lue se uudelleen."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Projektiin tallennettu laiteohjelmistoluettelo on vioittunut. Editorin omaa luetteloa käytetään, kunnes luettelo tuodaan uudelleen."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Tämä tiedosto ei sisällä kelvollista laiteohjelmistoluetteloa. Valitse MDT Firmware Update .etsapp tai Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Lue symbolit laitteesta"
 

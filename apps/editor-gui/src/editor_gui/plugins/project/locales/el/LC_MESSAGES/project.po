@@ -3901,6 +3901,30 @@ msgstr "Η πλήρης προεπιλεγμένη βιβλιοθήκη δεν �
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Το έργο άλλαξε κατά την επιλογή βιβλιοθήκης. Εισαγάγετέ την ξανά."
 
+msgid "This is not an MDT device."
+msgstr "Αυτή δεν είναι συσκευή MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Η συσκευή σε αυτήν τη διεύθυνση δεν είναι της MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Η συσκευή άλλαξε κατά την ανάγνωση. Διαβάστε την ξανά."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Αυτή η συσκευή δεν παρέχει την ταυτότητα υλικού/λογισμικού της."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Η συσκευή απάντησε με μη έγκυρη ταυτότητα υλικού/λογισμικού."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Η συσκευή σταμάτησε να απαντά πριν διαβαστεί η ταυτότητα υλικού/λογισμικού της. Διαβάστε την ξανά."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Ο κατάλογος υλικολογισμικού που είναι αποθηκευμένος στο έργο έχει καταστραφεί. Χρησιμοποιείται ο κατάλογος του επεξεργαστή μέχρι να εισαχθεί ξανά κάποιος."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Αυτό το αρχείο δεν περιέχει έγκυρο κατάλογο υλικολογισμικού. Επιλέξτε το MDT Firmware Update .etsapp ή το Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Ανάγνωση συμβόλων από συσκευή"
 

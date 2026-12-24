@@ -3837,6 +3837,30 @@ msgstr "此项目未附带完整的默认符号库。"
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "选择符号库期间项目已更改。请重新导入。"
 
+msgid "This is not an MDT device."
+msgstr "这不是 MDT 设备。"
+
+msgid "The device at this address is not from MDT."
+msgstr "此地址的设备不是 MDT 的产品。"
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "读取期间设备已更改。请重新读取。"
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "此设备不提供其硬件/软件标识。"
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "设备返回了无效的硬件/软件标识。"
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "在读取完硬件/软件标识之前，设备停止了响应。请重新读取。"
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "项目中保存的固件目录已损坏。在重新导入之前，将使用编辑器自带的目录。"
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "此文件不包含有效的固件目录。请选择 MDT Firmware Update 的 .etsapp 或 Firmware.zip。"
+
 msgid "Read Symbols from Device"
 msgstr "从设备读取符号"
 
