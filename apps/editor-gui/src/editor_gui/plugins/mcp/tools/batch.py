@@ -39,7 +39,6 @@ from editor_gui.plugins.mcp.tools.project import (
     resolve_in_scope,
     resolve_parameter_id,
 )
-from editor_gui.plugins.project.extended_copy import MAX_NAME
 from editor_gui.plugins.project.service import DeviceProduct
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import (
@@ -49,6 +48,7 @@ from xknxeditor.proj.core.addressing import (
     parse_ga,
     parse_ia,
 )
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP

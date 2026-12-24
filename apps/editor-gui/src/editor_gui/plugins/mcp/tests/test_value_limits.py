@@ -249,7 +249,31 @@ async def test_names_of_group_addresses_made_for_group_objects(tmp_path: Path) -
         assert done["linked"] == 1
 
 
-async def test_the_window_still_takes_a_longer_name(tmp_path: Path) -> None:
+async def test_an_export_lists_the_names_that_are_too_long(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _new(client, tmp_path)
+        area = project.get_areas()[0]
+        dest = str(tmp_path / "out.knxproj")
+        exported = await _data(client, "project_export_knxproj", dest=dest)
+        assert "long_names" not in exported
+        # As an import stores it.
+        project.rename_area(area.id, area.name, _TOO_LONG)
+        exported = await _data(client, "project_export_knxproj", dest=dest)
+        assert exported["status"] == "exported"
+        assert exported["long_names"] == [
+            {
+                "kind": "area name",
+                "element_id": area.id,
+                "name": _TOO_LONG,
+                "length": 256,
+                "limit": 255,
+            }
+        ]
+        assert "long_names are longer" in exported["warning"]
+
+
+async def test_the_project_itself_still_takes_a_longer_name(tmp_path: Path) -> None:
     mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _new(client, tmp_path)

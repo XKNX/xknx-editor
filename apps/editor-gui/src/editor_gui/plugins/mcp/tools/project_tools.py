@@ -21,7 +21,6 @@ from editor_gui.plugins.mcp.tools.project import (
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
-    MAX_NAME,
     CopyOptionsError,
     ExtendedCopyOptions,
     General,
@@ -30,6 +29,7 @@ from editor_gui.plugins.project.extended_copy import (
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
 from xknxeditor.proj.core.addressing import is_group_address, parse_ga
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
     fit,
