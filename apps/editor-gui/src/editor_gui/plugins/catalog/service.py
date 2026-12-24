@@ -40,6 +40,7 @@ if TYPE_CHECKING:
         ProgramSummary,
     )
     from xknxeditor.catalog.core.hardware import FactoryData
+    from xknxeditor.prod.loader import ParsedMembers
     from xknxeditor.prod.registry import ApplicationFacts
     from xknxeditor.prod.vd import LeftOut
 
@@ -383,11 +384,32 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
     ) -> list[ProductSummary]:
         """Ingest the product data embedded in a ``.knxproj`` (which omits ``Catalog.xml``), so the
         imported project's devices resolve their applications (see :meth:`import_project_archive`).
-        Returns the newly added product versions."""
+        ``parsed`` is what :meth:`parse_project_products` returned for it. Returns the newly added
+        product versions."""
         return self.import_project_archive(
+            path.read_bytes(),
+            cancel=cancel,
+            progress=progress,
+            parsed_share=parsed_share,
+            parsed=parsed,
+        )
+
+    def parse_project_products(
+        self,
+        path: Path,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> ParsedMembers:
+        """Parse the application programs of a ``.knxproj`` that the catalog lacks in helper
+        processes, for :meth:`import_project_products` to store them later. The catalog does not
+        change, so this needs no IO lock and may run beside other work (any thread)."""
+        return self._service.parse_ahead(
             path.read_bytes(),
             cancel=cancel,
             progress=progress,
@@ -401,6 +423,7 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
     ) -> list[ProductSummary]:
         """Ingest product data a project carries (a ``.knxproj``, or the archive of an ``.xknx``
         project's product data): only programs the catalog lacks, or whose product file is gone,
@@ -413,6 +436,7 @@ class CatalogService:
             cancel=cancel,
             progress=progress,
             parsed_share=parsed_share,
+            parsed=parsed,
         )
 
     def import_product_source(
@@ -521,6 +545,7 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
     ) -> list[ProductSummary]:
         """Each product version (product and hardware program) new in the catalog."""
         before = {_version_key(p) for p in self.get_products()}
@@ -542,6 +567,7 @@ class CatalogService:
                 cancel=cancel,
                 progress=progress,
                 parsed_share=parsed_share,
+                parsed=parsed,
             )
         self._forget_products()
         added: dict[tuple[str, str], ProductSummary] = {}

@@ -79,6 +79,9 @@ class BackgroundMixin(Declared):
                 else S.PROGRESS_PROJECT_PRODUCTS,
                 note=S.PROGRESS_PROJECT_PRODUCTS_NOTE,
             )
+            if cancel is not None and cancel.is_set():
+                # Pressed while this was shown, which is not to stay in the place of its text.
+                self.set_progress(None, S.PROGRESS_CANCELLING)
 
         def programs(done: int, total: int) -> None:
             counted[:] = [done, total]
