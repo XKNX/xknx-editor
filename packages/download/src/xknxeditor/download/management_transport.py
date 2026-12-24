@@ -24,6 +24,7 @@ from xknx.telegram import Telegram
 from xknx.telegram.tpci import TAck, TConnect, TDataConnected, TDisconnect, TNak
 
 from .errors import (
+    ConnectionDisturbed,
     ConnectionEndedUnanswered,
     ConnectionNotTaken,
     FrameNotSent,
@@ -283,7 +284,7 @@ class _TransportP2PConnection(P2PConnection):
                         f"Management connection to {self.address} disconnected by the peer."
                     )
                 if ack.sequence_number != sequence:
-                    raise ManagementConnectionError(
+                    raise ConnectionDisturbed(
                         f"{self.address}: received {type(ack).__name__} sequence "
                         f"{ack.sequence_number}, expected ACK sequence {sequence} "
                         f"for {payload_text(payload)}"
@@ -291,12 +292,12 @@ class _TransportP2PConnection(P2PConnection):
                 if isinstance(ack, TNak):
                     if repetition < management.MANAGEMENT_MAX_REPETITIONS:
                         continue
-                    raise ManagementConnectionError(
+                    raise ConnectionDisturbed(
                         f"{self.address}: repeated NAK for sequence {sequence} for {payload_text(payload)}"
                     )
                 return
             if unconfirmed is not None:
-                raise (ManagementConnectionError if sent else FrameNotSent)(
+                raise (ConnectionDisturbed if sent else FrameNotSent)(
                     f"{self.address}: error sending sequence {sequence} for {payload_text(payload)}: "
                     f"{without_keys(str(unconfirmed))}"
                 ) from unconfirmed
@@ -306,7 +307,7 @@ class _TransportP2PConnection(P2PConnection):
                 f"{payload_text(payload)}"
             )
         except (ConfirmationError, CommunicationError) as exc:
-            raise (ManagementConnectionError if sent else FrameNotSent)(
+            raise (ConnectionDisturbed if sent else FrameNotSent)(
                 f"{self.address}: error sending sequence {sequence} for {payload_text(payload)}: "
                 f"{without_keys(str(exc))}"
             ) from exc

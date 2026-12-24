@@ -19,8 +19,11 @@ msgstr "Ni najdenih težav"
 msgid "{device}: no individual address"
 msgstr "{device}: ni fizičnega naslova"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Podvojen fizični naslov {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Podvojen fizični naslov {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (dodatni naslov {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Neveljaven fizični naslov {address} ({device})"

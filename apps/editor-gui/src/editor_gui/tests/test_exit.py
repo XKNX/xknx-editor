@@ -13,10 +13,11 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import main, web
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+from editor_gui.programming_led import Led
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets import dialog
@@ -258,3 +259,119 @@ def test_the_window_asks_the_app_before_it_closes(
     assert ran == [params]
     assert params.callbacks.confirm_exit is app.confirm_exit
     assert dialog.nested_content is app.render_exit_modal
+
+
+def _led_on(app: _App, monkeypatch: pytest.MonkeyPatch, *, answers: bool) -> list[bool]:
+    """The editor has a device's programming LED on, which goes off when the device ``answers``.
+    Returns the attempts."""
+    led = app.connection.programming_led
+    led._led = Led(1, "Actuator", "1.1.9")  # pyright: ignore[reportPrivateUsage]
+    attempts: list[bool] = []
+
+    def stop() -> Led | None:
+        attempts.append(answers)
+        if answers:
+            led.forget()
+        else:
+            led.give_up()
+        return led.led
+
+    monkeypatch.setattr(app.connection, "stop_programming_led", stop)
+    return attempts
+
+
+def test_exit_switches_the_programming_led_off_first(
+    runner_params: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = _App()
+    attempts = _led_on(app, monkeypatch, answers=True)
+    app.exit_from_menu()
+    assert attempts == [True]
+    assert runner_params.app_shall_exit and not app.asked
+
+
+@pytest.mark.usefixtures("context")
+def test_exit_asks_when_the_programming_led_may_stay_on(
+    runner_params: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = _App()
+    _led_on(app, monkeypatch, answers=False)
+    texts: list[str] = []
+    for button, exits in ((1, False), (0, True)):
+        assert not app.app.confirm_exit()
+        with monkeypatch.context() as shown:
+            _click(shown, None)
+            shown.setattr(imgui, "text_wrapped", texts.append)
+            _frames(app)
+        assert set(texts) == {S.EXIT_PROGRAMMING_LED_ON.format(device="1.1.9 Actuator")}
+        assert len(_open_dialogs()) == 1
+        with monkeypatch.context() as answer:
+            _click(answer, button)
+            _frames(app, 1)
+        assert _open_dialogs() == [] and not app.asked
+        assert runner_params.app_shall_exit is exits
+
+
+@pytest.mark.usefixtures("context")
+def test_the_question_goes_away_once_the_programming_led_is_off(
+    runner_params: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = _App()
+    _led_on(app, monkeypatch, answers=False)
+    assert not app.app.confirm_exit()
+    _frames(app)
+    app.connection.programming_led.forget()
+    _frames(app, 1)
+    assert _open_dialogs() == []
+    assert not app.asked and not runner_params.app_shall_exit
+
+
+@pytest.mark.usefixtures("context")
+def test_exit_anyway_during_an_operation_asks_about_the_programming_led_too(
+    runner_params: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = _App()
+    app.wait_for_download()
+    attempts = _led_on(app, monkeypatch, answers=False)
+    assert not app.app.confirm_exit()
+    # The operations come first: nothing is switched before the answer.
+    assert attempts == []
+    _click(monkeypatch, None)
+    _frames(app)
+    _click(monkeypatch, 0)
+    _frames(app, 1)
+    assert attempts == [False]
+    assert not runner_params.app_shall_exit and len(_open_dialogs()) == 1
+    _frames(app, 1)
+    assert runner_params.app_shall_exit and _open_dialogs() == []
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("how", ["ask", "now"])
+def test_stopping_the_browser_ui_asks_about_the_programming_led_too(
+    how: str, runner_params: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hub = SimpleNamespace(exit_request="", pages=0)
+
+    def show_page() -> None:
+        hub.pages += 1
+
+    hub.show_page = show_page
+    monkeypatch.setattr(web, "active_hub", hub)
+    app = _App()
+    app.wait_for_download()
+    attempts = _led_on(app, monkeypatch, answers=False)
+    _click(monkeypatch, None)
+    hub.exit_request = "ask"
+    _frames(app)
+    assert attempts == [] and hub.pages == 1
+    hub.exit_request = how
+    _frames(app)
+    if how == "ask":
+        # Stop once more answers the question about the operations, not the one about the LED.
+        assert attempts == [False] and hub.pages == 2
+        assert not runner_params.app_shall_exit
+        hub.exit_request = "ask"
+        _frames(app)
+    # A signal does not wait for answers.
+    assert runner_params.app_shall_exit

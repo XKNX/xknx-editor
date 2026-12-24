@@ -26,6 +26,7 @@ from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.errors import (
     AddressInUseError,
     AddressUsedByOtherDevice,
+    ConnectionDisturbed,
     DeviceBusyError,
     ImageError,
     InterfaceNotConfirming,
@@ -395,7 +396,7 @@ async def test_a_device_that_refuses_every_frame_keeps_its_address() -> None:
         if isinstance(telegram.tpci, tpci.TDataConnected):
             bus.answer(tpci.TNak(telegram.tpci.sequence_number))
 
-    with pytest.raises(ManagementConnectionError, match="repeated NAK"):
+    with pytest.raises(ConnectionDisturbed, match="repeated NAK"):
         await _download(_Bus(refuse))
 
 

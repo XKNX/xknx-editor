@@ -43,7 +43,11 @@ class HealthStrings:
 
     @property
     def HEALTH_DUPLICATE_ADDRESS(self) -> str:
-        return _("Duplicate individual address {address} ({device})")
+        return _("Duplicate individual address {address}: {devices}")
+
+    @property
+    def HEALTH_ADDITIONAL_ADDRESS(self) -> str:
+        return _("{device} (additional address {index})")
 
     @property
     def HEALTH_INVALID_ADDRESS(self) -> str:

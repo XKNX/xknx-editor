@@ -18,7 +18,7 @@ from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     SerialNumberDeclined,
-    SerialNumberMismatchError,
+    SerialNumberDiffers,
     SerialNumberTakenOver,
 )
 from xknxeditor.download.mask_check import IncompatibleMaskVersion
@@ -201,8 +201,10 @@ async def test_another_device_stops_the_download_without_anyone_to_ask(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     device = _Device()
-    with pytest.raises(SerialNumberMismatchError) as error:
+    with pytest.raises(SerialNumberDiffers) as error:
         await _download(monkeypatch, device, project_serial_number=_STORED)
+    assert error.value.found == bytes.fromhex("00FA12345678")
+    assert error.value.stored == bytes.fromhex("00FA0A0B0C0D")
     assert "00FA12345678" in str(error.value) and "00FA0A0B0C0D" in str(error.value)
     assert _writes(device) == []
 

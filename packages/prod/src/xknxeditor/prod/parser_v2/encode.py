@@ -19,9 +19,15 @@ from collections.abc import (
     Sequence,
 )
 from functools import lru_cache
+from itertools import accumulate
 from typing import NamedTuple
 
-from xknxeditor.namespaces.intermediate import ApplicationProgram, ModuleDef
+from xknxeditor.namespaces.intermediate import (
+    ApplicationProgram,
+    Module,
+    ModuleDef,
+    Repeat,
+)
 from xknxeditor.namespaces.intermediate.application_program_static_t_parameters_parameter import (
     ApplicationProgramStaticParametersParameter,
 )
@@ -96,10 +102,12 @@ from xknxeditor.namespaces.intermediate.segment_base_t import SegmentBase
 from xknxeditor.namespaces.intermediate.union_parameter_t import UnionParameter
 
 from ..errors import EncodingError
+from ._name import apply_text_args
 from .application_indexer import ApplicationIndexer
 from .ip_text import parse_ip_address
 from .state import GlobalState, ModuleState
 from .text_encoding import text_parameter_encoding
+from .ui import UiParameter, resolve_widget
 
 log = logging.getLogger(__name__)
 # Out-of-range values already reported, (value, id of its type), so a repeated encode stays quiet.
@@ -1516,12 +1524,14 @@ def collect_writes(
     state: GlobalState | None = None,
     *,
     inactive_ranges: bool = False,
+    modules: bool = True,
 ) -> Writes:
     """Gather every parameter write into a Writes bundle, split into mem and prop.
 
     With ``inactive_ranges``, an application downloading invisible parameters as
     ``Background`` also yields the ranges of inactive parameters, marked ``keep``, those
     of union members hidden beside a shown one included.
+    Without ``modules`` those of the module instances are left out.
     """
     out = Writes()
     s = app.static
@@ -1605,7 +1615,7 @@ def collect_writes(
                         item, ApplicationProgramStaticParametersParameter
                     ):
                         collect(item, out)
-    if state is not None:
+    if state is not None and modules:
         for ms in state.module_children():
             _collect_module_writes(ms, idx, out, behavior, keep)
     return out
@@ -1880,6 +1890,345 @@ def build_memory_param_map(
         for b in range(start_bit // 8, end_bit // 8 + 1):
             seg_map[b] = (w.param_id, w.value)
     return maps
+
+
+class WrittenField(NamedTuple):
+    """The field a download writes a parameter's value to (see :class:`WrittenFields`)."""
+
+    write: MemWrite | PropWrite
+    # The param-refs of the parameter, those of a module instance qualified with it.
+    ref_ids: tuple[str, ...]
+    # What the placeholders in the parameter's texts stand for in its scope.
+    arguments: Mapping[str, str]
+    # The bits of the whole field, and the leading ones the value fills (fewer for RawData).
+    size_in_bit: int
+    written_bits: int
+
+    @property
+    def start_bit(self) -> int:
+        """The field's first bit, counted from the start of its segment or property."""
+        return self.write.offset * 8 + self.write.bit_offset
+
+    @property
+    def property_key(self) -> TypedPropertyKey | None:
+        """The property the field is in, keyed as by :func:`encode_to_typed_properties`;
+        ``None`` for one in memory."""
+        w = self.write
+        if isinstance(w, MemWrite):
+            return None
+        return (w.object_index, w.object_type, w.property_id, w.occurrence)
+
+
+def _placed_modules(dynamic: object) -> Iterator[tuple[Module, bool]]:
+    """Every Module the tree ``dynamic`` can place, whatever is selected, and whether that
+    depends on a parameter (a choose, or a Repeat with a parameter for its count)."""
+    walking: list[tuple[object, bool]] = [(dynamic, False)]
+    while walking:
+        elem, selected = walking.pop()
+        if isinstance(elem, Module):
+            yield elem, selected
+            continue
+        for when in getattr(elem, "when", None) or ():
+            walking.extend((child, True) for child in when.choice)
+        selected = selected or (
+            isinstance(elem, Repeat) and bool(elem.parameter_ref_id)
+        )
+        walking.extend(
+            (child, selected) for child in getattr(elem, "choice", None) or ()
+        )
+
+
+class SharedPlaces:
+    """Which places in memory and in properties an application can store several parameters at:
+    the members of a union, and parameters or modules it uses instead of one another without a
+    union. Worked out from every module the application can place, with the offsets its
+    arguments give; the same parameter of two instances at one place counts as one.
+
+    An address an Allocator gives depends on the modules placed before. Where different
+    modules take theirs from one Allocator, not all of them always, every parameter placed by
+    it counts as shared."""
+
+    def __init__(self, app: ApplicationProgram, idx: ApplicationIndexer) -> None:
+        self._idx = idx
+        users: dict[str, set[str]] = {}
+        selected: set[str] = set()
+        trees = [app.dynamic, *(md.dynamic for md in idx.module_defs.values())]
+        for tree in trees:
+            for module, depends in _placed_modules(tree):
+                for arg in module.choice:
+                    if isinstance(arg, ModuleNumericArg) and arg.allocator_ref_id:
+                        users.setdefault(arg.allocator_ref_id, set()).add(module.ref_id)
+                        if depends:
+                            selected.add(arg.allocator_ref_id)
+        self._mixed = {a for a in selected if len(users[a]) > 1}
+        # The parameters at an address of such an Allocator.
+        self._allocated: set[str] = set()
+        # By address space the first and the end bit of each parameter's fields, with its id.
+        self._fields: dict[object, set[tuple[int, int, str]]] = {}
+        referenced = _refs_of_parameters(idx)
+        own = Writes()
+        if app.static.parameters is not None:
+            for item in app.static.parameters.choice:
+                if isinstance(item, ApplicationProgramStaticParametersParameter):
+                    _collect_param(item, {}, None, own)
+                else:
+                    _collect_union(
+                        item, {up.id: up.value for up in item.parameter}, None, own
+                    )
+        self._add(own, referenced)
+        placed: set[tuple[object, ...]] = set()
+        # The trees with the numeric arguments of the module they are in: the value, None when
+        # it is not known, and whether an Allocator in ``_mixed`` gives it.
+        walking: list[tuple[object, dict[str, tuple[int | None, bool]]]] = [
+            (app.dynamic, {})
+        ]
+        while walking:
+            tree, outer = walking.pop()
+            for module, _depends in _placed_modules(tree):
+                arguments = {
+                    arg.ref_id: self._argument(arg, outer)
+                    for arg in module.choice
+                    if isinstance(arg, ModuleNumericArg)
+                }
+                key = (module.ref_id, *sorted(arguments.items(), key=lambda a: a[0]))
+                md = idx.module_defs.get(module.ref_id)
+                if md is None or key in placed:
+                    continue
+                placed.add(key)
+                self._place(md, arguments, referenced)
+                walking.append((md.dynamic, arguments))
+        self._sorted = {space: sorted(fields) for space, fields in self._fields.items()}
+        self._reach = {
+            space: list(accumulate((end for _, end, _ in fields), max))
+            for space, fields in self._sorted.items()
+        }
+
+    def _argument(
+        self, arg: ModuleNumericArg, outer: Mapping[str, tuple[int | None, bool]]
+    ) -> tuple[int | None, bool]:
+        base, mixed = (
+            outer.get(arg.base_value, (0, False))
+            if arg.base_value is not None
+            else (0, False)
+        )
+        if arg.allocator_ref_id is not None:
+            return None, mixed or arg.allocator_ref_id in self._mixed
+        return (None if base is None else (arg.value or 0) + base), mixed
+
+    def _place(
+        self,
+        md: ModuleDef,
+        arguments: Mapping[str, tuple[int | None, bool]],
+        referenced: Mapping[str, list[str]],
+    ) -> None:
+        if md.static.parameters is None:
+            return
+        scope = ModuleState(
+            md.id,
+            {
+                ref_id: ModuleNumericArg(ref_id=ref_id, value=value)
+                for ref_id, (value, _mixed) in arguments.items()
+            },
+            ref_id=md.id,
+        )
+        mixed = {ref_id for ref_id, (_value, by_mixed) in arguments.items() if by_mixed}
+        writes = Writes()
+        for item in md.static.parameters.choice:
+            parameter = isinstance(item, ModuleDefStaticParametersParameter)
+            if getattr(item.choice, "base_offset", None) in mixed:
+                self._allocated.update(
+                    [item.id] if parameter else (up.id for up in item.parameter)
+                )
+            elif parameter:
+                _collect_param(item, {}, scope, writes)
+            else:
+                members = {up.id: up.value for up in item.parameter}
+                _collect_union(item, members, scope, writes)
+        self._add(writes, referenced)
+
+    def _add(self, writes: Writes, referenced: Mapping[str, list[str]]) -> None:
+        for w in (*writes.mem, *writes.prop):
+            pt = self._idx.parameter_types.get(w.parameter_type)
+            in_memory = isinstance(w, MemWrite)
+            size = (
+                type_size_in_bit(pt.choice, for_property=not in_memory)
+                if pt is not None
+                else None
+            )
+            if not size or w.param_id not in referenced:
+                continue
+            start = w.offset * 8 + w.bit_offset
+            self._fields.setdefault(_space_of(w), set()).add(
+                (start, start + size, w.param_id)
+            )
+
+    def shared(self, field: WrittenField) -> bool:
+        """Whether another parameter can be stored over bits of ``field``."""
+        own = field.write.param_id
+        if own in self._allocated:
+            return True
+        space = _space_of(field.write)
+        fields, reach = self._sorted.get(space, []), self._reach.get(space, [])
+        start, end = field.start_bit, field.start_bit + field.size_in_bit
+        at = bisect_left(fields, (end,)) - 1
+        while at >= 0 and reach[at] > start:
+            _first, last, other = fields[at]
+            if last > start and other != own:
+                return True
+            at -= 1
+        return False
+
+
+def _space_of(w: MemWrite | PropWrite) -> object:
+    """The address space ``w`` writes to: its code segment, or its property."""
+    if isinstance(w, MemWrite):
+        return w.seg_id
+    return (w.object_index, w.object_type, w.property_id, w.occurrence)
+
+
+class WrittenFields:
+    """Every field a download writes a parameter's value to, in the order it writes them (where
+    fields share bits, the later one holds them), and what tells the value of bits read from
+    one. It stays as the parameters were when it was made, whatever is edited later."""
+
+    def __init__(
+        self,
+        app: ApplicationProgram,
+        idx: ApplicationIndexer,
+        overrides: dict[str, str],
+        state: GlobalState,
+        text_encoding: str | None = None,
+    ) -> None:
+        self._app = app
+        self._idx = idx
+        self._little_endian = _program_little_endian(app)
+        self._text_encoding = text_encoding or text_parameter_encoding(app)
+        refs_of = _refs_of_parameters(idx)
+        ends = {sid: len(segment_seed(s)) * 8 for sid, s in idx.code_segments.items()}
+        fields: list[WrittenField] = []
+
+        def add(
+            writes: Iterable[MemWrite | PropWrite],
+            qualify: Callable[[str], str] | None,
+            arguments: Mapping[str, str],
+        ) -> None:
+            for w in writes:
+                pt = idx.parameter_types.get(w.parameter_type)
+                if pt is None or _no_value(pt.choice, w.value):
+                    continue
+                in_memory = isinstance(w, MemWrite)
+                size = type_size_in_bit(pt.choice, for_property=not in_memory)
+                if not size:
+                    continue
+                written = (
+                    _written_width_in_bit(pt.choice, w.value) if in_memory else size
+                )
+                written = written or size
+                if isinstance(w, MemWrite) and (
+                    w.offset * 8 + w.bit_offset + written > ends.get(w.seg_id, 0)
+                ):
+                    # Past its segment's end: left out by the download (see _write_param).
+                    continue
+                refs = refs_of.get(w.param_id, [])
+                fields.append(
+                    WrittenField(
+                        w,
+                        tuple(refs if qualify is None else map(qualify, refs)),
+                        arguments,
+                        size,
+                        written,
+                    )
+                )
+
+        own = collect_writes(app, idx, overrides, state, modules=False)
+        add((*own.mem, *own.prop), None, {})
+        behavior = download_behavior(app)
+
+        def visit(scope: ModuleState) -> None:
+            mem, prop = _collect_scope_writes(scope, idx, Writes(), behavior)
+            add((*mem, *prop), scope.qualify, dict(scope.get_arg_defaults()))
+            for child in scope.module_children():
+                visit(child)
+
+        for child in state.module_children():
+            visit(child)
+        self.fields = tuple(fields)
+
+    def encoded(self, field: WrittenField) -> int | None:
+        """The bits the download writes for ``field`` (its leading ``written_bits``), ``None``
+        for a value its type cannot hold."""
+        w = field.write
+        tc = self._idx.parameter_types[w.parameter_type].choice
+        try:
+            encoded = _encode_value(
+                w.value,
+                field.size_in_bit,
+                tc,
+                little_endian=self._little_endian,
+                for_property=isinstance(w, PropWrite),
+                text_encoding=self._text_encoding,
+            )
+        except (EncodingError, ValueError):
+            return None
+        if encoded is None:
+            return None
+        encoded &= (1 << field.size_in_bit) - 1
+        return encoded >> (field.size_in_bit - field.written_bits)
+
+    def decoded(self, field: WrittenField, raw: int) -> str | None:
+        """The value the bits ``raw`` of the whole ``field`` stand for, ``None`` when they are
+        no value of its type or the value cannot be told from them."""
+        w = field.write
+        try:
+            return _decode_value(
+                raw,
+                field.size_in_bit,
+                self._idx.parameter_types[w.parameter_type].choice,
+                little_endian=self._little_endian,
+                text_encoding=self._text_encoding,
+                for_property=isinstance(w, PropWrite),
+            )
+        except (EncodingError, ValueError):
+            return None
+
+    def fits(self, field: WrittenField, value: str) -> bool:
+        """Whether ``value`` fills no more bits of ``field`` than the ``written_bits``."""
+        tc = self._idx.parameter_types[field.write.parameter_type].choice
+        width = _written_width_in_bit(tc, value)
+        return width is not None and width <= field.written_bits
+
+    def shares_memory(self, field: WrittenField) -> bool:
+        """Whether the application can store other settings at the same place (see
+        :class:`SharedPlaces`): a device set up otherwise holds another setting's value
+        there."""
+        places = self._idx.shared_places
+        if places is None:
+            places = self._idx.shared_places = SharedPlaces(self._app, self._idx)
+        return places.shared(field)
+
+    def ui_parameter(self, field: WrittenField) -> UiParameter:
+        """The parameter of ``field`` as the parameter view would show it, for one it does not
+        show: with its name where it has no text."""
+        parameter = self._idx.parameters[field.write.param_id]
+        refs = [
+            self._idx.parameter_refs[ref_id]
+            for ref_id in _refs_of_parameters(self._idx).get(parameter.id, [])
+        ]
+
+        def text(own: str | None, of_refs: Iterable[str | None]) -> str:
+            found = next(filter(None, (*of_refs, own)), "")
+            return apply_text_args(found, field.arguments).strip()
+
+        return UiParameter(
+            ref_id=field.ref_ids[0] if field.ref_ids else parameter.id,
+            label=text(parameter.text, (ref.text for ref in refs)) or parameter.name,
+            value=field.write.value,
+            widget=resolve_widget(
+                self._idx.parameter_types[field.write.parameter_type]
+            ),
+            suffix=text(parameter.suffix_text, (ref.suffix_text for ref in refs))
+            or None,
+        )
 
 
 def written_parameter_cells(

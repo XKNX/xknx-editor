@@ -1976,3 +1976,6 @@ msgstr "Nem lett mentve mint {path}: a projektet időközben bezárták, vagy eg
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nem lett exportálva a(z) {path} helyre: a projektet időközben bezárták, vagy egy másikat nyitottak meg."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {device}. Ha most kilép, a LED világítva maradhat, és a készülék átveheti a következő kiosztott fizikai címet."

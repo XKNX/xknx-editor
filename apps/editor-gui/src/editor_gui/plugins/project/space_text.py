@@ -4,6 +4,7 @@ cannot go somewhere."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from editor_gui.plugins.project.strings import S
@@ -19,21 +20,30 @@ from xknxeditor.proj.core.space_rules import (
 )
 
 if TYPE_CHECKING:
-    from xknxeditor.proj.core.service import SpaceInfo
+    from xknxeditor.proj.core.service import (
+        FunctionGroupAddressInfo,
+        FunctionInfo,
+        SpaceInfo,
+        TradeInfo,
+    )
+
+
+# Each text is looked up only when needed: the Buildings tree asks for one per row and frame.
+_SPACE_TYPE_NAMES: dict[str, Callable[[], str]] = {
+    BUILDING: lambda: S.SPACES_TYPE_BUILDING,
+    BUILDING_PART: lambda: S.SPACES_TYPE_BUILDINGPART,
+    FLOOR: lambda: S.SPACES_TYPE_FLOOR,
+    STAIRWAY: lambda: S.SPACES_TYPE_STAIRWAY,
+    ROOM: lambda: S.SPACES_TYPE_ROOM,
+    CORRIDOR: lambda: S.SPACES_TYPE_CORRIDOR,
+    CABINET: lambda: S.SPACES_TYPE_DISTRIBUTION,
+}
 
 
 def space_type_name(space_type: str) -> str:
     """The name of a type ("Floor"), translated; an unknown type as it is."""
-    names = {
-        BUILDING: S.SPACES_TYPE_BUILDING,
-        BUILDING_PART: S.SPACES_TYPE_BUILDINGPART,
-        FLOOR: S.SPACES_TYPE_FLOOR,
-        STAIRWAY: S.SPACES_TYPE_STAIRWAY,
-        ROOM: S.SPACES_TYPE_ROOM,
-        CORRIDOR: S.SPACES_TYPE_CORRIDOR,
-        CABINET: S.SPACES_TYPE_DISTRIBUTION,
-    }
-    return names.get(space_type, space_type)
+    name = _SPACE_TYPE_NAMES.get(space_type)
+    return name() if name is not None else space_type
 
 
 def space_label(space: SpaceInfo) -> str:
@@ -42,6 +52,29 @@ def space_label(space: SpaceInfo) -> str:
     if space.number:
         label = f"{label} ({space.number})"
     return label
+
+
+def trade_label(trade: TradeInfo) -> str:
+    """A trade as the tree lists it: its number, then its name."""
+    return f"{trade.number} {trade.name}".strip() or S.TRADES_DEFAULT
+
+
+def function_label(function: FunctionInfo) -> str:
+    """The name of a function, else what it is used for or its type."""
+    return function.name or function.usage_text or function.function_type
+
+
+def function_text(function: FunctionInfo) -> str:
+    """A function as the tree lists it: its name, then its type in brackets."""
+    return (
+        f"ƒ {function_label(function)}  [{function_type_label(function.function_type)}]"
+    )
+
+
+def function_link_text(ref: FunctionGroupAddressInfo) -> str:
+    """A group address of a function as the tree lists it: its address, name and role."""
+    role = f"  ({ref.role})" if ref.role else ""
+    return f"{ref.text}  {ref.name}".strip() + role
 
 
 def add_item_text(space_type: str) -> str:
@@ -74,26 +107,30 @@ def add_title(space_type: str) -> str:
 DEFAULT_FUNCTION_TYPE = "FT-1"
 
 
+# In the order of knx_master.xml.
+_FUNCTION_TYPE_LABELS: dict[str, Callable[[], str]] = {
+    "FT-0": lambda: S.SPACES_FN_TYPE_CUSTOM,
+    "FT-1": lambda: S.SPACES_FN_TYPE_SWITCH,
+    "FT-6": lambda: S.SPACES_FN_TYPE_DIM,
+    "FT-7": lambda: S.SPACES_FN_TYPE_SUN_PROTECTION,
+    "FT-8": lambda: S.SPACES_FN_TYPE_HEATING_SWITCHING,
+    "FT-9": lambda: S.SPACES_FN_TYPE_HEATING_CONTINUOUS,
+    "FT-10": lambda: S.SPACES_FN_TYPE_SOCKET,
+}
+
+
 def function_type_presets() -> list[tuple[str, str]]:
     """(label, KNX FunctionType code) for the type picker: every current (non-deprecated) type
     of knx_master.xml, in its order; role stays free text since group addresses are accepted
     without one."""
-    return [
-        (S.SPACES_FN_TYPE_CUSTOM, "FT-0"),
-        (S.SPACES_FN_TYPE_SWITCH, "FT-1"),
-        (S.SPACES_FN_TYPE_DIM, "FT-6"),
-        (S.SPACES_FN_TYPE_SUN_PROTECTION, "FT-7"),
-        (S.SPACES_FN_TYPE_HEATING_SWITCHING, "FT-8"),
-        (S.SPACES_FN_TYPE_HEATING_CONTINUOUS, "FT-9"),
-        (S.SPACES_FN_TYPE_SOCKET, "FT-10"),
-    ]
+    return [(label(), code) for code, label in _FUNCTION_TYPE_LABELS.items()]
 
 
 def function_type_label(code: str) -> str:
     """The text of a function type (a KNX FunctionType code)."""
-    for label, c in function_type_presets():
-        if c == code:
-            return label
+    label = _FUNCTION_TYPE_LABELS.get(code)
+    if label is not None:
+        return label()
     return code or S.SPACES_FN_TYPE_CUSTOM
 
 

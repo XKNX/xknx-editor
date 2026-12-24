@@ -18,7 +18,11 @@ from xknx.telegram.apci import (
 )
 
 from xknxeditor.download.data_secure import SECURE_APDU_OVERHEAD
-from xknxeditor.download.errors import DownloadError, InsufficientApduLength
+from xknxeditor.download.errors import (
+    InsufficientApduLength,
+    ToolKeyNotTaken,
+    TooManyEntries,
+)
 from xknxeditor.download.image import DownloadImage
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.secure_config import (
@@ -350,7 +354,7 @@ async def test_a_refused_tool_key_does_not_count_as_loaded(
         ],
         object_types=device.object_types,
     )
-    with pytest.raises(DownloadError, match="did not take its new Tool Key"):
+    with pytest.raises(ToolKeyNotTaken, match="did not take its new Tool Key"):
         await runner.run()
     assert manager.changes == [_TOOL_KEY]
     assert not runner.tool_key_loaded
@@ -421,7 +425,6 @@ def test_p2p_only_device_has_tables() -> None:
 
 
 def test_security_tables_must_fit_the_device() -> None:
-    from xknxeditor.download.errors import ImageError
     from xknxeditor.download.image import (
         _validate_security_capacity,  # pyright: ignore[reportPrivateUsage]
     )
@@ -442,7 +445,7 @@ def test_security_tables_must_fit_the_device() -> None:
     tables = _tables()  # two group keys
     _validate_security_capacity(application(2), tables)
     _validate_security_capacity(application(0), tables)  # not declared: not checked
-    with pytest.raises(ImageError, match="Group Key Table has 2 entries"):
+    with pytest.raises(TooManyEntries, match="Group Key Table has 2 entries"):
         _validate_security_capacity(application(1), tables)
 
 

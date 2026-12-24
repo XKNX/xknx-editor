@@ -54,6 +54,8 @@ def _bus_operation_names() -> dict[str, str]:
     return {
         "test": S.BTN_EVAL_DEVICE,
         "restart": S.BTN_RESTART_DEVICE,
+        "programming_led_on": S.BTN_PROGRAMMING_LED_ON,
+        "programming_led_off": S.BTN_PROGRAMMING_LED_OFF,
         "reset": S.RESET_POPUP_TITLE,
         "dali": S.EDITOR_TAB_DALI,
         "gira_dali": S.EDITOR_TAB_GIRA_DALI,

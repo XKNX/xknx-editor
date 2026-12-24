@@ -1925,3 +1925,6 @@ msgstr "Не збережено як {path}: тим часом проєкт бу
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Не експортовано до {path}: тим часом проєкт було закрито або відкрито інший."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} не підтвердив, що його світлодіод програмування згас. Якщо вийти зараз, він може світитися далі, і пристрій може прийняти наступну індивідуальну адресу, яку буде призначено."

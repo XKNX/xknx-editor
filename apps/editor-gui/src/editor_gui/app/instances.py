@@ -327,12 +327,21 @@ class InstancesMixin(Declared):
             self._operations.program_queue, self._connection_service
         )
 
+    def _programming_led_left_on(self) -> str | None:
+        """The device that did not confirm that its programming LED went off."""
+        led = self._connection_service.programming_led.led
+        return led.label if led is not None and led.unconfirmed else None
+
     def _ask_before_exit(self) -> bool:
-        """Whether the app may exit now; else the question opens in the next frame. No imgui
-        here."""
+        """Whether the app may exit now; else the question opens in the next frame. A programming
+        LED that is on goes off before, and is asked about when it does not. No imgui here."""
         if self._ending_since is not None:
             return False  # exits by itself
-        if not self._operations_pending() and not _tasks_to_ask_about():
+        if (
+            not self._operations_pending()
+            and not _tasks_to_ask_about()
+            and self._connection_service.stop_programming_led() is None
+        ):
             return True
         self._exit_requested = True
         # Asked from the Dock or the taskbar, the window may be minimized.
@@ -400,6 +409,16 @@ class InstancesMixin(Declared):
             # Asked again while it waits for the tasks: it does not any longer.
             self._ending_since = float("-inf")
             return
+        if (
+            how != "now"
+            and self._exit_requested
+            and self._programming_led_left_on() is None
+            and self._connection_service.stop_programming_led() is not None
+        ):
+            # The question was not about the programming LED yet: it is now.
+            if hub.show_page is not None:
+                hub.show_page()
+            return
         # The second click on Stop answers the question the first one asked.
         if how == "now" or self._exit_requested:
             update = self._take_finish_update()
@@ -412,9 +431,9 @@ class InstancesMixin(Declared):
             hub.show_page()
 
     def render_exit_modal(self) -> None:
-        """The question before an exit that would cut bus operations or tasks off, until it is
-        answered or the last of them has ended; then, after Exit Anyway, what is waited for.
-        Called after the app's windows and at the end of every dialog (``dialog.nested_content``):
+        """The question before an exit that would cut bus operations or tasks off or leave a
+        programming LED on, until it is answered or none of that is so any more; then, after Exit
+        Anyway, what is waited for. Called after the app's windows and at the end of every dialog (``dialog.nested_content``):
         it opens inside the topmost one, which stays open below it."""
         self._take_web_exit_request()
         self._go_on_ending()
@@ -422,7 +441,8 @@ class InstancesMixin(Declared):
         operations = self._operations_pending()
         tasks = _tasks_to_ask_about()
         ending = self._ending_since is not None
-        pending = operations or bool(tasks)
+        led = self._programming_led_left_on()
+        pending = operations or bool(tasks) or led is not None
         if self._exit_requested and not pending:
             self._exit_requested = False
             update = self._take_finish_update()
@@ -441,6 +461,8 @@ class InstancesMixin(Declared):
             busy_bar("##exit-ending", imgui.ImVec2(-1, 0))
             end_dialog()
             return
+        if led is not None:
+            imgui.text_wrapped(S.EXIT_PROGRAMMING_LED_ON.format(device=led))
         if operations:
             imgui.text_wrapped(S.EXIT_PENDING_TEXT)
             imgui.spacing()
@@ -457,6 +479,13 @@ class InstancesMixin(Declared):
         clicked = dialog_buttons(S.EXIT_ANYWAY, S.EXIT_KEEP_WORKING)
         if imgui.is_window_appearing():
             # The Enter that chose File > Exit in this frame does not answer the question.
+            clicked = None
+        if (
+            clicked == 0
+            and led is None
+            and self._connection_service.stop_programming_led() is not None
+        ):
+            # Asked again, now about the LED.
             clicked = None
         if clicked is not None or not pending:
             self._exit_requested = False

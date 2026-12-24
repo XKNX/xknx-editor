@@ -19,8 +19,11 @@ msgstr "問題は見つかりませんでした"
 msgid "{device}: no individual address"
 msgstr "{device}：個別アドレスがありません"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "個別アドレス {address} が重複しています（{device}）"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "個別アドレス {address} が重複しています：{devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device}（追加アドレス {index}）"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "個別アドレス {address} が無効です（{device}）"

@@ -637,3 +637,78 @@ msgstr "无法写入文件：{error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "设备 {device} 正在排队等待编程或正在编程。请等待编程完成或取消操作。"
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "未连接到总线。请先在“网关”菜单中连接。"
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "未向总线写入任何内容，因为“阻止写入总线”已开启（配置 > 连接）。"
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "编辑器目前只能读取此 DALI 网关。未向其写入任何内容。"
+
+msgid "The operation was not started, because the project was closed."
+msgstr "由于项目已关闭，操作未启动。"
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "总线上正在执行另一个操作。请在其结束后重试。"
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} 没有物理地址。请先为其分配一个。"
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "缺少 {device} 当前的物理地址。请先输入。"
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} 只能使用厂家插件进行编程。"
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "仅对物理地址的编程无法测试。"
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "由于无法准备到设备的路径，操作未启动：{error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "已加载的密钥环中没有 {device} 的密钥，因此在不使用 KNX Secure 的情况下访问该设备。如果该设备已进行安全调试，请先加载其密钥环。"
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "值未发送到 {address}：没有经过安全调试的设备可以发送它。请先调试一个向此地址发送的设备。"
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "未读取 {address}：没有经过安全调试的设备可以发送请求。请先调试一个向此地址发送的设备。"
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "设备 {sender} 未将安全报文发送到 {address}：{error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "报文已损坏，未发送。"
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "未发送任何内容，因为该组地址受保护（配置 > 连接）。"
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "接口未确认该报文。请检查与总线的连接。"
+
+msgid "The telegram was not sent: {error}"
+msgstr "报文未发送：{error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "DALI 网关 {address} 未保留所有写入的内容。请重复该操作。"
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "未设置网关地址。请输入一个地址，或在“网关”菜单中选择接口。"
+
+msgid "Could not connect to {target}: {error}"
+msgstr "无法连接到 {target}：{error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "在网络中未找到 KNX 接口。请检查其是否已开启，或在“网关”菜单中输入其地址。"
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "搜索 KNX 接口失败：{error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "USB 接口 {interface} 未插入。请将其插入或选择其他连接。"
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} 不是组地址，未受保护。请在 配置 > 连接 中更正受保护的组地址。"
