@@ -4,6 +4,7 @@ from unittest.mock import AsyncMock, Mock
 from xml.etree import ElementTree as ET
 
 import pytest
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
 from editor_gui.programming_dali import (
     finish_dali_replacement,
@@ -276,6 +277,7 @@ async def test_panel_replacement_keeps_guard_and_saves_when_hidden(changed):
     current, _, _ = fixture(0, 1)
     project = SimpleNamespace(
         generation=1,
+        dali_lamps=LampNumbers(),
         find_device_by_node_id=lambda _: current,
         persist_dali_backup=Mock(),
     )
@@ -313,7 +315,7 @@ async def test_wrong_commissioner_is_rejected_before_replacement():
 
 def test_replacement_rejected_by_queue_releases_panel():
     device, _, _ = fixture()
-    project = SimpleNamespace(generation=1)
+    project = SimpleNamespace(generation=1, dali_lamps=LampNumbers())
     panel = DaliCommissioningPanel(
         Mock(side_effect=ValueError("changed while queued")),
         _project=project,

@@ -526,6 +526,15 @@ class SecurityMixin(Declared):
             return frozenset()
         return frozenset(self._svc.secure_commissioned_devices(self._pid))
 
+    @io_guarded(frozenset)
+    @revision_cached
+    def loaded_key_ids(self) -> frozenset[int]:
+        """The devices that hold a Tool Key of the project (loaded by a secure download), by node
+        id: deleting one deletes the only key it can be reached with."""
+        if self._pid is None:
+            return frozenset()
+        return frozenset(self._svc.loaded_key_devices(self._pid))
+
     def secure_commissioning_of(self, node_id: int) -> bool:
         """Whether the device with ``node_id`` is commissioned securely."""
         return self._pid is not None and self._svc.secure_commissioning(

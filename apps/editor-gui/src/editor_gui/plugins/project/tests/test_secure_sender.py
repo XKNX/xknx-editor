@@ -172,6 +172,20 @@ def test_an_internal_bus_interface_follows_the_application(
     assert context.interface_secure(device, "M-1_A-1_BI-1", stored) is secure
 
 
+def test_the_same_product_is_the_same_hardware_and_application() -> None:
+    """What is asked once per product (couplers, bus interfaces) depends on both."""
+    context = _ProductSecurity(cast(Any, SimpleNamespace()))
+
+    def product(hardware: str | None, application: str | None) -> object:
+        device = SimpleNamespace(
+            hardware2program_ref_id=hardware, application_program_ref_id=application
+        )
+        return context.product(cast(Any, device))
+
+    assert product("H", "A") == product("H", "A")
+    assert len({product("H", "A"), product("H", "B"), product("I", "A")}) == 3
+
+
 class _Unloadable:
     """An application whose program must not be loaded (its digest is cached)."""
 

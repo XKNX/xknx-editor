@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import threading
 from collections.abc import Awaitable, Callable
@@ -9,6 +10,7 @@ from concurrent.futures import Future
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
+from editor_gui.identifying import Identifies
 from xknxeditor.dali.siemens_dali2 import (
     ColorTemperatureState,
     GearState,
@@ -49,6 +51,7 @@ class GuardedOperation:
     project: ProjectService
     target: Target
     execute: Callable[[Programmer], Awaitable[Result]]
+    identifies: Identifies | None = None
 
     def validate_device(self, device: Device) -> None:
         from editor_gui.plugins.project.strings import S
@@ -143,6 +146,18 @@ class Operation:
     @property
     def writes(self) -> bool:
         return self.action != "read"
+
+    @property
+    def identifies(self) -> Identifies | None:
+        """What the operation leaves blinking. The older gateways only blink while it runs."""
+        what = (self.line, self.sensors, self.address)
+        if self.action == "stop":
+            return Identifies(stops=(what,))
+        if self.action != "blink":
+            return None
+        if self.legacy:
+            return Identifies(until_canceled=True)
+        return Identifies(starts={what: dataclasses.replace(self, action="stop")})
 
     async def __call__(self, programmer: Programmer) -> Result:
         commissioner = SiemensDali2Commissioner(programmer, self.line)
