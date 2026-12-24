@@ -2426,6 +2426,15 @@ msgstr "Kanal {n}"
 msgid "Program DCA State"
 msgstr "Programiraj stanje DCA"
 
+msgid "Program DCA State…"
+msgstr "Programiraj stanje DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programiram {device}? Konfiguracija DALI v napravi se zamenja s tisto, ki je shranjena v projektu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt se je spremenil, medtem ko je bilo vprašanje odprto. Nič ni bilo programirano. Poskusite znova."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Pošlje nastavitve naprav DALI prehodu kot vrednosti lastnosti."
 

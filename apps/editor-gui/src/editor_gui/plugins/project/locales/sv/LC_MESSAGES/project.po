@@ -2393,6 +2393,15 @@ msgstr "Applikationen har inga statiska parametrar."
 msgid "Program DCA State"
 msgstr "Programmera DCA-tillstånd"
 
+msgid "Program DCA State…"
+msgstr "Programmera DCA-tillstånd…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programmera {device}? Enhetens DALI-konfiguration ersätts med den som är sparad i projektet."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projektet ändrades medan frågan var öppen. Ingenting programmerades. Försök igen."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Skickar DALI-enhetsinställningarna till gatewayen som egenskapsvärden."
 

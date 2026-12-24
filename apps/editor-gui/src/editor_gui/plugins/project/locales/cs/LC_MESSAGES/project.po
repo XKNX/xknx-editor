@@ -2396,6 +2396,15 @@ msgstr "Aplikace nemá žádné statické parametry."
 msgid "Program DCA State"
 msgstr "Naprogramovat stav DCA"
 
+msgid "Program DCA State…"
+msgstr "Naprogramovat stav DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Naprogramovat {device}? Konfigurace DALI v zařízení bude nahrazena konfigurací uloženou v projektu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt se změnil, zatímco byl dotaz otevřený. Nic nebylo naprogramováno. Zkuste to znovu."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Odešle nastavení zařízení DALI do brány jako hodnoty vlastností."
 

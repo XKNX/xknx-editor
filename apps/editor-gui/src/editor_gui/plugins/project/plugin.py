@@ -1394,10 +1394,11 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = True,
-    ) -> None:
+    ) -> "QueueItem | None":
         """Queue a DALI commissioning coroutine named ``text``; ``ended`` once it has ended.
-        ``writes``: whether it changes something (all but a scan)."""
-        self.operations.enqueue_action(
+        ``writes``: whether it changes something (all but a scan). Returns its entry in the
+        queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "dali",
             op=op,
@@ -1406,6 +1407,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _persist_dali_backup(
         self,

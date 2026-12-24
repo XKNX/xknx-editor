@@ -2419,6 +2419,15 @@ msgstr "Rás {n}"
 msgid "Program DCA State"
 msgstr "Forrita DCA-stöðu"
 
+msgid "Program DCA State…"
+msgstr "Forrita DCA-stöðu…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Forrita {device}? DALI-stillingum tækisins er skipt út fyrir þær sem vistaðar eru í verkefninu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Verkefnið breyttist á meðan spurningin var opin. Ekkert var forritað. Reyndu aftur."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Sendir stillingar DALI-tækjanna í gáttina sem eiginleikagildi."
 

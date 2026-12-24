@@ -2387,6 +2387,15 @@ msgstr "应用程序没有静态参数。"
 msgid "Program DCA State"
 msgstr "编程 DCA 状态"
 
+msgid "Program DCA State…"
+msgstr "编程 DCA 状态…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "编程 {device}？设备的 DALI 配置将被项目中保存的配置替换。"
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "确认期间项目已更改。未编程任何内容。请重试。"
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "将 DALI 设备设置作为属性值发送到网关。"
 
