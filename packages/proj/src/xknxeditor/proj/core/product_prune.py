@@ -27,8 +27,8 @@ import re
 import struct
 import xml.parsers.expat
 import zipfile
-from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable, Collection, Iterable, Mapping
+from dataclasses import dataclass, field, replace
 
 # (step, done, total): ``step`` is one of the STEP_* keys, a manufacturer step carries the id
 # after a colon (``"manufacturer:M-00FA"``).
@@ -79,6 +79,50 @@ class ProductPruneReport:
     @property
     def nothing_removed(self) -> bool:
         return not self.removed_members and not self.changed_members
+
+    def named(self) -> set[str]:
+        """The ids and archive paths of everything the report names as removed."""
+        return {
+            *self.application_programs,
+            *self.hardware,
+            *self.products,
+            *self.catalog_items,
+            *self.baggages,
+            *self.manufacturers,
+        }
+
+    def without(self, kept: Collection[str]) -> ProductPruneReport:
+        """The report without what ``kept`` names, and each removed id once."""
+
+        def gone(ids: list[str]) -> list[str]:
+            return [i for i in dict.fromkeys(ids) if i not in kept]
+
+        return replace(
+            self,
+            application_programs=gone(self.application_programs),
+            hardware=gone(self.hardware),
+            products=gone(self.products),
+            catalog_items=gone(self.catalog_items),
+            baggages=gone(self.baggages),
+            manufacturers=gone(self.manufacturers),
+        )
+
+
+def combine_reports(a: ProductPruneReport, b: ProductPruneReport) -> ProductPruneReport:
+    """One report of what two prunes removed."""
+    return ProductPruneReport(
+        application_programs=a.application_programs + b.application_programs,
+        hardware=a.hardware + b.hardware,
+        products=a.products + b.products,
+        catalog_items=a.catalog_items + b.catalog_items,
+        baggages=a.baggages + b.baggages,
+        manufacturers=a.manufacturers + b.manufacturers,
+        removed_members=a.removed_members + b.removed_members,
+        changed_members=a.changed_members + b.changed_members,
+        names={**a.names, **b.names},
+        size_before=a.size_before + b.size_before,
+        size_after=a.size_after + b.size_after,
+    )
 
 
 @dataclass(eq=False)
@@ -651,6 +695,46 @@ def prune_product_blob(
         out = _rewrite_zip(blob, src, plan.removed, plan.replaced)
     plan.report.size_after = len(out)
     return out, plan.report
+
+
+def describe_product_blob(blob: bytes) -> ProductPruneReport:
+    """Report everything the ZIP ``blob`` holds, as removing all of it would."""
+    if not blob:
+        return ProductPruneReport()
+    with zipfile.ZipFile(io.BytesIO(blob)) as src:
+        names = [n for n in src.namelist() if not n.endswith("/")]
+        report = _plan(names, src.read, (), (), (), None).report
+    # Also what is in a folder that could not be understood goes with the ZIP.
+    report.removed_members = names
+    report.changed_members = []
+    return report
+
+
+_ID_ATTRIBUTE = re.compile(rb"""\sId\s*=\s*["']([^"']+)["']""")
+
+
+def product_blob_ids(blob: bytes) -> set[str]:
+    """What the ZIP ``blob`` holds, named as in a :class:`ProductPruneReport`: the ids of its
+    manufacturers, hardware, products, catalog items and application programs, and the paths of
+    its members."""
+    ids: set[str] = set()
+    if not blob:
+        return ids
+    with zipfile.ZipFile(io.BytesIO(blob)) as src:
+        for name in src.namelist():
+            if name.endswith("/") or "/" not in name:
+                continue
+            ids.add(name)
+            mid, file = name.split("/", 1)
+            ids.add(mid)
+            if file in ("Hardware.xml", "Catalog.xml"):
+                ids |= {
+                    html.unescape(i.decode("utf-8", "replace"))
+                    for i in _ID_ATTRIBUTE.findall(src.read(name))
+                }
+            elif file.startswith(f"{mid}_A-") and file.endswith(".xml"):
+                ids.add(file.removesuffix(".xml"))
+    return ids
 
 
 def _rewrite_zip(

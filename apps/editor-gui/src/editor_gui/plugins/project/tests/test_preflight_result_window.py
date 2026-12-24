@@ -16,6 +16,7 @@ from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.strings import get_locale, set_locale
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
+    FunctionCall,
     LoadablePart,
     PartLoadState,
     PreflightReport,
@@ -288,6 +289,7 @@ def test_a_loaded_device_shows_only_the_match(
 
 _UNREAD = SegmentDiff(address=0x500, current=b"\x01", planned=b"\x01\x00\x00")
 _REFUSED = PropertyDiff(object_index=4, property_id=9, current=b"", planned=b"\x00")
+_CALL = FunctionCall(70, object_type=11, occurrence=1)
 _MESSAGES = (
     "PREFLIGHT_MATCH",
     "PREFLIGHT_ONLY_BENIGN",
@@ -326,6 +328,11 @@ _MESSAGES = (
         (PreflightReport((_SAME, _UNREAD), ()), "PREFLIGHT_INCOMPLETE", "incomplete"),
         (
             PreflightReport((_SAME,), (_REFUSED,)),
+            "PREFLIGHT_INCOMPLETE",
+            "incomplete",
+        ),
+        (
+            PreflightReport((_SAME,), (), function_calls=(_CALL,)),
             "PREFLIGHT_INCOMPLETE",
             "incomplete",
         ),
@@ -369,6 +376,29 @@ def test_what_was_not_compared_is_named_and_no_match(
     copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
     assert "## memory 0x0500 (3B) changed=0 unread=2" in copied
     assert "## object 4 property 9 changed=0 unread=1" in copied
+
+
+def test_a_function_property_is_named_and_not_compared(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    window.submit_result(
+        "1.1.1", "all", PreflightReport((_SAME,), (), function_calls=(_CALL,))
+    )
+    texts = draw(window)
+    assert _rows(texts) == [
+        ["Memory 0x0400", "1 B", S.PREFLIGHT_STATUS_MATCH, "-"],
+        [
+            "Object type 11 #2 function property 70",
+            "-",
+            S.PREFLIGHT_STATUS_NOT_COMPARED,
+            "-",
+        ],
+    ]
+    # Neither a match nor a difference.
+    assert _counts(matched=1, changed=0) in texts
+    copied = window._clipboard_text()  # pyright: ignore[reportPrivateUsage]
+    assert "  not compared: object type 11 #2 function property 70" in copied
 
 
 @pytest.mark.parametrize("error", ["no answer from 1.1.2", "another application"])

@@ -652,6 +652,12 @@ msgstr "Åtgärder inte slutförda"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Det finns fortfarande åtgärder som körs eller väntar på bussen. Om du avslutar nu stoppas en pågående nedladdning halvvägs och kan lämna enheten endast delvis laddad, och väntande åtgärder förkastas."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Uppgifter körs fortfarande. Om du avslutar nu avbryts de, eller slutförs först om de inte kan avbrytas:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Redigeraren avslutas när dessa uppgifter är klara. En uppgift som inte blir klar stoppas efter en stund."
+
 msgid "Exit Anyway"
 msgstr "Avsluta ändå"
 
@@ -1156,6 +1162,9 @@ msgstr "Storlek före"
 msgid "Size after"
 msgstr "Storlek efter"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Projektet har ändrats under tiden och nu skulle mer tas bort. Inget har tagits bort ännu, kontrollera listan igen."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimeringen avbröts, projektet ändrades inte"
 
@@ -1344,6 +1353,15 @@ msgstr "Starta en till"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Den XKNX Editor har avslutats under tiden."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Den XKNX Editor svarar inte."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} öppnas när åtgärderna på bussen har avslutats."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Inte öppnat, eftersom bara ett projekt kan vara öppet åt gången: {names}"
 
 msgid "Project Already Open"
 msgstr "Projektet är redan öppet"
@@ -1581,6 +1599,24 @@ msgstr "Sök i inställningar"
 
 msgid "No setting matches the search."
 msgstr "Ingen inställning matchar sökningen."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Värdet kan inte användas och sparas inte."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Inställningsfilen {file} är skadad. Dess inställningar har återgått till standardvärdena."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Den skadade filen behölls som {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Inställningsfilen {file} kan inte läsas. Dess inställningar har återgått till standardvärdena."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Inställningar kan inte sparas i {folder}. Ändringar går förlorade när editorn avslutas."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Inställningarna som skyddar bussen kan inte läsas, så ”Blockera skrivning till bussen” är på. Kontrollera den och ”Skyddade Gruppadresser” i Inställningar > Anslutning."
 
 msgid "General"
 msgstr "Allmänt"

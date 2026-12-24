@@ -18,6 +18,11 @@ class PasswordRequired(ArchiveError):
     """A product database is encrypted and no password is available that reads it."""
 
 
+class DamagedOrWrongPassword(PasswordRequired):
+    """A product database is encrypted and a password seemed to fit, but what it gives is not the
+    content: the file is damaged, or the password is a wrong one its check byte does not notice."""
+
+
 class VersionError(Exception):
     """KNX version undetectable or unsupported."""
 

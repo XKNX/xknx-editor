@@ -345,9 +345,8 @@ def test_what_a_field_tells_is_shown_as_a_toast(
         _mirror_notice=None,
         _read_only_notice=None,
         _project_service=MagicMock(take_notices=list),
-        _log_service=MagicMock(get_records=list),
+        _log_service=MagicMock(take_new=list),
         _toasts=Toasts(),
-        _toast_seen_ts=0.0,
     )
     monkeypatch.setattr(app._toasts, "render", lambda: None)
     monkeypatch.setattr(limited_text, "_notices", ["Too long"])

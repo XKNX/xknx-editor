@@ -1203,6 +1203,15 @@ msgstr "Table de filtrage {address}"
 msgid "Object {object} property {property}"
 msgstr "Objet {object} propriété {property}"
 
+msgid "Not compared"
+msgstr "Non comparé"
+
+msgid "Object {object} function property {property}"
+msgstr "Objet {object} propriété de fonction {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Le téléchargement appelle cette fonction de l’appareil. Le test ne l’appelle pas, car cela peut modifier l’appareil."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrer les participants (nom, adresse)…"
 
@@ -1763,6 +1772,12 @@ msgstr "Activé"
 
 msgid "Deactivated"
 msgstr "Désactivé"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresse de groupe communique maintenant sans chiffrement :"
+msgstr[1] "{count} d’adresses de groupe communiquent maintenant sans chiffrement :"
+msgstr[2] "{count} adresses de groupe communiquent maintenant sans chiffrement :"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un objet de groupe qui exige une communication sécurisée se retrouverait sur une adresse de groupe non chiffrée."
@@ -2905,6 +2920,18 @@ msgstr "Déplacer le groupe intermédiaire"
 
 msgid "The group has no free group address."
 msgstr "Le groupe n'a pas d'adresse de groupe libre."
+
+msgid "There is no free group address left."
+msgstr "Il ne reste plus d'adresse de groupe libre."
+
+msgid "The project has no such group object."
+msgstr "Le projet n'a pas cet objet de groupe."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objet n'a pas reçu d'adresse de groupe :"
+msgstr[1] "{count} d'objets n'ont pas reçu d'adresse de groupe :"
+msgstr[2] "{count} objets n'ont pas reçu d'adresse de groupe :"
 
 msgid "The main group has no free middle group."
 msgstr "Le groupe principal n'a pas de groupe intermédiaire libre."

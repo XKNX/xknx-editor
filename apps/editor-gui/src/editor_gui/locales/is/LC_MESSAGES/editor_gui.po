@@ -181,6 +181,12 @@ msgstr "Aðgerðum ekki lokið"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Aðgerðir eru enn í gangi eða í bið á tengibrautinni. Ef þú hættir núna stöðvast niðurhal sem er í gangi í miðju kafi og tækið gæti verið aðeins hlaðið að hluta, og aðgerðum í bið er sleppt."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Verk eru enn í gangi. Ef þú hættir núna er hætt við þau, eða þau kláruð fyrst ef ekki er hægt að hætta við þau:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Ritillinn lokast þegar þessum verkum er lokið. Verk sem lýkur ekki er stöðvað eftir nokkra stund."
+
 msgid "Exit Anyway"
 msgstr "Hætta samt"
 
@@ -648,6 +654,9 @@ msgstr "Stærð fyrir"
 
 msgid "Size after"
 msgstr "Stærð eftir"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Verkefninu var breytt í millitíðinni og nú yrði meira fjarlægt. Ekkert hefur verið fjarlægt enn, vinsamlegast farðu aftur yfir listann."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Hætt við þjöppun, verkefninu var ekki breytt"
@@ -1417,6 +1426,15 @@ msgstr "Ræsa annan"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Sá XKNX Editor hefur hætt í millitíðinni."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Sá XKNX Editor svarar ekki."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} opnast þegar aðgerðum á bussinum er lokið."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ekki opnað, þar sem aðeins eitt verkefni getur verið opið í einu: {names}"
+
 msgid "Project Already Open"
 msgstr "Verkefnið er þegar opið"
 
@@ -1653,6 +1671,24 @@ msgstr "Leita í stillingum"
 
 msgid "No setting matches the search."
 msgstr "Engin stilling passar við leitina."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Ekki er hægt að nota þetta gildi og það er ekki vistað."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Stillingaskráin {file} er skemmd. Stillingar hennar eru aftur sjálfgefnar."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Skemmda skráin var geymd sem {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Ekki er hægt að lesa stillingaskrána {file}. Stillingar hennar eru aftur sjálfgefnar."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Ekki er hægt að vista stillingar í {folder}. Breytingar glatast þegar ritlinum er lokað."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Ekki er hægt að lesa stillingarnar sem verja busann og því er „Loka á skrif á bus“ virkt. Athugaðu það og „Varin hópvistföng“ í Stillingar > Tenging."
 
 msgid "General"
 msgstr "Almennt"

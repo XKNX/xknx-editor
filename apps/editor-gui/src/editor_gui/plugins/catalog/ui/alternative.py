@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 
+from editor_gui import running_tasks
 from editor_gui.left_out import left_out_text
 from editor_gui.local_time import WIDEST, date_time_text
 from editor_gui.os_open import open_url
@@ -184,9 +185,14 @@ class AlternativeCatalogPanel:
                 except Exception as exc:
                     future.set_exception(exc)
 
-            threading.Thread(
-                target=work, name="alternative-catalog", daemon=True
-            ).start()
+            running_tasks.start(
+                AppS.URL_DOWNLOADING,
+                work,
+                name="alternative-catalog",
+                asks=action == "download",
+                # Ends the conversion of a product database; the panel is not used again.
+                cancel=self._stop.set,
+            )
 
     def poll(self) -> None:
         if self._future is None or not self._future.done():

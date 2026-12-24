@@ -30,6 +30,7 @@ from xknxeditor.vendor.ibus._epos import (
 )
 from xknxeditor.vendor.ibus._epos import LABELS as LABELS
 from xknxeditor.vendor.ibus.model import (
+    STORE_SCENE_CONFIRM,
     Action,
     Column,
     Device,
@@ -313,7 +314,7 @@ _PERCENT = Param("position", "Position", "float", maximum=100, unit="%")
 _SCENE_NUMBER = Param("scene", "Scene", minimum=1, maximum=64, default=1)
 _SCENE_ACTIONS = (
     Action("recall_scene", "Recall Scene", (_SCENE_NUMBER,)),
-    Action("store_scene", "Store Scene", (_SCENE_NUMBER,)),
+    Action("store_scene", "Store Scene", (_SCENE_NUMBER,), confirm=STORE_SCENE_CONFIRM),
 )
 _REVOKE = Action("revoke", "Revoke Changes", confirm="Do you want to revoke changes?")
 _PRIORITY_TABLE = Table(

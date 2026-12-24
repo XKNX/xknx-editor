@@ -139,12 +139,9 @@ class HealthStrings:
             "{address} {name} ({type}, {type_size})"
         )
 
-    def HEALTH_SKIPPED(self, count: int) -> str:
-        return _.plural(
-            "{count} device skipped: application not in catalog",
-            "{count} devices skipped: application not in catalog",
-            count,
-        )
+    @property
+    def HEALTH_NO_PRODUCT_DATA(self) -> str:
+        return _("{device}: product data missing")
 
     def HEALTH_UNLINKED(self, count: int) -> str:
         return _.plural(
@@ -224,7 +221,7 @@ class HealthStrings:
 
     @property
     def CHECK_MISSING_APPLICATION(self) -> str:
-        return _("Application Not in Catalog")
+        return _("Product Data Missing")
 
     @property
     def CHECK_DOWNLOAD_PENDING(self) -> str:

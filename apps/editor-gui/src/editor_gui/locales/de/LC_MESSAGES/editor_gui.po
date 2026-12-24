@@ -198,6 +198,12 @@ msgstr "Vorgänge nicht abgeschlossen"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Auf dem Bus laufen oder warten noch Vorgänge. Wenn Sie jetzt beenden, bricht eine laufende Programmierung mittendrin ab und das Gerät ist danach möglicherweise nur teilweise geladen. Wartende Vorgänge werden verworfen."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Es laufen noch Aufgaben. Wenn Sie jetzt beenden, werden sie abgebrochen oder, wenn das nicht möglich ist, erst fertiggestellt:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Der Editor wird beendet, sobald diese Aufgaben zu Ende sind. Eine Aufgabe, die nicht endet, wird nach einer Weile abgebrochen."
+
 msgid "Exit Anyway"
 msgstr "Trotzdem beenden"
 
@@ -726,6 +732,9 @@ msgstr "Größe vorher"
 
 msgid "Size after"
 msgstr "Größe nachher"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Das Projekt wurde inzwischen geändert und es würde jetzt mehr entfernt. Es wurde noch nichts entfernt, bitte die Liste noch einmal prüfen."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimieren abgebrochen, das Projekt wurde nicht geändert"
@@ -1499,6 +1508,15 @@ msgstr "Weiteren starten"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Dieser XKNX Editor wurde inzwischen beendet."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Dieser XKNX Editor antwortet nicht."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} wird geöffnet, sobald die Vorgänge auf dem Bus beendet sind."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nicht geöffnet, da nur ein Projekt gleichzeitig geöffnet sein kann: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekt bereits geöffnet"
 
@@ -1735,6 +1753,24 @@ msgstr "Einstellungen durchsuchen"
 
 msgid "No setting matches the search."
 msgstr "Keine Einstellung passt zur Suche."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Dieser Wert ist nicht verwendbar und wird nicht gespeichert."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Die Einstellungsdatei {file} ist beschädigt. Ihre Einstellungen haben wieder die Standardwerte."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Die beschädigte Datei wurde als {file} aufbewahrt."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Die Einstellungsdatei {file} kann nicht gelesen werden. Ihre Einstellungen haben wieder die Standardwerte."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Einstellungen können in {folder} nicht gespeichert werden. Änderungen gehen beim Beenden des Editors verloren."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Die Einstellungen, die den Bus schützen, können nicht gelesen werden. Deshalb ist „Schreiben auf den Bus sperren“ eingeschaltet. Bitte dies und die „Geschützten Gruppenadressen“ unter Einstellungen > Verbindung prüfen."
 
 msgid "General"
 msgstr "Allgemein"

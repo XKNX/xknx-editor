@@ -35,6 +35,7 @@ from xknxeditor.vendor.ibus.model import (
 Target = tuple[int, int, str, str]
 
 if TYPE_CHECKING:
+    from editor_gui.dali_lamps import LampNumbers
     from editor_gui.device import Device
     from editor_gui.plugins.project.service import ProjectService
 
@@ -131,6 +132,8 @@ class Operation:
         default_factory=dict[str, Mapping[str, ParamValue]]
     )
     item: ParamValue | None = None
+    # Its rows may stand for other devices afterwards (swapped addresses).
+    renumbers: bool = False
     # The project's application number and version, which the device has to run, and
     # the manufacturers whose application it may be.
     number: int = field(kw_only=True)
@@ -223,10 +226,30 @@ def prepare_operation(
         row if on_row else None,
         checked_edits,
         checked_item,
+        target.renumbers,
         number=number,
         version=version,
         manufacturers=makers,
     )
+
+
+def with_lamp_numbers(
+    lamps: LampNumbers, node_id: int, operation: Operation, version: int
+) -> Callable[[Programmer], Awaitable[PageState | Report | None]]:
+    """``operation`` for the addresses of ``version``: an action on a row, an item or changed
+    cells is refused when the DALI devices may have got other addresses since, and one that
+    gives them other addresses makes what was read before old."""
+    from editor_gui.plugins.project.abb_ibus.strings import S
+
+    line = operation.channel
+    run: Callable[[Programmer], Awaitable[PageState | Report | None]] = operation
+    if operation.renumbers:
+        run = lamps.renumbering(node_id, line, run)
+    if operation.action is not None and (
+        operation.row is not None or operation.edits or operation.item is not None
+    ):
+        run = lamps.expecting(node_id, line, version, run, S.ADDRESSES_CHANGED)
+    return run
 
 
 def _check_edits(

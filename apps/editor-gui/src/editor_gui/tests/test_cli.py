@@ -42,6 +42,14 @@ def test_help_names_every_argument() -> None:
     assert all(len(line) <= 80 for line in text.splitlines())
 
 
+def test_help_warns_that_logged_frames_can_contain_keys() -> None:
+    text = " ".join(cli.help_text().split())
+    assert (
+        "The log can then contain keys and passwords, so do not post it publicly."
+        in text
+    )
+
+
 def test_the_web_arguments_in_the_help_are_understood() -> None:
     options = web_options(
         [

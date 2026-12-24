@@ -6,6 +6,7 @@ import contextlib
 import logging
 import os
 import threading
+from collections.abc import Generator
 from dataclasses import dataclass, replace
 from functools import cached_property, partial
 from pathlib import Path
@@ -96,8 +97,9 @@ def _store_entered_vd_password(password: bytes) -> None:
     imports, unless it was not entered (stored already, or built in)."""
     from editor_gui.settings import load_settings, save_settings
 
-    entered = password.decode()
-    if entered not in _entered_vd_passwords:
+    # A built-in password need not be UTF-8.
+    entered = next((p for p in _entered_vd_passwords if p.encode() == password), None)
+    if entered is None:
         return
     data = load_settings(_CATALOG_SETTINGS)
     kept = _stored_strings(data.get("vd_passwords"))
@@ -107,6 +109,23 @@ def _store_entered_vd_password(password: bytes) -> None:
     # Settings that cannot be written lose nothing until the editor ends.
     if password in stored_vd_passwords():
         _entered_vd_passwords.remove(entered)
+
+
+@contextlib.contextmanager
+def _asking_again_after_a_wrong_vd_password() -> Generator[None]:
+    """Around the reading of a product database. When a password only seemed to fit it, the
+    entered ones are forgotten and the import fails: the file may be damaged as well, so asking at
+    once could go on forever, but the next import asks for the password. Without an entered one,
+    the ``PasswordRequired`` stays, so the user is asked right away."""
+    from xknxeditor.prod.errors import ArchiveError, DamagedOrWrongPassword
+
+    try:
+        yield
+    except DamagedOrWrongPassword as exc:
+        if not _entered_vd_passwords:
+            raise
+        _entered_vd_passwords.clear()
+        raise ArchiveError(str(exc)) from exc
 
 
 def wrong_vd_password_entered() -> bool:
@@ -154,15 +173,16 @@ def _as_knxprod(
             "so it can be downloaded, then retry"
         )
     pwds = [*(passwords or ()), *known_vd_passwords()]
-    return vd_to_knxprod(
-        data,
-        master,
-        passwords=pwds or None,
-        opened=_store_entered_vd_password,
-        cancel=cancel,
-        progress=progress,
-        left_out=left_out,
-    )
+    with _asking_again_after_a_wrong_vd_password():
+        return vd_to_knxprod(
+            data,
+            master,
+            passwords=pwds or None,
+            opened=_store_entered_vd_password,
+            cancel=cancel,
+            progress=progress,
+            left_out=left_out,
+        )
 
 
 def _forget_stored_language() -> None:
@@ -394,13 +414,14 @@ class CatalogService:
         newly added product versions."""
         from xknxeditor.prod import knxprod_from_source
 
-        knxprod = knxprod_from_source(
-            data,
-            master_xml,
-            passwords=known_vd_passwords() or None,
-            opened=_store_entered_vd_password,
-            cancel=cancel,
-        )
+        with _asking_again_after_a_wrong_vd_password():
+            knxprod = knxprod_from_source(
+                data,
+                master_xml,
+                passwords=known_vd_passwords() or None,
+                opened=_store_entered_vd_password,
+                cancel=cancel,
+            )
         return self._import_knxprod_bytes(knxprod, cancel=cancel)
 
     def import_knxprod_contents(
@@ -443,15 +464,16 @@ class CatalogService:
 
         left_out: list[LeftOut] = []
         # Converted outside the lock (a product database takes long), stored under it.
-        knxprod = knxprod_from_source(
-            data,
-            master_xml,
-            passwords=known_vd_passwords() or None,
-            opened=_store_entered_vd_password,
-            cancel=cancel,
-            progress=progress,
-            left_out=left_out.append,
-        )
+        with _asking_again_after_a_wrong_vd_password():
+            knxprod = knxprod_from_source(
+                data,
+                master_xml,
+                passwords=known_vd_passwords() or None,
+                opened=_store_entered_vd_password,
+                cancel=cancel,
+                progress=progress,
+                left_out=left_out.append,
+            )
         imported = self._import_contents(
             knxprod, cancel=cancel, parsed_share=parsed_share
         )

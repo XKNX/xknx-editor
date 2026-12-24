@@ -1203,6 +1203,15 @@ msgstr "Tablica filtrów {address}"
 msgid "Object {object} property {property}"
 msgstr "Obiekt {object} właściwość {property}"
 
+msgid "Not compared"
+msgstr "Nie porównano"
+
+msgid "Object {object} function property {property}"
+msgstr "Obiekt {object} właściwość funkcyjna {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programowanie wywołuje tę funkcję urządzenia. Test jej nie wywołuje, ponieważ może to zmienić urządzenie."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtruj urządzenia (nazwa, adres)…"
 
@@ -1763,6 +1772,12 @@ msgstr "Aktywowane"
 
 msgid "Deactivated"
 msgstr "Dezaktywowane"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adres grupowy komunikuje się teraz bez szyfrowania:"
+msgstr[1] "{count} adresy grupowe komunikują się teraz bez szyfrowania:"
+msgstr[2] "{count} adresów grupowych komunikuje się teraz bez szyfrowania:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Obiekt grupy wymagający bezpiecznej komunikacji trafiłby na niezaszyfrowany adres grupowy."
@@ -2905,6 +2920,18 @@ msgstr "Przenieś grupę środkową"
 
 msgid "The group has no free group address."
 msgstr "Grupa nie ma wolnego adresu grupowego."
+
+msgid "There is no free group address left."
+msgstr "Nie ma już wolnego adresu grupowego."
+
+msgid "The project has no such group object."
+msgstr "Projekt nie ma tego obiektu grupy."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} obiekt nie otrzymał adresu grupowego:"
+msgstr[1] "{count} obiekty nie otrzymały adresu grupowego:"
+msgstr[2] "{count} obiektów nie otrzymało adresu grupowego:"
 
 msgid "The main group has no free middle group."
 msgstr "Grupa główna nie ma wolnej grupy środkowej."

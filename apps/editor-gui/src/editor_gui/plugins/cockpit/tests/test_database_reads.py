@@ -85,7 +85,7 @@ def test_more_devices_need_no_more_statements(
 def _read_one_by_one(project: ProjectService) -> list[tuple[object, ...]]:
     """What the rows showed when each device was read on its own."""
     rows: list[tuple[object, ...]] = []
-    for device in project.devices:
+    for device in (*project.devices, *project.unloaded_devices):
         info = project.get_device_info(device.node_id)
         assert info is not None
         rows.append(
@@ -128,7 +128,7 @@ def test_the_rows_are_those_of_single_reads(
     project.set_device_commissioning(first, parameters_loaded=True)
     pid = project._pid  # pyright: ignore[reportPrivateUsage]
     assert pid is not None
-    # A device whose product is not in the catalog has no row, only the count of them.
+    # A device whose product is not in the catalog has a row too.
     svc = project._svc  # pyright: ignore[reportPrivateUsage]
     segment = svc.device_segments(pid)[first]
     unknown = svc.add_device(
@@ -147,8 +147,9 @@ def test_the_rows_are_those_of_single_reads(
     rows = service.rows()
     assert [_shown(row) for row in rows] == _read_one_by_one(project)
     by_id = {row.node_id: row for row in rows}
-    assert set(by_id) == {first, no_address, no_line, loaded}
-    assert unknown not in by_id and service.skipped_count() == 1
+    assert set(by_id) == {first, no_address, no_line, loaded, unknown}
+    assert service.skipped_count() == 1
+    assert [n for n, row in by_id.items() if row.product_data_missing] == [unknown]
     assert by_id[no_address].individual_address == ""
     assert by_id[no_line].individual_address == ""
     assert by_id[no_address].needs_attention

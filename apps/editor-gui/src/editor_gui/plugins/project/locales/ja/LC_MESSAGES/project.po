@@ -1195,6 +1195,15 @@ msgstr "フィルターテーブル {address}"
 msgid "Object {object} property {property}"
 msgstr "オブジェクト {object} プロパティ {property}"
 
+msgid "Not compared"
+msgstr "未比較"
+
+msgid "Object {object} function property {property}"
+msgstr "オブジェクト {object} ファンクションプロパティ {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "ダウンロードはデバイスのこの機能を呼び出します。デバイスが変更される可能性があるため、テストでは呼び出しません。"
+
 msgid "Filter devices (name, address)…"
 msgstr "デバイスをフィルター（名前、アドレス）…"
 
@@ -1755,6 +1764,10 @@ msgstr "有効"
 
 msgid "Deactivated"
 msgstr "無効"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} 件のグループ・アドレスが暗号化されずに通信するようになりました："
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "セキュア通信が必要なグループ・オブジェクトが、暗号化されていないグループ・アドレスに割り当てられることになります。"
@@ -2895,6 +2908,16 @@ msgstr "中間グループを移動"
 
 msgid "The group has no free group address."
 msgstr "このグループには空いているグループアドレスがありません。"
+
+msgid "There is no free group address left."
+msgstr "空いているグループアドレスはもうありません。"
+
+msgid "The project has no such group object."
+msgstr "プロジェクトにこのグループ・オブジェクトはありません。"
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} 個のオブジェクトにグループ・アドレスが割り当てられませんでした:"
 
 msgid "The main group has no free middle group."
 msgstr "このメイングループには空いている中間グループがありません。"
