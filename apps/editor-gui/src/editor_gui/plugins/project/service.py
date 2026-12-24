@@ -441,6 +441,17 @@ class RemovedLink:
     group_address: str  # e.g. "0/0/1 Light"
 
 
+class RemovesLinks(ValueError):
+    """A parameter change was refused, as it would remove ``links`` (see
+    :meth:`ProjectService.refuse_removed_links`)."""
+
+    def __init__(self, links: list[RemovedLink]) -> None:
+        super().__init__(
+            ", ".join(f"{link.group_object}: {link.group_address}" for link in links)
+        )
+        self.links = links
+
+
 @dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
     """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
@@ -1295,6 +1306,7 @@ class ProjectService(
         self._notices: list[tuple[str, str]] = []
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
+        self._refuse_removed_links = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -4629,6 +4641,8 @@ class ProjectService(
             raise ValueError(reason)
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
+            if self._refuse_removed_links and device.last_lost_links:
+                raise RemovesLinks(self._links_as_shown(device))
         step()
         self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
@@ -4678,20 +4692,35 @@ class ProjectService(
         finally:
             self._removed_links_seen = outer
 
-    def _report_removed_links(self, device: Device) -> None:
-        """Log the links the change just stored removed, and add them to those collected."""
-        if not device.last_lost_links:
-            return
+    @contextlib.contextmanager
+    def refuse_removed_links(self) -> Generator[None]:
+        """Refuse a parameter change made inside that would remove group address links: it raises
+        :class:`RemovesLinks` and changes nothing, so that the user can be asked first."""
+        outer, self._refuse_removed_links = self._refuse_removed_links, True
+        try:
+            yield
+        finally:
+            self._refuse_removed_links = outer
+
+    def _links_as_shown(self, device: Device) -> list[RemovedLink]:
+        """The device's ``last_lost_links`` as the user reads them."""
         objects = {co.id: co for co in device.com_objects}
-        removed: list[RemovedLink] = []
+        links: list[RemovedLink] = []
         for link in device.last_lost_links:
             group = self.get_group_address(link["group_address_id"])
-            removed.append(
+            links.append(
                 RemovedLink(
                     _object_history_target(device, objects[link["com_object_ref_id"]]),
                     f"{group.address} {group.name}".strip() if group else "?",
                 )
             )
+        return links
+
+    def _report_removed_links(self, device: Device) -> None:
+        """Log the links the change just stored removed, and add them to those collected."""
+        if not device.last_lost_links:
+            return
+        removed = self._links_as_shown(device)
         self._log.info(
             "parameter change removed links",
             device=device.node_id,

@@ -8563,6 +8563,14 @@ class ProjectStrings:
         return _("The panel is repaired.")
 
     @property
+    def SMARTTOUCH_REMOVES_LINKS(self) -> str:
+        return _("The change removes these group address links. Undo brings them back.")
+
+    @property
+    def SMARTTOUCH_CHANGED_MEANWHILE(self) -> str:
+        return _("The panel has changed meanwhile. Please try again.")
+
+    @property
     def SMARTTOUCH_NOTHING_TO_REPAIR(self) -> str:
         return _("There was nothing to repair.")
 

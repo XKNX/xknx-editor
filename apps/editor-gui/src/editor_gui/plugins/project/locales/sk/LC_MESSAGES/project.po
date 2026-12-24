@@ -5216,6 +5216,12 @@ msgstr "Nastaviť všetky parametre panela na predvolené hodnoty? Všetky prepo
 msgid "The panel is repaired."
 msgstr "Panel je opravený."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Zmena odstráni tieto prepojenia skupinových adries. Funkcia Späť ich obnoví."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel sa medzitým zmenil. Skúste to znova."
+
 msgid "There was nothing to repair."
 msgstr "Nebolo čo opravovať."
 

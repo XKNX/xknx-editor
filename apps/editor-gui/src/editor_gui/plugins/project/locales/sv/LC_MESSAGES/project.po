@@ -5129,6 +5129,12 @@ msgstr "Vill du återställa alla panelens parametrar till standardvärdena? All
 msgid "The panel is repaired."
 msgstr "Panelen är reparerad."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Ändringen tar bort dessa gruppadresslänkar. Ångra återställer dem."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panelen har ändrats under tiden. Försök igen."
+
 msgid "There was nothing to repair."
 msgstr "Det fanns inget att reparera."
 

@@ -5162,6 +5162,12 @@ msgstr "Alle parameters van het paneel terugzetten naar hun standaardwaarden? Al
 msgid "The panel is repaired."
 msgstr "Het paneel is gerepareerd."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "De wijziging verwijdert deze groepsadreskoppelingen. Ongedaan maken herstelt ze."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Het paneel is intussen gewijzigd. Probeer het opnieuw."
+
 msgid "There was nothing to repair."
 msgstr "Er was niets te repareren."
 

@@ -5131,6 +5131,12 @@ msgstr "Επαναφορά όλων των παραμέτρων του πίνα�
 msgid "The panel is repaired."
 msgstr "Ο πίνακας επιδιορθώθηκε."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Η αλλαγή αφαιρεί αυτές τις συνδέσεις διευθύνσεων ομάδων. Η Αναίρεση τις επαναφέρει."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Ο πίνακας άλλαξε στο μεταξύ. Δοκιμάστε ξανά."
+
 msgid "There was nothing to repair."
 msgstr "Δεν υπήρχε τίποτα για επιδιόρθωση."
 
