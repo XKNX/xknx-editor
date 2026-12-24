@@ -43,6 +43,12 @@ msgstr "Esta localização está numa unidade de rede:\n{home}\n\nOs ficheiros d
 msgid "Use a Local Copy"
 msgstr "Utilizar uma Cópia Local"
 
+msgid "Folder Not Writable"
+msgstr "Pasta sem Permissão de Escrita"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "O editor não consegue escrever nesta pasta:\n{folder}\n\nEscolha outra pasta para o projeto."
+
 msgid "Two Versions of the Project"
 msgstr "Duas Versões do Projeto"
 

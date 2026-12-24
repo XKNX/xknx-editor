@@ -45,7 +45,11 @@ from editor_gui.plugins.project.ui.tree_drag import (
 )
 from editor_gui.strings import S as APP_S
 from editor_gui.theme import status_color
-from editor_gui.widgets.description import render_description, render_device_marks
+from editor_gui.widgets.description import (
+    render_description,
+    render_device_marks,
+    row_details_wanted,
+)
 from editor_gui.widgets.dialog import (
     begin_dialog,
     close_dialogs_here,
@@ -716,14 +720,14 @@ class TopologyPanel:
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
             tree_node(self._device_label(device), leaf(device))
             imgui.pop_style_color()
-            hovered = imgui.is_item_hovered()
+            hovered = row_details_wanted()
             self._render_unloaded_device_context_menu(device, device_path)
             if self._render_description(device) or not hovered:
                 return
             imgui.set_tooltip(S.DEVICE_PRODUCT_DATA_MISSING)
             return
         tree_node(self._device_label(device), leaf(device))
-        hovered = imgui.is_item_hovered()  # capture before the context menu below
+        hovered = row_details_wanted()  # capture before the context menu below
         if device.node_id in self._selected_devices and self._shortcut_row is None:
             segment = self._get_device_segments().get(device.node_id)
             dragged = self._dragged_devices(device)

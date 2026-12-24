@@ -53,6 +53,7 @@ def _statements(project: ProjectService) -> list[str]:
     project.set_device_name(device.node_id, device.name, f"{device.name}+")
     # What the other views read too is not counted.
     _ = project.devices, project.device_links(), project.pending_downloads()
+    _ = project.group_addresses
     service = CockpitService(project)
     statements: list[str] = []
 

@@ -73,7 +73,7 @@ FILES: dict[str, dict[str, Any]] = {
     "backups": {"folder": "/backups", "on_close": True, "interval_minutes": 30},
     "home_assistant": {"auto_update": False},
     "security": {"ask_certificate_on_add": False},
-    "memory_caps": {"M-0083_A-1": 40},
+    "memory_caps": {"M-0083_A-1": {"IpTunneling": {"cap": 40, "since": 1}}},
     "myknx_oauth": {"client_id": "id", "client_secret": "s3cret"},
     "trace_key": {"key": "00" * 32, "iv": "00" * 16, "marker": "x"},
     "signing_key": {"modulus": "ff", "private_exponent": "3", "public_exponent": "5"},

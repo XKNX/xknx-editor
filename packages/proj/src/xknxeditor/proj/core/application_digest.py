@@ -513,18 +513,20 @@ def digest_program(program: ApplicationProgram) -> ApplicationDigest:
         blocks=found.blocks,
         allocators=allocators,
         allocator_modules=dict(found.allocator_modules),
-        bus_interfaces=tuple(
-            BusInterfaceDef(
-                id=bus_interface.id,
-                access_type=str(getattr(bus_interface.access_type, "value", "")),
-                address_index=bus_interface.address_index,
-            )
-            for bus_interface in (
-                static.bus_interfaces.bus_interface
-                if static.bus_interfaces is not None
-                else ()
-            )
-        ),
+        bus_interfaces=program_bus_interfaces(program),
+    )
+
+
+def program_bus_interfaces(program: ApplicationProgram) -> tuple[BusInterfaceDef, ...]:
+    """The bus interfaces of a parsed application program, in order."""
+    declared = program.static.bus_interfaces
+    return tuple(
+        BusInterfaceDef(
+            id=bus_interface.id,
+            access_type=str(getattr(bus_interface.access_type, "value", "")),
+            address_index=bus_interface.address_index,
+        )
+        for bus_interface in (declared.bus_interface if declared is not None else ())
     )
 
 
