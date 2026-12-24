@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from typing import NamedTuple
 
 from imgui_bundle import hello_imgui, imgui
 
@@ -7,27 +7,16 @@ from editor_gui import feedback, host
 from editor_gui.app._declared import Declared
 from editor_gui.app.language import _product_language_items  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.menus import _view_menu_windows  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.palette_project import PATH_SEPARATOR, project_items
+from editor_gui.app.palette_search import PaletteItem as PaletteItem
 from editor_gui.app.settings_pages import _language_items  # pyright: ignore[reportPrivateUsage]
-from editor_gui.device import device_label
 from editor_gui.languages import product_language
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.word_search import matches
-
-
-@dataclass(frozen=True, slots=True)
-class PaletteItem:
-    """A row of the command palette: what it does, where it is (a menu, the settings, a device),
-    what it runs, and its shortcut."""
-
-    label: str
-    where: str
-    action: Callable[[], None]
-    shortcut: str = ""
-
+from editor_gui.widgets.text_util import fit_text
+from editor_gui.word_search import Words, has_words, search_text, search_words
 
 # Rows the command palette shows at most.
 _PALETTE_ROWS = 60
@@ -41,15 +30,14 @@ class PaletteMixin(Declared):
         self._palette_query = ""
         self._palette_index = 0
 
-    def _palette_items(self) -> list[PaletteItem]:
-        """What the command palette offers: the commands of the menus that can run now, the
-        settings, the panels, and the open project's devices and group addresses."""
+    def _palette_app(self) -> list[PaletteItem]:
+        """What the command palette offers besides the project: the commands of the menus that
+        can run now, the settings, the languages and the panels."""
         return [
             *self._palette_commands(),
             *self._palette_settings(),
             *self._palette_languages(),
             *self._palette_panels(),
-            *self._palette_project(),
         ]
 
     def _palette_commands(self) -> list[PaletteItem]:
@@ -255,33 +243,19 @@ class PaletteMixin(Declared):
         ]
 
     def _palette_project(self) -> list[PaletteItem]:
-        """The open project's devices and group addresses, as their lists name them; built
-        again when the project changes."""
+        """The open project's devices, building parts, functions and group addresses, as their
+        lists name them; built again when the project or a language changes."""
         service = self._project_service
-        if not service.is_open or service.loading:
+        if not service.is_open:
             return []
-        key = (service.generation, service.revision)
-        if self._palette_project_items[0] == key:
-            return self._palette_project_items[1]
-        items: list[PaletteItem] = []
-        for device in service.devices:
-
-            def select(dev: object = device) -> None:
-                service.selected_device = dev  # type: ignore[assignment]
-                service.focus_editor()
-
-            items.append(
-                PaletteItem(device_label(device), PROJECT_S.PANEL_DEVICE, select)
-            )
-        for ga in service.group_addresses:
-
-            def reveal(ga_id: int = ga.id) -> None:
-                service.request_group_address(ga_id)
-                service.focus_group_addresses()
-
-            label = f"{ga.address}  {ga.name}" if ga.name else ga.address
-            items.append(PaletteItem(label, PROJECT_S.PANEL_GROUP_ADDRESS, reveal))
-        self._palette_project_items = (key, items)
+        with service.reading() as real:
+            if not real:
+                return []
+            key = (service.generation, service.revision, get_locale())
+            known, items = self._palette_project_items
+            if known != key:
+                items = project_items(service)
+                self._palette_project_items = (key, items)
         return items
 
     def _render_command_palette(self) -> None:
@@ -307,11 +281,12 @@ class PaletteMixin(Declared):
         self._palette_query = filter_box(
             "##cmd_query", S.PALETTE_HINT, self._palette_query
         )
-        found = [
-            item
-            for item in self._palette_items()
-            if matches(self._palette_query, (item.label, item.where))
-        ][:_PALETTE_ROWS]
+        found, more = self._palette_search.find(
+            self._palette_query,
+            self._palette_app(),
+            self._palette_project(),
+            _PALETTE_ROWS,
+        )
         if found:
             self._palette_index = max(0, min(self._palette_index, len(found) - 1))
             keyed = True
@@ -326,22 +301,29 @@ class PaletteMixin(Declared):
                 imgui.Key.keypad_enter
             ):
                 chosen = self._palette_index
-            # A framed list as wide as the field above it, as high as its rows (up to 16).
-            rows = min(len(found), 16) * imgui.get_text_line_height_with_spacing()
-            padding = imgui.get_style().window_padding.y
+            # A framed list as wide as the field above it, as high as its rows (up to 16 lines).
+            style = imgui.get_style()
+            padding = style.window_padding
+            width = imgui.get_content_region_avail().x - 2 * padding.x
+            words = search_words(self._palette_query)
+            rows = [
+                _lay_out_row(item, words, width - style.scrollbar_size)
+                for item in found
+            ]
+            lines = min(sum(1 + len(row.below) for row in rows), 16)
+            height = lines * imgui.get_text_line_height_with_spacing()
             if imgui.begin_child(
                 "##cmd_list",
-                imgui.ImVec2(0.0, rows + 2 * padding),
+                imgui.ImVec2(0.0, height + 2 * padding.y),
                 imgui.ChildFlags_.borders,
             ):
-                for i, item in enumerate(found):
+                for i, row in enumerate(rows):
                     current = i == self._palette_index
-                    if self._render_palette_row(item, i, current):
+                    if self._render_palette_row(row, i, current, keyed):
                         chosen = i
-                    # The row moved to with the arrow keys stays in sight.
-                    if current and keyed and not imgui.is_item_visible():
-                        imgui.set_scroll_here_y()
-                imgui.end_child()
+            imgui.end_child()
+            if more:
+                imgui.text_disabled(S.PALETTE_MORE(more).format(count=more))
             if chosen >= 0:
                 imgui.close_current_popup()
                 found[chosen].action()
@@ -352,24 +334,88 @@ class PaletteMixin(Declared):
         imgui.end_popup()
 
     @staticmethod
-    def _render_palette_row(item: PaletteItem, index: int, current: bool) -> bool:
-        """One row: what it does, with its shortcut, and where it is (a menu, the settings, a
-        device) at the right, greyed. Whether it was clicked."""
-        start = imgui.get_cursor_pos_x()
+    def _render_palette_row(
+        row: "_PaletteRow", index: int, current: bool, keyed: bool
+    ) -> bool:
+        """One row, whose texts are laid out. Whether it was clicked. ``keyed``: the row moved to
+        with the arrow keys (the ``current`` one) stays in sight."""
+        start = imgui.get_cursor_pos()
         # The visible width, without the scrollbar (the row's highlight reaches under it).
-        right = start + imgui.get_content_region_avail().x
-        clicked = imgui.selectable(f"##cmd{index}", current)[0]
-        imgui.same_line(start)
-        imgui.text(item.label)
-        if item.shortcut:
+        right = start.x + imgui.get_content_region_avail().x
+        line = imgui.get_text_line_height_with_spacing()
+        height = imgui.get_text_line_height() + len(row.below) * line
+        clicked = imgui.selectable(
+            f"##cmd{index}", current, 0, imgui.ImVec2(0.0, height)
+        )[0]
+        if current and keyed:
+            top = imgui.get_window_pos().y
+            low, high = imgui.get_item_rect_min().y, imgui.get_item_rect_max().y
+            if low < top or high > top + imgui.get_window_height():
+                imgui.set_scroll_here_y()
+        # The texts take the room of the row again, so the next one starts right below.
+        imgui.set_cursor_pos(start)
+        imgui.text(row.label)
+        if row.shortcut:
             imgui.same_line()
-            imgui.text_disabled(item.shortcut)
-        # Where it is, at the right; left out where the row has no room for it (a phone).
-        imgui.same_line()
-        where = imgui.calc_text_size(item.where).x
-        if imgui.get_cursor_pos_x() + where <= right:
-            imgui.same_line(right - where)
-            imgui.text_disabled(item.where)
-        else:
-            imgui.new_line()
+            imgui.text_disabled(row.shortcut)
+        if row.where:
+            imgui.same_line(right - imgui.calc_text_size(row.where).x)
+            imgui.text_disabled(row.where)
+        for number, text in enumerate(row.below, start=1):
+            imgui.set_cursor_pos(imgui.ImVec2(start.x, start.y + number * line))
+            imgui.text_disabled(text)
         return clicked
+
+
+class _PaletteRow(NamedTuple):
+    """The texts of a row, as they fit: what it does with its shortcut, where it is (a menu, the
+    settings, a device) at the right, greyed, and the lines below."""
+
+    label: str
+    shortcut: str
+    where: str
+    below: list[str]
+
+
+def _lay_out_row(item: PaletteItem, words: Words, width: float) -> _PaletteRow:
+    """The row of ``item`` in ``width`` pixels. Where it is is left out when there is no room for
+    it (a phone), or goes below when it tells it apart from others. The description shows when
+    ``words`` are found only with it."""
+    spacing = imgui.get_style().item_spacing.x
+    room = width
+    if item.shortcut:
+        room -= imgui.calc_text_size(item.shortcut).x + spacing
+    needed = imgui.calc_text_size(item.label).x + spacing
+    where, below = item.where, list[str]()
+    if needed + imgui.calc_text_size(where).x > room:
+        if item.show_where:
+            below.append(_fit_path(where, width))
+        where = ""
+    named = search_text((item.label, item.where))
+    if item.description and not has_words(words, named):
+        word = next(word for word in words if word not in named)
+        below.append(_excerpt(item.description, word, width))
+    return _PaletteRow(fit_text(item.label, room), item.shortcut, where, below)
+
+
+def _fit_path(path: str, room: float) -> str:
+    """``path`` in ``room`` pixels: the parts in its middle go first, as buildings differ in the
+    first one and rooms are found by the last one."""
+    parts = path.split(PATH_SEPARATOR)
+    while imgui.calc_text_size(path).x > room and len(parts) > 2:
+        del parts[1]
+        path = PATH_SEPARATOR.join([parts[0], "…", *parts[1:]])
+    return fit_text(path, room)
+
+
+# Letters shown before the word found, when the start of a description is left out.
+_BEFORE_WORD = 12
+
+
+def _excerpt(description: str, word: str, room: float) -> str:
+    """``description`` on one line of ``room`` pixels, with ``word`` (in lower case) in it."""
+    text = " ".join(description.split())
+    at = max(text.casefold().find(word), 0)
+    if imgui.calc_text_size(text[: at + len(word)] + "…").x > room:
+        text = "…" + text[max(at - _BEFORE_WORD, 0) :]
+    return fit_text(text, room)

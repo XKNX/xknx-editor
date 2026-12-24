@@ -69,6 +69,7 @@ class _App(KnxGuiApp):
         self._toasts = Toasts()
         self._bg_thread = self._import_thread = self._myknx_thread = None
         self._bg_followups = deque()
+        self._short_tasks = deque()
         for name in (
             "open_file",
             "url_folder",
@@ -120,6 +121,9 @@ class _App(KnxGuiApp):
             self.tasks.append(fn)
         else:
             fn()
+
+    def _run_short(self, text: str, fn: Callable[[], None]) -> None:
+        self._run_bg(text, fn)
 
     def file(self, letter: str) -> Path:
         return self.folder / f"{letter}.xknx"

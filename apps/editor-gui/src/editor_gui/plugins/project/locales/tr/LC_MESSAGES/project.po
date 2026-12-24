@@ -1003,6 +1003,12 @@ msgstr "Uygulama Program Sürümünü Güncelle"
 msgid "Update"
 msgstr "Güncelle"
 
+msgid "Pasting…"
+msgstr "Yapıştırılıyor…"
+
+msgid "Duplicating the device…"
+msgstr "Cihazın kopyası oluşturuluyor…"
+
 msgid "Updating the application program…"
 msgstr "Uygulama programı güncelleniyor…"
 
@@ -1607,6 +1613,9 @@ msgstr "Üretici bu cihazı kendi eklenti iletişim kutusuyla yapılandırır; o
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Üretici bu cihazı kendi eklentisiyle programlar; burada standart yükleme kullanılır."
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Üretici bu cihazı kendi eklentisiyle programlar; bu eklenti cihaza standart yüklemeden daha fazlasını yazabilir. Standart yükleme yalnızca cihaz daha önce eklentiyle programlandıysa ve o zamandan beri boşaltılmadıysa yeterlidir."
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Üretici bu cihazın verilerinin bir kısmını burada mevcut olmayan kendi eklentisiyle yönetir."
@@ -5989,6 +5998,15 @@ msgstr "Sıfırlama gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar bu
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Yeniden başlatma gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar bu komutu yok sayar, bazıları da onaylamadan yeniden başlar, bu nedenle cihazı kontrol edin. Cihaz yeniden başlamadıysa “{button}” düğmesini kullanın."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Yeniden başlatma gönderildi, ancak bağlantı kesintiye uğradı. Cihazın yeniden başlayıp başlamadığını kontrol edin, başlamadıysa tekrar yeniden başlatın."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "İşlem tamamlandı, ancak cihaz yeniden başlatılırken bağlantı kesintiye uğradı. Cihazın yeniden başlayıp başlamadığını kontrol edin. Başlamadıysa “{button}” seçeneğini kullanın."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "İşlem tamamlandı, ancak cihaz yeniden başlatmayı gerçekleştirmedi ve önceki gibi çalışmaya devam ediyor. “{button}” seçeneğini kullanın. Bu işe yaramazsa cihazı kısa süre için hattan ayırın."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Cihaz sıfırlamayı reddetti (hata kodu {code})."
 
@@ -6013,6 +6031,9 @@ msgstr "Düzenleyicinin {home} için yerel kopyası hasarlı, bu nedenle ağ sü
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} konumuna erişilemiyor. Bunun yerine düzenleyicinin yerel kopyası açıldı."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Düzenleyici {path} klasörüne yazamadığından yalnızca projenin yerel bir kopyası üzerinde çalışabilir. Klasöre yazılabilene kadar değişiklikleriniz bu kopyada kalır. Projeyi başka bir yere kaydetmek için {save_as} komutunu kullanın."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Proje {home} konumuna yazılamadı: {error}\nDeğişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. Yeniden denemek için projeyi açıp kapatın."
 
@@ -6025,20 +6046,14 @@ msgstr "Bağlı: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Zaten ortak bir grup adresi olan çiftler, yeni bir adres girmediğiniz sürece atlanır."
 
-msgid "Switch Programming LED On"
-msgstr "Programlama LED'ini Aç"
+msgid "Switch Programming Mode On"
+msgstr "Programlama Modunu Aç"
 
-msgid "Switch Programming LED Off"
-msgstr "Programlama LED'ini Kapat"
+msgid "Switch Programming Mode Off"
+msgstr "Programlama Modunu Kapat"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Birkaç cihazdan hangisinin bu olduğunu gösterir. Programlama LED'i yanarken cihaz programlama modundadır. LED 10 dakika sonra, bir indirmeden önce ve bağlantıyı kestiğinizde, projeyi kapattığınızda veya çıktığınızda kendiliğinden söner."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Önce {device} cihazının programlama LED'i kapatılır."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programlama LED'i yanıyor ve {time} sonra sönecek."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Cihaz programlama modunda ve programlama LED'i yanıyor. {time} sonra sona erecek."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Hâlâ yanıyorsa cihaz, atanacak bir sonraki bireysel adresi alabilir. Cihazdaki LED'i kontrol edin."
@@ -6048,12 +6063,6 @@ msgstr "{device} cihazının programlama LED'i yanıyor ve kapatılamadı. Cihaz
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "{address} cihazının programlama LED'i buradan açılıp kapatılamıyor: düzenleyici bunun bu cihaz türünde nasıl yapıldığını bilmiyor ({mask}). Bunun yerine cihazdaki programlama düğmesine basın."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Bir bus işlemi çalışırken veya beklerken mümkün değil"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "“Hatta Yazmayı Engelle” açık (Ayarlar > Bağlantı)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} programlama LED'inin söndüğünü onaylamadı ve başka bir cihaz için olan adresi alabilir. Cihazdaki LED'i kontrol edin ve yeniden deneyin."
@@ -6254,6 +6263,9 @@ msgstr "{address} adresi yazıldı, ancak orada hiçbir cihaza erişilemiyor. Ci
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Cihaz {address} adresini aldı, ancak yeniden başlatıldıktan sonra artık yanıt vermedi. Uygulamasından hiçbir şey yazılmadı. Cihaz çalışır duruma gelince programlamayı yeniden başlatın."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "{address} adresindeki cihaz yeniden başlatmayı gerçekleştirmedi ve önceki gibi çalışmaya devam ediyor. İşlemi yeniden başlatın. Yine başarısız olursa cihazı kısa süre için hattan ayırın."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "{address} adresindeki cihaz artık yanıt vermiyor. İşlemi yeniden başlatın."
 
@@ -6302,5 +6314,55 @@ msgstr "Üreticinin mesajı: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure ile güvenli hale getirilmiş de olabilir: bu durumda yalnızca anahtarıyla yanıt verir. Öyleyse cihaz sertifikasını projeye ekleyin veya Tool Key anahtarını içeren anahtarlığı yükleyin."
 
+msgid "Show Group Object"
+msgstr "Grup nesnesini göster"
+
+msgid "Remove Link"
+msgstr "Bağlantıyı kaldır"
+
+msgid "Remove Links…"
+msgstr "Bağlantıları kaldır…"
+
+msgid "Remove Links"
+msgstr "Bağlantıları kaldır"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Grup nesneleriyle seçili {count} bağlantı kaldırılsın mı? Bu işlem geri alınabilir."
+msgstr[1] "Grup nesneleriyle seçili {count} bağlantı kaldırılsın mı? Bu işlem geri alınabilir."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "{count} bağlantı kaldırılamadığı için hiçbir şey kaldırılmadı:"
+msgstr[1] "{count} bağlantı kaldırılamadığı için hiçbir şey kaldırılmadı:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Grup nesnelerinin {count} bağlantısını kaldır"
+msgstr[1] "Grup nesnelerinin {count} bağlantısını kaldır"
+
+msgid "Only without a link"
+msgstr "Yalnızca bağlantısız"
+
+msgid "Every group address is linked with a group object."
+msgstr "Her grup adresi bir grup nesnesine bağlı."
+
+msgid "Used elsewhere"
+msgstr "Başka yerde kullanılıyor"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "{device} tüneli veya USB bağlantı noktası"
+
+msgid "Building function {name}"
+msgstr "Bina işlevi {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "Bunlardan {count} tanesi başka yerde, örneğin Home Assistant, bir tünel veya bir bina işlevi tarafından kullanılıyor."
+msgstr[1] "Bunlardan {count} tanesi başka yerde, örneğin Home Assistant, bir tünel veya bir bina işlevi tarafından kullanılıyor."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Arabirimle bağlantı kesildi. Bağlantıyı yeniden kurup tekrar deneyin."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Düzenleyici yalnızca projede bulunanları bilir. Başka bir program, örneğin bir görselleştirme, bu adreslerden birini hâlâ kullanıyor olabilir."

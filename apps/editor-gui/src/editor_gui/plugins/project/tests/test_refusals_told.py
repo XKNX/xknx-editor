@@ -12,6 +12,7 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.device import device_label
+from editor_gui.device_plugins import PluginConfirmation
 from editor_gui.identifying import Identifying
 from editor_gui.plugin_blob_readers.siemens_dali import writer
 from editor_gui.plugin_blob_readers.siemens_dali.writer import EditError
@@ -436,7 +437,17 @@ def test_the_operations_panel_does_not_tell_an_older_reason() -> None:
     assert item.message != CONNECTION.REFUSED_BUSY
 
 
-def test_a_reason_the_panel_says_in_more_detail_stays() -> None:
+@pytest.mark.parametrize(
+    ("reason", "text"),
+    [
+        (PluginConfirmation.HARDWARE, S.PLUGIN_DOWNLOAD_REQUIRED),
+        (PluginConfirmation.CONFIGURATION, S.PLUGIN_DOWNLOAD_OVERWRITES),
+        (PluginConfirmation.INCOMPLETE, S.PLUGIN_DOWNLOAD_INCOMPLETE),
+    ],
+)
+def test_a_reason_the_panel_says_in_more_detail_stays(
+    reason: PluginConfirmation, text: str
+) -> None:
     from editor_gui import device_plugins
 
     service, _connection, told, _log = _queue("1.1.7")
@@ -444,11 +455,9 @@ def test_a_reason_the_panel_says_in_more_detail_stays() -> None:
         patch.setattr(
             device_plugins, "download_needs_plugin_confirmation", lambda _d: True
         )
-        patch.setattr(
-            device_plugins, "download_overwrites_plugin_config", lambda _d: True
-        )
+        patch.setattr(device_plugins, "plugin_confirmation", lambda _d: reason)
         item = service.enqueue_program(7, DownloadScope.FULL, origin=None)
-    assert item is not None and item.message == S.PLUGIN_DOWNLOAD_OVERWRITES
+    assert item is not None and item.message == text
     assert told == []
 
 

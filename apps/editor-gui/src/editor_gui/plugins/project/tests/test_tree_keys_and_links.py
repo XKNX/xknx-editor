@@ -99,9 +99,9 @@ def _focus_tree(monkeypatch: pytest.MonkeyPatch, module: Any) -> None:
     """The tree area of ``module``'s panel takes the keyboard, as after a click into it."""
     real = module.begin_tree_area
 
-    def begin_tree_area(*args: Any) -> bool:
+    def begin_tree_area(*args: Any, **kwargs: Any) -> bool:
         imgui.set_next_window_focus()
-        return real(*args)
+        return real(*args, **kwargs)
 
     monkeypatch.setattr(module, "begin_tree_area", begin_tree_area)
 

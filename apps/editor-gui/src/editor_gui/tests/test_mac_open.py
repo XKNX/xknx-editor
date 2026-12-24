@@ -55,6 +55,7 @@ class _Frames:
         self.app._registry = None
         self.app._project_service = SimpleNamespace(path=None)
         self.app._bg_thread = self.app._import_thread = None
+        self.app._short_tasks = collections.deque()
         self.file_dialog = False
         monkeypatch.setattr(main.file_dialogs, "any_open", lambda: self.file_dialog)
         self.app._do_open_project = lambda path, **options: self.opened.append(

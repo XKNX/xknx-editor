@@ -289,6 +289,8 @@ class HomeAssistantService:
         # What Home Assistant does with each group address (raw): who uses it ("users": entities,
         # exposes, the time server) and whether Home Assistant sends to it ("sends").
         self.usage: dict[int, GroupAddressUsage] = {}
+        # The usage it was worked out from, and the result of uses().
+        self._uses: tuple[object, frozenset[int]] = (None, frozenset())
         # Takes a telegram of Home Assistant's connection, and whether it goes to the Group
         # Monitor's log (False: only its latest value). Set by the app.
         self.on_telegram: Callable[[dict[str, Any], bool], None] | None = None
@@ -1151,6 +1153,14 @@ class HomeAssistantService:
     def senders(self) -> frozenset[int]:
         """The group addresses (raw) Home Assistant sends to."""
         return frozenset(raw for raw, usage in self.usage.items() if usage.sends)
+
+    def uses(self) -> frozenset[int]:
+        """The group addresses (raw) Home Assistant uses: the same set until it tells of others.
+        A view asks this every frame."""
+        if self._uses[0] is not self.usage:
+            used = (raw for raw, use in self.usage.items() if use.users or use.sends)
+            self._uses = (self.usage, frozenset(used))
+        return self._uses[1]
 
     @property
     def history_loading(self) -> bool:

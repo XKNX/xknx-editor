@@ -37,6 +37,8 @@ def _request(project: ProjectService, ga: int, segment: int, room: int) -> None:
     project.request_group_address(ga)
     project.focus_editor()
     project.focus_group_addresses()
+    project.request_building_element("space", room)
+    project.focus_buildings()
     project.show_in_bus_diagram(1, "channel")
     project.add_devices_into(room)
     project.device_target_segment = segment
@@ -48,6 +50,8 @@ def _assert_no_requests(project: ProjectService) -> None:
     assert project.take_requested_group_address() is None
     assert not project.take_focus_editor()
     assert not project.take_focus_group_addresses()
+    assert project.take_requested_building_element() is None
+    assert not project.take_focus_buildings()
     assert not project.take_focus_bus_diagram()
     assert project.take_bus_diagram_request() is None
     assert not project.take_focus_catalog()
@@ -100,6 +104,8 @@ def test_requests_consumed_once(
     assert project.take_requested_group_address() == ga
     assert project.take_focus_editor()
     assert project.take_focus_group_addresses()
+    assert project.take_requested_building_element() == ("space", room)
+    assert project.take_focus_buildings()
     assert project.take_focus_bus_diagram()
     assert project.take_bus_diagram_request() == (1, "channel")
     assert project.take_focus_catalog()

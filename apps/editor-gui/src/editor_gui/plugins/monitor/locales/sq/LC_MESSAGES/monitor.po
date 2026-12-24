@@ -496,3 +496,27 @@ msgstr "Nuk u dërgua: ndër to është një adresë grupi e mbrojtur (Cilësime
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Adresë grupi e mbrojtur: nuk i dërgohet asgjë (Cilësimet > Lidhja)"
+
+msgid "Only Group Address {address}"
+msgstr "Vetëm adresa e grupit {address}"
+
+msgid "Only Device {address}"
+msgstr "Vetëm pajisja {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Fshih adresën e grupit {address}"
+
+msgid "Hide Device {address}"
+msgstr "Fshih pajisjen {address}"
+
+msgid "Only: {address}"
+msgstr "Vetëm: {address}"
+
+msgid "Hidden: {address}"
+msgstr "E fshehur: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Kliko për të hequr këtë filtër"
+
+msgid "Remove Address Filters"
+msgstr "Hiq filtrat e adresave"

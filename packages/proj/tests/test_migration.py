@@ -356,3 +356,30 @@ def test_a_file_that_is_no_database_is_not_kept_open(
     with pytest.raises(DatabaseError, match="not a database"):
         make_engine(url_for(path))
     assert len(disposed) == 1
+
+
+def test_an_older_editor_can_add_a_device_to_a_new_file(tmp_path: Path) -> None:
+    """Version 0.18.0 opens the file, does not know ``loaded_revision`` and leaves it out."""
+    path = tmp_path / "proj.xknx"
+    svc = ProjectService()
+    pid = svc.create(path)
+    svc.add_device(pid, None, "M-1_H-1_P-1", name="Newer")
+    svc.close(pid)
+
+    con = sqlite3.connect(path)
+    known = ", ".join(
+        name
+        for _, name, *_ in con.execute("PRAGMA table_info(devices)")
+        if name not in ("id", "loaded_revision", "filter_table_digest")
+    )
+    con.execute(f"INSERT INTO devices ({known}) SELECT {known} FROM devices")
+    con.execute("UPDATE devices SET name = 'Older' WHERE id = 2")
+    con.commit()
+    con.close()
+
+    svc = ProjectService()
+    pid = svc.open(path)
+    devices = {device.name: device for device in svc.devices(pid)}
+    assert devices.keys() == {"Newer", "Older"}
+    assert devices["Older"].loaded_revision == 0
+    svc.close(pid)

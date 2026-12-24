@@ -64,34 +64,40 @@ class _Question:
 
 
 class DeleteQuestion(_Question):
-    """Asks before several group addresses are deleted, telling how many links go with them."""
+    """Asks before several group addresses are deleted, telling how many links go with them and
+    how many something other than a group object uses."""
 
     def __init__(
         self,
         count_links: Callable[[Sequence[int]], int],
         on_delete: Callable[[Sequence[int]], object],
+        count_used: Callable[[Sequence[int]], int] = lambda _i: 0,
     ) -> None:
         super().__init__()
+        self._count_used = count_used
         self._count_links = count_links
         self._on_delete = on_delete
-        # Of these group addresses in this tree: counting goes through all links.
-        self._links: tuple[object, int] | None = None
+        # Of these group addresses in this tree, the links and those used: counting goes through
+        # all links.
+        self._counts: tuple[object, int, int] | None = None
 
     def render(self, tree: list[GroupRangeInfo], *, real: bool) -> None:
         ga_ids = self._begin(S.GA_DELETE_SEVERAL, tree, real=real)
         if not ga_ids:
-            self._links = None
+            self._counts = None
             return
-        if real and (self._links is None or self._links[0] is not tree):
-            self._links = (tree, self._count_links(ga_ids))
+        if real and (self._counts is None or self._counts[0] is not tree):
+            self._counts = (tree, self._count_links(ga_ids), self._count_used(ga_ids))
         count = len(ga_ids)
         imgui.text_wrapped(S.GA_DELETE_SEVERAL_CONFIRM(count).format(count=count))
-        links = self._links[1] if self._links is not None else 0
+        _, links, used = self._counts or (None, 0, 0)
         imgui.text_wrapped(
             S.GA_DELETE_SEVERAL_LINKS(links).format(count=links)
             if links
             else S.GA_DELETE_SEVERAL_NO_LINKS
         )
+        if used:
+            imgui.text_wrapped(S.GA_DELETE_SEVERAL_USED(used).format(count=used))
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
         if clicked == 0:
             self._on_delete(ga_ids)

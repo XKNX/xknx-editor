@@ -167,16 +167,22 @@ def _chord(key: imgui.Key) -> int:
     return int(imgui.Key.mod_ctrl) | int(key)
 
 
+def delete_pressed() -> bool:
+    """Whether the Delete key was pressed while the window being drawn has the keyboard and no
+    text is typed (also a Mac's Delete key, which sends Backspace)."""
+    return not imgui.get_io().want_text_input and (
+        imgui.shortcut(int(imgui.Key.delete))
+        or (mac_keys() and imgui.shortcut(int(imgui.Key.backspace)))
+    )
+
+
 def handle_row_keys(row: ShortcutRow | None) -> None:
     """The Delete key and F2 on the element selected in the tree (``row``), while the tree has
-    the keyboard and no text is typed (also on a Mac's Delete key, which sends Backspace).
+    the keyboard and no text is typed.
     Called inside the tree's window."""
     if row is None or imgui.get_io().want_text_input:
         return
-    if row.on_delete is not None and (
-        imgui.shortcut(int(imgui.Key.delete))
-        or (mac_keys() and imgui.shortcut(int(imgui.Key.backspace)))
-    ):
+    if row.on_delete is not None and delete_pressed():
         row.on_delete()
     if row.named and imgui.shortcut(int(imgui.Key.f2)):
         if row.on_rename is not None:

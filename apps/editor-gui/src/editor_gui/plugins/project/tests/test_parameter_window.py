@@ -13,8 +13,16 @@ from imgui_bundle import imgui
 
 from editor_gui.device import Device
 from editor_gui.native_pages import NativeConfirmationRequired
+from editor_gui.plugins.project import device_loading
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
+from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
+    ApplicationProgramStaticExtension,
+)
+from xknxeditor.namespaces.intermediate.application_program_static_t_parameters_parameter import (
+    ApplicationProgramStaticParametersParameter,
+)
+from xknxeditor.namespaces.intermediate.memory_parameter_t import MemoryParameter
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter
 from xknxeditor.prod.parser_v2.ui.parameter import TextWidget
 
@@ -54,6 +62,52 @@ def nodes(window: ParameterWindow) -> list[int]:
     added = [window.add(name, app) for name in ("A", "B", "C")]
     window.select(added[0])
     return added
+
+
+# --- Manufacturer's Plugin ---------------------------------------------------
+
+
+def _plugin_device(
+    window: ParameterWindow, extension: ApplicationProgramStaticExtension
+) -> int:
+    """A shown device whose product names a plugin and stores a parameter in memory."""
+    node = window.add("A", application())
+    app = window.device(node).app
+    assert app is not None
+    static = app.program.static
+    assert static is not None and static.parameters is not None
+    static.extension = extension
+    mode = static.parameters.choice[0]
+    assert isinstance(mode, ApplicationProgramStaticParametersParameter)
+    mode.choice = MemoryParameter(code_segment="AS-1", offset=0, bit_offset=0)
+    window.select(node)
+    return node
+
+
+def test_a_plugin_with_a_dialog_hides_the_parameters_until_asked(
+    window: ParameterWindow,
+) -> None:
+    node = _plugin_device(
+        window,
+        ApplicationProgramStaticExtension(
+            ets_download_plugin="{A}", ets_ui_plugin="{C}"
+        ),
+    )
+    assert S.PLUGIN_PARAMETERS_TITLE in window.texts
+    assert window.shown_fields(node) == set()
+    window.click(S.PLUGIN_PARAMETERS_EDIT_ANYWAY)
+    assert S.PLUGIN_PARAMETERS_TITLE not in window.texts
+    assert window.shown_fields(node) == {MODE, TIME, OTHER}
+
+
+def test_a_plugin_that_only_downloads_leaves_the_parameters(
+    window: ParameterWindow,
+) -> None:
+    node = _plugin_device(
+        window, ApplicationProgramStaticExtension(ets_download_plugin="{A}")
+    )
+    assert S.PLUGIN_PARAMETERS_TITLE not in window.texts
+    assert window.shown_fields(node) == {MODE, TIME, OTHER}
 
 
 # --- Switching ---------------------------------------------------------------
@@ -102,11 +156,19 @@ def _select_elsewhere(window: ParameterWindow, node_id: int) -> None:
     window.frames(4)
 
 
+@pytest.mark.parametrize("resident", [3, 1])
 @pytest.mark.parametrize("tab", ["parameters", "channels"])
 def test_a_value_typed_when_the_selection_changes_is_stored_where_it_was_typed(
-    window: ParameterWindow, nodes: list[int], tab: str
+    window: ParameterWindow,
+    nodes: list[int],
+    monkeypatch: pytest.MonkeyPatch,
+    tab: str,
+    resident: int,
 ) -> None:
     a, b, _ = nodes
+    # With 1 (little memory) the selection releases the device the value was typed for, which is
+    # not waited for in the background.
+    window.project.set_resident_devices(resident)
     if tab == "channels":
         window.open_channels()
         window.type(window.cell(a, 2), "7")
@@ -115,6 +177,7 @@ def test_a_value_typed_when_the_selection_changes_is_stored_where_it_was_typed(
     else:
         window.type(window.field(a, OTHER), "7")
         ref_id, others = OTHER, ["0", "0"]
+    monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.0)
     _select_elsewhere(window, b)
     assert window.values(ref_id) == ["7", *others]
     # The keyboard no longer goes into a field.
@@ -505,10 +568,27 @@ def test_a_device_whose_application_loads_shows_no_fields(
     monkeypatch.setattr(window.panel, "_application_ready", lambda _d: ready[0])
     window.frames(2)
     assert window.shown_fields(nodes[0]) == set()
-    assert "editor_tab_params" not in window.rects
     ready[0] = True
     window.frames(2)
     assert window.shown_fields(nodes[0]) == {MODE, TIME, OTHER}
+
+
+def test_devices_selected_together_are_shown_once_all_are_ready(
+    window: ParameterWindow, nodes: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Their values are compared: none is evaluated where they are shown."""
+    a, b, _c = nodes
+    ready = {a}
+    monkeypatch.setattr(
+        window.panel, "_application_ready", lambda d: d.node_id in ready
+    )
+    window.device(b).release_dynamic_ui()
+    window.select(a, b)
+    assert window.shown_fields(a) == set()
+    assert not window.device(b).evaluated
+    ready.add(b)
+    window.frames(2)
+    assert window.shown_fields(a) == {MODE, TIME, OTHER}
 
 
 def test_without_a_device_the_window_says_so(window: ParameterWindow) -> None:

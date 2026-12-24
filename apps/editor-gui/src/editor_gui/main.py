@@ -624,6 +624,21 @@ def _restore_subprocess_library_path() -> None:
         os.environ.pop("LD_LIBRARY_PATH", None)
 
 
+def frame_rate_limit() -> float:
+    """The most frames per second drawn while the user works.
+
+    60, and half of it on the software-OpenGL compat build (Mesa on the CPU, no GPU), where redrawing
+    the full window is very expensive. desktop_entry sets XKNX_SOFTWARE_GL for that build.
+
+    hello_imgui sleeps between the frames to keep the limit, and on Windows a sleep ends with a tick
+    of the system timer, every 15.6 ms. The 16.7 ms of 60 fps just miss one tick and take two: 32 fps
+    (30 fps take three: 21). A limit a little higher ends with the tick before, at 64 and 32 fps."""
+    software = os.environ.get("XKNX_SOFTWARE_GL") == "1"
+    if sys.platform == "win32":
+        return 34.0 if software else 70.0
+    return 30.0 if software else 60.0
+
+
 class KnxGuiApp(
     KnxprojExportMixin,
     ExportSigningMixin,
@@ -695,6 +710,14 @@ def _stored_layout_size(
     ):
         return None
     return stored_dock_size(ini_path)
+
+
+def set_anti_aliasing(options: hello_imgui.OpenGlOptions) -> None:
+    """Switch the anti-aliasing of the whole window off on the software-OpenGL compat build (Mesa on
+    the CPU, no GPU). hello_imgui asks for 8 samples per pixel, which take the CPU six times as long
+    as one: 100 ms instead of 16 ms for a frame. ImGui smooths its text and lines itself."""
+    if os.environ.get("XKNX_SOFTWARE_GL") == "1":
+        options.anti_aliasing_samples = 0
 
 
 def _detect_locale() -> str:
@@ -806,11 +829,7 @@ def _main() -> None:
     runner_params.fps_idling.time_active_after_last_event = (
         1.0  # idle sooner after activity
     )
-    runner_params.fps_idling.fps_max = 60.0
-    # On the software-OpenGL compat build (Mesa on the CPU, no GPU) 60 fps of full-window redraw is
-    # very expensive, so halve the interactive cap. desktop_entry sets XKNX_SOFTWARE_GL for that build.
-    if os.environ.get("XKNX_SOFTWARE_GL") == "1":
-        runner_params.fps_idling.fps_max = 30.0
+    runner_params.fps_idling.fps_max = frame_rate_limit()
 
     runner_params.imgui_window_params.default_imgui_window_type = (
         hello_imgui.DefaultImGuiWindowType.provide_full_screen_dock_space
@@ -893,6 +912,8 @@ def _main() -> None:
         runner_params.renderer_backend_type = hello_imgui.RendererBackendType.direct_x11
     elif _renderer in ("dx12", "directx12", "direct_x12"):
         runner_params.renderer_backend_type = hello_imgui.RendererBackendType.direct_x12
+
+    set_anti_aliasing(runner_params.renderer_backend_options.open_gl_options)
 
     app.protect_drawing(runner_params)
 

@@ -4,18 +4,22 @@ the project, also when its own file is gone."""
 from __future__ import annotations
 
 import os
+import shutil
 import sqlite3
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from sqlalchemy.exc import DatabaseError
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests._damage import damaged_page
 from editor_gui.strings import set_locale
-from xknxeditor.proj import ProjectWriteError, WriteProblem
+from xknxeditor.proj import ProjectStorageError, ProjectWriteError, WriteProblem
 
 _not_on_windows = pytest.mark.skipif(
     os.name == "nt", reason="Windows does not rename or delete an open project file"
@@ -244,3 +248,161 @@ def test_save_as_into_a_write_protected_folder(
     assert project.path == path
     assert not list((tmp_path / "data" / "mirrors").iterdir())
     project.create_group_address(address="1/1/2", name="second")
+
+
+@pytest.fixture
+def locked(
+    project: ProjectService,
+    path: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Iterator[Path]:
+    """The closed project, in a folder that cannot be written."""
+    monkeypatch.setattr(service_mod, "config_dir", lambda: tmp_path / "data")
+    project.close()
+    path.parent.chmod(0o555)
+    yield path
+    path.parent.chmod(0o755)
+
+
+@_needs_permissions
+def test_a_folder_that_cannot_be_written_is_told_on_opening(
+    project: ProjectService, locked: Path
+) -> None:
+    def close() -> str | None:
+        project.take_notices()
+        project.close()
+        return project.last_write_back
+
+    project.open(locked)
+    ((level, text),) = project.notices
+    assert level == "warning"
+    assert str(locked.parent) in text
+    assert '"File > Save As…"' in text
+
+    assert close() == "unchanged"
+    assert project.notices == []
+
+    project.open(locked)
+    project.create_group_address(address="1/1/2", name="second")
+    assert close() == "failed"
+    assert [level for level, _ in project.notices] == ["error"]
+
+    project.open(locked)
+    assert _addresses(project) == ["1/1/1", "1/1/2"]
+    locked.parent.chmod(0o755)
+    assert close() == "written"
+    assert project.notices == []
+    project.open(locked)
+    assert not project.mirroring_active
+    assert _addresses(project) == ["1/1/1", "1/1/2"]
+
+
+@_needs_permissions
+def test_save_as_from_a_folder_that_cannot_be_written(
+    project: ProjectService, locked: Path, tmp_path: Path
+) -> None:
+    project.open(locked)
+    project.create_group_address(address="1/1/2", name="second")
+    project.take_notices()
+    target = tmp_path / "saved.xknx"
+
+    assert project.save_as(target) == target
+
+    # The old project is not written back, which would fail.
+    assert project.take_notices() == []
+    assert project.path == target
+    assert not project.mirroring_active
+    assert _addresses(project) == ["1/1/1", "1/1/2"]
+
+
+@_needs_permissions
+def test_a_new_project_in_a_folder_that_cannot_be_written(
+    project: ProjectService, locked: Path, tmp_path: Path
+) -> None:
+    project.new(locked.with_name("new.xknx"))
+    ((level, text),) = project.take_notices()
+    assert level == "warning"
+    assert str(locked.parent) in text
+
+    project.save_as(tmp_path / "saved.xknx")
+    assert project.take_notices() == []
+
+
+@pytest.fixture
+def no_sqlite(
+    project: ProjectService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Folders take plain files, but SQLite cannot use them, as on some network drives."""
+
+    def refuse(home: Path) -> None:
+        raise ProjectStorageError(str(home))
+
+    project.close()
+    monkeypatch.setattr(service_mod, "config_dir", lambda: tmp_path / "data")
+    monkeypatch.setattr(service_mod, "ensure_sqlite_writable", refuse)
+
+
+@pytest.mark.usefixtures("no_sqlite")
+def test_a_folder_only_sqlite_cannot_use_is_written_back(
+    project: ProjectService, path: Path
+) -> None:
+    assert project.location_needs_local_copy(path)
+    assert project.unwritable_notice(path) is None
+    assert list(path.parent.iterdir()) == [path]
+    project.open(path)
+    assert project.mirroring_active
+    assert project.notices == []
+
+
+@pytest.mark.usefixtures("no_sqlite")
+def test_save_as_tells_that_the_drive_of_the_old_project_is_gone(
+    project: ProjectService, path: Path, tmp_path: Path
+) -> None:
+    project.open(path)
+    project.create_group_address(address="1/1/2", name="second")
+    shutil.rmtree(path.parent)
+    project.save_as(tmp_path / "saved.xknx")
+    ((level, text),) = project.take_notices()
+    assert level == "error"
+    assert str(path) in text
+
+
+@_needs_permissions
+@pytest.mark.usefixtures("no_sqlite")
+@pytest.mark.parametrize("told_before", [False, True])
+def test_save_as_tells_that_the_old_folder_is_no_longer_writable(
+    project: ProjectService, path: Path, tmp_path: Path, told_before: bool
+) -> None:
+    try:
+        if told_before:
+            # A notice on an earlier opening does not count for this one.
+            path.parent.chmod(0o555)
+            project.open(path)
+            assert [level for level, _ in project.take_notices()] == ["warning"]
+            path.parent.chmod(0o755)
+        project.open(path)
+        assert project.notices == []
+        project.create_group_address(address="1/1/2", name="second")
+        path.parent.chmod(0o555)
+
+        project.save_as(tmp_path / "saved.xknx")
+
+        ((level, text),) = project.take_notices()
+        assert level == "error"
+        assert str(path) in text
+        assert _addresses(project) == ["1/1/1", "1/1/2"]
+    finally:
+        path.parent.chmod(0o755)
+
+
+@_needs_permissions
+def test_a_project_that_fails_to_open_does_not_tell_where_its_changes_stay(
+    project: ProjectService, locked: Path
+) -> None:
+    locked.parent.chmod(0o755)
+    damaged_page(locked)
+    locked.parent.chmod(0o555)
+    with pytest.raises(DatabaseError):
+        project.open(locked)
+    assert project.notices == []

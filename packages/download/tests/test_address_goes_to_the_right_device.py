@@ -35,12 +35,12 @@ from xknxeditor.download.errors import (
     NoAnswerAfterAddressWrite,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
+    ProgrammingModeNotSwitchable,
     SerialNumberDeclined,
     SerialNumberNotCompared,
     SerialNumberNotFoundError,
     SerialNumberTakenOver,
     SeveralDevicesInProgrammingMode,
-    UnsupportedProcedureError,
 )
 from xknxeditor.download.mask_check import DeviceMaskCheck, IncompatibleMaskVersion
 from xknxeditor.prod import Application, MasterData
@@ -1487,7 +1487,7 @@ async def test_no_key_for_a_backbone_key(assign: Assign) -> None:
 
 @pytest.mark.parametrize(
     ("key", "error"),
-    [(_OTHER_KEY, SecureProgrammingError), (None, UnsupportedProcedureError)],
+    [(_OTHER_KEY, SecureProgrammingError), (None, ProgrammingModeNotSwitchable)],
 )
 async def test_the_overwrite_of_a_secured_tp_device_without_its_key(
     key: bytes | None, error: type[Exception]

@@ -326,3 +326,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "%(count)d cihaz, okunamayan bölümler olmadan eklendi; bunlar \"Sonuç\" sütununda belirtilir."
 msgstr[1] "%(count)d cihaz, okunamayan bölümler olmadan eklendi; bunlar \"Sonuç\" sütununda belirtilir."
+
+msgid "Name"
+msgstr "Ad"
+
+msgid "Note"
+msgstr "Not"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Yanıt vermeyen cihazlar (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Bu cihazlar projede var, ancak adreslerinde hiçbir şey yanıt vermedi. Olası nedenler: güç yok, bus'a bağlı değil, adresi projedekinden farklı veya aradaki bir birleştirici telegramları iletmiyor."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Projeye göre bu adresle hiç programlanmadı: orada henüz yanıt veremez"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Okunamayan cihazlar (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Bu adreslerde bir cihaz tepki verdi, ancak verileri okunamadı."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Aralığın yalnızca bir kısmı tarandı. Diğer adresler hakkında hiçbir şey bilinmiyor."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Tarama sırasında arabirim bağlantısı kesildi. O andan sonra yanıt vermeyen adresler listelenmez."

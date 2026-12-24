@@ -745,6 +745,9 @@ msgstr "De fabrikant configureert dit apparaat met een eigen plug-in-dialoog; in
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "De fabrikant programmeert dit apparaat met een eigen plug-in; hier wordt de standaarddownload gebruikt."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "De fabrikant programmeert dit apparaat met een eigen plug-in, die er meer in kan schrijven dan de standaarddownload. De standaarddownload is alleen voldoende als het apparaat al eens met de plug-in is geprogrammeerd en sindsdien niet is ontladen."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "De fabrikant beheert een deel van de gegevens van dit apparaat met een eigen plug-in, die hier niet beschikbaar is."
 
@@ -864,6 +867,12 @@ msgstr "Namen van kanalen ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Bijwerken van het applicatieprogramma mislukt"
+
+msgid "Pasting…"
+msgstr "Bezig met plakken…"
+
+msgid "Duplicating the device…"
+msgstr "Apparaat wordt gedupliceerd…"
 
 msgid "Updating the application program…"
 msgstr "Applicatieprogramma wordt bijgewerkt…"
@@ -6023,6 +6032,15 @@ msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Somm
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "De herstart is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat. Als het apparaat niet opnieuw is gestart, gebruik dan “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "De herstart is verzonden, maar de verbinding werd verstoord. Controleer of het apparaat is herstart en herstart het anders opnieuw."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "De bewerking is voltooid, maar de verbinding werd verstoord toen het apparaat werd herstart. Controleer of het apparaat is herstart. Zo niet, gebruik dan “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "De bewerking is voltooid, maar het apparaat heeft de herstart niet uitgevoerd en werkt verder zoals voorheen. Gebruik “{button}”. Als dat niet helpt, koppel het apparaat dan even los van de bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."
 
@@ -6047,6 +6065,9 @@ msgstr "De lokale kopie van de editor van {home} is beschadigd. Daarom is het be
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} is niet bereikbaar. In plaats daarvan is de lokale kopie van de editor geopend."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "De editor kan niet naar de map {path} schrijven en kan daarom alleen met een lokale kopie van het project werken. Uw wijzigingen blijven in deze kopie totdat er naar de map kan worden geschreven. Gebruik {save_as} om het project ergens anders op te slaan."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Het project kon niet naar {home} worden geschreven: {error}\nUw wijzigingen blijven bewaard in de lokale kopie van de editor. Open het project en sluit het om het opnieuw te proberen."
 
@@ -6059,20 +6080,14 @@ msgstr "Gekoppeld: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paren die al een groepsadres delen, worden overgeslagen, tenzij u een nieuw adres invoert."
 
-msgid "Switch Programming LED On"
-msgstr "Programmeer-LED inschakelen"
+msgid "Switch Programming Mode On"
+msgstr "Programmeermodus inschakelen"
 
-msgid "Switch Programming LED Off"
-msgstr "Programmeer-LED uitschakelen"
+msgid "Switch Programming Mode Off"
+msgstr "Programmeermodus uitschakelen"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Laat zien welk van meerdere apparaten dit is. Zolang de programmeer-LED brandt, staat het apparaat in programmeermodus. De LED gaat vanzelf uit na 10 minuten, vóór een download en wanneer u de verbinding verbreekt, het project sluit of afsluit."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Eerst wordt de programmeer-LED van {device} uitgeschakeld."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "De programmeer-LED brandt en gaat uit over {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Het apparaat staat in de programmeermodus en de programmeer-LED brandt. Dit eindigt over {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als die nog brandt, kan het apparaat het volgende individuele adres overnemen dat wordt toegewezen. Controleer de LED op het apparaat."
@@ -6082,12 +6097,6 @@ msgstr "De programmeer-LED van {device} brandt en kon niet worden uitgeschakeld.
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "De programmeer-LED van {address} kan van hieruit niet worden geschakeld: de editor weet niet hoe dat bij dit type apparaat gaat ({mask}). Druk in plaats daarvan op de programmeerknop op het apparaat."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Niet mogelijk zolang een busbewerking actief is of wacht"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "‘Schrijven naar de bus blokkeren’ is ingeschakeld (Instellingen > Verbinding)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is en kan het adres overnemen dat voor een ander apparaat bedoeld is. Controleer de LED op het apparaat en probeer het opnieuw."
@@ -6288,6 +6297,9 @@ msgstr "Het adres {address} is geschreven, maar daar is geen apparaat bereikbaar
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Het apparaat heeft het adres {address} gekregen, maar antwoordde na de herstart niet meer. Van de applicatie is niets geschreven. Start het programmeren opnieuw zodra het apparaat werkt."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Het apparaat met het adres {address} heeft de herstart niet uitgevoerd en werkt verder zoals voorheen. Start de bewerking opnieuw. Als ze weer mislukt, koppel het apparaat dan even los van de bus."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Het apparaat met adres {address} antwoordt niet meer. Start de bewerking opnieuw."
 
@@ -6336,5 +6348,55 @@ msgstr "Melding van de fabrikant: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Het kan ook met KNX Secure zijn beveiligd: dan antwoordt het alleen met zijn sleutel. Voeg in dat geval het apparaatcertificaat toe aan het project of laad de keyring die de Tool Key bevat."
 
+msgid "Show Group Object"
+msgstr "Groepsobject tonen"
+
+msgid "Remove Link"
+msgstr "Koppeling verwijderen"
+
+msgid "Remove Links…"
+msgstr "Koppelingen verwijderen…"
+
+msgid "Remove Links"
+msgstr "Koppelingen verwijderen"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "{count} geselecteerde koppeling met een groepsobject verwijderen? Dit kan ongedaan worden gemaakt."
+msgstr[1] "De {count} geselecteerde koppelingen met groepsobjecten verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Er is niets verwijderd, omdat {count} koppeling niet kan worden verwijderd:"
+msgstr[1] "Er is niets verwijderd, omdat {count} koppelingen niet kunnen worden verwijderd:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "{count} koppeling van een groepsobject verwijderen"
+msgstr[1] "{count} koppelingen van groepsobjecten verwijderen"
+
+msgid "Only without a link"
+msgstr "Alleen zonder koppeling"
+
+msgid "Every group address is linked with a group object."
+msgstr "Elk groepsadres is gekoppeld aan een groepsobject."
+
+msgid "Used elsewhere"
+msgstr "Elders gebruikt"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunnel of USB-poort van {device}"
+
+msgid "Building function {name}"
+msgstr "Gebouwfunctie {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} ervan wordt elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."
+msgstr[1] "{count} ervan worden elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "De verbinding met de interface is verbroken. Herstel deze en probeer het opnieuw."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "De editor kent alleen wat in het project staat. Een ander programma, bijvoorbeeld een visualisatie, kan een van deze adressen nog gebruiken."

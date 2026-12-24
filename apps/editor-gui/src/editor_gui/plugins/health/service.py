@@ -331,13 +331,19 @@ class HealthService:
         self.bus_writers: Callable[[], tuple[int, Mapping[int, AbstractSet[int]]]] = (
             _no_writers
         )
+        # Whether the findings may follow an edit now; until they may, the last ones stay (see
+        # LateViews). Set by the plugin.
+        self.may_follow: Callable[[], bool] = lambda: True
+        # The project and the language the last findings are of.
+        self._cache_of: tuple[object, str] | None = None
         self._hidden: frozenset[str] = frozenset()
         self._hidden_key: tuple[Any, ...] | None = None
         self._project_key: str | None = None
         self._project_key_at: tuple[Any, ...] | None = None
 
-    def findings(self) -> list[Finding]:
-        """Current health findings, recomputed only when the project or the language changed.
+    def findings(self, *, late: bool = False) -> list[Finding]:
+        """Current health findings, recomputed only when the project or the language changed; with
+        ``late`` after an edit only once ``may_follow`` says so, for a view.
 
         While a background task holds the project (opening it, a language switch rebuilding the
         devices) its reads are empty placeholders, so the last findings stay until it is done. The
@@ -355,8 +361,16 @@ class HealthService:
                 self.bus_writers()[0],
             )
             if self._cache is None or self._cache_key != key:
+                of = (getattr(self._project, "generation", None), get_locale())
+                if (
+                    late
+                    and self._cache is not None
+                    and self._cache_of == of
+                    and not self.may_follow()
+                ):
+                    return self._cache
                 self._cache = self.snapshot().findings()
-                self._cache_key = key
+                self._cache_key, self._cache_of = key, of
             return self._cache
         finally:
             lock.release()
