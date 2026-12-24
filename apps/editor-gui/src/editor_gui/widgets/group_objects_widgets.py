@@ -334,7 +334,7 @@ class GroupObjectsTable:
         self._module_search = ""
         # The search above the table: only the objects with this text in a column show.
         self._object_search = ""
-        self._filter_device: Device | None = None
+        self._filter_node: int | None = None
         self._selected: set[str] = set()
         self._batch_template = "{object}"
         self._batch_start = ""
@@ -375,8 +375,11 @@ class GroupObjectsTable:
             self._picker_rows = None
             self._open_desc_popup = False
             self._desc_popup_device = self._desc_popup_co_id = None
-        if self._filter_device is not device:
-            self._filter_device = device
+            self._filter_node = None
+        # Its number, not its object: the device can be built again when its parameters are
+        # loaded, while its group objects are already searched.
+        if self._filter_node != device.node_id:
+            self._filter_node = device.node_id
             self._module_ids = None
             self._module_search = ""
             self._object_search = ""

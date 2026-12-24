@@ -568,6 +568,27 @@ def test_the_group_objects_show_while_the_parameters_load(
     assert set(loading.objects) == {(name, 1)}
 
 
+def test_the_search_in_the_group_objects_stays_when_the_device_is_loaded(
+    window: ParameterWindow, nodes: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Also when what was calculated for it builds the device again."""
+    a, b, _c = nodes
+    window.project.set_param(window.device(b), MODE, "1")
+    window.select(a)
+    window.click("editor_tab_gos")
+    loading = _Loading(window, monkeypatch, b)
+    window.select(b)
+    table = window.panel._group_objects_table
+    table._object_search = "Swi"
+    window.frames(1)
+    loading.done = True
+    window.project._refresh_device(b)
+    window.frames(2)
+    assert table._object_search == "Swi"
+    window.select(a)
+    assert table._object_search == ""
+
+
 def test_another_open_tab_stays_open_over_a_load(
     window: ParameterWindow, nodes: list[int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
