@@ -88,6 +88,7 @@ from .errors import (
     MemoryReadNotAnswered,
     MemoryWriteNotAcknowledged,
     PropertyAccessRejected,
+    RestartUnconfirmed,
     SegmentNotAllocated,
     UnexpectedAnswer,
     VerificationError,
@@ -2272,22 +2273,31 @@ class DeviceProgrammer:
             read_at_once=False,
         )
 
-    async def restart(self) -> None:
-        """Restart the device (also closes the transport connection).
+    async def restart(self) -> RestartUnconfirmed | None:
+        """Restart the device (also closes the transport connection). Returns None when it
+        restarted, else why that is not known.
 
-        Sent without waiting for a transport ACK on purpose: a Basic Restart has
+        Sent without requiring a transport ACK on purpose: a Basic Restart has
         no application-layer response and the device tears the connection down
-        immediately, so it often restarts before (or instead of) ACKing. Waiting
-        for the ACK would usually time out and just delay the teardown the caller
-        already performs. The connection-oriented confirmation the standard
-        mentions (3/3/7 3.4.2.2) is therefore not relied upon here; a Master
-        Reset, which *is* application-layer confirmed, uses the response path.
+        immediately, so it often restarts before (or instead of) ACKing. The
+        connection-oriented confirmation the standard mentions (3/3/7 3.4.2.2) is
+        therefore not relied upon; the transport finds out whether the device got the
+        restart, and :class:`.RestartNotTaken` is raised when it did not (see
+        ``send_restart`` in :mod:`.management_transport`; without a transport connection,
+        as on KNX RF, nothing tells). A Master Reset, which *is* application-layer
+        confirmed, uses the response path.
         """
         logger.debug("restart: sending Basic Restart (no ACK)")
-        await self.connection.send_data(Restart(), wait_for_ack=False)
+        unconfirmed: RestartUnconfirmed | None = None
+        try:
+            await self.connection.send_data(Restart(), wait_for_ack=False)
+        except RestartUnconfirmed as exc:
+            logger.warning("%s", exc)
+            unconfirmed = exc
         self.memory_auto_verify = False
         self._memory_verify_known = False
         self._verify_mode_absent = False
+        return unconfirmed
 
     async def master_reset(
         self, erase_code: int, channel_number: int, *, must_be_sent: bool = False

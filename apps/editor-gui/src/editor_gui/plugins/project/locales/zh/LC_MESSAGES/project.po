@@ -5915,6 +5915,15 @@ msgstr "复位已发送，但设备未确认。有些设备会忽略此命令，
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "重启已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。如果设备没有重启，请使用“{button}”。"
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "重新启动命令已发送，但连接受到干扰。请检查设备是否已重新启动，如果没有，请再次重新启动。"
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "操作已完成，但在重新启动设备时连接受到干扰。请检查设备是否已重新启动。如果没有，请使用“{button}”。"
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "操作已完成，但设备未执行重新启动，仍像之前一样运行。请使用“{button}”。如果没有帮助，请将设备短暂地从总线上断开。"
+
 msgid "The device refused the reset (error code {code})."
 msgstr "设备拒绝了复位（错误代码 {code}）。"
 
@@ -6106,6 +6115,9 @@ msgstr "地址 {address} 已写入，但在该地址无法访问任何设备。�
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "设备已获得地址 {address}，但重新启动后不再应答。其应用程序未写入任何内容。请在设备运行后重新开始下载。"
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "地址为 {address} 的设备未执行重新启动，仍像之前一样运行。请重新开始该操作。如果再次失败，请将设备短暂地从总线上断开。"
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "地址为 {address} 的设备不再应答。请重新开始操作。"

@@ -65,8 +65,35 @@ class NoAnswerAfterRestart(ManagementConnectionError):
         self.address = address
 
 
+class RestartUnconfirmed(ManagementConnectionError):
+    """The restart was sent to the device at ``address``, but the connection was disturbed, so
+    whether the device restarted is not known."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"The restart was sent to {address}, but the connection was disturbed: it is not known "
+            "whether the device restarted."
+        )
+        self.address = address
+
+
 class DownloadError(Exception):
     """Base class for all download errors."""
+
+
+class RestartNotTaken(DownloadError):
+    """The device at ``address`` went on answering on the connection its restart was sent over:
+    it did not restart. What was written before may not be in use yet."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"The device at {address} did not take the restart: it is still running as before."
+        )
+        self.address = address
+
+
+# Why an operation that is complete otherwise may still need a restart of the device.
+RestartDoubt = RestartUnconfirmed | RestartNotTaken
 
 
 class LoadStateError(DownloadError):

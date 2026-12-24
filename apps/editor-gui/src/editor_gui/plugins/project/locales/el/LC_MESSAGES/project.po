@@ -5987,6 +5987,15 @@ msgstr "Η επαναφορά στάλθηκε, αλλά η συσκευή δε�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Η επανεκκίνηση στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές αγνοούν αυτήν την εντολή, άλλες επανεκκινούν χωρίς να την επιβεβαιώσουν, γι' αυτό ελέγξτε τη συσκευή. Αν η συσκευή δεν επανεκκίνησε, χρησιμοποιήστε την «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Η επανεκκίνηση στάλθηκε, αλλά η σύνδεση διαταράχθηκε. Ελέγξτε αν η συσκευή επανεκκινήθηκε και, αν όχι, επανεκκινήστε την ξανά."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Η λειτουργία ολοκληρώθηκε, αλλά η σύνδεση διαταράχθηκε κατά την επανεκκίνηση της συσκευής. Ελέγξτε αν η συσκευή επανεκκινήθηκε. Αν όχι, χρησιμοποιήστε «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Η λειτουργία ολοκληρώθηκε, αλλά η συσκευή δεν εκτέλεσε την επανεκκίνηση και συνεχίζει να λειτουργεί όπως πριν. Χρησιμοποιήστε «{button}». Αν αυτό δεν βοηθήσει, αποσυνδέστε για λίγο τη συσκευή από τον δίαυλο."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Η συσκευή απέρριψε την επαναφορά (κωδικός σφάλματος {code})."
 
@@ -6178,6 +6187,9 @@ msgstr "Η διεύθυνση {address} γράφτηκε, αλλά καμία σ
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Η συσκευή πήρε τη διεύθυνση {address}, αλλά δεν απάντησε πλέον μετά την επανεκκίνησή της. Τίποτα από την εφαρμογή της δεν γράφτηκε. Ξεκινήστε ξανά τον προγραμματισμό μόλις λειτουργεί η συσκευή."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Η συσκευή με τη διεύθυνση {address} δεν εκτέλεσε την επανεκκίνηση και συνεχίζει να λειτουργεί όπως πριν. Ξεκινήστε ξανά τη λειτουργία. Αν αποτύχει πάλι, αποσυνδέστε για λίγο τη συσκευή από τον δίαυλο."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Η συσκευή με τη διεύθυνση {address} σταμάτησε να απαντά. Ξεκινήστε ξανά τη λειτουργία."

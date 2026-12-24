@@ -5987,6 +5987,15 @@ msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpër
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Rinisja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen. Nëse pajisja nuk u rinis, përdorni “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Rinisja u dërgua, por lidhja u ndërpre. Kontrolloni nëse pajisja u rinis dhe, nëse jo, riniseni përsëri."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Veprimi përfundoi, por lidhja u ndërpre gjatë rinisjes së pajisjes. Kontrolloni nëse pajisja u rinis. Nëse jo, përdorni “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Veprimi përfundoi, por pajisja nuk e kreu rinisjen dhe vazhdon të punojë si më parë. Përdorni “{button}”. Nëse kjo nuk ndihmon, shkëputeni pajisjen për pak nga busi."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."
 
@@ -6178,6 +6187,9 @@ msgstr "Adresa {address} u shkrua, por atje nuk arrihet asnjë pajisje. Kontroll
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Pajisja mori adresën {address}, por nuk u përgjigj më pas rinisjes. Asgjë nga aplikacioni i saj nuk u shkrua. Nisni përsëri programimin sapo pajisja të punojë."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Pajisja me adresën {address} nuk e kreu rinisjen dhe vazhdon të punojë si më parë. Nisni përsëri veprimin. Nëse dështon sërish, shkëputeni pajisjen për pak nga busi."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Pajisja me adresën {address} nuk përgjigjet më. Nisni përsëri veprimin."

@@ -30,6 +30,7 @@ from editor_gui.plugins.mcp.context import (
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
+from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
 from xknxeditor.download.preflight import PropertyDiff
 
 if TYPE_CHECKING:
@@ -354,6 +355,14 @@ def run_queued_action(
     if kind == "gira_dali" and options.get("writes"):
         unwind = GIRA_UNWIND_TIMEOUT
     return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
+
+
+def _restart_status(result: object) -> str | None:
+    """The status of a complete download whose device may still need a restart."""
+    doubt = getattr(result, "restart_doubt", None)
+    if isinstance(doubt, RestartNotTaken):
+        return "restart_not_taken"
+    return "restart_not_confirmed" if isinstance(doubt, RestartUnconfirmed) else None
 
 
 def _resolve_scope(scope: str | None) -> Any:
@@ -1485,7 +1494,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scope that ran (for PARTIAL the one it resolved to). ``status`` is "programmed", or
         "not_confirmed" for an UNLOAD or UNLOAD_ALL whose reset the device did not confirm (some
         devices ignore it, others restart without confirming), also because ``timeout`` or the user
-        ended the wait for its answer: check the device, e.g. with connection_read_device_info."""
+        ended the wait for its answer: check the device, e.g. with connection_read_device_info.
+        "restart_not_confirmed" and "restart_not_taken": everything was written, but the
+        connection was disturbed when the device was restarted, so it may not have restarted, or
+        it did not take the restart and is still running as before. Check the device, and use
+        connection_restart_device if it did not restart; do not program it again."""
 
         def read_capabilities(device: Device) -> PluginCapabilities | None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
@@ -1555,7 +1568,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def programmed(result: object) -> dict[str, Any]:
             unconfirmed = getattr(result, "reset_unconfirmed", False)
             return {
-                "status": "not_confirmed" if unconfirmed else "programmed",
+                "status": "not_confirmed"
+                if unconfirmed
+                else _restart_status(result) or "programmed",
                 "node_id": nid,
                 "scope": resolved.name,
             }
@@ -1633,7 +1648,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         completed=True,
                     )
             raise
-        serial = result if isinstance(result, bytes) else None
+        # Of an address download; see OperationsService.
+        serial = (
+            result
+            if isinstance(result, bytes)
+            else getattr(result, "serial_number", None)
+        )
         mac = getattr(result, "mac_address", None)
 
         def record() -> None:
@@ -1866,7 +1886,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         If the target changes after the write, the status is not saved. If waiting for a busy
         project times out after the write, only recording the result is pending. In both cases
         the address WAS programmed. Check the project or Operations. Do not retry the assignment.
-        Another call writes to the bus again. Returns {status, node_id, address}."""
+        Another call writes to the bus again. Returns {status, node_id, address}: ``status`` is
+        "assigned", or "restart_not_confirmed" when the device has the address, but may not have
+        restarted, so it may still be in programming mode: check it before another device gets an
+        address."""
         _ensure_connected()
         device, target, _ = _program_target(node_id, device_address)
         nid = device.node_id
@@ -1877,9 +1900,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         from xknxeditor.download.scope import DownloadScope
 
-        if _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout) is not None:
+        item = _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout)
+        if item is not None:
             return {
-                "status": "assigned",
+                "status": _restart_status(item.result) or "assigned",
                 "node_id": nid,
                 "address": device.individual_address,
             }
@@ -1926,17 +1950,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         pass exactly one. Needs an open connection and the device's individual address; a
         securely commissioned device is restarted with its Tool Key. It runs in the editor's
         Operations queue (after the operations already waiting there) and shows in its history.
-        Returns {status: "restarted", node_id}."""
+        Returns {status, node_id}. ``status`` is "restarted", or "restart_not_confirmed" when the
+        restart was sent, but the connection was disturbed, so the device may not have restarted
+        (also when it is the interface of the connection): check it before another restart. A
+        device that does not take the restart is an error."""
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:
             raise ToolError(f"device {device.node_id} has no individual address")
-        if run_queued_action(ctx, device.node_id, "restart", timeout) is None:
+        item = run_queued_action(ctx, device.node_id, "restart", timeout)
+        if item is not None:
+            unconfirmed = item.result
+        else:
             future = ctx.run_locked(lambda: service.restart_device(device))
             if future is None:
                 raise _not_started("the restart")
-            _await(future, timeout, "the restart")
-        return {"status": "restarted", "node_id": device.node_id}
+            unconfirmed = _await(future, timeout, "the restart")
+        return {
+            "status": "restart_not_confirmed"
+            if isinstance(unconfirmed, RestartUnconfirmed)
+            else "restarted",
+            "node_id": device.node_id,
+        }
 
     @tool("destructive", open_world=True, queued=True)
     def connection_switch_programming_mode(

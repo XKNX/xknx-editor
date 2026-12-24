@@ -6010,6 +6010,15 @@ msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki huns
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Endurræsingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið. Ef tækið endurræsti sig ekki skaltu nota „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Endurræsingin var send en tengingin truflaðist. Athugaðu hvort tækið endurræsti sig og endurræstu það aftur ef svo er ekki."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Aðgerðinni er lokið en tengingin truflaðist þegar tækið var endurræst. Athugaðu hvort tækið endurræsti sig. Ef ekki skaltu nota „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Aðgerðinni er lokið en tækið endurræsti sig ekki og keyrir áfram eins og áður. Notaðu „{button}“. Ef það hjálpar ekki skaltu aftengja tækið frá bussinum í smástund."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Tækið hafnaði endurstillingunni (villukóði {code})."
 
@@ -6201,6 +6210,9 @@ msgstr "Vistfangið {address} var skrifað en ekkert tæki næst þar. Athugaðu
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Tækið fékk vistfangið {address} en svaraði ekki lengur eftir endurræsinguna. Ekkert af forriti þess var skrifað. Byrjaðu forritunina aftur þegar tækið er komið í gang."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Tækið með vistfangið {address} endurræsti sig ekki og keyrir áfram eins og áður. Byrjaðu aðgerðina aftur. Ef hún mistekst aftur skaltu aftengja tækið frá bussinum í smástund."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Tækið með vistfangið {address} svarar ekki lengur. Byrjaðu aðgerðina aftur."

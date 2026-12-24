@@ -6056,6 +6056,15 @@ msgstr "Il reset è stato inviato, ma il dispositivo non lo ha confermato. Alcun
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Il riavvio è stato inviato, ma il dispositivo non lo ha confermato. Alcuni dispositivi ignorano questo comando, altri si riavviano senza confermarlo, quindi controllare il dispositivo. Se il dispositivo non si è riavviato, usare “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Il riavvio è stato inviato, ma la connessione è stata disturbata. Verificare se il dispositivo si è riavviato e, in caso contrario, riavviarlo di nuovo."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "L'operazione è completata, ma la connessione è stata disturbata durante il riavvio del dispositivo. Verificare se il dispositivo si è riavviato. In caso contrario, usare “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "L'operazione è completata, ma il dispositivo non ha eseguito il riavvio e continua a funzionare come prima. Usare “{button}”. Se non aiuta, scollegare per un momento il dispositivo dal bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Il dispositivo ha rifiutato il reset (codice di errore {code})."
 
@@ -6247,6 +6256,9 @@ msgstr "L'indirizzo {address} è stato scritto, ma lì non è raggiungibile alcu
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Il dispositivo ha ricevuto l'indirizzo {address}, ma non ha più risposto dopo il riavvio. Nulla della sua applicazione è stato scritto. Avviare di nuovo la programmazione quando il dispositivo è in funzione."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Il dispositivo con l'indirizzo {address} non ha eseguito il riavvio e continua a funzionare come prima. Avviare di nuovo l'operazione. Se fallisce ancora, scollegare per un momento il dispositivo dal bus."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Il dispositivo con l'indirizzo {address} non risponde più. Avviare di nuovo l'operazione."

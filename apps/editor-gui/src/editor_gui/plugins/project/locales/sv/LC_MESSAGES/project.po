@@ -5984,6 +5984,15 @@ msgstr "Återställningen skickades, men enheten bekräftade den inte. Vissa enh
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Omstarten skickades, men enheten bekräftade den inte. Vissa enheter ignorerar det här kommandot, andra startar om utan att bekräfta det, så kontrollera enheten. Om enheten inte startade om, använd ”{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Omstarten skickades, men anslutningen stördes. Kontrollera om enheten har startat om och starta om den igen om den inte har det."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Åtgärden är klar, men anslutningen stördes när enheten startades om. Kontrollera om enheten har startat om. Om inte, använd ”{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Åtgärden är klar, men enheten utförde inte omstarten och kör vidare som förut. Använd ”{button}”. Om det inte hjälper kopplar du bort enheten från bussen en stund."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avvisade återställningen (felkod {code})."
 
@@ -6175,6 +6184,9 @@ msgstr "Adressen {address} skrevs, men ingen enhet kan nås där. Kontrollera vi
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Enheten fick adressen {address} men svarade inte längre efter omstarten. Inget av dess applikation skrevs. Starta programmeringen igen när enheten är igång."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Enheten med adressen {address} utförde inte omstarten och kör vidare som förut. Starta åtgärden igen. Om den misslyckas igen kopplar du bort enheten från bussen en stund."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Enheten med adressen {address} svarar inte längre. Starta åtgärden igen."

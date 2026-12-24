@@ -6139,6 +6139,15 @@ msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere na
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Ponovni zagon je bil poslan, vendar ga naprava ni potrdila. Nekatere naprave ta ukaz prezrejo, druge se znova zaženejo brez potrditve, zato preverite napravo. Če se naprava ni znova zagnala, uporabite »{button}«."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Ponovni zagon je bil poslan, vendar je bila povezava motena. Preverite, ali se je naprava znova zagnala, in če se ni, jo znova zaženite."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Postopek je končan, vendar je bila povezava ob ponovnem zagonu naprave motena. Preverite, ali se je naprava znova zagnala. Če se ni, uporabite »{button}«."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Postopek je končan, vendar naprava ni izvedla ponovnega zagona in deluje naprej kot prej. Uporabite »{button}«. Če to ne pomaga, napravo za trenutek odklopite z vodila."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Naprava je zavrnila ponastavitev (koda napake {code})."
 
@@ -6330,6 +6339,9 @@ msgstr "Naslov {address} je bil zapisan, vendar tam ni dosegljiva nobena naprava
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Naprava je dobila naslov {address}, po ponovnem zagonu pa ni več odgovorila. Iz njene aplikacije ni bilo nič zapisano. Programiranje zaženite znova, ko naprava deluje."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Naprava z naslovom {address} ni izvedla ponovnega zagona in deluje naprej kot prej. Znova zaženite postopek. Če spet ne uspe, napravo za trenutek odklopite z vodila."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Naprava z naslovom {address} se ne odziva več. Znova zaženite postopek."

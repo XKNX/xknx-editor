@@ -40,6 +40,7 @@ from .errors import (
     MemoryWriteNotAcknowledged,
     OtherDeviceInProgrammingMode,
     PartialDownloadError,
+    RestartDoubt,
     SerialNumberDeclined,
     SerialNumberDiffers,
     SerialNumberTakenOver,
@@ -159,6 +160,9 @@ class DownloadResult:
     # Whether an unload sent the device a reset it did not confirm: it may have been reset or
     # still hold everything, its Tool Key too.
     reset_unconfirmed: bool = False
+    # Why the device may still need a restart (None: it does not): everything is written, but it
+    # is not known whether the device restarted at the end, or it did not.
+    restart_doubt: RestartDoubt | None = None
     property_reads: Mapping[tuple[int, int, int], bytes] = field(
         default_factory=dict[tuple[int, int, int], bytes]
     )
@@ -1460,6 +1464,7 @@ async def download(
         longest_frame=runner.longest_frame,
         factory_reset=factory_reset,
         reset_unconfirmed=reset_unconfirmed,
+        restart_doubt=runner.restart_doubt,
         property_reads=dict(runner.property_reads),
         serial_number=commissioned_serial,
         answering_serial_number=answering_serial,

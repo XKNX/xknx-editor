@@ -72,6 +72,7 @@ if TYPE_CHECKING:
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.download.communication_path import Installation, KnxMedium
     from xknxeditor.download.data_secure import DeviceSecurity
+    from xknxeditor.download.errors import RestartDoubt, RestartUnconfirmed
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_config import IpDeviceConfig
     from xknxeditor.download.ip_secure import IpSecureConfig
@@ -1567,7 +1568,9 @@ class ConnectionService(ConnectionStateMonitor):
 
     @_connects("restart_device")
     def restart_device(self, device: Device) -> Future[Any] | None:
-        """Restart (reboot) a device over the bus via A_Restart (non-destructive)."""
+        """Restart (reboot) a device over the bus via A_Restart (non-destructive). The future's
+        result is None, or the :class:`~xknxeditor.download.errors.RestartUnconfirmed` that tells
+        that it is not known whether the device restarted."""
         if self.writes_refused("restart_device") or self.not_connected(
             "restart_device"
         ):
@@ -1581,18 +1584,9 @@ class ConnectionService(ConnectionStateMonitor):
             self._refuse_busy(device=device.name)
             return None
         self._log.info("Restarting device", device=device.name)
-        security = self._security_for(device)
-        if security is not None:
-            # A device commissioned securely only takes a restart secured with its Tool Key.
-            from xknx.telegram.apci import Restart
-
-            future = self.run_async(
-                self._send_secured(device.individual_address, Restart(), security)
-            )
-        else:
-            future = self.run_async(
-                dm_restart(self._connected_xknx, device.individual_address)
-            )
+        future = self.run_async(
+            self._restart(device.individual_address, self._security_for(device))
+        )
         if future is not None:
             future.add_done_callback(
                 functools.partial(
@@ -1602,6 +1596,23 @@ class ConnectionService(ConnectionStateMonitor):
         else:
             self._clear_busy()
         return future
+
+    async def _restart(
+        self, address: str, security: DeviceSecurity | None
+    ) -> RestartUnconfirmed | None:
+        from xknx.telegram.apci import Restart
+
+        from xknxeditor.download.errors import RestartUnconfirmed
+
+        try:
+            if security is not None:
+                # A device commissioned securely only takes a restart secured with its Tool Key.
+                await self._send_secured(address, Restart(), security)
+            else:
+                await dm_restart(self._connected_xknx, address)
+        except RestartUnconfirmed as exc:
+            return exc
+        return None
 
     def _log_restart_result(
         self, future: Future[Any], address: str | None = None
@@ -1615,6 +1626,14 @@ class ConnectionService(ConnectionStateMonitor):
                 "Restart failed",
                 address=address,
                 error=str(exc),
+                shown=SHOWN_IN_OPERATIONS,
+            )
+            return
+        if (unconfirmed := future.result()) is not None:
+            self._log.warning(
+                "Restart sent, but it is not known whether the device restarted",
+                address=address,
+                reason=str(unconfirmed),
                 shown=SHOWN_IN_OPERATIONS,
             )
             return
@@ -2330,6 +2349,7 @@ class ConnectionService(ConnectionStateMonitor):
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     ) -> Future[Any] | None:
         from xknxeditor.download.commissioning import download_individual_address
+        from xknxeditor.download.download import DownloadResult
         from xknxeditor.download.mask_check import DeviceMaskCheck
 
         if overwrite and not current_address:
@@ -2360,26 +2380,39 @@ class ConnectionService(ConnectionStateMonitor):
         domain_address = self._rf_domain_address(device)
         ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
         app = getattr(device, "app", None)
+        doubts: list[RestartDoubt] = []
+
+        async def with_doubts(
+            download: Awaitable[bytes | None],
+        ) -> bytes | DownloadResult | None:
+            serial = await download
+            if not doubts:
+                return serial
+            return DownloadResult(serial_number=serial, restart_doubt=doubts[-1])
+
         future = self._run_with_led_off(
             _in_rf_domain(
                 self._connected_xknx,
                 self._interface_domain_address(device),
-                download_individual_address(
-                    self._connected_xknx,
-                    device.individual_address,
-                    current_address=current_address,
-                    security=security,
-                    current_security=current_security,
-                    master=self.master,
-                    waiting=waiting,
-                    serial_number=serial_number,
-                    domain_address=domain_address or ip_domain_address,
-                    ip_system_broadcast=ip_system_broadcast,
-                    serial_number_known=self._serial_number_known(device),
-                    confirm_serial_number=confirm_serial_number,
-                    mask_check=DeviceMaskCheck(app, self.master)
-                    if app is not None
-                    else None,
+                with_doubts(
+                    download_individual_address(
+                        self._connected_xknx,
+                        device.individual_address,
+                        current_address=current_address,
+                        security=security,
+                        current_security=current_security,
+                        master=self.master,
+                        waiting=waiting,
+                        serial_number=serial_number,
+                        domain_address=domain_address or ip_domain_address,
+                        ip_system_broadcast=ip_system_broadcast,
+                        serial_number_known=self._serial_number_known(device),
+                        confirm_serial_number=confirm_serial_number,
+                        mask_check=DeviceMaskCheck(app, self.master)
+                        if app is not None
+                        else None,
+                        restart_doubt=doubts.append,
+                    )
                 ),
             )
         )
@@ -2728,6 +2761,13 @@ class ConnectionService(ConnectionStateMonitor):
             # An unload by a Master Reset, neither failed nor known to be complete.
             self._log.warning(
                 "Master reset sent, but not confirmed by the device",
+                shown=SHOWN_IN_OPERATIONS,
+            )
+            self._set_program_notice(None)
+        elif (doubt := getattr(future.result(), "restart_doubt", None)) is not None:
+            self._log.warning(
+                "Programming complete, but the device may still need a restart",
+                reason=str(doubt),
                 shown=SHOWN_IN_OPERATIONS,
             )
             self._set_program_notice(None)
