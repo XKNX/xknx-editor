@@ -3074,6 +3074,9 @@ msgstr "Νέα διεύθυνση ομάδας"
 msgid "Cut"
 msgstr "Αποκοπή"
 
+msgid "The element was deleted in the meantime."
+msgstr "Το στοιχείο διαγράφηκε στο μεταξύ."
+
 msgid "What was cut cannot be moved there."
 msgstr "Αυτό που αποκόπηκε δεν μπορεί να μετακινηθεί εκεί."
 

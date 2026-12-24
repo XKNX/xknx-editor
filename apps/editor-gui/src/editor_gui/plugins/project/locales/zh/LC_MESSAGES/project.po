@@ -3065,6 +3065,9 @@ msgstr "新组地址"
 msgid "Cut"
 msgstr "剪切"
 
+msgid "The element was deleted in the meantime."
+msgstr "该元素在此期间已被删除。"
+
 msgid "What was cut cannot be moved there."
 msgstr "剪切的内容无法移动到该处。"
 

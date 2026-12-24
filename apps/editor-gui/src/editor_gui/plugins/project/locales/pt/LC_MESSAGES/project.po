@@ -3081,6 +3081,9 @@ msgstr "Novo endereço de grupo"
 msgid "Cut"
 msgstr "Cortar"
 
+msgid "The element was deleted in the meantime."
+msgstr "O elemento foi excluído entretanto."
+
 msgid "What was cut cannot be moved there."
 msgstr "O que foi cortado não pode ser movido para lá."
 

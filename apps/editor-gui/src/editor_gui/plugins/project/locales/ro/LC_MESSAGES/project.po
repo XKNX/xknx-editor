@@ -3107,6 +3107,9 @@ msgstr "Adresă de grup nouă"
 msgid "Cut"
 msgstr "Decupare"
 
+msgid "The element was deleted in the meantime."
+msgstr "Elementul a fost șters între timp."
+
 msgid "What was cut cannot be moved there."
 msgstr "Ce a fost decupat nu poate fi mutat acolo."
 

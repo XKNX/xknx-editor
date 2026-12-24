@@ -3080,6 +3080,9 @@ msgstr "Нова групова адреса"
 msgid "Cut"
 msgstr "Вирізати"
 
+msgid "The element was deleted in the meantime."
+msgstr "Елемент тим часом було видалено."
+
 msgid "What was cut cannot be moved there."
 msgstr "Вирізане не можна перемістити туди."
 

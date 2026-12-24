@@ -3066,6 +3066,9 @@ msgstr "新しいグループアドレス"
 msgid "Cut"
 msgstr "切り取り"
 
+msgid "The element was deleted in the meantime."
+msgstr "この要素はその間に削除されました。"
+
 msgid "What was cut cannot be moved there."
 msgstr "切り取ったものはそこへ移動できません。"
 

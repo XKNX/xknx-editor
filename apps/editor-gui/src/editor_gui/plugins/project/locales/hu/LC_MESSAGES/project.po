@@ -3101,6 +3101,9 @@ msgstr "Új csoportcím"
 msgid "Cut"
 msgstr "Kivágás"
 
+msgid "The element was deleted in the meantime."
+msgstr "Az elemet időközben törölték."
+
 msgid "What was cut cannot be moved there."
 msgstr "A kivágott elem nem helyezhető át oda."
 

@@ -356,6 +356,7 @@ class ProjectPlugin:
             is_coupler=api.project.is_coupler,
             get_filter_table=api.project.coupler_filter_table,
             why_no_pasted_links=self._why_no_pasted_links,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
         )
         self._compare_panel = DeviceComparePanel(
@@ -561,6 +562,7 @@ class ProjectPlugin:
             paste_dialog=self._paste_dialog("group_addresses"),
             get_project_generation=lambda: api.project.generation,
             get_revision=lambda: api.project.revision,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
             is_open=lambda: api.project.is_open,
         )
@@ -637,10 +639,10 @@ class ProjectPlugin:
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
             on_copy_config=self._on_copy_config,
-            on_paste_config=self._on_paste_config,
+            # This tree marks one device: only that one gets it.
+            on_paste_config=self._on_paste_config_alone,
             on_duplicate_config=self._on_duplicate_config,
             can_paste_config=self._can_paste_config,
-            count_paste_targets=self._count_paste_targets,
             on_device_info=self._open_read_dialog,
             on_compare=self._open_compare,
             on_show_links=api.project.show_in_bus_diagram,
@@ -666,6 +668,7 @@ class ProjectPlugin:
             get_selected_element=lambda: api.project.selected_element,
             on_add_devices=api.project.add_devices_into,
             why_no_pasted_links=self._why_no_pasted_links,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
         )
 
@@ -892,18 +895,15 @@ class ProjectPlugin:
         return device is not None and getattr(device.app, "id", None) == clip.app_id
 
     def _paste_config_targets(self, node_id: int) -> list[int]:
-        """Devices a paste onto ``node_id`` should reach: the whole multi-selection when the clicked
-        device is part of it, otherwise just that device. Filtered to devices whose application
-        matches the clipboard (paste_device_config is a no-op for a mismatched app)."""
+        """Devices a paste onto ``node_id`` in the Topology tree should reach: all devices marked
+        there when the clicked one is one of them, otherwise just that device. Filtered to
+        devices whose application matches the clipboard (paste_device_config is a no-op for a
+        mismatched app)."""
         clip = self._device_config_clipboard
         if clip is None:
             return []
-        selected = self._api.project.selected_node_ids
-        candidates = (
-            selected if node_id in selected and len(selected) > 1 else {node_id}
-        )
         targets: list[int] = []
-        for nid in candidates:
+        for nid in self._topology_panel.marked_with(node_id):
             device = self._api.project.find_device_by_node_id(nid)
             if device is not None and getattr(device.app, "id", None) == clip.app_id:
                 targets.append(nid)
@@ -927,15 +927,42 @@ class ProjectPlugin:
         include_links: bool,
         include_objects: bool = True,
     ) -> None:
-        """Paste the copied configuration to the devices :meth:`_paste_config_targets` names, as
-        one undo step; one that refuses it is told and the others get it."""
+        """Paste the copied configuration to the devices :meth:`_paste_config_targets` names."""
+        self._paste_config_into(
+            self._paste_config_targets(node_id),
+            include_params,
+            include_links,
+            include_objects,
+        )
+
+    def _on_paste_config_alone(
+        self,
+        node_id: int,
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool = True,
+    ) -> None:
+        """Paste the copied configuration to the device ``node_id`` only."""
+        self._paste_config_into(
+            [node_id], include_params, include_links, include_objects
+        )
+
+    def _paste_config_into(
+        self,
+        node_ids: list[int],
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool,
+    ) -> None:
+        """Paste the copied configuration to the devices ``node_ids``, as one undo step; one that
+        refuses it is told and the others get it."""
         clip = self._device_config_clipboard
         if clip is None:
             return
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
         with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
-            for nid in self._paste_config_targets(node_id):
+            for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
                 target = device_label(device) if device is not None else ""
                 missing: list[str] = []
@@ -3402,6 +3429,7 @@ class ProjectPlugin:
             notify=self._report,
             on_move=project.move_pasted,
             get_session=lambda: project.download_generation,
+            exists=lambda kind, ids: project.paste_exists(kind, tuple(ids)),
         )
 
     def _paste(
@@ -3426,6 +3454,9 @@ class ProjectPlugin:
             return paste_error_text(exc)
         except SecurityTablesFull as exc:
             return str(exc)
+        except KeyError:
+            # What is copied, or the place it goes to.
+            return S.ELEMENT_DELETED
         if created:
             self._report_copies(lost, before)
         return None

@@ -3080,6 +3080,9 @@ msgstr "Nowy adres grupowy"
 msgid "Cut"
 msgstr "Wytnij"
 
+msgid "The element was deleted in the meantime."
+msgstr "Element został w międzyczasie usunięty."
+
 msgid "What was cut cannot be moved there."
 msgstr "Wyciętego elementu nie można tam przenieść."
 

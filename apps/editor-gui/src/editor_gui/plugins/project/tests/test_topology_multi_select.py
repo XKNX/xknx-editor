@@ -255,4 +255,5 @@ def test_shift_range_follows_topology_rows(
 
     target = "Match Unassigned"
     tree.frames(1)
-    assert tree.selected == {10, 12}
+    # Still from the device clicked without Shift.
+    assert tree.selected == ({7, 10, 11, 12} if filtered else {7, 8, 9, 10, 11, 12})

@@ -1822,6 +1822,12 @@ class ProjectStrings:
         return _("The group has too few free group addresses for the copies.")
 
     @property
+    def ELEMENT_DELETED(self) -> str:
+        # An element something was asked for (to paste, to add to) was deleted elsewhere before
+        # the user answered.
+        return _("The element was deleted in the meantime.")
+
+    @property
     def PASTE_OTHER_PROJECT(self) -> str:
         # What was copied (or cut) cannot be pasted here.
         return _(

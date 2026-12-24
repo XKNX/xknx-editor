@@ -3074,6 +3074,9 @@ msgstr "Ny gruppeadresse"
 msgid "Cut"
 msgstr "Klipp ut"
 
+msgid "The element was deleted in the meantime."
+msgstr "Elementet er slettet i mellomtiden."
+
 msgid "What was cut cannot be moved there."
 msgstr "Det som ble klippet ut, kan ikke flyttes dit."
 
