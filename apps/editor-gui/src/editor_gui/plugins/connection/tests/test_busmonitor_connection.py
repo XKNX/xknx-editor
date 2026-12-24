@@ -181,7 +181,7 @@ class _Editor:
 
     def told(self) -> str:
         """What the Bus Monitor's tab says."""
-        view = SimpleNamespace(_connection=self.service)
+        view = SimpleNamespace(_connection=self.service, _service=self.monitor)
         return TelegramView._busmon_error_text(cast(Any, view))
 
 

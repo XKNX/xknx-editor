@@ -1880,6 +1880,18 @@ msgstr "Programare grupuri…"
 msgid "Scenes"
 msgstr "Scene"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Se programează doar valorile bifate. Gateway-ul le păstrează pe toate celelalte neschimbate."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Valorile grupurilor fără lampă nu se programează: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Scanarea a găsit la aceste numere o altă lampă sau niciuna. Modificările lor de grup au fost abandonate: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lămpile pot avea acum adrese noi. Scanați magistrala înainte de a programa grupurile."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Alocați balasturile la grupurile de mai sus pentru a defini scene."
 
@@ -2422,6 +2434,15 @@ msgstr "Canalul {n}"
 
 msgid "Program DCA State"
 msgstr "Programare stare DCA"
+
+msgid "Program DCA State…"
+msgstr "Programare stare DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programezi {device}? Configurația DALI a dispozitivului este înlocuită cu cea salvată în proiect."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Proiectul s-a modificat cât timp întrebarea era deschisă. Nu s-a programat nimic. Încearcă din nou."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Transmite setările dispozitivelor DALI către gateway ca valori de proprietăți."
@@ -3356,6 +3377,15 @@ msgstr[0] "{count} adresă de grup adăugată în '{target}'."
 msgstr[1] "{count} adrese de grup adăugate în '{target}'."
 msgstr[2] "{count} de adrese de grup adăugate în '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Ștergeți '{name}' și toate dispozitivele din el? Operația poate fi anulată."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Se șterge și cheia KNX Secure a {count} dispozitiv descărcat securizat. Fără cheia lui, dispozitivul poate fi folosit din nou numai după o resetare manuală. Păstrați o copie a proiectului sau mai întâi dezinstalați ori resetați dispozitivul."
+msgstr[1] "Se șterg și cheile KNX Secure a {count} dispozitive descărcate securizat. Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o resetare manuală. Păstrați o copie a proiectului sau mai întâi dezinstalați ori resetați aceste dispozitive."
+msgstr[2] "Se șterg și cheile KNX Secure a {count} de dispozitive descărcate securizat. Fără cheia lui, un dispozitiv poate fi folosit din nou numai după o resetare manuală. Păstrați o copie a proiectului sau mai întâi dezinstalați ori resetați aceste dispozitive."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Eliminare {count} dispozitiv"
@@ -3766,6 +3796,18 @@ msgstr "Culoare"
 
 msgid "Transparency"
 msgstr "Transparență"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Încă nesalvat: {pages}. Aceste modificări se pierd la închiderea proiectului sau a editorului."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Pagina salvată s-a schimbat între timp. Suprascrie-o cu modificările tale sau renunță la ele pentru a o vedea."
+
+msgid "Overwrite Stored Page"
+msgstr "Suprascrie pagina salvată"
+
+msgid "Discard Changes"
+msgstr "Renunțare la modificări"
 
 msgid "Program Symbols…"
 msgstr "Programează simboluri…"
@@ -5174,6 +5216,12 @@ msgstr "Setați toți parametrii panoului la valorile implicite? Toate legături
 msgid "The panel is repaired."
 msgstr "Panoul a fost reparat."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Modificarea elimină aceste legături de adrese de grup. Anulare le restabilește."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panoul s-a modificat între timp. Încercați din nou."
+
 msgid "There was nothing to repair."
 msgstr "Nu a fost nimic de reparat."
 
@@ -5885,3 +5933,9 @@ msgstr "Proiectul nu a putut fi scris în {home}: {error}\nModificările dumneav
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} a fost modificat în altă parte cât timp proiectul era deschis, așa că nu a fost suprascris. Modificările dumneavoastră sunt păstrate în copia locală a editorului. Deschideți din nou proiectul pentru a alege între cele două versiuni."
+
+msgid "Linked: {addresses}"
+msgstr "Legate: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Perechile care au deja o adresă de grup comună sunt omise, dacă nu introduceți una nouă."

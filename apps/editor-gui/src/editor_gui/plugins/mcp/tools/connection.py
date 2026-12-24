@@ -1148,7 +1148,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Disconnect from the bus. Returns the resulting connection state. Refused while bus
         operations run or wait (see connection_operations), where the editor asks the user;
         ``interrupt_operation`` true disconnects all the same, e.g. when an operation hangs. That
-        cuts a running download off partway and can leave its device partially loaded."""
+        cuts a running download off partway and can leave its device partially loaded.
+
+        A lamp or sensor that a DALI identify tool or the editor made blink is stopped first, on
+        the connection still open; ``state`` stays "disconnecting" meanwhile, a few seconds at
+        most when its gateway does not answer (the log then names it)."""
 
         def disconnect() -> ConnectionState:
             _refuse_during_operation(interrupt_operation)

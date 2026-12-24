@@ -11,7 +11,9 @@ from typing import TYPE_CHECKING, Any, Literal
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
+    Name,
     NumberAllocation,
     require_device,
     require_group_address_id,
@@ -132,15 +134,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "Delete" in the device's menu does. Identify
         it by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Undoable with project_undo; the device on the bus is unchanged. Returns
-        {status: "removed", node_id}."""
+        {status: "removed", node_id, devices_with_loaded_key}. devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the device when it was downloaded with KNX
+        Secure, else []: its key was deleted with it, and without the key it can only be used
+        again after a reset by hand. Tell the user, who can undo this, keep a copy of the project,
+        or unload or reset the device first."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
-            project.remove_device(nid)
+            keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:
                 project.set_multi_selection(None, [])
-            return {"status": "removed", "node_id": nid}
+            return {
+                "status": "removed",
+                "node_id": nid,
+                "devices_with_loaded_key": keys,
+            }
 
         return ctx.run_locked(_remove)
 
@@ -407,7 +417,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_create_function(
         space_id: int,
-        name: str = "",
+        name: Name = "",
         function_type: FunctionType = "FT-1",
         count: int = 1,
     ) -> dict[str, Any]:
@@ -512,7 +522,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         function_id: int,
         group_address_id: int | None = None,
         group_address: str | None = None,
-        role: str = "",
+        role: Name = "",
     ) -> dict[str, Any]:
         """Add a group address to a building function (id from project_spaces), with an optional
         free-text ``role``. Identify the group address by ``group_address_id`` (id from
@@ -563,7 +573,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_create_group_range(
-        name: str = "",
+        name: Name = "",
         parent_id: int | None = None,
         number: int | None = None,
         count: int = 1,
@@ -722,11 +732,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_add_group_addresses(
         group_range_id: int,
         count: int = 1,
-        name: str = "",
+        name: Name = "",
         allocation: NumberAllocation = "fill_up",
         start_with: int = 0,
         function_id: int | None = None,
-        role: str = "",
+        role: Name = "",
     ) -> dict[str, Any]:
         """Add ``count`` group addresses (1 to 100, one undo step) to a middle group (a main
         group in two-level style, any group range in the Free style; ``group_range_id`` from

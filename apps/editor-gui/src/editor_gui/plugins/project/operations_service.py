@@ -2,7 +2,7 @@
 
 import asyncio
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine, Iterable
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import device_label
@@ -48,6 +48,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device
     from editor_gui.device_info import DeviceInfo
+    from editor_gui.identifying import Gateway, OnMainThread
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.download.errors import SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
@@ -1450,7 +1451,62 @@ class OperationsService:
     def _on_project_closing(self) -> None:
         """The project closes while a download to one of its devices runs (the editor ends, or
         another project is opened): how it ends can't be recorded any more, and the device may
-        be left partially loaded."""
+        be left partially loaded. What was started to find a device is stopped."""
+        self._record_cut_download()
+        self.stop_identifying()
+
+    def stop_identifying(self) -> None:
+        """Stop the lamps and sensors the editor made blink, before the project or the editor
+        closes. It never keeps them from closing, and waits only for a short time (see
+        :data:`editor_gui.identifying.STOP_TIMEOUT`)."""
+        try:
+            failed = self._api.connection.identifying.stop_all(
+                self._api.connection, self._api.project.find_device_by_node_id
+            )
+        except Exception as exc:
+            self._api.log.error(
+                "could not stop the identification", plugin="project", error=str(exc)
+            )
+            return
+        self._warn_still_identifying(failed)
+
+    def stop_identifying_first(
+        self, on_main_thread: "OnMainThread"
+    ) -> Coroutine[Any, Any, None] | None:
+        """What the bus loop awaits before it closes the open connection, so that nothing the
+        editor made blink is left behind; None when there is nothing to stop on it. See
+        :meth:`editor_gui.identifying.Identifying.stop_before_disconnect`."""
+        stopping = self._api.connection.identifying.stop_before_disconnect(
+            self._api.connection,
+            self._api.project.find_device_by_node_id,
+            on_main_thread,
+        )
+        if stopping is None:
+            return None
+
+        async def stop() -> None:
+            try:
+                failed = await stopping
+            except Exception as exc:
+                self._api.log.error(
+                    "could not stop the identification",
+                    plugin="project",
+                    error=str(exc),
+                )
+                return
+            self._warn_still_identifying(failed)
+
+        return stop()
+
+    def _warn_still_identifying(self, gateways: "Iterable[Gateway]") -> None:
+        for gateway in gateways:
+            self._api.log.warning(
+                "could not stop the identification, a lamp or sensor may go on blinking",
+                plugin="project",
+                address=gateway.address,
+            )
+
+    def _record_cut_download(self) -> None:
         item = self.program_queue.current
         if item is not None and item.finish_download is not None and not item.test:
             try:

@@ -576,6 +576,24 @@ msgstr "Uporabi način NAT"
 msgid "No configured connections yet."
 msgstr "Konfiguriranih povezav še ni."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "To je naslov multicast. Noben vmesnik ga ne more imeti."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Urejevalnik se ne more povezati z naslovom IPv6. Vnesite naslov IPv4 ali ime gostitelja."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Vnos {mine} je bil spremenjen tudi drugje, v {theirs}. OK ohrani vnos tak, kot je tukaj."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Vnos {mine} je bil drugje izbrisan. OK ga znova doda."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Vnos {theirs} je bil tukaj izbrisan, drugje pa spremenjen, zato je znova na seznamu. OK ga ohrani."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekt ni več odprt. Povezava ni bila nastavljena kot njegova povezava."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Naslov ni niti naslov IP niti veljavno ime gostitelja."
 

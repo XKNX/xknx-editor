@@ -3,8 +3,8 @@
 The release's installer for this architecture is downloaded, checked against the SHA-256 digest
 GitHub publishes for the asset, and run silently. It keeps the installation's folder and options,
 asks the closing app's files to be released, and starts the app again with the project that was
-open (see packaging/windows/xknx-editor.iss). A portable or source run, and other operating
-systems, keep opening the release page instead.
+open (see packaging/windows/xknx-editor.iss). A portable or source run, the browser UI and other
+operating systems keep opening the release page instead.
 """
 
 from __future__ import annotations
@@ -76,7 +76,8 @@ def download(
     *,
     timeout: float = 60.0,
 ) -> None:
-    """Download ``asset`` to ``target`` and check its SHA-256 digest when GitHub has one.
+    """Download ``asset`` to ``target`` and check that it is complete, of the size the release names,
+    and has the SHA-256 digest GitHub publishes, when it has one.
     ``progress(done, total)`` is called while it runs; ``total`` is 0 when unknown. A failed
     download or digest leaves no file behind."""
     if urlparse(asset.url).scheme != "https":
@@ -96,6 +97,13 @@ def download(
                 done += len(block)
                 if progress is not None:
                     progress(done, total)
+        # A connection that ends early looks like the end of the file.
+        if total and done != total:
+            raise ValueError(f"the download is incomplete ({done} of {total} bytes)")
+        if asset.size and done != asset.size:
+            raise ValueError(
+                "the downloaded installer is not of the size of the release"
+            )
         if asset.sha256 is not None and digest.hexdigest() != asset.sha256.lower():
             raise ValueError(
                 "the downloaded installer does not match its SHA-256 digest"
