@@ -1,7 +1,7 @@
-"""The parse cache writes the objects of this package's classes compactly (a call with their
-attribute values instead of a state dict, which the unpickler keeps until the end of the load):
-what is read back is the same graph, and an application read from the cache behaves as a parsed
-one."""
+"""The parse cache writes the objects of this package's classes compactly (empty first and their
+attribute values after, instead of a state dict each, which the unpickler keeps until the end of
+the load): what is read back is the same graph, and an application read from the cache behaves
+as a parsed one."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import io
 import pickle
 import pickletools
 import re
+import tracemalloc
 from collections.abc import Iterator
 from enum import Enum
 from pathlib import Path
@@ -57,6 +58,19 @@ class Colour(Enum):
     RED = "red"
 
 
+class Key:
+    __slots__ = ("value",)
+
+    def __init__(self, value: str) -> None:
+        self.value = value
+
+    def __hash__(self) -> int:
+        return hash(self.value)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Key) and other.value == self.value
+
+
 class Reduced:
     __slots__ = ("value",)
     reduced = 0
@@ -88,27 +102,37 @@ def _this_module_is_compact(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _dumps(value: object) -> bytes:
     buffer = io.BytesIO()
-    parse_cache._CompactPickler(buffer).dump(value)  # pyright: ignore[reportPrivateUsage]
+    parse_cache._dump_entry(value, buffer)  # pyright: ignore[reportPrivateUsage]
     return buffer.getvalue()
 
 
+def _loads(data: bytes) -> Any:
+    return parse_cache._read_entry(io.BytesIO(data))  # pyright: ignore[reportPrivateUsage]
+
+
 def _round_trip(value: object) -> Any:
-    return pickle.loads(_dumps(value))
+    return _loads(_dumps(value))
 
 
 def _opcodes(data: bytes) -> set[str]:
-    return {opcode.name for opcode, _arg, _pos in pickletools.genops(data)}
+    """The operations of all the pickles in ``data``."""
+    file = io.BytesIO(data)
+    file.seek(len(parse_cache._MAGIC) + 4)  # pyright: ignore[reportPrivateUsage]
+    names: set[str] = set()
+    while file.tell() < len(data):
+        names.update(opcode.name for opcode, _arg, _pos in pickletools.genops(file))
+    return names
 
 
 def test_slots_come_back_without_a_state_dict() -> None:
-    """Inherited and private slots are written, and the pickle holds no state to build from."""
+    """Inherited and private slots are written, and the entry holds no state to build from."""
     child = Child("child", 7)
     child.extra = [1, 2]
     child.other = None
     data = _dumps(child)
-    assert not _opcodes(data) & {"BUILD", "EMPTY_DICT", "NEWOBJ"}
+    assert not _opcodes(data) & {"BUILD", "EMPTY_DICT"}
 
-    loaded = pickle.loads(data)
+    loaded = _loads(data)
     assert type(loaded) is Child
     assert (loaded.name, loaded.secret(), loaded.extra, loaded.other) == (
         "child",
@@ -127,6 +151,95 @@ def test_a_slot_without_a_value_stays_without_one() -> None:
     assert loaded.secret() == 1
 
 
+def test_the_values_of_the_objects_are_not_kept_until_the_end_of_the_load() -> None:
+    """What the unpickler keeps until then leaves holes in the memory once freed: a loaded
+    application took almost twice what it needs."""
+    objects: list[Child] = []
+    for _ in range(20_000):
+        child = Child("same", 1)
+        child.extra = child.other = None
+        objects.append(child)
+    data = _dumps(objects)
+    _loads(data)  # what the first load of a class leaves
+    tracemalloc.start()
+    try:
+        loaded = _loads(data)
+        needed, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert len(loaded) == len(objects)
+    # The list of the objects and the unpickler's table of them are 8 octets each per object.
+    assert peak - needed < 40 * len(objects)
+
+
+def test_objects_that_refer_to_each_other_come_back() -> None:
+    """Objects with slots only are made before their values: they can be in a cycle."""
+    parent = Child("parent", 1)
+    child = Child("child", 2)
+    parent.other, child.other = [child], parent
+    loaded = _round_trip(parent)
+    assert loaded.other[0].other is loaded
+
+
+def test_an_object_that_is_a_key_is_whole_when_it_is_hashed() -> None:
+    key = Key("a")
+    loaded = _round_trip([{key: 1}, {Key("b")}, key])
+    assert loaded[0] == {Key("a"): 1}
+    assert loaded[1] == {Key("b")}
+    assert next(iter(loaded[0])) is loaded[2]
+
+
+def test_a_deep_chain_of_objects_is_written_and_read() -> None:
+    first = item = Child("0", 0)
+    for i in range(1, 5000):
+        item.other = Child(str(i), i)
+        item = item.other
+    item.other = None
+    loaded = _round_trip(first)
+    for i in range(5000):
+        assert loaded.secret() == i
+        loaded = loaded.other
+    assert loaded is None
+
+
+@pytest.mark.parametrize("cut", [0.3, 0.9, 0.999])
+def test_an_entry_that_ends_too_early_is_not_read(cut: float) -> None:
+    data = _dumps([Child(str(i), i) for i in range(3000)])
+    with pytest.raises((EOFError, pickle.UnpicklingError)):
+        _loads(data[: int(len(data) * cut)])
+
+
+def test_a_damaged_entry_is_refused_before_anything_is_made_of_it(
+    tmp_path: Path,
+) -> None:
+    """Any changed octet. One that shifts the values of the objects could else give other
+    objects, or set the attributes of a class instead of its objects."""
+    xml = (_FIXTURES / "fan_coil_application.xml").read_bytes()
+    version = detect_version(xml)
+    knx = parse_cache.cached_to_ir(xml, version, tmp_path)
+    (entry,) = tmp_path.glob("ir_*.pkl")
+    whole = entry.read_bytes()
+    for at in range(0, len(whole), 97):
+        damaged = bytearray(whole)
+        damaged[at] ^= 0x58
+        with pytest.raises(pickle.UnpicklingError):
+            _loads(bytes(damaged))
+    entry.write_bytes(whole[:9000] + b"\0" + whole[9001:])
+    assert parse_cache.cached_to_ir(xml, version, tmp_path) == knx
+    assert entry.read_bytes() == whole  # written again
+
+
+def test_an_entry_of_an_earlier_editor_is_read(tmp_path: Path) -> None:
+    """It holds one pickle of the whole parse."""
+    xml = (_FIXTURES / "fan_coil_application.xml").read_bytes()
+    version = detect_version(xml)
+    knx = parse_cache.cached_to_ir(xml, version, tmp_path)
+    (entry,) = tmp_path.glob("ir_*.pkl")
+    entry.write_bytes(pickle.dumps(knx))
+    hit = parse_cache.CacheReference(entry, version, len(xml)).load()
+    assert hit is not None and hit.knx == knx
+
+
 def test_the_function_that_makes_the_objects_is_written_once_per_layout(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -140,7 +253,7 @@ def test_the_function_that_makes_the_objects_is_written_once_per_layout(
 
     monkeypatch.setattr(parse_cache, "_maker", record)
     loaded = _round_trip([Base(str(i), i) for i in range(500)] + [Loose(1), Loose(2)])
-    assert made == [("_Base__secret", "name"), ("value",)]
+    assert made == [("value",)]  # those with slots only are filled in rows
     assert [item.secret() for item in loaded[:500]] == list(range(500))
 
 
@@ -174,7 +287,7 @@ def test_attributes_in_a_dict_and_in_slots_beside_it_come_back() -> None:
     data = _dumps([loose, Loose(None), Mixed(2)])
     assert "BUILD" not in _opcodes(data)
 
-    first, second, third = pickle.loads(data)
+    first, second, third = _loads(data)
     assert type(first) is Loose and vars(first).keys() == {"value", "added"}
     assert first.added == "later"
     inner = first.value["key"]
@@ -206,7 +319,7 @@ def test_an_entry_with_reference_cycles_is_written_as_pickle_does(
     entry = tmp_path / "entry.pkl"
     parse_cache._write_entry(entry, [child, loose])  # pyright: ignore[reportPrivateUsage]
     assert not list(tmp_path.glob("*.tmp"))
-    loaded = pickle.loads(entry.read_bytes())
+    loaded = _loads(entry.read_bytes())
     assert loaded[0].other is loaded[1]
     assert loaded[1].value is loaded[0]
     assert loaded[1].me is loaded[1]
@@ -240,7 +353,7 @@ def test_a_class_whose_slots_changed_is_not_read(
     data = _dumps(Child("child", 1))
     monkeypatch.setitem(parse_cache._slots, Child, ("name", "added"))  # pyright: ignore[reportPrivateUsage]
     with pytest.raises(pickle.UnpicklingError, match="Child has changed"):
-        pickle.loads(data)
+        _loads(data)
 
 
 def test_an_entry_written_with_other_slots_is_parsed_again(
@@ -361,8 +474,7 @@ def test_an_application_from_the_cache_is_the_parsed_one(
     manufacturer = match.group(1).decode() if match else "M-00FA"
     parse_application_xml(xml, manufacturer, cache_dir=tmp_path)  # parsed, trees stored
     (entry,) = tmp_path.glob("ir_*.pkl")
-    with entry.open("rb") as file:
-        knx, code, trees = pickle.load(file)
+    knx, code, trees = _loads(entry.read_bytes())
     assert code == "compact test"
 
     fresh = to_ir(xml, detect_version(xml))

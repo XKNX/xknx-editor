@@ -40,7 +40,7 @@ class MainThreadExecutor:
 
     ``drain`` must be called from the main thread each frame; ``submit`` is safe from any thread.
     ``wake`` is called after each ``submit``: it starts the next frame at once where frames are
-    drawn only now and then (the browser view while no browser is connected).
+    drawn only now and then (an idle window, the browser view while no browser is connected).
     """
 
     def __init__(self, wake: Callable[[], None] | None = None) -> None:

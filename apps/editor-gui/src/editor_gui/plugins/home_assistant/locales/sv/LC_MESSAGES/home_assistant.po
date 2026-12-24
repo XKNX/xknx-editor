@@ -37,6 +37,9 @@ msgstr "Home Assistant: förbereder projektdata…"
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: annat projekt"
 
+msgid "Home Assistant: this copy is not sent"
+msgstr "Home Assistant: den här kopian skickas inte"
+
 msgid "Home Assistant: KNX integration not set up"
 msgstr "Home Assistant: KNX-integrationen är inte konfigurerad"
 
@@ -64,6 +67,9 @@ msgstr "Automatiska uppdateringar är av: ”Uppdatera Home Assistant nu” i me
 msgid "Home Assistant's KNX integration holds no project."
 msgstr "KNX-integrationen i Home Assistant har inget projekt."
 
+msgid "This copy is or may be older than the project in Home Assistant, so it is only sent when you decide so: with Update Home Assistant Now in the Home Assistant menu."
+msgstr "Den här kopian är eller kan vara äldre än projektet i Home Assistant och skickas därför bara när du bestämmer det: med ”Uppdatera Home Assistant nu” i menyn Home Assistant."
+
 msgid "Home Assistant's KNX integration holds the project \"{name}\" ({tool}, {date})."
 msgstr "KNX-integrationen i Home Assistant har projektet ”{name}” ({tool}, {date})."
 
@@ -81,6 +87,15 @@ msgstr "KNX-integrationen i Home Assistant har inget projekt ännu. Använda ”
 
 msgid "Home Assistant's KNX integration holds the project \"{other}\" ({tool}, {date}). Replace it with \"{name}\"?"
 msgstr "KNX-integrationen i Home Assistant har projektet ”{other}” ({tool}, {date}). Ersätta det med ”{name}”?"
+
+msgid "Home Assistant has a newer version of \"{name}\" (last change: {held}). The copy you opened is older (last change: {opened}). Replace the newer version with it?"
+msgstr "Home Assistant har en nyare version av ”{name}” (senaste ändring: {held}). Den öppnade kopian är äldre (senaste ändring: {opened}). Ersätta den nyare versionen med den?"
+
+msgid "Home Assistant got \"{name}\" from an earlier version of the editor (sent: {held}), which did not say when the project was last changed. The copy you opened may be older (last change: {opened}). Replace the project in Home Assistant with it?"
+msgstr "Home Assistant fick ”{name}” från en tidigare version av editorn (skickat: {held}), som inte angav när projektet senast ändrades. Den öppnade kopian kan vara äldre (senaste ändring: {opened}). Ersätta projektet i Home Assistant med den?"
+
+msgid "With Not Now, Home Assistant keeps its version, and changes to this copy are not sent either."
+msgstr "Med ”Inte nu” behåller Home Assistant sin version, och ändringar i den här kopian skickas inte heller."
 
 msgid "Its group monitor, project view, address pickers and entity suggestions then know this project's group addresses, devices and buildings. Entities, automations and the KNX integration's other settings stay as they are."
 msgstr "Dess gruppövervakare, projektvy, adressväljare och entitetsförslag känner sedan till det här projektets gruppadresser, enheter och byggnader. Entiteter, automatiseringar och KNX-integrationens övriga inställningar förblir som de är."

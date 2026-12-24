@@ -1566,6 +1566,9 @@ msgstr "Parolele nu coincid."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Un proiect cu dispozitive KNX Secure are nevoie de o parolă: ea protejează cheile acestora în proiect și în exporturile lui."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Istoricul acestui proiect conține încă chei ale dispozitivelor KNX Secure. Fără o parolă, ele ar putea fi citite în fișierul proiectului."
+
 msgid "The other project is protected with a password. Enter it to compare:"
 msgstr "Celălalt proiect este protejat cu parolă. Introduceți-o pentru comparare:"
 
