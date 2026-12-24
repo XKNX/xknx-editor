@@ -19,7 +19,10 @@ from collections.abc import Mapping, MutableMapping
 from pathlib import Path
 from typing import Any
 
-from xknxeditor.proj.core.knxproj_signing import verify_directory_signature
+from xknxeditor.proj.core.knxproj_signing import (
+    folder_map,
+    verify_directory_signature,
+)
 
 # Candidate install directories for the signing assembly, mirroring OpenKNXproducer's gPathETS.
 ETS_ROOTS: tuple[str, ...] = (
@@ -60,18 +63,7 @@ def _load_signer() -> Any | None:
     return None
 
 
-def _folder_map(members: Mapping[str, bytes]) -> dict[str, dict[str, bytes]]:
-    """Group a member map into ``{folder: {relpath: bytes}}`` (mirrors the export's layout)."""
-    folders: dict[str, dict[str, bytes]] = {}
-    for path, data in members.items():
-        if "/" not in path:
-            continue  # root-level file (knx_master.xml, <folder>.signature/.certificate)
-        top, rel = path.split("/", 1)
-        folders.setdefault(top, {})[rel] = data
-    return folders
-
-
-def _sign_folder(signer: Any, folder: str, files: dict[str, bytes]) -> bytes | None:
+def _sign_folder(signer: Any, folder: str, files: Mapping[str, bytes]) -> bytes | None:
     """Write ``files`` to a scratch folder, run ``SignDirectory``, read the signature back."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp) / folder
@@ -106,7 +98,7 @@ def sign_member_map(members: MutableMapping[str, bytes]) -> None:
     signer = _load_signer()
     if signer is None:
         return
-    for folder, files in _folder_map(members).items():
+    for folder, files in folder_map(members).items():
         sig_key = f"{folder}.signature"
         existing = members.get(sig_key)
         if existing is not None and verify_directory_signature(files, existing):

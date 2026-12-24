@@ -50,6 +50,7 @@ from xknxeditor.proj import (
     signing_key_is_placeholder,
 )
 from xknxeditor.proj.core import project_store
+from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.project_secrets import ProjectCipher
 from xknxeditor.proj.core.project_store_serialize import (
@@ -500,16 +501,16 @@ class KnxprojExportMixin(Declared):
                 if cancel_requested.is_set():
                     raise ExportCancelled
                 show(None, S.EXPORT_STAGE_BUNDLE)
-                catalog_members: dict[str, bytes] = {}
+                catalog_members = PackedMembers()
                 try:
                     bundle = collect_manufacturer_bundle(
                         prepared.program_refs, self._catalog_service
                     )
-                    catalog_members = {
-                        name: data
-                        for name, data in bundle.extra_files.items()
+                    catalog_members = bundle.extra_files.select(
+                        name
+                        for name in bundle.extra_files
                         if "/" in name and name.split("/", 1)[0].startswith("M-")
-                    }
+                    )
                 except Exception as e:
                     self._log.warning(
                         "manufacturer bundle failed",
@@ -543,12 +544,8 @@ class KnxprojExportMixin(Declared):
                         # for devices added from the catalog rather than imported.
                         members = unzip_members(project.imported_product_members)
                         # The product data the project stores for added devices before the catalog's.
-                        added = stored_members(session)
-                        for name, data in [
-                            *added.items(),
-                            *catalog_members.items(),
-                        ]:
-                            members.setdefault(name, data)
+                        members.add_missing(stored_members(session))
+                        members.add_missing(catalog_members)
                         if create_copy:
                             # A separate copy: free id, name tagged so it is distinguishable in ETS.
                             pid = next_free_pid(store)

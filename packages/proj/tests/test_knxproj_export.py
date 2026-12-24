@@ -2111,9 +2111,8 @@ def test_members_are_packed_at_the_same_time(
         return compressobj(*args, **kwargs)
 
     monkeypatch.setattr(zlib, "compressobj", start)
-    export_knxproj(
-        source, tmp_path / "out.knxproj", extra_files={"M-0001/a.xml": b"<a/>" * 999}
-    )
+    files = {f"M-0001/{name}.xml": b"<a/>" * 999 for name in "ab"}
+    export_knxproj(source, tmp_path / "out.knxproj", extra_files=files)
     assert not together.broken
 
 

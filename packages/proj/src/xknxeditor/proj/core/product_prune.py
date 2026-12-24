@@ -30,6 +30,13 @@ import zipfile
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 
+from xknxeditor.proj.core.packed_members import (
+    PackedMembers,
+    held,
+    read_packed,
+    size_of,
+)
+
 # (step, done, total): ``step`` is one of the STEP_* keys, a manufacturer step carries the id
 # after a colon (``"manufacturer:M-00FA"``).
 ProgressCallback = Callable[[str, int, int], None]
@@ -350,14 +357,22 @@ class _Folder:
         if not removed_hw and len(used_apps) == len(apps):
             return
 
-        removed_content: list[bytes] = []
+        # The baggages the removed data refers to. Only the references are kept of it.
+        candidates: set[str] = set()
+        has_baggages = f"{mid}/Baggages.xml" in self.names
+
+        def note_removed(data: bytes) -> None:
+            if has_baggages:
+                candidates.update(_baggage_refs(data))
+
         changed: dict[str, bytes] = {}
         hw_removals = _close_containers(
             removed_hw + _translation_removals(hw_root, removed_ids)
         )
         if hw_removals:
             changed[hw_name] = _cut(hw_data, hw_removals)
-            removed_content += [hw_data[el.start : el.end] for el in hw_removals]
+            for el in hw_removals:
+                note_removed(hw_data[el.start : el.end])
 
         removed_files: set[str] = set()
         for app_id, name in apps.items():
@@ -367,7 +382,7 @@ class _Folder:
                 if self.read_removed_baggage_refs is None:
                     data = self.read(name)
                     _application_name(report, app_id, data)
-                    removed_content.append(data)
+                    note_removed(data)
 
         cat_name = f"{mid}/Catalog.xml"
         if cat_name in self.names:
@@ -393,11 +408,10 @@ class _Folder:
                 )
                 if cat_removals:
                     changed[cat_name] = _cut(cat_data, cat_removals)
-                    removed_content += [
-                        cat_data[el.start : el.end] for el in cat_removals
-                    ]
+                    for el in cat_removals:
+                        note_removed(cat_data[el.start : el.end])
 
-        self._prune_baggages(removed_content, removed_files, changed, report)
+        self._prune_baggages(candidates, removed_files, changed, report)
 
         self.plan.removed |= removed_files
         self.plan.replaced.update(changed)
@@ -405,7 +419,7 @@ class _Folder:
 
     def _prune_baggages(
         self,
-        removed_content: list[bytes],
+        candidates: set[str],
         removed_files: set[str],
         changed: dict[str, bytes],
         report: ProductPruneReport,
@@ -413,9 +427,6 @@ class _Folder:
         bag_name = f"{self.mid}/Baggages.xml"
         if bag_name not in self.names:
             return
-        candidates: set[str] = set()
-        for data in removed_content:
-            candidates |= _baggage_refs(data)
         if self.read_removed_baggage_refs is not None:
             for name in removed_files:
                 candidates |= self.read_removed_baggage_refs(name)
@@ -562,7 +573,7 @@ def prune_product_members(
     application_ids: Iterable[str] = (),
     *,
     progress: ProgressCallback | None = None,
-) -> tuple[dict[str, bytes], ProductPruneReport]:
+) -> tuple[PackedMembers, ProductPruneReport]:
     """Return ``members`` without the product data no device uses, plus a report.
 
     ``product_ids``/``hardware2program_ids`` are the devices' ``ProductRefId``s and
@@ -577,13 +588,14 @@ def prune_product_members(
         application_ids,
         progress,
     )
-    out = {
-        name: plan.replaced.get(name, data)
-        for name, data in members.items()
-        if name not in plan.removed
-    }
-    plan.report.size_before = sum(len(d) for d in members.values())
-    plan.report.size_after = sum(len(d) for d in out.values())
+    out = PackedMembers()
+    for name in names:
+        if name in plan.replaced and name not in plan.removed:
+            out[name] = plan.replaced[name]
+        elif name not in plan.removed:
+            out.put(name, held(members, name))
+    plan.report.size_before = sum(size_of(held(members, n)) for n in names)
+    plan.report.size_after = sum(size_of(out.held(n)) for n in out)
     return out, plan.report
 
 
@@ -593,14 +605,17 @@ def read_product_subset(
     product_ids: Iterable[str],
     hardware2program_ids: Iterable[str],
     application_ids: Iterable[str],
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """Read a catalog subset, streaming unused applications for baggage references."""
-    cache: dict[str, bytes] = {}
+    cache = PackedMembers()
+
+    def load(name: str) -> PackedMembers:
+        if name not in cache:
+            cache.put(name, read_packed(archive, name))
+        return cache
 
     def read(name: str) -> bytes:
-        if name not in cache:
-            cache[name] = archive.read(name)
-        return cache[name]
+        return load(name)[name]
 
     def read_removed_baggage_refs(name: str) -> set[str]:
         with archive.open(name) as member:
@@ -615,11 +630,13 @@ def read_product_subset(
         None,
         read_removed_baggage_refs=read_removed_baggage_refs,
     )
-    return {
-        name: plan.replaced[name] if name in plan.replaced else read(name)
-        for name in names
-        if name not in plan.removed
-    }
+    subset = PackedMembers()
+    for name in names:
+        if name in plan.replaced and name not in plan.removed:
+            subset[name] = plan.replaced[name]
+        elif name not in plan.removed:
+            subset.put(name, load(name).held(name))
+    return subset
 
 
 def prune_product_blob(

@@ -14,6 +14,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
+from xknxeditor.proj.core.packed_members import PackedMembers, held
 from xknxeditor.proj.core.product_prune import prune_product_members
 
 _KNX_PROJECT_NS = "http://knx.org/xml/project/"
@@ -167,27 +168,35 @@ def is_manufacturer_file(name: str) -> bool:
 
 def merge_members(
     base: Mapping[str, bytes], extra: Mapping[str, bytes]
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """``base`` plus the members of ``extra`` it lacks; a manufacturer file both have gets what
     ``extra``'s adds (:func:`merge_manufacturer_xml`), other files of the same name are the same data
     and stay as in ``base``."""
-    result = dict(base)
-    for name, data in extra.items():
-        if name not in result:
-            result[name] = data
-        elif is_manufacturer_file(name):
-            result[name] = merge_manufacturer_xml(result[name], data)
+    result = PackedMembers(base)
+    for name in extra:
+        if name in result and is_manufacturer_file(name):
+            _merge_into(result, name, extra[name])
+    result.add_missing(extra)
     return result
+
+
+def _merge_into(members: PackedMembers, name: str, extra: bytes) -> None:
+    """Merge ``extra`` into the manufacturer file ``name`` of ``members``, which stays as it is
+    held when that adds nothing."""
+    data = members[name]
+    merged = merge_manufacturer_xml(data, extra)
+    if merged is not data:
+        members[name] = merged
 
 
 def defined_programs(members: Mapping[str, bytes]) -> set[str]:
     """Every ``Hardware2Program`` id the members' ``Hardware.xml`` files declare."""
     programs: set[str] = set()
-    for name, data in members.items():
+    for name in members:
         if not name.endswith("/Hardware.xml"):
             continue
         try:
-            root = ET.fromstring(data)
+            root = ET.fromstring(members[name])
         except ET.ParseError:
             continue
         programs |= {
@@ -211,11 +220,11 @@ def missing_product_devices(
     programs: dict[str, set[str]] = {}
     names = {name for source in sources for name in source}
     for source in sources:
-        for name, data in source.items():
+        for name in source:
             if not name.endswith("/Hardware.xml"):
                 continue
             try:
-                root = ET.fromstring(data)
+                root = ET.fromstring(source[name])
             except ET.ParseError:
                 continue
             for element in root.iter():
@@ -248,7 +257,7 @@ def missing_product_devices(
 
 def _subset(
     members: Mapping[str, bytes], devices: Iterable[DeviceProduct]
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """``members`` reduced to the product data of ``devices``."""
     devices = list(devices)
     subset, _ = prune_product_members(
@@ -264,7 +273,7 @@ def combine_product_members(
     own: Mapping[str, bytes],
     sources: Mapping[str, bytes],
     devices: Iterable[DeviceProduct],
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """The product data an export writes: the project's ``own`` members exactly, plus, from
     ``sources`` (the product files the devices were added from), the data of each device whose
     product, hardware program or application the own data lacks.
@@ -280,7 +289,7 @@ def combine_product_members(
     if not own:
         devices = list(devices)
         if not devices or any(not (d.product or d.hardware2program) for d in devices):
-            return dict(sources)
+            return PackedMembers(sources)
         return _subset(sources, devices)
     return add_product_members(own, sources, devices)
 
@@ -289,9 +298,9 @@ def add_product_members(
     own: Mapping[str, bytes],
     sources: Mapping[str, bytes],
     devices: Iterable[DeviceProduct],
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """Add the devices' product data that ``own`` lacks (see :func:`combine_product_members`)."""
-    result = dict(own)
+    result = PackedMembers(own)
     if not sources:
         return result
     missing = missing_product_devices(devices, own)
@@ -307,16 +316,15 @@ def add_product_members(
         or manufacturer_id(d.hardware2program or d.product) not in own_catalogs
     ]
     data_subset = _subset(sources, missing)
-    catalog_subset = _subset(sources, listed) if listed else {}
-    for name, data in data_subset.items():
+    catalog_subset = _subset(sources, listed) if listed else PackedMembers()
+    for name in data_subset:
+        subset = data_subset
         if name.endswith("/Catalog.xml"):
-            catalog = catalog_subset.get(name)
-            if catalog is None:
+            if name not in catalog_subset:
                 continue
-            data = catalog
-        if name in result:
-            if is_manufacturer_file(name):
-                result[name] = merge_manufacturer_xml(result[name], data)
-            continue
-        result[name] = data
+            subset = catalog_subset
+        if name not in result:
+            result.put(name, held(subset, name))
+        elif is_manufacturer_file(name):
+            _merge_into(result, name, subset[name])
     return result

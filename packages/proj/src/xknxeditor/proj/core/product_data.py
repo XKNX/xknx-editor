@@ -25,6 +25,7 @@ from xknxeditor.proj.core.manufacturer_xml import (
     merge_manufacturer_xml,
     merge_members,
 )
+from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.product_prune import ProductPruneReport
 from xknxeditor.proj.core.zip_copy import join_members
 from xknxeditor.proj.models import ProductData
@@ -47,14 +48,9 @@ def zip_members(members: Mapping[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def unzip_members(blob: bytes | None) -> dict[str, bytes]:
-    """The members of a ZIP (empty for none)."""
-    if not blob:
-        return {}
-    with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return {
-            i.filename: zf.read(i.filename) for i in zf.infolist() if not i.is_dir()
-        }
+def unzip_members(blob: bytes | None) -> PackedMembers:
+    """The members of a ZIP (empty for none), held packed."""
+    return PackedMembers.of_blob(blob)
 
 
 def stored_products(session: Session) -> dict[str, frozenset[str]]:
@@ -67,9 +63,9 @@ def stored_products(session: Session) -> dict[str, frozenset[str]]:
     }
 
 
-def stored_members(session: Session) -> dict[str, bytes]:
+def stored_members(session: Session) -> PackedMembers:
     """The members of all rows as one product data map (manufacturer files merged)."""
-    members: dict[str, bytes] = {}
+    members = PackedMembers()
     for (data,) in session.query(ProductData.data).order_by(
         ProductData.hardware2program_ref_id
     ):
@@ -122,7 +118,10 @@ def stored_archive(session: Session, master_xml: bytes) -> bytes | None:
         )
     if archive is not None:
         return archive
-    return zip_members({MASTER_XML: master_xml, **stored_members(session)})
+    members = stored_members(session)
+    if MASTER_XML not in members:
+        members[MASTER_XML] = master_xml
+    return zip_members(members)
 
 
 def missing_programs(

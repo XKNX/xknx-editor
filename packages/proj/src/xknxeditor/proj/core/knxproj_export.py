@@ -66,7 +66,6 @@ import tempfile
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-import zlib
 from collections.abc import (
     Callable,
     Collection,
@@ -75,7 +74,7 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from itertools import batched
 from pathlib import Path
@@ -103,6 +102,14 @@ from xknxeditor.proj.core.manufacturer_xml import (
     combine_product_members,
     merge_members,
     missing_product_devices,
+)
+from xknxeditor.proj.core.packed_members import (
+    PackedMember,
+    PackedMembers,
+    held,
+    pack,
+    size_of,
+    write_packed,
 )
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.product_prune import (
@@ -280,15 +287,11 @@ def _audit_installation_refs(members: Mapping[str, bytes]) -> list[str]:
     ``Hardware.xml``. A miss is what makes the importer abort with "The given key was not present in
     the dictionary", so we flag it here instead of letting the import fail opaquely.
     """
-    installations = [data for path, data in members.items() if path.endswith("/0.xml")]
+    installations = [members[path] for path in members if path.endswith("/0.xml")]
     if not installations:
         return []
-    hardware_xml: dict[str, str] = {
-        path.split("/", 1)[0]: data.decode("utf-8", "replace")
-        for path, data in members.items()
-        if path.endswith("/Hardware.xml")
-    }
     missing: set[str] = set()
+    programs: dict[str, set[str]] = {}
     for data in installations:
         text = data.decode("utf-8", "replace")
         for value in re.findall(r'="([^"]+)"', text):
@@ -302,10 +305,12 @@ def _audit_installation_refs(members: Mapping[str, bytes]) -> list[str]:
                 if f"{parts[0]}/{app_id}.xml" not in members:
                     missing.add(f"application program {app_id}")
         for ref in re.findall(r'Hardware2ProgramRefId="([^"]+)"', text):
-            mfr = ref.split("_", 1)[0]
-            hardware = hardware_xml.get(mfr)
-            if hardware is None or f'Id="{ref}"' not in hardware:
-                missing.add(f"hardware2program {ref}")
+            programs.setdefault(ref.split("_", 1)[0], set()).add(ref)
+    for mfr, refs in programs.items():
+        hardware = members.get(f"{mfr}/Hardware.xml", b"").decode("utf-8", "replace")
+        missing |= {
+            f"hardware2program {ref}" for ref in refs if f'Id="{ref}"' not in hardware
+        }
     return sorted(missing)
 
 
@@ -355,11 +360,19 @@ def _schema_from_knx_xml(xml_bytes: bytes) -> str | None:
     Only the head of the document is parsed, up to the root element: manufacturer members are
     product XMLs of up to tens of MB and their schema is all the export needs here. Whether the
     rest is well-formed is not checked (see :func:`_schema_from_whole_xml`)."""
+    return _schema_from_chunks(
+        xml_bytes[offset : offset + _HEAD_CHUNK]
+        for offset in range(0, len(xml_bytes), _HEAD_CHUNK)
+    )
+
+
+def _schema_from_chunks(chunks: Iterable[bytes]) -> str | None:
+    """:func:`_schema_from_knx_xml` of a document read in pieces, as far as needed."""
     parser: ET.XMLPullParser[ET.Element] = ET.XMLPullParser(events=("start",))
-    for offset in range(0, len(xml_bytes), _HEAD_CHUNK):
+    for chunk in chunks:
         broken = False
         try:
-            parser.feed(xml_bytes[offset : offset + _HEAD_CHUNK])
+            parser.feed(chunk)
             parser.flush()
         except ET.ParseError:
             # The error may lie after the root in this chunk: its start event is still queued.
@@ -414,12 +427,9 @@ def _in_schema(master: bytes, schema: str) -> bool:
         return False
 
 
-def _unzip_members(blob: bytes | None) -> dict[str, bytes]:
-    """Unpack the stored manufacturer-provenance ZIP blob into ``{path: bytes}`` (empty if none)."""
-    if not blob:
-        return {}
-    with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return {name: zf.read(name) for name in zf.namelist()}
+def _unzip_members(blob: bytes | None) -> PackedMembers:
+    """The stored manufacturer-provenance ZIP blob as ``{path: bytes}`` (empty if none)."""
+    return PackedMembers.of_blob(blob, folders=True)
 
 
 def _provenance_schema(
@@ -431,9 +441,9 @@ def _provenance_schema(
         detected = _schema_from_whole_xml(master)
         if detected is not None:
             return detected
-    for name, data in members.items():
+    for name in members:
         if name.endswith("/Hardware.xml"):
-            detected = _schema_from_knx_xml(data)
+            detected = _schema_from_knx_xml(members[name])
             if detected is not None:
                 return detected
     return None
@@ -538,22 +548,76 @@ def _schema_incompatible_folders(
         return []
     target = int(schema)
     bad: set[str] = set()
-    for name, data in members.items():
-        if not (name.endswith(".xml") and name.split("/", 1)[0].startswith("M-")):
+    for name in members:
+        if not _is_manufacturer_xml(name):
             continue
-        detected = _schema_from_knx_xml(data)
+        member = held(members, name)
+        detected = (
+            _schema_from_chunks(member.chunks())
+            if isinstance(member, PackedMember)
+            else _schema_from_knx_xml(member)
+        )
         if detected is not None and detected.isdigit() and int(detected) > target:
             bad.add(name.split("/", 1)[0])
     return sorted(bad)
 
 
-def _heal_extra_files(extra_files: dict[str, bytes], schema: str) -> None:
-    """Heal every ``M-XXXX/*.xml`` in the export-owned map in place, releasing each replaced
-    payload. Other members (e.g. ``M-XXXX.signature``) pass through unchanged; stale ones are
-    recomputed by the signature audit after assembly."""
-    for name, data in extra_files.items():
-        if name.endswith(".xml") and name.split("/", 1)[0].startswith("M-"):
-            extra_files[name] = _heal_manufacturer_member(data, schema)
+def _is_manufacturer_xml(name: str) -> bool:
+    return name.endswith(".xml") and name.split("/", 1)[0].startswith("M-")
+
+
+# Threads that pack the members of an archive. zlib packs outside Python's global lock.
+_PACK_THREADS = 4
+# How much product data these threads have unpacked at a time, unless one file alone is larger
+# (healing one takes twice its size for a moment). The programs of an actuator are about 10 MB, so
+# that three of them are packed at once.
+_UNPACKED_BYTES = 32 * 1024 * 1024
+
+
+def _heal_extra_files(
+    extra_files: PackedMembers, schema: str, check_cancelled: Callable[[], None]
+) -> None:
+    """Heal every ``M-XXXX/*.xml`` in the export-owned map in place and hold it packed, as it is
+    written. One that needs no healing keeps the packed data it came with. Other members (e.g.
+    ``M-XXXX.signature``) pass through unchanged; stale ones are recomputed by the signature audit
+    after assembly."""
+
+    def heal(name: str) -> PackedMember | None:
+        data = extra_files[name]
+        healed = _heal_manufacturer_member(data, schema)
+        if healed == data and isinstance(extra_files.held(name), PackedMember):
+            return None
+        del data
+        return pack(healed)
+
+    running: dict[Future[PackedMember | None], str] = {}
+
+    def take(done: Iterable[Future[PackedMember | None]]) -> None:
+        for future in done:
+            name = running.pop(future)
+            if (member := future.result()) is not None:
+                extra_files.put(name, member)
+
+    def size(name: str) -> int:
+        return size_of(extra_files.held(name))
+
+    names = [name for name in extra_files if _is_manufacturer_xml(name)]
+    pool = ThreadPoolExecutor(_PACK_THREADS, thread_name_prefix="export-pack")
+    try:
+        # The largest first, so that none of them is left to a single thread at the end.
+        for name in sorted(names, key=lambda name: -size(name)):
+            check_cancelled()
+            while running and (
+                len(running) >= _PACK_THREADS
+                or size(name) + sum(map(size, running.values())) > _UNPACKED_BYTES
+            ):
+                take(wait(running, return_when=FIRST_COMPLETED).done)
+            running[pool.submit(heal, name)] = name
+        while running:
+            check_cancelled()
+            take(wait(running, return_when=FIRST_COMPLETED).done)
+    finally:
+        pool.shutdown(cancel_futures=True)
 
 
 def _device_products(project: Project) -> list[DeviceProduct]:
@@ -656,8 +720,8 @@ def _stored_provenance_sources(
     project: Project,
     schema: str,
     master_xml: bytes | None,
-    stored_members: dict[str, bytes],
-) -> tuple[dict[str, bytes], bytes | None, str]:
+    stored_members: PackedMembers,
+) -> tuple[PackedMembers, bytes | None, str]:
     """Decide whether to re-emit the project's stored import provenance, and at which schema.
 
     Returns ``(members, master, schema)``. The provenance (manufacturer M-folders + knx_master.xml
@@ -668,7 +732,7 @@ def _stored_provenance_sources(
     rather than silently downgrading the export's schema."""
     stored_master = project.knx_master_xml
     if not stored_members and stored_master is None:
-        return {}, master_xml, schema
+        return PackedMembers(), master_xml, schema
     prov = _provenance_schema(stored_master, stored_members)
     use = prov is not None and (
         prov == schema
@@ -681,7 +745,7 @@ def _stored_provenance_sources(
     if use:
         assert prov is not None
         return stored_members, stored_master, prov
-    return {}, master_xml, schema
+    return PackedMembers(), master_xml, schema
 
 
 def _resolve_export_sources(
@@ -693,7 +757,7 @@ def _resolve_export_sources(
     fetch_master: bool,
     master_cache_dir: Path | str | None = None,
     catalog_sources: CatalogExportSources | None = None,
-) -> tuple[str, str, dict[str, bytes], bytes | None]:
+) -> tuple[str, str, PackedMembers, bytes | None]:
     """Resolve the schema, namespace, manufacturer members and master XML the archive is built from.
 
     The project's added product data and caller-supplied ``extra_files`` (the product files the
@@ -702,14 +766,13 @@ def _resolve_export_sources(
     and its stored master is kept when it fits the schema; without them the provenance is re-emitted
     (:func:`_stored_provenance_sources`). The project files (project.xml / 0.xml) and
     knx_master.xml share ONE schema, but each ``M-xxxx/`` manufacturer folder keeps its OWN original
-    schema — as ETS writes it. So the master is obtained at the project schema — with
-    ``fetch_master`` the current one (:func:`_newest_master`) —, legacy (project/<=14)
-    manufacturer members are converted up, and modern members at a different schema pass through
-    verbatim (no mismatch error)."""
+    schema, as ETS writes it. So the master is obtained at the project schema, with
+    ``fetch_master`` the current one (:func:`_newest_master`). The manufacturer members are still
+    to be healed for the schema (:func:`_heal_extra_files`)."""
     # The product data the project stores for devices added in the editor comes first, the
     # supplied files add what it lacks (e.g. a device whose product it could not store).
     session = object_session(project)
-    sources = stored_members(session) if session is not None else {}
+    sources = stored_members(session) if session is not None else PackedMembers()
     if extra_files:
         sources = merge_members(sources, extra_files)
     own = _unzip_members(project.imported_product_members)
@@ -731,9 +794,6 @@ def _resolve_export_sources(
         if catalog_files:
             sources = merge_members(sources, catalog_files)
         master_xml = master_xml or catalog_master
-        # The healed product data may replace these bytes, so only retain the
-        # input maps until source selection and merging are complete.
-        del catalog_files
     if sources or catalog_has_products:
         effective_extra = combine_product_members(own, sources, devices)
         effective_master = _usable_master(project.knx_master_xml, schema) or master_xml
@@ -741,7 +801,6 @@ def _resolve_export_sources(
         effective_extra, effective_master, schema = _stored_provenance_sources(
             project, schema, master_xml, own
         )
-    del own, sources
 
     # The project files (project.xml / 0.xml) and knx_master.xml use ONE schema (``schema``), but the
     # manufacturer data under each ``M-xxxx/`` keeps its OWN original schema — exactly what ETS writes
@@ -774,7 +833,6 @@ def _resolve_export_sources(
     if effective_master is None:
         logger.info("no signed master data available; using generated unsigned master")
 
-    _heal_extra_files(effective_extra, schema)
     return schema, _ns_for(schema), effective_extra, effective_master
 
 
@@ -816,62 +874,38 @@ def fetch_master_xml(
     return read_master_xml(knxproj, schema)
 
 
-# Threads that pack the members of an archive. zlib packs outside Python's global lock.
-_PACK_THREADS = 4
-
-
-class _Packed:
-    """Stands in for the compressor of a member that is already packed."""
-
-    def __init__(self, packed: bytes) -> None:
-        self._packed = packed
-
-    def compress(self, _data: bytes) -> bytes:
-        return b""
-
-    def flush(self) -> bytes:
-        return self._packed
-
-
-def _pack(data: bytes) -> bytes:
-    """``data`` deflated as :mod:`zipfile` does it."""
-    compressor = zlib.compressobj(
-        zlib.Z_DEFAULT_COMPRESSION, zlib.DEFLATED, -zlib.MAX_WBITS
-    )
-    return compressor.compress(data) + compressor.flush()
-
-
 def _write_members(
     path: Path,
-    members: Mapping[str, bytes],
+    members: PackedMembers,
     stored: Collection[str],
     check_cancelled: Callable[[], None],
 ) -> None:
     """Write ``members`` to the new archive ``path`` in their order, all packed but those named in
-    ``stored``. The product data can be hundreds of MB, and packing it takes most of an export: it
-    is packed in several threads, while :mod:`zipfile` still writes the archive."""
+    ``stored``. What ``members`` holds packed is written so, the rest is packed in several
+    threads."""
     pool = ThreadPoolExecutor(_PACK_THREADS, thread_name_prefix="export-pack")
     try:
         # The largest first, so that none of them is left to a single thread at the end.
-        packed = {
-            name: pool.submit(_pack, members[name])
-            for name in sorted(members, key=lambda name: -len(members[name]))
+        unpacked = {
+            name: member
+            for name in members
             if name not in stored
+            and not isinstance(member := members.held(name), PackedMember)
+        }
+        packed = {
+            name: pool.submit(pack, unpacked[name])
+            for name in sorted(unpacked, key=lambda name: -len(unpacked[name]))
         }
         with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
-            for name, data in members.items():
+            for name in members:
                 check_cancelled()
                 if name in stored:
-                    zf.writestr(name, data, zipfile.ZIP_STORED)
+                    zf.writestr(name, members[name], zipfile.ZIP_STORED)
                     continue
-                result = packed.pop(name).result()
-                info = zipfile.ZipInfo(name, time.localtime()[:6])
-                info.compress_type = zipfile.ZIP_DEFLATED
-                info.file_size = len(data)
-                with zf.open(info, "w") as member:
-                    # Without this attribute it would pack the data again itself, to the same bytes.
-                    member._compressor = _Packed(result)  # pyright: ignore[reportAttributeAccessIssue]
-                    member.write(data)
+                member = members.held(name)
+                if not isinstance(member, PackedMember):
+                    member = packed.pop(name).result()
+                write_packed(zf, name, member)
     finally:
         pool.shutdown(cancel_futures=True)
 
@@ -975,6 +1009,11 @@ def export_knxproj(
         device's active ones; a device whose tree still misses one is exported to have its
         activity calculated again (``IsActivityCalculated="false"``).
     """
+
+    def check_cancelled() -> None:
+        if cancelled is not None and cancelled():
+            raise ExportCancelled
+
     ns = _ns_for(schema)  # validate the requested schema early
     logger.debug(
         "export_knxproj: source=%s dest=%s schema=%s signer=%s extra_files=%d",
@@ -1012,7 +1051,7 @@ def export_knxproj(
             snapshot.cleanup()
         raise
     import_notes_raw = ""
-    effective_extra: dict[str, bytes] = {}
+    effective_extra = PackedMembers()
     prune_report: ProductPruneReport | None = None
     try:
         # autoflush=False keeps this read of the LIVE working-copy file strictly read-only. The
@@ -1061,6 +1100,7 @@ def export_knxproj(
                     used.hardware2programs,
                     used.applications,
                 )
+            _heal_extra_files(effective_extra, schema, check_cancelled)
             # Counts for the caller's success summary, read while the session is open (one DB round
             # trip each; no extra engine). Buildings are the top-level location spaces.
             device_count = session.query(Device).count()
@@ -1096,7 +1136,7 @@ def export_knxproj(
                 certificate_signer,
                 cipher=cipher,
                 password=password if cipher is not None else None,
-                cancelled=cancelled,
+                check_cancelled=check_cancelled,
             )
     finally:
         engine.dispose()
@@ -1936,12 +1976,8 @@ class _Writer:
         *,
         cipher: ProjectCipher | None = None,
         password: str | None = None,
-        cancelled: Callable[[], bool] | None = None,
+        check_cancelled: Callable[[], None],
     ) -> tuple[SignatureAudit, list[str], bool, bool]:
-        def check_cancelled() -> None:
-            if cancelled is not None and cancelled():
-                raise ExportCancelled
-
         check_cancelled()
         # An imported project is written under its source id (its own id is only unique locally).
         pid = (
@@ -2107,11 +2143,13 @@ class _Writer:
         # each folder ends up with a signature: our own project folder is signed above and
         # verified here; manufacturer folders keep their (valid) catalog signatures verbatim; any
         # folder still missing a signature is signed best-effort and reported (see audit docs).
-        members: dict[str, bytes] = {
-            "knx_master.xml": master_xml,
-            f"{pid}/project.xml": project_xml,
-            f"{pid}/0.xml": zero,
-        }
+        members = PackedMembers(
+            {
+                "knx_master.xml": master_xml,
+                f"{pid}/project.xml": project_xml,
+                f"{pid}/0.xml": zero,
+            }
+        )
         # Genuine exports write the .signature file as raw base64 with NO BOM (verified against
         # genuine archives, e.g. P-01D2.signature / M-0002.signature). A prepended UTF-8 BOM
         # corrupts the base64 and the importer rejects the project with "Project file has no valid
@@ -2131,9 +2169,9 @@ class _Writer:
             members[".validation"] = validation_record(certificate, folder_signature)
         for rel, data in {**self._binary_files, **addin_files, **kept_files}.items():
             members[f"{pid}/{rel}"] = data
-        for path, data in (extra_files or {}).items():
+        for path in extra_files or ():
             if path not in own_paths:
-                members[path] = data
+                members.put(path, held(extra_files or {}, path))
 
         # Sign through the vendor assembly when available (the primary path, as in
         # OpenKNXproducer); a no-op elsewhere, where the offline audit below still covers
