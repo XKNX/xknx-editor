@@ -1,9 +1,9 @@
 """A hidden setting stored in the code segment of a BCU2 group object table: "Value", shown
 when "Mode" is 1, in the second byte of a union whose first member "Level" is shown when
-"Mode" is 0. A full download writes nothing of that segment's data (only the table, and the
-settings it shows), so where "Value" is hidden its byte keeps what the device held before
-(not the 01h of the segment's data). A result that hides it fits whatever is there; one that
-shows it still reads its value.
+"Mode" is 0. The segment's Mask leaves both bytes out, so where "Value" is hidden a full
+download does not write its byte, which keeps what the device held before (not the 01h of the
+segment's data). A result that hides it fits whatever is there; one that shows it still
+reads its value. Without the Mask the download writes the segment's data there.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ _LEVEL = f"{_APP}_UP-3_R-3"
 # Count 2, the RAM flags table pointer, two records (value pointer, flags, type), the bytes
 # "Level", "Value" and "Mode" are stored at.
 _OBJECT_SEED = "02d0004f00014f00010100"
+_OBJECT_MASK = "ffffffffffffffff0000ff"
 _LAYOUT = {_ADDRESSES: (0x0116, 8), _ASSOCIATIONS: (0x011E, 7), _OBJECTS: (0x0130, 11)}
 
 
@@ -35,7 +36,8 @@ def _data(hex_octets: str) -> str:
     return base64.b64encode(bytes.fromhex(hex_octets)).decode()
 
 
-def _application() -> Application:
+def _application(object_mask: str = "") -> Application:
+    mask = f"<Mask>{_data(object_mask)}</Mask>" if object_mask else ""
     flags = 'ReadFlag="Enabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled"'
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
@@ -48,7 +50,7 @@ def _application() -> Application:
         <Code>
           <AbsoluteSegment Id="{_ADDRESSES}" Address="278" Size="8"><Data>{_data("0100000000000000")}</Data></AbsoluteSegment>
           <AbsoluteSegment Id="{_ASSOCIATIONS}" Address="286" Size="7"><Data>{_data("00000000000000")}</Data></AbsoluteSegment>
-          <AbsoluteSegment Id="{_OBJECTS}" Address="304" Size="11"><Data>{_data(_OBJECT_SEED)}</Data></AbsoluteSegment>
+          <AbsoluteSegment Id="{_OBJECTS}" Address="304" Size="11"><Data>{_data(_OBJECT_SEED)}</Data>{mask}</AbsoluteSegment>
         </Code>
         <ParameterTypes>
           <ParameterType Id="{_APP}_PT-M" Name="M"><TypeRestriction Base="Value" SizeInBit="8">
@@ -129,7 +131,7 @@ def _application() -> Application:
 
 @pytest.fixture(scope="module")
 def application() -> Application:
-    return _application()
+    return _application(_OBJECT_MASK)
 
 
 def _downloaded(
@@ -153,7 +155,7 @@ def _downloaded(
     return segments
 
 
-def test_the_download_writes_no_data_of_the_segment_where_the_setting_is_hidden(
+def test_the_download_leaves_out_the_byte_of_the_hidden_setting(
     application: Application,
 ) -> None:
     hidden = seed_dynamic_ui(application, {_MODE: "0"})
@@ -163,6 +165,20 @@ def test_the_download_writes_no_data_of_the_segment_where_the_setting_is_hidden(
     # The table's records and the settings shown are written.
     assert written_octets(application, hidden)[_OBJECTS] == b"\xff" * 9 + b"\x00\xff"
     assert written_octets(application, shown)[_OBJECTS] == b"\xff" * 8 + b"\x00\xff\xff"
+
+
+def test_without_a_mask_the_download_writes_the_data_where_the_setting_is_hidden() -> (
+    None
+):
+    application = _application()
+    hidden = seed_dynamic_ui(application, {_MODE: "0"})
+    assert hidden is not None
+    assert written_octets(application, hidden)[_OBJECTS] == b"\xff" * 11
+    device = _downloaded(application, {_MODE: "0"}, 0x5A)
+    assert device[_OBJECTS][9] == 0x01
+    recovered = recover_parameters(application, device)
+    assert recovered.values[_MODE] == "0"
+    assert recovered.complete
 
 
 @pytest.mark.parametrize("held", [0x00, 0x01, 0x5A])
