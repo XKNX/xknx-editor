@@ -11,7 +11,7 @@ from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from editor_gui.device import address_order
+from editor_gui.device import UnloadedDevice, address_order
 from editor_gui.local_time import stamp_text
 from editor_gui.plugins.cockpit.strings import S
 from editor_gui.plugins.health.service import HealthService, Severity
@@ -43,6 +43,14 @@ class CockpitRow:
         default_factory=list[tuple[Severity, str]]
     )
     description: str = ""
+    # The line of a device without a device number, as the trees show it ("1.5.-").
+    parked_address: str = ""
+    # Its application could not be loaded; the first of its ``issues`` says so.
+    product_data_missing: bool = False
+
+    @property
+    def address_text(self) -> str:
+        return self.individual_address or self.parked_address
 
     @property
     def needs_attention(self) -> bool:
@@ -63,10 +71,14 @@ class CockpitRow:
     def issue_summary(self) -> str:
         """Short inline text for the status column: the most severe finding's message without the
         device it starts with (the row shows it already), plus ``(+N)`` when further findings
-        exist."""
+        exist. Missing product data comes before any other finding."""
         if not self.issues:
             return ""
-        _, message = min(self.issues, key=lambda i: _SEVERITY_RANK[i[0]])
+        _, message = (
+            self.issues[0]
+            if self.product_data_missing
+            else min(self.issues, key=lambda i: _SEVERITY_RANK[i[0]])
+        )
         # The health checks name the device as the device lists do: "address  name".
         label = (
             f"{self.individual_address}  {self.name}"
@@ -153,7 +165,7 @@ class CockpitService:
         self._cache_key: tuple[int, int, str] | None = None
 
     def skipped_count(self) -> int:
-        """Devices dropped from the view because their application could not be loaded."""
+        """Devices whose application could not be loaded: they have a row, but no parameters."""
         return len(self._project.unloaded_devices)
 
     def rows(self) -> list[CockpitRow]:
@@ -184,15 +196,17 @@ class CockpitService:
                 by_device.setdefault(f.device_node_id, []).append(
                     (f.severity, f.message)
                 )
-        devices = self._project.devices
+        devices = [*self._project.devices, *self._project.unloaded_devices]
         infos = self._project.get_device_infos()
         pending = self._project.pending_downloads()
         rows: list[CockpitRow] = []
         for d in devices:
             info = infos.get(d.node_id)
+            missing = isinstance(d, UnloadedDevice)
             # A product without an application program (a power supply) is never downloaded.
             label, tooltip, loaded_count = _commissioning(
-                info if d.has_application else None, pending.get(d.node_id, ())
+                info if missing or d.has_application else None,
+                pending.get(d.node_id, ()),
             )
             rows.append(
                 CockpitRow(
@@ -206,6 +220,10 @@ class CockpitService:
                     loaded_count=loaded_count,
                     issues=by_device.get(d.node_id, []),
                     description=d.description,
+                    parked_address=""
+                    if d.individual_address
+                    else self._project.parked_address(d.node_id),
+                    product_data_missing=missing,
                 )
             )
         return rows

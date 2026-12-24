@@ -79,11 +79,8 @@ msgstr "{address} {name}: немає типу точки даних"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: у проєкті немає відомого джерела значень"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "Пропущено {count} пристрій (прикладна програма відсутня в каталозі)"
-msgstr[1] "Пропущено {count} пристрої (прикладна програма відсутня в каталозі)"
-msgstr[2] "Пропущено {count} пристроїв (прикладна програма відсутня в каталозі)"
+msgid "{device}: product data missing"
+msgstr "{device}: відсутні дані продукту"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -148,8 +145,8 @@ msgstr "Роутер без захищеної маршрутизації"
 msgid "Group Object Size Mismatch"
 msgstr "Невідповідність розміру групового об'єкта"
 
-msgid "Application Not in Catalog"
-msgstr "Прикладної програми немає в каталозі"
+msgid "Product Data Missing"
+msgstr "Відсутні дані продукту"
 
 msgid "Programming Pending"
 msgstr "Очікується програмування"
@@ -166,7 +163,8 @@ msgstr "Немає відомого джерела значень"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Кілька групових об'єктів із можливістю передавання"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Групові адреси, на які не надсилає жоден пристрій проєкту.\nДжерелом також вважаються:\n- Home Assistant\n- позначка «Записується іншою програмою»\n- телеграми монітора груп ззовні проєкту"
 
 msgid "Shown Checks"
