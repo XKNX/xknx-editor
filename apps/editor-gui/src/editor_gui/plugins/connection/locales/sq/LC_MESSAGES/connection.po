@@ -196,6 +196,18 @@ msgstr "Ndalo monitorin e busit"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Ndërfaqja kërkon KNX IP Secure, por as projekti as ndonjë keyring i ngarkuar nuk i ka fjalëkalimet e saj."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Ndërfaqja nuk mund të arrihet ose nuk përgjigjet."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Të gjithë tunelet e ndërfaqes janë në përdorim."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Ndërfaqja e refuzoi lidhjen ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Ndërfaqja nuk i pranoi fjalëkalimet për KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Gabim: {error}"
 

@@ -46,6 +46,7 @@ from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
     connection_label,
 )
+from editor_gui.plugins.connection.connect_errors import connect_failure_reason
 from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
 )
@@ -350,6 +351,7 @@ class ConnectionPlugin:
     _configured_dialog: ConfiguredConnectionsDialog | None = None
     _configured_in_settings = False
     _ip_after_usb = False
+    _opening: asyncio.Task[None] | None = None
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
@@ -439,6 +441,8 @@ class ConnectionPlugin:
         # The configuration of the open connection, and whether its link is up.
         self._config: ConnectionConfig | None = None
         self._link_up = False
+        # The connection being opened, until it is open or has failed; closing cancels it.
+        self._opening = None
         self._watching_lost = False
         # When the link first went down in the current outage (reset on reconnect), so the grace
         # before a forced reconnect is measured per outage, not from the first ever loss.
@@ -555,6 +559,11 @@ class ConnectionPlugin:
     @property
     def connected(self) -> bool:
         return self._state == ConnectionState.CONNECTED
+
+    @property
+    def connect_error(self) -> str | None:
+        """Why the last connect failed, while the connection is in that state."""
+        return self._error_message if self._state == ConnectionState.ERROR else None
 
     @property
     def controller_ip(self) -> str:
@@ -1509,7 +1518,23 @@ class ConnectionPlugin:
 
     async def _connect_async(self, reopen: bool = False) -> None:
         """Open the connection; ``reopen`` replaces a lost or outdated one, so the open
-        recordings go on."""
+        recordings go on. Ends early, without a failure, when the connection is closed
+        meanwhile (:meth:`_disconnect_async`)."""
+        opening = asyncio.ensure_future(self._open_connection(reopen))
+        self._opening = opening
+        try:
+            await opening
+        except asyncio.CancelledError:
+            task = asyncio.current_task()
+            if task is not None and task.cancelling():
+                raise
+            # Not of interest for the next connection.
+            self._startup_connect = False
+        finally:
+            if self._opening is opening:
+                self._opening = None
+
+    async def _open_connection(self, reopen: bool) -> None:
         if not self._has_target:
             # An empty host would be this computer.
             self._log.warning("not connected: no gateway address is set")
@@ -1591,10 +1616,11 @@ class ConnectionPlugin:
                         isinstance(cause, RequestResponseError)
                         and cause.error_code is not None
                     ):
-                        raise (first_refusal or refused) from None
+                        failure = first_refusal or refused
+                        raise failure from failure.__cause__
                     first_refusal = first_refusal or refused
                     if index == len(attempts) - 1:
-                        raise first_refusal from None
+                        raise first_refusal from first_refusal.__cause__
                     with contextlib.suppress(Exception):
                         await self._interface.stop()
                     continue
@@ -1763,7 +1789,11 @@ class ConnectionPlugin:
             if isinstance(e, MissingCredentialsError):
                 self._awaiting_credentials = e.gateway
                 self._retry_on_credentials = True
-            self._error_message = str(e)
+            if self._interface is not None:
+                # It may be open already.
+                with contextlib.suppress(Exception):
+                    await self._interface.stop()
+            self._error_message = connect_failure_reason(e) or str(e)
             self._interface = None
             self._gateway_info = None
             self._usb_info = None
@@ -1835,7 +1865,7 @@ class ConnectionPlugin:
     def _report_failure(self, error: Exception, *, startup: bool) -> None:
         """Log a failed connect as an error (shown as a toast); missing credentials at startup
         only once a project has opened without them (see _connect_with_credentials)."""
-        text = f"{type(error).__name__}: {error}"
+        text = connect_failure_reason(error) or f"{type(error).__name__}: {error}"
         if (
             isinstance(error, MissingCredentialsError)
             and startup
@@ -2325,8 +2355,13 @@ class ConnectionPlugin:
         end_dialog()
 
     async def _disconnect_async(self, reopen: bool = False) -> None:
-        """Close the connection; ``reopen`` closes it for a new one, so the open recordings go
-        on."""
+        """Close the connection, also one that is still being opened; ``reopen`` closes it for
+        a new one, so the open recordings go on."""
+        opening, self._opening = self._opening, None
+        if opening is not None:
+            # Ended first: it would go on opening its interface, beside the next connection.
+            opening.cancel()
+            await asyncio.wait([opening])
         if self._unregister_link_state is not None:
             self._unregister_link_state()
             self._unregister_link_state = None

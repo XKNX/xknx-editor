@@ -196,6 +196,18 @@ msgstr "Διακοπή Παρακολούθησης Bus"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Η θύρα επικοινωνίας απαιτεί KNX IP Secure, αλλά ούτε το έργο ούτε κάποιο φορτωμένο keyring περιέχει τους κωδικούς της."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Η θύρα επικοινωνίας δεν είναι προσβάσιμη ή δεν απαντά."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Όλες οι σήραγγες της θύρας επικοινωνίας χρησιμοποιούνται."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Η θύρα επικοινωνίας απέρριψε τη σύνδεση ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Η θύρα επικοινωνίας δεν αποδέχτηκε τους κωδικούς για το KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Σφάλμα: {error}"
 

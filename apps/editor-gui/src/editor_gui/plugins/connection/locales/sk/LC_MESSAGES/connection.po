@@ -196,6 +196,18 @@ msgstr "Nenaprogramované zariadenie (výrobná adresa 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Rozhranie vyžaduje KNX IP Secure, ale jeho heslá neobsahuje projekt ani načítaný zväzok kľúčov."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Rozhranie nie je dostupné alebo neodpovedá."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Všetky tunely rozhrania sú obsadené."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Rozhranie odmietlo pripojenie ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Rozhranie neprijalo heslá pre KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Chyba: {error}"
 

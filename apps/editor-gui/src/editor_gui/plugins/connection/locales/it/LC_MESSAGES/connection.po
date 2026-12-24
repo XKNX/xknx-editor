@@ -196,6 +196,18 @@ msgstr "Arresta controllo bus"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "L'interfaccia richiede KNX IP Secure, ma né il progetto né un keyring caricato ne contengono le password."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "L'interfaccia non è raggiungibile o non risponde."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Tutti i tunnel dell'interfaccia sono in uso."
+
+msgid "The interface refused the connection ({code})."
+msgstr "L'interfaccia ha rifiutato la connessione ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "L'interfaccia non ha accettato le password per KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Errore: {error}"
 

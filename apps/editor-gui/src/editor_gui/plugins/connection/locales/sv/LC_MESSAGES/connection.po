@@ -196,6 +196,18 @@ msgstr "Stoppa bussövervakare"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Gränssnittet kräver KNX IP Secure, men varken projektet eller en inläst nyckelring innehåller dess lösenord."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Gränssnittet kan inte nås eller svarar inte."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Alla tunnlar i gränssnittet används."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Gränssnittet nekade anslutningen ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Gränssnittet godtog inte lösenorden för KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Fel: {error}"
 

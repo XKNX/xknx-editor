@@ -406,7 +406,10 @@ def start_connect(
 def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
     state = ctx.api.connection.wait_for_connect(timeout)
     if state != ConnectionState.CONNECTED:
-        raise ToolError(f"connect failed (state: {state.value})")
+        reason = ctx.run_on_ui(lambda: ctx.connection_plugin.connect_error)
+        raise ToolError(
+            f"connect failed (state: {state.value})" + (f": {reason}" if reason else "")
+        )
     return {
         "state": state.value,
         "connected": True,
@@ -586,6 +589,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself, and ``interrupted`` is false again. Routing has no link that could be lost: it is
         always false there.
 
+        ``error`` is why the last connect failed, while ``state`` is "error", else null.
+
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
         itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
@@ -622,6 +627,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
+            "error": conn.connect_error,
         }
         gateway = conn.gateway_info if connected else None
         if gateway is not None:

@@ -196,6 +196,18 @@ msgstr "Dispozitiv neprogramat (adresa implicită din fabrică 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Interfața necesită KNX IP Secure, dar nici proiectul, nici un keyring încărcat nu conține parolele ei."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Interfața nu poate fi accesată sau nu răspunde."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Toate tunelurile interfeței sunt în uz."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Interfața a refuzat conexiunea ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Interfața nu a acceptat parolele pentru KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Eroare: {error}"
 

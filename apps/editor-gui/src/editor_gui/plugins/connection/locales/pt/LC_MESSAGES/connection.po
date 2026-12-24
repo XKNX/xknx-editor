@@ -196,6 +196,18 @@ msgstr "Parar Monitor de Bus"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "A interface requer KNX IP Secure, mas nem o projeto nem um keyring carregado contêm as respetivas senhas."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Não é possível aceder à interface ou esta não responde."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Todos os túneis da interface estão em uso."
+
+msgid "The interface refused the connection ({code})."
+msgstr "A interface recusou a ligação ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "A interface não aceitou as senhas do KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Erro: {error}"
 

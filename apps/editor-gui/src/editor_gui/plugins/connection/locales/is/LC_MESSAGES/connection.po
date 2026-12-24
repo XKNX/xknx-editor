@@ -196,6 +196,18 @@ msgstr "Óforritað tæki (sjálfgefið vistfang frá framleiðanda 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Skilin krefjast KNX IP Secure, en hvorki verkefnið né hlaðin lyklakippa hafa aðgangsorð þeirra."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Ekki næst samband við skilin eða þau svara ekki."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Öll göng skilanna eru í notkun."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Skilin höfnuðu tengingunni ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Skilin samþykktu ekki aðgangsorðin fyrir KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Villa: {error}"
 

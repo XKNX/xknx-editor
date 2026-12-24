@@ -196,6 +196,18 @@ msgstr "Lopeta väylän seuranta"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Rajapinta vaatii KNX IP Secure -suojauksen, mutta sen salasanoja ei ole projektissa eikä ladatussa avainnipussa."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Rajapintaan ei saada yhteyttä tai se ei vastaa."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Kaikki rajapinnan tunnelit ovat käytössä."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Rajapinta hylkäsi yhteyden ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Rajapinta ei hyväksynyt KNX IP Secure -salasanoja."
+
 msgid "Error: {error}"
 msgstr "Virhe: {error}"
 

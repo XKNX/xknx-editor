@@ -196,6 +196,18 @@ msgstr "Programozatlan készülék (gyári alapértelmezett cím: 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Az interfész KNX IP Secure-t igényel, de sem a projekt, sem egy betöltött kulcskarika nem tartalmazza a jelszavait."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Az interfész nem érhető el, vagy nem válaszol."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Az interfész összes alagútja használatban van."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Az interfész elutasította a kapcsolatot ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Az interfész nem fogadta el a KNX IP Secure jelszavait."
+
 msgid "Error: {error}"
 msgstr "Hiba: {error}"
 

@@ -196,6 +196,18 @@ msgstr "停止总线监视器"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "接口需要 KNX IP Secure，但项目和已加载的密钥环中都没有其密码。"
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "无法访问该接口，或接口没有响应。"
+
+msgid "All tunnels of the interface are in use."
+msgstr "该接口的所有隧道均已被占用。"
+
+msgid "The interface refused the connection ({code})."
+msgstr "接口拒绝了连接 ({code})。"
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "接口未接受 KNX IP Secure 的密码。"
+
 msgid "Error: {error}"
 msgstr "错误：{error}"
 

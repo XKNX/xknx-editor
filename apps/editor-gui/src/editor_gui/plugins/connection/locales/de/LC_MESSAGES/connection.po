@@ -196,6 +196,18 @@ msgstr "Unprogrammiertes Gerät (Werkseinstellungsadresse 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Die Schnittstelle erfordert KNX IP Secure, aber weder das Projekt noch ein geladener Keyring enthält ihre Passwörter."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Die Schnittstelle ist nicht erreichbar oder antwortet nicht."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Alle Tunnel der Schnittstelle sind belegt."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Die Schnittstelle hat die Verbindung abgelehnt ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Die Schnittstelle hat die Passwörter für KNX IP Secure nicht akzeptiert."
+
 msgid "Error: {error}"
 msgstr "Fehler: {error}"
 

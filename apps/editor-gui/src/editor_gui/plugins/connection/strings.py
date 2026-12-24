@@ -795,6 +795,22 @@ class ConnectionStrings:
         )
 
     @property
+    def CONNECT_NOT_REACHED(self) -> str:
+        return _("The interface cannot be reached or does not answer.")
+
+    @property
+    def CONNECT_NO_FREE_TUNNEL(self) -> str:
+        return _("All tunnels of the interface are in use.")
+
+    @property
+    def CONNECT_REFUSED(self) -> str:
+        return _("The interface refused the connection ({code}).")
+
+    @property
+    def CONNECT_SECURE_REFUSED(self) -> str:
+        return _("The interface did not accept the passwords for KNX IP Secure.")
+
+    @property
     def STATUS_CONNECTING(self) -> str:
         return _("Connecting…")
 

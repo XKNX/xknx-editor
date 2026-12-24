@@ -196,6 +196,18 @@ msgstr "Bus İzlemeyi Durdur"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Arabirim KNX IP Secure gerektiriyor, ancak ne proje ne de yüklü bir anahtarlık bunun parolalarını içeriyor."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Arabirime ulaşılamıyor veya arabirim yanıt vermiyor."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Arabirimin tüm tünelleri kullanımda."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Arabirim bağlantıyı reddetti ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Arabirim, KNX IP Secure parolalarını kabul etmedi."
+
 msgid "Error: {error}"
 msgstr "Hata: {error}"
 
