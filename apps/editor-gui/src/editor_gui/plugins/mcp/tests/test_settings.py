@@ -10,12 +10,14 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import cache, settings
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.mcp import context as mcp_context
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.mcp.tools import settings as settings_tools
 from editor_gui.settings import load_settings
 from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 
@@ -263,3 +265,10 @@ async def test_the_font_scale_is_read_and_changed_in_percent(
             assert load_settings("app")["font_scale"] == 1.0
     finally:
         imgui.destroy_context(context)
+
+
+@pytest.mark.parametrize("value", [float("inf"), float("nan")])
+def test_a_number_without_a_value_is_refused(value: float) -> None:
+    number = _Values().setting("number", "int", bounds=(1, 10))
+    with pytest.raises(ToolError, match="takes a number"):
+        settings_tools._coerce(number, value)  # pyright: ignore[reportPrivateUsage]

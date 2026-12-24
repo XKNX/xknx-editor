@@ -272,10 +272,12 @@ def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None
         device_certificate_state=lambda d: (None, False),
         add_device_certificate=certificates.append,
         programming_conflict=lambda _: None,
-        one_undo_step=lambda **_: nullcontext(),
         set_device_commissioning=lambda n, serial_number, **_: setattr(
             info, "serial_number", serial_number
         ),
+        devices=[device],
+        unloaded_devices=[],
+        one_undo_step=lambda *args, **kwargs: nullcontext(),
     )
     plugin._api = SimpleNamespace(project=project, main_thread=None)
     plugin.operations = OperationsService.__new__(OperationsService)

@@ -1206,6 +1206,15 @@ msgstr "Tabla de filtros {address}"
 msgid "Object {object} property {property}"
 msgstr "Objeto {object} propiedad {property}"
 
+msgid "Not compared"
+msgstr "No comparado"
+
+msgid "Object {object} function property {property}"
+msgstr "Objeto {object} propiedad de función {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "La programación llama a esta función del dispositivo. La prueba no la llama, porque eso puede modificar el dispositivo."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrar dispositivos (nombre, dirección)…"
 
@@ -1766,6 +1775,12 @@ msgstr "Activada"
 
 msgid "Deactivated"
 msgstr "Desactivada"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} dirección de grupo se comunica ahora sin cifrar:"
+msgstr[1] "{count} de direcciones de grupo se comunican ahora sin cifrar:"
+msgstr[2] "{count} direcciones de grupo se comunican ahora sin cifrar:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un objeto de grupo que requiere comunicación segura quedaría en una dirección de grupo sin cifrar."
@@ -2909,6 +2924,18 @@ msgstr "Mover grupo intermedio"
 msgid "The group has no free group address."
 msgstr "El grupo no tiene ninguna dirección de grupo libre."
 
+msgid "There is no free group address left."
+msgstr "No queda ninguna dirección de grupo libre."
+
+msgid "The project has no such group object."
+msgstr "El proyecto no tiene este objeto de grupo."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objeto no recibió dirección de grupo:"
+msgstr[1] "{count} de objetos no recibieron dirección de grupo:"
+msgstr[2] "{count} objetos no recibieron dirección de grupo:"
+
 msgid "The main group has no free middle group."
 msgstr "El grupo principal no tiene ningún grupo intermedio libre."
 
@@ -3055,6 +3082,9 @@ msgstr "Nueva dirección de grupo"
 
 msgid "Cut"
 msgstr "Cortar"
+
+msgid "The element was deleted in the meantime."
+msgstr "El elemento se ha eliminado entretanto."
 
 msgid "What was cut cannot be moved there."
 msgstr "Lo cortado no se puede mover ahí."
@@ -5956,3 +5986,57 @@ msgstr "Enlazados: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Los pares que ya comparten una dirección de grupo se omiten, salvo que introduzca una nueva."
+
+msgid "Suggest Functions…"
+msgstr "Sugerir funciones…"
+
+msgid "Suggest Functions"
+msgstr "Sugerir funciones"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Luces y persianas encontradas en las direcciones de grupo vinculadas a los actuadores. Un enchufe parece aquí una luz: cambie su tipo."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "No se ha encontrado ninguna luz ni persiana que no esté ya en una función."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Añada primero las estancias del edificio: cada función está en una de ellas."
+
+msgid "Searching for lights and blinds…"
+msgstr "Buscando luces y persianas…"
+
+msgid "The search failed: {error}"
+msgstr "La búsqueda ha fallado: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrar sugerencias…"
+
+msgid "Choose a room"
+msgstr "Elija una estancia"
+
+msgid "Choose a room: {rooms}"
+msgstr "Elija una estancia: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Estancias posibles"
+
+msgid "Whole Building"
+msgstr "Todo el edificio"
+
+msgid "Selected Suggestions"
+msgstr "Sugerencias seleccionadas"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Haga clic en una sugerencia para cambiarla. Con {key} o Mayús selecciona varias y las cambia a la vez."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Toque las sugerencias que quiera cambiar. Si son varias, se cambian a la vez."
+
+msgid "(different)"
+msgstr "(distintos)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Se crearán: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Sin estancia: {count}"

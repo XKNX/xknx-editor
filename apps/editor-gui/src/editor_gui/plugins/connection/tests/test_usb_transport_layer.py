@@ -63,8 +63,8 @@ def _received(raw_cemi: bytes) -> Telegram:
 @pytest.fixture(autouse=True)
 def short_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
     """Don't wait long for answers the fake interface doesn't give."""
-    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 0.2)
-    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 0.2)
+    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 1.0)
+    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 1.0)
 
 
 class TestTransportLayerMapping:
@@ -477,6 +477,8 @@ class TestUSBTransportLayer:
         interface = fake_hid.interface
         xknx = self.management_xknx(interface)
         await xknx.start()
+        states: list[XknxConnectionState] = []
+        xknx.connection_manager.register_connection_state_changed_cb(states.append)
         try:
             with pytest.raises(ManagementConnectionRefused):
                 async with xknx.management.connection(_DEVICE) as connection:
@@ -485,8 +487,13 @@ class TestUSBTransportLayer:
                     await until(lambda: not connection._connected)
                     with pytest.raises(ManagementConnectionRefused):
                         await connection.request(DeviceDescriptorRead(0))
+            # The connection above ends before the state changes, so the state alone could still be
+            # the one from before the reset.
             await until(
-                lambda: xknx.connection_manager.state is XknxConnectionState.CONNECTED
+                lambda: (
+                    states
+                    == [XknxConnectionState.CONNECTING, XknxConnectionState.CONNECTED]
+                )
             )
             # set up again: a new connection works, its sequence numbers from 0
             async with xknx.management.connection(_DEVICE) as connection:
@@ -579,7 +586,8 @@ class TestUSBTransportLayer:
         self, fake_hid: FakeHIDModule, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Test a connection xknx ended is not kept alive or set up again."""
-        monkeypatch.setattr(usb_tunnel, "KEEP_ALIVE_INTERVAL", 0.02)
+        # Long enough that the connection has ended before the first keep-alive.
+        monkeypatch.setattr(usb_tunnel, "KEEP_ALIVE_INTERVAL", 0.2)
         interface = fake_hid.interface
         tunnel = self.tunnel()
         await tunnel.connect()
@@ -587,7 +595,7 @@ class TestUSBTransportLayer:
         await self.send(tunnel, tpci.TDisconnect())
         mode_read = bytes.fromhex("fc000801341001")
         reads = interface.written_cemi().count(mode_read)
-        await asyncio.sleep(0.15)
+        await asyncio.sleep(0.6)
         assert interface.written_cemi().count(mode_read) == reads
         assert interface.properties[(8, 52)] == b"\xff"
         await tunnel.disconnect()

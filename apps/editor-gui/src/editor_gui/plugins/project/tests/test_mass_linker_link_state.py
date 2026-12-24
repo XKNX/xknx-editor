@@ -18,6 +18,7 @@ def test_bulk_link_reads_each_objects_links_once_and_tracks_successes() -> None:
     link = Mock(side_effect=[None, 1, 2, 3])
     project = SimpleNamespace(
         one_undo_step=lambda _label, **_kwargs: nullcontext(),
+        noticing_unsecured=nullcontext,
         get_links_for_com_object=read,
         link_com_object_to_ga=link,
     )

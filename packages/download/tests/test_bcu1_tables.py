@@ -480,8 +480,65 @@ def test_bcu2_writes_3_octet_records_at_the_table() -> None:
     assert eeprom.mask[_TABLE : record + 5 * 3] == b"\xff" * (2 + 5 * 3)
     assert not any(eeprom.mask[record + 5 * 3 :])
     assert eeprom.partial_octets == ((_TABLE, 5),)
-    # A full download writes the table only, not the rest of the seed.
-    assert eeprom.initialized_mask is None
+
+
+def _written(segment: MemorySegment) -> dict[int, int]:
+    """The octets a full download writes of ``segment``, by offset."""
+    return {
+        address - segment.address + i: octet
+        for address, octets in segment.masked_runs(include_initialized=True)
+        for i, octet in enumerate(octets)
+    }
+
+
+def test_bcu2_writes_the_defaults_beside_the_group_object_table() -> None:
+    """A full download writes the code segment the table lies in, as on the other masks:
+    the product's data before and behind the table, but for the octets its Mask leaves
+    out."""
+    application = _application("MV-0021")
+    (code,) = application.program.static.code.absolute_segment
+    product_mask = bytearray(b"\xff" * 256)
+    product_mask[0x10] = product_mask[200] = 0
+    code.mask = bytes(product_mask)
+    seed = _seed()
+    eeprom = _m112_segments(application, bytearray(seed), _NODES)
+    written = _written(eeprom)
+    end = _TABLE + 2 + 3 * 3
+    for offset in (0x0F, 0x12, end, 199, 201, 255):
+        assert written.get(offset) == seed[offset], offset
+    assert 0x10 not in written and 200 not in written
+    # The records are the table's own, not the product's.
+    assert (
+        written[_bcu2_flags(1)] == eeprom.data[_bcu2_flags(1)] != seed[_bcu2_flags(1)]
+    )
+
+
+def test_bcu2_leaves_the_declared_address_and_association_tables_out() -> None:
+    """In a segment that holds all three tables, the product's data for the group
+    addresses and the associations is not written: those tables go out on their own."""
+    eeprom = _m112_segments(_application("MV-0021"), bytearray(_seed()), _NODES)
+    written = _written(eeprom)
+    assert not any(offset in written for offset in range(0x19, 0x19 + 2 * 17))
+    assert not any(offset in written for offset in range(0x3B, 0x3B + 1 + 2 * 17))
+    assert 0x12 in written and 0xF0 in written
+
+
+def test_bcu2_writes_nothing_past_data_shorter_than_its_mask() -> None:
+    application = _application("MV-0021")
+    (code,) = application.program.static.code.absolute_segment
+    code.data = _seed()[:200]
+    code.mask = b"\xff" * 256
+    eeprom = _m112_segments(application, bytearray(code.data.ljust(256, b"\0")), _NODES)
+    written = _written(eeprom)
+    assert 199 in written and not any(offset in written for offset in range(200, 256))
+
+
+def test_bcu2_writes_the_table_alone_in_a_segment_without_data() -> None:
+    application = _application("MV-0021")
+    (code,) = application.program.static.code.absolute_segment
+    code.data = None
+    eeprom = _m112_segments(application, bytearray(256), _NODES)
+    assert set(_written(eeprom)) - {0x11} == set(range(_TABLE, _TABLE + 2 + 3 * 3))
 
 
 def test_bcu1_sets_bit_7_of_every_flag_byte() -> None:
@@ -554,6 +611,10 @@ def test_bcu2_hidden_pointers_are_not_written() -> None:
     assert eeprom.mask is not None
     assert [eeprom.mask[_TABLE + 2 + number * 3] for number in range(3)] == [0, 0, 0]
     assert eeprom.mask[_bcu2_flags(0)] == 0xFF
+    # Nor by a full download, which writes the segment's data around them.
+    written = _written(eeprom)
+    assert not any(_TABLE + 2 + number * 3 in written for number in range(3))
+    assert _bcu2_flags(0) in written and 200 in written
 
 
 @pytest.mark.parametrize(

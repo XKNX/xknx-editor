@@ -115,6 +115,7 @@ def test_the_other_device_with_the_number_is_named_once_the_project_can_be_read(
                 SimpleNamespace(node_id=7, individual_address="1.0.58", name="This"),
                 SimpleNamespace(node_id=8, individual_address="1.0.59", name="Other"),
             ],
+            unloaded_devices=[],
         )
     )
     with lock:
@@ -322,6 +323,19 @@ def test_the_device_before_is_still_installed(project: Any) -> None:
     assert project.device_keys(device).loaded_tool_key is None
     assert len(_taken_over(project, device, key=key)) == 1
     assert project.device_keys(device).loaded_tool_key == key
+
+
+def test_a_device_reached_with_a_key_it_may_have_taken_has_that_one(
+    project: Any,
+) -> None:
+    device = _secured(project)
+    project.set_secure_commissioning(device, False)
+    project.set_secure_commissioning(device, True)
+    sent = project.device_keys(device).tool_key
+    project.set_tool_key_unconfirmed(device, sent)
+    project.set_secure_commissioning(device, False)
+    assert len(_taken_over(project, device, key=sent)) == 1
+    assert project.device_keys(device).held == (sent,)
 
 
 @pytest.mark.parametrize("reached", [False, True])

@@ -248,8 +248,7 @@ async def _request_answered_after(
     device.replies = [first]
 
     async def answer_later() -> None:
-        # A few turns of the event loop, not wall-clock time: on a busy machine a sleep
-        # of its own could outlast the shortened connection timeout.
+        # A few turns of the event loop, so that the first answer is handled before.
         for _ in range(5):
             await asyncio.sleep(0)
         device.answer(_PROPERTY_ANSWER)
@@ -261,8 +260,9 @@ async def _request_answered_after(
 
 
 async def test_a_response_to_another_request_is_ignored(
-    caplog: pytest.LogCaptureFixture,
+    caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 10)
     # The second answer to the repeated read arrives after the next request was sent.
     device = _Device()
     connection = await device.connect()
@@ -274,7 +274,10 @@ async def test_a_response_to_another_request_is_ignored(
     assert "does not answer" in caplog.text
 
 
-async def test_a_response_about_another_object_is_ignored() -> None:
+async def test_a_response_about_another_object_is_ignored(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 10)
     device = _Device()
     connection = await device.connect()
     other_object = apci.PropertyValueResponse(

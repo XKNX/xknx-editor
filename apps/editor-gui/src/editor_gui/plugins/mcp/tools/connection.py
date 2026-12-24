@@ -25,6 +25,7 @@ from editor_gui.plugins.mcp.context import (
     ProjectBusyError,
     make_tool,
     no_connection,
+    note_operation,
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
@@ -97,6 +98,9 @@ _OPERATION_NAMES: dict[str, str] = {
 }
 # How long a timed-out operation may take to unwind after it was canceled.
 _UNWIND_TIMEOUT = 10.0
+# The same for an overwrite of an individual address: a device that does not acknowledge any more
+# is given up after 12 s (four times the 3 s of an acknowledgement).
+_OVERWRITE_UNWIND_TIMEOUT = 15.0
 # A Gira DALI command first releases the lock of its line, for up to 10 s.
 GIRA_UNWIND_TIMEOUT = 15.0
 _RECORD_TIMEOUT = 30.0
@@ -208,7 +212,11 @@ def await_operation(
         except CanceledWithHint as canceled:
             hint = f". {canceled}"
         except Exception as own:
-            if left := gira_lock_hint(own):
+            from xknxeditor.download.errors import ProgrammingModeLeftOn
+
+            if isinstance(own, ProgrammingModeLeftOn):
+                hint = f". {own}"
+            elif left := gira_lock_hint(own):
                 hint = f". {left}"
         raise ToolError(
             f"{what} did not finish within {timeout} s and was canceled{hint}"
@@ -226,13 +234,17 @@ def wait_for_operation(
     """The operation of the queue once it has ended. One that does not end within ``timeout`` s
     is canceled (ToolError), unless it finishes within ``unwind`` s after that all the same (a
     master reset that was sent already). ``on_tick`` (if given) runs every poll interval while
-    waiting, to push a progress update to the client."""
+    waiting, to push a progress update to the client. The error names the question the
+    operation was asking, if any."""
+    note_operation(item)
     assert item.ended is not None
     try:
         return _await_result(item.ended, timeout, on_tick)
     except TimeoutError as exc:
+        question: str | None = None
 
         def cancel_if_running() -> QueueItem | None:
+            nonlocal question
             # The bus can finish while the caller waits for the UI thread, or
             # project I/O can delay recording a successful write.
             if item.ended is not None and item.ended.done():
@@ -248,6 +260,8 @@ def wait_for_operation(
                 from editor_gui.plugins.project.strings import S
 
                 raise ToolError(S.DOWNLOAD_RECORDING_PENDING)
+            # Read first: canceling the operation takes its question back.
+            question = _open_question(item)
             if ctx.api.cancel_operation is not None:
                 ctx.api.cancel_operation(item)
             return None
@@ -265,7 +279,7 @@ def wait_for_operation(
                 raise ToolError(
                     f"the operation did not finish within {timeout} s and is being canceled, "
                     "but it may have reached the device already; see connection_operations "
-                    "for how it ends"
+                    f"(operation_id {item.operation_id}) for how it ends"
                 ) from exc
             # Failed: it ran to its end, but could not be recorded in the project.
             if last.state is not OperationState.CANCELED:
@@ -277,7 +291,26 @@ def wait_for_operation(
                 ) from exc
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
+            + (f"; it was waiting for an answer: {question}" if question else "")
         ) from exc
+
+
+def _open_question(item: QueueItem) -> str | None:
+    """What a download asks that nobody has answered yet, with the tool that answers it."""
+    serial = item.serial_number_question
+    if serial is not None and not serial.done() and item.serial_number_asked:
+        found, stored = (number.hex().upper() for number in item.serial_number_asked)
+        return (
+            f"the device has the serial number {found}, the project {stored} "
+            "(connection_answer_serial_number)"
+        )
+    overwrite = item.full_download_question
+    if overwrite is not None and not overwrite.done():
+        return (
+            "whether to overwrite the application in the device "
+            "(connection_answer_overwrite)"
+        )
+    return None
 
 
 def finished(ended: QueueItem) -> QueueItem:
@@ -394,8 +427,9 @@ def preflight_locations(
 
 def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
     """What a download would write and the pre-flight could not compare: memory the device did
-    not return all octets of, and properties it returned no value for."""
-    return [
+    not return all octets of, properties it returned no value for, and function properties,
+    which only the download calls."""
+    not_compared: list[dict[str, Any]] = [
         {
             "memory": f"{segment.address:#06x}",
             "size": len(segment.planned),
@@ -413,6 +447,15 @@ def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
         }
         for prop in report.unread_properties
     ]
+    not_compared += [
+        {
+            "object": call.object_label,
+            "property": call.property_id,
+            "function_property": True,
+        }
+        for call in report.function_calls
+    ]
+    return not_compared
 
 
 def start_connect(
@@ -596,11 +639,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if item is None or item.ended is None:
             raise ToolError(f"no device with node_id {node_id}")
         on_tick = _download_progress(service, mcp_ctx, address)
-        # An unload can be a master reset, which goes on when it was sent already.
-        unload = scope.name in ("UNLOAD", "UNLOAD_ALL")
-        ended = wait_for_operation(
-            ctx, item, timeout, on_tick, unwind=_UNWIND_TIMEOUT if unload else 0.0
-        )
+        unwind = 0.0
+        if scope.name in ("UNLOAD", "UNLOAD_ALL"):
+            # It can be a master reset, which goes on when it was sent already.
+            unwind = _UNWIND_TIMEOUT
+        elif scope.name == "OVERWRITE_INDIVIDUAL_ADDRESS":
+            # It ends the device's programming mode, and tells when it cannot.
+            unwind = _OVERWRITE_UNWIND_TIMEOUT
+        ended = wait_for_operation(ctx, item, timeout, on_tick, unwind=unwind)
         if ended.message == S.DEVICE_CERTIFICATE_REQUIRED:
             raise _certificate_error(node_id)
         return finished(ended)
@@ -1230,7 +1276,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_program_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1295,7 +1341,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project records it when it has none for the device. When the project has another one, the
         download asks before it writes anything (awaiting_serial_number_answer in
         connection_operations, answered with connection_answer_serial_number); without the editor's
-        operations queue it fails and names both numbers.
+        operations queue it fails and names both numbers. A question nobody answers ends the call
+        after ``timeout``; the error then names it.
 
         A FULL download gives the address to a new device only when no device answers there. It
         fails when the device at the address refuses the connection (busy with another one: retry
@@ -1500,7 +1547,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _for_target(target, record, completed=True)
         return programmed(result)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_evaluate_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1538,7 +1585,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project was edited since it was opened and the device may not hold those edits yet, so
         differences can be your own edits, not a fault of the device. ``not_compared``
         lists the memory {memory, size, unread_bytes} the device did not return all bytes of and
-        the properties {object, property, size, unread_bytes} it returned no value for.
+        the properties {object, property, size, unread_bytes} it returned no value for, and the
+        function properties {object, property, function_property: true} the download calls (object
+        as in ``locations``, "type 11 #2" is the second object of type 11). The test never calls
+        them, as a call can change the device, so for such a device "incomplete" is the best
+        possible result, also right after a download.
         ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
@@ -1650,7 +1701,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_assign_individual_address(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1720,7 +1771,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         addresses = {str(a) for a in _await(future, timeout, "the read")}
         return {"addresses": sorted(addresses, key=address_order)}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_restart_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1743,7 +1794,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             _await(future, timeout, "the restart")
         return {"status": "restarted", "node_id": device.node_id}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_master_reset_device(
         reset: MasterReset,
         node_id: int | None = None,

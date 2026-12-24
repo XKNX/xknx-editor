@@ -2989,9 +2989,6 @@ msgstr "Uložit scénu"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Uložit aktuální polohu výstupu jako vybranou polohu?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Uložit aktuální polohu výstupu do scény?"
-
 msgid "Subline"
 msgstr "Podřízená linie"
 
@@ -3127,6 +3124,12 @@ msgstr "Test polohy vysílače"
 msgid "Text (*.txt)"
 msgstr "Text (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Zařízení DALI teď mohou mít jiné adresy. Načtěte stránku znovu."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Předřadník dostane zvolenou adresu. Předřadník, který tuto adresu už má, dostane dosavadní adresu vybraného. Prohodit adresy?"
+
 msgid "The ECG is not on the output"
 msgstr "Předřadník není na výstupu"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanál se nepoužívá"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanály jsou sloučeny pro zdvojené čerpadlo: kanál A zobrazuje obě čerpadla"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Aktuální stav nahradí to, co je pro scénu uloženo. Uložit scénu?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Zařízení se v projektu změnilo, zatímco operace čekala. Zkuste to znovu."
@@ -3198,6 +3204,12 @@ msgstr "Skupina nemonitoruje žádnou energii"
 
 msgid "The input is not used"
 msgstr "Vstup se nepoužívá"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Výstup se zkalibruje pro umělé světlo, čímž se nahradí uložená kalibrace. Pokračovat?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Výstup se zkalibruje pro denní světlo, čímž se nahradí uložená kalibrace. Pokračovat?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Výstup není výstupem pro žaluzie ani rolety"

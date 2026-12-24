@@ -214,6 +214,18 @@ msgstr[1] "%(count)d gruppeobjekter"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Kontroll: tabellene er ikke lastet i enheten, en full nedlasting er nødvendig"
 
+msgid "Verified, only harmless differences"
+msgstr "Kontrollert, bare harmløse forskjeller"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Kontroll: ingen forskjell funnet, men ikke alt kunne sammenlignes"
+
+msgid "Verify: nothing was compared"
+msgstr "Kontroll: ingenting ble sammenlignet"
+
+msgid "Verify failed: %(error)s"
+msgstr "Kontroll mislyktes: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Kontroll: %(count)d byte avviker"
@@ -277,3 +289,40 @@ msgstr "%(name)s er det åpne prosjektet og erstattes ikke. Velg et annet navn."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Prosjektet kunne ikke opprettes: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Gjenopprettet (deler ikke lest)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Kunne ikke leses: %(what)s"
+
+msgid "group addresses"
+msgstr "gruppeadresser"
+
+msgid "links of the group objects"
+msgstr "gruppeobjektenes koblinger"
+
+msgid "flags of the group objects"
+msgstr "gruppeobjektenes flagg"
+
+msgid "settings in memory area %(name)s"
+msgstr "innstillinger i minneområde %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "innstillinger i egenskap %(property)s for objekt %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "innstillinger i egenskap %(property)s for objekttype %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (delvis)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d del til"
+msgstr[1] "%(count)d deler til"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d enhet ble lagt til uten delene som ikke kunne leses; de står i kolonnen «Resultat»."
+msgstr[1] "%(count)d enheter ble lagt til uten delene som ikke kunne leses; de står i kolonnen «Resultat»."

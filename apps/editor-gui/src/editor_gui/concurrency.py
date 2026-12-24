@@ -169,6 +169,22 @@ def revision_cached[T](fn: Callable[[Any], T]) -> Callable[[Any], T]:
     return wrapper
 
 
+def known_at_revision[T](service: Any, read: Callable[[], T]) -> T | None:
+    """What the :func:`revision_cached` ``read`` of ``service`` has cached for the current
+    revision; None when it would have to be read."""
+    cache: dict[str, tuple[tuple[int, str], Any]] = service._revision_cache
+    hit = cache.get(read.__name__)
+    if hit is None or hit[0] != (service.revision, get_locale()):
+        return None
+    return cast(T, hit[1])
+
+
+def keep_at_revision[T](service: Any, read: Callable[[], T], value: T) -> None:
+    """Cache ``value``, read elsewhere, as what the :func:`revision_cached` ``read`` of
+    ``service`` gives at the current revision."""
+    service._revision_cache[read.__name__] = ((service.revision, get_locale()), value)
+
+
 def revision_cached_by_args[T](fn: Callable[..., T]) -> Callable[..., T]:
     """Like :func:`revision_cached` but for a read that takes hashable positional args (e.g. an id).
 

@@ -1206,6 +1206,15 @@ msgstr "Filtrovací tabulka {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} vlastnost {property}"
 
+msgid "Not compared"
+msgstr "Neporovnáno"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkční vlastnost {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nahrání volá tuto funkci zařízení. Test ji nevolá, protože by to mohlo zařízení změnit."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrovat zařízení (název, adresa)…"
 
@@ -1766,6 +1775,12 @@ msgstr "Aktivováno"
 
 msgid "Deactivated"
 msgstr "Deaktivováno"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} skupinová adresa nyní komunikuje nešifrovaně:"
+msgstr[1] "{count} skupinové adresy nyní komunikují nešifrovaně:"
+msgstr[2] "{count} skupinových adres nyní komunikuje nešifrovaně:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Skupinový objekt, který vyžaduje zabezpečenou komunikaci, by se ocitl na nešifrované skupinové adrese."
@@ -2909,6 +2924,18 @@ msgstr "Přesunout střední skupinu"
 msgid "The group has no free group address."
 msgstr "Skupina nemá volnou skupinovou adresu."
 
+msgid "There is no free group address left."
+msgstr "Není už žádná volná skupinová adresa."
+
+msgid "The project has no such group object."
+msgstr "Projekt takový skupinový objekt nemá."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nedostal skupinovou adresu:"
+msgstr[1] "{count} objekty nedostaly skupinovou adresu:"
+msgstr[2] "{count} objektů nedostalo skupinovou adresu:"
+
 msgid "The main group has no free middle group."
 msgstr "Hlavní skupina nemá volnou střední skupinu."
 
@@ -3055,6 +3082,9 @@ msgstr "Nová skupinová adresa"
 
 msgid "Cut"
 msgstr "Vyjmout"
+
+msgid "The element was deleted in the meantime."
+msgstr "Prvek byl mezitím smazán."
 
 msgid "What was cut cannot be moved there."
 msgstr "Vyjmutý prvek sem nelze přesunout."
@@ -5951,3 +5981,57 @@ msgstr "Propojeno: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, které už sdílejí skupinovou adresu, se vynechají, pokud nezadáte novou."
+
+msgid "Suggest Functions…"
+msgstr "Navrhnout funkce…"
+
+msgid "Suggest Functions"
+msgstr "Navrhnout funkce"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Světla a žaluzie nalezené ve skupinových adresách propojených s akčními členy. Zásuvka zde vypadá jako světlo: změňte její typ."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nebylo nalezeno žádné světlo ani žaluzie, které by ještě nebyly ve funkci."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Nejprve přidejte místnosti budovy: každá funkce je v některé z nich."
+
+msgid "Searching for lights and blinds…"
+msgstr "Hledají se světla a žaluzie…"
+
+msgid "The search failed: {error}"
+msgstr "Hledání se nezdařilo: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrovat návrhy…"
+
+msgid "Choose a room"
+msgstr "Vyberte místnost"
+
+msgid "Choose a room: {rooms}"
+msgstr "Vyberte místnost: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Možné místnosti"
+
+msgid "Whole Building"
+msgstr "Celá budova"
+
+msgid "Selected Suggestions"
+msgstr "Vybrané návrhy"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kliknutím na návrh jej změníte. S klávesou {key} nebo Shift vyberete více návrhů a změníte je společně."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Klepněte na návrhy, které chcete změnit. Více návrhů se změní společně."
+
+msgid "(different)"
+msgstr "(různé)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Bude vytvořeno: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Bez místnosti: {count}"

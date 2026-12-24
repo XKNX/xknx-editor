@@ -123,7 +123,7 @@ def test_devices_of_the_open_project_load_after_the_import() -> None:
     ((_label, worker, _cancel),) = stub._calls["run_bg"]
     worker()
     assert steps == ["import product.knxprod", "refresh rebuild=True"]
-    assert stub._knxprod_result == S.KNXPROD_IMPORT_NOTHING_NEW.format(
+    assert stub._knxprod_result == S.KNXPROD_IMPORT_NO_PRODUCTS.format(
         name="product.knxprod"
     )
 
@@ -181,7 +181,7 @@ def test_files_import_stops_at_cancel(monkeypatch: pytest.MonkeyPatch) -> None:
     stub._import_rows_result = None
     stub._conversion_progress = lambda done, total: None
     stub._parsed_share = lambda share: None
-    stub._product_import_rows = lambda added, _new: [
+    stub._product_import_rows = lambda added, _new, _left_out=(): [
         f"row {p.product_ref_id}" for p in added
     ]
     stub._project_service = SimpleNamespace(

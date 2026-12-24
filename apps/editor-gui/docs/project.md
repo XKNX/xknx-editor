@@ -111,6 +111,8 @@ in `service_mixins/smarttouch.py`. The other modules in that directory cover:
 - `security_rules.py` — security helpers shared by the service and its mixins
 - `project_info.py` — project trees, metadata, comparisons, the project log and import notes
 - `group_links.py` — topology and group address caches, device links, coupler filter tables and powerline communication
+- `functions.py` — building functions suggested from the group address links; `function_search.py` searches
+  them on a copy of the project beside the window
 - `topology.py` — areas, lines, segments, RF and IP domains, bus load and device moves
 - `navigation.py` — selection, panel requests, dynamic UI state, comments and completion status
 

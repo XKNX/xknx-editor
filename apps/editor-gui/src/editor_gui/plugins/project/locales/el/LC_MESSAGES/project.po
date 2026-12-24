@@ -1203,6 +1203,15 @@ msgstr "Πίνακας φίλτρου {address}"
 msgid "Object {object} property {property}"
 msgstr "Αντικείμενο {object} ιδιότητα {property}"
 
+msgid "Not compared"
+msgstr "Δεν συγκρίθηκε"
+
+msgid "Object {object} function property {property}"
+msgstr "Αντικείμενο {object} ιδιότητα λειτουργίας {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Η φόρτιση καλεί αυτή τη λειτουργία της συσκευής. Η δοκιμή δεν την καλεί, επειδή αυτό μπορεί να αλλάξει τη συσκευή."
+
 msgid "Filter devices (name, address)…"
 msgstr "Φιλτράρισμα συσκευών (όνομα, διεύθυνση)…"
 
@@ -1763,6 +1772,11 @@ msgstr "Ενεργοποιημένη"
 
 msgid "Deactivated"
 msgstr "Απενεργοποιημένη"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} διεύθυνση ομάδας επικοινωνεί πλέον χωρίς κρυπτογράφηση:"
+msgstr[1] "{count} διευθύνσεις ομάδων επικοινωνούν πλέον χωρίς κρυπτογράφηση:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Ένα αντικείμενο επικοινωνίας που απαιτεί ασφαλή επικοινωνία θα κατέληγε σε μη κρυπτογραφημένη διεύθυνση ομάδας."
@@ -2905,6 +2919,17 @@ msgstr "Μετακίνηση μεσαίας ομάδας"
 msgid "The group has no free group address."
 msgstr "Η ομάδα δεν έχει ελεύθερη διεύθυνση ομάδας."
 
+msgid "There is no free group address left."
+msgstr "Δεν υπάρχει πλέον ελεύθερη διεύθυνση ομάδας."
+
+msgid "The project has no such group object."
+msgstr "Το έργο δεν έχει αυτό το αντικείμενο επικοινωνίας."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} αντικείμενο δεν πήρε διεύθυνση ομάδας:"
+msgstr[1] "{count} αντικείμενα δεν πήραν διεύθυνση ομάδας:"
+
 msgid "The main group has no free middle group."
 msgstr "Η κύρια ομάδα δεν έχει ελεύθερη μεσαία ομάδα."
 
@@ -3051,6 +3076,9 @@ msgstr "Νέα διεύθυνση ομάδας"
 
 msgid "Cut"
 msgstr "Αποκοπή"
+
+msgid "The element was deleted in the meantime."
+msgstr "Το στοιχείο διαγράφηκε στο μεταξύ."
 
 msgid "What was cut cannot be moved there."
 msgstr "Αυτό που αποκόπηκε δεν μπορεί να μετακινηθεί εκεί."
@@ -5892,3 +5920,57 @@ msgstr "Συνδεδεμένα: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Τα ζεύγη που έχουν ήδη κοινή διεύθυνση ομάδας παραλείπονται, εκτός αν εισαγάγετε νέα."
+
+msgid "Suggest Functions…"
+msgstr "Πρόταση λειτουργιών…"
+
+msgid "Suggest Functions"
+msgstr "Πρόταση λειτουργιών"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Φώτα και περσίδες που βρέθηκαν στις διευθύνσεις ομάδων που συνδέονται με τους ενεργοποιητές. Μια πρίζα μοιάζει εδώ με φως: αλλάξτε τον τύπο της."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Δεν βρέθηκε φως ή περσίδα που να μην ανήκει ήδη σε λειτουργία."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Προσθέστε πρώτα τα δωμάτια του κτιρίου: κάθε λειτουργία βρίσκεται σε ένα από αυτά."
+
+msgid "Searching for lights and blinds…"
+msgstr "Αναζήτηση για φώτα και περσίδες…"
+
+msgid "The search failed: {error}"
+msgstr "Η αναζήτηση απέτυχε: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Φιλτράρισμα προτάσεων…"
+
+msgid "Choose a room"
+msgstr "Επιλέξτε δωμάτιο"
+
+msgid "Choose a room: {rooms}"
+msgstr "Επιλέξτε δωμάτιο: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Πιθανά δωμάτια"
+
+msgid "Whole Building"
+msgstr "Ολόκληρο το κτίριο"
+
+msgid "Selected Suggestions"
+msgstr "Επιλεγμένες προτάσεις"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Κάντε κλικ σε μια πρόταση για να την αλλάξετε. Με {key} ή Shift επιλέγετε πολλές και τις αλλάζετε μαζί."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Πατήστε τις προτάσεις που θέλετε να αλλάξετε. Πολλές αλλάζουν μαζί."
+
+msgid "(different)"
+msgstr "(διαφορετικά)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Θα δημιουργηθούν: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Χωρίς δωμάτιο: {count}"

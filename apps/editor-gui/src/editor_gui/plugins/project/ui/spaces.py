@@ -17,7 +17,7 @@ from editor_gui.plugins.project.space_text import (
     default_name,
     function_type_label,
     function_type_presets,
-    space_type_name,
+    space_label,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
     start_add,
 )
 from editor_gui.plugins.project.ui.config_dialog import DeviceConfigDialog
+from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.group_addresses import (
     add_group_addresses,
     address_groups,
@@ -50,7 +51,12 @@ from editor_gui.plugins.project.ui.paste_special import (
     render_delete_item,
 )
 from editor_gui.plugins.project.ui.topology import render_read_device_item
-from editor_gui.plugins.project.ui.tree_drag import Dragged, drag_source, drop_target
+from editor_gui.plugins.project.ui.tree_drag import (
+    Dragged,
+    drag_source,
+    dragged_ids,
+    drop_target,
+)
 from editor_gui.widgets.description import render_description, render_device_marks
 from editor_gui.widgets.dialog import (
     begin_dialog,
@@ -60,7 +66,13 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.project_session import (
+    GetSession,
+    Reading,
+    SessionWatch,
+    never_busy,
+    one_session,
+)
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -84,14 +96,6 @@ if TYPE_CHECKING:
         SpaceInfo,
         TradeInfo,
     )
-
-
-def space_label(space: "SpaceInfo") -> str:
-    """A space as the tree lists it: its name, then its number in brackets."""
-    label = space.name or space_type_name(space.space_type) or "?"
-    if space.number:
-        label = f"{label} ({space.number})"
-    return label
 
 
 def _join_path(*parts: str) -> str:
@@ -204,7 +208,9 @@ class SpacesPanel:
         on_add_devices: Callable[[int], None] | None = None,
         why_no_pasted_links: Callable[[], str] = lambda: "",
         get_session: GetSession = one_session,
+        reading: Reading = never_busy,
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
+        suggestions: FunctionSuggestions | None = None,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -217,13 +223,21 @@ class SpacesPanel:
         selected in any tree (kind, id). ``why_no_pasted_links`` tells why a configuration is
         pasted without its links ("": with them). In another ``get_session`` nothing of the
         project before stays selected. ``get_loaded_key_ids`` gives the devices (ids) that hold a
-        KNX Secure key of the project, which the question before deleting one mentions."""
+        KNX Secure key of the project, which the question before deleting one mentions.
+        ``suggestions`` is the dialog of "Suggest Functions…"."""
+        self._suggestions = suggestions
         self._session = SessionWatch(get_session)
+        self._reading = reading
+        # Whether ``_frame`` is the project's data, not the placeholder of a busy project.
+        self._frame_is_real = True
         self._get_parked_address = get_parked_address
         self._group_style = group_style
         self._on_create_ga_in = on_create_ga_in
         self._get_selected_element = get_selected_element
         self._on_add_devices = on_add_devices
+        # Where the device selected in this tree was clicked, as it can also be in trades: its id,
+        # its space and its trade. The keyboard acts on that row.
+        self._device_place: tuple[int, int | None, int | None] | None = None
         # The group address link (of a function) selected in this tree.
         self._selected_link: int | None = None
         self._one_undo_step = one_undo_step
@@ -307,18 +321,22 @@ class SpacesPanel:
         close_dialogs_here()
         self._adder.cancel()
         self._config_dialog.cancel()
+        if self._suggestions is not None:
+            self._suggestions.forget_project()
         if self._paste_dialog is not None:
             self._paste_dialog.cancel()
         self._pending_popup_id = None
         self._delete_device = None
         self._open_delete_device = False
         self._shortcut_row = None
+        self._device_place = None
         self._clear_selection()
 
     def render(self) -> None:
         if self._session.switched():
             self._forget_project()
-        self._frame = self._get_buildings_view()
+        with self._reading() as self._frame_is_real:
+            self._frame = self._get_buildings_view()
         try:
             self._render_frame()
         finally:
@@ -331,6 +349,7 @@ class SpacesPanel:
         flt = self._filter_text.strip().lower()
         begin_tree_area("##spaces_tree")
         self._shortcut_row = None
+        self._forget_deleted()
         self._render_tree(self._view.spaces, flt)
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row)
@@ -339,9 +358,52 @@ class SpacesPanel:
         imgui.end_child()
         self._config_dialog.render()
         self._adder.render()
+        if self._suggestions is not None:
+            self._suggestions.render(self._all_spaces(), self._frame_is_real)
         self._render_delete_device_confirm()
         if self._paste_dialog is not None:
             self._paste_dialog.render()
+
+    def _forget_deleted(self) -> None:
+        """A function, a function's group address or a trade that is gone is not selected any
+        more: the device the editor shows gets the highlight again."""
+        if not self._frame_is_real:
+            return
+        functions = (
+            [f for space, _depth in self._all_spaces() for f in space.functions]
+            if self._selected_function is not None or self._selected_link is not None
+            else []
+        )
+        if self._selected_function not in {f.id for f in functions}:
+            self._selected_function = None
+        if self._selected_link not in {
+            ref.id for f in functions for ref in f.group_addresses
+        }:
+            self._selected_link = None
+        if self._selected_trade is not None and not self._trade_exists(
+            self._selected_trade
+        ):
+            self._selected_trade = None
+
+    # While another thread holds the project, nothing counts as deleted.
+
+    def _space_exists(self, space_id: int) -> bool:
+        return (
+            not self._frame_is_real
+            or _find_node(self._view.spaces, space_id) is not None
+        )
+
+    def _trade_exists(self, trade_id: int) -> bool:
+        return (
+            not self._frame_is_real
+            or _find_node(self._view.trades, trade_id) is not None
+        )
+
+    def _device_exists(self, device_id: int) -> bool:
+        with self._reading() as real:
+            return not real or any(
+                device.id == device_id for device in self._get_space_devices()
+            )
 
     def _render_tree(self, tree: list["SpaceInfo"], flt: str) -> None:
         """The buildings and trades below the filter box, with their menus and dialogs."""
@@ -351,6 +413,10 @@ class SpacesPanel:
         if self._on_create_space is not None and context_menu("##spaces_root_ctx"):
             if imgui.menu_item(S.SPACES_ADD_BUILDINGS, "", False)[0]:
                 self._start_add(child_types(None)[0], None, S.SPACES_ROOT_BUILDINGS)
+            if self._suggestions is not None and add_menu_item(
+                S.SUGGEST_FUNCTIONS, "" if tree else S.SUGGEST_FUNCTIONS_NO_ROOMS
+            ):
+                self._suggestions.open()
             self._render_paste_items(lambda c: self._space_copy_target(None, c))
             imgui.end_popup()
         self._drop_on_space(None)
@@ -382,6 +448,9 @@ class SpacesPanel:
             if dragged.kind == "function":
                 if space is None or self._on_move_function is None:
                     return False
+                there = {f.id for s, _depth in self._all_spaces() for f in s.functions}
+                if not there.issuperset(dragged.ids):
+                    return False  # deleted elsewhere while dragged
                 return not {f.id for f in space.functions}.issuperset(dragged.ids)
             if dragged.kind != "device" or space is None:
                 return False
@@ -390,6 +459,7 @@ class SpacesPanel:
                 self._on_set_device_space is not None
                 and holds_devices(space.space_type)
                 and not here.issuperset(dragged.ids)
+                and all(map(self._device_exists, dragged.ids))
             )
 
         drop = drop_target(
@@ -519,6 +589,11 @@ class SpacesPanel:
         """Add what the "Add …" dialog asks for, one undo step per row. A room with a use and
         no name is named after its use."""
         trade = add_type == _TRADE
+        if parent is not None and not (
+            self._trade_exists(parent) if trade else self._space_exists(parent)
+        ):
+            self._notify(S.ELEMENT_DELETED)
+            return
         fallback = S.TRADES_DEFAULT if trade else default_name(add_type)
         several = (
             S.HISTORY_EV_ADDED_TRADES if trade else S.HISTORY_EV_ADDED_BUILDING_PARTS
@@ -656,6 +731,9 @@ class SpacesPanel:
         """Add the functions the dialog asks for, one undo step per row. Without a name a
         function is named after its type, a custom one "New function"."""
         if self._on_create_function is None:
+            return
+        if not self._space_exists(space_id):
+            self._notify(S.ELEMENT_DELETED)
             return
         for row in request.rows:
             name = row.name.strip() or default_function_name(row.choice)
@@ -849,17 +927,19 @@ class SpacesPanel:
         if not begin_dialog(S.DEVICE_DELETE_TITLE, width=420.0):
             return
         device = self._delete_device
-        imgui.text_wrapped(
-            S.DEVICE_DELETE_CONFIRM.format(name=device[1] if device else "")
-        )
-        if device is not None and (
-            text := loaded_key_text([device[0]], self._get_loaded_key_ids())
-        ):
+        if device is None or not self._device_exists(device[0]):
+            # Deleted elsewhere (over MCP) while the question was open.
+            self._delete_device = None
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        imgui.text_wrapped(S.DEVICE_DELETE_CONFIRM.format(name=device[1]))
+        if text := loaded_key_text([device[0]], self._get_loaded_key_ids()):
             imgui.spacing()
             imgui.text_wrapped(text)
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
         if clicked == 0:
-            if device is not None and self._on_delete_device is not None:
+            if self._on_delete_device is not None:
                 self._on_delete_device(device[0])
             self._delete_device = None
             imgui.close_current_popup()
@@ -992,11 +1072,12 @@ class SpacesPanel:
             and self._get_selected_node_id() == device.id
             and not self._other_selected()
         )
-        if row_out_of_view(keep=selected):
+        if row_out_of_view(keep=selected or device.id in dragged_ids("device")):
             return
         # The same device can be in a space and in trades: the ids stay apart per place.
         where = f"t{trade_id}" if trade_id is not None else ""
-        if selected and self._shortcut_row is None:
+        place = (device.id, space_id, trade_id)
+        if selected and (self._shortcut_row is None or self._device_place == place):
             self._shortcut_row = ShortcutRow(
                 Dragged("device", (device.id,)),
                 lambda c: self._beside_device_target(space_id, trade_id, c),
@@ -1011,6 +1092,7 @@ class SpacesPanel:
             or keyboard_moved_here()
         ):
             self._clear_selection()
+            self._device_place = place
             self._on_select_device_id(device.id)
         hovered = imgui.is_item_hovered()  # capture before the context menu below
         drag_source(Dragged("device", (device.id,)), leaf)
@@ -1165,6 +1247,7 @@ class SpacesPanel:
                 Dragged("trade", (trade.id,)),
                 lambda c: self._trade_copy_target(trade, c),
                 on_delete=(lambda: remove(trade.id)) if remove is not None else None,
+                on_rename=lambda: self._on_select_element("trade", trade.id),
             )
         label = f"{trade.number} {trade.name}".strip() or S.TRADES_DEFAULT
         open_node = tree_node(f"{label}##trade{trade.id}", flags)
@@ -1251,7 +1334,8 @@ class SpacesPanel:
             if dragged.kind == "trade":
                 target = trade.id if trade is not None else None
                 return self._on_move_trade is not None and all(
-                    _parent_id(trades, moving) != target
+                    self._trade_exists(moving)
+                    and _parent_id(trades, moving) != target
                     and (
                         trade is None
                         or any(
@@ -1263,8 +1347,10 @@ class SpacesPanel:
             if dragged.kind != "device" or trade is None:
                 return False
             here = {link.device.id for link in trade.devices}
-            return self._on_add_trade_device is not None and not here.issuperset(
-                dragged.ids
+            return (
+                self._on_add_trade_device is not None
+                and not here.issuperset(dragged.ids)
+                and all(map(self._device_exists, dragged.ids))
             )
 
         drop = drop_target(
@@ -1347,6 +1433,7 @@ class SpacesPanel:
                 Dragged("function", (function.id,)),
                 lambda c: self._beside_device_target(space_id, None, c),
                 on_delete=(lambda: remove(function.id)) if remove is not None else None,
+                on_rename=lambda: self._on_select_element("function", function.id),
             )
         open_node = tree_node(f"ƒ {label}  [{type_label}]##fn{function.id}", flags)
         if row_chosen():

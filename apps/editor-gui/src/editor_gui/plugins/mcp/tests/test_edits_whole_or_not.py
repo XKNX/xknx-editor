@@ -338,6 +338,8 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
         }
         # It needs a Powerline device: test_powertool_generic.py.
         edits.remove("project_set_com_object_acknowledgement")
+        # It needs an actuator that is linked: test_function_suggestions.py.
+        edits.remove("project_accept_suggested_functions")
         assert {tool for tool, _args, _fields in cases} == edits
 
 
@@ -812,6 +814,9 @@ async def test_every_tool_without_a_project_and_with_a_busy_one(
             "priority": "Low",
         },
         "project_copy_device_configuration": lambda: {"target_node_ids": [1]},
+        "project_accept_suggested_functions": lambda: {
+            "suggestions": [{"suggestion_id": "1:x"}]
+        },
     }
     async with Client(build_server(ctx)) as client:
         tools = await _tools(module, tmp_path / "tools")

@@ -42,13 +42,12 @@ from editor_gui.plugins.project.program_queue import (
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
-from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
     from pathlib import Path
 
-    from editor_gui.device import Device
+    from editor_gui.device import Device, UnloadedDevice
     from editor_gui.device_info import DeviceInfo
     from editor_gui.identifying import Gateway, OnMainThread
     from editor_gui.plugins.project.service import ProjectService
@@ -706,9 +705,13 @@ class OperationsService:
         info = self._api.project.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def _device_with_serial(self, node_id: int, serial: bytes) -> "Device | None":
-        """Another project device than ``node_id`` that already has ``serial``."""
-        for other in self._api.project.devices:
+    def _device_with_serial(
+        self, node_id: int, serial: bytes
+    ) -> "Device | UnloadedDevice | None":
+        """Another project device than ``node_id`` that already has ``serial``, also one without
+        product data."""
+        project = self._api.project
+        for other in (*project.devices, *project.unloaded_devices):
             if (
                 other.node_id != node_id
                 and self.project_serial(other.node_id) == serial
@@ -888,11 +891,15 @@ class OperationsService:
             serial_number,
             taken_over=True,
             has_address=has_address,
-            # Reached with the loaded key it holds that one. Any other loaded key belongs to the
-            # device with the number before.
-            same_device=keys is not None and keys.loaded_tool_key == key,
+            # Reached with a key the project's device may hold it is that one. Else a loaded key
+            # belongs to the device with the number before.
+            same_device=keys is not None and key in keys.held,
         )
-        if key is not None and keys is not None and keys.tool_key == key:
+        if (
+            key is not None
+            and keys is not None
+            and key in (keys.tool_key, *keys.unconfirmed)
+        ):
             self._api.project.set_tool_key_loaded(device, key)
         self.program_queue.enqueue(
             QueueItem(
@@ -1283,7 +1290,7 @@ class OperationsService:
                 routing_blocking=self._api.project.download_routing_blocking(device),
                 # An unload of everything from the editor waits for the user's programming
                 # mode; over MCP it writes the address by serial number or switches it on.
-                in_programming_mode=True,
+                in_programming_mode=item.origin is None,
                 confirm_serial_number=functools.partial(
                     self._confirm_serial_number, item
                 ),
@@ -1545,17 +1552,32 @@ class OperationsService:
             )
 
     def _record_cut_download(self) -> None:
+        """Record the running download as one that ended here. It goes on without the project, so
+        whether the device takes a new Tool Key is open. One that has ended just now is recorded
+        with its result."""
+        from concurrent.futures import Future
+
+        from xknxeditor.download.errors import PartialDownloadError
+
         item = self.program_queue.current
-        if item is not None and item.finish_download is not None and not item.test:
-            try:
-                self._record_interrupted(item, getattr(item.scope, "value", "full"))
-            except ProjectWriteError as exc:
-                # The project still has to close.
-                self._api.log.warning(
-                    "interrupted download not recorded",
-                    plugin="project",
-                    error=str(exc),
-                )
+        if item is None or item.finish_download is None or item.test:
+            return
+        ended = item.future
+        if ended is not None and ended.done():
+            finish, item.finish_download = item.finish_download, None
+        else:
+            finish = item.finish_download
+            ended = Future[Any]()
+            ended.set_exception(
+                PartialDownloadError("the project was closed", tool_key_sent=True)
+            )
+        try:
+            finish(ended)
+        except Exception as exc:
+            # The project still has to close.
+            self._api.log.warning(
+                "download not recorded", plugin="project", error=str(exc)
+            )
 
     def _find_ip_after_download(self, node_id: int) -> None:
         """Look for a downloaded IP device on the network when its address is assigned

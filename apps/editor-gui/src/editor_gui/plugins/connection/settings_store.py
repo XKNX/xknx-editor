@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import contextlib
 from dataclasses import dataclass, field
-from typing import cast
+from typing import Any, cast
 
 from xknx.io.connection import ConnectionType
 from xknx.io.const import DEFAULT_MCAST_GRP
@@ -16,7 +16,16 @@ from editor_gui.plugins.connection.configured import (
 from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
 from editor_gui.plugins.connection.ip_server import IpServerSettings
 from editor_gui.plugins.connection.usb import UsbTarget
-from editor_gui.settings import has_settings, load_settings, save_settings
+from editor_gui.settings import (
+    SettingsProblem,
+    has_settings,
+    load_settings,
+    number,
+    report_problem,
+    save_changed_settings,
+    settings_file,
+    settings_lost,
+)
 from xknxeditor.download.timeouts import BusTimeouts
 
 _SETTINGS = "connection"
@@ -29,9 +38,8 @@ TIMEOUT_BOUNDS = (1, 60)
 def timeout_seconds(value: object, default: float) -> float:
     """``value`` as a wait in seconds within ``TIMEOUT_BOUNDS``; ``default`` when it is no
     number (a missing or broken setting)."""
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        return default
-    return float(min(max(value, TIMEOUT_BOUNDS[0]), TIMEOUT_BOUNDS[1]))
+    seconds = number(value, *TIMEOUT_BOUNDS)
+    return default if seconds is None else seconds
 
 
 @dataclass
@@ -52,6 +60,31 @@ class ConnectionSettings:
     block_bus_writes: bool = False
     protected_group_addresses: str = ""
     timeouts: BusTimeouts = field(default_factory=BusTimeouts)
+
+
+def _load_protection(settings: ConnectionSettings, data: dict[str, object]) -> None:
+    """What keeps the editor from writing to the bus. When the file or one of the two values
+    cannot be read, nobody knows what was protected: Block Bus Writes is on then, and the user is
+    told."""
+    block = data.get("block_bus_writes", False)
+    protected = data.get("protected_group_addresses", "")
+    known = isinstance(block, bool) and isinstance(protected, str)
+    if settings_lost(_SETTINGS) or not known:
+        report_problem(SettingsProblem("protection", settings_file(_SETTINGS)))
+        settings.block_bus_writes = True
+    else:
+        settings.block_bus_writes = block is True
+    if isinstance(protected, str):
+        settings.protected_group_addresses = protected
+
+
+def _load_connect_at_startup(data: dict[str, object]) -> bool | None:
+    """None, so that the user is asked, when there are no settings or the answer is not known."""
+    if settings_lost(_SETTINGS) or not has_settings(_SETTINGS):
+        return None
+    # Settings saved before this one existed connect; it is null while the question is open.
+    connect = data.get("connect_at_startup", True)
+    return connect if isinstance(connect, bool) else None
 
 
 def load() -> ConnectionSettings:
@@ -80,9 +113,7 @@ def load() -> ConnectionSettings:
             for key, value in cast(dict[object, object], addresses).items()
         }
     settings.use_serial_number = bool(data.get("serial_number_downloads", True))
-    # Settings saved before this one existed connect; it is null while the question is open.
-    connect = data.get("connect_at_startup", True) if has_settings(_SETTINGS) else None
-    settings.connect_at_startup = None if connect is None else bool(connect)
+    settings.connect_at_startup = _load_connect_at_startup(data)
     settings.use_project_bus = bool(data.get("use_project_bus_connection", False))
     stored = data.get("configured_connections")
     if isinstance(stored, list):
@@ -92,8 +123,7 @@ def load() -> ConnectionSettings:
             if isinstance(text, str)
             and (connection := parse_parameter(text)) is not None
         )
-    settings.block_bus_writes = bool(data.get("block_bus_writes", False))
-    settings.protected_group_addresses = str(data.get("protected_group_addresses", ""))
+    _load_protection(settings, data)
     defaults = settings.timeouts
     settings.timeouts = BusTimeouts(
         **{
@@ -104,31 +134,33 @@ def load() -> ConnectionSettings:
     return settings
 
 
+def _to_dict(settings: ConnectionSettings) -> dict[str, Any]:
+    return {
+        "controller_ip": settings.controller_ip,
+        "multicast_group": settings.multicast_group,
+        "connection_type": settings.connection_type.value,
+        "preferred_gateway_ip": settings.preferred_gateway_ip,
+        "usb_interface": (
+            settings.usb_target.to_settings()
+            if settings.usb_target is not None
+            else None
+        ),
+        "usb_interface_addresses": dict(settings.usb_addresses),
+        "usb_local_device": settings.usb_local_device,
+        "ip_server": settings.ip_settings.to_settings(),
+        "serial_number_downloads": settings.use_serial_number,
+        "connect_at_startup": settings.connect_at_startup,
+        "use_project_bus_connection": settings.use_project_bus,
+        "configured_connections": [c.to_parameter() for c in settings.configured],
+        "block_bus_writes": settings.block_bus_writes,
+        "protected_group_addresses": settings.protected_group_addresses,
+        **{f"{name}_timeout": getattr(settings.timeouts, name) for name in _TIMEOUTS},
+    }
+
+
 def save(settings: ConnectionSettings) -> None:
-    save_settings(
-        _SETTINGS,
-        {
-            "controller_ip": settings.controller_ip,
-            "multicast_group": settings.multicast_group,
-            "connection_type": settings.connection_type.value,
-            "preferred_gateway_ip": settings.preferred_gateway_ip,
-            "usb_interface": (
-                settings.usb_target.to_settings()
-                if settings.usb_target is not None
-                else None
-            ),
-            "usb_interface_addresses": dict(settings.usb_addresses),
-            "usb_local_device": settings.usb_local_device,
-            "ip_server": settings.ip_settings.to_settings(),
-            "serial_number_downloads": settings.use_serial_number,
-            "connect_at_startup": settings.connect_at_startup,
-            "use_project_bus_connection": settings.use_project_bus,
-            "configured_connections": [c.to_parameter() for c in settings.configured],
-            "block_bus_writes": settings.block_bus_writes,
-            "protected_group_addresses": settings.protected_group_addresses,
-            **{
-                f"{name}_timeout": getattr(settings.timeouts, name)
-                for name in _TIMEOUTS
-            },
-        },
-    )
+    """Save what changed in ``settings`` since they were loaded or saved last; what another editor
+    changed meanwhile stays."""
+    # Without settings, the user has not answered yet whether to connect at startup.
+    defaults = ConnectionSettings(connect_at_startup=None)
+    save_changed_settings(_SETTINGS, _to_dict(settings), _to_dict(defaults))

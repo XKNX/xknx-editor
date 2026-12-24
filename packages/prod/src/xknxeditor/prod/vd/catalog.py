@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .context import ConversionError
 from .ids import fragment
 from .language import Translations, translate_entity
 from .netsort import list_sort
@@ -107,6 +108,8 @@ def _section_ids(ctx: Context, fe: Row) -> list[int]:
         ids.append(int(entity["FUNCTIONAL_ENTITY_ID"] or 0))
     while entity is not None and entity["FUN_FUNCTIONAL_ENTITY_ID"] is not None:
         parent = int(entity["FUN_FUNCTIONAL_ENTITY_ID"] or 0)
+        if parent in ids:
+            raise ConversionError(f"Catalog section {parent} is inside itself")
         ids.append(parent)
         entity = ctx.first("functional_entity", "FUNCTIONAL_ENTITY_ID", parent)
     return ids

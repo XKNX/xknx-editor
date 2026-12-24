@@ -1203,6 +1203,15 @@ msgstr "Filtertabell {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
 
+msgid "Not compared"
+msgstr "Ikke sammenlignet"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funksjonsegenskap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nedlastingen kaller denne funksjonen i enheten. Testen kaller den ikke, fordi det kan endre enheten."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrer enheter (navn, adresse)…"
 
@@ -1763,6 +1772,11 @@ msgstr "Aktivert"
 
 msgid "Deactivated"
 msgstr "Deaktivert"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} gruppeadresse kommuniserer nå ukryptert:"
+msgstr[1] "{count} gruppeadresser kommuniserer nå ukryptert:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Et gruppeobjekt som krever sikker kommunikasjon, ville havnet på en ukryptert gruppeadresse."
@@ -2905,6 +2919,17 @@ msgstr "Flytt mellomgruppe"
 msgid "The group has no free group address."
 msgstr "Gruppen har ingen ledig gruppeadresse."
 
+msgid "There is no free group address left."
+msgstr "Det er ingen ledig gruppeadresse igjen."
+
+msgid "The project has no such group object."
+msgstr "Prosjektet har ikke dette gruppeobjektet."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt fikk ingen gruppeadresse:"
+msgstr[1] "{count} objekter fikk ingen gruppeadresse:"
+
 msgid "The main group has no free middle group."
 msgstr "Hovedgruppen har ingen ledig mellomgruppe."
 
@@ -3051,6 +3076,9 @@ msgstr "Ny gruppeadresse"
 
 msgid "Cut"
 msgstr "Klipp ut"
+
+msgid "The element was deleted in the meantime."
+msgstr "Elementet er slettet i mellomtiden."
 
 msgid "What was cut cannot be moved there."
 msgstr "Det som ble klippet ut, kan ikke flyttes dit."
@@ -5889,3 +5917,57 @@ msgstr "Koblet: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par som allerede deler en gruppeadresse, utelates med mindre du angir en ny."
+
+msgid "Suggest Functions…"
+msgstr "Foreslå funksjoner…"
+
+msgid "Suggest Functions"
+msgstr "Foreslå funksjoner"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lys og persienner funnet i gruppeadressene som er koblet til aktuatorene. En stikkontakt ser ut som et lys her: endre typen."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Fant ingen lys eller persienner som ikke allerede er i en funksjon."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Legg først til rommene i bygningen: hver funksjon ligger i et rom."
+
+msgid "Searching for lights and blinds…"
+msgstr "Søker etter lys og persienner…"
+
+msgid "The search failed: {error}"
+msgstr "Søket mislyktes: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrer forslag…"
+
+msgid "Choose a room"
+msgstr "Velg et rom"
+
+msgid "Choose a room: {rooms}"
+msgstr "Velg et rom: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mulige rom"
+
+msgid "Whole Building"
+msgstr "Hele bygningen"
+
+msgid "Selected Suggestions"
+msgstr "Valgte forslag"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klikk på et forslag for å endre det. Med {key} eller Shift velger du flere og endrer dem samlet."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Trykk på forslagene du vil endre. Flere endres samlet."
+
+msgid "(different)"
+msgstr "(forskjellige)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Opprettes: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Uten rom: {count}"

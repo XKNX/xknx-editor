@@ -9,9 +9,10 @@ from xml.etree import ElementTree as ET
 import pytest
 from sqlalchemy.orm import Session
 
-from editor_gui import export_snapshot, main
+from editor_gui import export_snapshot, main, running_tasks
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
+from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
@@ -93,6 +94,7 @@ def test_store_export_uses_snapshot_during_live_edit(
             program_refs=lambda: {},
             capture_model_snapshot=NoDevices,
             unloaded_devices=[],
+            couplers_needing_download=frozenset,
             project_password=None,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
@@ -107,7 +109,7 @@ def test_store_export_uses_snapshot_during_live_edit(
     patch_app_global(
         monkeypatch,
         "collect_manufacturer_bundle",
-        lambda *_: SimpleNamespace(extra_files={}),
+        lambda *_: SimpleNamespace(extra_files=PackedMembers()),
     )
     snapshot_paths = []
     snapshot = export_snapshot.snapshot_project
@@ -186,7 +188,9 @@ def _native_app(tmp_path, monkeypatch):
     project.setup_plugin(current(project, nid))
     return SimpleNamespace(
         _project_service=project,
-        _catalog_service=SimpleNamespace(io_lock=project._io_lock),
+        _catalog_service=SimpleNamespace(
+            io_lock=project._io_lock, get_program_source=lambda _ref: None
+        ),
         _projectstore_format=StoreFormat.ETS6,
         _progress_running=False,
         _myknx_thread=None,
@@ -243,19 +247,29 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
     app, nid = _native_app(tmp_path, monkeypatch)
     project = app._project_service
     before = project.export_plugin_config(current(project, nid))
+    # As if the device were a coupler with an outdated filter table.
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({nid}))
     tree = project.group_object_trees()[nid]
     wanted_refs = group_object_tree_instances(tree)
     worker_thread = threading.Thread
     did_edit = False
 
-    def delayed_start(*, target, daemon):
+    def delayed_start(*, target, daemon, name):
         def edit_then_start():
             nonlocal did_edit
             project.edit_plugin_parameter(
                 current(project, nid), "powertool:0:function", "dim_rocker"
             )
             did_edit = True
-            return worker_thread(target=target, daemon=daemon)
+            # Exiting asks about it, by the name of what it writes.
+            (task,) = running_tasks.tasks()
+            name = {
+                "store": "store",
+                "archive": "archive.knxproj",
+                "local": "signed.knxproj",
+            }[mode]
+            assert task.asks and name in task.label
+            return worker_thread(target=target, daemon=daemon, name=name)
 
         worker = None
 
@@ -275,7 +289,10 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         monkeypatch,
         "collect_manufacturer_bundle",
         lambda *_: SimpleNamespace(
-            extra_files={}, master_xml=None, resolved_manufacturers=(), skipped_refs=()
+            extra_files=PackedMembers(),
+            master_xml=None,
+            resolved_manufacturers=(),
+            skipped_refs=(),
         ),
     )
     output = []
@@ -317,6 +334,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
                 with Session(engine) as session:
                     row = session.query(Device).one()
                     check_row(row, kwargs["group_object_trees"])
+                    assert kwargs["outdated_couplers"] == {nid}
                     output.append(
                         build_store_streams(
                             session.query(Project).one(),
@@ -356,6 +374,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         _start_export(app, mode, tmp_path)
         app._myknx_thread.join(timeout=10)
         assert not app._myknx_thread.is_alive()
+        assert running_tasks.tasks() == []
         if fail:
             app._log.error.assert_called_once()
         else:
@@ -420,7 +439,7 @@ def test_snapshot_preparation_failure_cleans_partial_copy(tmp_path, monkeypatch)
         with pytest.raises(OSError, match="Snapshot failed"):
             export_snapshot.capture_export(
                 app._project_service,
-                app._catalog_service.io_lock,
+                app._catalog_service,
                 app._project_service.download_generation,
             )
         assert len(paths) == 1
@@ -475,6 +494,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
             program_refs=lambda: set(),
             capture_model_snapshot=NoDevices,
             unloaded_devices=[],
+            couplers_needing_download=frozenset,
             project_password=password,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
@@ -498,7 +518,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
     patch_app_global(
         monkeypatch,
         "collect_manufacturer_bundle",
-        lambda *_: SimpleNamespace(extra_files={}),
+        lambda *_: SimpleNamespace(extra_files=PackedMembers()),
     )
     write = Mock(wraps=main.write_project_store)
     patch_app_global(monkeypatch, "write_project_store", write)

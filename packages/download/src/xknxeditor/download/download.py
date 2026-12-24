@@ -9,6 +9,7 @@ the partial download procedure (section 3.5.3).
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import functools
 import inspect
 import logging
@@ -29,6 +30,7 @@ from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAdd
 
 from .errors import (
     AddressUsedByOtherDevice,
+    ConnectionEndedUnanswered,
     DeviceBusyError,
     DownloadError,
     ImageError,
@@ -132,6 +134,9 @@ class DownloadResult:
     # Whether the device uses the Tool Key the download was given, at its end (secure
     # commissioning wrote it, or the device already had it).
     tool_key_loaded: bool = False
+    # The key the device answered to in a secured download. Not in the text of the result, which
+    # may be logged.
+    answered_key: bytes | None = field(default=None, repr=False)
     # The device's next Sequence Number Sending at the end of a secured download.
     sequence_number: int | None = None
     # Whether the download ran over a secured connection.
@@ -569,8 +574,18 @@ def _authorize_levels(
     )
 
 
-def _property_services(application: Application, master: MasterData | None) -> bool:
-    """BCU1 masks have no property services. Unknown masks keep the probes."""
+def _property_services(
+    application: Application,
+    master: MasterData | None,
+    security: DeviceSecurity | None,
+) -> bool:
+    """BCU1 masks have no property services. Unknown masks keep the probes.
+
+    A device reached with ``security`` has them whatever its mask's management model says: its
+    keys are properties of its Security Interface Object. That holds for the line couplers
+    MV-0912 and MV-091A, which are managed like a BCU 1."""
+    if security is not None:
+        return True
     program = getattr(application, "program", None)
     mask_version = getattr(program, "mask_version", None)
     if not isinstance(mask_version, str):
@@ -621,8 +636,10 @@ async def _after_unload_procedure(
     connection it removes the project's access key, and the programming mode, the additional
     addresses and the serial number are seen to; then the address of an unload of everything
     is written."""
+    from .commissioning import set_programming_mode
     from .resources import mask_resources
     from .unload import (
+        ProgrammingModeGuard,
         on_device_connection,
         unloaded_address,
         write_unloaded_address,
@@ -633,32 +650,61 @@ async def _after_unload_procedure(
     levels = _authorize_levels(application, master, security)
     unlock = access_key != FREE_ACCESS_KEY and levels > 0
     serial: bytes | None = None
-    if unload_address or unlock or not restarted:
+    resources = mask_resources(master, mask)
+
+    async def authorize(programmer: DeviceProgrammer) -> int:
+        if levels == 0:
+            return 0
+        return await programmer.authorize_best(
+            access_key, swapped=swapped_access_key(application)
+        )
+
+    async def switch_off() -> None:
+        # With the resources it was switched on with.
+        assert resources is not None
         manager = _connection_manager(xknx, address, security)
         try:
             programmer = DeviceProgrammer(
                 await manager.open(), apdu_overhead=_apdu_overhead(security)
             )
-            if levels > 0:
-                level = await programmer.authorize_best(
-                    access_key, swapped=swapped_access_key(application)
+            await authorize(programmer)
+            await set_programming_mode(programmer, resources, False)
+        finally:
+            await manager.close()
+
+    async with ProgrammingModeGuard(
+        address, None if in_programming_mode else switch_off
+    ) as guard:
+        if unload_address or unlock or not restarted:
+            manager = _connection_manager(xknx, address, security)
+            try:
+                programmer = DeviceProgrammer(
+                    await manager.open(), apdu_overhead=_apdu_overhead(security)
                 )
+                level = await authorize(programmer)
                 if unlock:
                     logger.info("download: unlocking %s", address)
                     for locked in range(level, levels):
                         await programmer.key_write(locked, FREE_ACCESS_KEY)
-            serial = await on_device_connection(
-                programmer,
-                mask_resources(master, mask),
-                unload_address=unload_address,
-                in_programming_mode=in_programming_mode,
-                restarted=restarted,
-                own_address=xknx.current_address,
+                serial = await on_device_connection(
+                    programmer,
+                    resources,
+                    unload_address=unload_address,
+                    in_programming_mode=in_programming_mode,
+                    restarted=restarted,
+                    own_address=xknx.current_address,
+                    guard=guard,
+                )
+            finally:
+                await manager.close()
+        if unload_address:
+            await write_unloaded_address(
+                xknx,
+                unloaded_address(raw, mask),
+                serial,
+                current=address,
+                guard=guard,
             )
-        finally:
-            await manager.close()
-    if unload_address:
-        await write_unloaded_address(xknx, unloaded_address(raw, mask), serial)
 
 
 # Erase codes of a Master Reset: the factory state, with and without the individual address.
@@ -744,10 +790,15 @@ async def _device_descriptor(
     from .timeouts import bus_timeouts, confirmation_timed_out
 
     manager = _connection_manager(xknx, address, security)
+    # A device that answered to its key is there.
+    answered = False
     try:
         connection = await manager.open()
+        answered = security is not None
         return await DeviceProgrammer(connection).read_device_descriptor()
-    except ManagementAckTimeout:
+    except ManagementAckTimeout as exc:
+        if answered:
+            raise AddressUsedByOtherDevice(address, str(exc)) from exc
         return None
     except (ManagementConnectionError, DownloadError) as exc:
         if confirmation_timed_out(exc):
@@ -756,20 +807,23 @@ async def _device_descriptor(
                 f"{bus_timeouts().confirmation:g} s (L_Data.con), so whether the device "
                 "is there is unknown"
             ) from exc
-        if isinstance(exc, ManagementConnectionRefused):
+        if isinstance(exc, ManagementConnectionRefused) and not isinstance(
+            exc, ConnectionEndedUnanswered
+        ):
             raise DeviceBusyError(address) from exc
-        if isinstance(exc, ManagementConnectionTimeout):
+        if isinstance(exc, ManagementConnectionTimeout | ConnectionEndedUnanswered):
             raise AddressUsedByOtherDevice(address, str(exc)) from exc
         if security is None or not isinstance(exc, SecureProgrammingError):
             raise
         key_error = exc
     finally:
         await manager.close()
-    # Asked in the clear, whether a device is there at all.
-    descriptor = await _device_descriptor(xknx, address, None)
-    if descriptor is None:
-        return None
-    if other_key is not None:
+    # Asked in the clear for its mask. It acknowledged the requests with the keys, so a device is
+    # there also when it says nothing now.
+    descriptor: int | None = None
+    with contextlib.suppress(AddressUsedByOtherDevice):
+        descriptor = await _device_descriptor(xknx, address, None)
+    if descriptor is not None and other_key is not None:
         await other_key(descriptor)
     if set(await devices_in_programming_mode(xknx)) == {address}:
         return None
@@ -960,6 +1014,9 @@ async def download(
     the one with the serial number, unless ``commission_serial_number_known``;
     ``confirm_serial_number`` is asked when the secured device in programming mode has another
     serial number (see :func:`.commissioning.program_individual_address`).
+    A device that got the address through programming mode, or has it already and is in that
+    mode, is restarted and waited for before its application is loaded, as ETS does; not a
+    KNX RF device.
     When a device answers at the address with another serial number than
     ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
     written (see :func:`_check_serial_number`).
@@ -1103,7 +1160,7 @@ async def download(
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=authorize_levels,
             memory_service_count=memory_cap,
-            property_services=_property_services(application, master),
+            property_services=_property_services(application, master, security),
             application_loaded=application_loaded,
             application2=application2,
             access_key=access_key,
@@ -1113,7 +1170,7 @@ async def download(
         """The device at the address accepts none of the keys: a replacement has another
         serial number."""
         mask_check.check(descriptor)
-        if not _property_services(application, master):
+        if not _property_services(application, master, security):
             return
         serial, _ = await _device_serial_number(xknx, address, None)
         await _check_serial_number(
@@ -1129,7 +1186,7 @@ async def download(
     answering_serial: bytes | None = None
     if found is not None:
         mask_check.check(found)
-        if _property_services(application, master):
+        if _property_services(application, master, security):
             answering_serial, key = await _device_serial_number(xknx, address, security)
             await _check_serial_number(
                 address,
@@ -1138,6 +1195,11 @@ async def download(
                 confirm_other_device,
                 key=key,
             )
+        if commission_domain_address is None or len(commission_domain_address) != 6:
+            from .commissioning import restart_in_programming_mode
+
+            # Not a KNX RF device: that one is left running, as with a new address.
+            await restart_in_programming_mode(xknx, address, security)
     elif commission and scope is DownloadScope.FULL:
         from .commissioning import distinct_serial_number, program_individual_address
 
@@ -1163,6 +1225,7 @@ async def download(
             confirm_serial_number=confirm_serial_number,
             project_serial_number=project_serial_number,
             mask_check=mask_check,
+            restart=True,
         )
     if prepared is not None:
         await _check_prepared_association_format(xknx, address, security, prepared)
@@ -1374,6 +1437,7 @@ async def download(
         else None,
         tool_key_loaded=tool_key is not None
         and getattr(manager, "active_key", None) == tool_key,
+        answered_key=getattr(manager, "active_key", None),
         sequence_number=getattr(manager, "device_sequence_number", None),
         secured=security is not None,
         memory_service_count=used_memory_cap,
@@ -1486,7 +1550,7 @@ async def preflight(
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=_authorize_levels(application, master, security),
             memory_service_count=memory_cap,
-            property_services=_property_services(application, master),
+            property_services=_property_services(application, master, security),
             application_loaded=application_loaded,
             application2=application2,
             access_key=access_key,

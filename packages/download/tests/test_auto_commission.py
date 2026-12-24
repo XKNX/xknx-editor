@@ -53,6 +53,7 @@ async def _run(
         confirm_serial_number: Any = None,
         project_serial_number: bytes | None = None,
         mask_check: Any = None,
+        restart: bool = False,
     ) -> None:
         trace.append(f"assign:{address}")
         if domain_address is not None:
@@ -156,6 +157,7 @@ async def test_full_download_gives_a_new_rf_device_its_domain_address(
     ]
 
 
+@pytest.mark.usefixtures("no_programming_mode")
 async def test_full_download_skips_assign_when_present(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
