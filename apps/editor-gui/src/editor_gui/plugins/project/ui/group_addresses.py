@@ -288,7 +288,7 @@ class GroupAddressesPanel:
         is_open: Callable[[], bool] = lambda: True,
         on_move_gas: Callable[[Sequence[int], int], str | None] = lambda _i, _r: None,
         on_remove_gas: Callable[[Sequence[int]], str | None] = lambda _i: None,
-        count_links: Callable[[Sequence[int]], int] = len,
+        count_links: Callable[[Sequence[int]], int] = lambda _i: 0,
         on_set_dpt: Callable[[Sequence[int], str], str | None] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
     ) -> None:
@@ -358,6 +358,8 @@ class GroupAddressesPanel:
         self._selection = GroupAddressSelection()
         # The group address the mouse button was pressed on: its row is the one dragged.
         self._held_ga_id: int | None = None
+        # The one chosen last, whose details the Device tab shows.
+        self._detailed_ga_id: int | None = None
         # Com-object name/label map for the assignments table, cached by the project's revision (a
         # rename changes a device in place) and the identity of the device list, so it is not
         # rebuilt over every device + com-object each frame while a GA is selected.
@@ -410,6 +412,7 @@ class GroupAddressesPanel:
             self._data_type_question.cancel()
         self._selected_range_id = None
         self._selection = GroupAddressSelection()
+        self._detailed_ga_id = None
         self._selected_ga_named = None
         self._selected_ga_text = ""
         self._selected_ga_comment = ""
@@ -431,6 +434,7 @@ class GroupAddressesPanel:
             requested = self._take_requested_ga()
             if requested is not None:
                 self._selection.choose(requested)
+                self._detailed_ga_id = requested
                 self._selected_range_id = None
                 self._reveal_ga_id = requested
                 self._on_select_element("group_address", requested)
@@ -529,11 +533,11 @@ class GroupAddressesPanel:
         return tree, real
 
     def render_several(self, ga_id: int) -> bool:
-        """The details of ``ga_id`` while it is one of several group addresses selected here: how
-        many are. False (and nothing drawn) when it is not."""
+        """In place of the details of ``ga_id``, the group address chosen last here: how many are
+        selected. False (and nothing drawn) when it is another one or not several are."""
         self._read_tree()
         count = len(self._selected_gas())
-        if count < 2 or self._selection.lead != ga_id:
+        if count < 2 or self._detailed_ga_id != ga_id:
             return False
         imgui.text_wrapped(S.GA_SELECTED(count).format(count=count))
         return True
@@ -571,6 +575,7 @@ class GroupAddressesPanel:
             self._selected_range_id = None
         change(self._selection)
         if self._selection.lead is not None:
+            self._detailed_ga_id = self._selection.lead
             self._on_select_element("group_address", self._selection.lead)
 
     def _move_gas(self, ga_ids: tuple[int, ...], range_id: int) -> None:
@@ -1093,10 +1098,10 @@ class GroupAddressesPanel:
         self._open_delete_range = True
 
     def _render_move_ga_menu(self, ga_ids: tuple[int, ...]) -> None:
-        """ "Move to" of one or several group addresses: the groups that hold group addresses (the middle
-        groups, or the main groups of the two-level style, every range of the Free style), its
-        own grayed out. The middle groups are listed below their main groups, which are grayed
-        out; the ranges of the Free style below the ranges they are in."""
+        """ "Move to" of one or several group addresses: the groups that hold group addresses (the
+        middle groups, or the main groups of the two-level style, every range of the Free style),
+        their own grayed out. The middle groups are listed below their main groups, which are
+        grayed out; the ranges of the Free style below the ranges they are in."""
         if self._on_move_ga is None or not (self._folders_enabled() or self._free()):
             return
         tree = self._get_range_tree()

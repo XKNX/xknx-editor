@@ -378,6 +378,10 @@ def test_the_details_say_how_many_are_selected(
     user.frames()
     assert several in drawn and "1/1/2  Two" not in drawn
     assert device_tab() == [several] and details == []
+    # Also when the one chosen last is moved elsewhere, and two others are left.
+    user.press("Three", CTRL)
+    user.project.move_group_address(_ga(user, "Three"), 5)
+    assert device_tab() == [several] and details == []
 
 
 def test_the_details_name_an_address_whose_group_is_closed(user: TreeUser) -> None:
