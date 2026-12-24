@@ -10,6 +10,7 @@ import math
 import re
 import threading
 import time
+import zlib
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -183,6 +184,15 @@ def _is_object(value: object) -> TypeGuard[dict[str, Any]]:
 
 def _is_list(value: object) -> TypeGuard[list[Any]]:
     return isinstance(value, list)
+
+
+def _json_object(response: httpx.Response) -> dict[str, Any] | None:
+    """The JSON object ``response`` holds; None for anything else, such as a web page."""
+    try:
+        raw: object = response.json()
+    except ValueError:
+        return None
+    return raw if _is_object(raw) else None
 
 
 def parse_index(raw: object) -> tuple[AlternativeEntry, ...]:
@@ -504,7 +514,7 @@ class AlternativeCatalogClient:
                 self._etag = str(cached.get("etag", ""))
                 self.generated_at = str(cached["index"].get("generatedAt", ""))
                 self._publish(entries)
-            except (OSError, EOFError, ValueError, KeyError, TypeError):
+            except (OSError, EOFError, zlib.error, ValueError, KeyError, TypeError):
                 pass
 
     def _publish(self, entries: tuple[AlternativeEntry, ...]) -> None:
@@ -754,9 +764,9 @@ class AlternativeCatalogClient:
             return data
 
     def _session(self) -> dict[str, Any]:
-        raw = self._request("GET", "/api/me").json()
+        raw = _json_object(self._request("GET", "/api/me"))
         if (
-            not _is_object(raw)
+            raw is None
             or not isinstance(raw.get("csrfToken"), str)
             or not raw["csrfToken"]
         ):
@@ -769,8 +779,8 @@ class AlternativeCatalogClient:
         response = self._request(
             "POST", path, body=body, headers={"X-CSRF-Token": self._csrf}
         )
-        raw = response.json()
-        if not _is_object(raw):
+        raw = _json_object(response)
+        if raw is None:
             raise AlternativeCatalogError("invalid registration response")
         return raw
 
