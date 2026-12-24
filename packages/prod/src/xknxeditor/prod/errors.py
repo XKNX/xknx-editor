@@ -10,6 +10,10 @@ class ArchiveError(Exception):
     """Invalid or unreadable knxprod archive."""
 
 
+class NotAProductFile(ArchiveError):
+    """The data can be read, or is no known format at all, but holds no KNX product."""
+
+
 class PasswordRequired(ArchiveError):
     """A product database is encrypted and no password is available that reads it."""
 

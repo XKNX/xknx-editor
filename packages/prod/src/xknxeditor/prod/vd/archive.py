@@ -22,7 +22,7 @@ from .dump import Dump
 
 if TYPE_CHECKING:
     import threading
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
 _INIT_KEYS: tuple[int, int, int] = (0x12345678, 0x23456789, 0x34567890)
 _CHUNK = 1 << 20
@@ -87,13 +87,14 @@ def read_dump(
     source: str | Path | bytes,
     *,
     passwords: Sequence[bytes] | None = None,
+    opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
 ) -> Dump:
     """Read the table dump of a ``.vd*`` file (path or raw bytes).
 
     ``passwords`` are tried together with :func:`configured_passwords`; when none are available or
-    none of them fits, a :class:`~xknxeditor.prod.errors.PasswordRequired` is raised. Setting
-    ``cancel`` stops the decryption with :class:`ImportCancelled`."""
+    none of them fits, a :class:`~xknxeditor.prod.errors.PasswordRequired` is raised. ``opened``
+    is called with the password that opened the file, if it needed one. Setting ``cancel`` stops the decryption with :class:`ImportCancelled`."""
     data = source if isinstance(source, bytes) else Path(source).read_bytes()
     try:
         # the entries keep their offsets in ``data`` also where the central directory is moved
@@ -102,7 +103,9 @@ def read_dump(
         raise ArchiveError(f"Not a product database (no ZIP archive): {e}") from e
     with archive:
         entry = _dump_entry(archive)
-        return Dump(_read_entry(archive, data, entry, _resolve(passwords), cancel))
+        return Dump(
+            _read_entry(archive, data, entry, _resolve(passwords), opened, cancel)
+        )
 
 
 def open_zip(data: bytes) -> zipfile.ZipFile:
@@ -165,6 +168,7 @@ def _read_entry(
     data: bytes,
     entry: zipfile.ZipInfo,
     passwords: Sequence[bytes],
+    opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
 ) -> bytes:
     if not entry.flag_bits & 0x1:
@@ -206,6 +210,8 @@ def _read_entry(
         except zlib.error:
             content = None
         if content is not None and zlib.crc32(content) == entry.CRC:
+            if opened is not None:
+                opened(password)
             return content
         # One wrong password in 256 passes the check byte: another one may be the right one.
         damaged = True

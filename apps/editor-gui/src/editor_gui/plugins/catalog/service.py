@@ -68,13 +68,13 @@ def _stored_strings(raw: object) -> list[str]:
     return [p for p in cast("list[object]", raw) if isinstance(p, str) and p]
 
 
-# The product-database passwords entered since the start: kept in memory only, never stored.
+# Product-database passwords entered since the start that have opened no file yet: kept in memory
+# only, so a wrong one is never stored.
 _entered_vd_passwords: list[str] = []
 
 
 def stored_vd_passwords() -> list[bytes]:
-    """Product-database passwords an earlier version of the editor stored in the catalog
-    settings."""
+    """Product-database passwords that opened a file before, kept in the catalog settings."""
     from editor_gui.settings import load_settings
 
     raw = load_settings(_CATALOG_SETTINGS).get("vd_passwords", [])
@@ -82,13 +82,32 @@ def stored_vd_passwords() -> list[bytes]:
 
 
 def use_vd_password(password: str) -> None:
-    """Try ``password`` for the product databases imported from now on, until the editor ends."""
+    """Try ``password`` for the product databases imported from now on. It is stored once it has
+    opened one."""
     if password and password not in _entered_vd_passwords:
         _entered_vd_passwords.append(password)
 
 
-def vd_password_entered() -> bool:
-    """Whether a product-database password was entered since the start."""
+def _store_entered_vd_password(password: bytes) -> None:
+    """Store ``password``, which opened a product database, in the catalog settings for later
+    imports, unless it was not entered (stored already, or built in)."""
+    from editor_gui.settings import load_settings, save_settings
+
+    entered = password.decode()
+    if entered not in _entered_vd_passwords:
+        return
+    data = load_settings(_CATALOG_SETTINGS)
+    kept = _stored_strings(data.get("vd_passwords"))
+    if entered not in kept:
+        data["vd_passwords"] = [*kept, entered]
+        save_settings(_CATALOG_SETTINGS, data)
+    # Settings that cannot be written lose nothing until the editor ends.
+    if password in stored_vd_passwords():
+        _entered_vd_passwords.remove(entered)
+
+
+def wrong_vd_password_entered() -> bool:
+    """Whether a password was entered since the start that has opened no product database."""
     return bool(_entered_vd_passwords)
 
 
@@ -132,7 +151,12 @@ def _as_knxprod(
         )
     pwds = [*(passwords or ()), *known_vd_passwords()]
     return vd_to_knxprod(
-        data, master, passwords=pwds or None, cancel=cancel, progress=progress
+        data,
+        master,
+        passwords=pwds or None,
+        opened=_store_entered_vd_password,
+        cancel=cancel,
+        progress=progress,
     )
 
 
@@ -364,7 +388,11 @@ class CatalogService:
         from xknxeditor.prod import knxprod_from_source
 
         knxprod = knxprod_from_source(
-            data, master_xml, passwords=known_vd_passwords() or None, cancel=cancel
+            data,
+            master_xml,
+            passwords=known_vd_passwords() or None,
+            opened=_store_entered_vd_password,
+            cancel=cancel,
         )
         return self._import_knxprod_bytes(knxprod, cancel=cancel)
 
@@ -404,6 +432,7 @@ class CatalogService:
             data,
             master_xml,
             passwords=known_vd_passwords() or None,
+            opened=_store_entered_vd_password,
             cancel=cancel,
             progress=progress,
         )

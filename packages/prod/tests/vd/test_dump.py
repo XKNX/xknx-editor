@@ -329,9 +329,12 @@ def test_wrong_password_that_passes_the_check_byte() -> None:
     data = _zipcrypto("ets.vd_", _DUMP, _PW, b"")
     wrong = _passes_the_check_byte(data)
     # The right one after it is still tried; alone it is an archive error, not one of zlib.
-    assert read_dump(data, passwords=(wrong, _PW)).version == 0x60003
+    opened: list[bytes] = []
+    dump = read_dump(data, passwords=(wrong, _PW), opened=opened.append)
+    assert dump.version == 0x60003
     with pytest.raises(ArchiveError, match="damaged"):
-        read_dump(data, passwords=(wrong,))
+        read_dump(data, passwords=(wrong,), opened=opened.append)
+    assert opened == [_PW]
 
 
 def test_unencrypted_dump_and_preferred_folder() -> None:

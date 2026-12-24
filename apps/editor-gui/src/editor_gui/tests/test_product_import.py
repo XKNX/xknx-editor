@@ -366,6 +366,8 @@ def _write(folder: Path, **files: bytes) -> list[str]:
 def test_folder_with_good_and_damaged_files(app: _App, tmp_path: Path) -> None:
     folder = tmp_path / "products"
     _write(folder, good__knxprod=knxprod(1), page__xml=b"<html/>", notes__txt=b"x")
+    _write(folder, other__zip=_OTHER_ZIP, cut__xml=b"<html>", page__knxprod=b"<html/>")
+    _write(folder, text__zip=b"no archive", other__knxprod=_OTHER_ZIP)
     _write(folder / "sub", also__xml=product_xml(2), cut__zip=release_zip(3)[:-90])
     _write(folder / "sub", old__vd5=vd_file(b"dump", _PASSWORD))
     app._start_folder_import(str(folder))
@@ -373,17 +375,32 @@ def test_folder_with_good_and_damaged_files(app: _App, tmp_path: Path) -> None:
     assert app.listed == [("demo1", True), ("demo2", True)]
     assert app.in_catalog == ["demo1", "demo2"]
     heading, *skipped = (app._knxprod_msg or "").splitlines()
-    assert heading == S.KNXPROD_IMPORT_SKIPPED.format(count=3)
-    # Every one by its place in the folder, with a reason; other files are not mentioned.
+    assert heading == S.KNXPROD_IMPORT_SKIPPED.format(count=6)
+    # Every one by its place in the folder, with a reason. Not mentioned: other files, and an
+    # intact .xml and .zip that are no product file.
     reasons = dict(line.split(": ", 1) for line in skipped)
     assert {Path(name).as_posix() for name in reasons} == {
-        "page.xml",
+        "cut.xml",
+        "text.zip",
+        "page.knxprod",
+        "other.knxprod",
         "sub/cut.zip",
         "sub/old.vd5",
     }
-    assert "not a .knxprod" in reasons["page.xml"]
+    assert "not a .knxprod" in reasons["page.knxprod"]
     assert "password" in reasons[str(Path("sub/old.vd5"))]
     assert all(reasons.values())
+
+
+def test_folder_with_unrelated_files_only(app: _App, tmp_path: Path) -> None:
+    _write(tmp_path / "p", page__xml=b"<html/>", other__zip=_OTHER_ZIP)
+    app._start_folder_import(str(tmp_path / "p"))
+    app.finish()
+    assert app._knxprod_msg == S.FOLDER_IMPORT_EMPTY
+    # A file somebody chose is named, whatever it is.
+    app._start_files_import([str(tmp_path / "p" / "page.xml")])
+    app.finish()
+    assert "page.xml: " in (app._knxprod_msg or "")
 
 
 def test_result_window_shows_products_and_skipped_files(
@@ -454,20 +471,28 @@ def old_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> str:
 
     def convert(source: bytes, master_xml: bytes, **options: Any) -> bytes:
         monkeypatch.setattr(archive, "Dump", bytes)
-        dump = cast(bytes, archive.read_dump(source, passwords=options["passwords"]))
-        return monolithic_to_knxprod(dump, master_xml)
+        dump = archive.read_dump(
+            source, passwords=options["passwords"], opened=options["opened"]
+        )
+        return monolithic_to_knxprod(cast(bytes, dump), master_xml)
 
     monkeypatch.setattr(vd, "vd_to_knxprod", convert)
     (path,) = _write(tmp_path / "old", a__vd5=vd_file(product_xml(1), _PASSWORD))
     return path
 
 
-def _assert_kept_secret(app: _App, config: Path) -> None:
+def _assert_kept_secret(app: _App, config: Path, *, stored: bool) -> None:
+    """No password is in the log or a file, only the right one in the settings when ``stored``."""
     assert app.log.lines
     for password in (_PASSWORD, _WRONG):
         assert not any(password in line for line in app.log.lines)
-        for path in (*config.rglob("*"), *app.folder.rglob("*")):
-            assert path.is_dir() or password.encode() not in path.read_bytes()
+        holding = [
+            path
+            for path in (*config.rglob("*"), *app.folder.rglob("*"))
+            if path.is_file() and password.encode() in path.read_bytes()
+        ]
+        expected = stored and password == _PASSWORD
+        assert holding == ([config / "catalog.json"] if expected else [])
 
 
 def test_right_password(app: _App, old_file: str, surroundings: Path) -> None:
@@ -480,7 +505,7 @@ def test_right_password(app: _App, old_file: str, surroundings: Path) -> None:
     assert not app.asks_password
     assert app.listed == [("demo1", True)]
     assert app._vd_password == ""
-    _assert_kept_secret(app, surroundings)
+    _assert_kept_secret(app, surroundings, stored=True)
 
 
 def test_wrong_password_is_told_and_asked_again(
@@ -501,10 +526,11 @@ def test_wrong_password_is_told_and_asked_again(
     assert app.asks_password
     assert S.IMPORT_PASSWORD_WRONG in told
     assert app.in_catalog == []
+    _assert_kept_secret(app, surroundings, stored=False)
     app.enter_password(_PASSWORD)
     app.finish()
     assert app.listed == [("demo1", True)]
-    _assert_kept_secret(app, surroundings)
+    _assert_kept_secret(app, surroundings, stored=True)
 
 
 def test_empty_password_is_not_tried(app: _App, old_file: str) -> None:
@@ -536,7 +562,7 @@ def test_canceled_password(
     assert app._vd_password_retry is None
     assert app._bg_thread is None
     assert app.stored() == before
-    _assert_kept_secret(app, surroundings)
+    _assert_kept_secret(app, surroundings, stored=False)
 
 
 def test_password_entered_before_opens_the_files_of_a_folder(
@@ -549,11 +575,45 @@ def test_password_entered_before_opens_the_files_of_a_folder(
     assert app.listed == [("demo1", True)]
 
 
-def test_password_stored_by_an_earlier_version(app: _App, old_file: str) -> None:
-    settings.save_settings("catalog", {"vd_passwords": [_PASSWORD]})
+def test_stored_password_opens_files_after_a_restart(
+    app: _App, old_file: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings.save_settings("catalog", {"vd_passwords": ["other"], "more": 1})
+    app._load_product(old_file)
+    app.finish()
+    app.enter_password(_PASSWORD)
+    app.finish()
+    stored = {"vd_passwords": ["other", _PASSWORD], "more": 1}
+    assert settings.load_settings("catalog") == stored
+    monkeypatch.setattr(catalog_service, "_entered_vd_passwords", [])
+    app._load_product(old_file)
+    app.finish()
+    assert not app.asks_password
+    assert app.listed == [("demo1", False)]
+    assert settings.load_settings("catalog") == stored
+
+
+def test_password_that_cannot_be_stored_is_kept_until_the_end(
+    app: _App, old_file: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "save_settings", lambda name, data: None)
+    catalog_service.use_vd_password(_PASSWORD)
+    for new in (True, False):
+        app._load_product(old_file)
+        app.finish()
+        assert not app.asks_password
+        assert app.listed == [("demo1", new)]
+
+
+def test_built_in_password_is_not_stored(
+    app: _App, old_file: str, surroundings: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(archive, "configured_passwords", lambda: (_PASSWORD.encode(),))
+    catalog_service.use_vd_password(_WRONG)
     app._load_product(old_file)
     app.finish()
     assert app.listed == [("demo1", True)]
+    _assert_kept_secret(app, surroundings, stored=False)
 
 
 # --- counting -----------------------------------------------------------------------------------

@@ -32,6 +32,7 @@ from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
     ArchiveError,
     ImportCancelled,
+    NotAProductFile,
     PasswordRequired,
     check_cancelled,
 )
@@ -95,6 +96,27 @@ def _reason(error: Exception) -> str:
     if isinstance(error, ArchiveError | ValueError | RuntimeError) and str(error):
         return str(error)
     return f"{type(error).__name__}: {error}"
+
+
+def _is_unrelated(path: Path, error: Exception) -> bool:
+    """Whether ``path``, whose import failed with ``error``, is an intact .zip or .xml file that
+    simply holds no product, as a folder may have many."""
+    import zipfile
+    from xml.etree import ElementTree
+
+    if not isinstance(error, NotAProductFile):
+        return False
+    suffix = path.suffix.lower()
+    if suffix == ".zip":
+        return zipfile.is_zipfile(path)
+    if suffix != ".xml":
+        return False
+    try:
+        for _, element in ElementTree.iterparse(path):
+            element.clear()
+    except (OSError, ElementTree.ParseError):
+        return False
+    return True
 
 
 def _resolve_download_url(url: str, *, timeout: float = 30.0) -> str:
@@ -304,7 +326,8 @@ class ProductImportMixin(Declared):
     def _start_folder_import(self, folder: str) -> None:
         """Import every supported product source found under ``folder`` on a worker thread: a
         .knxprod, a .vd1-.vd5 product database, an OpenKNX release ZIP, or a raw KNX product XML.
-        Files that are not a product source are skipped and named with the reason."""
+        A file that cannot be imported is skipped and named with the reason, except an intact
+        .zip or .xml file that is no product file."""
 
         def candidates() -> list[Path]:
             from xknxeditor.prod.vd import is_vd_file
@@ -324,6 +347,7 @@ class ProductImportMixin(Declared):
             candidates,
             (S.FOLDER_IMPORTING, S.FOLDER_IMPORT_EMPTY, S.FOLDER_IMPORT_FAILED),
             lambda path: str(path.relative_to(folder)),
+            unrelated=_is_unrelated,
         )
 
     def _start_files_import(self, paths: list[str]) -> None:
@@ -341,10 +365,12 @@ class ProductImportMixin(Declared):
         candidates: Callable[[], list[Path]],
         texts: tuple[str, str, str],
         shown: Callable[[Path], str] = lambda path: path.name,
+        unrelated: Callable[[Path, Exception], bool] = lambda path, error: False,
     ) -> None:
         """Import each product source ``candidates()`` lists on a worker thread; files that cannot
         be imported are skipped. The imported versions are listed afterwards under ``source``, the
-        skipped files (named by ``shown``) with the reason below them. ``texts``: progress, nothing
+        skipped files (named by ``shown``) with the reason below them, without the ones ``unrelated``
+        tells from their path and error. ``texts``: progress, nothing
         new, failed. Cancel stops before the next file (and within a file's import, which then stores
         nothing); the files imported before are kept and listed."""
         importing, empty, failed = texts
@@ -377,6 +403,9 @@ class ProductImportMixin(Declared):
                     except ImportCancelled:
                         break
                     except Exception as e:
+                        if unrelated(path, e):
+                            self._log.debug("no product file", path=str(path))
+                            continue
                         skipped.append(f"{shown(path)}: {_reason(e)}")
                         self._log.warning(
                             "skipped file in product import",
@@ -457,11 +486,11 @@ class ProductImportMixin(Declared):
         )
         from editor_gui.plugins.catalog.service import (
             use_vd_password,
-            vd_password_entered,
+            wrong_vd_password_entered,
         )
 
         # A password entered before was tried: asked again, it was not the right one.
-        if vd_password_entered():
+        if wrong_vd_password_entered():
             imgui.text_colored(status_color("error"), S.IMPORT_PASSWORD_WRONG)
         imgui.spacing()
         imgui.push_text_wrap_pos(0.0)

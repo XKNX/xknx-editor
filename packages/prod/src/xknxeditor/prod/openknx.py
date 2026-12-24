@@ -20,7 +20,7 @@ import re
 import zipfile
 from typing import TYPE_CHECKING
 
-from xknxeditor.prod.errors import ArchiveError
+from xknxeditor.prod.errors import ArchiveError, NotAProductFile
 
 if TYPE_CHECKING:
     import threading
@@ -44,12 +44,14 @@ def monolithic_to_knxprod(product_xml: bytes, master_xml: bytes) -> bytes:
     """
     mfr_match = _MANUFACTURER_RE.search(product_xml)
     if mfr_match is None:
-        raise ArchiveError('not a KNX product XML (no <Manufacturer RefId="M-XXXX">)')
+        raise NotAProductFile(
+            'not a KNX product XML (no <Manufacturer RefId="M-XXXX">)'
+        )
     manufacturer_id = mfr_match.group(1).decode("ascii")
 
     app_match = _APPLICATION_RE.search(product_xml)
     if app_match is None:
-        raise ArchiveError("KNX product XML has no <ApplicationProgram>")
+        raise NotAProductFile("KNX product XML has no <ApplicationProgram>")
     app_id = app_match.group(1).decode("ascii")
 
     trimmed = _without_application_programs(product_xml)
@@ -88,7 +90,7 @@ def openknx_release_to_knxprod(release_zip: bytes, master_xml: bytes) -> bytes:
         content = zf.read(content_name)
         xml_match = re.search(rb'XmlFile="([^"]+)"', content)
         if xml_match is None:
-            raise ArchiveError('content.xml has no <ETSapp XmlFile="…"/>')
+            raise NotAProductFile('content.xml has no <ETSapp XmlFile="…"/>')
         xml_file = xml_match.group(1).decode("utf-8")
         product_name = _find_entry(names, xml_file)
         if product_name is None:
@@ -101,6 +103,7 @@ def knxprod_from_source(
     master_xml: bytes,
     *,
     passwords: Sequence[bytes] | None = None,
+    opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
 ) -> bytes:
@@ -108,8 +111,10 @@ def knxprod_from_source(
 
     Accepts a real ``.knxprod`` (returned unchanged), an OpenKNX release ZIP, a ``.vd1`` … ``.vd5``
     product database (converted), or a raw monolithic KNX product XML. ``master_xml`` supplies
-    ``knx_master.xml`` for the other cases. ``passwords``, ``cancel`` and
-    ``progress`` go to the conversion of a product database (see :func:`~.vd.vd_to_knxprod`)."""
+    ``knx_master.xml`` for the other cases. ``passwords``, ``opened``,
+    ``cancel`` and ``progress`` go to the conversion of a product database (see
+    :func:`~.vd.vd_to_knxprod`). Data that is none of these is a
+    :class:`~.errors.NotAProductFile`."""
     # A ZIP is a real .knxprod, an OpenKNX release or a .vd* database.
     if data[:2] == b"PK":
         from xknxeditor.prod import vd
@@ -125,16 +130,17 @@ def knxprod_from_source(
                 data,
                 master_xml,
                 passwords=passwords,
+                opened=opened,
                 cancel=cancel,
                 progress=progress,
             )
-        raise ArchiveError(
+        raise NotAProductFile(
             "ZIP is neither a .knxprod (no knx_master.xml), an OpenKNX release (no content.xml) "
             "nor a product database (.vd1-.vd5)"
         )
     if b"<KNX" in data[:4096]:  # a raw monolithic product XML
         return monolithic_to_knxprod(data, master_xml)
-    raise ArchiveError(
+    raise NotAProductFile(
         "unrecognized data: not a .knxprod, an OpenKNX release ZIP, or a KNX product XML"
     )
 
