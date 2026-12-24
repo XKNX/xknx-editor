@@ -189,6 +189,15 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
                 backbone,
             ),
             (
+                "project_set_com_objects_priority",
+                {
+                    **device,
+                    "com_object_ref_ids": [ids["object"]],
+                    "priority": "Alert",
+                },
+                {"node_id", "changed"},
+            ),
+            (
                 "project_set_com_object_properties",
                 {
                     **device,
@@ -811,6 +820,10 @@ async def test_every_tool_without_a_project_and_with_a_busy_one(
         "project_set_comment": lambda: {"kind": "project", "text": "x"},
         "project_set_com_object_properties": lambda: {
             "com_object_ref_id": "x",
+            "priority": "Low",
+        },
+        "project_set_com_objects_priority": lambda: {
+            "com_object_ref_ids": ["x"],
             "priority": "Low",
         },
         "project_copy_device_configuration": lambda: {"target_node_ids": [1]},

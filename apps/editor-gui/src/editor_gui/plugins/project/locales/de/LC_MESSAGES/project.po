@@ -6497,3 +6497,28 @@ msgstr "Die Verbindung zur Schnittstelle ist abgebrochen. Stellen Sie sie wieder
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "Der Editor kennt nur, was im Projekt steht. Ein anderes Programm, zum Beispiel eine Visualisierung, kann eine dieser Adressen trotzdem verwenden."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Flag {flag} von {count} Kommunikationsobjekt einschalten"
+msgstr[1] "Flag {flag} von {count} Kommunikationsobjekten einschalten"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Flag {flag} von {count} Kommunikationsobjekt ausschalten"
+msgstr[1] "Flag {flag} von {count} Kommunikationsobjekten ausschalten"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Priorität von {count} Kommunikationsobjekt auf {value} festlegen"
+msgstr[1] "Priorität von {count} Kommunikationsobjekten auf {value} festlegen"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Priorität von {count} Kommunikationsobjekt zurücksetzen"
+msgstr[1] "Priorität von {count} Kommunikationsobjekten zurücksetzen"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} Kommunikationsobjekt wurde ausgelassen, da sein Flag gesperrt ist."
+msgstr[1] "{count} Kommunikationsobjekte wurden ausgelassen, da ihr Flag gesperrt ist."
