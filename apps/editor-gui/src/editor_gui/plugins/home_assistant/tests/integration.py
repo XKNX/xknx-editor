@@ -33,6 +33,8 @@ class Server:
         sock = web.server_socket(web.WebOptions(port=0, port_given=True))
         assert sock is not None
         self.port: int = sock.getsockname()[1]
+        # The server only listens once its thread runs: until then a connection would be refused.
+        sock.listen()
         self.hub.start(sock)
 
     @property
