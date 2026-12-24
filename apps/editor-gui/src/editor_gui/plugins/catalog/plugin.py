@@ -12,7 +12,7 @@ from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import CatalogPanel
 from editor_gui.plugins.catalog.ui.alternative import AlternativeCatalogPanel
 from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.service import DeviceProduct
+from editor_gui.plugins.project.service import AddedDevices, DeviceProduct
 from editor_gui.settings_model import Setting
 from xknxeditor.prod.errors import ParseError
 from xknxeditor.proj.core.medium import MediumError
@@ -78,6 +78,7 @@ class CatalogPlugin:
             on_add_to_line=lambda product, segment, space: self._on_select(
                 product, space, segment
             ),
+            on_add_several=self._add_several,
             tell_refused=api.tell_refused,
             get_space=lambda: api.project.device_target[1],
             set_space=self._set_space,
@@ -133,9 +134,11 @@ class CatalogPlugin:
         product: ProductSummary,
         space_id: int | None = None,
         segment_id: int | None = None,
+        count: int = 1,
     ) -> None:
         """Add ``product`` to the project (in the space ``space_id``), on the line (segment)
-        ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line."""
+        ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line;
+        ``count`` devices of it."""
         # "Add device" needs a project to add into; without one add_device is a silent no-op, so give
         # explicit feedback instead of the button appearing to do nothing.
         if not self._api.project.is_open:
@@ -148,13 +151,29 @@ class CatalogPlugin:
         # progress dialog, not in the user interface's frames.
         session = self._api.project.download_generation
         self._in_background(
-            lambda: self._load_and_add(product, space_id, segment_id, session)
+            lambda: self._load_and_add(product, space_id, segment_id, session, count),
+            count,
         )
 
-    def _in_background(self, work: Callable[[], None]) -> None:
-        """Run ``work`` behind the progress dialog, or directly without one."""
+    def _add_several(
+        self,
+        product: ProductSummary,
+        segment_id: int | None,
+        space_id: int | None,
+        count: int,
+    ) -> None:
+        self._on_select(product, space_id, segment_id, count)
+
+    def _in_background(self, work: Callable[[], None], count: int) -> None:
+        """Run ``work``, which adds ``count`` devices, behind the progress dialog, or directly
+        without one."""
         if self._api.run_background is not None:
-            self._api.run_background(S.ADDING_DEVICE, work)
+            text = (
+                S.ADDING_DEVICE
+                if count == 1
+                else S.ADDING_DEVICES(count).format(count=count)
+            )
+            self._api.run_background(text, work)
         else:
             work()
 
@@ -171,16 +190,22 @@ class CatalogPlugin:
         space_id: int | None,
         segment_id: int | None,
         session: int,
+        count: int = 1,
     ) -> None:
-        """Load the application program of ``product`` and add the device (see _on_select) to
-        the project of ``session``, not to one opened meanwhile."""
+        """Load the application program of ``product`` and add the device, or ``count`` of them
+        (see _on_select), to the project of ``session``, not to one opened meanwhile."""
 
         def add(app: Application | None, secure: bool | None = None) -> None:
             # The lock keeps the project open while the device is added.
             with self._api.catalog.io_lock:
                 if self._is_open(session):
                     self._add(
-                        product, app, space_id, segment_id, secure_commissioning=secure
+                        product,
+                        app,
+                        space_id,
+                        segment_id,
+                        secure_commissioning=secure,
+                        count=count,
                     )
 
         if product.application_id is None:
@@ -213,8 +238,8 @@ class CatalogPlugin:
                 if self._is_open(session):
                     request(
                         S.CATALOG_ADD_SECURE_PASSWORD,
-                        lambda: self._in_background(lambda: add(app, True)),
-                        lambda: self._in_background(lambda: add(app, False)),
+                        lambda: self._in_background(lambda: add(app, True), count),
+                        lambda: self._in_background(lambda: add(app, False), count),
                     )
 
             self._on_main(ask)
@@ -237,6 +262,7 @@ class CatalogPlugin:
         segment_id: int | None = None,
         *,
         secure_commissioning: bool | None = None,
+        count: int = 1,
     ) -> None:
         # A new device has no name of its own; it shows its product's name until renamed. It
         # goes on the line given, else (added to a space) on the space's Current Line; its hardware
@@ -246,7 +272,24 @@ class CatalogPlugin:
         space_id = _still_there(space_id, self._space_options())
         # The product's name in the product language, where its file has it.
         product_name = self._api.catalog.product_name(product)
+        name = product_name or (app.name if app is not None else "")
         try:
+            if count > 1:
+                added = self._api.project.add_same_devices(
+                    count,
+                    lambda number: S.CATALOG_ADDED(number).format(
+                        count=number, name=name
+                    ),
+                    product_ref_id=product.product_ref_id,
+                    hardware2program_ref_id=product.hardware2program_ref_id,
+                    app=app,
+                    product=DeviceProduct.of(product, product_name),
+                    secure_commissioning=secure_commissioning,
+                    space_id=space_id,
+                    segment_id=segment_id,
+                )
+                self._tell_added(added, count, name)
+                return
             device_id = self._api.project.add_device(
                 product_ref_id=product.product_ref_id,
                 hardware2program_ref_id=product.hardware2program_ref_id,
@@ -277,9 +320,36 @@ class CatalogPlugin:
                         ask(device_id)
 
                 self._on_main(ask_certificate)
-            label = product_name or (app.name if app is not None else "")
-            self._log.info("device added", name=label, id=device_id)
-            self._notify(S.CATALOG_ADD_OK.format(name=label))
+            self._log.info("device added", name=name, id=device_id)
+            self._notify(S.CATALOG_ADD_OK.format(name=name))
+
+    def _tell_added(self, added: AddedDevices, wanted: int, name: str) -> None:
+        """One message for ``wanted`` devices: how many were added and, when it is not all of
+        them, why not. Their certificates are not asked for here, one dialog after the other, but
+        when each device is downloaded."""
+        number = len(added.node_ids)
+        if number == wanted:
+            self._log.info("devices added", name=name, ids=added.node_ids)
+            text = S.CATALOG_ADDED(number).format(count=number, name=name)
+            secure = self._api.project.secure_commissioning_of
+            if self._api.ask_device_certificate is not None and any(
+                secure(node_id) for node_id in added.node_ids
+            ):
+                text = f"{text}\n{S.CATALOG_ADD_CERTIFICATES_LATER}"
+            self._notify(text)
+            return
+        reason = S.CATALOG_ADD_LINE_FULL if added.line_full else added.refused
+        self._log.warning(
+            "not all devices added",
+            name=name,
+            ids=added.node_ids,
+            wanted=wanted,
+            error=reason,
+        )
+        text = S.CATALOG_ADDED_SOME(wanted).format(
+            added=number, count=wanted, name=name
+        )
+        self._api.tell_refused(f"{text}\n{reason}".strip())
 
     def _plan_delete_product(self, product: ProductSummary) -> int | None:
         """Number of open-project devices that deleting ``product`` leaves unloadable, or ``None``

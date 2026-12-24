@@ -339,3 +339,27 @@ msgstr "(tilbydes ikke til download)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Onlinekataloget tilbyder ikke dette produkt til download på noget marked. Indlæs i stedet producentens .knxprod-fil med {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Antal"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Tilføjer {count} enhed…"
+msgstr[1] "Tilføjer {count} enheder…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "{count} enhed tilføjet: {name}"
+msgstr[1] "{count} enheder tilføjet: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "{added} af {count} enhed tilføjet: {name}."
+msgstr[1] "{added} af {count} enheder tilføjet: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "Linjen har ikke flere ledige individuelle adresser."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Der bedes om hver enheds certifikat, når den programmeres."
