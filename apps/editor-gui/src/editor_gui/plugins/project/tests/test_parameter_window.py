@@ -510,7 +510,7 @@ def test_devices_selected_together_are_shown_once_all_are_ready(
     )
     window.device(b).release_dynamic_ui()
     window.select(a, b)
-    assert "editor_tab_params" not in window.rects
+    assert window.shown_fields(a) == set()
     assert not window.device(b).evaluated
     ready.add(b)
     window.frames(2)
