@@ -94,3 +94,16 @@ def test_knxproj_import(service: ProjectService, tmp_path: Path) -> None:
     assert not dest.exists()
     assert _leftovers(tmp_path) == []
     assert not service.is_open
+
+
+def test_a_knxproj_import_tells_how_far_the_product_data_is(
+    service: ProjectService, tmp_path: Path
+) -> None:
+    counted: list[tuple[int, int]] = []
+    shares: list[float] = []
+    service.product_import_progress = lambda done, total: counted.append((done, total))
+    service.product_import_share = shares.append
+    service.import_knxproj(_KNXPROJ, tmp_path / "p.xknx")
+    assert counted == [(1, 1)]
+    assert shares == sorted(shares)
+    assert shares[-1] == 1.0

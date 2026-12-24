@@ -8,7 +8,7 @@ import sys
 import weakref
 from collections import Counter
 from collections.abc import Iterator
-from threading import Event
+from threading import Event, Thread
 from typing import Any
 
 import pytest
@@ -18,7 +18,11 @@ from editor_gui.plugins.project.service import BuildCancelled
 from editor_gui.plugins.project.tests.test_device_snapshots import _project, _service
 from xknxeditor.prod import Application
 from xknxeditor.prod import application as residency
-from xknxeditor.prod.gc_pause import keep_long_lived, release_long_lived
+from xknxeditor.prod.gc_pause import (
+    gc_paused,
+    keep_long_lived,
+    release_long_lived,
+)
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.proj.core.ga_security import ProjectSecurity
 from xknxeditor.proj.models import Device as DeviceRow
@@ -162,5 +166,37 @@ def test_a_model_build_frees_its_copy_and_leaves_the_open_project(
     # The open project keeps its application, and its devices stay out of the collections.
     assert device.app.loaded
     assert not any(o is device for o in gc.get_objects())
+    assert _in_memory() == before
+    proj.close()
+
+
+@pytest.mark.usefixtures("no_automatic_collections")
+def test_a_model_build_frees_its_copy_when_an_application_loads_meanwhile(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The user looks at another device while the model is built."""
+    cat, path, _ids = _project(tmp_path)
+    proj = _service(cat)
+    proj.open(path)
+    _ = proj.devices
+    gc.collect()
+    before = _in_memory()
+    loads: list[int] = []
+
+    def load() -> None:
+        with gc_paused(long_lived=True):
+            loads.append(gc.get_freeze_count())
+
+    def evaluated(_ui: DynamicUI) -> dict[str, tuple[str, str]]:
+        other = Thread(target=load)
+        other.start()
+        other.join()
+        return {}
+
+    monkeypatch.setattr(DynamicUI, "calculate_anew", evaluated)
+    model = proj.capture_model_snapshot()
+    assert model is not None
+    assert model.build(Event()).data["devices"]
+    assert loads
     assert _in_memory() == before
     proj.close()

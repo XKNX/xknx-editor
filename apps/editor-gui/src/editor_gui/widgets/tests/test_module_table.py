@@ -3,6 +3,8 @@ by grouping instance-qualified ParameterRef ids (``…_MD-x_M-y_MI-n_P-p_R-r``).
 
 from __future__ import annotations
 
+import gc
+
 from editor_gui.widgets.module_table import (
     ModuleRow,
     _column_header,
@@ -128,3 +130,17 @@ def test_filter_finds_a_row_by_the_shown_text_of_an_enumeration() -> None:
     row = ModuleRow(index=1, params={"P-1": param})
     assert _row_matches(row, ("switching",))
     assert not _row_matches(row, ("10",))
+
+
+def test_leaves_no_reference_cycles() -> None:
+    """The parameters of a device viewed before are freed without the garbage collector, which
+    may have been told to leave them alone (see xknxeditor.prod.gc_pause)."""
+    tree = _tree()
+    build_module_tables(tree)  # caches of the first use
+    gc.collect()
+    gc.disable()
+    try:
+        assert build_module_tables(tree)
+        assert gc.collect() == 0
+    finally:
+        gc.enable()
