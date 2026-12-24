@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import io
 import os
-import pickle
 import re
 import sqlite3
 import zipfile
@@ -172,9 +171,10 @@ def test_import_of_several_applications(tmp_path: Path) -> None:
         for program_id in programs
     ]
 
-    # One parse cache entry per application XML: the pickled parse of it.
+    # One parse cache entry per application XML: the parse of it.
     entries = {
-        entry.name: pickle.loads(entry.read_bytes()) for entry in cache.glob("ir_*.pkl")
+        entry.name: parse_cache._read_entry(io.BytesIO(entry.read_bytes()))
+        for entry in cache.glob("ir_*.pkl")
     }
     expected: dict[str, object] = {}
     for xml in _xmls():
@@ -222,16 +222,16 @@ def test_catalog_makes_room_before_decoding_an_application(
         assert first is not None and not first.loaded
 
     if cache_hit:
-        unpickle = pickle.load
+        read_entry = parse_cache._read_entry
 
         def load_cache(file):
             decoding()
-            return unpickle(file)
+            return read_entry(file)
 
         def fail_open(*args, **kwargs) -> None:
             raise ArchiveError("cache hit should not validate the archive")
 
-        monkeypatch.setattr(pickle, "load", load_cache)
+        monkeypatch.setattr(parse_cache, "_read_entry", load_cache)
         monkeypatch.setattr(Archive, "__init__", fail_open)
     else:
         read_xml = Archive.get_application_xml

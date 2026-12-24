@@ -664,6 +664,9 @@ msgstr "密码不匹配。"
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "包含 KNX Secure 设备的项目需要密码：它保护项目及其导出文件中的设备密钥。"
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "此项目的历史中仍包含 KNX Secure 设备的密钥。如果没有密码，这些密钥在项目文件中将可被读取。"
+
 msgid "No project log entries"
 msgstr "没有项目日志条目"
 

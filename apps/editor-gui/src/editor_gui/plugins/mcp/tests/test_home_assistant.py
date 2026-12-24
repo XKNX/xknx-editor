@@ -150,6 +150,50 @@ async def test_the_state_and_sending_the_project(
         assert (await _data(client, "home_assistant_status"))["state"] == "failed"
 
 
+async def test_the_question_about_an_older_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+
+    def hold(last_modified: str) -> None:
+        held = {
+            "guid": service.project_guid(),
+            "created_by": CREATED_BY,
+            "last_modified": last_modified,
+        }
+        link.inbox.append({"type": "knx", "loaded": True, "project": held})
+        service.poll()
+
+    async with Client(mcp) as client:
+        with pytest.raises(Exception, match="no project is open"):
+            await client.call_tool("home_assistant_decline_project", {})
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        status = await _data(client, "home_assistant_status")
+        assert status["decision_waiting"] is True and status["state"] == "not_linked"
+        # A version changed after this project, which was never changed.
+        hold("2026-05-01T10:00:00Z")
+        status = await _data(client, "home_assistant_status")
+        assert (status["state"], status["decision_waiting"]) == ("older_copy", True)
+        assert status["opened_last_modified"] == ""
+        assert status["project_in_home_assistant"]["last_modified"] == (
+            "2026-05-01T10:00:00Z"
+        )
+
+        status = await _data(client, "home_assistant_decline_project")
+        assert (status["state"], status["decision_waiting"]) == ("older_copy", False)
+        with pytest.raises(Exception, match="nothing to decide now"):
+            await client.call_tool("home_assistant_decline_project", {})
+        assert link.projects == []
+
+        # Another version there is another question, which can be answered with yes.
+        hold("2026-05-02T10:00:00Z")
+        status = await _data(client, "home_assistant_status")
+        assert (status["state"], status["decision_waiting"]) == ("older_copy", True)
+        status = await _data(client, "home_assistant_use_project")
+        assert (status["state"], status["decision_waiting"]) == ("up_to_date", False)
+        assert len(link.projects) == 1
+
+
 async def test_nothing_is_sent_without_the_knx_integration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

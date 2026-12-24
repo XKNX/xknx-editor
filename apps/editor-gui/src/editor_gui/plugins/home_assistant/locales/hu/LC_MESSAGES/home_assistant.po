@@ -37,6 +37,9 @@ msgstr "Home Assistant: projektadatok előkészítése…"
 msgid "Home Assistant: other project"
 msgstr "Home Assistant: másik projekt"
 
+msgid "Home Assistant: this copy is not sent"
+msgstr "Home Assistant: ez a másolat nem kerül elküldésre"
+
 msgid "Home Assistant: KNX integration not set up"
 msgstr "Home Assistant: a KNX-integráció nincs beállítva"
 
@@ -64,6 +67,9 @@ msgstr "Az automatikus frissítések ki vannak kapcsolva: a Home Assistant menü
 msgid "Home Assistant's KNX integration holds no project."
 msgstr "A Home Assistant KNX-integrációjában nincs projekt."
 
+msgid "This copy is or may be older than the project in Home Assistant, so it is only sent when you decide so: with Update Home Assistant Now in the Home Assistant menu."
+msgstr "Ez a másolat régebbi a Home Assistantban lévő projektnél, vagy régebbi lehet, ezért csak akkor kerül elküldésre, ha Ön így dönt: a Home Assistant menü „Home Assistant frissítése most” parancsával."
+
 msgid "Home Assistant's KNX integration holds the project \"{name}\" ({tool}, {date})."
 msgstr "A Home Assistant KNX-integrációjában a(z) „{name}” projekt található ({tool}, {date})."
 
@@ -81,6 +87,15 @@ msgstr "A Home Assistant KNX-integrációjában még nincs projekt. Legyen a(z) 
 
 msgid "Home Assistant's KNX integration holds the project \"{other}\" ({tool}, {date}). Replace it with \"{name}\"?"
 msgstr "A Home Assistant KNX-integrációjában a(z) „{other}” projekt található ({tool}, {date}). Lecseréli erre: „{name}”?"
+
+msgid "Home Assistant has a newer version of \"{name}\" (last change: {held}). The copy you opened is older (last change: {opened}). Replace the newer version with it?"
+msgstr "A Home Assistantban a(z) „{name}” újabb verziója van (utolsó módosítás: {held}). A megnyitott másolat régebbi (utolsó módosítás: {opened}). Lecseréli vele az újabb verziót?"
+
+msgid "Home Assistant got \"{name}\" from an earlier version of the editor (sent: {held}), which did not say when the project was last changed. The copy you opened may be older (last change: {opened}). Replace the project in Home Assistant with it?"
+msgstr "A Home Assistant a(z) „{name}” projektet a szerkesztő egy korábbi verziójától kapta (elküldve: {held}), amely nem közölte, mikor módosították utoljára a projektet. A megnyitott másolat régebbi lehet (utolsó módosítás: {opened}). Lecseréli vele a Home Assistantban lévő projektet?"
+
+msgid "With Not Now, Home Assistant keeps its version, and changes to this copy are not sent either."
+msgstr "A „Most nem” választásakor a Home Assistant megtartja a saját verzióját, és ennek a másolatnak a módosításai sem kerülnek elküldésre."
 
 msgid "Its group monitor, project view, address pickers and entity suggestions then know this project's group addresses, devices and buildings. Entities, automations and the KNX integration's other settings stay as they are."
 msgstr "A csoportfigyelője, a projektnézete, a címválasztói és az entitásjavaslatai ezután ismerik ennek a projektnek a csoportcímeit, készülékeit és épületeit. Az entitások, az automatizmusok és a KNX-integráció egyéb beállításai változatlanok maradnak."

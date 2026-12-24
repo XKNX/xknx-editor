@@ -554,6 +554,7 @@ class ProjectPlugin:
         ] = {}
         self._generic_candidates: dict[int, list[Device]] = {}
         self._generic_cache_stamp: tuple[int, int, int, str, int] | None = None
+        api.project.subscribe("closing", self._release_project)
         # Pending triton LCD ".prj" import: the open dialog and the device it was started for.
         self._triton_prj_dialog: file_dialogs.OpenFileDialog | None = None
         self._triton_prj_device: Device | None = None
@@ -711,6 +712,7 @@ class ProjectPlugin:
             on_rename=api.project.set_project_name,
             on_set_password=api.project.set_project_password,
             needs_password=api.project.project_needs_password,
+            history_needs_password=api.project.history_needs_password,
             get_certificates=api.project.device_certificate_list,
             on_remove_certificate=api.project.remove_device_certificate,
             on_add_certificate=self._add_project_certificate,
@@ -1736,6 +1738,15 @@ class ProjectPlugin:
         view = self._build_generic_plugin_view(device, show_unfitted, language, memory)
         self._generic_views[key] = (device, memory, view)
         return view
+
+    def _release_project(self) -> None:
+        """Free what was kept of the project that closes: its devices, with their applications,
+        and the help and pictures of its products."""
+        self._generic_sources.clear()
+        self._generic_views.clear()
+        self._generic_candidates.clear()
+        self._baggages.clear()
+        self._memory_preview.release()
 
     def _sync_generic_cache(self) -> str:
         language = product_language()

@@ -664,6 +664,9 @@ msgstr "Hasła nie pasują."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Projekt z urządzeniami KNX Secure wymaga hasła: chroni ono ich klucze w projekcie i w jego eksportach."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Historia tego projektu nadal zawiera klucze urządzeń KNX Secure. Bez hasła można by je odczytać w pliku projektu."
+
 msgid "No project log entries"
 msgstr "Brak wpisów w dzienniku projektu"
 
