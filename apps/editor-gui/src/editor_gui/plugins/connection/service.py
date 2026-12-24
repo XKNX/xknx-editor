@@ -2155,7 +2155,9 @@ class ConnectionService(ConnectionStateMonitor):
             self._refuse_busy(device=device.name)
             return None
         app_id = getattr(getattr(device, "app", None), "id", None)
-        seed_cap = learned_memory_cap(app_id)
+        couplers = self._route_couplers(device)
+        frame_path = self._frame_path(device, couplers)
+        seed_cap = learned_memory_cap(app_id, frame_path)
         if seed_cap is not None:
             self._log.info(
                 "Using learned memory-service cap",
@@ -2194,7 +2196,7 @@ class ConnectionService(ConnectionStateMonitor):
                 access_key=self._access_key(),
                 in_programming_mode=in_programming_mode,
                 waiting=waiting,
-                route_couplers=self._route_couplers(device),
+                route_couplers=couplers,
                 rf_domain_address=self._rf_domain_address(device),
                 rf_interface_domain=self._interface_domain_address(device) is not None,
                 ip_domain_address=ip_domain[0],
@@ -2208,7 +2210,12 @@ class ConnectionService(ConnectionStateMonitor):
         if future is not None:
             future.add_done_callback(self._log_program_result)
             future.add_done_callback(
-                functools.partial(self._remember_memory_cap, application_id=app_id)
+                functools.partial(
+                    self._remember_memory_cap,
+                    application_id=app_id,
+                    path=frame_path,
+                    started=seed_cap,
+                )
             )
             if device.individual_address == self.interface_address:
                 future.add_done_callback(self._reopen_after_interface_download)
@@ -2232,26 +2239,57 @@ class ConnectionService(ConnectionStateMonitor):
 
         return run
 
+    def _frame_path(
+        self, device: Device, couplers: Sequence[IndividualAddress]
+    ) -> str | None:
+        """The path of a download's frames to ``device``: the interface, the project's
+        ``couplers`` between them, and the lines at both ends. ``None`` when the interface is
+        not known."""
+        link = self.link_info
+        if link is None or not device.individual_address:
+            return None
+        # A USB interface's device path may change with each start.
+        interface = link.name if link.connector == "Usb" else f"{link.host}:{link.port}"
+        own = self._connected_xknx.current_address
+        target = IndividualAddress(device.individual_address)
+        return " > ".join(
+            [
+                f"{link.connector} {interface}",
+                f"{own.area}.{own.main}",
+                *map(str, couplers),
+                f"{target.area}.{target.main}",
+            ]
+        )
+
     def _remember_memory_cap(
-        self, future: Future[Any], *, application_id: str | None
+        self,
+        future: Future[Any],
+        *,
+        application_id: str | None,
+        path: str | None,
+        started: int | None,
     ) -> None:
-        """Persist the memory-service cap a successful download settled on, so the next
-        download of the same application seeds it and skips the discovery retry."""
+        """Note the memory-service cap a successful download settled on: once the next one over
+        the same path finds one too, later ones start with it and skip the discovery retry."""
         if future.cancelled() or future.exception() is not None:
             return
-        result = future.result()
-        cap = getattr(result, "memory_service_count", None)
-        if cap is None or application_id is None:
-            return
-        from editor_gui.memory_cap_cache import learned_memory_cap, remember_memory_cap
+        from editor_gui.memory_cap_cache import note_download
 
-        if learned_memory_cap(application_id) == cap:
+        result = future.result()
+        cap = note_download(
+            application_id,
+            path,
+            started=started,
+            used=getattr(result, "memory_service_count", None),
+            longest_frame=getattr(result, "longest_frame", 0),
+        )
+        if cap is None:
             return
-        remember_memory_cap(application_id, cap)
         self._log.info(
-            "Learned memory-service cap; later downloads of this application skip the "
-            "discovery retry",
+            "Learned memory-service cap; later downloads of this application over the same "
+            "path skip the discovery retry",
             application=application_id,
+            path=path,
             cap=cap,
         )
 

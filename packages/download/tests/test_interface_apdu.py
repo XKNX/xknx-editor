@@ -130,8 +130,14 @@ class _Runner:
 
     async def preflight(self, read_more: object = None) -> str:
         if self.kwargs["memory_service_count"] is None:
-            raise MemoryReadNotAnswered("no response to a 63-octet read")
+            raise MemoryReadNotAnswered("no response to a 52-octet read")
         return "report"
+
+    lost_frame = 55
+
+    def shorter_memory_service_count(self, lost: int) -> int | None:
+        assert lost == self.lost_frame
+        return 15
 
 
 class _Manager:
