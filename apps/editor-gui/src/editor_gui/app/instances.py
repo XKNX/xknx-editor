@@ -409,6 +409,16 @@ class InstancesMixin(Declared):
             # Asked again while it waits for the tasks: it does not any longer.
             self._ending_since = float("-inf")
             return
+        if (
+            how != "now"
+            and self._exit_requested
+            and self._programming_led_left_on() is None
+            and self._connection_service.stop_programming_led() is not None
+        ):
+            # The question was not about the programming LED yet: it is now.
+            if hub.show_page is not None:
+                hub.show_page()
+            return
         # The second click on Stop answers the question the first one asked.
         if how == "now" or self._exit_requested:
             update = self._take_finish_update()
@@ -422,8 +432,8 @@ class InstancesMixin(Declared):
 
     def render_exit_modal(self) -> None:
         """The question before an exit that would cut bus operations or tasks off or leave a
-        programming LED on, until it is answered or none of that is so any more; then, after Exit Anyway, what is waited for.
-        Called after the app's windows and at the end of every dialog (``dialog.nested_content``):
+        programming LED on, until it is answered or none of that is so any more; then, after Exit
+        Anyway, what is waited for. Called after the app's windows and at the end of every dialog (``dialog.nested_content``):
         it opens inside the topmost one, which stays open below it."""
         self._take_web_exit_request()
         self._go_on_ending()

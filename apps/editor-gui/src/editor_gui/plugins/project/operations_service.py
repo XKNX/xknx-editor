@@ -214,7 +214,9 @@ class OperationsService:
         led = api.connection.programming_led
         led.on_expired = lambda: self._on_main_thread(self._programming_led_due)
         led.on_unconfirmed = self._programming_led_unconfirmed
-        api.connection.add_connected_listener(self._programming_led_reachable)
+        api.connection.add_connected_listener(
+            lambda: self._on_main_thread(self._programming_led_connected)
+        )
         api.connection.add_link_state_listener(
             lambda up: self._programming_led_reachable() if up else None
         )
@@ -592,7 +594,7 @@ class OperationsService:
             return conn.switch_programming_led_off()
 
         item = QueueItem(
-            node_id=led.node_id,
+            node_id=led.node_id or 0,
             address=led.address,
             name=led.name,
             scope=None,
@@ -654,6 +656,12 @@ class OperationsService:
             conn.expire_programming_led()
         elif not led.unconfirmed:
             conn.programming_led.give_up()
+
+    def _programming_led_connected(self) -> None:
+        # Not before the operation the connection was opened for: that would find the bus taken.
+        # A download switches the LED off itself.
+        if not self._api.connection.connected_for_operations():
+            self._programming_led_reachable()
 
     def _programming_led_reachable(self) -> None:
         led = self._api.connection.programming_led.led
@@ -1650,7 +1658,7 @@ class OperationsService:
         before the project or the editor closes. It never keeps them from closing, and waits only
         for a short time (see :data:`editor_gui.identifying.STOP_TIMEOUT`)."""
         self.stop_programming_led()
-        self._api.connection.programming_led.forget()
+        self._api.connection.programming_led.project_closed()
         try:
             failed = self._api.connection.identifying.stop_all(
                 self._api.connection, self._api.project.find_device_by_node_id

@@ -14,9 +14,11 @@ from typing import Any
 
 import pytest
 from xknx import XKNX
+from xknx.exceptions import ManagementConnectionError
 
 from editor_gui import programming, programming_led
 from editor_gui import settings as app_settings
+from editor_gui.plugins.connection import service
 from editor_gui.plugins.connection.service import LinkInfo, LocalDevice
 from editor_gui.plugins.connection.tests.led_bus import LedBus, LedDevice, no_pauses
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
@@ -185,7 +187,9 @@ def test_a_device_that_does_not_answer_holds_nothing_up_and_is_named(
     editor.main.drain()
     (told,) = editor.told
     assert _FIRST in told
-    assert editor.led is None
+    # Its device may take an address in the next project, where the id may be another device's.
+    led = editor.led
+    assert led is not None and led.unconfirmed and led.node_id is None
 
 
 @pytest.mark.parametrize("reason", ["no connection", "link lost", "writes blocked"])
@@ -205,7 +209,7 @@ def test_closing_without_a_way_to_the_device_tells_at_once(
     editor.main.drain()
     (told,) = editor.told
     assert _FIRST in told
-    assert editor.led is None
+    assert editor.led is not None and editor.led.unconfirmed
 
 
 def _expire(editor: LedEditor, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -518,3 +522,86 @@ def test_a_reset_device_has_nothing_to_switch_off(editor: LedEditor) -> None:
     assert editor.led is not None
     editor.connection.programming_led.forget(_FIRST)
     assert editor.led is None
+
+
+def test_a_device_left_on_takes_no_address_of_the_next_project(
+    editor: LedEditor,
+) -> None:
+    editor.lit(editor.first)
+    editor.at_first.silent = True
+    editor.project.close()
+    device = editor.new_project("next", "1.1.40")
+    item = _program(editor, device, DownloadScope.INDIVIDUAL_ADDRESS)
+    editor.finish(item)
+    assert item.state is OperationState.FAILED
+    assert _FIRST in (item.message or "")
+    assert str(editor.at_first.address) == _FIRST
+    # Reachable again, it goes off and the download waits for the button.
+    editor.at_first.silent = False
+    item = _program(editor, device, DownloadScope.INDIVIDUAL_ADDRESS)
+    editor.until(lambda: item.waiting_for_button)
+    assert editor.leds.lit == [] and editor.led is None
+    editor.operations.cancel(item)
+    editor.finish(item)
+
+
+def test_in_the_next_project_the_led_is_known_by_its_address(editor: LedEditor) -> None:
+    editor.lit(editor.first)
+    editor.at_first.silent = True
+    editor.project.close()
+    editor.at_first.silent = False
+    other = editor.new_project("next", "1.1.40")
+    same = editor.add_gateway(_FIRST)
+    led = editor.led
+    assert led is not None
+    assert not led.is_at(other) and led.is_at(same)
+    assert editor.switch(same, on=False).state is OperationState.FINISHED
+    assert editor.leds.lit == [] and editor.led is None
+
+
+def test_a_scan_that_fails_blocks_only_the_first_attempt(
+    editor: LedEditor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scan(_address: str) -> bool:
+        raise ManagementConnectionError("the coupler 1.1.0 does not answer")
+
+    monkeypatch.setattr(service, "scans_with", lambda _xknx: scan)
+    editor.lit(editor.first)
+    editor.leds.devices.remove(editor.at_first)
+    item = editor.switch(editor.second)
+    assert item.state is OperationState.FAILED
+    label = f"{_FIRST} {editor.first.name}"
+    assert (item.message or "").startswith(
+        S.PROGRAMMING_LED_CHECK_FIRST.format(device=label)
+    )
+    assert editor.switch(editor.second).state is OperationState.FINISHED
+
+
+@pytest.mark.parametrize("in_programming_mode", [False, True])
+def test_on_another_bus_a_download_switches_nothing_off(
+    editor: LedEditor, in_programming_mode: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The device at the address there is another one, unless it is the same bus after all."""
+    started: list[bool] = []
+
+    async def download(*_: Any, **__: Any) -> None:
+        started.append(True)
+
+    monkeypatch.setattr(programming, "download_device", download)
+    editor.connection.link_info = LinkInfo("A", "192.0.2.1", 3671, "IpTunneling")
+    editor.lit(editor.first)
+    editor.connection.link_info = LinkInfo("B", "192.0.2.2", 3671, "IpTunneling")
+    editor.at_first.lit = in_programming_mode
+    future = editor.connection.program_device(
+        editor.second, DownloadScope.APPLICATION, without_plugin=True
+    )
+    assert future is not None
+    error = future.exception(_WAIT)
+    assert editor.leds.events == []
+    # The LED on the other bus is still on.
+    assert editor.led is not None and editor.led.unconfirmed
+    if in_programming_mode:
+        assert isinstance(error, programming_led.ProgrammingLedStillOn)
+        assert not started
+    else:
+        assert error is None and started

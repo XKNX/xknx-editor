@@ -1477,7 +1477,7 @@ class ConnectionService(ConnectionStateMonitor):
             device.display_name,
             address,
             self._security_for(device),
-            link=self.link_info.target if self.link_info is not None else None,
+            link=self._link,
         )
         if not self.begin_operation("programming_led_on", address):
             self._log.warning("A bus operation is already running", device=device.name)
@@ -1551,11 +1551,20 @@ class ConnectionService(ConnectionStateMonitor):
 
         return switches_with(self._connected_xknx, master, self._access_key())
 
+    @property
+    def _link(self) -> object:
+        """The interface connected to, to tell whether it is still the same one."""
+        return self.link_info.target if self.link_info is not None else None
+
     async def _with_led_off[T](
-        self, operation: Coroutine[Any, Any, T], switch: Switch, scan: Scan
+        self,
+        operation: Coroutine[Any, Any, T],
+        switch: Switch,
+        scan: Scan,
+        link: object,
     ) -> T:
         try:
-            async with self.programming_led.off_during(switch, scan):
+            async with self.programming_led.off_during(switch, scan, link):
                 return await operation
         finally:
             # Not started when the LED stayed on; else it has ended.
@@ -1568,7 +1577,10 @@ class ConnectionService(ConnectionStateMonitor):
         whose programming LED the editor left on would take it."""
         future = self.run_async(
             self._with_led_off(
-                operation, self._led_switch(), scans_with(self._connected_xknx)
+                operation,
+                self._led_switch(),
+                scans_with(self._connected_xknx),
+                self._link,
             )
         )
         if future is None:
@@ -1594,6 +1606,13 @@ class ConnectionService(ConnectionStateMonitor):
         if connector is not None:
             connector.submit(connector.release)
 
+    def connected_for_operations(self) -> bool:
+        """Whether the connection is opened for operations, also while they still wait for it."""
+        connector = self.operation_connector
+        return bool(self._connected_operations) or (
+            connector is not None and connector.opened_for_operations()
+        )
+
     def expire_programming_led(self) -> None:
         """Switch the LED off that was on for its time, also while another operation runs or
         waits."""
@@ -1609,12 +1628,11 @@ class ConnectionService(ConnectionStateMonitor):
         when that is the one it was switched on through. On another one the address may be
         another device's."""
         led = self.programming_led.led
-        link = self.link_info.target if self.link_info is not None else None
         return (
             self._xknx is not None
             and not self.interrupted
             and not self.writes_blocked()
-            and (led is None or led.link == link)
+            and (led is None or led.link == self._link)
         )
 
     def stop_programming_led_first(self) -> Coroutine[Any, Any, None] | None:

@@ -30,7 +30,7 @@ def programming_led_button(
 ) -> None:
     """Switches the device's LED on, or off again while the editor has it on."""
     led = actions.current()
-    on = led is not None and led.node_id == device.node_id
+    on = led is not None and led.is_at(device)
     label = S.BTN_PROGRAMMING_LED_OFF if on else S.BTN_PROGRAMMING_LED_ON
     refusal = None if on else actions.refusal(device)
     if not first:
@@ -49,7 +49,7 @@ def programming_led_button(
 def programming_led_state(actions: ProgrammingLedActions, device: Device) -> None:
     """Says that the device's LED is on, and for how long yet."""
     led = actions.current()
-    if led is None or led.node_id != device.node_id:
+    if led is None or not led.is_at(device):
         return
     if led.unconfirmed:
         text = S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)

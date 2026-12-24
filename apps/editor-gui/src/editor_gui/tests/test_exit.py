@@ -13,7 +13,7 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import main, web
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
@@ -344,3 +344,34 @@ def test_exit_anyway_during_an_operation_asks_about_the_programming_led_too(
     assert not runner_params.app_shall_exit and len(_open_dialogs()) == 1
     _frames(app, 1)
     assert runner_params.app_shall_exit and _open_dialogs() == []
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("how", ["ask", "now"])
+def test_stopping_the_browser_ui_asks_about_the_programming_led_too(
+    how: str, runner_params: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hub = SimpleNamespace(exit_request="", pages=0)
+
+    def show_page() -> None:
+        hub.pages += 1
+
+    hub.show_page = show_page
+    monkeypatch.setattr(web, "active_hub", hub)
+    app = _App()
+    app.wait_for_download()
+    attempts = _led_on(app, monkeypatch, answers=False)
+    _click(monkeypatch, None)
+    hub.exit_request = "ask"
+    _frames(app)
+    assert attempts == [] and hub.pages == 1
+    hub.exit_request = how
+    _frames(app)
+    if how == "ask":
+        # Stop once more answers the question about the operations, not the one about the LED.
+        assert attempts == [False] and hub.pages == 2
+        assert not runner_params.app_shall_exit
+        hub.exit_request = "ask"
+        _frames(app)
+    # A signal does not wait for answers.
+    assert runner_params.app_shall_exit

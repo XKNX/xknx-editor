@@ -12,7 +12,7 @@ import pytest
 from imgui_bundle import imgui
 from xknx import XKNX
 
-from editor_gui import programming_led
+from editor_gui import programming, programming_led
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionState, _OperationConnector
@@ -24,6 +24,7 @@ from editor_gui.plugins.project.ui.programming_led import (
     programming_led_button,
     programming_led_state,
 )
+from xknxeditor.download.scope import DownloadScope
 
 from ._clicks import Clicks
 from .gira_dali_window import imgui_screen
@@ -50,6 +51,11 @@ class _LedOnline(_Online):
         self.plugin._interface = self.leds
         self.connection.set_connection(xknx, self.loop)
         self.plugin._state = ConnectionState.CONNECTED
+
+    async def _connect_async(self, reopen: bool = False) -> None:
+        await super()._connect_async(reopen)
+        # As the plugin does, before the operation it connected for starts.
+        self.connection.dispatch_connected()
 
     @property
     def bus_events(self) -> list[object]:
@@ -179,6 +185,42 @@ def test_a_first_attempt_that_fails_closes_the_connection(editor: _LedOnline) ->
     editor.finish(editor.queue_on(device))
     editor.until(lambda: editor.closed)
     assert editor.plugin._operation_users == 0
+
+
+def test_a_connection_opened_for_a_download_is_left_to_it(
+    editor: _LedOnline, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Switching the LED off again at the connect would take the bus before the download."""
+    lit_at_start: list[bool] = []
+
+    async def download(*_: Any, **__: Any) -> None:
+        assert editor.leds is not None
+        lit_at_start.append(editor.leds.devices[0].lit)
+
+    monkeypatch.setattr(programming, "download_device", download)
+    editor.lit()
+    other = editor.add_gateway("1.1.31")
+    editor.connection.dispatch_link_state(False)
+    editor.plugin.disconnect()
+    editor.until(lambda: editor.plugin.state is ConnectionState.DISCONNECTED)
+    editor.connection.dispatch_link_state(True)
+    editor.bus_events.clear()
+    beside: list[bool] = []
+    monkeypatch.setattr(
+        editor.connection, "expire_programming_led", lambda: beside.append(True)
+    )
+    editor.connection.operation_connector = _OperationConnector(editor.plugin)
+    future = editor.connection.program_device(
+        other, DownloadScope.APPLICATION, without_plugin=True
+    )
+    assert future is not None
+    editor.until(lambda: editor.plugin._select_open)
+    editor.plugin._connect_for_operation("Interface", "127.0.0.1", None)
+    editor.until(future.done)
+    assert future.exception() is None
+    assert lit_at_start == [False]
+    assert _led(editor) is None
+    assert beside == []
 
 
 # The button in the device view

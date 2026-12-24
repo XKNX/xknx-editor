@@ -702,7 +702,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``programming_led`` {node_id, address, name, seconds_left, unconfirmed} is the device whose
         programming LED the editor has switched on (connection_switch_programming_led), else null.
         ``unconfirmed`` true: the device did not confirm that its LED went off, so it may still be
-        in programming mode; tell the user which device it is."""
+        in programming mode; tell the user which device it is. ``node_id`` is null when that was in
+        a project closed since."""
         return ctx.run_on_ui(_status)
 
     def _programming_led() -> dict[str, Any] | None:
@@ -1846,7 +1847,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def noted() -> bool:
             led = service.programming_led.led
-            return led is not None and led.node_id == device.node_id
+            return led is not None and led.is_at(device)
 
         if on or noted():
             kind = "programming_led_on" if on else "programming_led_off"

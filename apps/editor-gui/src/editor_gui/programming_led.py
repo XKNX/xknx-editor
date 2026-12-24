@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from xknx import XKNX
 
+    from editor_gui.device import Device
     from editor_gui.plugins.connection.service import ConnectionService
     from xknxeditor.download.data_secure import DeviceSecurity
     from xknxeditor.prod import MasterData
@@ -64,7 +65,8 @@ class Led:
     """The device whose LED is on, as it was when it was switched on: the project may change its
     address or key, or lose it, before the LED goes off."""
 
-    node_id: int
+    # None once its project is closed: the id may be another device's in the next one.
+    node_id: int | None
     name: str
     address: str
     security: DeviceSecurity | None = None
@@ -75,6 +77,13 @@ class Led:
     until: float = 0.0
     # The device did not confirm that the LED went off (or on): it may be on.
     unconfirmed: bool = False
+
+    def is_at(self, device: Device) -> bool:
+        """Whether ``device`` of the open project is the one: by its address when the LED was
+        switched on in another project."""
+        if self.node_id is None:
+            return self.address == device.individual_address
+        return self.node_id == device.node_id
 
     @property
     def label(self) -> str:
@@ -145,11 +154,18 @@ class ProgrammingLed:
             self.on_unconfirmed(led)
 
     def forget(self, address: str | None = None) -> None:
-        """Nothing is left to switch off: the project is closed, or the device at ``address``
-        was reset."""
+        """Nothing is left to switch off, e.g. as the device at ``address`` was reset."""
         if self._led is not None and address in (None, self._led.address):
             self._led = None
             self.on_change()
+
+    def project_closed(self) -> None:
+        """An LED that could not be switched off stays noted: its device would take an address
+        that is assigned in the next project."""
+        if self._led is not None and not self._led.unconfirmed:
+            self.give_up()
+        if self._led is not None:
+            self._led = replace(self._led, node_id=None)
 
     async def switch_on(
         self, led: Led, switch: Switch, scan: Scan, *, stops: int
@@ -160,7 +176,7 @@ class ProgrammingLed:
         try:
             async with self._lock:
                 if self._led is not None and self._led.address != led.address:
-                    await self._off_first(switch, scan)
+                    await self._off_first(switch, scan, led.link)
                 led = replace(led, until=time.monotonic() + ON_SECONDS)
                 noted = False
 
@@ -210,25 +226,43 @@ class ProgrammingLed:
         self._note(None)
 
     @asynccontextmanager
-    async def off_during(self, switch: Switch, scan: Scan) -> AsyncGenerator[None]:
-        """For what may assign an individual address: the LED is off before and stays off."""
+    async def off_during(
+        self, switch: Switch, scan: Scan, link: object
+    ) -> AsyncGenerator[None]:
+        """For what may assign an individual address through the connection ``link``: the LED is
+        off before and stays off."""
         async with self._lock:
-            await self._off_first(switch, scan)
+            await self._off_first(switch, scan, link)
             yield
 
-    async def _off_first(self, switch: Switch, scan: Scan) -> None:
+    async def _off_first(self, switch: Switch, scan: Scan, link: object) -> None:
         """Switch the LED off. When the device does not answer, the user has to look at it first;
         asked again, that keeps nothing from starting unless the device reports itself in
-        programming mode after all."""
+        programming mode after all.
+
+        Through another connection than its own nothing is switched, as the address may be another
+        device's there. The LED stays noted then."""
         led = self._led
         if led is None:
             return
+        elsewhere = led.link != link
+        error: Exception | None = None
+        if not elsewhere:
+            try:
+                await self._off(switch)
+                return
+            except Exception as exc:
+                error = exc
+        elif not led.unconfirmed:
+            self.give_up()
         try:
-            await self._off(switch)
-        except Exception as exc:
             answers = await scan(led.address)
-            if answers or not led.unconfirmed:
-                raise ProgrammingLedStillOn(led.label, answers=answers) from exc
+        except Exception:
+            # E.g. a coupler on the way that does not answer.
+            answers = False
+        if answers or not (led.unconfirmed or elsewhere):
+            raise ProgrammingLedStillOn(led.label, answers=answers) from error
+        if not elsewhere:
             self._note(None)
 
     async def stop(self, connection: ConnectionService, switch: Switch) -> None:
