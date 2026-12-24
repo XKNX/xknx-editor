@@ -324,6 +324,19 @@ def test_the_device_before_is_still_installed(project: Any) -> None:
     assert project.device_keys(device).loaded_tool_key == key
 
 
+def test_a_device_reached_with_a_key_it_may_have_taken_has_that_one(
+    project: Any,
+) -> None:
+    device = _secured(project)
+    project.set_secure_commissioning(device, False)
+    project.set_secure_commissioning(device, True)
+    sent = project.device_keys(device).tool_key
+    project.set_tool_key_unconfirmed(device, sent)
+    project.set_secure_commissioning(device, False)
+    assert len(_taken_over(project, device, key=sent)) == 1
+    assert project.device_keys(device).held == (sent,)
+
+
 @pytest.mark.parametrize("reached", [False, True])
 @pytest.mark.parametrize("other_secured", [False, True])
 def test_another_secured_device_of_the_project_is_not_taken_over(

@@ -278,6 +278,7 @@ def test_an_interruption_is_not_recorded_for_another_project() -> None:
 
 
 def test_closing_the_project_during_a_download_records_the_interruption() -> None:
+    """It goes on, so whether the device takes its new Tool Key is open, however far it is."""
     service, project, connection = _setup()
     connection.program_device.return_value = Future[Any]()
     service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
@@ -286,10 +287,38 @@ def test_closing_the_project_during_a_download_records_the_interruption() -> Non
         7,
         "full",
         medium_config=False,
-        tool_key=None,
+        tool_key=project.download_tool_key.return_value,
         tool_key_loaded=False,
-        tool_key_sent=False,
+        tool_key_sent=True,
     )
+
+
+@pytest.mark.parametrize("writable", [True, False])
+def test_closing_the_project_right_after_a_download_records_how_it_ended(
+    writable: bool,
+) -> None:
+    """The project closes before the UI thread has taken the result."""
+    service, project, connection = _setup()
+    project.serial_to_find_ip.return_value = None
+    submitted: list[Any] = []
+    service.program_queue._submit = submitted.append  # pyright: ignore[reportPrivateUsage]
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    result = DownloadResult(tool_key_loaded=True, secured=True)
+    if not writable:
+        project.record_download.side_effect = OSError("disk full")
+    future.set_result(result)
+    _close(project)
+    project.record_interrupted_download.assert_not_called()
+    project.record_download.assert_called_once()
+    project.record_secure_download.assert_called_once_with(
+        project.devices[0], result, project.download_tool_key.return_value
+    )
+    # The queue takes the result now, which is not recorded again.
+    submitted.pop()()
+    project.record_download.assert_called_once()
+    assert item is not None and item.state is OperationState.FINISHED
 
 
 def test_the_project_closes_when_the_interruption_cannot_be_recorded() -> None:

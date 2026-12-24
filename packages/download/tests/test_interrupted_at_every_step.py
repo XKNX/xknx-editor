@@ -298,8 +298,11 @@ async def test_a_device_is_reached_after_a_disturbed_secure_commissioning(
     disturbance: _Disturbance,
 ) -> None:
     undisturbed = _SecureDevice()
-    assert (await _secure(undisturbed, _FIRST_KEY, None)).tool_key_loaded
-    assert undisturbed.key == _FIRST_KEY
+    result = await _secure(undisturbed, _FIRST_KEY, None)
+    assert result.tool_key_loaded
+    assert undisturbed.key == result.answered_key == _FIRST_KEY
+    # The result may be logged.
+    assert repr(_FIRST_KEY) not in repr(result)
     locked_out: list[str] = []
     for step in range(1, undisturbed.count + 1):
         device = _SecureDevice(step, disturbance)

@@ -132,6 +132,9 @@ class DownloadResult:
     # Whether the device uses the Tool Key the download was given, at its end (secure
     # commissioning wrote it, or the device already had it).
     tool_key_loaded: bool = False
+    # The key the device answered to in a secured download. Not in the text of the result, which
+    # may be logged.
+    answered_key: bytes | None = field(default=None, repr=False)
     # The device's next Sequence Number Sending at the end of a secured download.
     sequence_number: int | None = None
     # Whether the download ran over a secured connection.
@@ -1374,6 +1377,7 @@ async def download(
         else None,
         tool_key_loaded=tool_key is not None
         and getattr(manager, "active_key", None) == tool_key,
+        answered_key=getattr(manager, "active_key", None),
         sequence_number=getattr(manager, "device_sequence_number", None),
         secured=security is not None,
         memory_service_count=used_memory_cap,
