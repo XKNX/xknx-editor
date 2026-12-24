@@ -126,6 +126,7 @@ class Declared:
         _loading_lock: threading.Lock
         _log: Logger
         _read_only: bool
+        _refuse_removed_links: bool
         _filter_table_writers: dict[str, bool]
         _model_snapshot: bool
         _mdt_firmware_reads: dict[int, tuple[FirmwareReadTarget, FirmwareInfo, str]]

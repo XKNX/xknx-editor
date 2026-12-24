@@ -1365,8 +1365,8 @@ class ProjectPlugin:
             functools.partial(
                 self.handle_param_change, raise_on_error=True, tell_removed_links=True
             ),
-            self.add_plugin_collection_item,
-            self.remove_plugin_collection_item,
+            functools.partial(self.add_plugin_collection_item, raise_on_error=True),
+            functools.partial(self.remove_plugin_collection_item, raise_on_error=True),
             self._handle_program_dca,
             _on_setup_display=self._handle_setup_display,
             _on_import_prj=self._handle_import_prj,
@@ -1377,6 +1377,7 @@ class ProjectPlugin:
             ),
             _generation=lambda: api.project.generation,
             _revision=lambda: api.project.revision,
+            _refuse_links=api.project.refuse_removed_links,
             _mapping_for=api.project.plugin_mapping,
             _sections_for=api.project.plugin_sections,
             _e64_write=api.project.edit_e64pro,
@@ -1882,9 +1883,12 @@ class ProjectPlugin:
         binding: "CollectionBinding",
         type_id: str,
         name: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         """Generic Add dispatcher. Picks the vendor-specific writer based on the active
-        row's ref_id prefix (``siemens_blob:`` for N141/03 today)."""
+        row's ref_id prefix (``siemens_blob:`` for N141/03 today). ``raise_on_error``: raise
+        ``ValueError`` with the reason when it is refused."""
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
             add_item,
@@ -1908,6 +1912,8 @@ class ProjectPlugin:
         try:
             data = add_item(entry.data, binding, type_id, name)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "add collection item rejected",
                 plugin="project",
@@ -1931,6 +1937,8 @@ class ProjectPlugin:
         device: "Device",
         binding: "CollectionBinding",
         item_id: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
@@ -1955,6 +1963,8 @@ class ProjectPlugin:
         try:
             data = remove_item(entry.data, binding, item_id)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "remove collection item rejected",
                 plugin="project",
@@ -2915,7 +2925,9 @@ class ProjectPlugin:
                 )
             return
         if param_id.startswith("siemens_blob:"):
-            self._apply_siemens_blob_edit(device, param_id, new_value)
+            self._apply_siemens_blob_edit(
+                device, param_id, new_value, raise_on_error=raise_on_error
+            )
             return
         if param_id.startswith("dali_backup:"):
             try:
@@ -2983,7 +2995,12 @@ class ProjectPlugin:
         show("\n".join(lines))
 
     def _apply_siemens_blob_edit(
-        self, device: "Device", ref_id: str, new_value: str
+        self,
+        device: "Device",
+        ref_id: str,
+        new_value: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
@@ -3006,6 +3023,8 @@ class ProjectPlugin:
         try:
             new_blob = apply_edit(entry.data, ref_id, new_value)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "siemens blob edit rejected",
                 plugin="project",
