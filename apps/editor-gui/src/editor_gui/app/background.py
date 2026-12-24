@@ -88,7 +88,10 @@ class BackgroundMixin(Declared):
         else:
             idling.fps_idle = progress_fps() if self._progress_running else _FPS_IDLE
         if self._progress_requested:
-            imgui.open_popup(S.PROGRESS_TITLE)
+            # Not for a task already over: the window would take the place of its result, which
+            # can have opened in the frame the task was started in.
+            if self._progress_running:
+                imgui.open_popup(S.PROGRESS_TITLE)
             self._progress_requested = False
         # Keep auto-resize (height fits content) but enforce a comfortable minimum width so long
         # device names in the status line don't wrap into a cramped, tall popup; on a phone no
