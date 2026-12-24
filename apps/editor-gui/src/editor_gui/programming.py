@@ -9,6 +9,8 @@ editor shows.
 from __future__ import annotations
 
 import contextlib
+import functools
+import logging
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
@@ -48,8 +50,12 @@ if TYPE_CHECKING:
         PropertyDiff,
         SegmentDiff,
     )
+    from xknxeditor.download.programmer import DeviceProgrammer
     from xknxeditor.prod import Application, MasterData
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
+
+
+logger = logging.getLogger(__name__)
 
 
 class DeviceProgrammingError(RuntimeError):
@@ -275,7 +281,7 @@ async def scan_programming_mode_devices(
     return results
 
 
-def _segment_keys(device: Device, ui: DynamicUI) -> dict[str, int]:
+def segment_keys(device: Device, ui: DynamicUI) -> dict[str, int]:
     """The ``memory_key`` of the first octet of each of the device's code segments; the key of
     a further octet is that much higher."""
     code = device.app.program.static.code if device.app is not None else None
@@ -312,7 +318,7 @@ def runtime_managed_addresses(device: Device) -> set[int]:
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
 
     indexer = ApplicationIndexer(device.app.program)
-    keys = _segment_keys(device, ui)
+    keys = segment_keys(device, ui)
     addresses: set[int] = set(coupler_status_bytes(device_mask_version(device.app)))
     # A reference's own access goes before its parameter's.
     settable = {
@@ -347,7 +353,7 @@ def parameter_driven_bits(device: Device) -> dict[int, int]:
     ui = device.dynamic_ui
     if ui is None:
         return {}
-    keys = _segment_keys(device, ui)
+    keys = segment_keys(device, ui)
     driven: dict[int, int] = {}
     for segment_id, mask in ui.written_bit_mask().items():
         key = keys.get(segment_id)
@@ -595,6 +601,46 @@ async def _route_limited(
     return min(known, default=None)
 
 
+async def with_device_tables(
+    application: Application,
+    connect: Callable[[], Awaitable[DeviceProgrammer]],
+    report: PreflightReport,
+) -> PreflightReport:
+    """``report`` with the group addresses and links the device holds, read when its group
+    tables differ: the report has no more of them than the download writes, so what the device
+    has more is not in it. Unchanged when they cannot be read: the test is done, and does not
+    fail for it."""
+    from xknxeditor.download.tables import GroupLink, GroupTableContents
+    from xknxeditor.recover.read_config import read_group_communication
+
+    if not any(
+        i in segment.table_bytes
+        for segment in report.changed_segments
+        for changed in segment.changed_ranges
+        for i in range(changed.start, changed.start + changed.length)
+    ):
+        return report
+    try:
+        read = await read_group_communication(
+            await connect(), application, links_only=True
+        )
+    except Exception as exc:
+        logger.info("group tables of the device not read: %s", exc)
+        return report
+    return replace(
+        report,
+        device_tables=GroupTableContents(
+            tuple(read.group_addresses),
+            None
+            if read.unread
+            else tuple(
+                GroupLink(link.group_address, link.group_object_number, link.sending)
+                for link in read.links
+            ),
+        ),
+    )
+
+
 async def eval_device(
     xknx: XKNX,
     device: Device,
@@ -619,7 +665,8 @@ async def eval_device(
     ``factory_image`` is the product's ``LoadedImage`` (see ``Device.factory_image``),
     ``second_application`` its second application program (``Device.second_application``),
     ``access_key`` the project's access key. ``route_couplers`` are the couplers between
-    the interface and the device; the frames stay within what they pass.
+    the interface and the device; the frames stay within what they pass. Where the group
+    tables differ, the report has the device's own ones as well (``device_tables``).
     """
     from editor_gui.plugin_providers import prepared_for
 
@@ -629,10 +676,11 @@ async def eval_device(
     interface_max_apdu_length = await _route_limited(
         xknx, route_couplers, interface_max_apdu_length
     )
+    application = _application(device)
     return await preflight(
         xknx,
         _address(device),
-        _application(device),
+        application,
         master=master,
         image=prepared.image
         if prepared is not None
@@ -644,6 +692,7 @@ async def eval_device(
         interface_max_apdu_length=interface_max_apdu_length,
         application2=second_application,
         access_key=access_key,
+        read_more=functools.partial(with_device_tables, application),
     )
 
 

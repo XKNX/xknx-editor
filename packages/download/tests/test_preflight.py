@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from types import MappingProxyType, SimpleNamespace
 from typing import cast
 
@@ -14,7 +16,12 @@ from xknx.telegram.apci import (
 )
 
 from xknxeditor.download.errors import ImageError, VerificationError
-from xknxeditor.download.image import DownloadImage, MemorySegment, seed_mask_bits
+from xknxeditor.download.image import (
+    DownloadImage,
+    MemorySegment,
+    PropertyValue,
+    seed_mask_bits,
+)
 from xknxeditor.download.preflight import (
     ByteRange,
     PreflightReport,
@@ -24,6 +31,7 @@ from xknxeditor.download.preflight import (
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
+from xknxeditor.download.tables import GroupTableContents
 from xknxeditor.namespaces.intermediate.ld_ctrl_abs_segment_t import LdCtrlAbsSegment
 from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import LdCtrlCompareProp
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
@@ -783,3 +791,56 @@ async def test_preflight_compares_a_coupler_filter_table_with_its_own_services()
     assert changed.changed_bytes == 2
     assert "  filter table 0x0200: 2/23 changed" in report.summary()
     assert not any(isinstance(p, MemoryWrite | FilterTableWrite) for p in device.sent)
+
+
+async def test_a_caller_reads_more_while_the_connection_is_open() -> None:
+    application = _application(LdCtrlWriteMem(address=0x100, size=2, verify=False))
+    image = DownloadImage(segments=(MemorySegment(0x100, b"\x01\x02"),), properties=())
+    runner, device = _runner(application, image)
+    device.memory.update({0x100: 1, 0x101: 9, 0x300: 0x55})
+    more: list[bytes] = []
+
+    async def read_more(
+        connect: Callable[[], Awaitable[DeviceProgrammer]], report: PreflightReport
+    ) -> PreflightReport:
+        assert report.has_changes
+        more.append(await (await connect()).read_memory(0x300, 1))
+        return replace(report, device_tables=GroupTableContents((0x801,), ()))
+
+    report = await runner.preflight(read_more)
+
+    assert more == [b"\x55"]
+    assert report.device_tables == GroupTableContents((0x801,), ())
+    assert report.total_changed_bytes == 1
+    assert not any(isinstance(p, MemoryWrite) for p in device.sent)
+
+
+async def test_a_property_tells_where_the_parameters_have_it() -> None:
+    """The octets of the elements written, in the property as the parameters address it; none
+    for a property no parameter is in, or the number of elements."""
+
+    def control(prop_id: int, start: int) -> LdCtrlWriteProp:
+        return LdCtrlWriteProp(
+            obj_idx=5,
+            prop_id=prop_id,
+            start_element=start,
+            count=1,
+            verify=False,
+            inline_data=b"\xaa\xbb",
+        )
+
+    application = _application(control(0x33, 3), control(0x33, 0), control(0x34, 1))
+    image = DownloadImage(
+        segments=(),
+        properties=(PropertyValue(5, 0x33, 0, bytes(8), element_size=2),),
+    )
+    runner, device = _runner(application, image)
+    device.property_element_sizes[(5, 0x34)] = 2
+
+    report = await runner.preflight()
+
+    assert [p.parameter_place for p in report.properties] == [
+        ((5, None, 0x33, 0), 4),
+        None,
+        None,
+    ]

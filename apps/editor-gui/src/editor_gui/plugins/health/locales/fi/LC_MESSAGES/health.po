@@ -19,8 +19,11 @@ msgstr "Ongelmia ei löytynyt"
 msgid "{device}: no individual address"
 msgstr "{device}: ei yksilöllistä osoitetta"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Päällekkäinen yksilöllinen osoite {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Päällekkäinen yksilöllinen osoite {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (lisäosoite {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Virheellinen yksilöllinen osoite {address} ({device})"

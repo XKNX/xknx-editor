@@ -641,3 +641,78 @@ msgstr "Dosya yazılamadı: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "{device} cihazı programlama sırasında bekliyor veya şu anda programlanıyor. Programlamanın tamamlanmasını bekleyin veya işlemi iptal edin."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Hatta bağlantı yok. Önce Ağ Geçidi menüsünden bağlanın."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Hatta hiçbir şey yazılmadı, çünkü “Hatta Yazmayı Engelle” açık (Ayarlar > Bağlantı)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Düzenleyici bu DALI ağ geçidini şimdilik yalnızca okuyabilir. Ona hiçbir şey yazılmadı."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Proje kapatıldığı için işlem başlatılmadı."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Hatta başka bir işlem çalışıyor. Bittiğinde yeniden deneyin."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} cihazının bireysel adresi yok. Önce bir adres verin."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "{device} cihazının şu anki bireysel adresi eksik. Önce onu girin."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} yalnızca üreticinin eklentisiyle programlanabilir."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Yalnızca bireysel adresin programlanması test edilemez."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Cihaza giden yol hazırlanamadığı için işlem başlatılmadı: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Yüklü anahtarlıkta {device} için anahtar yok, bu nedenle cihaza KNX Secure olmadan erişiliyor. Güvenli olarak devreye alındıysa önce ona ait anahtarlığı yükleyin."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Değer {address} adresine gönderilmedi: güvenli olarak devreye alınmış hiçbir cihaz onu gönderemiyor. Önce bu adrese gönderen bir cihazı devreye alın."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "{address} okunmadı: güvenli olarak devreye alınmış hiçbir cihaz isteği gönderemiyor. Önce bu adrese gönderen bir cihazı devreye alın."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "{sender} cihazı güvenli telgrafı {address} adresine göndermedi: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Telgraf bozuk ve gönderilmedi."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Grup adresi korumalı olduğu için hiçbir şey gönderilmedi (Ayarlar > Bağlantı)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Arabirim telgrafı onaylamadı. Hat bağlantısını kontrol edin."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Telgraf gönderilmedi: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "{address} DALI ağ geçidi yazılanların tümünü saklamadı. İşlemi tekrarlayın."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Ağ geçidi adresi ayarlanmamış. Bir adres girin veya Ağ Geçidi menüsünden bir arabirim seçin."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "{target} hedefine bağlanılamadı: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Ağda KNX arabirimi bulunamadı. Açık olup olmadığını kontrol edin veya adresini Ağ Geçidi menüsüne girin."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "KNX arabirimleri aranamadı: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "{interface} USB arabirimi takılı değil. Takın veya başka bir bağlantı seçin."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} bir grup adresi değil ve korunmuyor. Korumalı grup adreslerini Ayarlar > Bağlantı bölümünde düzeltin."

@@ -11,8 +11,11 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.preflight_names import project_under_test
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests import _tested_device as tested
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
+from editor_gui.programming import parameter_driven_bits, runtime_managed_addresses
 from editor_gui.strings import get_locale, set_locale
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
@@ -42,7 +45,7 @@ _DRIVEN = {0x100: 0xFF, 0x101: 0xFF}
 def draw(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[Callable[[PreflightResultWindow], list[str]]]:
-    """Draw one frame of a window; returns the texts in it."""
+    """Draw one frame of a window with its Memory tab open; returns the texts in it."""
     ctx = imgui.create_context()
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(1300, 900)
@@ -58,6 +61,11 @@ def draw(
 
     for name in ("text", "text_disabled", "text_wrapped"):
         monkeypatch.setattr(imgui, name, noted(getattr(imgui, name)))
+    # A tab bar opens its first tab, and another one only a frame after it was chosen.
+    monkeypatch.setattr(
+        imgui, "begin_tab_item", lambda label: (label.endswith("memory"), None)
+    )
+    monkeypatch.setattr(imgui, "end_tab_item", lambda: None)
 
     def frame(window: PreflightResultWindow) -> list[str]:
         texts.clear()
@@ -512,3 +520,122 @@ def test_without_the_parameters_bits_every_difference_counts(
     texts = draw(window)
     assert S.PREFLIGHT_ONLY_BENIGN not in texts
     assert any(t.startswith("Mismatch: ") for t in texts)
+
+
+async def _submit_a_changed_device(window: PreflightResultWindow) -> None:
+    """Hand in the test of a device whose lamp, second channel and links are other ones."""
+    mask = "MV-0705"
+    app = tested.application(mask)
+    values = {tested.LAMP: "1", tested.channel_parameter(2): "33", tested.TIME: "60"}
+    links = [(1, 0x801, True), (2, 0x802, True)]
+    bus = tested.loaded(
+        mask, tested.image_of(tested.device_with(mask, values, app), links)
+    )
+    device = tested.device_with(mask, app=app)
+    window.submit_result(
+        "1.1.5  Actuator",
+        "all",
+        await tested.tested(device, bus, mask, links[:1]),
+        runtime_managed_addresses(device),
+        parameter_driven_bits(device),
+        project=project_under_test(device),
+    )
+
+
+_NAMED = [
+    ["General > Lamp", "Bright", "Dark"],
+    ["General > Run Time", "60 Seconds (?)", "5 Seconds"],
+    ["Channel B > Switching > Delay", "33 ms", "10 ms"],
+    ["Group object 2: Output · Switch · 1/0/2", "Only in the device", "-"],
+]
+
+
+def _open_differences(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        imgui, "begin_tab_item", lambda label: (label.endswith("differences"), None)
+    )
+
+
+async def test_the_differences_are_shown_by_name(
+    draw: Callable[[PreflightResultWindow], list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _open_differences(monkeypatch)
+    window = PreflightResultWindow()
+    await _submit_a_changed_device(window)
+    texts = draw(window)
+    assert [texts[i : i + 3] for i in range(len(texts) - 12, len(texts), 3)] == _NAMED
+    # The window keeps the names of its rows, not the application they come from.
+    assert window._project.fields is None and not window._project.view
+    window.submit_result("1.1.1", "all", PreflightReport((_SAME,), ()))
+    assert _rows(draw(window)) == [
+        ["Memory 0x0400", "1 B", S.PREFLIGHT_STATUS_MATCH, "-"]
+    ]
+
+
+async def test_only_the_rows_in_view_are_drawn(
+    draw: Callable[[PreflightResultWindow], list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _open_differences(monkeypatch)
+    window = PreflightResultWindow()
+    segments = tuple(
+        SegmentDiff(0x1000 + 2 * i, b"\x00", b"\x01", configuration=True)
+        for i in range(5000)
+    )
+    window.submit_result("1.1.1", "all", PreflightReport(segments, ()))
+    draw(window)
+    assert len(draw(window)) < 400
+
+
+async def test_the_exported_text_names_the_differences(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+    await _submit_a_changed_device(window)
+    draw(window)
+    text = window._clipboard_text()
+    assert "## differences (4)\n" in text
+    assert (
+        "Channel B > Switching > Delay\n  device   : 33 ms\n  generated: 10 ms\n"
+    ) in text
+    assert f"  note     : {S.PREFLIGHT_SHARED_TOOLTIP}\n" in text
+    # The octets stay as they were.
+    assert "## memory 0x4400 (24B)" in text
+
+
+async def test_the_names_follow_the_language(
+    draw: Callable[[PreflightResultWindow], list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _open_differences(monkeypatch)
+    window = PreflightResultWindow()
+    await _submit_a_changed_device(window)
+    before = get_locale()
+    assert "Only in the device" in draw(window)
+    set_locale("de")
+    try:
+        assert "Nur im Gerät" in draw(window)
+    finally:
+        set_locale(before)
+
+
+def test_what_was_not_compared_stays_beside_the_differences(
+    draw: Callable[[PreflightResultWindow], list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _open_differences(monkeypatch)
+    monkeypatch.setattr(imgui, "text_colored", lambda _color, text: imgui.text(text))
+    changed = SegmentDiff(0x600, b"\x01", b"\x02", configuration=True)
+    report = PreflightReport((changed, _UNREAD), (_REFUSED,), function_calls=(_CALL,))
+    window = PreflightResultWindow()
+    window.submit_result("1.1.1", "all", report)
+    texts = draw(window)
+    assert [texts[i : i + 3] for i in range(len(texts) - 12, len(texts), 3)] == [
+        ["Not assigned to a setting: Memory 0x0600", "01", "02"],
+        ["Memory 0x0500", S.PREFLIGHT_STATUS_NOT_READ, "-"],
+        ["Object 4 property 9", S.PREFLIGHT_STATUS_NOT_READ, "-"],
+        [
+            S.PREFLIGHT_FUNCTION_LABEL.format(
+                object=_CALL.object_label, property=_CALL.property_id
+            ),
+            f"{S.PREFLIGHT_STATUS_NOT_COMPARED} (?)",
+            "-",
+        ],
+    ]

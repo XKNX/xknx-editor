@@ -22,17 +22,24 @@ from xknxeditor.download.commissioning import (
     program_individual_address,
 )
 from xknxeditor.download.communication_path import KnxMedium
-from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
+from xknxeditor.download.data_secure import (
+    BackboneKeyNotWritten,
+    DeviceSecurity,
+    SecureProgrammingError,
+)
 from xknxeditor.download.errors import (
     AddressInUseError,
     AddressNotAnswering,
+    AddressTaken,
     DownloadError,
+    NoAnswerAfterAddressWrite,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
     SerialNumberDeclined,
-    SerialNumberMismatchError,
+    SerialNumberNotCompared,
     SerialNumberNotFoundError,
     SerialNumberTakenOver,
+    SeveralDevicesInProgrammingMode,
     UnsupportedProcedureError,
 )
 from xknxeditor.download.mask_check import DeviceMaskCheck, IncompatibleMaskVersion
@@ -690,7 +697,7 @@ async def test_another_device_in_programming_mode_during_an_overwrite() -> None:
     way = _WAYS["RF, overwrite"]
     other = Device(FACTORY, _OTHER_SERIAL, programming_mode=True, domain=_RF_DOMAIN)
     bus, device = way.bus(other)
-    with pytest.raises(ProgrammingModeError, match="More than one"):
+    with pytest.raises(SeveralDevicesInProgrammingMode, match="More than one"):
         await download_individual_address(bus.xknx, _ADDRESS, **way.options)
     await bus.assert_closed()
     assert bus.writes() == []
@@ -761,8 +768,11 @@ async def test_a_device_that_does_not_take_its_new_address_is_switched_off(
 ) -> None:
     bus, device = way.bus()
     device.takes_addresses = False
-    with pytest.raises(ManagementConnectionError, match="after the address write"):
+    with pytest.raises(
+        NoAnswerAfterAddressWrite, match="after the address write"
+    ) as raised:
         await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    assert str(raised.value.address) == "1.1.5"
     await bus.assert_closed()
     # It is asked for, as it may have either address.
     assert bus.sent[-len(_switch_off(way)) - 1 :] == [
@@ -990,8 +1000,9 @@ async def test_an_address_another_device_uses(name: str, occupant: str) -> None:
     other = Device(_ADDRESS, _OTHER_SERIAL, domain=way.domain, **_OCCUPANTS[occupant])
     bus, device = way.bus(other)
     old = device.state
-    with pytest.raises(AddressInUseError, match=r"1\.1\.5 is already in use"):
+    with pytest.raises(AddressTaken, match=r"1\.1\.5 is already in use") as raised:
         await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    assert str(raised.value.address) == "1.1.5"
     await bus.assert_closed()
     assert _addresses_sent(bus) == []
     if occupant != "busy":
@@ -1322,8 +1333,9 @@ async def test_a_secured_rf_device_that_cannot_be_asked_for_its_serial_number(
     bus, _device = way.bus(replacement)
     before = _states(bus.devices)
     question = _Question("yes")
-    with pytest.raises(SerialNumberMismatchError, match="could not be read"):
+    with pytest.raises(SerialNumberNotCompared, match="could not be read") as raised:
         await assign(bus.xknx, _ADDRESS, confirm_serial_number=question, **way.options)
+    assert raised.value.stored == bytes.fromhex("00FA12345678")
     await bus.assert_closed()
     assert question.asked == []
     assert bus.writes() == []
@@ -1449,10 +1461,11 @@ async def test_no_key_for_a_secured_rf_device(assign: Assign) -> None:
     way = _WAYS["RF, secured"]
     bus, device = way.bus()
     before = _states([device])
-    with pytest.raises(SerialNumberNotFoundError):
+    with pytest.raises(SerialNumberNotFoundError) as raised:
         await assign(
             bus.xknx, _ADDRESS, serial_number=_SERIAL, **_without(way, "security")
         )
+    assert raised.value.serial_number == bytes.fromhex("00FA12345678")
     await bus.assert_closed()
     assert _addresses_sent(bus) == []
     assert _states([device]) == before
@@ -1463,7 +1476,7 @@ async def test_no_key_for_a_backbone_key(assign: Assign) -> None:
     way = _WAYS["IP, secured"]
     bus, device = way.bus()
     before = _states([device])
-    with pytest.raises(SecureProgrammingError, match="backbone key"):
+    with pytest.raises(BackboneKeyNotWritten, match="backbone key"):
         await assign(
             bus.xknx, _ADDRESS, serial_number=_SERIAL, **_without(way, "security")
         )
