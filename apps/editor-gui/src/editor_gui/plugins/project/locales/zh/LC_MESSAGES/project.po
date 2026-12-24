@@ -1194,6 +1194,15 @@ msgstr "过滤表 {address}"
 msgid "Object {object} property {property}"
 msgstr "对象 {object} 属性 {property}"
 
+msgid "Not compared"
+msgstr "未比较"
+
+msgid "Object {object} function property {property}"
+msgstr "对象 {object} 功能属性 {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "下载会调用设备的此功能。测试不会调用它，因为这可能会更改设备。"
+
 msgid "Filter devices (name, address)…"
 msgstr "过滤设备（名称、地址）…"
 
@@ -1808,6 +1817,10 @@ msgstr "已激活"
 
 msgid "Deactivated"
 msgstr "已停用"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} 个组地址现在以明文通信："
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "需要安全通信的组对象将被放到明文组地址上。"
@@ -2949,6 +2962,16 @@ msgstr "移动中间组"
 msgid "The group has no free group address."
 msgstr "该组没有空闲的组地址。"
 
+msgid "There is no free group address left."
+msgstr "已没有空闲的组地址。"
+
+msgid "The project has no such group object."
+msgstr "项目中没有此组对象。"
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} 个对象未获得组地址："
+
 msgid "The main group has no free middle group."
 msgstr "该主组没有空闲的中间组。"
 
@@ -3095,6 +3118,9 @@ msgstr "新组地址"
 
 msgid "Cut"
 msgstr "剪切"
+
+msgid "The element was deleted in the meantime."
+msgstr "该元素在此期间已被删除。"
 
 msgid "What was cut cannot be moved there."
 msgstr "剪切的内容无法移动到该处。"

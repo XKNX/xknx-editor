@@ -121,6 +121,11 @@ class Action:
         return {p.key: p.check(args.get(p.key, p.default)) for p in self.params}
 
 
+STORE_SCENE_CONFIRM = (
+    "The current state replaces what is stored for the scene. Store the scene?"
+)
+
+
 @dataclass(frozen=True)
 class Field:
     key: str

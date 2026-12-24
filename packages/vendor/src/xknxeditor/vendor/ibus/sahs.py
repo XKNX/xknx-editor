@@ -33,6 +33,7 @@ from xknxeditor.vendor.ibus._epos import (
 )
 from xknxeditor.vendor.ibus._epos import LABELS as LABELS
 from xknxeditor.vendor.ibus.model import (
+    STORE_SCENE_CONFIRM,
     Action,
     Column,
     Device,
@@ -344,7 +345,7 @@ _RESET = Action(
 def _scene_actions() -> tuple[Action, ...]:
     return (
         Action("recall_scene", "Recall Scene", (_SCENE,)),
-        Action("store_scene", "Store Scene", (_SCENE,)),
+        Action("store_scene", "Store Scene", (_SCENE,), confirm=STORE_SCENE_CONFIRM),
     )
 
 

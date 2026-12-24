@@ -232,6 +232,18 @@ msgstr[2] "%(count)d de obiecte de comunicare"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Verificare: tabelele nu sunt încărcate în dispozitiv, este necesară o programare completă"
 
+msgid "Verified, only harmless differences"
+msgstr "Verificat, doar diferențe inofensive"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Verificare: nu s-a găsit nicio diferență, dar nu s-a putut compara totul"
+
+msgid "Verify: nothing was compared"
+msgstr "Verificare: nu s-a comparat nimic"
+
+msgid "Verify failed: %(error)s"
+msgstr "Verificarea a eșuat: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verificare: %(count)d octet diferă"
@@ -297,3 +309,42 @@ msgstr "%(name)s este proiectul deschis și nu este înlocuit. Alegeți alt nume
 
 msgid "The project could not be created: %(error)s"
 msgstr "Proiectul nu a putut fi creat: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Recuperat (părți necitite)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Nu s-a putut citi: %(what)s"
+
+msgid "group addresses"
+msgstr "adrese de grup"
+
+msgid "links of the group objects"
+msgstr "legăturile obiectelor de comunicare"
+
+msgid "flags of the group objects"
+msgstr "indicatorii obiectelor de comunicare"
+
+msgid "settings in memory area %(name)s"
+msgstr "setări în zona de memorie %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "setări în proprietatea %(property)s a obiectului %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "setări în proprietatea %(property)s a tipului de obiect %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (parțial)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "încă %(count)d parte"
+msgstr[1] "încă %(count)d părți"
+msgstr[2] "încă %(count)d de părți"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "S-a adăugat %(count)d dispozitiv fără părțile care nu au putut fi citite; ele sunt indicate în coloana „Rezultat”."
+msgstr[1] "S-au adăugat %(count)d dispozitive fără părțile care nu au putut fi citite; ele sunt indicate în coloana „Rezultat”."
+msgstr[2] "S-au adăugat %(count)d de dispozitive fără părțile care nu au putut fi citite; ele sunt indicate în coloana „Rezultat”."

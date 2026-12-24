@@ -61,7 +61,14 @@ from .tables_decode import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable, Generator, Iterable, Iterator
+    from collections.abc import (
+        Awaitable,
+        Callable,
+        Generator,
+        Iterable,
+        Iterator,
+        Mapping,
+    )
 
     from xknxeditor.download import DeviceProgrammer
     from xknxeditor.prod import Application, MasterData
@@ -226,6 +233,7 @@ async def read_property_values(
     application: Application,
     *,
     unread: list[str] | None = None,
+    refused: dict[str, PropertyTarget] | None = None,
 ) -> dict[TypedPropertyKey, bytes]:
     """Read the interface-object properties that back the application's parameters.
 
@@ -240,7 +248,8 @@ async def read_property_values(
     instances are only known once the parameters are decoded; a property the application
     shares with them is read as far as theirs. Absent or unreadable properties are skipped,
     and elements after the first that cannot be read are left out; ``unread`` gets the name
-    of each such property (the device does not tell an absent one from a protected one).
+    of each such property. The answer does not tell an absent one from a protected one:
+    ``refused`` gets those nothing was read of, for :func:`absent_properties`.
     This is the raw material property parameter recovery decodes.
     """
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
@@ -250,7 +259,7 @@ async def read_property_values(
     writes = collect_writes(application.program, indexer, {}, None)
     needed = _property_sizes(indexer, writes.prop)
     module_sizes = _module_properties(indexer)
-    stored: list[tuple[_PropertyTarget, TypedPropertyKey]] = []
+    stored: list[tuple[PropertyTarget, TypedPropertyKey]] = []
     for write in writes.prop:
         target = _property_target(write)
         if target is not None:
@@ -262,7 +271,8 @@ async def read_property_values(
         needed[target] = max(needed.get(target, 0), size)
         stored.append((target, key))
     unread = [] if unread is None else unread
-    cache: dict[_PropertyTarget, bytes] = {}
+    refused = {} if refused is None else refused
+    cache: dict[PropertyTarget, bytes] = {}
     result: dict[TypedPropertyKey, bytes] = {}
     for target, key in stored:
         if target not in cache:
@@ -271,7 +281,9 @@ async def read_property_values(
             if object_type is not None:
                 # Module instances keep parameters further on in the same property.
                 size = max(size, module_sizes.get((object_type, target[3]), 0))
-            cache[target] = await _read_target(programmer, target, size, unread)
+            cache[target] = await _read_target(
+                programmer, target, size, unread, refused
+            )
         if cache[target]:
             result[key] = cache[target]
     for (object_type, property_id), size in module_sizes.items():
@@ -284,10 +296,39 @@ async def read_property_values(
                 break  # no more objects of the type
             target = (None, object_type, occurrence, property_id)
             if target not in cache:
-                cache[target] = await _read_target(programmer, target, size, unread)
+                cache[target] = await _read_target(
+                    programmer, target, size, unread, refused
+                )
             if cache[target]:
                 result[(None, object_type, property_id, occurrence)] = cache[target]
     return result
+
+
+async def absent_properties(
+    programmer: DeviceProgrammer, refused: Mapping[str, PropertyTarget]
+) -> set[str]:
+    """The names of those of ``refused`` (see :func:`read_property_values`) the device tells it
+    does not have, or not even their object: nothing of its configuration is missing there.
+
+    To be called last: a device that does not answer this may close the connection. The
+    properties not known to be absent by then count as not read."""
+    absent: set[str] = set()
+    with contextlib.suppress(DownloadError, XKNXException):
+        for name, (object_index, object_type, occurrence, pid) in refused.items():
+            if object_index is None:
+                assert object_type is not None
+                if await programmer.lacks_object(object_type, occurrence):
+                    absent.add(name)
+                    continue
+                try:
+                    object_index = await programmer.locate_object(
+                        object_type, occurrence
+                    )
+                except LoadStateError:
+                    continue  # an object before it does not tell its type
+            if await programmer.lacks_property(object_index, pid):
+                absent.add(name)
+    return absent
 
 
 async def read_object_indices(
@@ -400,12 +441,12 @@ def _module_properties(indexer: ApplicationIndexer) -> dict[tuple[int, int], int
 
 # The property a parameter is stored in: (object index, object type, occurrence of an object
 # addressed by type, property id); an object addressed by index has no type and occurrence.
-_PropertyTarget = tuple[int | None, int | None, int, int]
+PropertyTarget = tuple[int | None, int | None, int, int]
 
 
 def _union_properties(
     application: Application,
-) -> list[tuple[_PropertyTarget, TypedPropertyKey, int]]:
+) -> list[tuple[PropertyTarget, TypedPropertyKey, int]]:
     """The properties the application's unions are stored in, each with its key (as
     :func:`~xknxeditor.prod.parser_v2.encode.encode_to_typed_properties` keys it) and the
     octets the union takes of it from the first element on."""
@@ -415,7 +456,7 @@ def _union_properties(
     from xknxeditor.namespaces.intermediate.property_union_t import PropertyUnion
 
     parameters = application.program.static.parameters
-    found: list[tuple[_PropertyTarget, TypedPropertyKey, int]] = []
+    found: list[tuple[PropertyTarget, TypedPropertyKey, int]] = []
     for item in parameters.choice if parameters is not None else []:
         if not isinstance(item, ApplicationProgramStaticParametersUnion):
             continue
@@ -423,7 +464,7 @@ def _union_properties(
         if not isinstance(storage, PropertyUnion):
             continue
         if storage.object_index is not None:
-            target: _PropertyTarget = (
+            target: PropertyTarget = (
                 storage.object_index,
                 None,
                 0,
@@ -449,7 +490,7 @@ def _union_properties(
     return found
 
 
-def _property_target(write: PropWrite) -> _PropertyTarget | None:
+def _property_target(write: PropWrite) -> PropertyTarget | None:
     """The property ``write`` is stored in, ``None`` for one of an object addressed neither
     by index nor by type."""
     if write.object_index is not None:
@@ -461,13 +502,15 @@ def _property_target(write: PropWrite) -> _PropertyTarget | None:
 
 async def _read_target(
     programmer: DeviceProgrammer,
-    target: _PropertyTarget,
+    target: PropertyTarget,
     size: int,
     unread: list[str],
+    refused: dict[str, PropertyTarget],
 ) -> bytes:
     """The property ``target`` as far as the device holds it, up to ``size`` octets (at
     least its first element); empty when the device has no such object or property.
-    ``unread`` gets its name when it, or an element the device holds, could not be read."""
+    ``unread`` gets its name when it, or an element the device holds, could not be read, and
+    ``refused`` when nothing of it was."""
     object_index, object_type, occurrence, property_id = target
     name = f"property {property_id} of object " + (
         f"{object_index}"
@@ -486,6 +529,7 @@ async def _read_target(
             data = b""
         if not data or object_index is None:
             unread.append(name)
+            refused[name] = target
         elif len(data) < size:
             more, complete = await _read_more_elements(
                 programmer, (object_index, property_id), len(data), size
@@ -498,12 +542,12 @@ async def _read_target(
 
 def _property_sizes(
     indexer: ApplicationIndexer, writes: Iterable[PropWrite]
-) -> dict[_PropertyTarget, int]:
+) -> dict[PropertyTarget, int]:
     """The octets the property parameters ``writes`` take of each property (see
     :func:`_property_target`), from the first element on."""
     from xknxeditor.prod.parser_v2.encode import type_size_in_bit
 
-    sizes: dict[_PropertyTarget, int] = {}
+    sizes: dict[PropertyTarget, int] = {}
     for write in writes:
         parameter_type = indexer.parameter_types.get(write.parameter_type)
         target = _property_target(write)

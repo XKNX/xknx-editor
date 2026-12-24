@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import itertools
 import math
 import time
 from collections.abc import Callable, Collection, Mapping, Sequence
@@ -159,6 +160,10 @@ class OperationState(Enum):
     FAILED = "failed"
 
 
+# Counts on while the editor runs, also over a change of the project: no id is given twice.
+_operation_ids = itertools.count(1)
+
+
 # Compared by identity: two operations can have the same fields, and canceling one must not take
 # the other out of the queue.
 @dataclass(eq=False)
@@ -200,6 +205,8 @@ class QueueItem:
     # Only an explicitly confirmed retry may take over a running request's reservation.
     reservation: object = field(default_factory=object, repr=False, compare=False)
     generation: int = field(default=0, init=False)
+    # Names it for an MCP client from waiting to the history.
+    operation_id: int = field(default_factory=lambda: next(_operation_ids), init=False)
     # An address download waits for the programming button.
     waiting_for_button: bool = False
     # Answered by the user: overwrite the application a download found in the device.
@@ -501,6 +508,14 @@ class ProgramQueue:
         """The running operation followed by the waiting ones."""
         current = [self._current] if self._current is not None else []
         return current + self._queued
+
+    def find(self, operation_id: int) -> QueueItem | None:
+        """The running, waiting or ended operation with this id; None when there is none, or none
+        any more (Clear History)."""
+        for item in (*self.active, *self._history):
+            if item.operation_id == operation_id:
+                return item
+        return None
 
     def programming(self, node_id: int | None) -> str | None:
         """Why a project edit must wait. A cancel request does not yet free the device."""

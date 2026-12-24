@@ -1203,6 +1203,15 @@ msgstr "Tabla de filtros {address}"
 msgid "Object {object} property {property}"
 msgstr "Objeto {object} propiedad {property}"
 
+msgid "Not compared"
+msgstr "No comparado"
+
+msgid "Object {object} function property {property}"
+msgstr "Objeto {object} propiedad de función {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "La programación llama a esta función del dispositivo. La prueba no la llama, porque eso puede modificar el dispositivo."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrar dispositivos (nombre, dirección)…"
 
@@ -1817,6 +1826,12 @@ msgstr "Activada"
 
 msgid "Deactivated"
 msgstr "Desactivada"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} dirección de grupo se comunica ahora sin cifrar:"
+msgstr[1] "{count} de direcciones de grupo se comunican ahora sin cifrar:"
+msgstr[2] "{count} direcciones de grupo se comunican ahora sin cifrar:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un objeto de grupo que requiere comunicación segura quedaría en una dirección de grupo sin cifrar."
@@ -2960,6 +2975,18 @@ msgstr "Mover grupo intermedio"
 msgid "The group has no free group address."
 msgstr "El grupo no tiene ninguna dirección de grupo libre."
 
+msgid "There is no free group address left."
+msgstr "No queda ninguna dirección de grupo libre."
+
+msgid "The project has no such group object."
+msgstr "El proyecto no tiene este objeto de grupo."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objeto no recibió dirección de grupo:"
+msgstr[1] "{count} de objetos no recibieron dirección de grupo:"
+msgstr[2] "{count} objetos no recibieron dirección de grupo:"
+
 msgid "The main group has no free middle group."
 msgstr "El grupo principal no tiene ningún grupo intermedio libre."
 
@@ -3106,6 +3133,9 @@ msgstr "Nueva dirección de grupo"
 
 msgid "Cut"
 msgstr "Cortar"
+
+msgid "The element was deleted in the meantime."
+msgstr "El elemento se ha eliminado entretanto."
 
 msgid "What was cut cannot be moved there."
 msgstr "Lo cortado no se puede mover ahí."

@@ -308,6 +308,15 @@ msgstr "Síutafla {address}"
 msgid "Object {object} property {property}"
 msgstr "Hlutur {object} eiginleiki {property}"
 
+msgid "Not compared"
+msgstr "Ekki borið saman"
+
+msgid "Object {object} function property {property}"
+msgstr "Hlutur {object} fallseiginleiki {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Niðurhleðslan kallar á þetta fall tækisins. Prófunin kallar ekki á það, því það getur breytt tækinu."
+
 msgid "Filter devices (name, address)…"
 msgstr "Sía tæki (heiti, vistfang)…"
 
@@ -1649,6 +1658,11 @@ msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tæk
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} hópvistfang á nú ódulrituð samskipti:"
+msgstr[1] "{count} hópvistföng eiga nú ódulrituð samskipti:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Samskiptahlutur sem krefst öruggra samskipta myndi lenda á ódulrituðu hópvistfangi."
 
@@ -2982,6 +2996,17 @@ msgstr "Færa miðhóp"
 msgid "The group has no free group address."
 msgstr "Hópurinn hefur ekkert laust hópvistfang."
 
+msgid "There is no free group address left."
+msgstr "Ekkert laust hópvistfang er eftir."
+
+msgid "The project has no such group object."
+msgstr "Verkefnið hefur ekki þennan samskiptahlut."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} hlutur fékk ekkert hópvistfang:"
+msgstr[1] "{count} hlutir fengu ekkert hópvistfang:"
+
 msgid "The main group has no free middle group."
 msgstr "Aðalhópurinn hefur engan lausan miðhóp."
 
@@ -3128,6 +3153,9 @@ msgstr "Nýtt hópvistfang"
 
 msgid "Cut"
 msgstr "Klippa"
+
+msgid "The element was deleted in the meantime."
+msgstr "Einingunni var eytt í millitíðinni."
 
 msgid "What was cut cannot be moved there."
 msgstr "Ekki er hægt að færa það sem var klippt þangað."

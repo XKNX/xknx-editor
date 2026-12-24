@@ -214,6 +214,18 @@ msgstr[1] "%(count)d αντικείμενα επικοινωνίας"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Επαλήθευση: οι πίνακες δεν είναι φορτισμένοι στη συσκευή, απαιτείται πλήρης φόρτιση"
 
+msgid "Verified, only harmless differences"
+msgstr "Επαληθεύτηκε, μόνο ακίνδυνες διαφορές"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Επαλήθευση: δεν βρέθηκε διαφορά, αλλά δεν ήταν δυνατή η σύγκριση όλων"
+
+msgid "Verify: nothing was compared"
+msgstr "Επαλήθευση: δεν συγκρίθηκε τίποτα"
+
+msgid "Verify failed: %(error)s"
+msgstr "Η επαλήθευση απέτυχε: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Επαλήθευση: διαφέρει %(count)d byte"
@@ -277,3 +289,40 @@ msgstr "Το %(name)s είναι το ανοιχτό έργο και δεν αν
 
 msgid "The project could not be created: %(error)s"
 msgstr "Δεν ήταν δυνατή η δημιουργία του έργου: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Ανακτήθηκε (μέρη δεν διαβάστηκαν)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Δεν ήταν δυνατή η ανάγνωση: %(what)s"
+
+msgid "group addresses"
+msgstr "διευθύνσεις ομάδων"
+
+msgid "links of the group objects"
+msgstr "συνδέσεις των αντικειμένων επικοινωνίας"
+
+msgid "flags of the group objects"
+msgstr "σημαίες των αντικειμένων επικοινωνίας"
+
+msgid "settings in memory area %(name)s"
+msgstr "ρυθμίσεις στην περιοχή μνήμης %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "ρυθμίσεις στην ιδιότητα %(property)s του αντικειμένου %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "ρυθμίσεις στην ιδιότητα %(property)s του τύπου αντικειμένου %(type)s, αρ. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (εν μέρει)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d ακόμη μέρος"
+msgstr[1] "%(count)d ακόμη μέρη"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "Προστέθηκε %(count)d συσκευή χωρίς τα μέρη που δεν ήταν δυνατό να διαβαστούν· αναφέρονται στη στήλη «Αποτέλεσμα»."
+msgstr[1] "Προστέθηκαν %(count)d συσκευές χωρίς τα μέρη που δεν ήταν δυνατό να διαβαστούν· αναφέρονται στη στήλη «Αποτέλεσμα»."

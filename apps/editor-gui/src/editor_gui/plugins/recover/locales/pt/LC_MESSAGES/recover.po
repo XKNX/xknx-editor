@@ -226,6 +226,18 @@ msgstr[2] "%(count)d objetos de grupo"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Verificação: tabelas não carregadas no dispositivo, é necessário um download completo"
 
+msgid "Verified, only harmless differences"
+msgstr "Verificado, apenas diferenças inofensivas"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Verificação: nenhuma diferença encontrada, mas não foi possível comparar tudo"
+
+msgid "Verify: nothing was compared"
+msgstr "Verificação: nada foi comparado"
+
+msgid "Verify failed: %(error)s"
+msgstr "Falha na verificação: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Verificação: %(count)d byte difere"
@@ -291,3 +303,42 @@ msgstr "%(name)s é o projeto aberto e não é substituído. Escolha outro nome.
 
 msgid "The project could not be created: %(error)s"
 msgstr "Não foi possível criar o projeto: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Recuperado (partes não lidas)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Não foi possível ler: %(what)s"
+
+msgid "group addresses"
+msgstr "endereços de grupo"
+
+msgid "links of the group objects"
+msgstr "vinculações dos objetos de grupo"
+
+msgid "flags of the group objects"
+msgstr "flags dos objetos de grupo"
+
+msgid "settings in memory area %(name)s"
+msgstr "configurações na área de memória %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "configurações na propriedade %(property)s do objeto %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "configurações na propriedade %(property)s do tipo de objeto %(type)s, n.º %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (em parte)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "mais %(count)d parte"
+msgstr[1] "mais %(count)d de partes"
+msgstr[2] "mais %(count)d partes"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d dispositivo foi adicionado sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."
+msgstr[1] "%(count)d de dispositivos foram adicionados sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."
+msgstr[2] "%(count)d dispositivos foram adicionados sem as partes que não puderam ser lidas; elas estão indicadas na coluna \"Resultado\"."

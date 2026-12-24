@@ -22,7 +22,8 @@ from editor_gui.plugins.catalog.tests.test_delete_product import _fixture
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService
 from editor_gui.plugins.cockpit.strings import S
-from editor_gui.plugins.health.service import HealthService
+from editor_gui.plugins.health.plugin import HealthPlugin
+from editor_gui.plugins.health.service import CHECK_MISSING_APPLICATION, HealthService
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
 from editor_gui.plugins.project.commissioning import LOADED_PARTS
@@ -468,33 +469,107 @@ async def test_a_device_without_an_application_is_not_called_not_loaded(
     _check(site, _ALL)
 
 
-async def test_every_device_without_product_data_is_counted(
-    site: _Site, tmp_path: Path
+def _lose_product_data(site: _Site) -> None:
+    """Delete the only product from the catalog, as the Catalog window does."""
+    catalog = site.ctx.api.catalog
+    (product,) = catalog.get_products()
+    deletion = catalog.delete_product(product.product_ref_id)
+    assert deletion is not None
+    site.project.forget_deleted_product(deletion, rebuild=True)
+    assert site.project.devices == []
+
+
+async def _check_without_product_data(site: _Site, node: int) -> None:
+    """The overview, the tree, Health and MCP all say that the device has no product data."""
+    row, project = site.row(node), site.project
+    assert row.product_data_missing and row.needs_attention
+    assert row.issue_summary.startswith("product data missing")
+    # The trees mark these devices.
+    assert node in {d.node_id for d in project.unloaded_devices}
+    found = [
+        f
+        for f in HealthService(project).findings()
+        if f.check == CHECK_MISSING_APPLICATION and f.device_node_id == node
+    ]
+    assert len(found) == 1 and found[0].message == row.issues[0][1]
+    async with Client(build_server(site.ctx)) as client:
+        device = await _data(client, "project_get_device", node_id=node)
+        listed = await _data(client, "project_list_devices")
+        health = await _data(client, "project_health", checks=["missing_application"])
+    assert device["product_data_missing"] is True
+    (item,) = [i for i in listed["items"] if i["node_id"] == node]
+    assert item["product_data_missing"] is True
+    assert node in [i["device_node_id"] for i in health["items"]]
+
+
+@pytest.mark.parametrize("reopened", [False, True])
+async def test_a_device_without_product_data_has_a_row(
+    site: _Site, tmp_path: Path, reopened: bool
 ) -> None:
-    """Also several of one product: they have no row, so the count is what tells of them."""
+    """Also several of one product, next to one that is there."""
     lost = [site.add("Lost 1"), site.add("Lost 2")]
     project = site.project
-    project.close()
-    with sqlite3.connect(tmp_path / "p.xknx") as db:
-        db.executemany(
-            "UPDATE devices SET hardware2program_ref_id = 'M-0008_H-missing_HP-0000',"
-            " application_program_ref_id = NULL WHERE id = ?",
-            [(node,) for node in lost],
-        )
-    project.open(tmp_path / "p.xknx")
-    assert [r.node_id for r in site.overview.rows()] == [site.node]
-    assert site.overview.skipped_count() == 2
-    skipped = [f for f in HealthService(project).findings() if f.category == "catalog"]
-    assert [f.message.split()[0] for f in skipped] == ["2"]
-    # The trees and MCP list them, with what they wait for.
-    assert {d.node_id for d in project.unloaded_devices} == set(lost)
+    project.record_download(lost[0], "par", _SERIAL)
+    project.record_download(lost[1], "full", _SERIAL)
+    addresses = {d.node_id: d.individual_address for d in project.devices}
+    if reopened:
+        project.close()
+        with sqlite3.connect(tmp_path / "p.xknx") as db:
+            db.executemany(
+                "UPDATE devices SET hardware2program_ref_id = 'M-0008_H-missing_HP-0000',"
+                " application_program_ref_id = NULL WHERE id = ?",
+                [(node,) for node in lost],
+            )
+        project.open(tmp_path / "p.xknx")
+        assert site.overview.skipped_count() == 2
+        assert not site.row().product_data_missing
+    else:
+        _lose_product_data(site)
+        assert site.overview.skipped_count() == 3
+    assert {r.node_id for r in site.overview.rows()} == {site.node, *lost}
+    for node, name, missing in (
+        (lost[0], "Lost 1", _ALL - {_PARAMETERS}),
+        (lost[1], "Lost 2", set[str]()),
+    ):
+        row = site.row(node)
+        assert (row.name, row.individual_address) == (name, addresses[node])
+        _check(site, missing, node)
+        await _check_mcp(site, node)
+        # Loaded completely, it is not "OK" either.
+        await _check_without_product_data(site, node)
+
+
+async def test_a_parked_device_without_product_data_shows_its_line(site: _Site) -> None:
+    loaded = site.add("Loaded")
+    unassigned = site.add("Unassigned", unassigned=True)
+    for node in (site.node, loaded):
+        site.project.park_device(node)
+    assert site.row().individual_address == ""
+    # As in the trees, with and without product data.
+    place = site.project.parked_address(site.node)
+    assert place.endswith(".-")
+    assert site.row(loaded).address_text == site.row().address_text == place
+    _lose_product_data(site)
+    assert site.row(loaded).address_text == site.row().address_text == place
+    assert site.row(unassigned).address_text == ""
+    for node in (site.node, unassigned):
+        await _check_without_product_data(site, node)
+
+
+async def test_importing_the_product_makes_the_row_a_normal_one(site: _Site) -> None:
+    site.project.record_download(site.node, "full", _SERIAL)
+    before = site.row()
+    assert not before.product_data_missing
+    _lose_product_data(site)
+    await _check_without_product_data(site, site.node)
+    site.ctx.api.catalog.import_knxprod(_fixture())
+    site.project.refresh_catalog_resolution()
+    assert site.row() == before
+    assert site.overview.skipped_count() == 0
     async with Client(build_server(site.ctx)) as client:
-        waiting = await _data(
-            client, "project_list_devices", download_pending_only=True
-        )
-    assert {i["node_id"] for i in waiting["items"]} == {site.node, *lost}
-    for node in lost:
-        assert project.pending_download_text(node)
+        device = await _data(client, "project_get_device", node_id=site.node)
+        health = await _data(client, "project_health", checks=["missing_application"])
+    assert device["product_data_missing"] is False and health["count"] == 0
 
 
 def test_a_coupler_with_an_outdated_filter_table_is_not_shown_as_loaded(
@@ -604,3 +679,29 @@ def test_a_row_opens_its_device(site: _Site) -> None:
     selected = site.project.selected_device
     assert selected is not None and selected.node_id == second
     shown.assert_called_once_with()
+
+
+@pytest.mark.parametrize("panel", ["overview", "health"])
+def test_a_click_on_a_device_without_product_data_says_what_to_do(
+    site: _Site, panel: str
+) -> None:
+    _lose_product_data(site)
+    api, told = site.ctx.api, list[str]()
+    api.warn = told.append
+    shown = Mock()
+    site.project.focus_editor = shown  # type: ignore[method-assign]
+    if panel == "overview":
+        click = CockpitPlugin(api)._select
+    else:
+        click = HealthPlugin(api)._navigate
+    click(site.node)
+    (text,) = told
+    row = site.row()
+    assert text == (
+        f"{row.individual_address}  Button: {PROJECT.DEVICE_PRODUCT_DATA_MISSING}"
+    )
+    shown.assert_not_called()
+    # Nothing to tell of a device that is gone meanwhile.
+    site.project.remove_device(site.node)
+    click(site.node)
+    assert len(told) == 1

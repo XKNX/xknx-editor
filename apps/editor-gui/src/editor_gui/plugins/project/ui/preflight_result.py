@@ -63,7 +63,12 @@ if TYPE_CHECKING:
 
     from editor_gui.file_dialogs import SaveFileDialog
     from xknxeditor.download.load_state import LoadState
-    from xknxeditor.download.preflight import PreflightReport, PropertyDiff, SegmentDiff
+    from xknxeditor.download.preflight import (
+        FunctionCall,
+        PreflightReport,
+        PropertyDiff,
+        SegmentDiff,
+    )
 
 # Classification of a changed location. The config/default/runtime categories come from
 # editor_gui.programming (shared with the MCP evaluate tool); _CAT_MATCH is view-only.
@@ -103,6 +108,7 @@ class _Contents:
     matched: int
     segments: tuple[tuple[SegmentDiff, int, str], ...]
     properties: tuple[tuple[PropertyDiff, int, str], ...]
+    function_calls: tuple[FunctionCall, ...]
     differences: Differences
 
 
@@ -247,6 +253,7 @@ class PreflightResultWindow:
             sum(c == _CAT_MATCH for _, _, c in (*segments, *properties)),
             segments,
             properties,
+            report.function_calls,
             explain(report, self._runtime, self._driven, self._project),
         )
 
@@ -410,14 +417,47 @@ class PreflightResultWindow:
             # The count is no part of the id: the tab stays open when another result comes in.
             label = S.PREFLIGHT_TAB_DIFFERENCES.format(count=len(rows))
             if imgui.begin_tab_item(f"{label}###preflight_differences")[0]:
-                self._render_differences(rows)
+                self._render_differences(rows + self._not_compared_rows(contents))
                 imgui.end_tab_item()
-            count = len(contents.segments) + len(contents.properties)
+            count = (
+                len(contents.segments)
+                + len(contents.properties)
+                + len(contents.function_calls)
+            )
             label = S.PREFLIGHT_TAB_MEMORY.format(count=count)
             if imgui.begin_tab_item(f"{label}###preflight_memory")[0]:
                 self._render_table(contents)
                 imgui.end_tab_item()
             imgui.end_tab_bar()
+
+    @staticmethod
+    def _not_compared_rows(contents: _Contents) -> tuple[DifferenceRow, ...]:
+        """What the test did not compare, shown below the differences: they are not all there
+        may be."""
+        return (
+            *(
+                DifferenceRow(
+                    location_text(diff),
+                    S.PREFLIGHT_STATUS_NOT_READ,
+                    "-",
+                    unassigned=True,
+                )
+                for diff, _, _ in (*contents.segments, *contents.properties)
+                if diff.unread_bytes
+            ),
+            *(
+                DifferenceRow(
+                    S.PREFLIGHT_FUNCTION_LABEL.format(
+                        object=call.object_label, property=call.property_id
+                    ),
+                    S.PREFLIGHT_STATUS_NOT_COMPARED,
+                    "-",
+                    S.PREFLIGHT_FUNCTION_TOOLTIP,
+                    unassigned=True,
+                )
+                for call in contents.function_calls
+            ),
+        )
 
     def _render_differences(self, rows: tuple[DifferenceRow, ...]) -> None:
         flags = (
@@ -510,7 +550,29 @@ class PreflightResultWindow:
                 category=category,
                 default_tooltip=S.PREFLIGHT_FIXED_TOOLTIP,
             )
+        for call in contents.function_calls:
+            self._render_function_call(call)
         imgui.end_table()
+
+    def _render_function_call(self, call: FunctionCall) -> None:
+        """The row of a function property the test did not call."""
+        imgui.table_next_row()
+        imgui.table_set_column_index(0)
+        imgui.text(
+            S.PREFLIGHT_FUNCTION_LABEL.format(
+                object=call.object_label, property=call.property_id
+            )
+        )
+        imgui.table_set_column_index(1)
+        imgui.text_disabled("-")
+        imgui.table_set_column_index(2)
+        self._status_cell(
+            status_color("warning"),
+            S.PREFLIGHT_STATUS_NOT_COMPARED,
+            S.PREFLIGHT_FUNCTION_TOOLTIP,
+        )
+        imgui.table_set_column_index(3)
+        imgui.text_disabled("-")
 
     @staticmethod
     def _segment_location(segment: SegmentDiff) -> str:

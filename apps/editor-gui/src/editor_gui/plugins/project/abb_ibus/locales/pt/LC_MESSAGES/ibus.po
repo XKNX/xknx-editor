@@ -2989,9 +2989,6 @@ msgstr "Memorizar cena"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Memorizar a posição atual da saída como a posição selecionada?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Memorizar a posição atual da saída na cena?"
-
 msgid "Subline"
 msgstr "Linha secundária"
 
@@ -3127,6 +3124,12 @@ msgstr "Testar a posição do transmissor"
 msgid "Text (*.txt)"
 msgstr "Texto (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Os dispositivos DALI podem ter agora outros endereços. Leia a página novamente."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "O balastro recebe o endereço escolhido. Um balastro que já tenha este endereço recebe o endereço antigo do selecionado. Trocar os endereços?"
+
 msgid "The ECG is not on the output"
 msgstr "O balastro não está na saída"
 
@@ -3147,6 +3150,9 @@ msgstr "O canal não é utilizado"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Os canais estão fundidos para uma bomba dupla: o canal A mostra ambas as bombas"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "O estado atual substitui o que está memorizado para a cena. Memorizar a cena?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "O dispositivo foi alterado no projeto enquanto a operação aguardava. Tente novamente."
@@ -3198,6 +3204,12 @@ msgstr "O grupo não monitoriza energia"
 
 msgid "The input is not used"
 msgstr "A entrada não é utilizada"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "A saída é calibrada para luz artificial, o que substitui a calibração guardada. Continuar?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "A saída é calibrada para luz natural, o que substitui a calibração guardada. Continuar?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "A saída não é uma saída de estore veneziano nem de estore de enrolar"

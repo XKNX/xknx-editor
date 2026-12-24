@@ -165,6 +165,7 @@ class _App(KnxGuiApp):
         self._update_check_error = ""
         self._update_check_open_requested = False
         self._exit_requested = False
+        self._progress_cancel = None
         self._connection_service = ConnectionService()
         self.queue = ProgramQueue(is_busy=lambda: True, start=lambda _item: None)
         self._operations = cast(Any, SimpleNamespace(program_queue=self.queue))
@@ -637,7 +638,7 @@ def test_where_the_app_cannot_update_itself_the_release_page_is_offered(
     if way == "no installation":
         app._update_scope = None  # macOS, Linux, the portable ZIP
     elif way == "browser UI":
-        monkeypatch.setattr(web, "active_hub", MagicMock())
+        monkeypatch.setattr(web, "active_hub", MagicMock(exit_request=""))
     else:
         monkeypatch.setattr(updates.platform, "machine", lambda: "ARM64")
     app.check()

@@ -309,6 +309,15 @@ msgstr "Filtrovacia tabuľka {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} vlastnosť {property}"
 
+msgid "Not compared"
+msgstr "Neporovnané"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkčná vlastnosť {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nahratie volá túto funkciu zariadenia. Test ju nevolá, pretože by to mohlo zariadenie zmeniť."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrovať zariadenia (názov, adresa)…"
 
@@ -1653,6 +1662,12 @@ msgstr "Zabezpečenú skupinovú adresu je možné priradiť len zabezpečenému
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nie všetky zariadenia prepojené s touto skupinovou adresou sa uvádzajú do prevádzky zabezpečene, preto ju nemožno zabezpečiť."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} skupinová adresa teraz komunikuje nešifrovane:"
+msgstr[1] "{count} skupinové adresy teraz komunikujú nešifrovane:"
+msgstr[2] "{count} skupinových adries teraz komunikuje nešifrovane:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Skupinový objekt, ktorý vyžaduje zabezpečenú komunikáciu, by sa ocitol na nešifrovanej skupinovej adrese."
 
@@ -2987,6 +3002,18 @@ msgstr "Presunúť strednú skupinu"
 msgid "The group has no free group address."
 msgstr "Skupina nemá voľnú skupinovú adresu."
 
+msgid "There is no free group address left."
+msgstr "Nie je už žiadna voľná skupinová adresa."
+
+msgid "The project has no such group object."
+msgstr "Projekt taký skupinový objekt nemá."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nedostal skupinovú adresu:"
+msgstr[1] "{count} objekty nedostali skupinovú adresu:"
+msgstr[2] "{count} objektov nedostalo skupinovú adresu:"
+
 msgid "The main group has no free middle group."
 msgstr "Hlavná skupina nemá voľnú strednú skupinu."
 
@@ -3133,6 +3160,9 @@ msgstr "Nová skupinová adresa"
 
 msgid "Cut"
 msgstr "Vystrihnúť"
+
+msgid "The element was deleted in the meantime."
+msgstr "Prvok bol medzitým odstránený."
 
 msgid "What was cut cannot be moved there."
 msgstr "Vystrihnutý prvok sem nemožno presunúť."

@@ -309,6 +309,15 @@ msgstr "Tabel de filtrare {address}"
 msgid "Object {object} property {property}"
 msgstr "Obiect {object} proprietate {property}"
 
+msgid "Not compared"
+msgstr "Necomparat"
+
+msgid "Object {object} function property {property}"
+msgstr "Obiect {object} proprietate de funcție {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programarea apelează această funcție a dispozitivului. Testul nu o apelează, deoarece acest lucru poate modifica dispozitivul."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrare dispozitive (nume, adresă)…"
 
@@ -1653,6 +1662,12 @@ msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel secur
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresă de grup comunică acum necriptat:"
+msgstr[1] "{count} adrese de grup comunică acum necriptat:"
+msgstr[2] "{count} de adrese de grup comunică acum necriptat:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un obiect de comunicare care necesită comunicare securizată ar ajunge pe o adresă de grup necriptată."
 
@@ -2987,6 +3002,18 @@ msgstr "Mutare grupă mediană"
 msgid "The group has no free group address."
 msgstr "Grupul nu are nicio adresă de grup liberă."
 
+msgid "There is no free group address left."
+msgstr "Nu mai există nicio adresă de grup liberă."
+
+msgid "The project has no such group object."
+msgstr "Proiectul nu are acest obiect de comunicare."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} obiect nu a primit o adresă de grup:"
+msgstr[1] "{count} obiecte nu au primit o adresă de grup:"
+msgstr[2] "{count} de obiecte nu au primit o adresă de grup:"
+
 msgid "The main group has no free middle group."
 msgstr "Grupa principală nu are nicio grupă mediană liberă."
 
@@ -3133,6 +3160,9 @@ msgstr "Adresă de grup nouă"
 
 msgid "Cut"
 msgstr "Decupare"
+
+msgid "The element was deleted in the meantime."
+msgstr "Elementul a fost șters între timp."
 
 msgid "What was cut cannot be moved there."
 msgstr "Ce a fost decupat nu poate fi mutat acolo."

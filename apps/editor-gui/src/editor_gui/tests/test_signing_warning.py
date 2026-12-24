@@ -17,6 +17,7 @@ def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
         program_refs=Mock(return_value={}),
         capture_model_snapshot=NoDevices,
         unloaded_devices=[],
+        couplers_needing_download=frozenset,
         project_password=None,
         download_generation=1,
     )

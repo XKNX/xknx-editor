@@ -22,6 +22,7 @@ from editor_gui.plugins.project.program_queue import (
 )
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
+    FunctionCall,
     LoadablePart,
     PartLoadState,
     PreflightReport,
@@ -35,6 +36,7 @@ _SAME = SegmentDiff(address=0x100, current=b"\x01", planned=b"\x01")
 _OTHER = SegmentDiff(address=0x200, current=b"\x00\x05", planned=b"\x01\x05")
 _SHORT = SegmentDiff(address=0x300, current=b"\x07", planned=b"\x07\x00\x00")
 _UNTOLD = PropertyDiff(object_index=4, property_id=9, current=b"", planned=b"\x00")
+_CALL = FunctionCall(70, object_index=5)
 _DRIVEN = {0x200: 0x01}
 
 
@@ -96,7 +98,9 @@ async def test_each_outcome_has_a_result_of_its_own(evaluate: Any) -> None:
         (PreflightReport((_SAME,), ()), "match"),
         (PreflightReport((_SAME, _OTHER), (_UNTOLD,)), "different"),
         (PreflightReport((_SAME, _SHORT), (_UNTOLD,)), "incomplete"),
+        (PreflightReport((_SAME,), (), function_calls=(_CALL,)), "incomplete"),
         (PreflightReport((), ()), "nothing_compared"),
+        (PreflightReport((), (), function_calls=(_CALL,)), "nothing_compared"),
         (PreflightReport((_SAME,), (), load_states=unloaded), "not_loaded"),
     ):
         queue.report = report
@@ -109,13 +113,15 @@ async def test_each_outcome_has_a_result_of_its_own(evaluate: Any) -> None:
 
 async def test_what_was_not_compared_is_listed(evaluate: Any) -> None:
     queue, _project, run = evaluate
-    queue.report = PreflightReport((_SAME, _SHORT), (_UNTOLD,))
+    queue.report = PreflightReport((_SAME, _SHORT), (_UNTOLD,), function_calls=(_CALL,))
     evaluated = await run()
     assert evaluated["changed_bytes"] == 0 and evaluated["locations"] == []
     assert evaluated["not_compared"] == [
         {"memory": "0x0300", "size": 3, "unread_bytes": 2},
         {"object": "4", "property": 9, "size": 1, "unread_bytes": 1},
+        {"object": "5", "property": 70, "function_property": True},
     ]
+    assert "object 5 function property 70" in evaluated["summary"]
     queue.report = PreflightReport((_SAME,), ())
     assert (await run())["not_compared"] == []
 

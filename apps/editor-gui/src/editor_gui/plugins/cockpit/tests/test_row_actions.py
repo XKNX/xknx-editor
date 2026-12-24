@@ -182,6 +182,39 @@ def test_the_filter_finds_what_the_row_shows(
 
 
 @pytest.mark.usefixtures("context")
+def test_a_device_without_product_data_is_filtered_sorted_and_clicked_like_any_other(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    unknown = CockpitRow(
+        6,
+        "",
+        "Garage",
+        "",
+        "",
+        commissioning="partial (1/5)",
+        loaded_count=1,
+        issues=[(Severity.WARNING, "Garage: product data missing")],
+        parked_address="1.5.-",
+        product_data_missing=True,
+    )
+    screen = _Screen([*_site(), unknown], monkeypatch)
+    # No address yet: after those that have one.
+    assert screen.shown == [1, 2, 3, 4, 5, 6]
+    screen.click(screen.headers[1])
+    assert screen.shown == [2, 4, 5, 3, 6, 1]
+    screen.click(screen.headers[3])
+    assert screen.shown == [1, 3, 4, 5, 6, 2]
+    for text in ("garage", "1.5", "partial"):
+        screen.panel._filter = text  # pyright: ignore[reportPrivateUsage]
+        screen.frame()
+        assert screen.shown == [6]
+    screen.panel._attention_only = True  # pyright: ignore[reportPrivateUsage]
+    screen.frame()
+    screen.click(screen.place(6))
+    assert screen.opened == [6]
+
+
+@pytest.mark.usefixtures("context")
 def test_a_row_that_changes_under_the_mouse_opens_no_other_device(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

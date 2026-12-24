@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from editor_gui import __version__
+from editor_gui import __version__, running_tasks
 from editor_gui.plugins.backups import settings as settings_store
 from editor_gui.plugins.backups.settings import BackupSettings
 from editor_gui.plugins.backups.store import (
@@ -258,7 +258,14 @@ class BackupService:
             job, work = self._queue.get()
             self._current = job
             try:
-                job.future.set_result(work(job))
+                # Exiting waits for each backup (wait_idle); the user is told about one asked for.
+                with (
+                    running_tasks.running(S.STEP["copy"], asks=job.kind == KIND_MANUAL)
+                    if job.kind != "list"
+                    else contextlib.nullcontext()
+                ):
+                    backup = work(job)
+                job.future.set_result(backup)
             except Exception as e:
                 if not isinstance(e, BackupError):
                     self._log.error("backup failed", error=f"{type(e).__name__}: {e}")
