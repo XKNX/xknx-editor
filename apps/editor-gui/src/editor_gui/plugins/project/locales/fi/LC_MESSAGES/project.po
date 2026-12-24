@@ -2393,6 +2393,15 @@ msgstr "Sovelluksella ei ole staattisia parametreja."
 msgid "Program DCA State"
 msgstr "Ohjelmoi DCA-tila"
 
+msgid "Program DCA State…"
+msgstr "Ohjelmoi DCA-tila…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Ohjelmoidaanko {device}? Laitteen DALI-määritys korvataan projektiin tallennetulla."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekti muuttui kysymyksen ollessa avoinna. Mitään ei ohjelmoitu. Yritä uudelleen."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Lähettää DALI-laitteiden asetukset yhdyskäytävälle ominaisuusarvoina."
 

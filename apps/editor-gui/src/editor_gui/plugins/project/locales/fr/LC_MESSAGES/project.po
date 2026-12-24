@@ -2396,6 +2396,15 @@ msgstr "L'application n'a pas de paramètres statiques."
 msgid "Program DCA State"
 msgstr "Programmer l'état DCA"
 
+msgid "Program DCA State…"
+msgstr "Programmer l'état DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programmer {device} ? Sa configuration DALI est remplacée par celle enregistrée dans le projet."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Le projet a changé pendant que la question était affichée. Rien n'a été programmé. Veuillez réessayer."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Envoie les réglages des appareils DALI à la passerelle sous forme de valeurs de propriétés."
 

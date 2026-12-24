@@ -2420,6 +2420,15 @@ msgstr "Csatorna {n}"
 msgid "Program DCA State"
 msgstr "DCA-állapot programozása"
 
+msgid "Program DCA State…"
+msgstr "DCA-állapot programozása…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programozza a következőt: {device}? Az eszköz DALI-konfigurációját a projektben mentett konfiguráció váltja fel."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "A projekt megváltozott, amíg a kérdés nyitva volt. Semmi sem lett beprogramozva. Próbálja újra."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "A DALI-készülékbeállításokat tulajdonságértékekként küldi az átjárónak."
 

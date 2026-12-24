@@ -2393,6 +2393,15 @@ msgstr "Programi aplikativ nuk ka parametra statikë."
 msgid "Program DCA State"
 msgstr "Programo gjendjen DCA"
 
+msgid "Program DCA State…"
+msgstr "Programo gjendjen DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Të programohet {device}? Konfigurimi DALI i pajisjes zëvendësohet me atë të ruajtur në projekt."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekti ndryshoi ndërsa pyetja ishte e hapur. Asgjë nuk u programua. Provoni përsëri."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Dërgon cilësimet e pajisjes DALI te gateway-i në formën e vlerave të vetive."
 

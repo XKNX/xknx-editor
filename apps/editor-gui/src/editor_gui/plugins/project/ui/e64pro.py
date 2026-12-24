@@ -14,7 +14,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.concurrency import raise_on_refusal
-from editor_gui.device import Device
+from editor_gui.device import Device, device_label
 from editor_gui.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
 from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
@@ -355,6 +355,8 @@ class Workspace:
     # The queue's entry of the last programming, and why that did not succeed.
     operation: QueueItem | None = None
     program_error: str = ""
+    # The project the open question was asked for: which one, and its state.
+    asked_for: tuple[int, int] | None = None
 
     def program(self, device: Device, project: ProjectService, run: DaliRunner) -> None:
         if not self.programming and (reason := failure(self.operation)):
@@ -362,61 +364,85 @@ class Workspace:
             self.program_error = self.program_error or reason
             self.operation = None
         imgui.begin_disabled(self.programming)
-        if imgui.button(S.PLUGIN_PARAMS_PROGRAM_DCA):
-            from editor_gui.programming_dali import (
-                GuardedDaliOperation,
-                complete_dali_configuration,
-                prepare_dali_configuration,
-            )
+        title = f"{S.DALI_CONFIRM_TITLE}###e64_program_{device.node_id}"
+        if imgui.button(S.E64_PROGRAM):
+            from editor_gui.programming_dali import prepare_dali_configuration
 
+            self.program_error = ""
             try:
-                plan = prepare_dali_configuration(device)
-                generation = project.generation
-                self.programming = True
-                self.program_error = ""
-                self.operation = None
-                completed = False
-
-                async def operation(commissioner: MdtDaliCommissioner) -> object:
-                    nonlocal completed
-                    try:
-                        result = await commissioner.write_configuration(
-                            plan.configuration
-                        )
-                        completed = True
-                        return result
-                    except Exception as exc:
-                        self.program_error = str(exc)
-                        raise
-
-                def ended() -> None:
-                    self.programming = False
-                    if completed:
-                        try:
-                            complete_dali_configuration(
-                                project, device, plan, generation
-                            )
-                        except Exception as exc:
-                            self.program_error = str(exc)
-                            if raise_on_refusal.get():
-                                raise
-
-                self.operation = run(
-                    device,
-                    GuardedDaliOperation(
-                        project, device, plan.expected, generation, operation
-                    ),
-                    0,
-                    S.PLUGIN_PARAMS_PROGRAM_DCA,
-                    ended,
-                    True,
-                )
+                prepare_dali_configuration(device)
+                self.asked_for = (project.generation, project.revision)
+                imgui.open_popup(title)
             except Exception as exc:
-                self.programming = False
                 self.program_error = str(exc)
         imgui.end_disabled()
+        if begin_dialog(title, width=420.0):
+            imgui.text_wrapped(
+                S.E64_PROGRAM_CONFIRM.format(device=device_label(device))
+            )
+            clicked = dialog_buttons(S.DALI_CONTINUE, S.DALI_CANCEL)
+            changed = self.asked_for != (project.generation, project.revision)
+            if changed or clicked is not None:
+                self.asked_for = None
+                imgui.close_current_popup()
+            if changed:
+                self.program_error = S.E64_PROGRAM_CHANGED
+            elif clicked == 0:
+                self._start_program(device, project, run)
+            end_dialog()
         if self.program_error:
             imgui.text_wrapped(self.program_error)
+
+    def _start_program(
+        self, device: Device, project: ProjectService, run: DaliRunner
+    ) -> None:
+        from editor_gui.programming_dali import (
+            GuardedDaliOperation,
+            complete_dali_configuration,
+            prepare_dali_configuration,
+        )
+
+        try:
+            plan = prepare_dali_configuration(device)
+            generation = project.generation
+            self.programming = True
+            self.program_error = ""
+            self.operation = None
+            completed = False
+
+            async def operation(commissioner: MdtDaliCommissioner) -> object:
+                nonlocal completed
+                try:
+                    result = await commissioner.write_configuration(plan.configuration)
+                    completed = True
+                    return result
+                except Exception as exc:
+                    self.program_error = str(exc)
+                    raise
+
+            def ended() -> None:
+                self.programming = False
+                if completed:
+                    try:
+                        complete_dali_configuration(project, device, plan, generation)
+                    except Exception as exc:
+                        self.program_error = str(exc)
+                        if raise_on_refusal.get():
+                            raise
+
+            self.operation = run(
+                device,
+                GuardedDaliOperation(
+                    project, device, plan.expected, generation, operation
+                ),
+                0,
+                S.PLUGIN_PARAMS_PROGRAM_DCA,
+                ended,
+                True,
+            )
+        except Exception as exc:
+            self.programming = False
+            self.program_error = str(exc)
 
     def choice(self, key: str, label: str, options: dict[str, str]) -> str:
         current = self.selections.get(key, "")

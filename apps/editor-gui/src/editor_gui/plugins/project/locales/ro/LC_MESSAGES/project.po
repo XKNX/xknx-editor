@@ -2423,6 +2423,15 @@ msgstr "Canalul {n}"
 msgid "Program DCA State"
 msgstr "Programare stare DCA"
 
+msgid "Program DCA State…"
+msgstr "Programare stare DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programezi {device}? Configurația DALI a dispozitivului este înlocuită cu cea salvată în proiect."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Proiectul s-a modificat cât timp întrebarea era deschisă. Nu s-a programat nimic. Încearcă din nou."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Transmite setările dispozitivelor DALI către gateway ca valori de proprietăți."
 

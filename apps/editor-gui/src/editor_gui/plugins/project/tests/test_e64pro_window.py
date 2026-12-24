@@ -15,6 +15,7 @@ from xml.etree import ElementTree as ET
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.device import device_label
 from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
@@ -25,6 +26,7 @@ from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.configuration_readback import merge_inputs
 from xknxeditor.dali.inputs import InputDevice, InputInstance
 from xknxeditor.prod import parse_application_xml
@@ -36,7 +38,7 @@ ROOT = next(p for p in Path(__file__).parents if (p / "packages/dali").exists())
 APP_ID = "M-00EF_A-DA11-22-A545"
 GROUP = "Dalie64.DcaApp.Group"
 KELVIN = f"{S.E64_COLOR_TEMPERATURE} (K)"
-PROGRAM = S.PLUGIN_PARAMS_PROGRAM_DCA
+PROGRAM = S.E64_PROGRAM
 
 
 def _payload() -> bytes:
@@ -1130,14 +1132,100 @@ def test_nothing_is_reported_as_done_while_the_gateway_is_programmed(
 # --- programming -------------------------------------------------------------------------------
 
 
+def _program(window: E64Window) -> list[str]:
+    """Click the button and answer its question with Continue."""
+    window.click(PROGRAM)
+    return window.click(S.DALI_CONTINUE)
+
+
+def _address(window: E64Window, address: str) -> None:
+    device = window.device
+    assert window.project.set_device_individual_address(
+        device.node_id, device.individual_address, address
+    )
+    # The devices are in the order of their addresses.
+    ids = [other.node_id for other in window.project.devices]
+    window.shown = ids.index(device.node_id)
+
+
+def _question(window: E64Window) -> str:
+    """The question as it names the gateway shown."""
+    return S.E64_PROGRAM_CONFIRM.format(device=device_label(window.device))
+
+
+def test_programming_asks_first_and_names_the_gateway(window: E64Window) -> None:
+    window.shown = 1
+    _address(window, "1.1.8")
+    window.click(PROGRAM)
+    texts = window.settle()
+    assert _question(window) in texts
+    assert "1.1.8" in _question(window) and "Second" in _question(window)
+    assert not window.queued
+    window.click(S.DALI_CONTINUE)
+    ((operation, _, _),) = window.queued
+    assert operation.device.node_id == window.device.node_id
+    assert _question(window) not in window.settle()
+
+
+@pytest.mark.parametrize("how", ["button", "escape"])
+def test_cancel_programs_nothing(window: E64Window, how: str) -> None:
+    window.click(PROGRAM)
+    window.settle()
+    if how == "button":
+        window.click(S.DALI_CANCEL)
+    else:
+        window.key(imgui.Key.escape)
+    texts = window.settle()
+    assert _question(window) not in texts and S.E64_PROGRAM_CHANGED not in texts
+    assert not window.queued and window.data == PAYLOAD
+    _program(window)  # not left busy
+    assert len(window.queued) == 1
+
+
+@pytest.mark.parametrize("change", ["edit", "address", "undo", "project"])
+def test_a_project_changed_meanwhile_is_not_programmed_without_asking_again(
+    window: E64Window, tmp_path: Path, change: str
+) -> None:
+    project = window.project
+    if change == "undo":
+        project.edit_e64pro(
+            window.device, PAYLOAD, dca.Edit("scenes", "1", "remove", 0)
+        )
+    window.click(PROGRAM)
+    assert _question(window) in window.settle()
+    if change == "edit":
+        project.edit_e64pro(
+            window.device, PAYLOAD, dca.Edit("scenes", "1", "remove", 0)
+        )
+    elif change == "address":
+        _address(window, "1.1.9")
+    elif change == "undo":
+        project.undo()
+    else:
+        project.save_as(tmp_path / "copy.xknx")
+    texts = window.settle()
+    assert _question(window) not in texts
+    # Another project starts with a new window.
+    assert (S.E64_PROGRAM_CHANGED in texts) == (change != "project")
+    assert not window.queued
+    window.click(PROGRAM)
+    texts = window.settle()
+    assert _question(window) in texts and S.E64_PROGRAM_CHANGED not in texts
+    window.click(S.DALI_CONTINUE)
+    gateway = SimpleNamespace(write_configuration=AsyncMock())
+    programmed = window.data
+    window.execute(gateway)
+    gateway.write_configuration.assert_awaited_once_with(
+        compile_configuration(programmed)
+    )
+
+
 def test_programming_sends_what_is_shown_and_marks_it_as_programmed(
     window: E64Window,
 ) -> None:
-    from xknxeditor.dali.configuration import compile_configuration
-
     _slot(window, "scenes")
     window.type("##value", "55", 1)  # stored by the click on the button
-    window.click(PROGRAM)
+    _program(window)
     before, cursor = window.data, window.project.cursor
     assert _rows(window, "scenes", "value")[1] == "55"
     ((_, _, writes),) = window.queued
@@ -1154,7 +1242,7 @@ def test_programming_sends_what_is_shown_and_marks_it_as_programmed(
         if where.split("/")[0] in ("mds", "pbs", "gis", "ecgs")
     }
     assert window.project.cursor == cursor + 1
-    window.click(PROGRAM)
+    _program(window)
     assert len(window.queued) == 1
 
 
@@ -1171,11 +1259,11 @@ def test_what_was_not_written_is_not_marked_and_the_window_says_why(
     window: E64Window, view: str, error: BaseException, reason: str
 ) -> None:
     window.show(view)
-    window.click(PROGRAM)
+    _program(window)
     window.execute(SimpleNamespace(write_configuration=AsyncMock(side_effect=error)))
     assert reason in window.settle()
     assert window.data == PAYLOAD
-    window.click(PROGRAM)
+    _program(window)
     assert window.queued and reason not in window.settle()
 
 
@@ -1192,6 +1280,7 @@ def test_a_configuration_that_cannot_be_programmed_is_not_queued(
     )
     known = set(window.settle())
     assert set(window.click(PROGRAM)) - known
+    assert _question(window) not in window.settle()
     assert not window.queued
 
 
@@ -1199,7 +1288,7 @@ def test_a_configuration_that_cannot_be_programmed_is_not_queued(
 def test_a_late_end_marks_only_what_was_programmed(
     window: E64Window, tmp_path: Path, change: str
 ) -> None:
-    window.click(PROGRAM)
+    _program(window)
     expected = PAYLOAD
     if change == "edit":
         expected = window.project.edit_e64pro(
@@ -1266,6 +1355,8 @@ def test_nothing_is_sent_without_the_bus_and_the_window_says_why(
             "report": S.E64_READ_REPORT,
         }[what]
         window.click(button)
+        if what == "program":
+            window.click(S.DALI_CONTINUE)
         said = set(window.settle()) - known
         if what == "report" and why == "Block Bus Writes":
             assert len(started) == 1  # it only reads

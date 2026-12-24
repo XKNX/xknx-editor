@@ -769,6 +769,22 @@ class ProjectStrings:
         )
 
     @property
+    def E64_PROGRAM(self) -> str:
+        return _("Program DCA State…")
+
+    @property
+    def E64_PROGRAM_CONFIRM(self) -> str:
+        return _(
+            "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+        )
+
+    @property
+    def E64_PROGRAM_CHANGED(self) -> str:
+        return _(
+            "The project changed while the question was open. Nothing was programmed. Please try again."
+        )
+
+    @property
     def E64_IMPORTED(self) -> str:
         return _("DCA configuration imported.")
 

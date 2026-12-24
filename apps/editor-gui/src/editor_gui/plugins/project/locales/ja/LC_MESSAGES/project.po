@@ -2388,6 +2388,15 @@ msgstr "このアプリケーションには静的パラメーターがありま
 msgid "Program DCA State"
 msgstr "DCA状態をプログラム"
 
+msgid "Program DCA State…"
+msgstr "DCA状態をプログラム…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} をプログラムしますか？デバイスの DALI 設定は、プロジェクトに保存されている設定に置き換えられます。"
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "確認の表示中にプロジェクトが変更されました。何もプログラムされていません。もう一度お試しください。"
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "DALIデバイスの設定をプロパティ値としてゲートウェイに送信します。"
 
