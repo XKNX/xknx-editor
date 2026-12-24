@@ -87,6 +87,10 @@ class PluginConfigMixin(Declared):
                 result = read()
             except ValueError as exc:
                 result = ValueError(str(exc))
+            except Exception as exc:
+                # A plug-in that fails says so in its window, once in the log, not every frame.
+                self._log.error(f"plug-in failed: {type(exc).__name__}: {exc}")
+                result = ValueError(f"{type(exc).__name__}: {exc}")
             self._plugin_reads[key] = (device, result)
         if isinstance(result, ValueError):
             raise ValueError(str(result))
@@ -441,7 +445,12 @@ class PluginConfigMixin(Declared):
             }
         except ValueError:
             old_roles = {}
-        row = next(r for r in self._svc.devices(self._pid) if r.id == current.node_id)
+        row = next(
+            (r for r in self._svc.devices(self._pid) if r.id == current.node_id), None
+        )
+        if row is None:
+            # Deleted while its file was chosen.
+            raise ValueError(f"No device {current.node_id} in the project")
         rows = {
             _qualified_com_object_ref(co, current.app.id if current.app else ""): co
             for co in row.com_objects
@@ -573,6 +582,10 @@ class PluginConfigMixin(Declared):
             )
         ):
             return []
+        if self._refuse_removed_links and lost:
+            self._refuse_lost_links(
+                current, lost, {co.ref_id: co.id for co in row.com_objects}
+            )
         step = functools.partial(
             self._svc.configure_native_device,
             self._pid,
@@ -604,6 +617,30 @@ class PluginConfigMixin(Declared):
         device.last_lost_links = lost
         return lost
 
+    def _refuse_lost_links(
+        self, device: Device, lost: list[dict[str, Any]], object_ids: Mapping[str, int]
+    ) -> None:
+        """Raise ``RemovesLinks`` with the links ``lost`` as the user reads them;
+        ``object_ids``: the stored group objects by their reference."""
+        from editor_gui.plugins.project.service import RemovedLink, RemovesLinks
+
+        objects = {co.db_id: co for co in device.com_objects}
+        links: list[RemovedLink] = []
+        for link in lost:
+            co = objects.get(object_ids[link["com_object_ref_id"]])
+            group = self.get_group_address(link["group_address_id"])
+            links.append(
+                RemovedLink(
+                    f"#{co.number} {co.name}".strip()
+                    if co is not None
+                    else link["com_object_ref_id"],
+                    f"{group.address} {group.name}".strip()
+                    if group
+                    else link["address"],
+                )
+            )
+        raise RemovesLinks(links)
+
     def _link_address_ids(self, objects: Sequence["NativeObject"]) -> dict[int, int]:
         """The project's group address id for each group address the objects' configuration
         links them to; raises ValueError naming those the project lacks."""
@@ -629,10 +666,15 @@ class PluginConfigMixin(Declared):
         return found
 
     def prepared_download(self, device: Device) -> "PreparedDownload | None":
-        """Build the mapped provider's complete image for preview and preflight."""
-        from editor_gui.plugin_providers import prepared_for
+        """Build the mapped provider's complete image for preview and preflight; None for a
+        device without a provider."""
+        from editor_gui.plugin_providers import prepared_for, provider_for
 
         current = self.find_device_by_node_id(device.node_id) or device
+        # Asked first: the Memory Preview asks in every frame, and the links, filter table and
+        # security tables of a coupler in a large project take a few hundred milliseconds.
+        if provider_for(current) is None:
+            return None
         return prepared_for(current, self.group_communication_for(current))
 
     def preview_plugin(

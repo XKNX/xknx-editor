@@ -84,7 +84,6 @@ def test_a_write_protected_project_is_told_once(
         _read_only_notice="Write-protected.",
         _project_service=MagicMock(take_notices=list),
     )
-    app._toast_seen_ts = 0.0
     monkeypatch.setattr(app._toasts, "render", lambda: None)
     for _ in range(2):
         KnxGuiApp._render_toasts(app)

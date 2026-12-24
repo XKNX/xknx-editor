@@ -1,12 +1,17 @@
 import platform
+import shutil
 import tempfile
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
-from imgui_bundle import hello_imgui, imgui
+from imgui_bundle import imgui
 
-from editor_gui import __version__, build_info, host, self_update
+from editor_gui import __version__, build_info, host, self_update, web
 from editor_gui.app._declared import Declared
+from editor_gui.app.instances import (
+    _in_topmost_dialog,  # pyright: ignore[reportPrivateUsage]
+)
 from editor_gui.os_open import open_url
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
@@ -41,6 +46,9 @@ def _link(url: str) -> None:
 
 
 class UpdatesMixin(Declared):
+    # The downloaded update while the exit question is open: installs it (True) or drops it.
+    _finish_update: Callable[[bool], None] | None = None
+
     # --- update check (GitHub releases) -----------------------------------
 
     def _update_check_enabled(self) -> bool:
@@ -116,11 +124,15 @@ class UpdatesMixin(Declared):
         label = S.BTN_CANCEL if state == "checking" else S.BTN_OK
         if dialog_buttons(label) == 0:
             self._update_check_state = None
+            # Canceled: a failure is no longer told.
+            self._update_manual = False
             imgui.close_current_popup()
         end_dialog()
 
     def _render_update_modal(self) -> None:
-        if self._update_prompt_requested:
+        # The check at the start ends at any time: a dialog open by then (the password of a project)
+        # would be closed, so this one waits for it.
+        if self._update_prompt_requested and _in_topmost_dialog(S.UPDATE_TITLE):
             imgui.open_popup(S.UPDATE_TITLE)
             self._update_prompt_requested = False
         if not begin_dialog(S.UPDATE_TITLE, width=460.0):
@@ -182,8 +194,9 @@ class UpdatesMixin(Declared):
         end_dialog()
 
     def _update_installer(self, info: UpdateInfo) -> ReleaseAsset | None:
-        """The release's installer for this machine, when this installation updates in place."""
-        if self._update_scope is None:
+        """The release's installer for this machine, when this installation updates in place. Not
+        from the browser UI: the installer would start the desktop app instead of it again."""
+        if self._update_scope is None or web.active_hub is not None:
             return None
         return self_update.pick_installer(info.assets, platform.machine())
 
@@ -193,9 +206,6 @@ class UpdatesMixin(Declared):
         scope = self._update_scope
         if scope is None:
             return
-        target = Path(tempfile.mkdtemp(prefix="xknx-update-")) / installer.name
-        project = self._project_service.path if self._project_service.is_open else None
-        open_project = str(project) if project is not None else None
         megabyte = 1024 * 1024
 
         def report(done: int, total: int) -> None:
@@ -209,22 +219,49 @@ class UpdatesMixin(Declared):
             )
 
         def worker() -> None:
+            folder: Path | None = None
             try:
+                folder = Path(tempfile.mkdtemp(prefix="xknx-update-"))
+                target = folder / installer.name
                 self_update.download(installer, target, report)
             except Exception as e:
+                if folder is not None:
+                    shutil.rmtree(folder, ignore_errors=True)
                 self._log.error(
                     "update could not be downloaded", url=installer.url, error=str(e)
                 )
                 return
-            self._ui_executor.submit(
-                lambda: self._start_update(target, scope, open_project)
-            )
+            self._ui_executor.submit(lambda: self._exit_for_update(target, scope))
 
-        self._run_bg(S.PROGRESS_DOWNLOAD_UPDATE, worker)
+        self._run_bg(S.PROGRESS_DOWNLOAD_UPDATE, worker, ask_on_exit=False)
+
+    def _exit_for_update(self, installer: Path, scope: str) -> None:
+        """Install the downloaded update, which ends the app: as with Exit, the user is asked first
+        while bus operations or other tasks run or wait."""
+
+        def finish(install: bool) -> None:
+            # The project open now: another one may have been opened during the download (MCP).
+            project = (
+                self._project_service.path if self._project_service.is_open else None
+            )
+            open_project = str(project) if project is not None else None
+            if not (install and self._start_update(installer, scope, open_project)):
+                shutil.rmtree(installer.parent, ignore_errors=True)
+
+        if self._ask_before_exit():
+            finish(True)
+        else:
+            self._finish_update = finish
+
+    def _take_finish_update(self) -> Callable[[bool], None] | None:
+        """The update waiting for the exit question, once."""
+        finish, self._finish_update = self._finish_update, None
+        return finish
 
     def _start_update(
         self, installer: Path, scope: str, open_project: str | None
-    ) -> None:
+    ) -> bool:
+        """Run ``installer`` and exit; whether it could be started."""
         try:
             self_update.start_installer(
                 installer, self_update.installer_arguments(scope, open_project)
@@ -233,11 +270,12 @@ class UpdatesMixin(Declared):
             self._log.error(
                 "could not start the installer", path=str(installer), error=str(e)
             )
-            return
+            return False
         self._log.info("update installer started", path=str(installer))
         # The updated app opens it again.
         self._fresh_untitled = None
-        hello_imgui.get_runner_params().app_shall_exit = True
+        self._exit_now()
+        return True
 
     def _start_update_check(self, *, manual: bool) -> None:
         if manual:

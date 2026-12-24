@@ -256,14 +256,28 @@ def test_the_setting_answers_the_question(
     assert _stored()["connect_at_startup"] is value
 
 
-@pytest.mark.parametrize("text", ['{"controller_ip": "192.0.2.1"}', "{"])
 def test_an_existing_installation_is_not_asked(
-    start: Start, clicks: Clicks, tmp_path: Path, text: str
+    start: Start, clicks: Clicks, tmp_path: Path
 ) -> None:
-    (tmp_path / "connection.json").write_text(text, encoding="utf-8")
+    (tmp_path / "connection.json").write_text(
+        '{"controller_ip": "192.0.2.1"}', encoding="utf-8"
+    )
     plugin = start()
     assert plugin.scans == [(True, False)]
     assert not _frames(plugin)
+
+
+def test_damaged_settings_ask_again_and_keep_bus_writes_blocked(
+    start: Start, clicks: Clicks, tmp_path: Path
+) -> None:
+    """Connect at Startup may have been off, and Block Bus Writes on."""
+    (tmp_path / "connection.json").write_text("{", encoding="utf-8")
+    plugin = start()
+    assert plugin.scans == []
+    assert _frames(plugin)
+    plugin._answer_startup_question(True)
+    assert plugin.scans == [(True, True)]
+    assert _stored()["block_bus_writes"] is True
 
 
 def test_no_connect_asks_nothing_and_leaves_the_question_to_the_next_start(

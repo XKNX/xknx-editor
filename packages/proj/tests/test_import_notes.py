@@ -24,6 +24,7 @@ from xknxeditor.proj.core.import_notes import (
     IP_CONFIG,
     MULTI_SEGMENT,
     MULTIPLE_INSTALLATIONS,
+    SKIPPED_DEVICES,
     UNASSIGNED_DEVICES,
     ImportLoss,
 )
@@ -240,8 +241,11 @@ def test_duplicate_area_merges_and_counts_dropped_line(
     with Session(make_engine(url_for(dest))) as s:
         assert s.query(Line).count() == 1  # colliding line dropped
         project = s.query(Project).one()
-        loss_codes = {loss.code for loss in notes.loads(project.import_notes)}
-        assert DROPPED_DUPLICATE_LINES in loss_codes
+        losses = {loss.code: loss for loss in notes.loads(project.import_notes)}
+        assert DROPPED_DUPLICATE_LINES in losses
+        # The device on it is gone too, which is said by name.
+        assert losses[SKIPPED_DEVICES].count == 1
+        assert losses[SKIPPED_DEVICES].detail
 
 
 def test_export_result_echoes_import_notes(tmp_path: Path) -> None:

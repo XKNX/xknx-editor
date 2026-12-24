@@ -511,14 +511,15 @@ class HealthService:
         links: list[DeviceLinkInfo],
         active_objects: dict[int, bool],
     ) -> list[Finding]:
-        out = self._check_addresses([*devices, *self._project.unloaded_devices])
+        # First, as it is what the overview tells of such a device before anything else.
+        out = self._check_missing_apps()
+        out.extend(self._check_addresses([*devices, *self._project.unloaded_devices]))
         out.extend(self._check_couplers(devices))
         out.extend(self._check_ip_settings([*devices, *self._project.unloaded_devices]))
         out.extend(
             self._check_secured_routing([*devices, *self._project.unloaded_devices])
         )
         out.extend(self._check_sizes(devices, links, active_objects))
-        out.extend(self._check_missing_apps())
         pending = self._project.pending_downloads()
         for device in [*devices, *self._project.unloaded_devices]:
             if device.node_id in pending:
@@ -741,16 +742,16 @@ class HealthService:
         return out
 
     def _check_missing_apps(self) -> list[Finding]:
-        refs = self._project.missing_program_refs()
-        if not refs:
-            return []
+        """Every device whose product data is missing or damaged, as the trees mark it."""
         return [
             Finding(
                 Severity.WARNING,
                 "catalog",
-                S.HEALTH_SKIPPED(len(refs)).format(count=len(refs)),
+                S.HEALTH_NO_PRODUCT_DATA.format(device=device_label(d)),
+                d.node_id,
                 check=CHECK_MISSING_APPLICATION,
             )
+            for d in self._project.unloaded_devices
         ]
 
     def _check_com_objects(

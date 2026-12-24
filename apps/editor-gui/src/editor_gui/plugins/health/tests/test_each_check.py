@@ -428,7 +428,7 @@ def _missing_application(e: Editor) -> Steps:
         assert deletion is not None
         e.project.forget_deleted_product(deletion)
 
-    return Steps(delete, [(None, None)], lambda: e.project.remove_device(node))
+    return Steps(delete, [(node, None)], lambda: e.project.remove_device(node))
 
 
 def _download_pending(e: Editor) -> Steps:
@@ -569,6 +569,10 @@ def test_a_click_leads_to_the_element_named(editor: Editor, check: str) -> None:
     for i, (node, ga) in enumerate(steps.targets):
         editor.press(messages[i], messages[:i].count(messages[i]))
         editor.release()
+        if check == CHECK_MISSING_APPLICATION:
+            # The editor has nothing of it to show, a message tells what to do.
+            assert editor.led_to() == (None, None)
+            continue
         # The device where a finding is about a device and a group address.
         assert editor.led_to() == ((node, None) if node is not None else (None, ga))
 

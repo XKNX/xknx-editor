@@ -388,6 +388,18 @@ msgstr[0] "Ще {count} інсталяцію з початкового файл�
 msgstr[1] "Ще {count} інсталяції з початкового файлу не імпортовано ({files}). Їхні пристрої та групові адреси відсутні тут і в кожному експорті. Збережіть початковий файл."
 msgstr[2] "Ще {count} інсталяцій з початкового файлу не імпортовано ({files}). Їхні пристрої та групові адреси відсутні тут і в кожному експорті. Збережіть початковий файл."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} пристрій з початкового файлу не імпортовано ({devices}). Він відсутній тут і в кожному експорті. Збережіть початковий файл."
+msgstr[1] "{count} пристрої з початкового файлу не імпортовано ({devices}). Вони відсутні тут і в кожному експорті. Збережіть початковий файл."
+msgstr[2] "{count} пристроїв з початкового файлу не імпортовано ({devices}). Вони відсутні тут і в кожному експорті. Збережіть початковий файл."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} пристрій імпортовано без частини даних, яку не вдалося прочитати ({devices}). Перевірте його перед програмуванням."
+msgstr[1] "{count} пристрої імпортовано без частини даних, яку не вдалося прочитати ({devices}). Перевірте їх перед програмуванням."
+msgstr[2] "{count} пристроїв імпортовано без частини даних, яку не вдалося прочитати ({devices}). Перевірте їх перед програмуванням."
+
 msgid "For example: {examples}"
 msgstr "Наприклад: {examples}"
 
@@ -642,6 +654,12 @@ msgstr "Операції не завершено"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "На шині ще виконуються або очікують операції. Якщо вийти зараз, поточне завантаження перерветься посередині й пристрій може залишитися завантаженим лише частково, а операції в черзі буде відкинуто."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ще виконуються завдання. Якщо вийти зараз, їх буде скасовано або, якщо скасувати не можна, спершу завершено:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Редактор закриється, щойно ці завдання закінчаться. Завдання, яке не закінчується, за деякий час переривається."
 
 msgid "Exit Anyway"
 msgstr "Усе одно вийти"
@@ -955,8 +973,14 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Зареєстровано"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} уже є в каталозі, нічого нового не імпортовано"
+msgid "No products found in {name}, nothing was imported"
+msgstr "У {name} не знайдено продуктів, нічого не імпортовано"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Помилка імпорту {name}: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Неімпортовані файли ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Імпорт каталогу продуктів"
@@ -1312,6 +1336,15 @@ msgstr "Запустити ще один"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Цей XKNX Editor тим часом завершив роботу."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Цей XKNX Editor не відповідає."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} відкриється, щойно операції на шині завершаться."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Не відкрито, оскільки одночасно може бути відкритий лише один проєкт: {names}"
+
 msgid "Project Already Open"
 msgstr "Проєкт уже відкрито"
 
@@ -1548,6 +1581,24 @@ msgstr "Пошук у налаштуваннях"
 
 msgid "No setting matches the search."
 msgstr "Жодне налаштування не відповідає пошуку."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Це значення не можна використати, воно не зберігається."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Файл налаштувань {file} пошкоджено. Його налаштування знову мають типові значення."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Пошкоджений файл збережено як {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Не вдається прочитати файл налаштувань {file}. Його налаштування знову мають типові значення."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Не вдається зберегти налаштування в {folder}. Зміни буде втрачено після закриття редактора."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Не вдається прочитати налаштування, що захищають шину, тому «Блокувати запис на шину» увімкнено. Перевірте цей параметр і «Захищені Групові Адреси» в розділі Налаштування > Підключення."
 
 msgid "General"
 msgstr "Загальне"
@@ -1803,6 +1854,9 @@ msgstr "{name} належить до відкритого проєкту і не
 
 msgid "{name} could not be deleted: {error}"
 msgstr "Не вдалося видалити {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Назву {name} тут не можна використати. Виберіть іншу назву."
 
 msgid "Delete File"
 msgstr "Видалення файлу"

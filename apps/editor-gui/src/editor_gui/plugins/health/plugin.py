@@ -30,10 +30,7 @@ class HealthPlugin:
         ]
 
     def _navigate(self, node_id: int) -> None:
-        device = self._api.project.find_device_by_node_id(node_id)
-        if device is not None:
-            self._api.project.selected_device = device
-            self._api.project.focus_editor()
+        self._api.open_device(node_id)
 
     def _navigate_ga(self, ga_id: int) -> None:
         """Select the group address in the Group Addresses tab and bring that to the front: a tab

@@ -106,7 +106,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         size_mismatch is an active
         group object linked to a group address whose datapoint type has another size (4 Bit to
         1.001), with both device_node_id and ga_id; a group address without a datapoint type has
-        none.
+        none. missing_application is on each device whose product data is missing or damaged
+        (product_data_missing in project_list_devices).
         ``groups`` are those groups as Health shows them, by name:
         {check, name, description, severity, count, hidden}; ``severity`` is the most severe of
         its findings, ``description`` what the check counts where its name does not tell it all

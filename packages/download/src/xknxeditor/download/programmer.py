@@ -92,6 +92,7 @@ from .errors import (
     VerificationError,
 )
 from .function_property import EmptyFunctionPropertyStateResponse
+from .log_text import data_text, payload_text
 from .master_reset import MasterResetResult, request_master_reset
 
 logger = logging.getLogger(__name__)
@@ -534,7 +535,7 @@ class DeviceProgrammer:
                 target,
                 frame_count,
                 start_index + element,
-                frame.hex(),
+                data_text(property_id, frame),
             )
             if not verify:
                 await self.connection.send_data(
@@ -1239,6 +1240,43 @@ class DeviceProgrammer:
         the one-octet index)."""
         return await self._read_property_layout(object_index, property_id)
 
+    async def lacks_property(self, object_index: int, property_id: int) -> bool:
+        """Whether the device tells that it has no such property: it describes it
+        (A_PropertyDescription_Read) with no element at all. A property it only does not let
+        read has a description. ``False`` when that is not known, as for an object past the
+        one-octet index, which is not asked."""
+        if extended_object(object_index) is not None:
+            return False
+        telegram = await self.connection.request(
+            PropertyDescriptionRead(object_index=object_index, property_id=property_id),
+            PropertyDescriptionResponse,
+        )
+        response = telegram.payload
+        return (
+            isinstance(response, PropertyDescriptionResponse)
+            and response.object_index == object_index
+            and response.property_id == property_id
+            and response.max_count == 0
+        )
+
+    async def lacks_object(self, object_type: int, occurrence: int = 0) -> bool:
+        """Whether the device tells that it has no such object: :meth:`locate_object` does not
+        find it, and the first index without a known type holds no object, rather than one that
+        does not let its type be read."""
+        try:
+            await self.locate_object(object_type, occurrence)
+        except LoadStateError:
+            end = next(
+                (
+                    index
+                    for index in range(_MAX_OBJECT_INDEX + 1)
+                    if self._object_types.get(index) is None
+                ),
+                None,
+            )
+            return end is not None and await self.lacks_property(end, PID_OBJECT_TYPE)
+        return False
+
     async def _read_property_layout(
         self, object_index: int, property_id: int, *, association_format: bool = False
     ) -> tuple[int, int]:
@@ -1438,7 +1476,7 @@ class DeviceProgrammer:
             property_id,
             count,
             start_index,
-            data.hex(),
+            data_text(property_id, data),
         )
         request = PropertyValueWrite(
             object_index=object_index,
@@ -1483,8 +1521,9 @@ class DeviceProgrammer:
             )
             raise error_type(
                 f"property verification failed for object {object_index} property "
-                f"{property_id}: write echo mismatch, wrote {data.hex()} "
-                f"read {response.data.hex()} [{self.diagnostic_context}]"
+                f"{property_id}: write echo mismatch, wrote "
+                f"{data_text(property_id, data)} "
+                f"read {data_text(property_id, response.data)} [{self.diagnostic_context}]"
             )
         if (
             object_index == 0
@@ -1516,14 +1555,14 @@ class DeviceProgrammer:
                 payload.property_id,
                 payload.count,
                 payload.start_index,
-                payload.data.hex(),
+                data_text(payload.property_id, payload.data),
             )
         else:
             logger.debug(
-                "property %s response: %s unexpected=%r",
+                "property %s response: %s unexpected=%s",
                 operation,
                 self.diagnostic_context,
-                payload,
+                payload_text(payload),
             )
 
     async def invoke_function_property(
@@ -2287,7 +2326,7 @@ def _validate_property_response(
     if not isinstance(payload, PropertyValueResponse):
         raise VerificationError(
             f"no property {operation} response for object {object_index} "
-            f"property {property_id}, got {payload!r}"
+            f"property {property_id}, got {payload_text(payload)}"
         )
     if payload.object_index != object_index or payload.property_id != property_id:
         raise VerificationError(

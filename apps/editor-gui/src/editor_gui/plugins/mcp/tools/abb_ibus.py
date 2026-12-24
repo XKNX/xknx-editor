@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 from editor_gui.plugins.mcp.tools.connection import (
     await_operation,
     not_started,
@@ -204,7 +204,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         device, operation, target = ctx.run_locked(prepare)
         if not service.can_reach_bus():
-            raise ToolError("No KNX connection")
+            raise no_connection(service, "No KNX connection")
         # The queue puts the tab's name in front.
         text = f"{action or 'read'} ({page})"
         guarded = GuardedOperation(ctx.api.project, target, operation)
@@ -266,7 +266,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_abb_ibus_read and connection_abb_ibus_run."""
         return ctx.run_locked(lambda: describe(ibus_device(node_id, device_address)))
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_abb_ibus_read(
         page: str,
         node_id: int | None = None,
@@ -285,7 +285,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Bus Writes refuses reads too."""
         return run(node_id, device_address, page, channel, timeout, item=item)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_abb_ibus_run(
         page: str,
         action: str,

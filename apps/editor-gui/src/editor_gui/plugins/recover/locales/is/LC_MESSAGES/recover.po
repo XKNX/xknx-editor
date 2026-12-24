@@ -266,11 +266,57 @@ msgstr "Hlaða vörugögnum fyrir útgáfu %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Önnur forritsútgáfa: tæki %(installed)s, endurheimt %(used)s. Ekki bætt sjálfkrafa við verkefnið."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Endurlestur mistókst, fyrri niðurstaðan er geymd: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Endurlestur gaf ófullkomna niðurstöðu, fyrri heila niðurstaðan er geymd."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ekki skipt út í verkefninu: tækið sem var bætt við áður var fjarlægt, eða vistfangi þess eða vöru var breytt. „Bæta við opna verkefnið“ bætir niðurstöðunni við sem nýju tæki."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Ekki skipt út í verkefninu: tækinu var hlaðið á öruggan hátt og KNX Secure-lykli þess yrði eytt með því. Nýja niðurstaðan er geymd hér."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s er opna verkefnið og er ekki skipt út. Veldu annað heiti."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Ekki tókst að búa til verkefnið: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Endurheimt (hlutar ólesnir)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Ekki tókst að lesa: %(what)s"
+
+msgid "group addresses"
+msgstr "hópvistföng"
+
+msgid "links of the group objects"
+msgstr "tengingar samskiptahluta"
+
+msgid "flags of the group objects"
+msgstr "flögg samskiptahluta"
+
+msgid "settings in memory area %(name)s"
+msgstr "stillingar á minnissvæði %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "stillingar í eiginleika %(property)s á hlut %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "stillingar í eiginleika %(property)s á hlutategund %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (að hluta)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d hluti til viðbótar"
+msgstr[1] "%(count)d hlutar til viðbótar"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d tæki var bætt við án þeirra hluta sem ekki tókst að lesa; þeir eru taldir upp í dálkinum „Niðurstaða“."
+msgstr[1] "%(count)d tækjum var bætt við án þeirra hluta sem ekki tókst að lesa; þeir eru taldir upp í dálkinum „Niðurstaða“."

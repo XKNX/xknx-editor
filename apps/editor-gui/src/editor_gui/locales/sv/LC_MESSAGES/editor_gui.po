@@ -387,6 +387,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} installation till i originalfilen importerades inte ({files}). Dess apparater och gruppadresser saknas här och i varje export. Behåll originalfilen."
 msgstr[1] "{count} installationer till i originalfilen importerades inte ({files}). Deras apparater och gruppadresser saknas här och i varje export. Behåll originalfilen."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} apparat i originalfilen importerades inte ({devices}). Den saknas här och i varje export. Behåll originalfilen."
+msgstr[1] "{count} apparater i originalfilen importerades inte ({devices}). De saknas här och i varje export. Behåll originalfilen."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} apparat importerades utan en del av sina data, som inte kunde läsas ({devices}). Kontrollera den innan du programmerar den."
+msgstr[1] "{count} apparater importerades utan en del av sina data, som inte kunde läsas ({devices}). Kontrollera dem innan du programmerar dem."
+
 msgid "For example: {examples}"
 msgstr "Till exempel: {examples}"
 
@@ -641,6 +651,12 @@ msgstr "Åtgärder inte slutförda"
 
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Det finns fortfarande åtgärder som körs eller väntar på bussen. Om du avslutar nu stoppas en pågående nedladdning halvvägs och kan lämna enheten endast delvis laddad, och väntande åtgärder förkastas."
+
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Uppgifter körs fortfarande. Om du avslutar nu avbryts de, eller slutförs först om de inte kan avbrytas:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Redigeraren avslutas när dessa uppgifter är klara. En uppgift som inte blir klar stoppas efter en stund."
 
 msgid "Exit Anyway"
 msgstr "Avsluta ändå"
@@ -954,8 +970,14 @@ msgstr "Hårdvara"
 msgid "Registered"
 msgstr "Registrerad"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} fanns redan i katalogen, inget nytt importerat"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Inga produkter hittades i {name}, inget importerades"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import av {name} misslyckades: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Filer som inte importerades ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import av produktkatalog"
@@ -1311,6 +1333,15 @@ msgstr "Starta en till"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Den XKNX Editor har avslutats under tiden."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Den XKNX Editor svarar inte."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} öppnas när åtgärderna på bussen har avslutats."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Inte öppnat, eftersom bara ett projekt kan vara öppet åt gången: {names}"
+
 msgid "Project Already Open"
 msgstr "Projektet är redan öppet"
 
@@ -1548,6 +1579,24 @@ msgstr "Sök i inställningar"
 msgid "No setting matches the search."
 msgstr "Ingen inställning matchar sökningen."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Värdet kan inte användas och sparas inte."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Inställningsfilen {file} är skadad. Dess inställningar har återgått till standardvärdena."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Den skadade filen behölls som {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Inställningsfilen {file} kan inte läsas. Dess inställningar har återgått till standardvärdena."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Inställningar kan inte sparas i {folder}. Ändringar går förlorade när editorn avslutas."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Inställningarna som skyddar bussen kan inte läsas, så ”Blockera skrivning till bussen” är på. Kontrollera den och ”Skyddade Gruppadresser” i Inställningar > Anslutning."
+
 msgid "General"
 msgstr "Allmänt"
 
@@ -1784,6 +1833,9 @@ msgstr "{name} hör till det öppna projektet och tas inte bort."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} kunde inte tas bort: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kan inte användas här. Välj ett annat namn."
 
 msgid "Delete File"
 msgstr "Ta bort fil"

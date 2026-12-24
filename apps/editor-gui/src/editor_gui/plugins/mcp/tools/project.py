@@ -19,20 +19,24 @@ from collections.abc import Callable, Collection
 from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, overload
+from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
 from fastmcp.exceptions import ToolError
+from pydantic import Field
 from sqlalchemy.exc import SQLAlchemyError
 
+from editor_gui import running_tasks
 from editor_gui.device import (
-    collect_ui_parameters as _collect_ui_parameters,
-)
-from editor_gui.device import (
+    UnloadedDevice,
     com_object_display_name,
     com_object_search_texts,
     object_size_text,
 )
+from editor_gui.device import (
+    collect_ui_parameters as _collect_ui_parameters,
+)
 from editor_gui.device_plugins import parameters_in_plugin
+from editor_gui.dpt_formats import cached_master_names
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
@@ -41,7 +45,9 @@ from editor_gui.plugins.mcp.context import (
     change_project,
     make_tool,
     require_project,
+    writing,
 )
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -55,6 +61,7 @@ from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
+from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -65,6 +72,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.paste import AddressPool, Allocation
 from xknxeditor.proj.core.space_rules import SpaceRuleError
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import display_text_fits
 
 # A device whose parameters only the manufacturer's plugin dialog sets.
@@ -76,7 +84,7 @@ PLUGIN_PARAMETERS_ERROR = (
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from editor_gui.device import ComObject, Device, UnloadedDevice
+    from editor_gui.device import ComObject, Device
     from editor_gui.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
@@ -156,8 +164,23 @@ def _prune(d: dict[str, Any]) -> dict[str, Any]:
 # The media of lines and segments by the name a client passes.
 Medium = Literal["TP", "PL", "RF", "IP", "IoT"]
 _MEDIA: dict[str, str] = {name: medium for medium, name in MEDIUM_NAMES.items()}
+# A name, a number that is a text or a role in a project: no longer than the KNX project schema
+# allows.
+Name = Annotated[str, Field(max_length=MAX_NAME)]
 # How new areas and lines are numbered ("Generate Addresses" of the Add dialog).
 NumberAllocation = Literal["fill_up", "append", "start_with"]
+
+
+def check_datapoint_type(
+    ctx: McpContext, dpt: str | None, supported: Collection[str | None] = ()
+) -> None:
+    """Raise ``ValueError`` for a datapoint type the KNX master data does not have, which the
+    window does not offer either; ``supported`` are the tokens a group object takes besides.
+    Without master data only the notation is checked."""
+    token = normalize_datapoint_type(dpt)
+    names = cached_master_names(ctx.api.connection.master)
+    if token and names and token not in names and token not in supported:
+        raise ValueError(f"no datapoint type {dpt!r} in the KNX master data")
 
 
 def _segment_entry(segment: Any) -> dict[str, Any]:
@@ -1100,6 +1123,17 @@ def link_id_between(
     )
 
 
+def perform_unlink(project: ProjectService, link_id: int) -> None:
+    """Remove a link; raises ValueError when there is none with this id. Shared by
+    project_unlink_com_object and the batch op."""
+    if not project.has_link(link_id):
+        raise ValueError(
+            f"no link with id {link_id}; see project_get_com_object_links or "
+            "project_get_ga_assignments"
+        )
+    project.unlink_com_object_from_ga(link_id)
+
+
 def require_editable_param(device: Any, ref_id: str) -> Any:
     """The visible, user-editable UI parameter with ``ref_id`` on ``device``, else raises ToolError.
 
@@ -1880,7 +1914,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         archive as it is; tell the user the ``message``. Whole parts are missing with the codes
         "newer_project_schema" and "newer_product_schema" (the archive has a newer format than
         the editor reads, given in ``detail``; devices whose products are not in the catalog
-        cannot be edited) and "skipped_installations" (``detail`` lists their files)."""
+        cannot be edited), "skipped_installations" (``detail`` lists their files),
+        "skipped_devices" (devices that are not in the project) and "incomplete_devices" (devices
+        without some of their data); for both ``detail`` lists all of them. project_info returns
+        the same list later. When the import fails, the open project and the file at ``dest`` stay
+        as they were; ``dest`` cannot be the ``source`` file itself. While an import runs, also one
+        started in the window, other calls fail with "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
 
         def _import() -> None:
@@ -2057,12 +2096,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         if (interface_ref_id is None) != (interface_password is None):
             raise ToolError("give interface_ref_id and interface_password together")
+        if (
+            commissioning_password is None
+            and authentication_code is None
+            and interface_ref_id is None
+            and secure_tunnelling is None
+        ):
+            raise ToolError("pass at least one setting to change")
 
         def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            if project.ip_secure_settings(device) is None:
+            settings = project.ip_secure_settings(device)
+            if settings is None:
                 raise ToolError(
                     f"device {device.node_id} is no KNX IP Secure device commissioned securely"
+                )
+            if interface_ref_id is not None and all(
+                i.ref_id != interface_ref_id for i in settings.interfaces
+            ):
+                raise ToolError(
+                    f"device {device.node_id} has no interface {interface_ref_id!r} with a "
+                    "password; see project_get_ip_secure"
                 )
             before = _assigned(device)
             try:
@@ -2190,7 +2244,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target = Path(dest)
         if target.suffix.lower() != ".knxkeys":
             target = target.with_suffix(".knxkeys")
-        devices = ctx.run_locked(lambda: project.export_keyring(target, password))
+
+        def _export() -> int:
+            with writing(target):
+                return project.export_keyring(target, password)
+
+        devices = ctx.run_locked(_export)
         return {"path": str(target), "devices": devices}
 
     @tool("write")
@@ -2241,14 +2300,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _export() -> GaCsvExport:
             if not project.group_addresses:
                 raise ToolError("the project has no group addresses to export")
-            if file_format == "xml":
-                return GaCsvExport(project.export_ga_export(target))
-            return project.export_ga_csv(
-                target,
-                layout=csv_layout,
-                separator=CSV_SEPARATORS[csv_separator],
-                header=csv_header,
-            )
+            with writing(target):
+                if file_format == "xml":
+                    return GaCsvExport(project.export_ga_export(target))
+                return project.export_ga_csv(
+                    target,
+                    layout=csv_layout,
+                    separator=CSV_SEPARATORS[csv_separator],
+                    header=csv_header,
+                )
 
         written = ctx.run_locked(_export, timeout=_SLOW)
         out: dict[str, Any] = {
@@ -2280,13 +2340,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         product data only exists for a newer ETS than the export format is for: that ETS rejects
         the whole project. Remove them or export for the newer ETS.
         ``import_notes`` (only when not empty) lists what the import of the project could not take
-        over, as in project_import_knxproj: the export can lack it too."""
+        over, as in project_import_knxproj: the export can lack it too.
+        ``long_names`` (only when not empty) lists {kind, element_id, name, length, limit} of the
+        names (also numbers, roles and texts) longer than a KNX project allows, e.g. kind "device
+        name" (element_id is null for the project's own); they are exported unchanged, and ETS may
+        not accept them. Shorten them."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
         unsigned_files: list[str] = []
         incompatible_devices: list[dict[str, Any]] = []
         import_notes: list[dict[str, Any]] = []
+        long_names: list[dict[str, Any]] = []
 
         def _export() -> None:
             from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -2300,22 +2365,35 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if source is None:
                 raise ToolError("no project is open")
             inputs = project.export_inputs()
-            result = export_knxproj(
-                source,
-                Path(dest),
-                schema=export_schema(),
-                password=project.project_password,
-                catalog_sources=partial(
-                    catalog_export_sources, catalog=ctx.api.catalog
-                ),
-                # The current signed master, cached with the app's master data.
-                fetch_master=True,
-                master_cache_dir=config_dir(),
-                module_arguments=inputs.module_arguments,
-                group_object_trees=inputs.group_object_trees,
-                binary_data_transform=binary_data_for_export,
-            )
+            with writing(dest):
+                result = export_knxproj(
+                    source,
+                    Path(dest),
+                    schema=export_schema(),
+                    password=project.project_password,
+                    catalog_sources=partial(
+                        catalog_export_sources, catalog=ctx.api.catalog
+                    ),
+                    # The current signed master, cached with the app's master data.
+                    fetch_master=True,
+                    master_cache_dir=config_dir(),
+                    module_arguments=inputs.module_arguments,
+                    group_object_trees=inputs.group_object_trees,
+                    binary_data_transform=binary_data_for_export,
+                )
             import_notes.extend(notes_data(result.import_notes))
+            long_names.extend(
+                {
+                    "kind": text.kind,
+                    "element_id": text.element_id,
+                    "name": text.text,
+                    "length": len(text.text),
+                    "limit": text.limit,
+                }
+                for text in result.long_texts
+            )
+            if long_names:
+                warnings.append("the long_names are longer than a KNX project allows")
             if result.unverifiable_folders:
                 warnings.append(
                     "folders without a verifiable signature: "
@@ -2358,6 +2436,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             out["incompatible_devices"] = incompatible_devices
         if import_notes:
             out["import_notes"] = import_notes
+        if long_names:
+            out["long_names"] = long_names
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out
@@ -2438,12 +2518,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         try:
             password = ctx.run_locked(_stage, timeout=_SLOW)
-            sign = sign_local(
-                staged,
-                dest,
-                password=password or None,
-                accept_untested=accept_untested,
-            )
+            with running_tasks.running(
+                APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
+            ):
+                sign = sign_local(
+                    staged,
+                    dest,
+                    password=password or None,
+                    accept_untested=accept_untested,
+                )
         except EtsExportError as exc:
             if not unsigned_files:
                 raise
@@ -2510,12 +2593,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def project_info() -> dict[str, Any]:
         """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
-        created_by, last_modified, schema_version, tool_version, code_page, code_page_name}. ``path`` is the
+        created_by, last_modified, schema_version, tool_version, code_page, code_page_name,
+        import_notes}. ``path`` is the
         project's .xknx file on the editor host, ``untitled`` as in project_status.
         ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
         are entered in (e.g. iso-8859-1; null: the system language), which some applications
-        encode their text parameters with; change it with project_set_code_page."""
+        encode their text parameters with; change it with project_set_code_page. ``import_notes``
+        lists what the import of the project could not take over, as in project_import_knxproj."""
         require_project(ctx)
         info, path, untitled = ctx.run_locked(
             lambda: (
@@ -2539,6 +2624,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "tool_version": info.tool_version,
             "code_page": info.code_page,
             "code_page_name": code_page_text(info.code_page),
+            "import_notes": notes_data(info.import_notes),
         }
 
     # --- reads ------------------------------------------------------------
@@ -2550,7 +2636,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """List project devices, including those whose product data is missing, optionally
         filtering names by a case-insensitive substring.
         Returns {items, count}; each item has {node_id, name, individual_address, description,
-        pending_download_parts}. The parts are individual_address, application_program,
+        product_data_missing, pending_download_parts}. product_data_missing is true when the
+        application of the device could not be loaded, as its product is not in the catalog or
+        damaged. The parts are individual_address, application_program,
         parameters, group_communication and medium_config; an empty list means nothing pending.
         A coupler has group_communication pending too while it holds an outdated filter table
         (see coupler_filter_table).
@@ -2566,6 +2654,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return [
                 {
                     **_device_dict(d),
+                    "product_data_missing": isinstance(d, UnloadedDevice),
                     "pending_download_parts": list(pending.get(d.node_id, ())),
                 }
                 for d in devices
@@ -2581,7 +2670,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Read a project device. Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"); pass exactly one. Returns {node_id, name, individual_address,
-        description, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
+        description, product_data_missing, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
         product_name, manufacturer_name, additional_addresses, last_modified, last_downloaded} when
         catalog metadata is available. individual_address is null when unset. last_modified (its
         configuration last changed) and last_downloaded are UTC times as the project stores them
@@ -2604,6 +2693,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             info = project.get_device_info(device.node_id)
             data = _device_dict(device)
+            data["product_data_missing"] = isinstance(device, UnloadedDevice)
             data["pending_download_parts"] = list(
                 project.pending_downloads().get(device.node_id, ())
             )
@@ -3498,7 +3588,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a_links/b_links: the group addresses each device links as [{address, sending}] (sending
         first). This lets a caller tell a structural difference (object linked on one side only, or
         different flags/DPT) from a mere room-mapped GA difference (same structure, both linked
-        sending, only the address differs). With only_differences=true (default) the 'same' rows are
+        sending, only the address differs). In their a/b text a group address the object sends on
+        is followed by the letter of the Transmit flag. With only_differences=true (default) the 'same' rows are
         omitted to keep the result small."""
         from editor_gui.plugins.project.device_diff import (
             diff_devices,
@@ -3575,7 +3666,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_create_space(
         space_type: str,
-        name: str = "",
+        name: Name = "",
         parent_id: int | None = None,
         usage: str = "",
         count: int = 1,
@@ -3720,13 +3811,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
+    def _require_space(space_id: int) -> None:
+        if project.find_space(space_id) is None:
+            raise ToolError(f"no space with id {space_id}")
+
     @tool("write")
-    def project_rename_space(space_id: int, name: str) -> dict[str, Any]:
+    def project_rename_space(space_id: int, name: Name) -> dict[str, Any]:
         """Rename a space (``id`` from project_spaces). Undoable project edit. Returns
         {space_id, name}."""
         require_project(ctx)
-        ctx.run_locked(lambda: project.rename_space(space_id, name))
-        return {"space_id": space_id, "name": name}
+
+        def _rename() -> dict[str, Any]:
+            _require_space(space_id)
+            project.rename_space(space_id, name)
+            return {"space_id": space_id, "name": name}
+
+        return ctx.run_locked(_rename)
 
     @tool("write")
     def project_move_space(
@@ -3755,8 +3855,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Remove a space and its sub-spaces (``id`` from project_spaces); devices placed in them
         become unassigned. Undoable project edit. Returns {status, space_id}."""
         require_project(ctx)
-        ctx.run_locked(lambda: project.remove_space(space_id))
-        return {"status": "removed", "space_id": space_id}
+
+        def _remove() -> dict[str, Any]:
+            _require_space(space_id)
+            project.remove_space(space_id)
+            return {"status": "removed", "space_id": space_id}
+
+        return ctx.run_locked(_remove)
 
     # --- trades -------------------------------------------------------------
 
@@ -3788,7 +3893,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_create_trade(
-        name: str = "", parent_id: int | None = None, count: int = 1
+        name: Name = "", parent_id: int | None = None, count: int = 1
     ) -> dict[str, Any]:
         """Create a trade below the trade ``parent_id`` (id from project_trades), or at the top
         level without one, or ``count`` of them (1 to 100) as the Add dialog does; they come
@@ -3824,8 +3929,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_set_trade(
         trade_id: int,
-        name: str | None = None,
-        number: str | None = None,
+        name: Name | None = None,
+        number: Name | None = None,
         description: str | None = None,
     ) -> dict[str, Any]:
         """Change a trade's name, number (a free text) or description; pass only what changes.
@@ -3910,7 +4015,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_add_device(
         product_ref_id: str,
-        name: str | None = None,
+        name: Name | None = None,
         hardware2program_ref_id: str | None = None,
         space_id: int | None = None,
         segment_id: int | None = None,
@@ -3992,7 +4097,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_rename_device(
         node_id: int | None = None,
         device_address: str | None = None,
-        name: str | None = None,
+        name: Name | None = None,
         description: str | None = None,
         expected_name: str | None = None,
         expected_description: str | None = None,
@@ -4003,7 +4108,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         being written, pass its value from project_get_device as ``expected_name`` or
         ``expected_description`` (including ""). A field already at the requested value is left alone.
         Otherwise, a mismatch rejects both changes. Omit an
-        expectation or pass null to skip that check. Undoable with
+        expectation or pass null to skip that check. One undo step for both, undoable with
         project_undo. Returns {node_id, name, individual_address, description}."""
         error = device_text_error(
             name, description, expected_name, expected_description
@@ -4057,7 +4162,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address: str | None,
         node_id: int | None = None,
         device_address: str | None = None,
-        name: str | None = None,
+        name: Name | None = None,
         description: str | None = None,
     ) -> dict[str, Any]:
         """Set an additional individual address of a project device (a tunnelling address of an
@@ -4464,7 +4569,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_create_area(
         area_number: int | None = None,
-        name: str = "",
+        name: Name = "",
         medium: Medium = "TP",
         count: int = 1,
         allocation: NumberAllocation = "fill_up",
@@ -4472,7 +4577,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Create a project topology area with its main line (``x.0``) of ``medium`` (see
         project_line_media), or ``count`` of them (1 to 100, one undo step) as the Add dialog
-        does. Without ``area_number`` the numbers 1-15 are given as "Generate Addresses" does:
+        does. ``area_number`` is 0 to 15; without it the numbers 1-15 are given as "Generate Addresses" does:
         ``allocation`` "fill_up" takes the lowest free one, "append" the one after the highest
         (then the lowest free), "start_with" the first free from ``start_with`` on; each next
         one the free one after the last. A project has at most 16 areas. Undoable with
@@ -4509,26 +4614,52 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_create)
 
+    def _topology_name(kind: Literal["area", "line"], element_id: int) -> str:
+        """The name of the area or line; an error when there is none with this id."""
+        element = project.find_topology(kind, element_id)
+        if element is None:
+            raise ToolError(f"no {kind} with id {element_id}; see project_topology")
+        return element.name
+
     @tool("write")
-    def project_rename_area(area_id: int, name: str) -> dict[str, Any]:
-        """Rename a project topology area, using an area's id from project_topology as area_id.
-        Undoable with project_undo. Returns {area_id, name}."""
-        ctx.run_locked(lambda: project.rename_area(area_id, "", name))
-        return {"area_id": area_id, "name": name}
+    def project_rename_area(area_id: int, name: Name) -> dict[str, Any]:
+        """Rename a project topology area, using an area's id from project_topology as area_id;
+        "" for no name. Undoable with project_undo. Returns {area_id, name}."""
+        require_project(ctx)
+
+        def _rename() -> dict[str, Any]:
+            project.rename_area(area_id, _topology_name("area", area_id), name)
+            return {"area_id": area_id, "name": name}
+
+        return ctx.run_locked(_rename)
 
     @tool("destructive")
-    def project_remove_area(area_id: int) -> dict[str, str]:
+    def project_remove_area(area_id: int) -> dict[str, Any]:
         """Remove a project topology area and its lines/devices. Use an area's id from
         project_topology as area_id. Undoable with project_undo; hardware is unchanged.
-        Returns {status: "removed", area_id}, with area_id as a string."""
-        ctx.run_locked(lambda: project.remove_area(area_id))
-        return {"status": "removed", "area_id": str(area_id)}
+        Returns {status: "removed", area_id, devices_with_loaded_key}, with area_id as a string.
+        devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
+        Secure: their keys were deleted with them, and without its key a device can only be used
+        again after a reset by hand (see project_remove_device)."""
+        require_project(ctx)
+
+        def _remove() -> list[dict[str, Any]]:
+            _topology_name("area", area_id)
+            return removed_loaded_keys(project, lambda: project.remove_area(area_id))
+
+        keys = ctx.run_locked(_remove)
+        return {
+            "status": "removed",
+            "area_id": str(area_id),
+            "devices_with_loaded_key": keys,
+        }
 
     @tool("write")
     def project_create_line(
         area_id: int,
         line_number: int | None = None,
-        name: str = "",
+        name: Name = "",
         medium: Medium | None = None,
         count: int = 1,
         allocation: NumberAllocation = "fill_up",
@@ -4536,7 +4667,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Create a project topology line in an area (an area's id from project_topology), or
         ``count`` of them (1 to 100, one undo step) as the Add dialog does. Without
-        ``line_number`` the numbers are given as in project_create_area. ``medium`` (see
+        ``line_number`` (0 to 15) the numbers are given as in project_create_area. ``medium`` (see
         project_line_media) defaults to the one a new line there gets (its area main line's).
         An area has at most 16 lines, its main line included. Undoable with project_undo.
         Returns {line_id, line_ids, area_id, line_number, line_numbers}; pass line_id to line
@@ -4582,19 +4713,37 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_create)
 
     @tool("write")
-    def project_rename_line(line_id: int, name: str) -> dict[str, Any]:
-        """Rename a project topology line, using a line's id from project_topology as line_id.
-        Undoable with project_undo. Returns {line_id, name}."""
-        ctx.run_locked(lambda: project.rename_line(line_id, "", name))
-        return {"line_id": line_id, "name": name}
+    def project_rename_line(line_id: int, name: Name) -> dict[str, Any]:
+        """Rename a project topology line, using a line's id from project_topology as line_id;
+        "" for no name. Undoable with project_undo. Returns {line_id, name}."""
+        require_project(ctx)
+
+        def _rename() -> dict[str, Any]:
+            project.rename_line(line_id, _topology_name("line", line_id), name)
+            return {"line_id": line_id, "name": name}
+
+        return ctx.run_locked(_rename)
 
     @tool("destructive")
-    def project_remove_line(line_id: int) -> dict[str, str]:
+    def project_remove_line(line_id: int) -> dict[str, Any]:
         """Remove a project topology line and its devices. Use a line's id from project_topology as
-        line_id. Undoable with project_undo; hardware is unchanged. Returns {status: "removed", line_id},
-        with line_id as a string."""
-        ctx.run_locked(lambda: project.remove_line(line_id))
-        return {"status": "removed", "line_id": str(line_id)}
+        line_id. Undoable with project_undo; hardware is unchanged. Returns {status: "removed", line_id,
+        devices_with_loaded_key}, with line_id as a string. devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
+        Secure: their keys were deleted with them, and without its key a device can only be used
+        again after a reset by hand (see project_remove_device)."""
+        require_project(ctx)
+
+        def _remove() -> list[dict[str, Any]]:
+            _topology_name("line", line_id)
+            return removed_loaded_keys(project, lambda: project.remove_line(line_id))
+
+        keys = ctx.run_locked(_remove)
+        return {
+            "status": "removed",
+            "line_id": str(line_id),
+            "devices_with_loaded_key": keys,
+        }
 
     def _segment_dict(segment_id: int) -> dict[str, Any]:
         segment = project.find_segment(segment_id)
@@ -4605,7 +4754,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_add_segment(
         line_id: int,
-        name: str | None = None,
+        name: Name | None = None,
         medium: Medium | None = None,
         count: int = 1,
     ) -> dict[str, Any]:
@@ -4635,7 +4784,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else None
             )
             ids: list[int] = []
-            with project.one_undo_step(label):
+            with project.one_undo_step(label, atomic=True):
                 for _ in range(count):
                     try:
                         segment_id = project.add_segment(
@@ -4653,7 +4802,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_add)
 
     @tool("write")
-    def project_rename_segment(segment_id: int, name: str) -> dict[str, Any]:
+    def project_rename_segment(segment_id: int, name: Name) -> dict[str, Any]:
         """Rename a sub-segment (``id`` from project_topology). Undoable with project_undo.
         Returns the segment as project_topology lists it."""
         require_project(ctx)
@@ -4669,17 +4818,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_remove_segment(segment_id: int) -> dict[str, Any]:
         """Remove a sub-segment and its devices (``id`` from project_topology); a line's main
         segment cannot be removed. Undoable with project_undo; hardware is unchanged. Returns
-        {status: "removed", segment_id}."""
+        {status: "removed", segment_id, devices_with_loaded_key}. devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
+        Secure: their keys were deleted with them, and without its key a device can only be used
+        again after a reset by hand (see project_remove_device)."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             if project.segment_medium(segment_id) is None:
                 raise ToolError(f"no segment with id {segment_id}")
             try:
-                project.remove_segment(segment_id)
+                keys = removed_loaded_keys(
+                    project, lambda: project.remove_segment(segment_id)
+                )
             except MediumError as error:
                 raise ToolError(str(error)) from error
-            return {"status": "removed", "segment_id": segment_id}
+            return {
+                "status": "removed",
+                "segment_id": segment_id,
+                "devices_with_loaded_key": keys,
+            }
 
         return ctx.run_locked(_remove)
 
@@ -4902,13 +5060,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_create_group_address(
-        address: str | None = None, name: str = "", dpt: str | None = None
+        address: str | None = None, name: Name = "", dpt: str | None = None
     ) -> dict[str, Any]:
         """Create a project group address. address follows project_info's group_address_style
         (e.g. "1/2/3"); omit it for the next free address. An address in use is refused, and the
         message names the group address that has it, with its id. ``dpt`` sets its datapoint type right
         away, as project_set_group_address_dpt takes it ("1.001" or "DPST-1-1"); the address and
-        its type are then one undo step, and a type that cannot be parsed creates nothing.
+        its type are then one undo step, and a type that cannot be parsed or that the KNX master data
+        does not have creates nothing.
         Returns {group_address_id, address, name, datapoint_type}, or only {group_address_id} if
         the created row cannot be read. Pass group_address_id to group address and linking tools.
         Undoable with project_undo; hardware changes require linking com-objects and programming
@@ -4917,6 +5076,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _create() -> dict[str, Any]:
             try:
+                check_datapoint_type(ctx, dpt)
                 ga_id = project.create_group_address(address, name, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e
@@ -4938,7 +5098,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_rename_group_address(
-        name: str,
+        name: Name,
         group_address_id: int | None = None,
         group_address: str | None = None,
     ) -> dict[str, Any]:
@@ -5007,7 +5167,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return _items(ctx.run_locked(_read))
 
     @tool("write")
-    def project_rename_group_range(group_range_id: int, name: str) -> dict[str, Any]:
+    def project_rename_group_range(group_range_id: int, name: Name) -> dict[str, Any]:
         """Rename a group-address folder (main or middle group). Pass id from
         project_list_group_ranges as group_range_id. Undoable with project_undo. Returns
         {id, address, name}."""
@@ -5038,7 +5198,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ids
 
     @tool("write")
-    def project_rename_function(function_id: int, name: str) -> dict[str, Any]:
+    def project_rename_function(function_id: int, name: Name) -> dict[str, Any]:
         """Rename a building function (a function placed in a room). Pass a function ``id`` from
         project_spaces as function_id. Undoable with project_undo. Returns {function_id, name}."""
         require_project(ctx)
@@ -5060,13 +5220,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set a project group address's datapoint type, or clear it with dpt=null. Identify it by
         ``group_address_id`` (id from project_list_group_addresses) OR ``group_address`` (a printed
         address like "10/1/2" in the project's style); pass exactly one. dpt accepts dotted codes
-        such as "1.001" or DPST tokens such as "DPST-1-1" and is stored as a DPST token.
+        such as "1.001" or DPST tokens such as "DPST-1-1" and is stored as a DPST token; one
+        the KNX master data does not have is refused.
         Returns {id, address, datapoint_type}. Undoable with project_undo; this updates project
         metadata used for value encoding/decoding without programming hardware."""
 
         def _set() -> dict[str, Any]:
             ga_id = _require_group_address_id(group_address_id, group_address)
             try:
+                check_datapoint_type(ctx, dpt)
                 project.set_group_address_dpt(ga_id, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e
@@ -5395,6 +5557,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the group address ``group_address_id`` OR ``group_address`` (a printed address like
         "10/1/2"), one of each pair. Program the device to apply the removal on the bus.
         Returns {status, assignment_id}."""
+        require_project(ctx)
         by_pair = (
             com_object_ref_id,
             node_id,
@@ -5417,7 +5580,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 device = _require_device(node_id, device_address)
                 ga_id = _require_group_address_id(group_address_id, group_address)
                 link_id = link_id_between(project, device, com_object_ref_id, ga_id)
-            project.unlink_com_object_from_ga(link_id)
+            perform_unlink(project, link_id)
             return link_id
 
         link_id = ctx.run_locked(_unlink)
@@ -5529,7 +5692,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_jump_to(event_id: int) -> dict[str, str]:
         """Move the project undo/redo cursor to a history entry, passing id from project_history as
-        event_id. This reverts or reapplies project edits; bus changes and file replacements are
-        outside this history. Returns {status: "jumped", event_id}, with event_id as a string."""
-        ctx.run_locked(lambda: project.jump_to(event_id))
-        return {"status": "jumped", "event_id": str(event_id)}
+        event_id, or 0 to undo every step. This reverts or reapplies project edits; bus changes and
+        file replacements are outside this history. Returns {status: "jumped", event_id}, with event_id as a string."""
+        require_project(ctx)
+
+        def _jump() -> dict[str, str]:
+            if event_id != 0 and all(e.id != event_id for e in project.history()):
+                raise ToolError(
+                    f"no history entry with id {event_id}; see project_history"
+                )
+            project.jump_to(event_id)
+            return {"status": "jumped", "event_id": str(event_id)}
+
+        return ctx.run_locked(_jump)

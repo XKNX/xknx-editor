@@ -25,6 +25,7 @@ from xknxeditor.proj.core.medium import (
     LineView,
     MediumError,
     SegmentView,
+    device_fits,
     medium_name,
 )
 
@@ -54,6 +55,19 @@ class CouplerDevice:
     is_coupler: bool
     segment_coupler: bool = False
     ip_router: bool = False
+
+
+@dataclass(frozen=True)
+class PlacementRules:
+    """What decides where the devices of a hardware program may go: the ``media`` of the
+    segments they fit (none: any), and what :func:`check_coupler` needs of a ``coupler`` or
+    KNXnet/IP router."""
+
+    media: frozenset[str]
+    coupler: CouplerDevice | None = None
+
+    def fits(self, medium: str) -> bool:
+        return not self.media or device_fits(medium, self.media)
 
 
 def check_coupler(

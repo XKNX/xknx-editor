@@ -10,6 +10,7 @@ from fastmcp import Client
 
 from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
     make_duplicate,
+    make_group_address,
 )
 
 from .test_server import _build, _data
@@ -140,7 +141,7 @@ async def test_an_address_beyond_the_knx_range_is_found(
             group_address_style=style,
         )
         for raw in addresses:
-            project.create_group_address_value(raw, "Old")
+            make_group_address(project, raw, "Old")
         shown = list(addresses.values())
         assert await _errors(client, *({"group_address": a} for a in shown)) == ["", ""]
         assert {g.address: g.name for g in project.group_addresses} == dict.fromkeys(

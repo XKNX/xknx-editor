@@ -364,14 +364,16 @@ def test_gira_dali_runs_are_queued_too() -> None:
     assert ended == [1]
 
 
-def test_without_a_connection_the_history_says_so() -> None:
+@pytest.mark.parametrize("reason", [None, "the bus monitor is running"])
+def test_without_a_connection_the_history_says_so(reason: str | None) -> None:
     plugin, connection, _ = _plugin()
     connection.xknx = None
+    connection.no_connection_reason = lambda: reason  # type: ignore[attr-defined]
     plugin._restart_device(SimpleNamespace(node_id=1))
     item = _queue(plugin).history[0]
     assert (item.state, item.message) == (
         OperationState.FAILED,
-        S.SCRIPT_NOT_CONNECTED,
+        reason or S.SCRIPT_NOT_CONNECTED,
     )
 
 
