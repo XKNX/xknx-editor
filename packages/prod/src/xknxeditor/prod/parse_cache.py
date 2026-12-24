@@ -24,8 +24,9 @@ import logging
 import multiprocessing
 import os
 import pickle
+import zlib
 from collections import Counter
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from dataclasses import dataclass, field
 from enum import Enum
@@ -52,6 +53,7 @@ if TYPE_CHECKING:
 
     from .application import ApplicationHeader
     from .parser_v2.dynamic import DynamicTreeBuilder
+    from .translate import KeptTranslations
 
 logger = logging.getLogger(__name__)
 
@@ -69,12 +71,23 @@ _CANCEL_POLL = 0.2
 CACHE_VERSION = "7"
 # The cache folders whose entries of other cache versions this process removed.
 _SWEPT: set[Path] = set()
+# The memory of a parsed program and its tree per octet of its cache entry, as a load leaves it.
+# Measured in a new process with programs of 0.6 to 101 MB XML, with and without modules: 4.1 to
+# 4.8 for the first one, 3.4 to 4.2 for each of several together. Encoding a device's memory
+# adds up to 0.4.
+_MEMORY_PER_ENTRY_OCTET = 5
+# The same per octet of its XML, for a program without an entry, or one whose tree is not kept
+# there: 1.6 to 4.2, by how much of the XML are translations, which are not kept, and how often
+# its texts repeat.
+_MEMORY_PER_XML_OCTET = 5
 # The identity of the code that builds the evaluation trees (see set_tree_code); None: no trees
 # are kept.
 _tree_code: list[str | None] = [None]
 
 # The evaluation trees of an entry's programs by program id.
 type Trees = dict[str, DynamicTreeBuilder]
+# The translations of an entry's programs, taken out of the IR.
+type Translations = Sequence[KeptTranslations]
 
 
 def set_tree_code(code: str | None) -> None:
@@ -93,9 +106,13 @@ def tree_code() -> str | None:
 # state dict of its slots, an object with a ``__dict__`` as its class and a copy of that dict; the
 # unpickler keeps every such state container until the end of the load (the pickler memoizes
 # them), and freeing them all at once leaves the heap fragmented: a loaded entry took about twice
-# its live size. :class:`_CompactPickler` writes the objects of this package's classes as a call
-# of :func:`_restore` with a :class:`_Layout` (written once per pickle) and the attribute values
-# instead. Reading such a pickle needs nothing but :func:`pickle.load`.
+# its live size. The same goes for the arguments of a call, one tuple per object.
+#
+# :class:`_CompactPickler` therefore writes the objects of this package's classes empty where they
+# occur, and their attribute values afterwards, as the items of a :class:`_Rows` per class: the
+# unpickler hands those over in batches and forgets them. An object that is hashed by its value,
+# or has a ``__dict__``, is written whole instead, as a call of :func:`_restore` with a
+# :class:`_Layout` (written once per entry) and the values. :func:`_read_entry` reads both.
 
 # The packages whose classes _CompactPickler writes compactly (see _compact_class).
 _PACKAGES = ("xknxeditor.",)
@@ -143,7 +160,9 @@ def _maker(
     values = ", ".join(f"v{i}" for i in range(len(names)))
     code = [f"def make({values}):", " obj = new(cls)", *lines, " return obj"]
     exec("\n".join(code), space)
-    return space["make"]
+    # Taken out of its own globals: a reference cycle otherwise, and an application's load is
+    # left out of the collections (see gc_pause).
+    return space.pop("make")
 
 
 class _Layout:
@@ -166,13 +185,17 @@ class _Layout:
         return (_layout, (self.cls, self.slots, self.names))
 
 
+def _changed(cls: type[Any]) -> pickle.UnpicklingError:
+    return pickle.UnpicklingError(
+        f"{cls.__qualname__} has changed since it was pickled"
+    )
+
+
 def _layout(cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]) -> _Layout:
     """The layout a compact pickle was written with, when ``cls`` still has the same slots
     (else the pickle is not read: a slot added since would be left without a value)."""
     if slots != _slot_names(cls):
-        raise pickle.UnpicklingError(
-            f"{cls.__qualname__} has changed since it was pickled"
-        )
+        raise _changed(cls)
     layout = _Layout(cls, slots, names)
     layout.make = _maker(cls, slots, names)
     return layout
@@ -183,6 +206,77 @@ def _restore(layout: _Layout, *values: object) -> object:
     of ``layout`` set to ``values`` (see _maker)."""
     assert layout.make is not None
     return layout.make(*values)
+
+
+def _filler(
+    cls: type[Any], names: tuple[str, ...]
+) -> Callable[[Iterable[Sequence[Any]]], None]:
+    """A function that sets the slots ``names`` of objects of ``cls`` from rows of an object and
+    its values. An assignment in a loop written for the class takes a fraction of a call per
+    object (a large application has over a million objects). ``names`` are slots of the class."""
+    fill = _fillers.get((cls, names))
+    if fill is None:
+        space: dict[str, Any] = {}
+        values = "".join(f" v{i}," for i in range(len(names)))
+        body = [f"  obj.{name} = v{i}" for i, name in enumerate(names)] or ["  pass"]
+        exec(
+            "\n".join(["def fill(rows):", f" for obj,{values} in rows:", *body]), space
+        )
+        # Taken out of its own globals: a reference cycle otherwise.
+        fill = _fillers[cls, names] = space.pop("fill")
+    return fill
+
+
+_fillers: dict[
+    tuple[type[Any], tuple[str, ...]], Callable[[Iterable[Sequence[Any]]], None]
+] = {}
+
+
+class _Rows:
+    """While an entry is read: sets the slots of objects of one class made empty before. The
+    unpickler extends it by the objects, each followed by its values, in batches that end
+    anywhere."""
+
+    __slots__ = ("_fill", "_rest", "_width")
+
+    def __init__(self, cls: type[Any], names: tuple[str, ...]) -> None:
+        self._fill = _filler(cls, names)
+        self._width = 1 + len(names)
+        self._rest: list[Any] = []
+
+    def extend(self, items: list[Any]) -> None:
+        if self._rest:
+            items = self._rest + items
+        width = self._width
+        end = len(items) - len(items) % width
+        self._rest = items[end:]
+        self._fill(zip(*(items[i:end:width] for i in range(width)), strict=True))
+
+
+def _rows(cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]) -> _Rows:
+    """The rows of ``cls`` in an entry, when it still has the slots it was written with (see
+    _layout)."""
+    if slots != _slot_names(cls) or not set(names) <= set(slots):
+        raise _changed(cls)
+    return _Rows(cls, names)
+
+
+class _Waiting:
+    """While an entry is written: objects of one class written empty, whose values follow."""
+
+    __slots__ = ("get", "layout", "objects")
+
+    def __init__(
+        self, cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]
+    ) -> None:
+        self.layout = (cls, slots, names)
+        self.get = _getter(names)
+        self.objects: list[object] = []
+
+    def items(self) -> Iterator[object]:
+        for obj in self.objects:
+            yield obj
+            yield from self.get(obj)
 
 
 type _Getter = Callable[[object], tuple[object, ...]]
@@ -230,20 +324,107 @@ def _compact_class(cls: type[Any]) -> tuple[tuple[str, ...], _Getter] | None:
     return found
 
 
+def _filled_later(cls: type[Any]) -> bool:
+    """Whether objects of ``cls`` (see _compact_class) can be made empty and get their values
+    later: they have slots only, set as any slot is, and nobody needs the values to hash one
+    meanwhile (as the key of a dict or in a set)."""
+    return (
+        not cls.__dictoffset__
+        and cls.__setattr__ is object.__setattr__
+        and cls.__hash__ in (None, object.__hash__)
+        and all(
+            isinstance(getattr(cls, name, None), MemberDescriptorType)
+            for name in _slot_names(cls)
+        )
+    )
+
+
+# Makes an empty object of a class: pickle has an operation of its own for it.
+_new_object = cast(
+    "Callable[..., object]",
+    copyreg.__newobj__,  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+)
+# What an entry of :class:`_CompactPickler` starts with, before the checksum of what follows.
+# Others are one pickle of the whole entry.
+_MAGIC = b"XKNX rows\n"
+_CHECKSUM_SIZE = 4
+
+
+def _checksum(file: IO[bytes]) -> bytes:
+    """The checksum of ``file`` from its position to its end."""
+    value = 0
+    while chunk := file.read(1 << 20):
+        value = zlib.crc32(chunk, value)
+    return value.to_bytes(_CHECKSUM_SIZE)
+
+
+def _dump_entry(entry: object, file: IO[bytes]) -> None:
+    """Write ``entry`` for :func:`_read_entry` into the empty ``file``."""
+    file.write(_MAGIC + bytes(_CHECKSUM_SIZE))
+    start = file.tell()
+    _CompactPickler(file).write(entry)
+    file.seek(start)
+    checksum = _checksum(file)
+    file.seek(len(_MAGIC))
+    file.write(checksum)
+
+
+def _read_entry(file: IO[bytes]) -> Any:
+    """What :func:`_write_entry` wrote. A damaged file is refused before anything is made of it:
+    it could give another application, or even change the classes of this process."""
+    if file.read(len(_MAGIC)) != _MAGIC:
+        file.seek(0)
+        return pickle.load(file)
+    checksum = file.read(_CHECKSUM_SIZE)
+    start = file.tell()
+    if _checksum(file) != checksum:
+        raise pickle.UnpicklingError("damaged")
+    file.seek(start)
+    unpickler = pickle.Unpickler(file)
+    entry = unpickler.load()
+    while unpickler.load() is not None:  # the rows, None ends them
+        pass
+    return entry
+
+
 class _CompactPickler(pickle.Pickler):
-    """Writes the objects of this package's classes (see _compact_class) compactly (see
-    _restore), everything else as pickle does."""
+    """Writes the objects of this package's classes (see _compact_class) compactly (see _Rows
+    and _restore), everything else as pickle does."""
 
     def __init__(self, file: IO[bytes]) -> None:
         super().__init__(file, protocol=pickle.HIGHEST_PROTOCOL)
+        # How an empty object of a class is made, None for a class whose objects are written
+        # whole; and the objects written empty whose values are not written yet.
+        self._empty: dict[type[Any], tuple[Any, ...] | None] = {}
+        self._waiting: dict[tuple[type[Any], tuple[str, ...]], _Waiting] = {}
         # The layouts written, by class and attribute names.
         self._layouts: dict[tuple[type[Any], tuple[str, ...]], _Layout] = {}
+        # The ids of the objects asked for. The pickler keeps those it has written alive.
+        self._begun: set[int] = set()
+
+    def write(self, entry: object) -> None:
+        """Write ``entry`` as several pickles with a common memo. The values of the objects
+        written empty can hold further objects, which come after them."""
+        self.dump(entry)
+        while self._waiting:
+            waiting, self._waiting = self._waiting, {}
+            for rows in waiting.values():
+                self.dump(rows)
+        self.dump(None)
 
     def reducer_override(self, obj: object) -> Any:
         cls = type(obj)
+        if cls is _Waiting:
+            rows = cast("_Waiting", obj)
+            return (_rows, rows.layout, None, rows.items())
         compact = _compact_class(cls)
         if compact is None:
             return NotImplemented
+        # An object is asked for once, unless its own values lead back to it. Going on until the
+        # interpreter stops it can use up the stack before, which ends the process.
+        if id(obj) in self._begun:
+            raise RecursionError("reference cycle")
+        self._begun.add(id(obj))
         slots, get = compact
         names = slots
         try:
@@ -251,6 +432,17 @@ class _CompactPickler(pickle.Pickler):
         except AttributeError:  # a slot without a value: left out
             names = tuple(name for name in slots if hasattr(obj, name))
             values = tuple(getattr(obj, name) for name in names)
+        try:
+            empty = self._empty[cls]
+        except KeyError:
+            empty = (_new_object, (cls,)) if _filled_later(cls) else None
+            self._empty[cls] = empty
+        if empty is not None:
+            waiting = self._waiting.get((cls, names))
+            if waiting is None:
+                waiting = self._waiting[cls, names] = _Waiting(cls, slots, names)
+            waiting.objects.append(obj)
+            return empty
         if cls.__dictoffset__:
             attributes: dict[str, object] = vars(obj)
             if attributes:
@@ -268,13 +460,13 @@ def _write_entry(path: Path, entry: object) -> None:
     never in memory beside the parse."""
     partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     try:
-        with partial.open("wb") as file:
+        with partial.open("w+b") as file:
             try:
-                _CompactPickler(file).dump(entry)
+                _dump_entry(entry, file)
             except RecursionError:
-                # A reference cycle through objects written compactly: each object is made from
-                # its values, so one in a cycle would need itself first (the IR and the trees
-                # have none). Written as pickle does, which makes an object before its values.
+                # A reference cycle through objects written whole: each is made from its values,
+                # so one in a cycle would need itself first (the IR and the trees have none).
+                # Written as pickle does, which makes an object before its values.
                 file.seek(0)
                 file.truncate()
                 pickle.dump(entry, file, protocol=pickle.HIGHEST_PROTOCOL)
@@ -292,6 +484,11 @@ class CacheReference:
     path: Path
     version: str
     size: int
+
+    @property
+    def memory(self) -> int:
+        """The memory its programs take once loaded, estimated (see _memory)."""
+        return _memory(self.path, self.size)
 
     def remember(self, source: str) -> None:
         """Register this entry for a known source without reopening the source XML."""
@@ -316,16 +513,16 @@ class CacheReference:
             return None
         with file:
             if before_load is not None:
-                before_load(self.size)
+                before_load(self.memory)
             try:
-                entry = _entry(pickle.load(file))
+                entry = _entry(_read_entry(file))
             except Exception as exc:
                 logger.debug(
                     "parse cache miss (unreadable %s): %s", self.path.name, exc
                 )
                 return None
         return (
-            CacheHit(entry[0], self.version, self.size, entry[1], self.path)
+            CacheHit(entry[0], self.version, self.size, entry[1], self.path, entry[2])
             if entry is not None
             else None
         )
@@ -333,47 +530,88 @@ class CacheReference:
 
 class CacheHit:
     """A parse from the cache: the IR, its schema version, the size of its XML, the evaluation
-    trees kept with it by the current code (None: none), and the entry (to store trees in, see
-    store_trees)."""
+    trees kept with it by the current code (None: none), the entry (to store trees in, see
+    store_trees), and the translations kept with the trees, which the IR does not hold then."""
 
-    __slots__ = ("knx", "path", "size", "trees", "version")
+    __slots__ = ("knx", "path", "size", "translations", "trees", "version")
 
     def __init__(
-        self, knx: Knx, version: str, size: int, trees: Trees | None, path: Path | None
+        self,
+        knx: Knx,
+        version: str,
+        size: int,
+        trees: Trees | None,
+        path: Path | None,
+        translations: Translations = (),
     ) -> None:
         self.knx = knx
+        self.translations = translations
         self.version = version
         self.size = size
         self.trees = trees
         self.path = path
 
+    @property
+    def memory(self) -> int:
+        """The memory its programs take, estimated (see _memory)."""
+        return _memory(self.path, self.size)
 
-def _entry(loaded: Any) -> tuple[Knx, Trees | None] | None:
-    """The IR and the trees of the current code in a loaded entry: an IR alone (as stored by
-    a process that keeps no trees, or without application programs), or ``(IR, code, trees)``."""
+
+def estimated_memory(xml_size: int) -> int:
+    """The memory an application takes, estimated from the size of its XML, when it has no cache
+    entry yet."""
+    return xml_size * _MEMORY_PER_XML_OCTET
+
+
+def _memory(entry: Path | None, xml_size: int) -> int:
+    """The memory the programs of a cache entry take, estimated from its size, which goes with
+    the number of their objects and the length of their texts; from the size of the XML when
+    there is no entry, or entries are kept without the trees."""
+    if entry is not None and _tree_code[0] is not None:
+        with contextlib.suppress(OSError):
+            return entry.stat().st_size * _MEMORY_PER_ENTRY_OCTET
+    return estimated_memory(xml_size)
+
+
+def _entry(loaded: Any) -> tuple[Knx, Trees | None, Translations] | None:
+    """The IR, the trees of the current code and the translations in a loaded entry: an IR alone
+    (as stored by a process that keeps no trees, or without application programs), ``(IR, code,
+    trees)`` or ``(IR, code, trees, translations)``."""
     if isinstance(loaded, Knx):
-        return loaded, None
+        return loaded, None, ()
     if (
         isinstance(loaded, tuple)
-        and len(loaded) == 3  # pyright: ignore[reportUnknownArgumentType]
+        and len(loaded) in (3, 4)  # pyright: ignore[reportUnknownArgumentType]
         and isinstance(loaded[0], Knx)
     ):
-        knx, code, trees = cast("tuple[Knx, object, Trees]", loaded)
+        knx, code, trees, *kept = cast("tuple[Knx, object, Any, Any]", loaded)
         current = _tree_code[0]
-        return knx, trees if current is not None and code == current else None
+        same = current is not None and code == current
+        return knx, trees if same else None, kept[0] if kept else ()
     return None
 
 
-def store_trees(path: Path, knx: Knx, trees: Trees) -> None:
-    """Keep ``trees`` (built by the current code from the programs of ``knx``, not translated)
-    with ``knx`` in the cache entry ``path``."""
+def _entry_with_trees(
+    knx: Knx, code: str, trees: Trees, translations: Translations
+) -> object:
+    return (knx, code, trees, translations) if translations else (knx, code, trees)
+
+
+def store_trees(hit: CacheHit, trees: Trees) -> None:
+    """Keep ``trees`` (built by the current code from the programs of ``hit``, not translated)
+    in its cache entry, and take the translations out of the IR if it still holds them."""
+    from .translate import take_translations
+
     code = _tree_code[0]
-    if code is None:
+    if code is None or hit.path is None:
         return
+    hit.translations = hit.translations or take_translations(hit.knx)
     try:
-        _write_entry(path, (knx, code, trees))
+        _write_entry(
+            hit.path, _entry_with_trees(hit.knx, code, trees, hit.translations)
+        )
     except OSError as exc:  # a cache write failure must never break loading
-        logger.debug("could not store the trees in %s: %s", path.name, exc)
+        logger.debug("could not store the trees in %s: %s", hit.path.name, exc)
 
 
 # Parsing in worker processes pays off from about this much application XML besides the largest
@@ -414,7 +652,7 @@ def cached_for_source(
 ) -> CacheHit | None:
     """The parse of the XML of ``source`` (see CacheReference.remember) without reading the XML; None
     when the cache has no entry for it (the XML is read and parsed then). If given,
-    ``before_load`` gets the stored XML size before unpickling."""
+    ``before_load`` gets the estimated memory (see CacheReference.memory) before unpickling."""
     alias = _source_path(source, cache_dir)
     try:
         version, digest, size_text = alias.read_text(encoding="ascii").split()
@@ -454,7 +692,8 @@ def _remove_other_versions(cache_dir: Path) -> None:
 
 
 def cached_to_ir(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Knx:
-    """``to_ir`` with an optional on-disk cache keyed by the XML content hash.
+    """``to_ir`` with an optional on-disk cache keyed by the XML content hash. The IR of an
+    application kept with its trees is without the translations (see CacheHit).
 
     With ``cache_dir=None`` this is a plain ``to_ir`` (no caching)."""
     return cached_parse(xml_bytes, version, cache_dir).knx
@@ -501,17 +740,26 @@ def _cached_parse(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Cac
     knx = _staged_to_ir(xml_bytes, version)
     code = _tree_code[0]
     trees: Trees | None = None
+    translations: Translations = ()
     if code is not None:
         from .application import build_trees
+        from .translate import take_translations
 
         trees = build_trees(knx) or None  # none for the master data
+        if trees is not None:
+            translations = take_translations(knx)
     try:
         cache_dir.mkdir(parents=True, exist_ok=True)
         _remove_other_versions(cache_dir)
-        _write_entry(path, knx if trees is None else (knx, code, trees))
+        _write_entry(
+            path,
+            knx
+            if trees is None or code is None
+            else _entry_with_trees(knx, code, trees, translations),
+        )
     except OSError as exc:  # a cache write failure must never break parsing
         logger.debug("could not write parse cache %s: %s", path.name, exc)
-    return CacheHit(knx, version, len(xml_bytes), trees, path)
+    return CacheHit(knx, version, len(xml_bytes), trees, path, translations)
 
 
 def parse_workers(sizes: Sequence[int]) -> int:
@@ -632,12 +880,14 @@ def fill_cache(
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
     parsed_bytes: Callable[[int], None] | None = None,
+    failure_level: int = logging.WARNING,
 ) -> PreparedApplications:
     """Find cache entries and parse sufficiently many uncached XMLs in workers.
 
     Keep the largest misses up to a fixed byte budget so hashing and parsing can reuse their
     XML. An archive read error is reported to the caller. Progress reports worker results;
-    existing cache hits count when the caller loads them in-process.
+    existing cache hits count when the caller loads them in-process. A worker that fails is logged
+    with ``failure_level``; what it left is not in the result.
     """
     prepared = PreparedApplications()
     if not worker_processes([size for size, _read in xmls]):
@@ -679,7 +929,7 @@ def fill_cache(
             initargs=(counter, _tree_code[0]),
         )
     except (OSError, RuntimeError, ValueError) as exc:
-        logger.warning("parallel application parsing failed: %s", exc)
+        logger.log(failure_level, "parallel application parsing failed: %s", exc)
         return prepared
 
     def tick() -> None:
@@ -692,7 +942,7 @@ def fill_cache(
         try:
             headers = finished.result()
         except Exception as exc:
-            logger.warning("parallel application parsing failed: %s", exc)
+            logger.log(failure_level, "parallel application parsing failed: %s", exc)
             return False
         path = running.pop(finished)
         prepared.worker_parsed[path] = headers
@@ -715,7 +965,9 @@ def fill_cache(
             try:
                 running[pool.submit(_parse_into_cache, xml, cache_dir)] = path
             except (OSError, RuntimeError, ValueError) as exc:
-                logger.warning("parallel application parsing failed: %s", exc)
+                logger.log(
+                    failure_level, "parallel application parsing failed: %s", exc
+                )
                 return prepared
             del xml
         while running and finish_one():

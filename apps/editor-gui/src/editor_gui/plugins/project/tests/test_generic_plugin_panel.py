@@ -394,6 +394,7 @@ def test_single_plugin_tab_includes_comparison_only_devices(
         _render_native_confirmation=lambda _device: None,
         _render_while_loading=lambda _device, _joint: False,
         _ready=lambda _device: True,
+        _object_jump=None,
         _ui_derived_tables=lambda _ui: (0, []),
         _render_dali=None,
         _render_siemens_dali=None,

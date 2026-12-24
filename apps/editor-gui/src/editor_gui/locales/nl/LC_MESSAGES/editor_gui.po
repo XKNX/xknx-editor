@@ -358,6 +358,12 @@ msgstr "Deze locatie staat op een netwerkstation:\n{home}\n\nKNX-projectbestande
 msgid "Use a Local Copy"
 msgstr "Lokale kopie gebruiken"
 
+msgid "Folder Not Writable"
+msgstr "Map niet beschrijfbaar"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "De editor kan niet naar deze map schrijven:\n{folder}\n\nKies een andere map voor het project."
+
 msgid "Two Versions of the Project"
 msgstr "Twee versies van het project"
 
@@ -1717,8 +1723,13 @@ msgstr "Meer thema's…"
 msgid "Panels"
 msgstr "Panelen"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Opdrachten, instellingen, panelen, apparaten en groepsadressen zoeken"
+msgid "Search commands, settings, panels and the project"
+msgstr "Opdrachten, instellingen, panelen en het project doorzoeken"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "nog {count} resultaat"
+msgstr[1] "nog {count} resultaten"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Ook de teksten van productgegevens (parameters, groepsobjecten) in het {language} tonen?"

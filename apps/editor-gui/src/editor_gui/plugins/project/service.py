@@ -9,6 +9,7 @@ import io
 import os
 import platform
 import re
+import secrets
 import shutil
 import subprocess
 import threading
@@ -58,6 +59,10 @@ from editor_gui.dpt import dpt_from_token
 from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.applications_ahead import (
+    ApplicationsAhead,
+    applications_by_use,
+)
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.device_loading import DeviceLoader
 from editor_gui.plugins.project.element_status import status_label, usage_label
@@ -1273,6 +1278,17 @@ class DeviceProduct:
         )
 
 
+@dataclass(frozen=True)
+class AddedDevices:
+    """What :meth:`ProjectService.add_same_devices` added, and what kept it from adding more."""
+
+    node_ids: list[int]
+    # The line has no free individual address left.
+    line_full: bool = False
+    # Why the next device was refused, as the user is told; "" when none was.
+    refused: str = ""
+
+
 type _StepKey = tuple[int, str, str]
 
 
@@ -1381,6 +1397,8 @@ class ProjectService(
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
         self._noticing_unsecured = False
+        # Those secured before the first such edit of the running undo step; None outside one.
+        self._secured_before_step: set[int] | None = None
         # The devices whose security tables edits have made too large, not told yet, with the
         # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
         self._outgrown_before: dict[int, tuple[int, int]] = {}
@@ -1388,6 +1406,8 @@ class ProjectService(
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
+        # Whether the user was told that the changes of the open project stay in the local copy.
+        self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -1406,8 +1426,9 @@ class ProjectService(
         # Optional (i_done, total) callback invoked while (re)building the device views — lets the
         # GUI show a determinate "opening project" progress bar sized to the project's device count.
         self.build_progress: Callable[[int, int, str], None] | None = None
-        # Hears an open's import of the project's product data into the catalog: the application
-        # programs parsed, out of how many (it can take minutes for a large project, once).
+        # Hears the import of the project's product data into the catalog, when a project is opened
+        # or a .knxproj imported: the application programs parsed, out of how many (it can take
+        # minutes for a large project, once).
         self.product_import_progress: Callable[[int, int], None] | None = None
         # Hears the share (0 to 1) of their XML parsed, while it is parsed.
         self.product_import_share: Callable[[float], None] | None = None
@@ -1531,6 +1552,10 @@ class ProjectService(
         self._dynui_used: dict[int, Device] = {}
         self._dynui_idle: dict[int, Device] = {}
         self._navigation = _NavigationState()
+        # Loads the project's applications while the user pauses, and the project it did so for
+        # (its load generation).
+        self._applications_ahead = ApplicationsAhead(lambda: self.ui_busy())
+        self._ahead_generation = -1
         # Re-instantiate a device's persisted com-objects on a function/mode parameter change, scoped
         # to exactly the objects that parameter controls (its ChooseWhenNode branches). Only the
         # objects the parameter governs are added/removed; channels and globals stay as configured.
@@ -2000,6 +2025,20 @@ class ProjectService(
         home = self.mirror_home
         return working if home is None else S.LOCAL_COPY_OF.format(path=home)
 
+    def unwritable_notice(self, path: Path) -> str | None:
+        """What to tell the user when the folder of the project file ``path`` cannot be written,
+        so changes stay in the local copy. ``None`` when a plain file can be written there, as on
+        a drive that only SQLite cannot use."""
+        probe = path.with_name(f".xknx-writeprobe-{secrets.token_hex(8)}.tmp")
+        try:
+            probe.write_bytes(b"x")
+        except OSError:
+            return _with_save_as(S.LOCAL_COPY_STAYS, path.parent)
+        finally:
+            with contextlib.suppress(OSError):
+                probe.unlink(missing_ok=True)
+        return None
+
     @property
     def working_path(self) -> Path | None:
         """The local SQLite file the engine uses — equal to :attr:`path` for a local project, or a
@@ -2329,6 +2368,7 @@ class ProjectService(
         self._path = None
         self._working_path = None
         self._read_only = False
+        self._told_unwritable = False
         self._generation += 1
         self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
@@ -2400,6 +2440,9 @@ class ProjectService(
                 home=str(path),
                 working=str(working),
             )
+            if notice := self.unwritable_notice(path):
+                self._notices.append(("warning", notice))
+                self._told_unwritable = True
         self._log.info("project created", path=str(path))
 
     @staticmethod
@@ -2483,6 +2526,10 @@ class ProjectService(
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
+            old = self.mirror_home
+            if old and self._told_unwritable and self.unwritable_notice(old):
+                # The user knows that the old file stays as it is. The new one has the changes.
+                self._teardown_current(write_back=False)
             self.open(new_path, password, placed=True)
             self._download_generation = session
             self._navigation = navigation
@@ -2589,6 +2636,9 @@ class ProjectService(
                     self._notices.append(
                         ("warning", S.LOCAL_COPY_ONLY.format(home=path))
                     )
+                elif copy is not None and (notice := self.unwritable_notice(path)):
+                    self._notices.append(("warning", notice))
+                    self._told_unwritable = True
 
     def open_model_snapshot(
         self, path: Path, password: str | None, calculated_devices: frozenset[int]
@@ -2743,13 +2793,18 @@ class ProjectService(
 
                 # The import creates many objects that stay until its end; the garbage collector
                 # would go through them over and over.
-                with gc_paused():
+                with (
+                    self._parsing_products_ahead(source, password, cancel) as products,
+                    gc_paused(),
+                ):
                     _import_knxproj(
                         source,
                         tmp,
                         password=password,
                         project_password=project_password,
                     )
+                    check_cancelled(cancel)
+                    parsed = products()
                 check_cancelled(cancel)
                 self._log.debug(
                     "knxproj parsed",
@@ -2761,7 +2816,13 @@ class ProjectService(
                 # mutates the catalog. Best effort: topology and group addresses load regardless, and
                 # any parser bug on odd product data must not block the project import.
                 try:
-                    added = self._catalog.import_project_products(source, cancel=cancel)
+                    added = self._catalog.import_project_products(
+                        source,
+                        cancel=cancel,
+                        progress=self.product_import_progress,
+                        parsed_share=self.product_import_share,
+                        parsed=parsed,
+                    )
                     self._log.info("catalog updated from knxproj", added=len(added))
                 except ImportCancelled:
                     raise
@@ -3083,6 +3144,7 @@ class ProjectService(
             self._calculated_anew.clear()
             self._calculated_pending.clear()
         self._calculated_stored = 0
+        self._applications_ahead.stop()
         self._handled_failures.clear()
         self._read_code_page()
 
@@ -3316,6 +3378,37 @@ class ProjectService(
         frame)."""
         if self._calculated_pending:
             self._store_calculated()
+
+    def _load_ahead_anew(self, dropped: Iterable[Application]) -> None:
+        """The devices get other applications (any thread, with the lock held): stop loading the
+        ones before ahead, begin again once the devices are built, and no longer keep those in
+        ``dropped`` in memory that none uses any more."""
+        self._applications_ahead.stop()
+        self._ahead_generation = -1
+        used = {id(app) for app in self._app_cache.values()}
+        for app in dropped:
+            if id(app) not in used:
+                app.discard()
+
+    @io_guarded(lambda: None)
+    def load_applications_ahead(self) -> None:
+        """Begin to load the open project's applications ahead, once it is open and the user
+        pauses (main thread, every frame; see ApplicationsAhead). Not where so little memory is
+        free that only one device stays evaluated (see set_resident_devices)."""
+        if (
+            self._ahead_generation == self._load_generation
+            or not self.is_open
+            or self.loading
+            or self._devices_cache is None
+            or self._devices_cache_version != self._version
+            or self._dynui_keep <= 1
+            or self.ui_busy()
+            # Being evaluated again after an update, which loads them.
+            or self._recheck_queue
+        ):
+            return
+        self._ahead_generation = self._load_generation
+        self._applications_ahead.start(applications_by_use(self._devices_cache))
 
     @property
     def revision(self) -> int:
@@ -4436,6 +4529,82 @@ class ProjectService(
             self._app_cache[hardware2program_ref_id] = app
         self._bump()
         return device_id
+
+    def add_same_devices(
+        self,
+        count: int,
+        label: Callable[[int], str],
+        *,
+        product_ref_id: str,
+        hardware2program_ref_id: str | None,
+        app: Application | None,
+        product: DeviceProduct,
+        secure_commissioning: bool | None = None,
+        space_id: int | None = None,
+        segment_id: int | None = None,
+    ) -> AddedDevices:
+        """Add ``count`` devices of one product as :meth:`add_device` adds one, all on the same
+        line, in one undo step named ``label(number added)``. The first one that is refused, or
+        that would get no individual address as the line is full, ends it; the ones before it
+        stay. Raises ``MediumError`` as :meth:`add_device`, nothing is added then."""
+        added: list[int] = []
+        if self._pid is None:
+            return AddedDevices(added)
+        segment_id = self._segment_for_new_device(segment_id, space_id)
+        # The reason of a refusal is returned with the number, not shown on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            with self.one_undo_step(lambda: label(len(added)), atomic=True):
+                for _ in range(count):
+                    if self._line_full(segment_id, hardware2program_ref_id):
+                        return AddedDevices(added, line_full=True)
+                    try:
+                        node_id = self.add_device(
+                            product_ref_id,
+                            hardware2program_ref_id=hardware2program_ref_id,
+                            name="",
+                            app=app,
+                            product=product,
+                            secure_commissioning=secure_commissioning,
+                            space_id=space_id,
+                            segment_id=segment_id,
+                        )
+                    except MediumError:
+                        # The same for every device: the first one is refused already.
+                        raise
+                    except ValueError as exc:
+                        return AddedDevices(added, refused=str(exc))
+                    if node_id is None:
+                        break
+                    added.append(node_id)
+        finally:
+            raise_on_refusal.reset(token)
+        return AddedDevices(added)
+
+    def _segment_for_new_device(
+        self, segment_id: int | None, space_id: int | None
+    ) -> int | None:
+        """The segment :meth:`add_device` puts a device on: the one given, else the Current Line
+        of its space, else the default one."""
+        if segment_id is None and space_id is not None and self._pid is not None:
+            segment_id = self._svc.current_line_segment(self._pid, space_id)
+        return self._default_device_segment_id() if segment_id is None else segment_id
+
+    def _line_full(
+        self, segment_id: int | None, hardware2program_ref_id: str | None
+    ) -> bool:
+        """Whether a new device on ``segment_id`` finds no free individual address."""
+        if self._pid is None or segment_id is None:
+            return False
+        try:
+            self._svc.next_free_individual_address_for_segment(
+                self._pid,
+                segment_id,
+                coupler=self._starts_at_zero(hardware2program_ref_id, segment_id),
+            )
+        except ValueError:
+            return True
+        return False
 
     def set_param(self, device: Device, param_id: str, value: str) -> None:
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
@@ -6150,10 +6319,25 @@ class ProjectService(
         """Put a group address into another group ("Move to"): it keeps its number within the
         group when free, else gets the lowest free one; undoable. The reason it cannot be, or
         None."""
+        moved, reason = self._place_group_address(
+            ga_id, range_id, self._native_group_edit
+        )
+        if moved:
+            self._bump()
+        return reason
+
+    def _place_group_address(
+        self,
+        ga_id: int,
+        range_id: int,
+        around: Callable[[], contextlib.AbstractContextManager[None]],
+    ) -> tuple[bool, str | None]:
+        """Move a group address (see :meth:`move_group_address`) without refreshing the views,
+        the edit made inside ``around()``: whether it was, and the reason it cannot be."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
-            return None
+            return False, None
         try:
             step = functools.partial(
                 self._svc.move_group_address,
@@ -6163,20 +6347,19 @@ class ProjectService(
                 requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
-                return None
+                return False, None
             if (reason := self._group_place_full(step)) is not None:
-                return reason
-            with self._native_group_edit():
+                return False, reason
+            with around():
                 step()
         except KeyError as exc:
-            return str(exc.args[0])
+            return False, str(exc.args[0])
         except GroupAddressSecurityError as exc:
-            return self._new_place_refused(exc)
+            return False, self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only groups that hold group addresses; others come from MCP.
-            return S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
-        self._bump()
-        return None
+            return False, S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
+        return True, None
 
     def move_group_range(self, range_id: int, parent_id: int | None) -> str | None:
         """Put a middle group with its group addresses below another main group ("Move to"):
@@ -7693,8 +7876,9 @@ class ProjectService(
             yield
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
-        # Once for all edits: one can fill a table that a later one empties.
-        with self.noticing_outgrown():
+        # Once for all edits: one can fill a table that a later one empties, and each look at
+        # what is secured evaluates the whole project.
+        with self.noticing_outgrown(), self._noticing_unsecured_once():
             try:
                 with (
                     self._svc.keep_security_tables(pid),
@@ -7882,11 +8066,19 @@ class ProjectService(
     ) -> str | None:
         """Paste what "Cut" took: move the elements ``ids`` of ``kind`` to ``target`` as their
         "Move to" or a drop does, all in one undo step; the reason it cannot be (what moved
-        before stays moved), or None."""
+        before stays moved, except that of several group addresses none is moved then), or
+        None."""
         if self._pid is None:
             return None
         if not self.paste_exists(kind, tuple(ids)):
             return S.ELEMENT_DELETED
+        if (
+            kind == "group_address"
+            and target.kind == "group_range"
+            and target.element_id
+            and len(ids) > 1
+        ):
+            return self.move_group_addresses(ids, target.element_id)
         # What is refused is a reason here too, not told on its own.
         token = raise_on_refusal.set(True)
         try:

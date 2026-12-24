@@ -14,18 +14,26 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
 from editor_gui.device import Device
+from editor_gui.parameter_search import parameter_search_text
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icons import Icon
 from editor_gui.widgets.parameter_search import SearchHits
 from editor_gui.widgets.parameter_widgets import device_images, render_param_widget
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_text,
+    search_words,
+)
 from xknxeditor.prod.parser_v2.ui import (
     UiNode,
     UiParameter,
@@ -77,39 +85,43 @@ class _Group:
         return re.sub(r"\s+", " ", raw).strip(" ,-:")
 
 
+def _module_parameters(
+    children: Iterable[UiNode], titles: tuple[str, ...]
+) -> Iterator[tuple[UiParameter, re.Match[str], tuple[str, ...]]]:
+    """The module instances' parameters below ``children``, each with its parsed id and the
+    titles of the sections it is in. Not a function nested in its caller: one calling itself is
+    a reference cycle, which would keep the device's parameters (see xknxeditor.prod.gc_pause)."""
+    for node in children:
+        if isinstance(node, UiTab | UiParameterBlock):
+            # Accumulate the ancestor section titles, ignoring templated per-instance ones
+            # ("ECG {{ECG_NO}}") so only stable human section names ("D1-Groups") remain.
+            text = node.text or node.name or ""
+            child_titles = (*titles, text) if text and "{{" not in text else titles
+            yield from _module_parameters(node.children, child_titles)
+        elif isinstance(node, UiParameter):
+            match = _MI_RE.match(node.ref_id)
+            if match is not None:
+                yield node, match, titles
+
+
 def build_module_tables(nodes: list[UiNode] | tuple[UiNode, ...]) -> list[ModuleTable]:
     """Group a device's UI parameters into one table per repeating module (>= 2 instances)."""
     groups: dict[str, _Group] = {}
     order: list[str] = []
 
-    def walk(
-        children: tuple[UiNode, ...] | list[UiNode], titles: tuple[str, ...]
-    ) -> None:
-        for node in children:
-            if isinstance(node, UiTab | UiParameterBlock):
-                # Accumulate the ancestor section titles, ignoring templated per-instance ones
-                # ("ECG {{ECG_NO}}") so only stable human section names ("D1-Groups") remain.
-                text = node.text or node.name or ""
-                child_titles = (*titles, text) if text and "{{" not in text else titles
-                walk(node.children, child_titles)
-            elif isinstance(node, UiParameter):
-                match = _MI_RE.match(node.ref_id)
-                if match is None:
-                    continue
-                key = match.group("mod")
-                idx = int(match.group("idx"))
-                slot = match.group("slot")
-                group = groups.get(key)
-                if group is None:
-                    group = groups[key] = _Group(title_path=titles)
-                    order.append(key)
-                if slot not in group.labels:
-                    group.slots.append(slot)
-                    group.labels[slot] = []
-                group.labels[slot].append(node.label)
-                group.rows.setdefault(idx, {})[slot] = node
-
-    walk(nodes, ())
+    for node, match, titles in _module_parameters(nodes, ()):
+        key = match.group("mod")
+        idx = int(match.group("idx"))
+        slot = match.group("slot")
+        group = groups.get(key)
+        if group is None:
+            group = groups[key] = _Group(title_path=titles)
+            order.append(key)
+        if slot not in group.labels:
+            group.slots.append(slot)
+            group.labels[slot] = []
+        group.labels[slot].append(node.label)
+        group.rows.setdefault(idx, {})[slot] = node
 
     tables: list[ModuleTable] = []
     for key in order:
@@ -189,14 +201,16 @@ def _render_tables(
     filter_text: str,
     differing_refs: frozenset[str],
 ) -> None:
-    needle = filter_text.lower().strip()
-    _hits.start(device.node_id, needle)
+    words = search_words(filter_text)
+    _hits.start(device.node_id, words)
     on_change = _hits.keep_edited(on_change)
     for table in tables:
         header = f"{table.title} ({len(table.rows)})"
         if not collapsing_header(f"{header}##mod_{table.key}"):
             continue
-        rows = [row for row in table.rows if not needle or _row_matches(row, needle)]
+        # The table's title counts for every row in it.
+        left = missing_words(words, table.title.casefold())
+        rows = [row for row in table.rows if not left or _row_matches(row, left)]
         if not rows:
             imgui.text_disabled("—")
             continue
@@ -260,8 +274,10 @@ def _render_row(
         )
 
 
-def _row_matches(row: ModuleRow, needle: str) -> bool:
-    """Whether the row's number, or a label or shown value in it, contains ``needle``."""
-    return needle in str(row.index) or any(
-        _hits.matches(param, needle) for param in row.params.values()
+def _row_matches(row: ModuleRow, words: Words) -> bool:
+    """Whether every one of ``words`` is in the row's number, or a label or shown value in it."""
+    params = row.params.values()
+    texts = (str(row.index), *(parameter_search_text(param) for param in params))
+    return any(_hits.edited(param) for param in params) or has_words(
+        words, search_text(texts)
     )

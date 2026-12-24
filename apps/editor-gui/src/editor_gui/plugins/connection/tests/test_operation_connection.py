@@ -38,9 +38,11 @@ class _Connector:
     def __init__(self) -> None:
         self.opening: Future[None] = Future()
         self.users = 0
+        self.asked = 0
         self.opened = False
 
     def open(self) -> Future[None]:
+        self.asked += 1
         self.users += 1
         return self.opening
 
@@ -130,6 +132,36 @@ def test_cancel_stops_the_wait_for_the_connection_or_the_operation() -> None:
     connector.opening.set_result(None)
     service.cancel_operation(result)
     assert operation.cancelled() and result.cancelled()
+
+
+def test_an_operation_canceled_while_it_waits_needs_no_connection_any_more() -> None:
+    service, connector = _service()
+    first = service.connect_for_operation("program_device", lambda: Future())
+    started: list[int] = []
+
+    def start() -> Future[Any]:
+        started.append(1)
+        return Future()
+
+    second = service.connect_for_operation("program_device", start)
+    assert first is not None and second is not None and connector.users == 2
+    service.cancel_operation(first)
+    assert connector.users == 1
+    connector.opening.set_result(None)
+    # Only once, and the other one runs.
+    assert connector.users == 1 and started == [1]
+
+
+def test_an_operation_canceled_before_its_turn_asks_for_no_connection() -> None:
+    service, connector = _service()
+    tasks: list[Callable[[], None]] = []
+    connector.submit = tasks.append  # type: ignore[method-assign]
+    result = service.connect_for_operation("program_device", lambda: Future())
+    assert result is not None
+    service.cancel_operation(result)
+    for task in tasks:
+        task()
+    assert connector.users == 0 and connector.asked == 0
 
 
 def test_operations_connect_while_none_is_open() -> None:
@@ -454,6 +486,75 @@ def test_the_dialog_connects_to_an_interface_found_or_cancels(clicks: Clicks) ->
     clicks.button = S.SELECT_CONNECTION_CANCEL
     _frames(plugin)
     assert pending.cancelled()
+
+
+def _waiting(plugin: Any) -> tuple[ConnectionService, Callable[[], Future[Any]]]:
+    """The service with ``plugin`` as its connector, and what starts an operation that waits."""
+    service = plugin._api.connection
+    service.set_logger(plugin._log)
+    service.operation_connector = plugin_module._OperationConnector(plugin)  # pyright: ignore[reportPrivateUsage]
+
+    def wait() -> Future[Any]:
+        result = service.connect_for_operation("program_device", lambda: Future())
+        assert result is not None
+        return result
+
+    return service, wait
+
+
+def test_the_dialog_closes_with_the_last_waiting_operation(clicks: Clicks) -> None:
+    plugin = _plugin(None)
+    service, wait = _waiting(plugin)
+    first, second = wait(), wait()
+    _frames(plugin)
+    assert plugin._select_shown
+    service.cancel_operation(first)
+    _frames(plugin)
+    assert plugin._select_shown and not second.done()
+    service.cancel_operation(second)
+    _frames(plugin)
+    assert not plugin._select_open and not plugin._select_shown
+    # Nothing is left of them: the next operation asks again.
+    assert plugin._operation_users == 0 and plugin._operation_pending is None
+    wait()
+    _frames(plugin)
+    assert plugin._select_shown
+
+
+def test_the_dialog_stays_for_an_operation_that_takes_the_place(clicks: Clicks) -> None:
+    """The queue starts its next operation when the one waiting is canceled."""
+    plugin = _plugin(None)
+    service, wait = _waiting(plugin)
+    first = wait()
+    _frames(plugin)
+    plugin._select_ip = "192.168.16.9"
+    service.cancel_operation(first)
+    second = wait()
+    _frames(plugin)
+    # What was typed is still there.
+    assert plugin._select_shown and plugin._select_ip == "192.168.16.9"
+    assert service.waiting_for_connection(second)
+
+
+@pytest.mark.parametrize("connects", [True, False])
+def test_canceled_while_it_connects(clicks: Clicks, connects: bool) -> None:
+    plugin = _plugin((_BUS, "IP-Interface"))
+    service, wait = _waiting(plugin)
+    result = wait()
+    assert plugin._state == ConnectionState.CONNECTING
+    service.cancel_operation(result)
+    _frames(plugin)
+    if connects:
+        plugin._state = ConnectionState.CONNECTED
+    else:
+        plugin._state = ConnectionState.ERROR
+        plugin._error_message = "timeout"
+    plugin._operation_connected()
+    _frames(plugin)
+    # Nobody uses the connection: it closes, or nobody is asked for another one.
+    assert plugin.started.count("_close_for_operations") == connects
+    assert not plugin._select_open and not plugin._select_shown
+    assert plugin._operation_pending is None and plugin._operation_users == 0
 
 
 def test_an_operation_waits_for_its_connection_until_it_is_open() -> None:

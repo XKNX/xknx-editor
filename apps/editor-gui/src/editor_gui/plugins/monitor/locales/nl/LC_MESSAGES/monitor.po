@@ -499,3 +499,27 @@ msgstr "Niet verzonden: er zit een beschermd groepsadres tussen (Instellingen > 
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Beschermd groepsadres: er wordt niets naartoe gestuurd (Instellingen > Verbinding)"
+
+msgid "Only Group Address {address}"
+msgstr "Alleen groepsadres {address}"
+
+msgid "Only Device {address}"
+msgstr "Alleen apparaat {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Groepsadres {address} verbergen"
+
+msgid "Hide Device {address}"
+msgstr "Apparaat {address} verbergen"
+
+msgid "Only: {address}"
+msgstr "Alleen: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Verborgen: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Klik om dit filter te verwijderen"
+
+msgid "Remove Address Filters"
+msgstr "Adresfilters verwijderen"

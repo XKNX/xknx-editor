@@ -127,6 +127,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "knx_loaded": ha.knx_loaded,
             "linked": ha.linked,
             "auto_update": ha.auto_update,
+            "decision_waiting": ha.wants_question(),
+            "opened_last_modified": ha.opened_last_modified,
             "project_in_home_assistant": ha.knx_project,
             "error": ha.error,
             "home_assistant_version": ha.home_assistant_version or None,
@@ -142,8 +144,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def home_assistant_status() -> dict[str, Any]:
         """Whether Home Assistant's KNX integration uses the open project (the Home Assistant
-        menu). Returns {state, connected, knx_loaded, linked, auto_update,
-        project_in_home_assistant, error, home_assistant_version, xknxproject,
+        menu). Returns {state, connected, knx_loaded, linked, auto_update, decision_waiting,
+        opened_last_modified, project_in_home_assistant, error, home_assistant_version, xknxproject,
         xknxproject_supported, xknxproject_format, xknxproject_versions, unsupported,
         knx_connection}.
         state: "unavailable" (the integration is not connected), "knx_missing" (the KNX
@@ -151,12 +153,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         editor version cannot write project data for: nothing is sent, unsupported says so),
         "no_project" (none open here), "not_linked" (the KNX
         integration holds no project or another one: project_in_home_assistant names it),
-        "up_to_date", "pending" (changes not sent yet: they are sent a moment after the last
-        change when auto_update is on), "building" (preparing project data), "sending" or
-        "failed" (error says why). auto_update is
-        the setting home_assistant_auto_update (settings_get/settings_set, on by default).
+        "older_copy" (it holds a newer version of the open project, or may hold one: the copy
+        open here is not sent until the user decides), "up_to_date", "pending" (changes not
+        sent yet: they are sent a moment after the last change when auto_update is on),
+        "building" (preparing project data), "sending" or "failed" (error says why). auto_update
+        is the setting home_assistant_auto_update (settings_get/settings_set, on by default).
+        decision_waiting: true while the user is asked whether to use the open project
+        ("not_linked") or to replace the newer version with it ("older_copy"):
+        home_assistant_use_project says yes, home_assistant_decline_project not now.
+        opened_last_modified: when the open project was last changed before it was opened ("":
+        never; null: none open).
         project_in_home_assistant: {name, guid, tool_version, created_by, last_modified} of the
-        project the KNX integration holds, or null. linked: it holds the open project.
+        project the KNX integration holds, or null. Its last_modified is the time of the last
+        change, which makes a copy opened with an earlier one an older copy; ending with
+        "+00:00" instead of "Z" it is the time an earlier version of the editor sent it, and a
+        copy not changed since may be older. linked: it holds the open project.
         xknxproject: the xknxproject version Home Assistant has installed (null: not reported,
         by an older integration; the editor's own format is sent then); xknxproject_format: the
         major.minor the project is sent in (null when unsupported); xknxproject_versions: the
@@ -174,7 +185,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def home_assistant_use_project() -> dict[str, Any]:
         """Send the open project to Home Assistant's KNX integration now (Use Project in Home
         Assistant, or Update Home Assistant Now): it replaces the project the KNX integration
-        holds (one uploaded there, or another editor project). Its group monitor, project view,
+        holds (one uploaded there, another editor project, or in the state "older_copy" a newer
+        version of this one). Its group monitor, project view,
         address pickers and entity suggestions then use this project; entities, automations and
         the KNX integration's settings stay as they are. Waits until Home Assistant took it and
         returns the state as home_assistant_status does."""
@@ -203,6 +215,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"Home Assistant did not take the project: {current['error']}"
             )
         return current
+
+    @tool("write")
+    def home_assistant_decline_project() -> dict[str, Any]:
+        """Answer the question home_assistant_status reports as decision_waiting with Not Now:
+        Home Assistant keeps the project it holds, and the open one is not sent while it stays
+        open, also after edits, until home_assistant_use_project. The question is not asked again
+        until the editor is restarted, unless Home Assistant holds another version then. (An older
+        copy that was edited has a newer time once it is opened again, and is sent then.) Returns
+        the state as home_assistant_status does."""
+        require_project(ctx)
+
+        def _decline() -> dict[str, Any]:
+            ha = service()
+            if not ha.wants_question():
+                raise ToolError(
+                    f"there is nothing to decide now (state: {ha.state.value})"
+                )
+            ha.decline()
+            return status()
+
+        return ctx.run_locked(_decline)
 
     @tool("read")
     def home_assistant_group_address_usage(

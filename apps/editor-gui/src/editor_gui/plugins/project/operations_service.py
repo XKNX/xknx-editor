@@ -78,8 +78,8 @@ _QUEUED_OPERATIONS = frozenset(
         "test",
         "restart",
         "reset",
-        "programming_led_on",
-        "programming_led_off",
+        "programming_mode_on",
+        "programming_mode_off",
         "dali",
         "gira_dali",
         "siemens_dali",
@@ -125,9 +125,9 @@ def _action_text(
     match kind:
         case "restart":
             return S.BTN_RESTART_DEVICE
-        case "programming_led_on":
+        case "programming_mode_on":
             return S.BTN_PROGRAMMING_LED_ON
-        case "programming_led_off":
+        case "programming_mode_off":
             return S.BTN_PROGRAMMING_LED_OFF
         case "reset":
             erase_code: int = options["erase_code"]
@@ -367,10 +367,9 @@ class OperationsService:
 
         - ``"restart"``: a basic restart;
         - ``"reset"``: a master reset with ``erase_code``;
-        - ``"programming_led_on"``: its programming LED on, see :mod:`editor_gui.programming_led`;
-          raises ValueError when :meth:`programming_led_refusal` has a reason, or the device is not
-          at ``address`` (when given);
-        - ``"programming_led_off"``: that LED off again, whichever device has it on;
+        - ``"programming_mode_on"``: its programming LED on, see :mod:`editor_gui.programming_led`;
+          raises ValueError when the device is not at ``address`` (when given);
+        - ``"programming_mode_off"``: that LED off again, whichever device has it on;
         - ``"dali"``: the DALI run ``op`` (a coroutine of the commissioner) on ``channel``, named
           ``text`` (what the user started, e.g. "Scan");
         - ``"siemens_dali"``: the Siemens DALI run ``op``, named ``text``;
@@ -385,18 +384,15 @@ class OperationsService:
         operation's), or None for a device not in the project."""
         from concurrent.futures import Future
 
-        if kind == "programming_led_off":
+        if kind == "programming_mode_off":
             return self.queue_programming_led_off(origin=origin)
         device = self._api.project.find_device_by_node_id(node_id)
         if device is None:
             return None
-        if kind == "programming_led_on":
-            if device.individual_address != options.get(
-                "address", device.individual_address
-            ):
-                raise ValueError(S.DEVICE_CHANGED)
-            if (refusal := self.programming_led_refusal(device)) is not None:
-                raise ValueError(refusal)
+        if kind == "programming_mode_on" and device.individual_address != options.get(
+            "address", device.individual_address
+        ):
+            raise ValueError(S.DEVICE_CHANGED)
         conn = self._api.connection
         start: Callable[[Device], Future[Any] | None]
         finish: Callable[[Any], Any] | None = None
@@ -409,7 +405,7 @@ class OperationsService:
                 start = functools.partial(
                     self._start_master_reset, erase_code=erase_code
                 )
-            case "programming_led_on":
+            case "programming_mode_on":
                 start = conn.switch_programming_led_on
             case "dali":
                 channel: int = options.get("channel", 0)
@@ -496,7 +492,7 @@ class OperationsService:
                 "mdt_symbols",
                 "read_mdt_symbols",
                 "mdt_firmware",
-                "programming_led_on",
+                "programming_mode_on",
             ) and (
                 self._api.project.generation != generation
                 or current.individual_address != item.address
@@ -589,7 +585,7 @@ class OperationsService:
             if (
                 item.origin == origin
                 and item.action is not None
-                and item.action.kind == "programming_led_off"
+                and item.action.kind == "programming_mode_off"
             ):
                 return item
         text = S.BTN_PROGRAMMING_LED_OFF
@@ -614,25 +610,13 @@ class OperationsService:
         )
         # Not ``writes``: a download of the device may be queued behind it.
         item.action = BusAction(
-            "programming_led_off",
+            "programming_mode_off",
             text,
             start,
             english=english,
         )
         self.program_queue.enqueue(item)
         return item
-
-    def programming_led_refusal(self, device: "Device") -> str | None:
-        """Why the programming LED of ``device`` can't be switched on now, None when it can."""
-        from editor_gui.plugins.project.program_queue import operations_pending
-
-        if not device.individual_address:
-            return S.READOUT_NEEDS_ADDRESS
-        if self._api.connection.writes_blocked():
-            return S.PROGRAMMING_LED_WRITES_BLOCKED
-        if operations_pending(self.program_queue, self._api.connection):
-            return S.PROGRAMMING_LED_BUS_BUSY
-        return None
 
     def _on_main_thread(self, fn: Callable[[], None]) -> None:
         main_thread = self._api.main_thread
@@ -1117,6 +1101,7 @@ class OperationsService:
         that found it before."""
         from xknx.exceptions import ManagementConnectionTimeout
 
+        from editor_gui.plugins.connection.lost_connection import connection_lost
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import AddressInUseError
         from xknxeditor.download.mask_check import IncompatibleMaskVersion
@@ -1134,6 +1119,8 @@ class OperationsService:
             return None
         if isinstance(error, IncompatibleMaskVersion):
             return S.OTHER_DEVICE_TYPE_HINT
+        if connection_lost(error):
+            return None
         if confirmation_timed_out(error):
             return S.SLOW_CONNECTION_HINT
         if isinstance(error, ManagementConnectionTimeout):
@@ -1167,6 +1154,7 @@ class OperationsService:
     def _on_operation_finished(self, item: QueueItem, result: Any) -> None:
         from editor_gui.device_info import DeviceInfo
         from xknxeditor.download.download import DownloadResult
+        from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
         from xknxeditor.download.master_reset import MasterResetResult
 
         if (isinstance(result, MasterResetResult) and not result.confirmed) or (
@@ -1179,6 +1167,19 @@ class OperationsService:
                 and item.action.erase_code == CONFIRMED_RESTART
                 else S.RESET_NOT_CONFIRMED
             )
+            return
+        if isinstance(result, RestartUnconfirmed):
+            item.unconfirmed = True
+            item.message = S.RESTART_NOT_KNOWN
+            return
+        if isinstance(result, DownloadResult) and result.restart_doubt is not None:
+            item.unconfirmed = True
+            text = (
+                S.DONE_RESTART_NOT_TAKEN
+                if isinstance(result.restart_doubt, RestartNotTaken)
+                else S.DONE_RESTART_NOT_KNOWN
+            )
+            item.message = text.format(button=S.BTN_RESTART_DEVICE)
             return
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return
@@ -1439,17 +1440,18 @@ class OperationsService:
             return None
         if future is None:
             from editor_gui.device_plugins import (
+                PluginConfirmation,
                 download_needs_plugin_confirmation,
-                download_overwrites_plugin_config,
+                plugin_confirmation,
             )
 
             if download_needs_plugin_confirmation(device) and not item.without_plugin:
                 self._api.connection.take_refusal()  # said in more detail
-                item.message = (
-                    S.PLUGIN_DOWNLOAD_OVERWRITES
-                    if download_overwrites_plugin_config(device)
-                    else S.PLUGIN_DOWNLOAD_REQUIRED
-                )
+                item.message = {
+                    PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,
+                    PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
+                    PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
+                }[plugin_confirmation(device)]
             elif self._api.connection.xknx is None:
                 item.message = (
                     self._api.connection.no_connection_reason()

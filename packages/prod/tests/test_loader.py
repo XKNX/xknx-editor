@@ -20,7 +20,7 @@ from xknxeditor.prod import application as application_module
 from xknxeditor.prod import parse_application_xml, parse_cache
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.errors import ArchiveError
-from xknxeditor.prod.loader import load
+from xknxeditor.prod.loader import load, parse_ahead
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder
 from xknxeditor.prod.registry import ApplicationFacts
 
@@ -209,13 +209,97 @@ def test_applications_parsed_by_workers_are_not_loaded_here(
         )
         size = len(_xmls()[app_id])
         assert members["M-00FA", app_id].size == size
-        assert application_module._memory[app_id] == size * 5  # pyright: ignore[reportPrivateUsage]
+        entry = members["M-00FA", app_id].path
+        octets = size if tree_code is None else entry.stat().st_size
+        assert application_module._memory[app_id] == octets * 5  # pyright: ignore[reportPrivateUsage]
         assert app.program == original.program
         hit = original_load(members["M-00FA", app_id])
         assert hit is not None
         assert (hit.trees is not None) == (tree_code is not None)
     assert len(loaded) == len(kept.applications)
     assert built == []
+
+
+def test_applications_parsed_ahead_are_not_read_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = _product()
+    kept = load(content)
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    ahead: list[tuple[int, int]] = []
+    shares: list[float] = []
+    parsed = parse_ahead(
+        content,
+        tmp_path,
+        progress=lambda done, total: ahead.append((done, total)),
+        parsed_share=shares.append,
+    )
+    assert set(parsed) == {("M-00FA", app_id) for app_id in kept.applications}
+    assert ahead[-1] == (4, 4)
+    assert shares[-1] == 1.0
+
+    def unexpected(*_args: Any, **_kwargs: Any) -> Any:
+        raise AssertionError("read again")
+
+    monkeypatch.setattr(Archive, "read_application_xml", unexpected)
+    monkeypatch.setattr(parse_cache.CacheReference, "load", unexpected)
+    members: dict[tuple[str, str], parse_cache.CacheReference] = {}
+    registry = load(content, cache_dir=tmp_path, cached_members=members, parsed=parsed)
+    assert list(registry.applications) == list(kept.applications)
+    assert set(members) == set(parsed)
+    for app_id, app in registry.applications.items():
+        assert app.facts == kept.applications[app_id].facts
+
+
+def test_what_was_not_parsed_ahead_is_parsed_by_the_load(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content = _product()
+    kept = load(content)
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    parsed = parse_ahead(content, tmp_path / "ahead")
+    left = sorted(parsed)[:2]
+    parsed = {member: parsed[member] for member in left}
+    progress: list[tuple[int, int]] = []
+    shares: list[float] = []
+    registry = load(
+        content,
+        cache_dir=tmp_path / "cache",
+        progress=lambda done, total: progress.append((done, total)),
+        parsed_share=shares.append,
+        parsed=parsed,
+    )
+    # Those parsed ahead count as done.
+    assert progress == [(3, 4), (4, 4)]
+    assert shares == sorted(shares)
+    assert shares[-1] == 1.0
+    assert list(registry.applications) == list(kept.applications)
+
+
+def test_what_was_parsed_of_another_file_is_not_taken(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The file was replaced meanwhile by one with other content under the same names."""
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda sizes: int(bool(sizes)))
+    parsed = parse_ahead(_product(), tmp_path)
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("knx_master.xml", _MASTER)
+        for app_id, xml in _xmls().items():
+            archive.writestr(
+                f"M-00FA/{app_id}.xml", xml.replace(b'Name="Calc"', b'Name="Other"')
+            )
+    registry = load(buffer.getvalue(), cache_dir=tmp_path, parsed=parsed)
+    assert registry.applications["M-00FA_A-0001-01-0000"].name == "Other"
+
+
+def test_without_helper_processes_nothing_is_parsed_ahead(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In this process it would only take turns with what it is to overlap with."""
+    monkeypatch.setattr(parse_cache, "worker_processes", lambda _sizes: 0)
+    assert parse_ahead(_product(), tmp_path) == {}
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_applications_of_a_failed_worker_are_parsed_here(

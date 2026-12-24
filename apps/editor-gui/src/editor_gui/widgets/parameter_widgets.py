@@ -65,6 +65,13 @@ from editor_gui.widgets.wrapping import (
     wrap_lines,
     wrapped_text,
 )
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_text,
+    search_words,
+)
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.namespaces.intermediate.horizontal_alignment_t import (
     HorizontalAlignment,
@@ -1167,22 +1174,25 @@ def count_parameters(nodes: list[UiNode] | tuple[UiNode, ...]) -> int:
     return count
 
 
-def _node_matches(node: UiNode, needle: str) -> bool:
-    """Whether ``node`` or any descendant has a label, or a parameter a shown value, containing
-    ``needle`` (lowercased)."""
+def _missing_in_heading(node: UiTab | UiParameterBlock, words: Words) -> Words:
+    """The searched ``words`` that are not in the heading of ``node``: what is in it still needs
+    these."""
+    heading = getattr(node, "text", None) or getattr(node, "name", None)
+    return missing_words(words, (heading or "").casefold())
+
+
+def _node_matches(node: UiNode, words: Words) -> bool:
+    """Whether every one of ``words`` is in the label of ``node``, or a parameter's shown value,
+    or in those of a descendant and the headings above it."""
     if isinstance(node, UiParameterBlock) and node.hidden:
         return False  # not drawn
     if isinstance(node, UiParameter):
-        return _hits.matches(node, needle)
+        return _hits.matches(node, words)
     if isinstance(node, UiButton):
-        return needle in node.text.lower()
+        return has_words(words, node.text.casefold())
     if isinstance(node, (UiTab, UiParameterBlock)):
-        label = (
-            getattr(node, "text", None) or getattr(node, "name", None) or ""
-        ).lower()
-        if needle in label:
-            return True
-        return any(_node_matches(c, needle) for c in node.children)
+        left = _missing_in_heading(node, words)
+        return not left or any(_node_matches(c, left) for c in node.children)
     return False
 
 
@@ -1310,15 +1320,15 @@ def build_pages(nodes: list[UiNode], prefix: str) -> tuple[ParameterPage, ...]:
 
 
 def filter_pages(
-    pages: tuple[ParameterPage, ...], needle: str
+    pages: tuple[ParameterPage, ...], words: Words
 ) -> tuple[ParameterPage, ...]:
-    """Pages whose label or parameters match ``needle``, with the pages leading to them."""
+    """Pages whose label or parameters have every one of ``words``, with the pages leading to
+    them. The label of a page counts for its parameters and the pages below it."""
     result: list[ParameterPage] = []
     for page in pages:
-        children = filter_pages(page.children, needle)
-        own = needle in page.label.lower() or any(
-            _node_matches(n, needle) for n in page.content
-        )
+        left = missing_words(words, page.label.casefold())
+        children = filter_pages(page.children, left)
+        own = not left or any(_node_matches(n, left) for n in page.content)
         if own or children:
             result.append(
                 replace(page, children=children, selectable=page.selectable and own)
@@ -1365,7 +1375,7 @@ _tree_scrolls: list[bool] = []
 # What the search of the parameter pages shows.
 _hits = SearchHits()
 # Device node id -> (UI nodes, filter, pages) of the last page tree built.
-_page_cache: dict[int, tuple[list[UiNode], str, tuple[ParameterPage, ...]]] = {}
+_page_cache: dict[int, tuple[list[UiNode], Words, tuple[ParameterPage, ...]]] = {}
 # Device node id -> (UI nodes, the nodes with display widths, their marks by ref id) of the
 # last page tree; the marks of the device drawn now, which colour and explain the widths.
 _display_width_cache: dict[
@@ -1404,15 +1414,15 @@ _LABELS_ABOVE_WIDTH = 420.0
 
 
 def _device_pages(
-    device: Device, nodes: list[UiNode], needle: str
+    device: Device, nodes: list[UiNode], words: Words
 ) -> tuple[ParameterPage, ...]:
     cached = _page_cache.get(device.node_id)
-    if cached is not None and cached[0] is nodes and cached[1] == needle:
+    if cached is not None and cached[0] is nodes and cached[1] == words:
         return cached[2]
     pages = build_pages(nodes, str(device.node_id))
-    if needle:
-        pages = filter_pages(pages, needle)
-    _page_cache[device.node_id] = (nodes, needle, pages)
+    if words:
+        pages = filter_pages(pages, words)
+    _page_cache[device.node_id] = (nodes, words, pages)
     return pages
 
 
@@ -1487,21 +1497,23 @@ def render_ui_tree(
     if not nodes:
         return None
     nodes = _display_widths(device, nodes)
-    needle = filter_text.lower().strip()
-    if _hits.start(device.node_id, needle):
+    words = search_words(filter_text)
+    if _hits.start(device.node_id, words):
         _page_cache.pop(device.node_id, None)
     on_change = _hits.keep_edited(on_change)
-    pages = _device_pages(device, nodes, needle)
+    pages = _device_pages(device, nodes, words)
     path = _page_path(pages, _selected_pages.get(device.node_id, ""))
     if path is None or not path[-1].selectable:
         first = _first_selectable(pages)
         path = _page_path(pages, first.key) if first is not None else None
-        if first is not None and not needle:
+        if first is not None and not words:
             _selected_pages[device.node_id] = first.key
     selected = path[-1] if path else None
     opened = frozenset(p.key for p in (path or [])[:-1])
     if selected is not None:
         _show_page_help(device, selected)
+    # What the page's parameters still need: the labels of the page and those above it count.
+    page_words = missing_words(words, search_text(page.label for page in path or []))
 
     popup_request: EnumPopupRequest | None = None
     # The page tree, the page and the help fill the rest of the window up to its edges, over its
@@ -1529,7 +1541,7 @@ def render_ui_tree(
                 pages,
                 selected.key if selected else None,
                 opened,
-                bool(needle),
+                bool(words),
                 get_icon,
                 channel_menu=channel_menu,
             )
@@ -1572,7 +1584,7 @@ def render_ui_tree(
                     selected,
                     on_change,
                     deferred_enum,
-                    needle,
+                    page_words,
                     differing_refs,
                     buttons,
                 )
@@ -1972,13 +1984,12 @@ def _render_page(
     page: ParameterPage,
     on_change: Callable[[Device, str, str], None],
     deferred_enum: bool,
-    needle: str,
+    words: Words,
     differing_refs: frozenset[str],
     buttons: ButtonActions | None,
 ) -> EnumPopupRequest | None:
+    """``words``: what a parameter has to have to be shown while searching."""
     block = page.block
-    if needle in page.label.lower():
-        needle = ""
     _drawn_last[0] = _TOP
     if block is not None and block.layout != ParameterBlockLayout.LIST:
         _closer_to_last(grid=True)
@@ -1992,7 +2003,7 @@ def _render_page(
             on_change,
             deferred_enum,
             page.key,
-            needle,
+            words,
             differing_refs,
             buttons,
         )
@@ -2031,7 +2042,7 @@ def _render_children(
     on_change: Callable[[Device, str, str], None],
     deferred_enum: bool,
     prefix: str,
-    needle: str = "",
+    words: Words = (),
     differing_refs: frozenset[str] = frozenset(),
     buttons: ButtonActions | None = None,
 ) -> EnumPopupRequest | None:
@@ -2076,7 +2087,7 @@ def _render_children(
 
     for node in children:
         if isinstance(node, UiParameter) and isinstance(node.widget, PictureWidget):
-            if needle:
+            if words:
                 continue
             flush()
             width = min(imgui.get_content_region_avail().x, px(_GRID_REFERENCE_WIDTH))
@@ -2084,10 +2095,10 @@ def _render_children(
             _drawn_last[0] = ""
             after_grid = after_cells = False
         elif isinstance(node, UiParameter):
-            if not needle or _hits.matches(node, needle):
+            if not words or _hits.matches(node, words):
                 pending_params.append(node)
         elif isinstance(node, UiParameterBlock):
-            if needle and not _node_matches(node, needle):
+            if words and not _node_matches(node, words):
                 continue
             flush()
             if node.hidden:
@@ -2107,7 +2118,7 @@ def _render_children(
                 on_change,
                 deferred_enum,
                 prefix,
-                needle,
+                words,
                 differing_refs,
                 buttons,
                 repeated,
@@ -2120,7 +2131,7 @@ def _render_children(
             if req is not None:
                 popup_request = req
         elif isinstance(node, UiSeparator):
-            if needle:
+            if words:
                 continue  # separators are noise while filtering
             flush()
             if after_cells:
@@ -2131,7 +2142,7 @@ def _render_children(
             _drawn_last[0] = "" if node.text else _LINE
             after_grid = after_cells = False
         elif isinstance(node, UiButton):
-            if not needle or needle in node.text.lower():
+            if has_words(words, node.text.casefold()):
                 pending_params.append(node)
         elif isinstance(node, UiComObject):
             pass
@@ -2146,7 +2157,7 @@ def _render_block(
     on_change: Callable[[Device, str, str], None],
     deferred_enum: bool,
     prefix: str,
-    needle: str = "",
+    words: Words = (),
     differing_refs: frozenset[str] = frozenset(),
     buttons: ButtonActions | None = None,
     repeated: frozenset[str] = frozenset(),
@@ -2155,6 +2166,8 @@ def _render_block(
     if block.hidden:
         return None
     block_prefix = f"{prefix}_{block.id}"
+    searching = bool(words)
+    words = _missing_in_heading(block, words)
 
     if block.layout in (ParameterBlockLayout.GRID, ParameterBlockLayout.TABLE):
         return _render_grid_block(
@@ -2174,7 +2187,7 @@ def _render_block(
             on_change,
             deferred_enum,
             block_prefix,
-            needle,
+            words,
             differing_refs,
             buttons,
         )
@@ -2182,7 +2195,7 @@ def _render_block(
     label = _instance_label(block, repeated)
     param_count = count_parameters(block.children)
     popup_request: EnumPopupRequest | None = None
-    if needle:  # while filtering, expand matching blocks so hits are visible
+    if searching:  # while filtering, expand matching blocks so hits are visible
         imgui.set_next_item_open(True, imgui.Cond_.always)
     # "###" keeps the node's identity keyed on its unique path (block_prefix), so a parameter edit
     # that changes the block's label does not collapse the tree. block_prefix is already unique.
@@ -2197,7 +2210,7 @@ def _render_block(
             on_change,
             deferred_enum,
             block_prefix,
-            needle,
+            words,
             differing_refs,
             buttons,
         )
@@ -2350,7 +2363,7 @@ def _render_grid_block(
             on_change,
             deferred_enum,
             prefix,
-            "",
+            (),
             differing_refs,
             buttons,
             _repeated_labels(uncelled_blocks),
@@ -2506,7 +2519,7 @@ def _render_grid_cells(
                     on_change,
                     deferred_enum,
                     prefix,
-                    "",
+                    (),
                     differing_refs,
                     buttons,
                 )

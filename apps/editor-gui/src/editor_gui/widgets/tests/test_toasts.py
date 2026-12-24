@@ -5,6 +5,7 @@ of the log as toasts unless the user sees them elsewhere."""
 from __future__ import annotations
 
 import asyncio
+import functools
 from collections.abc import Iterator
 from concurrent.futures import Future
 from types import SimpleNamespace
@@ -22,7 +23,11 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.widgets import toasts as toasts_module
 from editor_gui.widgets.toasts import Toasts, log_toast
 from xknxeditor.download.download import DownloadResult
-from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
+from xknxeditor.download.errors import (
+    PartialDownloadError,
+    ProgrammingModeLeftOn,
+    RestartNotTaken,
+)
 
 
 def test_warnings_and_errors_of_the_log_get_a_toast() -> None:
@@ -56,6 +61,10 @@ def test_a_failed_operation_raises_no_toast() -> None:
             _clear_busy=lambda: None,
             _set_program_notice=lambda ok: None,
         ),
+    )
+    service._log_connection_lost = functools.partial(
+        ConnectionService._log_connection_lost,  # pyright: ignore[reportPrivateUsage]
+        service,
     )
     timeout = ManagementConnectionTimeout("No ACK received for repeated telegram.")
     partial = PartialDownloadError("failed after writing")
@@ -105,9 +114,22 @@ def test_a_download_canceled_while_writing_is_logged_as_canceled(
     assert notices == []
 
 
-@pytest.mark.parametrize("unconfirmed", [True, False])
-def test_an_unload_the_device_did_not_confirm_is_not_logged_as_complete(
-    unconfirmed: bool,
+@pytest.mark.parametrize(
+    ("result", "warning"),
+    [
+        (
+            DownloadResult(reset_unconfirmed=True),
+            "Master reset sent, but not confirmed by the device",
+        ),
+        (
+            DownloadResult(restart_doubt=RestartNotTaken(IndividualAddress("1.1.5"))),
+            "Programming complete, but the device may still need a restart",
+        ),
+        (DownloadResult(), None),
+    ],
+)
+def test_what_the_device_did_not_confirm_is_not_logged_as_complete(
+    result: DownloadResult, warning: str | None
 ) -> None:
     logs = LogService()
     notices: list[bool | None] = []
@@ -120,14 +142,11 @@ def test_an_unload_the_device_did_not_confirm_is_not_logged_as_complete(
         ),
     )
     future: Future[Any] = Future()
-    future.set_result(DownloadResult(reset_unconfirmed=unconfirmed))
+    future.set_result(result)
     ConnectionService._log_program_result(service, future)  # pyright: ignore[reportPrivateUsage]
     (record,) = [r for r in logs.get_records() if r.plugin == "connection"]
-    if unconfirmed:
-        assert (record.level, record.event) == (
-            "warning",
-            "Master reset sent, but not confirmed by the device",
-        )
+    if warning is not None:
+        assert (record.level, record.event) == ("warning", warning)
         # The operations history shows it: no toast, and no "programming complete" notice,
         # neither its own nor that of the device before.
         assert (

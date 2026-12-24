@@ -43,6 +43,12 @@ msgstr "Denne plasseringen er på en nettverksstasjon:\n{home}\n\nKNX-prosjektfi
 msgid "Use a Local Copy"
 msgstr "Bruk en lokal kopi"
 
+msgid "Folder Not Writable"
+msgstr "Mappen er ikke skrivbar"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editoren kan ikke skrive til denne mappen:\n{folder}\n\nVelg en annen mappe for prosjektet."
+
 msgid "Two Versions of the Project"
 msgstr "To versjoner av prosjektet"
 
@@ -1657,8 +1663,13 @@ msgstr "Flere temaer…"
 msgid "Panels"
 msgstr "Paneler"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Søk i kommandoer, innstillinger, paneler, enheter og gruppeadresser"
+msgid "Search commands, settings, panels and the project"
+msgstr "Søk i kommandoer, innstillinger, paneler og prosjektet"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} treff til"
+msgstr[1] "{count} treff til"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Vise også tekstene i produktdata (parametere, gruppeobjekter) på {language}?"

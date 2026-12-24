@@ -1,6 +1,7 @@
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
@@ -53,6 +54,54 @@ class BackgroundMixin(Declared):
         self.set_progress(None, S.PROGRESS_PREPARING_VIEWS)
         self._project_service.prepare_views()
 
+    @contextmanager
+    def _showing_product_import(
+        self, cancel: threading.Event | None = None
+    ) -> Generator[None]:
+        """While a project is opened or imported in this block, on its worker, the progress dialog
+        shows how far its product data is on the way into the catalog. No longer once ``cancel`` is
+        set: the dialog says then that it is cancelling."""
+        # The application programs parsed, out of how many, and the share of their XML.
+        counted = [0, 0]
+        parsed: list[float | None] = [None]
+
+        def show() -> None:
+            if cancel is not None and cancel.is_set():
+                return
+            done, total = counted
+            share = parsed[0]
+            if share is None and total:
+                share = done / total
+            self.set_progress(
+                share,
+                S.PROGRESS_PROJECT_PRODUCTS_COUNT.format(done=done, total=total)
+                if total
+                else S.PROGRESS_PROJECT_PRODUCTS,
+                note=S.PROGRESS_PROJECT_PRODUCTS_NOTE,
+            )
+            if cancel is not None and cancel.is_set():
+                # Pressed while this was shown, which is not to stay in the place of its text.
+                self.set_progress(None, S.PROGRESS_CANCELLING)
+
+        def programs(done: int, total: int) -> None:
+            counted[:] = [done, total]
+            if not total:
+                parsed[0] = None
+            show()
+
+        def share_parsed(share: float) -> None:
+            parsed[0] = share
+            show()
+
+        service = self._project_service
+        service.product_import_progress = programs
+        service.product_import_share = share_parsed
+        try:
+            yield
+        finally:
+            service.product_import_progress = None
+            service.product_import_share = None
+
     def set_progress(
         self, fraction: float | None, stage: str = "", *, note: str = ""
     ) -> None:
@@ -88,7 +137,10 @@ class BackgroundMixin(Declared):
         else:
             idling.fps_idle = progress_fps() if self._progress_running else _FPS_IDLE
         if self._progress_requested:
-            imgui.open_popup(S.PROGRESS_TITLE)
+            # Not for a task already over: the window would take the place of its result, which
+            # can have opened in the frame the task was started in.
+            if self._progress_running:
+                imgui.open_popup(S.PROGRESS_TITLE)
             self._progress_requested = False
         # Keep auto-resize (height fits content) but enforce a comfortable minimum width so long
         # device names in the status line don't wrap into a cramped, tall popup; on a phone no

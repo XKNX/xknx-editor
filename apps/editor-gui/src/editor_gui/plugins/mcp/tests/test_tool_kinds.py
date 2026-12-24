@@ -28,6 +28,7 @@ _EXPECTED = {
     "connection_connect": (False, False, True),
     "project_remove_device": (False, True, False),
     "project_unlink_com_object": (False, True, False),
+    "project_unlink_com_objects": (False, True, False),
     "project_copy_device_configuration": (False, True, False),
     "project_export_knxproj": (False, True, False),
     "project_export_via_ets": (False, True, True),

@@ -3,12 +3,15 @@ by grouping instance-qualified ParameterRef ids (``…_MD-x_M-y_MI-n_P-p_R-r``).
 
 from __future__ import annotations
 
+import gc
+
 from editor_gui.widgets.module_table import (
     ModuleRow,
     _column_header,
     _row_matches,
     build_module_tables,
 )
+from editor_gui.word_search import search_words
 from xknxeditor.namespaces.intermediate import ParameterTypeTypeRestrictionBase
 from xknxeditor.prod.parser_v2.ui import UiParameterBlock, UiTab
 from xknxeditor.prod.parser_v2.ui.parameter import (
@@ -104,13 +107,18 @@ def test_column_header_strips_instance_prefix_and_templates() -> None:
 def test_filter_finds_a_row_by_its_number_labels_and_values() -> None:
     (table,) = build_module_tables(_tree())
 
-    def found(needle: str) -> list[int]:
-        return [row.index for row in table.rows if _row_matches(row, needle)]
+    def found(text: str) -> list[int]:
+        words = search_words(text)
+        return [row.index for row in table.rows if _row_matches(row, words)]
 
     assert found("3") == [3]
     assert found("kitchen") == [1]
     assert found("description") == [1, 2, 3]
     assert found("cellar") == []
+    # Several words in any order, each in another column.
+    assert found("kitchen 1") == found("1 KITCHEN") == [1]
+    assert found("kitchen group") == [1]
+    assert found("kitchen 3") == []
 
 
 def test_filter_finds_a_row_by_the_shown_text_of_an_enumeration() -> None:
@@ -120,5 +128,19 @@ def test_filter_finds_a_row_by_the_shown_text_of_an_enumeration() -> None:
     )
     param = UiParameter(ref_id="P-1", label="Function", value="10", widget=widget)
     row = ModuleRow(index=1, params={"P-1": param})
-    assert _row_matches(row, "switching")
-    assert not _row_matches(row, "10")
+    assert _row_matches(row, ("switching",))
+    assert not _row_matches(row, ("10",))
+
+
+def test_leaves_no_reference_cycles() -> None:
+    """The parameters of a device viewed before are freed without the garbage collector, which
+    may have been told to leave them alone (see xknxeditor.prod.gc_pause)."""
+    tree = _tree()
+    build_module_tables(tree)  # caches of the first use
+    gc.collect()
+    gc.disable()
+    try:
+        assert build_module_tables(tree)
+        assert gc.collect() == 0
+    finally:
+        gc.enable()

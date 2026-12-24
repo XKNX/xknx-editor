@@ -48,6 +48,7 @@ _AREAS = {
     "topology": ("_topology_panel", "topology_tree"),
     "buildings": ("_spaces_panel", "spaces_tree"),
     "group addresses": ("_group_addresses_panel", "ga_tree"),
+    "editor": ("_configure_panel", "group_objects"),
 }
 
 
@@ -180,7 +181,7 @@ class TreeUser(TreeInput):
 
             monkeypatch.setattr(imgui, name, item)
 
-        for name in ("tree_node_ex", "selectable", "button", "begin_menu"):
+        for name in ("tree_node_ex", "selectable", "button", "begin_menu", "checkbox"):
             record(name)
         record("menu_item", 2)
         real_text = imgui.text_wrapped

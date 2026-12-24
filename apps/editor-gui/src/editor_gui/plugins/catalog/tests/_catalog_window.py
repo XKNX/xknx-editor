@@ -245,6 +245,8 @@ class CatalogWindow:
         self.rows: list[str] = []
         self._places: dict[str, tuple[float, float]] = {}
         self._fields: dict[str, str] = {}
+        self.numbers: dict[str, int] = {}  # what the number fields hold
+        self.width = 1000.0
         self._record(monkeypatch)
 
     def _thread(
@@ -291,6 +293,14 @@ class CatalogWindow:
             self._fields[label] = text
 
         patch(imgui, "input_text_with_hint", field)
+
+        def number(label: str, value: int) -> None:
+            # Left of its - and + buttons.
+            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+            self._places[label] = low.x + 10, (low.y + high.y) / 2
+            self.numbers[label] = value
+
+        patch(imgui, "input_int", number)
         for name in ("text", "text_unformatted", "text_disabled", "text_wrapped"):
             patch(imgui, name, self._show)
         patch(imgui, "text_colored", lambda _color, text: self._show(text))
@@ -330,7 +340,7 @@ class CatalogWindow:
             self.plugin.poll()
             imgui.new_frame()
             imgui.set_next_window_pos(imgui.ImVec2(0, 0))
-            imgui.set_next_window_size(imgui.ImVec2(1000, 800))
+            imgui.set_next_window_size(imgui.ImVec2(self.width, 800))
             imgui.begin("Catalog")
             self.plugin.panels[0].render()
             imgui.end()
@@ -381,6 +391,12 @@ class CatalogWindow:
             self.click(clear)
         self.click(field)
         imgui.get_io().add_input_characters_utf8(text)
+        self.frame(3)
+
+    def enter_number(self, field: str, number: int) -> None:
+        """Type a number over the one in a number field."""
+        self.double_click(field)
+        imgui.get_io().add_input_characters_utf8(str(number))
         self.frame(3)
 
     def key(self, key: imgui.Key) -> None:

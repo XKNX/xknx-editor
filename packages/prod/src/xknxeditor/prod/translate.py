@@ -6,17 +6,33 @@ per-language overrides under ``<Manufacturer><Languages><Language Identifier="de
 (``AttributeName`` -> localized ``Text``). :func:`apply_translations` writes the chosen language's
 texts back onto the referenced IR objects in place, so the dynamic-UI parser yields localized labels
 (parameter/tab/block names, com-object texts, enum captions, ...).
+
+Finding the elements takes longer than reading the application from the parse cache, and a product
+can come with many languages. The cache therefore keeps the texts apart from the IR, with the
+elements found (see :func:`take_translations`).
 """
 
 from __future__ import annotations
 
 import dataclasses
+import pickle
+from array import array
 from enum import Enum
 from functools import cache
 from types import NoneType, UnionType
-from typing import TYPE_CHECKING, Any, Union, get_args, get_origin, get_type_hints
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Protocol,
+    Union,
+    get_args,
+    get_origin,
+    get_type_hints,
+)
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator, Sequence
+
     from xknxeditor.namespaces.intermediate.knx import Knx
     from xknxeditor.namespaces.intermediate.language_data_t import LanguageData
     from xknxeditor.namespaces.intermediate.manufacturer_data_t_manufacturer import (
@@ -47,21 +63,99 @@ def apply_translations(knx: Knx, language: str) -> None:
         if chosen is None:
             continue
         index = _index_by_id(manufacturer)
-        for unit in chosen.translation_unit:
-            for element in unit.translation_element:
-                target = index.get(element.ref_id)
-                if target is None:
-                    continue
-                field_map = _field_name_map(type(target))
-                for translation in element.translation:
-                    field_name = field_map.get(translation.attribute_name)
-                    if field_name is not None:
-                        setattr(target, field_name, translation.text)
+        for target, field_name, text in _texts_of(chosen, index):
+            setattr(target, field_name, text)
 
 
-def _pick_language(
-    languages: list[LanguageData], wanted: str, default: str = ""
-) -> LanguageData | None:
+def _texts_of(
+    language: LanguageData, index: dict[str, object]
+) -> Iterator[tuple[object, str, str]]:
+    """The elements of ``index`` that ``language`` translates, each with the name of the field
+    and its text."""
+    for unit in language.translation_unit:
+        for element in unit.translation_element:
+            target = index.get(element.ref_id)
+            if target is None:
+                continue
+            field_map = _field_name_map(type(target))
+            for translation in element.translation:
+                field_name = field_map.get(translation.attribute_name)
+                if field_name is not None:
+                    yield target, field_name, translation.text
+
+
+class KeptLanguage:
+    """The texts of one language: per field name, the numbers of the elements in
+    :attr:`KeptTranslations.elements` and their texts, pickled, so a language that is not shown
+    costs next to nothing."""
+
+    __slots__ = ("identifier", "texts")
+
+    def __init__(self, identifier: str, texts: bytes) -> None:
+        self.identifier = identifier
+        self.texts = texts
+
+
+class KeptTranslations:
+    """The translations of one manufacturer in an application IR, taken out of it."""
+
+    __slots__ = ("default", "elements", "languages")
+
+    def __init__(self, manufacturer: ManufacturerDataManufacturer) -> None:
+        self.default = _default_language(manufacturer)
+        # Every element that any of the languages translates.
+        self.elements: list[object] = []
+        self.languages: list[KeptLanguage] = []
+        index = _index_by_id(manufacturer)
+        numbers: dict[int, int] = {}
+        for language in (
+            manufacturer.languages.language if manufacturer.languages else ()
+        ):
+            fields: dict[str, tuple[array[int], list[str]]] = {}
+            for target, name, text in _texts_of(language, index):
+                number = numbers.setdefault(id(target), len(numbers))
+                if number == len(self.elements):
+                    self.elements.append(target)
+                if name not in fields:
+                    fields[name] = (array("I"), [])
+                fields[name][0].append(number)
+                fields[name][1].append(text)
+            self.languages.append(
+                KeptLanguage(
+                    language.identifier, pickle.dumps(fields, pickle.HIGHEST_PROTOCOL)
+                )
+            )
+
+    def apply(self, wanted: str) -> None:
+        """What :func:`apply_translations` does with the language ``wanted``."""
+        chosen = _pick_language(self.languages, wanted, self.default)
+        if chosen is None:
+            return
+        fields: dict[str, tuple[array[int], list[str]]] = pickle.loads(chosen.texts)
+        for name, (numbers, texts) in fields.items():
+            for number, text in zip(numbers, texts, strict=True):
+                setattr(self.elements[number], name, text)
+
+
+def take_translations(knx: Knx) -> list[KeptTranslations]:
+    """Take the translations out of an application IR."""
+    kept: list[KeptTranslations] = []
+    manufacturers = knx.manufacturer_data.manufacturer if knx.manufacturer_data else ()
+    for manufacturer in manufacturers:
+        if manufacturer.languages is not None and manufacturer.languages.language:
+            kept.append(KeptTranslations(manufacturer))
+            manufacturer.languages = None
+    return kept
+
+
+class _Language(Protocol):
+    @property
+    def identifier(self) -> str: ...
+
+
+def _pick_language[L: _Language](
+    languages: Sequence[L], wanted: str, default: str = ""
+) -> L | None:
     """Best match for ``wanted``: the block of the first of its comma separated languages the
     product has. ``None`` when that first one is ``default``, the language the product is written
     in (its own texts are used then), or when the product has none of them."""
@@ -93,7 +187,7 @@ def _default_language(manufacturer: ManufacturerDataManufacturer) -> str:
     )
 
 
-def _pick_one(languages: list[LanguageData], wanted: str) -> LanguageData | None:
+def _pick_one[L: _Language](languages: Sequence[L], wanted: str) -> L | None:
     """Best match for ``wanted``: exact identifier, else the same language in another region or
     without one ("de-DE" -> "de", "de-AT"; "de" -> "de-DE")."""
     wanted_l = wanted.lower()

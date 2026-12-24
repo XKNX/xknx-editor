@@ -45,7 +45,11 @@ from editor_gui.plugins.project.ui.tree_drag import (
 )
 from editor_gui.strings import S as APP_S
 from editor_gui.theme import status_color
-from editor_gui.widgets.description import render_description, render_device_marks
+from editor_gui.widgets.description import (
+    render_description,
+    render_device_marks,
+    row_details_wanted,
+)
 from editor_gui.widgets.dialog import (
     begin_dialog,
     close_dialogs_here,
@@ -68,6 +72,13 @@ from editor_gui.widgets.tree import (
     row_chosen,
     row_out_of_view,
     tree_node,
+)
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_text,
+    search_words,
 )
 from xknxeditor.proj.core.medium import (
     MAX_LINES,
@@ -164,12 +175,10 @@ def _split_line(
     return [(s, by_segment[s.id]) for s in line.segments], main
 
 
-def _found(element: Area | Line | Segment, flt: str) -> bool:
-    """Whether the filter is in the element's own name or description, in upper or lower case."""
-    return (
-        flt in (element.name or "").lower()
-        or flt in (element.description or "").lower()
-    )
+def _missing(element: Area | Line | Segment, words: Words) -> Words:
+    """The filter's ``words`` that are not in the element's own name or description: what is in
+    the element still needs these."""
+    return missing_words(words, search_text((element.name, element.description)))
 
 
 def _segment_room(line: Line) -> int:
@@ -404,7 +413,7 @@ class TopologyPanel:
         self._filter_text = filter_box(
             "##device_filter", S.TOPOLOGY_FILTER_HINT, self._filter_text
         )
-        flt = self._filter_text.strip().lower()
+        words = search_words(self._filter_text)
         begin_tree_area("##topology_tree")
         self._shortcut_row = None
         rows: dict[int, list[_LineRows]] = {}
@@ -416,8 +425,8 @@ class TopologyPanel:
             for line in lines:
                 found = device_tree.get(area.number, {}).get(line.number, [])
                 row = _LineRows(line, *_split_line(line, found, segment_of))
-                if flt:
-                    row = self._filter_line(area, row, flt)
+                if words:
+                    row = self._filter_line(area, row, words)
                 rows[area.id].append(row)
                 for _, segment_devices in row.segments:
                     ordered_ids.extend(
@@ -428,9 +437,9 @@ class TopologyPanel:
                 ordered_ids.extend(
                     device.node_id for device in row.main if isinstance(device, Device)
                 )
-        if flt:
+        if words:
             unassigned = [
-                device for device in unassigned if self._device_matches(device, flt)
+                device for device in unassigned if self._device_matches(device, words)
             ]
         ordered_ids.extend(
             device.node_id for device in unassigned if isinstance(device, Device)
@@ -442,7 +451,7 @@ class TopologyPanel:
             self._forget_deleted({device.node_id for device in devices})
 
         self._render_tree(
-            areas, rows, unassigned, ordered_ids, flt, empty=not devices and not areas
+            areas, rows, unassigned, ordered_ids, words, empty=not devices and not areas
         )
         self._reveal = frozenset()
         if self._paste_dialog is not None:
@@ -457,7 +466,7 @@ class TopologyPanel:
         rows: dict[int, list[_LineRows]],
         unassigned: list[TreeDevice],
         ordered_ids: list[int],
-        flt: str,
+        words: Words,
         *,
         empty: bool,
     ) -> None:
@@ -512,7 +521,7 @@ class TopologyPanel:
 
         for area in areas:
             lines = rows[area.id]
-            if flt and not _found(area, flt) and not any(row.shown for row in lines):
+            if words and _missing(area, words) and not any(row.shown for row in lines):
                 continue  # while filtering, hide areas with no match in them
             main = next((row.line for row in lines if row.line.number == 0), None)
             kind = "backbone" if area.number == 0 else "area"
@@ -538,7 +547,7 @@ class TopologyPanel:
                         ),
                         on_delete=lambda a=area, m=main: self._delete_area(a, m),
                     )
-            if flt or any(self._reveals(row) for row in lines):
+            if words or any(self._reveals(row) for row in lines):
                 imgui.set_next_item_open(True, imgui.Cond_.always)
             # The context menu belongs to the node whether it is open or closed.
             label = self._format_area_label(area, main)
@@ -565,7 +574,7 @@ class TopologyPanel:
                 imgui.TreeNodeFlags_.default_open
                 | imgui.TreeNodeFlags_.span_avail_width
             )
-            if flt or any(device.node_id in self._reveal for device in unassigned):
+            if words or any(device.node_id in self._reveal for device in unassigned):
                 imgui.set_next_item_open(True, imgui.Cond_.always)
             if tree_node(
                 S.DEVICE_UNASSIGNED.format(count=len(unassigned)), unassigned_flags
@@ -716,14 +725,14 @@ class TopologyPanel:
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
             tree_node(self._device_label(device), leaf(device))
             imgui.pop_style_color()
-            hovered = imgui.is_item_hovered()
+            hovered = row_details_wanted()
             self._render_unloaded_device_context_menu(device, device_path)
             if self._render_description(device) or not hovered:
                 return
             imgui.set_tooltip(S.DEVICE_PRODUCT_DATA_MISSING)
             return
         tree_node(self._device_label(device), leaf(device))
-        hovered = imgui.is_item_hovered()  # capture before the context menu below
+        hovered = row_details_wanted()  # capture before the context menu below
         if device.node_id in self._selected_devices and self._shortcut_row is None:
             segment = self._get_device_segments().get(device.node_id)
             dragged = self._dragged_devices(device)
@@ -1152,40 +1161,41 @@ class TopologyPanel:
         """Human label for dialogs: name, else product/app name, prefixed with the address."""
         return device_label(device)
 
-    def _filter_line(self, area: Area, row: _LineRows, flt: str) -> _LineRows:
-        """What the filter leaves of a line: the matching devices and the segments with one. An
-        element found by its own name or description shows all devices directly in it; those of an
-        area's main line are directly in the area."""
+    def _filter_line(self, area: Area, row: _LineRows, words: Words) -> _LineRows:
+        """What the filter leaves of a line: the matching devices and the segments with one. The
+        names and descriptions of the area, the line and the segment count for what is in them;
+        an element that has every word with those above it shows everything in it."""
 
-        def matching(devices: list[TreeDevice]) -> list[TreeDevice]:
-            return [device for device in devices if self._device_matches(device, flt)]
+        def matching(devices: list[TreeDevice], left: Words) -> list[TreeDevice]:
+            if not left:
+                return devices
+            return [device for device in devices if self._device_matches(device, left)]
 
+        left = _missing(area, words)
         # The tree shows the area's name and description on its main line, never the line's own.
-        found = _found(area if row.line.number == 0 else row.line, flt)
+        if row.line.number != 0:
+            left = _missing(row.line, left)
         segments: list[tuple[Segment, list[TreeDevice]]] = []
         for segment, devices in row.segments:
-            found_segment = _found(segment, flt)
-            kept = devices if found_segment else matching(devices)
-            if found_segment or kept:
+            in_segment = _missing(segment, left)
+            kept = matching(devices, in_segment)
+            if not in_segment or kept:
                 segments.append((segment, kept))
-        main = row.main if found else matching(row.main)
-        return _LineRows(row.line, segments, main, bool(found or segments or main))
+        main = matching(row.main, left)
+        return _LineRows(row.line, segments, main, bool(not left or segments or main))
 
-    def _device_matches(self, device: TreeDevice, flt: str) -> bool:
-        """Case-insensitive match of a device against the filter (name, product, address,
-        description, app)."""
-        if flt in (device.name or "").lower():
-            return True
-        if flt in (device.product_name or "").lower():
-            return True
-        if flt in (device.individual_address or "").lower():
-            return True
-        if flt in (device.description or "").lower():
-            return True
-        if isinstance(device, UnloadedDevice):
-            return False
-        app_name = getattr(device.app, "name", "") or ""
-        return flt in app_name.lower()
+    def _device_matches(self, device: TreeDevice, words: Words) -> bool:
+        """Whether every one of ``words`` is in the device's name, product, address, description
+        or application."""
+        app = None if isinstance(device, UnloadedDevice) else device.app
+        texts = (
+            device.name or "",
+            device.product_name or "",
+            device.individual_address or "",
+            device.description or "",
+            getattr(app, "name", None) or "",
+        )
+        return has_words(words, search_text(texts))
 
     def _device_label(self, device: TreeDevice) -> str:
         # Imported devices are often unnamed; fall back to the product/application name. One on

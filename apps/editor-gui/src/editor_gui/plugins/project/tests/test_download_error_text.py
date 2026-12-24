@@ -18,6 +18,7 @@ from xknx.exceptions import (
 )
 from xknx.telegram import IndividualAddress
 
+from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
@@ -114,6 +115,16 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
         e.NoAnswerAfterRestart(_ADDRESS),
         lambda: S.NO_ANSWER_AFTER_RESTART.format(address="1.1.5"),
         ("1.1.5",),
+    ),
+    (
+        e.RestartNotTaken(_ADDRESS),
+        lambda: S.RESTART_NOT_TAKEN.format(address="1.1.5"),
+        ("1.1.5",),
+    ),
+    (
+        e.RestartUnconfirmed(_ADDRESS),
+        lambda: S.RESTART_NOT_KNOWN,
+        (),
     ),
     (KeysNotAccepted(_DETAIL), lambda: S.KEYS_NOT_ACCEPTED, ()),
     (BackboneKeyNotWritten(_DETAIL), lambda: S.BACKBONE_KEY_NOT_WRITTEN, ()),
@@ -288,6 +299,20 @@ def test_what_an_operation_left_behind_is_told_with_its_cause() -> None:
     partial = _caused(e.PartialDownloadError("x"), e.ToolKeyNotTaken("x"))
     assert _failed(partial) == S.PARTIAL_DOWNLOAD_FAILED.format(
         cause=S.TOOL_KEY_NOT_TAKEN
+    )
+
+
+def test_a_lost_connection_is_told_instead_of_what_it_caused() -> None:
+    lost = InterfaceConnectionLost("KNX/IP interface not connected")
+    unanswered = _caused(e.NoAnswerAfterAddressWrite(_ADDRESS), lost)
+    assert OperationsService.program_error_text(unanswered) == S.CONNECTION_LOST
+    # A restart that was sent before may have arrived.
+    unknown = _caused(e.RestartUnconfirmed(_ADDRESS), lost)
+    assert OperationsService.program_error_text(unknown) == S.RESTART_NOT_KNOWN
+    # What was left behind is told all the same.
+    error = _caused(e.ProgrammingModeLeftOn("x", _ADDRESS), unanswered)
+    assert OperationsService.program_error_text(error) == (
+        f"{S.CONNECTION_LOST} {S.PROGRAMMING_MODE_LEFT_ON.format(address=_ADDRESS)}"
     )
 
 

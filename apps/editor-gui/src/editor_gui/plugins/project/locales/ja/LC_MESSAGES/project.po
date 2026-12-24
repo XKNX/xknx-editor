@@ -664,6 +664,9 @@ msgstr "パスワードが一致しません。"
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "KNX Secure デバイスを含むプロジェクトにはパスワードが必要です：パスワードはプロジェクトおよびそのエクスポート内のデバイスのキーを保護します。"
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "このプロジェクトの履歴には、KNX Secure デバイスのキーがまだ含まれています。パスワードがないと、プロジェクトファイル内でキーを読み取れる状態になります。"
+
 msgid "No project log entries"
 msgstr "プロジェクト・ログのエントリはありません"
 
@@ -1599,6 +1602,9 @@ msgstr "メーカーはこのデバイスを独自のプラグイン・ダイア
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "メーカーはこのデバイスを独自のプラグインでプログラムします。ここでは標準のダウンロードが使用されます。"
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "メーカーはこのデバイスを独自のプラグインでプログラムします。プラグインは標準のダウンロードより多くのデータを書き込む場合があります。標準のダウンロードで十分なのは、デバイスがすでにプラグインでプログラムされ、その後アンロードされていない場合だけです。"
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "メーカーはこのデバイスのデータの一部を独自のプラグインで管理していますが、ここではそのプラグインを利用できません。"
@@ -2989,6 +2995,10 @@ msgstr "空いているグループアドレスはもうありません。"
 
 msgid "The project has no such group object."
 msgstr "プロジェクトにこのグループ・オブジェクトはありません。"
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} 件のリンクを作成できませんでした:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -5913,6 +5923,15 @@ msgstr "リセットを送信しましたが、デバイスは確認を返しま
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "再起動を送信しましたが、デバイスは確認を返しませんでした。このコマンドを無視するデバイスや、確認を返さずに再起動するデバイスもあるため、デバイスを確認してください。デバイスが再起動しなかった場合は、「{button}」を使用してください。"
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "再起動は送信されましたが、接続が乱れました。デバイスが再起動したか確認し、していない場合はもう一度再起動してください。"
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "操作は完了しましたが、デバイスの再起動時に接続が乱れました。デバイスが再起動したか確認してください。していない場合は「{button}」を使用してください。"
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "操作は完了しましたが、デバイスは再起動を実行せず、以前のまま動作しています。「{button}」を使用してください。それでも解決しない場合は、デバイスをバスから少しの間切り離してください。"
+
 msgid "The device refused the reset (error code {code})."
 msgstr "デバイスがリセットを拒否しました（エラーコード {code}）。"
 
@@ -5937,6 +5956,9 @@ msgstr "{home}のエディターのローカル・コピーが破損している
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home}にアクセスできません。代わりにエディターのローカル・コピーを開きました。"
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "エディターはフォルダー {path} に書き込めないため、プロジェクトのローカル・コピーでのみ作業できます。フォルダーに書き込めるようになるまで、変更はこのコピーに残ります。プロジェクトを別の場所に保存するには、{save_as} を使用してください。"
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "プロジェクトを{home}に書き込めませんでした：{error}\n変更はエディターのローカル・コピーに残されています。もう一度試すには、プロジェクトを開いてから閉じてください。"
 
@@ -5949,20 +5971,14 @@ msgstr "リンク済み: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"
 
-msgid "Switch Programming LED On"
-msgstr "プログラミング LED を点灯"
+msgid "Switch Programming Mode On"
+msgstr "プログラミング・モードをオン"
 
-msgid "Switch Programming LED Off"
-msgstr "プログラミング LED を消灯"
+msgid "Switch Programming Mode Off"
+msgstr "プログラミング・モードをオフ"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "複数のデバイスのうち、どれがこのデバイスかを示します。プログラミング LED の点灯中、デバイスはプログラミング・モードです。LED は 10 分後、ダウンロードの前、および接続の解除時、プロジェクトを閉じるとき、終了時に自動で消灯します。"
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "先に {device} のプログラミング LED を消灯します。"
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "プログラミング LED は点灯中です。{time} 後に消灯します。"
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "デバイスはプログラミング・モードで、プログラミング LED が点灯しています。{time} 後に終了します。"
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} はプログラミング LED の消灯を確認しませんでした。まだ点灯している場合、次に割り当てる個別アドレスをこのデバイスが受け取る可能性があります。デバイスの LED を確認してください。"
@@ -5972,12 +5988,6 @@ msgstr "{device} のプログラミング LED が点灯しており、消灯で�
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "{address} のプログラミング LED はここから切り替えられません。この種類のデバイス ({mask}) での方法がエディターにわかりません。代わりにデバイスのプログラミング・ボタンを押してください。"
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "バス操作の実行中または待機中はできません"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "「バスへの書き込みをブロック」がオンです（設定 > 接続）"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} はプログラミング LED の消灯を確認しませんでした。別のデバイス用のアドレスをこのデバイスが受け取る可能性があります。デバイスの LED を確認してから、もう一度お試しください。"
@@ -6035,6 +6045,59 @@ msgstr "作成予定：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "部屋なし：{count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "{count}件のグループ・アドレスを移動"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "{count}件のグループ・アドレスを削除"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "{count}件のグループ・アドレスのデータ・タイプを設定"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "{count}件のグループ・アドレスをそこへ移動できないため、何も移動しませんでした:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count}件のグループ・アドレス"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count}件のグループ・アドレスを選択中"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "選択した{count}件のグループ・アドレスを削除しますか? 元に戻すことができます。"
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "グループオブジェクトとのリンク{count}件も削除されます。"
+
+msgid "Add to Selection"
+msgstr "選択に追加"
+
+msgid "Remove from Selection"
+msgstr "選択から除外"
+
+msgid "Select Up to Here"
+msgstr "ここまで選択"
+
+msgid "Set Data Type"
+msgstr "データ・タイプを設定"
+
+msgid "Set Data Type…"
+msgstr "データ・タイプを設定…"
+
+msgid "Delete Group Addresses"
+msgstr "グループ・アドレスを削除"
+
+msgid "None of them is linked with a group object."
+msgstr "いずれもグループオブジェクトにリンクされていません。"
 
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "セグメントがもう存在しないため、デバイスは移動されませんでした。"
@@ -6117,6 +6180,9 @@ msgstr "アドレス {address} を書き込みましたが、そのアドレス�
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "デバイスはアドレス {address} を取得しましたが、再起動後に応答しなくなりました。アプリケーションは何も書き込まれていません。デバイスが動作したら、ダウンロードをもう一度開始してください。"
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "アドレス {address} のデバイスは再起動を実行せず、以前のまま動作しています。操作をもう一度開始してください。再び失敗する場合は、デバイスをバスから少しの間切り離してください。"
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "アドレス {address} のデバイスが応答しなくなりました。操作をもう一度開始してください。"
 
@@ -6164,3 +6230,52 @@ msgstr "メーカーからのメッセージ: 「{text}」"
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "KNX Secure で保護されている可能性もあります。その場合、デバイスは自身のキーを使ったときにのみ応答します。デバイス証明書をプロジェクトに追加するか、その Tool Key を含むキーリングを読み込んでください。"
+
+msgid "Show Group Object"
+msgstr "グループオブジェクトを表示"
+
+msgid "Remove Link"
+msgstr "リンクを削除"
+
+msgid "Remove Links…"
+msgstr "リンクを削除…"
+
+msgid "Remove Links"
+msgstr "リンクを削除"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "選択したグループオブジェクトとのリンク{count}件を削除しますか? 元に戻すことができます。"
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "{count}件のリンクを削除できないため、何も削除しませんでした:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "グループオブジェクトのリンク{count}件を削除"
+
+msgid "Only without a link"
+msgstr "リンクなしのみ"
+
+msgid "Every group address is linked with a group object."
+msgstr "すべてのグループ・アドレスがグループオブジェクトにリンクされています。"
+
+msgid "Used elsewhere"
+msgstr "他で使用中"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "{device} のトンネルまたはUSBポート"
+
+msgid "Building function {name}"
+msgstr "建物の機能 {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "そのうち{count}件は、Home Assistant、トンネル、建物の機能などで使用されています。"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "インターフェースとの接続が切断されました。接続を復旧してから、もう一度お試しください。"
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "エディターが把握しているのはプロジェクトの内容だけです。可視化ソフトなど、別のプログラムがこれらのアドレスを使用している可能性があります。"

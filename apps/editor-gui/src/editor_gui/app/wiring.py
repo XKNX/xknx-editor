@@ -22,18 +22,20 @@ from editor_gui.app.layout import (
     _DOCK_TAB_ORDER,  # pyright: ignore[reportPrivateUsage]
     _dock_window_name,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.app.palette import PaletteItem
+from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.settings_pages import (
     _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
     _MCP_TOOLS_SETTINGS,  # pyright: ignore[reportPrivateUsage]
 )
+from editor_gui.cache import repeat_index_dir
 from editor_gui.dock_proportions import SectionProportions
 from editor_gui.instances import (
     Instance,
     Registry,
 )
 from editor_gui.keep_awake import KeepAwake
+from editor_gui.late_views import LateViews
 from editor_gui.master_data import MasterDataInfo
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
@@ -75,6 +77,7 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
+from editor_gui.window_title import wake
 from xknxeditor.prod import MasterData
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
@@ -88,9 +91,19 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.import_notes import ImportLoss
+from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
     from editor_gui.main import KnxGuiApp
+
+
+def wake_for_request() -> None:
+    """Draw the next frame now, of the idle window or the browser UI: another thread queued work
+    for the main thread, e.g. the end of a download, which the next one waits for."""
+    if web.active_hub is None:
+        wake()
+    else:
+        wake_frame()
 
 
 def create_dockable_windows(app: "KnxGuiApp") -> list[hello_imgui.DockableWindow]:
@@ -195,6 +208,8 @@ class WiringMixin(Declared):
         # frame path, not post_init, so the GL context is guaranteed current (a context-less
         # glGetString segfaults at the C level and would be uncatchable).
         self._gl_logged = False
+        # The project state the numbers in the status bar are of, and the numbers.
+        self._counts: tuple[tuple[int, int] | None, tuple[int, int]] = (None, (0, 0))
         self._title_key: tuple[int, int] | None = None
         self._title_name = ""
         self._theme_window = ThemeWindow()
@@ -293,10 +308,10 @@ class WiringMixin(Declared):
         self._new_password_session: int | None = None
         self._new_password_form = NewPasswordForm()
         # Network-drive consent: when opening/importing to a location SQLite can't use (SMB/NFS), we
-        # ask before working on a local copy. `_action` runs on "Use local copy"; `_home` is shown.
+        # ask before working on a local copy. Also asked when the folder cannot be written.
         self._network_consent_requested = False
-        self._network_consent_home: str | None = None
-        self._network_consent_action: Callable[[], None] | None = None
+        # Title, text, first button and what it does.
+        self._network_consent: tuple[str, str, str, Callable[[], None]] | None = None
         # "Load product from URL" prompt (imports a .knxprod / OpenKNX release / product XML).
         self._url_prompt_requested = False
         self._url_input = ""
@@ -466,14 +481,16 @@ class WiringMixin(Declared):
         self._palette_query = ""
         self._palette_index = 0
         self._palette_focus = False
-        # The open project's devices and group addresses in the palette, by project state.
-        self._palette_project_items: tuple[tuple[int, int], list[PaletteItem]] = (
-            (-1, -1),
+        self._palette_search = PaletteSearch()
+        # What the palette lists of the open project, by project state and language.
+        self._palette_project_items: tuple[tuple[int, int, str], list[PaletteItem]] = (
+            (-1, -1, ""),
             [],
         )
 
         hooks = RuntimeHooks(
             wake=wake_frame,
+            wake_for_request=wake_for_request,
             master_reloaded=self._set_master,
             notify=self._flash_toast,
             warn=self._warn_toast,
@@ -494,6 +511,11 @@ class WiringMixin(Declared):
         self._operations = rt.operations
         self._master_info = rt.master_info
         self._master_loader = rt.master_loader
+        project = self._project_service
+        self._late_views = LateViews(
+            lambda: (project.generation, project.revision), wake_frame
+        )
+        self._plugin_api.late_view = self._late_views.turn
         # When the user last moved the mouse, clicked or typed (see note_input).
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
@@ -502,6 +524,10 @@ class WiringMixin(Declared):
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
         self._monitor_plugin = MonitorPlugin(self._plugin_api)
+        # The addresses filtered by are those of the project.
+        self._project_service.subscribe(
+            "closing", self._monitor_plugin.service.clear_address_filters
+        )
         self._keyring_plugin = KeyringPlugin(self._plugin_api)
 
         self._connection_service.keyring = self._keyring_plugin.service
@@ -515,7 +541,11 @@ class WiringMixin(Declared):
         self._health_plugin.service.external_senders = (
             self._home_assistant_plugin.service.senders
         )
-        # So does one the Group Monitor saw written from outside the project.
+        # One it uses is marked as used in the Group Addresses tree, also without a link.
+        self._project_service.home_assistant_uses = (
+            self._home_assistant_plugin.service.uses
+        )
+        # A group address the Group Monitor saw written from outside the project has a sender too.
         self._health_plugin.service.bus_writers = (
             self._monitor_plugin.service.group_writers
         )
@@ -662,6 +692,8 @@ class WiringMixin(Declared):
         from editor_gui.device_snapshot import code_fingerprint
 
         set_tree_code(code_fingerprint())
+        # The first .knxproj export of a session uses what earlier ones computed.
+        repeat_index_cache.folder = repeat_index_dir()
         self._can_launch_file_dialog(show_error=False)
         # In the browser UI, notes about downloads show as this app's toasts.
         if web.active_hub is not None:

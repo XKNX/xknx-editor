@@ -7,6 +7,7 @@ from editor_gui.float_format import format_float
 from editor_gui.local_time import format_date
 from editor_gui.regional import regional_format
 from editor_gui.time_format import format_time
+from editor_gui.word_search import Words, has_words, search_text
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.ui import UiParameter
 from xknxeditor.prod.parser_v2.ui.parameter import (
@@ -67,9 +68,11 @@ def _value_texts(param: UiParameter) -> tuple[str, ...]:
             return (value_display(param, param.value),)
 
 
-def parameter_matches(param: UiParameter, needle: str) -> bool:
-    """Whether the parameter's label or shown value contains ``needle``, in any case."""
-    needle = needle.casefold()
-    return any(
-        needle in text.casefold() for text in (param.label, *_value_texts(param))
-    )
+def parameter_search_text(param: UiParameter) -> str:
+    """What the words of a search are looked for in: the parameter's label and shown value."""
+    return search_text((param.label, *_value_texts(param)))
+
+
+def parameter_matches(param: UiParameter, words: Words) -> bool:
+    """Whether every one of ``words`` is in the parameter's label or shown value."""
+    return has_words(words, parameter_search_text(param))

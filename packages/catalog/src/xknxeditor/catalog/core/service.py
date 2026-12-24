@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -59,7 +59,12 @@ from xknxeditor.catalog.core.products import (
     product_facts,
     products_for_versions,
 )
-from xknxeditor.catalog.core.upload import StoreTidying, tidy_store, upload_knxprod
+from xknxeditor.catalog.core.upload import (
+    StoreTidying,
+    parse_ahead,
+    tidy_store,
+    upload_knxprod,
+)
 from xknxeditor.catalog.db import knxprod_dir_for, make_engine
 from xknxeditor.catalog.models import (
     CatalogSection,
@@ -70,6 +75,7 @@ from xknxeditor.catalog.models import (
 from xknxeditor.prod import Application
 
 if TYPE_CHECKING:
+    from xknxeditor.prod.loader import ParsedMembers
     from xknxeditor.prod.registry import ApplicationFacts
 
 
@@ -102,6 +108,7 @@ class CatalogService:
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
+        parsed: ParsedMembers | None = None,
     ) -> Path:
         """Store and ingest .knxprod bytes (content-hash dedup). Returns the stored path.
 
@@ -109,7 +116,8 @@ class CatalogService:
         ``Catalog.xml`` (hardware/applications still resolve devices). Setting ``cancel`` stops the
         import before it stores anything (:class:`~xknxeditor.prod.errors.ImportCancelled`);
         ``progress`` hears the application programs parsed, out of how many, ``parsed_share``
-        the share (0 to 1) of their XML parsed."""
+        the share (0 to 1) of their XML parsed. ``parsed`` is what :meth:`parse_ahead` returned
+        for the same content."""
         with self._import_lock:
             return upload_knxprod(
                 content,
@@ -120,7 +128,29 @@ class CatalogService:
                 cancel=cancel,
                 progress=progress,
                 parsed_share=parsed_share,
+                parsed=parsed,
             )
+
+    def parse_ahead(
+        self,
+        content: bytes,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
+    ) -> ParsedMembers:
+        """Parse the application programs of a ``.knxproj``'s product data that the catalog lacks,
+        in helper processes, for :meth:`import_knxprod` to store them later (any thread). Changes
+        only the parse cache; the other arguments are those of :meth:`import_knxprod`."""
+        return parse_ahead(
+            content,
+            self._knxprod_dir,
+            self._engine,
+            self._parse_cache_dir,
+            cancel=cancel,
+            progress=progress,
+            parsed_share=parsed_share,
+        )
 
     def tidy_store(self, now: float | None = None) -> StoreTidying:
         """Rewrite stored archives that still hold a project (once per catalog) and remove store
@@ -129,23 +159,35 @@ class CatalogService:
         return tidy_store(self._engine, self._knxprod_dir, now)
 
     def delete_product(
-        self, product_ref_id: str, hardware_program_id: str | None = None
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
     ) -> ProductDeletion | None:
         """Delete a product, or only its ``hardware_program_id`` version, and garbage-collect
         what it leaves unreferenced, including its ``.knxprod`` archives and parse-cache entries.
-        ``None`` when the product is unknown."""
+        A program that came with a project stays while it or its application program is among
+        ``needed``. ``None`` when the product is unknown."""
         return delete_product(
             self._engine,
             product_ref_id,
             hardware_program_id,
+            needed=needed,
             cache_dir=self._parse_cache_dir,
         )
 
     def plan_product_deletion(
-        self, product_ref_id: str, hardware_program_id: str | None = None
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
     ) -> ProductDeletion | None:
         """What :meth:`delete_product` would remove, without changing anything."""
-        return plan_product_deletion(self._engine, product_ref_id, hardware_program_id)
+        return plan_product_deletion(
+            self._engine, product_ref_id, hardware_program_id, needed=needed
+        )
 
     # --- manufacturers ----------------------------------------------------
 

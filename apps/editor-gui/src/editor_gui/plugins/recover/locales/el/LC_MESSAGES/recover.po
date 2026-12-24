@@ -326,3 +326,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "Προστέθηκε %(count)d συσκευή χωρίς τα μέρη που δεν ήταν δυνατό να διαβαστούν· αναφέρονται στη στήλη «Αποτέλεσμα»."
 msgstr[1] "Προστέθηκαν %(count)d συσκευές χωρίς τα μέρη που δεν ήταν δυνατό να διαβαστούν· αναφέρονται στη στήλη «Αποτέλεσμα»."
+
+msgid "Name"
+msgstr "Όνομα"
+
+msgid "Note"
+msgstr "Σημείωση"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Συσκευές που δεν απάντησαν (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Το έργο περιέχει αυτές τις συσκευές, αλλά τίποτα δεν απάντησε στις διευθύνσεις τους. Πιθανοί λόγοι: δεν υπάρχει τροφοδοσία, δεν είναι συνδεδεμένες στο bus, έχουν άλλη διεύθυνση από αυτή του έργου ή παρεμβάλλεται συζεύκτης που δεν προωθεί τα τηλεγραφήματα."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Σύμφωνα με το έργο δεν έχει προγραμματιστεί ποτέ με αυτή τη διεύθυνση: δεν μπορεί ακόμη να απαντήσει εκεί"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Συσκευές που δεν ήταν δυνατό να διαβαστούν (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Σε αυτές τις διευθύνσεις ανταποκρίθηκε μια συσκευή, αλλά δεν ήταν δυνατή η ανάγνωση των δεδομένων της."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Σαρώθηκε μόνο ένα μέρος της περιοχής. Για τις υπόλοιπες διευθύνσεις δεν είναι τίποτα γνωστό."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Η σύνδεση με τη διεπαφή διακόπηκε κατά τη σάρωση. Οι διευθύνσεις που δεν απάντησαν από εκείνη τη στιγμή και μετά δεν αναφέρονται."

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import contextlib
 import sqlite3
+import sys
 import zipfile
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -32,12 +33,20 @@ from editor_gui.plugins.project.device_diff import (
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import device_compare
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
+from xknxeditor.prod import application as residency
 
 _NAME = "7072-21-5CC3"
 # Another version of the same application, in a program and hardware of its own.
 _NEWER = "7072-22-5CC3"
 _HARDWARE = "H-8.20.2F.2F.205192.2000-0-O000A"
 _NEWER_HARDWARE = "H-8.20.2F.2F.205192.2000-1-O000A"
+
+
+@pytest.fixture(autouse=True)
+def _room_for_every_application(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The applications earlier tests left in memory push none of a test's own out: the window
+    would load it again in the background first."""
+    monkeypatch.setattr(residency, "_budget", [sys.maxsize])
 
 
 def _newer_product(path: Path) -> Path:
