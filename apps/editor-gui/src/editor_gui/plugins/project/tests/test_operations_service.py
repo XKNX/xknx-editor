@@ -9,6 +9,7 @@ import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
 
 from editor_gui.device_info import serial_to_project
+from editor_gui.identifying import Identifying
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import DeviceCertificateRequired
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -40,7 +41,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
     project.get_device_info.return_value = None
     project.find_device_by_node_id.return_value = device
     project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
-    connection = Mock()
+    connection = Mock(identifying=Identifying())
     connection.busy_for_queue.return_value = False
     connection.take_refusal.return_value = None
     connection.take_ended_operations.return_value = []
@@ -164,6 +165,7 @@ def test_waiting_downloads_say_that_the_connection_is_lost() -> None:
     third = service.queue_device_info(7, True)
     assert first is not None and second is not None and third is not None
     connection.xknx = None
+    connection.no_connection_reason.return_value = None
     connection.device_info.return_value = None
     running.set_exception(ConnectionError("connection lost"))
     # None is left waiting, and each says why.
@@ -238,6 +240,7 @@ def test_a_download_interrupted_while_writing_is_recorded(key_loaded: bool) -> N
         7,
         "full",
         medium_config=False,
+        tool_key=project.download_tool_key.return_value,
         tool_key_loaded=key_loaded,
         tool_key_sent=True,
     )
@@ -280,7 +283,12 @@ def test_closing_the_project_during_a_download_records_the_interruption() -> Non
     service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
     _close(project)
     project.record_interrupted_download.assert_called_once_with(
-        7, "full", medium_config=False, tool_key_loaded=False, tool_key_sent=False
+        7,
+        "full",
+        medium_config=False,
+        tool_key=None,
+        tool_key_loaded=False,
+        tool_key_sent=False,
     )
 
 
@@ -308,7 +316,9 @@ def test_the_tool_key_is_recorded_when_the_rest_of_a_download_is_refused() -> No
     result = DownloadResult(tool_key_loaded=True, secured=True)
     future.set_result(result)
     service.tick()
-    project.record_secure_download.assert_called_once_with(project.devices[0], result)
+    project.record_secure_download.assert_called_once_with(
+        project.devices[0], result, project.download_tool_key.return_value
+    )
     assert item.state is OperationState.FAILED
     assert item.message == "changed by another editor"
 

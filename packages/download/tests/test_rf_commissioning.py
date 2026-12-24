@@ -255,9 +255,11 @@ def _commissioning_bus(
 ) -> list[tuple[str, object]]:
     calls: list[tuple[str, object]] = []
 
-    async def fake_check(xknx: XKNX, address: IndividualAddress) -> bool:
+    async def fake_check(
+        xknx: XKNX, address: IndividualAddress
+    ) -> AddressInUseError | None:
         calls.append(("check", address))
-        return occupied
+        return AddressInUseError(str(address)) if occupied else None
 
     async def fake_switch(
         xknx: XKNX, address: IndividualAddress, enable: bool, **kwargs: object
@@ -295,7 +297,7 @@ def _commissioning_bus(
     ) -> None:
         calls.append(("address by serial", (address, serial)))
 
-    monkeypatch.setattr(commissioning, "nm_individual_address_check", fake_check)
+    monkeypatch.setattr(commissioning, "address_in_use", fake_check)
     monkeypatch.setattr(commissioning, "switch_programming_mode", fake_switch)
     monkeypatch.setattr(
         commissioning, "domain_and_individual_address_write2", fake_write2
@@ -311,14 +313,14 @@ def _commissioning_bus(
         security: object,
         **kwargs: Any,
     ) -> None:
-        in_use = kwargs.get("address_in_use")
+        in_use = kwargs.get("in_use")
         calls.append(
             ("secure", (serial, address, security, kwargs.get("domain_address")))
         )
         if not kwargs.get("system_broadcast", True):
             calls.append(("as broadcast", serial))
         if in_use is not None:
-            calls.append(("in use", await in_use()))
+            calls.append(("in use", await in_use() is not None))
 
     async def fake_read_serial(
         xknx: XKNX, address: IndividualAddress, security: object

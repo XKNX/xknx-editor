@@ -13,6 +13,7 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.project.tests.test_extended_copy_preview import add_supply
 from xknxeditor.dali import DaliBusState
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
@@ -136,7 +137,11 @@ async def test_copy_and_remove_devices(tmp_path: Path) -> None:
         assert values() == ["1", "1"]
 
         removed = await _data(client, "project_remove_device", node_id=copies[0])
-        assert removed == {"status": "removed", "node_id": copies[0]}
+        assert removed == {
+            "status": "removed",
+            "node_id": copies[0],
+            "devices_with_loaded_key": [],
+        }
         assert len(project.devices) == 2
         await _data(client, "project_undo")
         assert len(project.devices) == 3
@@ -1176,3 +1181,49 @@ async def test_copies_tell_which_plug_in_data_they_do_not_have(tmp_path: Path) -
             target_node_ids=[target],
         )
         assert result["items"][0]["not_copied"] == []
+
+
+@_needs_fixture
+async def test_copy_a_power_supply(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        first = project._device_row(node_id)
+        assert first is not None
+        supply = add_supply(project, first, tmp_path / "catalog.xknxcatalog")
+        copies = await _data(client, "project_copy_device", node_id=supply, count=2)
+        made = [project.find_device_by_node_id(n) for n in copies["node_ids"]]
+        assert [(d.name, d.individual_address) for d in made if d is not None] == [
+            ("Supply (copy 1)", "1.1.3"),
+            ("Supply (copy 2)", "1.1.4"),
+        ]
+        await _data(client, "project_undo")
+        assert len(project.devices) == 2
+
+
+@_needs_fixture
+async def test_a_device_without_product_data_is_not_copied(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        project._svc.set_fields(
+            project._pid,
+            [
+                [
+                    "device",
+                    node_id,
+                    {
+                        "hardware2program_ref_id": "M-0001_H-1_HP-1",
+                        "application_program_ref_id": None,
+                    },
+                ]
+            ],
+        )
+        project.refresh_catalog_resolution(rebuild=True)
+        for device in ({"node_id": node_id}, {"device_address": "1.1.1"}):
+            await _error(
+                client, "project_copy_device", "product data of this device", **device
+            )
+        assert len(project.unloaded_devices) == 1

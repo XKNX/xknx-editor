@@ -1,0 +1,160 @@
+"""The monitor plugin between the connection, the project and the window: where the frames of the
+bus monitor go, and whose names the monitors show."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from imgui_bundle import imgui
+
+from editor_gui import settings
+from editor_gui.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
+from editor_gui.plugins.connection.service import BusmonitorState
+from editor_gui.plugins.monitor import persistence
+from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
+from editor_gui.plugins.monitor.service import MonitorKind
+from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.tests.screen import Screen
+from editor_gui.plugins.monitor.tests.test_saved_with_project import Editor, _telegram
+
+# pyright: reportPrivateUsage=false
+
+
+@pytest.fixture(autouse=True)
+def config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    for module in (settings, persistence):
+        monkeypatch.setattr(module, "config_dir", lambda: tmp_path)
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1200, 800)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield
+    imgui.destroy_context(ctx)
+
+
+def _project(editor: Editor) -> Any:
+    return editor.plugin._api.project
+
+
+def _device(address: str, name: str) -> Any:
+    return SimpleNamespace(
+        node_id=1,
+        individual_address=address,
+        display_name=name,
+        name=name,
+        description="",
+    )
+
+
+def test_the_bus_monitors_frames_reach_its_own_log(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    editor = Editor(monkeypatch, persist=False)
+    connection = editor.plugin._api.connection
+    connection.set_busmonitor_state(BusmonitorState.STARTING)
+    connection.set_busmonitor_state(BusmonitorState.RUNNING)
+    connection.dispatch_busmonitor_cemi(
+        build_busmon_ind(
+            encode_tp1(source=0x1101, destination=0x0A03, group=True, tpdu=b"\0\x81")
+        )
+    )
+    connection.dispatch_link_state(False)
+    connection.set_busmonitor_state(BusmonitorState.OFF)
+    log = editor.plugin.service.channel(MonitorKind.BUS).log
+    assert [record.kind for record in log.snapshot()] == [
+        RecordKind.START,
+        RecordKind.TELEGRAM,
+        RecordKind.CONNECTION_LOST,
+        RecordKind.STOP,
+    ]
+    assert len(editor.log) == 0
+
+
+def test_the_names_follow_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
+    editor = Editor(monkeypatch, persist=False)
+    project = _project(editor)
+    project.devices = [_device("1.1.1", "Switch")]
+    first = editor.plugin._project_index()
+    assert first.devices[0x1101].name == "Switch"
+    assert editor.plugin._project_index() is first
+    # Renamed: not before the project is complete again.
+    project.devices = [_device("1.1.1", "Dimmer")]
+    project.revision, project.loading = 2, True
+    assert editor.plugin._project_index() is first
+    project.loading = False
+    assert editor.plugin._project_index().devices[0x1101].name == "Dimmer"
+    project.is_open = False
+    assert editor.plugin._project_index().devices == {}
+
+
+def test_a_source_selects_its_device(monkeypatch: pytest.MonkeyPatch) -> None:
+    editor = Editor(monkeypatch, persist=False)
+    project = _project(editor)
+    device = _device("1.1.1", "Switch")
+    project.selected_device = None
+    project.find_device_by_address = {"1.1.1": device}.get
+    editor.plugin._select_device(0x1102)
+    assert project.selected_device is None
+    editor.plugin._select_device(0x1101)
+    assert project.selected_device is device
+
+
+def test_the_telegrams_go_to_the_file_of_their_project(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    editor = Editor(monkeypatch, persist=True)
+    project = _project(editor)
+    editor.log.append(_telegram(1))
+    editor.plugin._on_project_closing()
+    project.ensure_guid = lambda: "guid-b"
+    editor.plugin.autosave_tick()
+    assert len(editor.log) == 0
+    editor.log.append(_telegram(2))
+    editor.log.append(_telegram(3))
+    editor.plugin.on_unload()
+    assert editor.saved == 1
+    assert len(persistence.load(persistence.group_file("guid-b", "House"))) == 2
+
+
+def test_switching_persistence_off_and_on(monkeypatch: pytest.MonkeyPatch) -> None:
+    editor = Editor(monkeypatch, persist=True)
+    editor.log.append(_telegram())
+    editor.plugin.set_persist(False)
+    assert editor.saved == 1  # written a last time
+    editor.log.append(_telegram())
+    editor.plugin.flush_current()
+    assert editor.saved == 1
+    # Emptied meanwhile: what the file has comes back.
+    editor.log.clear()
+    editor.plugin.set_persist(True)
+    assert [r.kind for r in editor.log.snapshot()] == [RecordKind.TELEGRAM]
+    editor.plugin.set_persist(False)
+    # Without a project there is no file to write to.
+    _project(editor).is_open = False
+    editor.plugin.set_persist(True)
+    editor.log.append(MonitorRecord(kind=RecordKind.TELEGRAM, ticks=0, raw=b"\x29"))
+    editor.plugin.flush_current()
+    assert editor.saved == 1
+
+
+def test_the_file_size_is_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    editor = Editor(monkeypatch, persist=True)
+    editor.plugin.set_max_file_mb(3)
+    assert Editor(monkeypatch, persist=True).plugin.max_file_mb == 3
+    editor.plugin.set_max_file_mb(-1)
+    assert editor.plugin.max_file_mb == 0
+
+
+def test_the_folder_button_opens_the_folder(monkeypatch: pytest.MonkeyPatch) -> None:
+    editor = Editor(monkeypatch, persist=False)
+    opened: list[Path] = []
+    (folder,) = [
+        s for s in editor.plugin.settings(opened.append) if s.key == "monitor_folder"
+    ]
+    assert folder.render is not None
+    Screen(monkeypatch, folder.render).click(S.SETTING_OPEN_FOLDER)
+    assert opened == [persistence.monitor_dir()] and opened[0].is_dir()

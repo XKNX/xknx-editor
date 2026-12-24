@@ -59,6 +59,12 @@ def test_partial_scopes_set_only_their_part() -> None:
     assert kwargs["individual_address_loaded"] is True
 
 
+def _tool_key(service: ProjectService, device: Any) -> bytes:
+    keys = service.device_keys(device)
+    assert keys is not None and keys.tool_key is not None
+    return keys.tool_key
+
+
 def test_unload_clears_the_download_time() -> None:
     ((_, kwargs),) = _record("unload").call_args_list
     assert kwargs["last_download"] is None
@@ -77,7 +83,10 @@ def test_a_factory_reset_by_an_unload_gives_the_device_its_fdsk_back() -> None:
     service = MagicMock()
     device = object()
     ProjectService.record_secure_download(
-        service, device, SimpleNamespace(factory_reset=True, tool_key_loaded=False)
+        service,
+        device,
+        SimpleNamespace(factory_reset=True, tool_key_loaded=False),
+        None,
     )
     service.record_factory_reset.assert_called_once_with(device)
 
@@ -289,7 +298,7 @@ def test_a_master_reset_takes_its_part_of_the_device(
     service, device = loaded
     service.set_project_password("test")
     service.set_secure_commissioning(device, True)
-    service.set_tool_key_loaded(device)
+    service.set_tool_key_loaded(device, _tool_key(service, device))
     service.record_download(device.node_id, "full", _SERIAL)
     before = service.cursor
     # The reset runs in the queue, which holds the device.
@@ -328,7 +337,7 @@ def test_an_unload_by_a_factory_reset_keeps_the_keys_until_it_is_confirmed(
     service.set_project_password("test")
     service.add_device_certificate(certificate.label)
     service.set_secure_commissioning(device, True)
-    service.set_tool_key_loaded(device)
+    service.set_tool_key_loaded(device, _tool_key(service, device))
     service.record_download(node, "full", _SERIAL)
     before = service.device_keys(device)
     assert before is not None and before.loaded_tool_key and before.fdsk
@@ -440,7 +449,11 @@ def test_a_tool_key_written_before_the_interruption_is_kept(
     keys = service.device_keys(device)
     assert keys is not None and keys.loaded_tool_key is None
     service.record_interrupted_download(
-        device.node_id, "full", tool_key_loaded=loaded_key, tool_key_sent=sent
+        device.node_id,
+        "full",
+        tool_key=keys.tool_key,
+        tool_key_loaded=loaded_key,
+        tool_key_sent=sent,
     )
     # Even without secure commissioning the project still reaches the device with its key.
     service.set_secure_commissioning(device, False)
@@ -456,7 +469,7 @@ def test_an_unconfirmed_tool_key_does_not_replace_the_one_the_device_held(
     service, device = loaded
     service.set_project_password("test")
     service.set_secure_commissioning(device, True)
-    service.set_tool_key_loaded(device)
+    service.set_tool_key_loaded(device, _tool_key(service, device))
     first = service.device_keys(device)
     service.set_secure_commissioning(device, False)
     service.set_secure_commissioning(device, True)
@@ -464,7 +477,11 @@ def test_an_unconfirmed_tool_key_does_not_replace_the_one_the_device_held(
     assert first is not None and second is not None
     assert second.tool_key != second.loaded_tool_key == first.tool_key
     service.record_interrupted_download(
-        device.node_id, "full", tool_key_loaded=confirmed, tool_key_sent=True
+        device.node_id,
+        "full",
+        tool_key=second.tool_key,
+        tool_key_loaded=confirmed,
+        tool_key_sent=True,
     )
     after = service.device_keys(device)
     assert after is not None and after.tool_key == second.tool_key
@@ -541,6 +558,7 @@ def test_the_tool_key_of_a_replacement_stays_with_its_serial_number(
         b"\x00\xfa\x09\x09\x09\x09",
         target=SimpleNamespace(matches=lambda project: True),
         result=DownloadResult(tool_key_loaded=True, secured=True),
+        tool_key=keys.tool_key,
     )
     after = service.device_keys(device)
     assert after is not None and after.loaded_tool_key == keys.tool_key is not None
@@ -578,6 +596,7 @@ def test_a_download_that_did_not_end_well_never_shows_as_loaded(
     connection.busy_for_queue.return_value = False
     connection.take_refusal.return_value = None
     connection.connection_label.return_value = "USB"
+    connection.identifying.stop_all.return_value = []
     future: Future[Any] = Future()
     connection.program_device.return_value = future
     operations = OperationsService(PluginAPI(1, service, Mock(), connection, Mock()))

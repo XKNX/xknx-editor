@@ -433,6 +433,40 @@ async def test_read_device_info_runs_in_the_queue_and_returns_its_rows(
     ]
 
 
+async def test_the_refusal_of_an_address_reads_as_in_the_operations_panel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A device at the address that only acknowledges, over MCP and in the window."""
+    from xknx.telegram import IndividualAddress
+
+    from editor_gui import strings
+    from editor_gui.plugins.project.strings import S
+    from xknxeditor.download.errors import AddressNotAnswering
+    from xknxeditor.download.scope import DownloadScope
+
+    # In another language than the error itself.
+    monkeypatch.setattr(strings, "_current_locale", "de")
+    ctx = _build_ctx(tmp_path)
+    plugin = _build_project_plugin(ctx.api)
+    ctx.project_plugin = plugin
+    # The queue the window shows, with its own texts; only the bus is replaced.
+    queue = plugin.program_queue
+    failed: Future[Any] = Future()
+    failed.set_exception(AddressNotAnswering(IndividualAddress("1.1.5")))
+    queue._start = lambda _item: failed  # pyright: ignore[reportPrivateUsage]
+    async with Client(build_server(ctx)) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        queue.enqueue(
+            QueueItem(node_id, "1.1.5", "Dimmer", DownloadScope.INDIVIDUAL_ADDRESS)
+        )
+        state = await _data(client, "connection_operations")
+    (entry,) = state["history"]
+    assert entry["state"] == "failed"
+    assert entry["message"] == S.ADDRESS_NOT_ANSWERING.format(address="1.1.5")
+    assert "nicht frei" in entry["message"]
+    assert queue.history[0].message == entry["message"]
+
+
 async def test_gui_and_mcp_share_the_programming_reservation(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -162,7 +162,7 @@ def test_undoing_a_change_keeps_the_tool_keys(tmp_path: Path) -> None:
     keys = svc.device_keys(pid, device_id)
     assert keys is not None and keys.tool_key is not None
     tool_key = keys.tool_key
-    svc.set_tool_key_loaded(pid, device_id)
+    svc.set_tool_key_loaded(pid, device_id, tool_key)
     assert svc.undo(pid)  # the application change
     keys = svc.device_keys(pid, device_id)
     assert keys is not None

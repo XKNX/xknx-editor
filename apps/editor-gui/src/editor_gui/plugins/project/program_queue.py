@@ -22,13 +22,14 @@ import datetime
 import itertools
 import math
 import time
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import Future, InvalidStateError
 from dataclasses import dataclass, field
 from enum import Enum
 from threading import Lock
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.connection.service import (
     ConnectionService,
@@ -135,6 +136,19 @@ class BusAction:
     erase_code: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class TestView:
+    """The project as a test was started with it: what tells the classes of the differences
+    found (``runtime_managed_addresses``, ``parameter_driven_bits``), and its state's key."""
+
+    # Not a test case, whatever pytest makes of the name.
+    __test__: ClassVar[bool] = False
+
+    runtime: set[int]
+    driven: Mapping[int, int]
+    state_key: str
+
+
 class OperationState(Enum):
     WAITING = "waiting"
     RUNNING = "running"
@@ -229,6 +243,13 @@ class QueueItem:
     # device's latest one.
     background: bool = False
     download_target: DownloadTarget | None = None
+    # Called once the operation has ended in any way, also when it never started. Unlike
+    # ``ended`` it does not keep a second request for the same operation separate.
+    on_ended: Callable[[QueueItem], None] | None = field(
+        default=None, repr=False, compare=False
+    )
+    # What a test was started with; None until it runs.
+    test_view: TestView | None = field(default=None, repr=False)
     # Project I/O prevented reading the serial at enqueue. Resolve it under the start lock.
     read_serial: Literal["required", "preferred"] | None = None
     finish_download: Callable[[Future[Any]], None] | None = field(
@@ -684,6 +705,8 @@ class ProgramQueue:
                 if not (h.background and h.node_id == item.node_id)
             ]
         self._history.insert(0, item)
+        if item.on_ended is not None:
+            item.on_ended(item)
         if item.ended is not None and not item.ended.done():
             item.ended.set_result(item)
 
@@ -863,9 +886,19 @@ def _outcome(
         if error.unload:
             return OperationState.CANCELED, S.UNLOAD_CANCELED_PARTIALLY_UNLOADED
         return OperationState.CANCELED, S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
+    if isinstance(error, CanceledWithHint) and not stopped:
+        return OperationState.CANCELED, str(error)
     if stopped and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
-        return OperationState.CANCELED, None
+        hint = ""
+        if isinstance(error, CanceledWithHint):
+            hint = str(error)
+        elif item.action is not None and item.action.kind == "gira_dali":
+            hint = gira_lock_hint(error)
+        return (
+            OperationState.CANCELED,
+            f"{S.OPERATION_CANCELED_BY_USER} {hint}" if hint else None,
+        )
     if isinstance(
         error,
         ScriptAborted
