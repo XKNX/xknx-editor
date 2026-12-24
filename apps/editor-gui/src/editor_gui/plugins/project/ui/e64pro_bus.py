@@ -92,7 +92,12 @@ class BusView:
             run(
                 device,
                 GuardedDaliOperation(
-                    project, device, plan.expected, generation, operation
+                    project,
+                    device,
+                    plan.expected,
+                    generation,
+                    operation,
+                    identifies=plan.identifies,
                 ),
                 0,
                 S.E64_BUS_ACTIONS[action],

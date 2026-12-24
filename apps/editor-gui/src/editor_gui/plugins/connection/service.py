@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import datetime
 import functools
+import inspect
 import threading
 import time
 import traceback
@@ -26,6 +27,7 @@ from xknx.management.procedures.network.nm_individual_address_serial_number_writ
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from editor_gui.identifying import Gateway, Identifying, RunnerKind
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
 
@@ -256,9 +258,20 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                     prepared.check_scope(scope or DownloadScope.FULL, writing=True)
                 del prepared
             if connects:
-                return self.connect_for_operation(
-                    op, lambda: self.start_operation(method, args, kwargs)
-                )
+                closings = self.identifying.closings
+                run_op = args[1] if len(args) > 1 else kwargs.get("op")
+
+                def start() -> Any:
+                    if (
+                        getattr(run_op, "identifies", None) is not None
+                        and closings != self.identifying.closings
+                    ):
+                        # Nobody would stop what it starts.
+                        self.refuse(op, f"{op} refused: the project was closed")
+                        return None
+                    return self.start_operation(method, args, kwargs)
+
+                return self.connect_for_operation(op, start)
             return self.start_operation(method, args, kwargs)
 
         return cast(F, run)
@@ -483,6 +496,33 @@ class ConnectionService(ConnectionStateMonitor):
         from editor_gui.programming_siemens_dali2 import IdentificationControl
 
         return IdentificationControl()
+
+    @functools.cached_property
+    def identifying(self) -> Identifying:
+        """What the editor's DALI operations left blinking, to stop it when the project closes."""
+        return Identifying()
+
+    def run_dali_while_closing(
+        self,
+        kind: RunnerKind,
+        device: Device,
+        op: Callable[[Any], Coroutine[Any, Any, Any]],
+        *,
+        channel: int = 0,
+    ) -> Future[Any] | None:
+        """Run ``op`` at a DALI gateway on the open connection while the caller waits for it on
+        the main thread. So it never opens a connection for the operation, nor waits for one
+        opened for others, which both need that thread."""
+        options: dict[str, Any] = {"op": op, "writes": True}
+        match kind:
+            case "dali":
+                method: Callable[..., Any] = ConnectionService.run_dali
+                options["channel"] = channel
+            case "gira_dali":
+                method = ConnectionService.run_gira_dali
+            case "siemens_dali":
+                method = ConnectionService.run_siemens_dali
+        return self.start_operation(inspect.unwrap(method), (device,), options)
 
     def _set_busy(self, kind: str, address: str) -> None:
         with self._busy_lock:
@@ -2599,7 +2639,7 @@ class ConnectionService(ConnectionStateMonitor):
                 device.individual_address,
                 security,
                 channel,
-                op,
+                self.identifying.tracked(op, Gateway.of("dali", device, channel)),
                 object_index_base=object_index_base,
                 app_id=app_id,
                 interface_max_apdu_length=self.interface_max_apdu_length,
@@ -2685,7 +2725,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._connected_xknx,
                 device.individual_address,
                 security,
-                op,
+                self.identifying.tracked(op, Gateway.of("siemens_dali", device)),
                 interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )
@@ -2775,7 +2815,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._connected_xknx,
                 device.individual_address,
                 security,
-                op,
+                self.identifying.tracked(op, Gateway.of("gira_dali", device)),
                 interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )
