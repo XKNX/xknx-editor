@@ -22,6 +22,7 @@ from editor_gui.plugins.project.program_queue import (
 )
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import (
+    AddressNotAnswering,
     AddressUsedByOtherDevice,
     DeviceBusyError,
     PartialDownloadError,
@@ -147,6 +148,9 @@ def test_an_address_in_use_says_so() -> None:
     assert other.message == S.ADDRESS_USED_BY_OTHER_DEVICE.format(
         address=address, detail="no response"
     )
+    # The download of the address alone. No hint to check the power or the line: it is there.
+    silent = _finish(AddressNotAnswering(address), _error_text, None, _describe)
+    assert silent.message == S.ADDRESS_NOT_ANSWERING.format(address=address)
 
 
 def test_a_download_that_failed_after_writing_names_its_cause() -> None:

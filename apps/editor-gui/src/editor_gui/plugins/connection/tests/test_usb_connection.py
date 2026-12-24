@@ -939,41 +939,69 @@ async def test_search_offers_any_interface_of_a_knx_usb_vendor(
     ]
 
 
+@pytest.mark.parametrize(
+    ("acknowledges", "answers", "occupied"),
+    [(False, False, False), (True, False, True), (True, True, True)],
+)
 def test_the_service_checks_an_individual_address(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, acknowledges: bool, answers: bool, occupied: bool
 ) -> None:
-    import importlib
-    from unittest.mock import MagicMock
+    """Only an address nobody acknowledges at is free, not that of a device too slow to answer."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    from xknx import XKNX
+    from xknx.management import management
+    from xknx.telegram import Telegram, TelegramDirection, apci, tpci
 
     from editor_gui.plugins.connection.service import ConnectionService
 
-    # the module: its package exports the function under the module's name
-    procedure = importlib.import_module(
-        "xknx.management.procedures.network.nm_individual_address_check"
-    )
-
-    service = ConnectionService()
-    service.set_logger(MagicMock())
-    # without a connection
-    assert service.individual_address_occupied("1.1.9") is None
-    checked: list[tuple[Any, str]] = []
-
-    async def check(xknx: Any, address: str) -> bool:
-        checked.append((xknx, address))
-        return True
+    monkeypatch.setattr(management, "MANAGEMENT_ACK_TIMEOUT", 0.005)
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 0.01)
+    device = IndividualAddress("1.1.9")
+    sent: list[Telegram] = []
 
     def run_now(coro: Any) -> Future[Any]:
         future: Future[Any] = Future()
         future.set_result(asyncio.run(coro))
         return future
 
-    monkeypatch.setattr(procedure, "nm_individual_address_check", check)
-    xknx = MagicMock()
+    service = ConnectionService()
+    service.set_logger(MagicMock())
+    # without a connection
+    assert service.individual_address_occupied("1.1.9") is None
+    xknx = XKNX()
+
+    def receive(control: tpci.TPCI, payload: apci.APCI | None = None) -> None:
+        xknx.management.process(
+            Telegram(
+                source_address=device,
+                destination_address=xknx.current_address,
+                direction=TelegramDirection.INCOMING,
+                tpci=control,
+                payload=payload,
+            )
+        )
+
+    async def send(telegram: Telegram) -> None:
+        sent.append(telegram)
+        if isinstance(telegram.tpci, tpci.TDataConnected) and acknowledges:
+            receive(tpci.TAck(telegram.tpci.sequence_number))
+            if answers:
+                receive(
+                    tpci.TDataConnected(0),
+                    apci.DeviceDescriptorResponse(descriptor=0, value=0x07B0),
+                )
+
+    xknx.cemi_handler = AsyncMock(send_telegram=send)
     service._xknx = xknx  # pyright: ignore[reportPrivateUsage]
     monkeypatch.setattr(service, "run_async", run_now)
     future = service.individual_address_occupied("1.1.9")
-    assert future is not None and future.result() is True
-    assert checked == [(xknx, "1.1.9")]
+    assert future is not None and future.result() is occupied
+    assert {telegram.destination_address for telegram in sent} == {device}
+    # Nothing but the question: a device descriptor read.
+    assert {type(t.payload) for t in sent if t.payload is not None} == {
+        apci.DeviceDescriptorRead
+    }
 
 
 def test_emi_type_names() -> None:

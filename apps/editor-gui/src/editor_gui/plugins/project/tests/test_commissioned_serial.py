@@ -129,6 +129,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
         read_serial=None,
         download_target=DownloadTarget(1, 7, "1.0.58", None),
         action=None,
+        canceled_by_user=False,
         device_info=None,
         scope=DownloadScope.FULL,
         test=False,

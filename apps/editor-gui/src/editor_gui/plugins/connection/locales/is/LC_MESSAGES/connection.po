@@ -581,6 +581,24 @@ msgstr "Nota NAT-ham"
 msgid "No configured connections yet."
 msgstr "Engar stilltar tengingar enn."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Þetta er fjölvarpsvistfang. Ekkert viðmót getur haft það."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Ritillinn getur ekki tengst IPv6-vistfangi. Sláðu inn IPv4-vistfang eða hýsilheiti."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} var líka breytt annars staðar, í {theirs}. OK heldur færslunni eins og hún er hér."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} var eytt annars staðar. OK bætir færslunni aftur við."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} var eytt hér en breytt annars staðar og er því aftur á listanum. OK heldur færslunni."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Verkefnið er ekki lengur opið. Tengingin var ekki stillt sem tenging þess."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Vistfangið er hvorki IP-tala né gilt hýsilheiti."
 

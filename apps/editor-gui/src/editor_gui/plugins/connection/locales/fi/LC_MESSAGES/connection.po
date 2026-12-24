@@ -581,6 +581,24 @@ msgstr "Käytä NAT-tilaa"
 msgid "No configured connections yet."
 msgstr "Ei vielä määritettyjä yhteyksiä."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Tämä on multicast-osoite. Millään liitännällä ei voi olla sitä."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Editori ei voi muodostaa yhteyttä IPv6-osoitteeseen. Anna IPv4-osoite tai isäntänimi."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} muutettiin myös muualla, uusi arvo on {theirs}. OK säilyttää merkinnän sellaisena kuin se on tässä."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} poistettiin muualla. OK lisää sen uudelleen."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} poistettiin tässä mutta muutettiin muualla, joten se on taas luettelossa. OK säilyttää sen."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekti ei ole enää auki. Yhteyttä ei asetettu sen yhteydeksi."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Osoite ei ole IP-osoite eikä kelvollinen isäntänimi."
 

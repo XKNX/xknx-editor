@@ -127,6 +127,7 @@ def test_labels() -> None:
 class _Project:
     def __init__(self, bus: str | None = None) -> None:
         self.is_open = True
+        self.download_generation = 1
         self.bus = bus
         self.set: list[str] = []
 

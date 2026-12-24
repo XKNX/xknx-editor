@@ -581,6 +581,24 @@ msgstr "Bruk NAT-modus"
 msgid "No configured connections yet."
 msgstr "Ingen konfigurerte tilkoblinger ennå."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Dette er en multicast-adresse. Ingen grensesnitt kan ha den."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Editoren kan ikke koble til en IPv6-adresse. Skriv inn en IPv4-adresse eller et vertsnavn."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} ble også endret et annet sted, til {theirs}. OK beholder oppføringen slik den er her."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} ble slettet et annet sted. OK legger den til igjen."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} ble slettet her, men endret et annet sted, så den står i listen igjen. OK beholder den."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Prosjektet er ikke lenger åpent. Tilkoblingen ble ikke angitt som prosjektets tilkobling."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adressen er verken en IP-adresse eller et gyldig vertsnavn."
 
