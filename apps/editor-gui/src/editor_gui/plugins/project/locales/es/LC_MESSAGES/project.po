@@ -6089,6 +6089,9 @@ msgstr "La copia local del editor de {home} está dañada, por lo que se ha abie
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "No se puede acceder a {home}. En su lugar se ha abierto la copia local del editor."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "El editor no puede escribir en la carpeta {path}, por lo que solo puede trabajar con una copia local del proyecto. Sus cambios permanecen en esta copia hasta que se pueda escribir en la carpeta. Para guardar el proyecto en otro lugar, use {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "No se ha podido escribir el proyecto en {home}: {error}\nSus cambios se conservan en la copia local del editor. Para volver a intentarlo, abra el proyecto y ciérrelo."
 

@@ -6085,6 +6085,9 @@ msgstr "Локальну копію редактора для {home} пошко�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Немає доступу до {home}. Натомість відкрито локальну копію редактора."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Редактор не може записувати в папку {path}, тому може працювати лише з локальною копією проєкту. Ваші зміни залишаться в цій копії, доки папка не стане доступною для запису. Щоб зберегти проєкт в іншому місці, скористайтеся {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Не вдалося записати проєкт у {home}: {error}\nВаші зміни збережено в локальній копії редактора. Щоб спробувати ще раз, відкрийте проєкт і закрийте його."
 

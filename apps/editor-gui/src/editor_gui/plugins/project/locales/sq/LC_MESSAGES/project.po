@@ -6023,6 +6023,9 @@ msgstr "Kopja lokale e redaktuesit për {home} është e dëmtuar, prandaj u hap
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nuk mund të arrihet. Në vend të tij u hap kopja lokale e redaktuesit."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Redaktuesi nuk mund të shkruajë në dosjen {path}, prandaj mund të punojë vetëm me një kopje lokale të projektit. Ndryshimet tuaja mbeten në këtë kopje derisa të mund të shkruhet në dosje. Për ta ruajtur projektin diku tjetër, përdorni {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projekti nuk mund të shkruhej në {home}: {error}\nNdryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Për të provuar përsëri, hapeni projektin dhe mbylleni."
 

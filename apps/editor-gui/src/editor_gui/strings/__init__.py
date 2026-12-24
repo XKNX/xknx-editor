@@ -195,6 +195,17 @@ class BaseStrings:
         return _("Use a Local Copy")
 
     @property
+    def FOLDER_NOT_WRITABLE_TITLE(self) -> str:
+        return _("Folder Not Writable")
+
+    @property
+    def FOLDER_NOT_WRITABLE(self) -> str:
+        return _(
+            "The editor cannot write to this folder:\n{folder}\n\n"
+            "Choose another folder for the project."
+        )
+
+    @property
     def COPY_CONFLICT_TITLE(self) -> str:
         return _("Two Versions of the Project")
 

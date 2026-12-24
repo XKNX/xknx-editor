@@ -43,6 +43,12 @@ msgstr "Это расположение находится на сетевом �
 msgid "Use a Local Copy"
 msgstr "Использовать локальную копию"
 
+msgid "Folder Not Writable"
+msgstr "Папка недоступна для записи"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Редактор не может записывать в эту папку:\n{folder}\n\nВыберите другую папку для проекта."
+
 msgid "Two Versions of the Project"
 msgstr "Две версии проекта"
 

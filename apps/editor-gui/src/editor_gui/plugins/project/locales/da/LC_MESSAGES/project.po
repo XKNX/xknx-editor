@@ -6020,6 +6020,9 @@ msgstr "Editorens lokale kopi af {home} er beskadiget, så filen på netværksdr
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} kan ikke nås. Editorens lokale kopi blev åbnet i stedet."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editoren kan ikke skrive til mappen {path} og kan derfor kun arbejde på en lokal kopi af projektet. Dine ændringer bliver i denne kopi, indtil der kan skrives til mappen. Brug {save_as} for at gemme projektet et andet sted."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projektet kunne ikke skrives til {home}: {error}\nDine ændringer er bevaret i editorens lokale kopi. Åbn projektet og luk det for at prøve igen."
 

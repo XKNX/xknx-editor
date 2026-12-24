@@ -6046,6 +6046,9 @@ msgstr "Staðbundið afrit ritilsins af {home} er skemmt og því var skráin á
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Ekki næst í {home}. Staðbundið afrit ritilsins var opnað í staðinn."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Ritillinn getur ekki skrifað í möppuna {path} og getur því aðeins unnið með staðbundið afrit af verkefninu. Breytingarnar þínar verða áfram í þessu afriti þar til hægt er að skrifa í möppuna. Notaðu {save_as} til að vista verkefnið annars staðar."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Ekki tókst að skrifa verkefnið í {home}: {error}\nBreytingarnar þínar eru geymdar í staðbundnu afriti ritilsins. Opnaðu verkefnið og lokaðu því til að reyna aftur."
 

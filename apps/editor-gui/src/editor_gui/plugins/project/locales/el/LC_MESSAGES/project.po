@@ -6023,6 +6023,9 @@ msgstr "Το τοπικό αντίγραφο του επεξεργαστή γι�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Δεν είναι δυνατή η πρόσβαση στο {home}. Ανοίχτηκε το τοπικό αντίγραφο του επεξεργαστή."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Ο επεξεργαστής δεν μπορεί να γράψει στον φάκελο {path}, επομένως μπορεί να εργαστεί μόνο σε ένα τοπικό αντίγραφο του έργου. Οι αλλαγές σας παραμένουν σε αυτό το αντίγραφο μέχρι να είναι δυνατή η εγγραφή στον φάκελο. Για να αποθηκεύσετε το έργο σε άλλη θέση, χρησιμοποιήστε {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Δεν ήταν δυνατή η εγγραφή του έργου στο {home}: {error}\nΟι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Για να δοκιμάσετε ξανά, ανοίξτε το έργο και κλείστε το."
 

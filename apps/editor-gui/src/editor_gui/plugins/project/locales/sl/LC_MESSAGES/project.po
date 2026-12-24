@@ -6175,6 +6175,9 @@ msgstr "Lokalna kopija urejevalnika za {home} je poškodovana, zato je bila odpr
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ni dosegljiva. Namesto nje je bila odprta lokalna kopija urejevalnika."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Urejevalnik ne more pisati v mapo {path}, zato lahko dela samo z lokalno kopijo projekta. Vaše spremembe ostanejo v tej kopiji, dokler v mapo ne bo mogoče pisati. Če želite projekt shraniti drugam, uporabite ukaz {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projekta ni bilo mogoče zapisati v {home}: {error}\nVaše spremembe ostanejo v lokalni kopiji urejevalnika. Za nov poskus odprite projekt in ga zaprite."
 

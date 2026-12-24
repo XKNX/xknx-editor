@@ -43,6 +43,12 @@ msgstr "Denne placering ligger på et netværksdrev:\n{home}\n\nKNX-projektfiler
 msgid "Use a Local Copy"
 msgstr "Brug en lokal kopi"
 
+msgid "Folder Not Writable"
+msgstr "Der kan ikke skrives til mappen"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editoren kan ikke skrive til denne mappe:\n{folder}\n\nVælg en anden mappe til projektet."
+
 msgid "Two Versions of the Project"
 msgstr "To versioner af projektet"
 

@@ -6084,6 +6084,9 @@ msgstr "Místní kopie editoru pro {home} je poškozená, proto byl otevřen sou
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} není dostupný. Místo něj byla otevřena místní kopie editoru."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editor nemůže zapisovat do složky {path}, a proto může pracovat jen s místní kopií projektu. Vaše změny zůstanou v této kopii, dokud nebude možné do složky zapisovat. Chcete-li projekt uložit na jiné místo, použijte {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projekt nebylo možné zapsat do {home}: {error}\nVaše změny zůstávají v místní kopii editoru. Chcete-li to zkusit znovu, otevřete projekt a zavřete ho."
 

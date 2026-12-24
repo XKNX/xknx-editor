@@ -6020,6 +6020,9 @@ msgstr "Düzenleyicinin {home} için yerel kopyası hasarlı, bu nedenle ağ sü
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} konumuna erişilemiyor. Bunun yerine düzenleyicinin yerel kopyası açıldı."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Düzenleyici {path} klasörüne yazamadığından yalnızca projenin yerel bir kopyası üzerinde çalışabilir. Klasöre yazılabilene kadar değişiklikleriniz bu kopyada kalır. Projeyi başka bir yere kaydetmek için {save_as} komutunu kullanın."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Proje {home} konumuna yazılamadı: {error}\nDeğişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. Yeniden denemek için projeyi açıp kapatın."
 
