@@ -964,8 +964,14 @@ msgstr "Donanım"
 msgid "Registered"
 msgstr "Kayıtlı"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} zaten katalogdaydı, yeni bir şey içe aktarılmadı"
+msgid "No products found in {name}, nothing was imported"
+msgstr "{name} içinde ürün bulunamadı, hiçbir şey içe aktarılmadı"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name} içe aktarılamadı: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "İçe aktarılmayan dosyalar ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Ürün Kataloğu İçe Aktarma"

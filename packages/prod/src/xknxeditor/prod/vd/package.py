@@ -25,6 +25,7 @@ def vd_to_knxprod(
     master_xml: bytes,
     *,
     passwords: Sequence[bytes] | None = None,
+    opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
 ) -> bytes:
@@ -33,11 +34,14 @@ def vd_to_knxprod(
     The database is brought to the newest schema, converted to the XML product data (catalog,
     hardware, application programs, translations, baggages) and signed with the content hashes the
     ids carry. ``master_xml`` is the ``knx_master.xml`` the conversion reads (manufacturers,
-    languages, mask versions, datapoint types) and the package ships. ``progress`` is called with
+    languages, mask versions, datapoint types) and the package ships. ``opened`` is
+    called with the one of the ``passwords`` that opened the file. ``progress`` is called with
     the application programs converted so far and their number; setting ``cancel`` stops the
     conversion with :class:`~xknxeditor.prod.errors.ImportCancelled`.
     """
-    db = Database.from_dump(read_dump(source, passwords=passwords, cancel=cancel))
+    db = Database.from_dump(
+        read_dump(source, passwords=passwords, opened=opened, cancel=cancel)
+    )
     check_cancelled(cancel)
     upgrade(db)
     files = sign(
