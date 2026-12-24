@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import Device
 from editor_gui.plugins.project.operation_text import not_done
 from editor_gui.plugins.project.program_queue import QueueItem
@@ -23,10 +24,13 @@ from editor_gui.programming_siemens_dali2 import (
     Operation,
     Result,
     Target,
+    inventory_number,
     prepare_operation,
+    with_lamp_numbers,
 )
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
+from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.dali.siemens_dali2 import (
@@ -76,6 +80,14 @@ class _State:
     scans: dict[tuple[int, bool], Scan | None] = field(
         default_factory=dict[tuple[int, bool], Scan | None]
     )
+    # Which addresses of the DALI devices (LampNumbers) each of the scans is for.
+    versions: dict[tuple[int, bool], int] = field(
+        default_factory=dict[tuple[int, bool], int]
+    )
+    # The scans dropped as the devices may have other addresses now.
+    outdated: set[tuple[int, bool]] = field(default_factory=set[tuple[int, bool]])
+    # What the user is asked about before it is sent.
+    question: Operation | None = None
 
 
 @dataclass
@@ -93,6 +105,11 @@ class SiemensDali2Panel:
         default_factory=dict[tuple[int, str, str], _State]
     )
     _lock: threading.Lock = field(default_factory=threading.Lock)
+    _own_lamps: LampNumbers = field(default_factory=LampNumbers)
+
+    @property
+    def _lamps(self) -> LampNumbers:
+        return self._own_lamps if self._project is None else self._project.dali_lamps
 
     def _state(self, device: Device) -> _State:
         generation = self._generation()
@@ -116,9 +133,108 @@ class SiemensDali2Panel:
                     self._identification.finish(*state.session)
                     state.session = None
 
+    def _drop_outdated(self, device: Device, state: _State) -> None:
+        """Drop each list whose DALI devices may have got other addresses since it was read, also
+        through MCP, and a question about one of them. While the tab's own operation runs, nothing
+        can be started from the list, so it stays."""
+        if state.busy:
+            return
+        for key, version in [*state.versions.items()]:
+            number = inventory_number(*key)
+            if self._lamps.version(device.node_id, number) == version:
+                continue
+            del state.versions[key]
+            if state.scans.pop(key, None) is not None:
+                state.outdated.add(key)
+            asked = state.question
+            if asked is not None and asked.addressed and asked.inventory == number:
+                state.question = None
+
+    @staticmethod
+    def _prepare(
+        device: Device, state: _State, action: Action, *, set_color: bool = False
+    ) -> Operation:
+        """``action`` for what is selected; a ``ValueError`` when that is not possible."""
+        scan = state.scans.get((state.line, state.sensors))
+        selected = (
+            next((d for d in scan.devices if d.short_address == state.address), None)
+            if scan
+            else None
+        )
+        return prepare_operation(
+            device.app.id if device.app else None,
+            action,
+            line=state.line,
+            sensors=state.sensors,
+            address=state.address,
+            new_address=state.target,
+            random_address=selected.random_address if selected else 0,
+            duration=state.duration,
+            level=state.level,
+            kelvin=state.kelvin if set_color and action == "temperature" else None,
+            rgbw=state.rgbw if set_color and action == "rgbw" else None,
+            timeout=15 if action not in ("read", "discover", "address") else 300,
+        )
+
+    def _ask(self, device: Device, action: Action) -> None:
+        """Ask before ``action``, which undo cannot take back; one that is not possible is
+        refused without a question."""
+        with self._lock:
+            state = self._state(device)
+            if state.busy:
+                return
+            try:
+                state.question = self._prepare(device, state, action)
+                state.error = ""
+            except ValueError as exc:
+                state.error = str(exc)
+
+    def _confirm(self, device: Device, state: _State, connected: bool) -> None:
+        title = f"{S.DALI_CONFIRM_TITLE}###siemens_dali2_confirm"
+        with self._lock:
+            asked = state.question
+        if asked is not None:
+            imgui.open_popup(title)
+        if begin_dialog(title):
+            if asked is None:
+                # What was asked about is out of date.
+                imgui.close_current_popup()
+                end_dialog()
+                return
+            imgui.text_wrapped(
+                S.SIEMENS_DALI2_CONFIRM_SCAN
+                if asked.action == "discover"
+                else S.SIEMENS_DALI2_CONFIRM_ADDRESS.format(
+                    old=asked.address, new=asked.new_address
+                )
+            )
+            clicked = dialog_buttons(
+                S.DALI_CONTINUE, S.DALI_CANCEL, enabled=(connected, True)
+            )
+            if clicked is not None:
+                state.question = None
+                if clicked == 0:
+                    self._start(
+                        device,
+                        asked.action,
+                        S.DALI_SCAN
+                        if asked.action == "discover"
+                        else S.E64_SHORT_ADDRESS,
+                        confirmed=asked,
+                    )
+                imgui.close_current_popup()
+            end_dialog()
+
     def _start(
-        self, device: Device, action: Action, label: str, *, set_color: bool = False
+        self,
+        device: Device,
+        action: Action,
+        label: str,
+        *,
+        set_color: bool = False,
+        confirmed: Operation | None = None,
     ) -> None:
+        """Queue ``action`` for what is selected, or ``confirmed``, what the user said yes to."""
         with self._lock:
             state = self._state(device)
             target = (
@@ -133,32 +249,9 @@ class SiemensDali2Panel:
                 return
             if state.busy:
                 return
-            scan = state.scans.get((state.line, state.sensors))
-            selected = (
-                next(
-                    (d for d in scan.devices if d.short_address == state.address), None
-                )
-                if scan
-                else None
-            )
             try:
-                operation = prepare_operation(
-                    device.app.id if device.app else None,
-                    action,
-                    line=state.line,
-                    sensors=state.sensors,
-                    address=state.address,
-                    new_address=state.target,
-                    random_address=selected.random_address if selected else 0,
-                    duration=state.duration,
-                    level=state.level,
-                    kelvin=state.kelvin
-                    if set_color and action == "temperature"
-                    else None,
-                    rgbw=state.rgbw if set_color and action == "rgbw" else None,
-                    timeout=15
-                    if action not in ("read", "discover", "address")
-                    else 300,
+                operation = confirmed or self._prepare(
+                    device, state, action, set_color=set_color
                 )
                 if operation.legacy and action == "blink":
                     session = self._identification.start(target)
@@ -167,6 +260,17 @@ class SiemensDali2Panel:
             except ValueError as exc:
                 state.error = str(exc)
                 return
+            # What the user acts on was listed for these addresses.
+            lamps = self._lamps
+            numbered = with_lamp_numbers(
+                lamps,
+                device.node_id,
+                operation,
+                state.versions.get(
+                    (operation.line, operation.sensors),
+                    lamps.version(device.node_id, operation.inventory),
+                ),
+            )
             state.busy = True
             state.error = ""
             state.operation = None
@@ -190,9 +294,9 @@ class SiemensDali2Panel:
             if operation.session is not None:
                 operation.session.started.set()
             try:
-                result = await operation(programmer)
+                result, version = await numbered(programmer)
                 with self._lock:
-                    self._store(state, operation, result)
+                    self._store(state, operation, result, version)
                 return result
             except BaseException as exc:
                 error = exc
@@ -222,11 +326,16 @@ class SiemensDali2Panel:
                     state.session = None
 
     @staticmethod
-    def _store(state: _State, operation: Operation, result: Result) -> None:
+    def _store(
+        state: _State, operation: Operation, result: Result, version: int = 0
+    ) -> None:
         if operation.action in ("read", "discover", "address"):
             if result is not None and not isinstance(result, Scan):
                 raise ValueError("Invalid DALI-2 inventory response")
-            state.scans[(operation.line, operation.sensors)] = result
+            key = (operation.line, operation.sensors)
+            state.scans[key] = result
+            state.versions[key] = version
+            state.outdated.discard(key)
             if not operation.sensors:
                 state.gear_states = {
                     key: row
@@ -255,6 +364,7 @@ class SiemensDali2Panel:
             if state.operation is not None and state.operation.ended_at is not None:
                 state.error = not_done(state.operation, state.error)
                 state.operation = None
+            self._drop_outdated(device, state)
             busy, error = state.busy, state.error
         shown = (state.line, state.sensors)
         imgui.push_id(f"siemens_dali2_{self._project_generation}_{device.node_id}")
@@ -273,15 +383,11 @@ class SiemensDali2Panel:
             if (state.line, state.sensors) != shown:
                 state.error = error = ""
             imgui.begin_disabled(not connected)
-            scan_actions: tuple[tuple[Action, str], ...] = (
-                ("read", S.E64_BUS_ACTIONS["read"]),
-                ("discover", S.DALI_SCAN),
-            )
-            for index, (action, label) in enumerate(scan_actions):
-                if index:
-                    same_line_if_fits(button_width(label))
-                if imgui.button(label):
-                    self._start(device, action, label)
+            if imgui.button(S.E64_BUS_ACTIONS["read"]):
+                self._start(device, "read", S.E64_BUS_ACTIONS["read"])
+            same_line_if_fits(button_width(f"{S.DALI_SCAN}…"))
+            if imgui.button(f"{S.DALI_SCAN}…"):
+                self._ask(device, "discover")
             imgui.end_disabled()
             imgui.end_disabled()
             if not connected:
@@ -290,8 +396,14 @@ class SiemensDali2Panel:
                 imgui.text_colored(status_color("error"), error)
             if busy and state.session is not None and imgui.button(S.DALI_STOP):
                 self._start(device, "stop", S.DALI_STOP)
+            self._confirm(device, state, connected)
             with self._lock:
                 scan = state.scans.get((state.line, state.sensors))
+                outdated = (state.line, state.sensors) in state.outdated
+            if outdated and error != S.SIEMENS_DALI2_OUTDATED:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(S.SIEMENS_DALI2_OUTDATED)
+                imgui.pop_style_color()
             if scan is None:
                 imgui.text_disabled(S.SIEMENS_DALI2_NO_SCAN)
                 return
@@ -317,8 +429,8 @@ class SiemensDali2Panel:
                 if imgui.button(label):
                     self._start(device, action, label)
             _, state.target = imgui.input_int(S.E64_SHORT_ADDRESS, state.target)
-            if imgui.button(S.E64_APPLY):
-                self._start(device, "address", S.E64_SHORT_ADDRESS)
+            if imgui.button(f"{S.E64_APPLY}…"):
+                self._ask(device, "address")
             if not state.sensors:
                 imgui.separator_text(S.E64_TEST)
                 if imgui.button(S.E64_STATUS):

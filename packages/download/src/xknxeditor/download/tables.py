@@ -23,7 +23,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from typing import cast
 
-from .errors import ImageError
+from .errors import ImageError, TooManyEntries
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,7 +123,7 @@ def build_group_address_table(
     addresses = sorted(set(group_addresses))
     count = 1 + len(addresses)
     if count > 0xFF:
-        raise ImageError(f"group address table has too many entries: {count}")
+        raise TooManyEntries(f"group address table has too many entries: {count}")
     out = bytearray()
     out.append(count)
     out += _u16(device_address)
@@ -161,7 +161,9 @@ def build_association_list(
     number above 255 is written as its low octet, as a BIM M112 download writes it (the
     table has one octet for it; 715 links object 203); else it is refused."""
     if len(associations) > 0xFF:
-        raise ImageError(f"association table has too many entries: {len(associations)}")
+        raise TooManyEntries(
+            f"association table has too many entries: {len(associations)}"
+        )
     out = bytearray()
     out.append(len(associations))
     for association in associations:

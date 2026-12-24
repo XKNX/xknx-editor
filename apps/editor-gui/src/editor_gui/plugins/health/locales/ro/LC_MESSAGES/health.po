@@ -19,8 +19,11 @@ msgstr "Nu s-au găsit probleme"
 msgid "{device}: no individual address"
 msgstr "{device}: nicio adresă fizică"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Adresă fizică duplicată {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Adresă fizică duplicată {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (adresă suplimentară {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Adresă fizică nevalidă {address} ({device})"

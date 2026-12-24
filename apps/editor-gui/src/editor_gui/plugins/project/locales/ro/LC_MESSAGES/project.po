@@ -1725,6 +1725,15 @@ msgstr "Tabelele de securitate ale {device} nu pot cuprinde această legătură.
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabelele de securitate ale {device} nu au loc pentru această modificare."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabele KNX Secure prea mici pentru următoarea programare:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: locuri pentru chei de grup: {places}, necesare: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: locuri pentru expeditori: {places}, necesare: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Copia „{device}” are nevoie de tabele de securitate mai mari decât permite aplicația sa."
 
@@ -2470,6 +2479,15 @@ msgstr "Se citește magistrala DALI din obiectul {object_index}…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Apăsați „Citire magistrală DALI” pentru a lista balasturile din gateway."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Dispozitivele DALI pot avea acum alte adrese. Citiți-le din nou."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Scanarea poate atribui adrese scurte dispozitivelor DALI care nu au niciuna. Operația nu poate fi anulată. Scanați magistrala?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Dispozitivul DALI cu adresa scurtă {old} primește adresa scurtă {new}. Magistrala este scanată înainte și după, ceea ce poate atribui adrese scurte dispozitivelor care nu au niciuna. Operația nu poate fi anulată. Modificați adresa?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Apăsați „Citire din dispozitiv” sau „Scanare magistrală” pentru a lista dispozitivele DALI."
@@ -3302,8 +3320,8 @@ msgstr "Setare pagină de cod la {code_page}"
 msgid "Encrypted"
 msgstr "Criptat"
 
-msgid "The device did not respond ({detail})."
-msgstr "Dispozitivul nu a răspuns ({detail})."
+msgid "The device did not respond."
+msgstr "Dispozitivul nu a răspuns."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Dispozitivul de la adresa {address} a refuzat conexiunea. Este posibil ca un alt program să fie conectat la el. Încercați din nou peste puțin timp."
@@ -3311,8 +3329,8 @@ msgstr "Dispozitivul de la adresa {address} a refuzat conexiunea. Este posibil c
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Un dispozitiv de la adresa {address} confirmă recepția, dar nu răspunde, deci adresa nu este liberă. Verificați ce dispozitiv este și reporniți-l sau folosiți altă adresă. Apoi încercați din nou."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Un dispozitiv folosește deja adresa {address}, dar nu poate fi programat ({detail}). Verificați ce dispozitiv este."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Un dispozitiv folosește deja adresa {address}, dar nu poate fi programat. Verificați ce dispozitiv este."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Verificați dacă dispozitivul este alimentat și accesibil din această interfață (linie, cuplor)."
@@ -4277,14 +4295,14 @@ msgstr "Redenumire domeniu de grupuri {target} în {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Redenumire specialitate {target} în {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Interfața nu a confirmat trimiterea la timp ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Interfața nu a confirmat trimiterea la timp."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "O conexiune lentă, cum ar fi un tunel la distanță sau un VPN, are nevoie de așteptări mai lungi: măriți Timpul limită de confirmare în Setări > Conexiune."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Calea de comunicare prin cuplorul {coupler} nu a putut fi deschisă ({detail}). Verificați cuplorul și setările sale de securitate."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Calea de comunicare prin cuplorul {coupler} nu a putut fi deschisă. Verificați cuplorul și setările sale de securitate."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Adresa de domeniu a acestui dispozitiv securizat nu a putut fi încărcată, deoarece cuplorul {coupler} nu acceptă securitatea."
@@ -6090,6 +6108,39 @@ msgstr "Legate: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Perechile care au deja o adresă de grup comună sunt omise, dacă nu introduceți una nouă."
 
+msgid "Switch Programming LED On"
+msgstr "Aprinde LED-ul de programare"
+
+msgid "Switch Programming LED Off"
+msgstr "Stinge LED-ul de programare"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Arată care dintre mai multe dispozitive este acesta. Cât timp LED-ul de programare este aprins, dispozitivul este în modul de programare. LED-ul se stinge singur după 10 minute, înaintea unei descărcări și când vă deconectați, închideți proiectul sau ieșiți."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Mai întâi se stinge LED-ul de programare al dispozitivului {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "LED-ul de programare este aprins și se stinge în {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă este încă aprins, dispozitivul poate prelua următoarea adresă fizică atribuită. Verificați LED-ul de pe dispozitiv."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "LED-ul de programare al dispozitivului {device} este aprins și nu a putut fi stins. Dispozitivul ar prelua adresa destinată altuia. Apăsați butonul lui de programare, apoi încercați din nou."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "LED-ul de programare al dispozitivului {address} nu poate fi comutat de aici: editorul nu știe cum se face la acest tip de dispozitiv ({mask}). Apăsați în schimb butonul de programare de pe dispozitiv."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Nu este posibil cât timp o operație pe magistrală rulează sau așteaptă"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "„Blocare scrieri pe magistrală” este activată (Setări > Conexiune)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} nu a confirmat că LED-ul său de programare este stins și poate prelua adresa destinată altui dispozitiv. Verificați LED-ul de pe dispozitiv, apoi încercați din nou."
+
 msgid "Suggest Functions…"
 msgstr "Sugerare funcții…"
 
@@ -6143,3 +6194,132 @@ msgstr "Se vor crea: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Fără cameră: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Dispozitivul nu a fost mutat, deoarece segmentul nu mai există."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Proiectul nu are setări de plugin pentru {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Modificarea nu se potrivește cu setările de plugin salvate pentru {device}. Nu s-a modificat nimic."
+
+msgid "The change was not accepted: {error}"
+msgstr "Modificarea nu a fost acceptată: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Setările de plugin ale {device} nu pot fi citite și nu sunt afișate."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Această valoare nu este permisă aici. Nu s-a modificat nimic."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Lista este plină. Eliminați mai întâi o intrare."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Dispozitivele de pe această linie DALI ar avea nevoie de peste 190 mA. Eliminați mai întâi unul."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzorii de pe această linie DALI ar avea nevoie de peste 64 de adrese. Eliminați mai întâi unul."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nu este o adresă de grup validă. În schimb, au fost folosite următoarele adrese libere."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ajutorul și imaginile pentru {device} nu pot fi citite din fișierul de produs. Importați din nou produsul."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formularul pentru raportul de eroare nu a putut fi deschis într-un browser."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Dispozitivul nu a fost mutat, deoarece linia nu are nicio adresă fizică liberă."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Niciun dispozitiv nu este în modul de programare. Apăsați butonul de programare al dispozitivului, apoi porniți din nou operația."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Mai multe dispozitive sunt în modul de programare. Încheiați modul de programare al celorlalte, apoi porniți din nou operația."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Dispozitivul în modul de programare are adresa {found}, nu {expected}. Încheiați modul său de programare, apoi porniți din nou operația."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Dispozitivul cu adresa {address} poate fi încă în modul de programare. Dacă LED-ul său de programare este aprins, apăsați butonul său de programare. Altfel, poate prelua următoarea adresă programată."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Niciun dispozitiv cu numărul de serie {serial} nu răspunde. Verificați numărul de serie din proiect și dacă dispozitivul este alimentat și accesibil din această interfață (linie, cuplor)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Numărul de serie al dispozitivului cu adresa {address} nu a putut fi citit, dar dispozitivul își primește noua adresă prin el. Verificați dacă este dispozitivul corect, apoi porniți din nou operația."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Dispozitivul cu numărul de serie {serial} nu a confirmat adresa {address}. Verificați dacă este alimentat și accesibil, apoi porniți din nou operația."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Dispozitivul are numărul de serie {found}, proiectul are {stored} pentru el. Verificați dacă este dispozitivul corect sau corectați numărul de serie din proiect."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Dispozitivul în modul de programare nu și-a comunicat numărul de serie, deci poate nu este dispozitivul cu numărul de serie {stored}. Verificați dacă este dispozitivul corect, apoi porniți din nou operația."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Un alt dispozitiv folosește deja adresa {address}. Dați unuia dintre cele două altă adresă, apoi porniți din nou operația."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Dispozitivul nu a răspuns la niciuna dintre cheile cunoscute. Verificați dacă este dispozitivul corect și dacă certificatul său din proiect sau keyring-ul încărcat îi aparține."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Cheia backbone-ului IP securizat este dată numai unui dispozitiv securizat. Adăugați certificatul acestui dispozitiv în proiect, apoi programați-l complet."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Adresa {address} a fost scrisă, dar acolo nu este accesibil niciun dispozitiv. Verificați ce adresă are acum dispozitivul, apoi porniți din nou operația."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Dispozitivul a primit adresa {address}, dar nu a mai răspuns după repornire. Nimic din aplicația sa nu a fost scris. Porniți din nou programarea când dispozitivul funcționează."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Dispozitivul cu adresa {address} nu mai răspunde. Porniți din nou operația."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "Conexiunea cu dispozitivul a fost perturbată. Porniți din nou operația. Dacă eșuează din nou, verificați busul și interfața."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Dispozitivul a încheiat conexiunea. Poate că un alt program este conectat la el. Încercați din nou peste puțin timp."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "O telegramă nu a putut fi trimisă. Verificați conexiunea la interfață și dacă interfața este conectată la bus."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Dispozitivul acceptă numai telegrame scurte, dar această operație are nevoie de unele mai lungi (posibil: {usable}, necesar: {required}). Verificați dacă aplicația se potrivește dispozitivului."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "Conexiunea transmite numai telegrame scurte, dar această operație are nevoie de unele mai lungi (posibil: {usable}, necesar: {required}). Folosiți o interfață și cuploare care transmit telegrame lungi."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Dispozitivul a dat un răspuns neașteptat. Porniți din nou operația. Dacă eșuează din nou, reporniți dispozitivul și verificați dacă aplicația i se potrivește."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Dispozitivul raportează {read}, aplicația așteaptă {expected} (obiect {object}, proprietate {property}). Verificați dacă aplicația se potrivește dispozitivului."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Dispozitivul nu conține datele așteptate. Programați-l complet. Dacă eșuează, verificați dacă aplicația se potrivește dispozitivului."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Dispozitivul a refuzat accesul la o parte din datele sale. Verificați dacă aplicația se potrivește dispozitivului."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Dispozitivul nu a răspuns în timp ce memoria sa era citită sau scrisă. Porniți din nou operația."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Dispozitivul nu a executat un pas al operației. Reporniți-l, apoi porniți din nou operația. Dacă eșuează din nou, verificați dacă aplicația se potrivește dispozitivului."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Proiectul are mai multe adrese de grup, legături sau chei KNX Secure pentru acest dispozitiv decât poate conține. Eliminați câteva, apoi porniți din nou operația."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Dispozitivul nu a preluat noua sa Tool Key și o folosește încă pe cea anterioară. Programați-l din nou."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Mesajul producătorului: „{text}”."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Poate fi și securizat cu KNX Secure: atunci răspunde numai cu cheia sa. În acest caz, adăugați certificatul dispozitivului în proiect sau încărcați keyring-ul care conține Tool Key a acestuia."

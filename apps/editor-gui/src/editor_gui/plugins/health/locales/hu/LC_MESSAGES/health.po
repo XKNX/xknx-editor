@@ -19,8 +19,11 @@ msgstr "Nem található probléma"
 msgid "{device}: no individual address"
 msgstr "{device}: nincs fizikai cím"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Ismétlődő fizikai cím: {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Ismétlődő fizikai cím {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (további cím {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Érvénytelen fizikai cím: {address} ({device})"

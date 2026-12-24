@@ -89,6 +89,7 @@ from .errors import (
     MemoryWriteNotAcknowledged,
     PropertyAccessRejected,
     SegmentNotAllocated,
+    UnexpectedAnswer,
     VerificationError,
 )
 from .function_property import EmptyFunctionPropertyStateResponse
@@ -357,7 +358,9 @@ class DeviceProgrammer:
         """Usable plaintext APDU length after the wire overhead."""
         length = self.max_apdu_length - self.apdu_overhead
         if length <= 0:
-            raise VerificationError("insufficient APDU budget")
+            raise InsufficientApduLength(
+                self.max_apdu_length, self.apdu_restricted_by, self.apdu_overhead + 1
+            )
         return length
 
     @property
@@ -374,7 +377,11 @@ class DeviceProgrammer:
     def _payload_budget(self, overhead: int, maximum: int) -> int:
         size = min(self._plain_apdu_length - overhead, maximum)
         if size < 1:
-            raise VerificationError("insufficient APDU budget for service payload")
+            raise InsufficientApduLength(
+                self.max_apdu_length,
+                self.apdu_restricted_by,
+                self.apdu_overhead + overhead + 1,
+            )
         return size
 
     def _check_property_element(
@@ -458,7 +465,7 @@ class DeviceProgrammer:
             or response.property_id != property_id
             or response.max_nr_of_elem == 0
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"invalid property description for object type {object_type} "
                 f"instance {instance} property {property_id}: {response!r}"
             )
@@ -495,13 +502,13 @@ class DeviceProgrammer:
             or response.property_id != property_id
             or response.start_index != start_index
         ):
-            raise VerificationError(f"unexpected property read response for {target}")
+            raise UnexpectedAnswer(f"unexpected property read response for {target}")
         if response.nr_of_elem == 0:
             if require_nonzero:
                 raise PropertyAccessRejected(f"property read rejected for {target}")
             return b""
         if response.nr_of_elem != count:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"property read for {target} returned {response.nr_of_elem} of "
                 f"{count} elements"
             )
@@ -576,7 +583,7 @@ class DeviceProgrammer:
                     or response.object_instance != instance
                     or response.property_id != property_id
                 ):
-                    raise VerificationError(
+                    raise UnexpectedAnswer(
                         f"unexpected property write response for {target}"
                     )
                 if response.return_code != ReturnCode.E_SUCCESS:
@@ -593,7 +600,7 @@ class DeviceProgrammer:
         )
         payload = telegram.payload
         if not isinstance(payload, DeviceDescriptorResponse):
-            raise VerificationError("no device descriptor response received")
+            raise UnexpectedAnswer("no device descriptor response received")
         return payload.value
 
     async def read_max_apdu_length(self) -> int:
@@ -621,7 +628,7 @@ class DeviceProgrammer:
         )
         payload = telegram.payload
         if not isinstance(payload, AuthorizeResponse):
-            raise VerificationError("no authorize response received")
+            raise UnexpectedAnswer("no authorize response received")
         return payload.level
 
     async def authorize_best(self, key: int, *, swapped: bool = False) -> int:
@@ -650,7 +657,7 @@ class DeviceProgrammer:
         )
         payload = telegram.payload
         if not isinstance(payload, KeyResponse):
-            raise VerificationError("no key response received")
+            raise UnexpectedAnswer("no key response received")
         return payload.level
 
     def _block_count(self, address: int, remaining: int, *, user: bool = False) -> int:
@@ -767,18 +774,18 @@ class DeviceProgrammer:
         )
         payload = telegram.payload
         if not isinstance(payload, MemoryExtendedReadResponse):
-            raise VerificationError(f"no memory response for address {address:#08x}")
+            raise UnexpectedAnswer(f"no memory response for address {address:#08x}")
         if payload.return_code >= _RETURN_CODE_ERROR:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"memory read at {address:#08x} refused "
                 f"(return code {payload.return_code:#04x})"
             )
         if payload.address != address:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"memory response address mismatch at {address:#08x}"
             )
         if not payload.data or len(payload.data) > count:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"memory response at {address:#08x}: asked {count} "
                 f"got {len(payload.data)}"
             )
@@ -836,7 +843,7 @@ class DeviceProgrammer:
                     logger.debug("read_memory: refused from %#06x", block_address)
                     break
                 if not data:
-                    raise VerificationError(
+                    raise UnexpectedAnswer(
                         f"no memory response for address {block_address:#06x}"
                     )
             result.extend(data)
@@ -874,14 +881,14 @@ class DeviceProgrammer:
             raise
         payload = telegram.payload
         if not isinstance(payload, expected):
-            raise VerificationError(f"no memory response for address {address:#06x}")
+            raise UnexpectedAnswer(f"no memory response for address {address:#06x}")
         assert isinstance(payload, MemoryResponse | UserMemoryResponse)
         if payload.address != address or payload.count != len(payload.data):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"memory response address/count mismatch at {address:#06x}"
             )
         if len(payload.data) > count:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"over-long memory response at {address:#06x}: "
                 f"asked {count} got {len(payload.data)}"
             )
@@ -1012,14 +1019,14 @@ class DeviceProgrammer:
             ) from exc
         response = telegram.payload
         if not isinstance(response, MemoryExtendedWriteResponse):
-            raise VerificationError(f"no memory write response at {address:#08x}")
+            raise UnexpectedAnswer(f"no memory write response at {address:#08x}")
         if response.return_code >= _RETURN_CODE_ERROR:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"memory write at {address:#08x} refused "
                 f"(return code {response.return_code:#04x})"
             )
         if response.address != address:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"memory write response address mismatch at {address:#08x}"
             )
         if verify and response.return_code == _RETURN_CODE_SUCCESS_WITH_CRC:
@@ -1151,7 +1158,7 @@ class DeviceProgrammer:
             or response.count != len(block)
             or len(response.data) != len(block)
         ):
-            raise VerificationError(f"memory write echo mismatch at {address:#06x}")
+            raise UnexpectedAnswer(f"memory write echo mismatch at {address:#06x}")
         if response.data != block:
             raise CompareMismatch(f"memory write echo mismatch at {address:#06x}")
 
@@ -1166,7 +1173,7 @@ class DeviceProgrammer:
         try:
             status = await self.read_property(0, 14, require_nonzero=True)
             if len(status) != 1:
-                raise VerificationError("invalid PID14 verify-mode control width")
+                raise UnexpectedAnswer("invalid PID14 verify-mode control width")
             await self.write_property(0, 14, bytes([status[0] | 4]))
         except (DownloadError, ManagementConnectionError) as exc:
             logger.info(
@@ -1229,7 +1236,7 @@ class DeviceProgrammer:
             elif len(response.data) == 1:
                 self.memory_auto_verify = bool(response.data[0] & 4)
             else:
-                raise VerificationError("invalid PID14 verify-mode control width")
+                raise UnexpectedAnswer("invalid PID14 verify-mode control width")
             self._memory_verify_known = True
         return response.data
 
@@ -1313,7 +1320,7 @@ class DeviceProgrammer:
                 )
             )
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"invalid property description for object {object_index} property "
                 f"{property_id}: {response!r}"
             )
@@ -1651,7 +1658,7 @@ class DeviceProgrammer:
             or payload.object_instance != request.object_instance
             or payload.property_id != request.property_id
         ):
-            raise VerificationError(f"no function property response for {target}")
+            raise UnexpectedAnswer(f"no function property response for {target}")
         if payload.return_code != ReturnCode.E_SUCCESS:
             raise LoadStateError(
                 f"function property {target} returned {payload.return_code.name}"
@@ -1681,7 +1688,7 @@ class DeviceProgrammer:
         telegram = await self.connection.request(request, FunctionPropertyStateResponse)
         payload = telegram.payload
         if not isinstance(payload, FunctionPropertyStateResponse):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"no function property response for object {object_index} "
                 f"property {property_id}"
             )
@@ -1720,7 +1727,7 @@ class DeviceProgrammer:
             or payload.object_instance != instance
             or payload.property_id != property_id
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"no function property response for object type {object_type} "
                 f"instance {instance} property {property_id}"
             )
@@ -1814,7 +1821,7 @@ class DeviceProgrammer:
             or response.filter_table_address != address
             or len(response.data) != len(block)
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"filter table write echo mismatch at {address:#06x}"
             )
         if response.data != block:
@@ -1840,11 +1847,11 @@ class DeviceProgrammer:
             or payload.filter_table_address != address
             or payload.number != len(payload.data)
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"no filter table response for address {address:#06x}"
             )
         if len(payload.data) != count:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"filter table read refused at {address:#06x}: "
                 f"asked {count} got {len(payload.data)}"
             )
@@ -1857,12 +1864,12 @@ class DeviceProgrammer:
         """Validate a Function Property response and return its state data."""
         payload = telegram.payload
         if not isinstance(payload, FunctionPropertyStateResponse):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"no function property response for object {object_index} "
                 f"property {property_id}"
             )
         if isinstance(payload, EmptyFunctionPropertyStateResponse):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"no function property return code for object {object_index} "
                 f"property {property_id}"
             )
@@ -1918,12 +1925,12 @@ class DeviceProgrammer:
             object_index, PID_TABLE_REFERENCE, require_nonzero=True
         )
         if not data:
-            raise VerificationError(f"empty table reference for object {object_index}")
+            raise UnexpectedAnswer(f"empty table reference for object {object_index}")
         if len(data) not in (2, 4) or (
             self.table_reference_width is not None
             and len(data) != self.table_reference_width
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"invalid table reference width {len(data)} for object {object_index}"
             )
         reference = int.from_bytes(data, "big")
@@ -2333,23 +2340,23 @@ def _validate_property_response(
     require a nonzero count and state data. Element addressing must match too.
     """
     if not isinstance(payload, PropertyValueResponse):
-        raise VerificationError(
+        raise UnexpectedAnswer(
             f"no property {operation} response for object {object_index} "
             f"property {property_id}, got {payload_text(payload)}"
         )
     if payload.object_index != object_index or payload.property_id != property_id:
-        raise VerificationError(
+        raise UnexpectedAnswer(
             f"property {operation} response addresses object "
             f"{payload.object_index} property {payload.property_id}, "
             f"expected object {object_index} property {property_id}"
         )
     if payload.start_index != start_index:
-        raise VerificationError(
+        raise UnexpectedAnswer(
             f"property {operation} response start index {payload.start_index}, "
             f"expected {start_index} for object {object_index} property {property_id}"
         )
     if payload.count != count and payload.count != 0:
-        raise VerificationError(
+        raise UnexpectedAnswer(
             f"property {operation} response element count {payload.count}, "
             f"expected {count} for object {object_index} property {property_id}"
         )

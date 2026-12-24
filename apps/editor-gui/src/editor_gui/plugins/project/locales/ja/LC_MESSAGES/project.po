@@ -1880,6 +1880,15 @@ msgstr "{device}のセキュリティ・テーブルにはこのリンクを格�
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device}のセキュリティ・テーブルには、この変更のための空きがありません。"
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "次回のダウンロードには小さすぎる KNX Secure テーブル："
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}：グループ・キーの枠：{places}、必要数：{needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}：送信元の枠：{places}、必要数：{needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "コピー「{device}」には、アプリケーションで許可されているよりも大きいセキュリティ・テーブルが必要です。"
 
@@ -2461,6 +2470,15 @@ msgstr "プラグイン設定"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "「DALI バスを読み取る」を押してゲートウェイ上の ECG を一覧表示します。"
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALIデバイスのアドレスが変わっている可能性があります。もう一度読み取ってください。"
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "スキャンすると、ショートアドレスのないDALIデバイスにショートアドレスが割り当てられることがあります。元に戻すことはできません。バスをスキャンしますか？"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "ショートアドレス {old} のDALIデバイスのショートアドレスが {new} になります。前後にバスがスキャンされ、ショートアドレスのないデバイスにショートアドレスが割り当てられることがあります。元に戻すことはできません。アドレスを変更しますか？"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "「デバイスから読み込む」または「バスをスキャン」を押して DALI デバイスを一覧表示します。"
@@ -3261,8 +3279,8 @@ msgstr "コード・ページを{code_page}に設定"
 msgid "Encrypted"
 msgstr "暗号化済み"
 
-msgid "The device did not respond ({detail})."
-msgstr "デバイスが応答しませんでした ({detail})。"
+msgid "The device did not respond."
+msgstr "デバイスが応答しませんでした。"
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "アドレス {address} のデバイスが接続を拒否しました。別のプログラムが接続している可能性があります。しばらくしてからもう一度お試しください。"
@@ -3270,8 +3288,8 @@ msgstr "アドレス {address} のデバイスが接続を拒否しました。�
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "アドレス {address} のデバイスは受信確認を返しますが、応答しません。そのため、このアドレスは空いていません。どのデバイスか確認して再起動するか、別のアドレスを使用してください。その後、もう一度お試しください。"
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "アドレス {address} は既にデバイスが使用していますが、そのデバイスをプログラムできません（{detail}）。どのデバイスか確認してください。"
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "アドレス {address} は既にデバイスが使用していますが、そのデバイスをプログラムできません。どのデバイスか確認してください。"
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "デバイスに電源が入っていて、このインターフェイスから到達できること (ライン、カプラ) を確認してください。"
@@ -4126,14 +4144,14 @@ msgstr "グループ範囲名を変更: {target} → {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "トレードの名前を変更: {target} → {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "インターフェースが送信を時間内に確認しませんでした（{detail}）。"
+msgid "The interface did not confirm sending in time."
+msgstr "インターフェースが送信を時間内に確認しませんでした。"
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "リモートトンネルや VPN などの低速な接続では、より長い待ち時間が必要です。設定 > 接続 で確認タイムアウトを長くしてください。"
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "カプラー {coupler} を経由する通信経路を開けませんでした（{detail}）。カプラーとそのセキュリティ設定を確認してください。"
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "カプラー {coupler} を経由する通信経路を開けませんでした。カプラーとそのセキュリティ設定を確認してください。"
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "カプラー {coupler} がセキュリティに対応していないため、このセキュアデバイスのドメインアドレスをロードできませんでした。"
@@ -5931,6 +5949,39 @@ msgstr "リンク済み: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"
 
+msgid "Switch Programming LED On"
+msgstr "プログラミング LED を点灯"
+
+msgid "Switch Programming LED Off"
+msgstr "プログラミング LED を消灯"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "複数のデバイスのうち、どれがこのデバイスかを示します。プログラミング LED の点灯中、デバイスはプログラミング・モードです。LED は 10 分後、ダウンロードの前、および接続の解除時、プロジェクトを閉じるとき、終了時に自動で消灯します。"
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "先に {device} のプログラミング LED を消灯します。"
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "プログラミング LED は点灯中です。{time} 後に消灯します。"
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} はプログラミング LED の消灯を確認しませんでした。まだ点灯している場合、次に割り当てる個別アドレスをこのデバイスが受け取る可能性があります。デバイスの LED を確認してください。"
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "{device} のプログラミング LED が点灯しており、消灯できませんでした。別のデバイス用のアドレスをこのデバイスが受け取ってしまいます。デバイスのプログラミング・ボタンを押してから、もう一度お試しください。"
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "{address} のプログラミング LED はここから切り替えられません。この種類のデバイス ({mask}) での方法がエディターにわかりません。代わりにデバイスのプログラミング・ボタンを押してください。"
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "バス操作の実行中または待機中はできません"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "「バスへの書き込みをブロック」がオンです（設定 > 接続）"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} はプログラミング LED の消灯を確認しませんでした。別のデバイス用のアドレスをこのデバイスが受け取る可能性があります。デバイスの LED を確認してから、もう一度お試しください。"
+
 msgid "Suggest Functions…"
 msgstr "機能を提案…"
 
@@ -5984,3 +6035,132 @@ msgstr "作成予定：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "部屋なし：{count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "セグメントがもう存在しないため、デバイスは移動されませんでした。"
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "プロジェクトに {device} のプラグイン設定がありません。"
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "この変更は {device} の保存済みプラグイン設定に適合しません。何も変更されませんでした。"
+
+msgid "The change was not accepted: {error}"
+msgstr "変更は受け入れられませんでした：{error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "{device} のプラグイン設定を読み取れないため、表示されません。"
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "この値はここでは使用できません。何も変更されませんでした。"
+
+msgid "The list is full. Remove an entry first."
+msgstr "リストがいっぱいです。先に項目を削除してください。"
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "この DALI ラインのデバイスには 190 mA を超える電流が必要になります。先に 1 台取り外してください。"
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "この DALI ラインのセンサーには 64 個を超えるアドレスが必要になります。先に 1 台取り外してください。"
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} は有効なグループアドレスではありません。代わりに次の空きアドレスが使用されました。"
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "{device} のヘルプと画像を製品ファイルから読み取れません。製品をもう一度インポートしてください。"
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "バグ報告のフォームをブラウザーで開けませんでした。"
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "ラインに空きの個別アドレスがないため、デバイスは移動されませんでした。"
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "プログラミングモードのデバイスがありません。デバイスのプログラミングボタンを押してから、操作をもう一度開始してください。"
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "複数のデバイスがプログラミングモードになっています。他のデバイスのプログラミングモードを終了してから、操作をもう一度開始してください。"
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "プログラミングモードのデバイスのアドレスは {found} で、{expected} ではありません。そのプログラミングモードを終了してから、操作をもう一度開始してください。"
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "アドレス {address} のデバイスは、まだプログラミングモードの可能性があります。プログラミング LED が点灯している場合は、プログラミングボタンを押してください。そのままにすると、次に書き込まれるアドレスを取得することがあります。"
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "シリアル番号 {serial} のデバイスが応答しません。プロジェクトのシリアル番号と、デバイスに電源が入っていてこのインターフェイスから到達できること (ライン、カプラ) を確認してください。"
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "アドレス {address} のデバイスのシリアル番号を読み取れませんでした。新しいアドレスはこの番号を使って割り当てられます。正しいデバイスであることを確認してから、操作をもう一度開始してください。"
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "シリアル番号 {serial} のデバイスがアドレス {address} を確認しませんでした。電源が入っていて到達できることを確認してから、操作をもう一度開始してください。"
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "デバイスのシリアル番号は {found} ですが、プロジェクトには {stored} が登録されています。正しいデバイスであることを確認するか、プロジェクトのシリアル番号を修正してください。"
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "プログラミングモードのデバイスがシリアル番号を通知しなかったため、シリアル番号 {stored} のデバイスではない可能性があります。正しいデバイスであることを確認してから、操作をもう一度開始してください。"
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "アドレス {address} は既に別のデバイスが使用しています。どちらかに別のアドレスを割り当ててから、操作をもう一度開始してください。"
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "デバイスは既知のどのキーにも応答しませんでした。正しいデバイスであること、およびプロジェクトのデバイス証明書または読み込んだキーリングがこのデバイスのものであることを確認してください。"
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "保護された IP バックボーンのキーは、保護されたデバイスにのみ書き込まれます。このデバイスのデバイス証明書をプロジェクトに追加してから、完全にダウンロードしてください。"
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "アドレス {address} を書き込みましたが、そのアドレスのデバイスに到達できません。デバイスの現在のアドレスを確認してから、操作をもう一度開始してください。"
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "デバイスはアドレス {address} を取得しましたが、再起動後に応答しなくなりました。アプリケーションは何も書き込まれていません。デバイスが動作したら、ダウンロードをもう一度開始してください。"
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "アドレス {address} のデバイスが応答しなくなりました。操作をもう一度開始してください。"
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "デバイスとの接続が乱れました。操作をもう一度開始してください。再び失敗する場合は、バスとインターフェイスを確認してください。"
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "デバイスが接続を終了しました。別のプログラムが接続している可能性があります。しばらくしてからもう一度お試しください。"
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "テレグラムを送信できませんでした。インターフェイスとの接続と、インターフェイスがバスに接続されていることを確認してください。"
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "デバイスは短いテレグラムしか受け付けませんが、この操作にはより長いテレグラムが必要です (可能: {usable}、必要: {required})。アプリケーションがデバイスに合っていることを確認してください。"
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "この接続は短いテレグラムしか伝送しませんが、この操作にはより長いテレグラムが必要です (可能: {usable}、必要: {required})。長いテレグラムを伝送できるインターフェイスとカプラを使用してください。"
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "デバイスから予期しない応答がありました。操作をもう一度開始してください。再び失敗する場合は、デバイスを再起動し、アプリケーションが合っていることを確認してください。"
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "デバイスの値は {read} ですが、アプリケーションは {expected} を想定しています (オブジェクト {object}、プロパティ {property})。アプリケーションがデバイスに合っていることを確認してください。"
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "デバイスに想定されたデータがありません。完全にダウンロードしてください。失敗する場合は、アプリケーションがデバイスに合っていることを確認してください。"
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "デバイスがデータの一部へのアクセスを拒否しました。アプリケーションがデバイスに合っていることを確認してください。"
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "メモリの読み取りまたは書き込み中にデバイスが応答しませんでした。操作をもう一度開始してください。"
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "デバイスが操作のステップの一つを実行しませんでした。デバイスを再起動してから、操作をもう一度開始してください。再び失敗する場合は、アプリケーションがデバイスに合っていることを確認してください。"
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "プロジェクトには、このデバイスに収まる数を超えるグループアドレス、リンク、または KNX Secure キーがあります。いくつか削除してから、操作をもう一度開始してください。"
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "デバイスは新しい Tool Key を受け入れず、以前のキーをまだ使用しています。もう一度ダウンロードしてください。"
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "メーカーからのメッセージ: 「{text}」"
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "KNX Secure で保護されている可能性もあります。その場合、デバイスは自身のキーを使ったときにのみ応答します。デバイス証明書をプロジェクトに追加するか、その Tool Key を含むキーリングを読み込んでください。"

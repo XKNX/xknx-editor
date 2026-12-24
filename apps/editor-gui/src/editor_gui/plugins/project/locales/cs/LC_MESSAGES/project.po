@@ -1890,6 +1890,15 @@ msgstr "Tabulky zabezpečení zařízení {device} toto propojení nepojmou."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabulky zabezpečení zařízení {device} nemají pro tuto změnu místo."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabulky KNX Secure jsou pro příští nahrání příliš malé:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: místa pro skupinové klíče: {places}, potřeba: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: místa pro odesílatele: {places}, potřeba: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopie „{device}“ potřebuje větší tabulky zabezpečení, než její aplikace dovoluje."
 
@@ -2473,6 +2482,15 @@ msgstr "Konfigurace pluginu"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Stiskněte „Číst sběrnici DALI“ pro výpis ECG na gatewayi."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Zařízení DALI teď mohou mít jiné adresy. Načtěte je znovu."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Prohledání může přidělit krátké adresy zařízením DALI, která žádnou nemají. Tuto akci nelze vrátit zpět. Prohledat sběrnici?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Zařízení DALI s krátkou adresou {old} dostane krátkou adresu {new}. Předtím a potom se prohledá sběrnice, což může přidělit krátké adresy zařízením, která žádnou nemají. Tuto akci nelze vrátit zpět. Změnit adresu?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Seznam zařízení DALI zobrazíte pomocí „Načíst ze zařízení“ nebo „Prohledat sběrnici“."
@@ -3275,8 +3293,8 @@ msgstr "Nastavit kódovou stranu na {code_page}"
 msgid "Encrypted"
 msgstr "Šifrováno"
 
-msgid "The device did not respond ({detail})."
-msgstr "Zařízení neodpovědělo ({detail})."
+msgid "The device did not respond."
+msgstr "Zařízení neodpovědělo."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Zařízení na adrese {address} odmítlo spojení. Možná je k němu připojen jiný program. Zkuste to za chvíli znovu."
@@ -3284,8 +3302,8 @@ msgstr "Zařízení na adrese {address} odmítlo spojení. Možná je k němu p�
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Zařízení na adrese {address} potvrzuje příjem, ale neodpovídá, adresa tedy není volná. Zkontrolujte, o které zařízení jde, a restartujte ho, nebo použijte jinou adresu. Pak to zkuste znovu."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Adresu {address} už používá zařízení, které nelze naprogramovat ({detail}). Zkontrolujte, o které zařízení jde."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Adresu {address} už používá zařízení, které nelze naprogramovat. Zkontrolujte, o které zařízení jde."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Zkontrolujte, zda je zařízení napájeno a dosažitelné z tohoto rozhraní (linie, spojka)."
@@ -4250,14 +4268,14 @@ msgstr "Přejmenovat skupinový rozsah {target} na {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Přejmenovat činnost {target} na {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Rozhraní nepotvrdilo odeslání včas ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Rozhraní nepotvrdilo odeslání včas."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Pomalé připojení, například vzdálený tunel nebo VPN, potřebuje delší čekání: zvyšte Časový limit potvrzení v Nastavení > Připojení."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Komunikační cestu přes vazební člen {coupler} se nepodařilo otevřít ({detail}). Zkontrolujte vazební člen a jeho nastavení zabezpečení."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Komunikační cestu přes vazební člen {coupler} se nepodařilo otevřít. Zkontrolujte vazební člen a jeho nastavení zabezpečení."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Adresu domény tohoto zabezpečeného zařízení nebylo možné nahrát, protože vazební člen {coupler} nepodporuje zabezpečení."
@@ -6063,6 +6081,39 @@ msgstr "Propojeno: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, které už sdílejí skupinovou adresu, se vynechají, pokud nezadáte novou."
 
+msgid "Switch Programming LED On"
+msgstr "Zapnout programovací LED"
+
+msgid "Switch Programming LED Off"
+msgstr "Vypnout programovací LED"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Ukáže, které z několika zařízení je toto. Dokud svítí programovací LED, je zařízení v programovacím režimu. LED zhasne sama po 10 minutách, před stahováním a když se odpojíte, zavřete projekt nebo program ukončíte."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Nejprve se vypne programovací LED zařízení {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Programovací LED svítí a zhasne za {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud ještě svítí, může zařízení převzít příští přidělenou individuální adresu. Zkontrolujte LED na zařízení."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Programovací LED zařízení {device} svítí a nepodařilo se ji vypnout. Zařízení by převzalo adresu určenou jinému. Stiskněte jeho programovací tlačítko a zkuste to znovu."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Programovací LED zařízení {address} odtud nelze přepnout: editor neví, jak to u tohoto typu zařízení udělat ({mask}). Stiskněte místo toho programovací tlačítko na zařízení."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Není možné, dokud na sběrnici běží nebo čeká operace"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "Je zapnuto „Blokovat zápisy na sběrnici“ (Nastavení > Připojení)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá, a může převzít adresu určenou jinému zařízení. Zkontrolujte LED na zařízení a zkuste to znovu."
+
 msgid "Suggest Functions…"
 msgstr "Navrhnout funkce…"
 
@@ -6116,3 +6167,132 @@ msgstr "Bude vytvořeno: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez místnosti: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Zařízení nebylo přesunuto, protože segment již neexistuje."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekt neobsahuje nastavení pluginu pro {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Změna neodpovídá uloženým nastavením pluginu pro {device}. Nic nebylo změněno."
+
+msgid "The change was not accepted: {error}"
+msgstr "Změna nebyla přijata: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Nastavení pluginu pro {device} nelze přečíst a nezobrazují se."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Tato hodnota zde není povolena. Nic nebylo změněno."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Seznam je plný. Nejprve odeberte některou položku."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Zařízení na této lince DALI by potřebovala více než 190 mA. Nejprve některé odeberte."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzory na této lince DALI by potřebovaly více než 64 adres. Nejprve některý odeberte."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} není platná skupinová adresa. Místo ní byly použity další volné adresy."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Nápovědu a obrázky pro {device} nelze načíst ze souboru produktu. Importujte produkt znovu."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulář pro hlášení chyby se nepodařilo otevřít v prohlížeči."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Zařízení nebylo přesunuto, protože linka nemá volnou individuální adresu."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Žádné zařízení není v programovacím režimu. Stiskněte programovací tlačítko zařízení a spusťte operaci znovu."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "V programovacím režimu je více než jedno zařízení. Ukončete programovací režim ostatních a spusťte operaci znovu."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Zařízení v programovacím režimu má adresu {found}, ne {expected}. Ukončete jeho programovací režim a spusťte operaci znovu."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Zařízení s adresou {address} může být stále v programovacím režimu. Pokud jeho programovací LED svítí, stiskněte jeho programovací tlačítko. Jinak může převzít další programovanou adresu."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Žádné zařízení se sériovým číslem {serial} neodpovídá. Zkontrolujte sériové číslo v projektu a zda je zařízení napájeno a dosažitelné z tohoto rozhraní (linie, spojka)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Sériové číslo zařízení s adresou {address} se nepodařilo přečíst, zařízení však podle něj dostává novou adresu. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Zařízení se sériovým číslem {serial} nepotvrdilo adresu {address}. Zkontrolujte, zda je napájeno a dosažitelné, a spusťte operaci znovu."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Zařízení má sériové číslo {found}, projekt pro něj má {stored}. Zkontrolujte, zda jde o správné zařízení, nebo opravte sériové číslo v projektu."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Zařízení v programovacím režimu nesdělilo své sériové číslo, takže to nemusí být zařízení se sériovým číslem {stored}. Zkontrolujte, zda jde o správné zařízení, a spusťte operaci znovu."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Adresu {address} už používá jiné zařízení. Dejte jednomu z nich jinou adresu a spusťte operaci znovu."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Zařízení neodpovědělo na žádný ze známých klíčů. Zkontrolujte, zda jde o správné zařízení a zda k němu patří jeho certifikát zařízení v projektu nebo načtený svazek klíčů."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Klíč zabezpečené páteřní sítě IP dostane jen zabezpečené zařízení. Přidejte certifikát tohoto zařízení do projektu a poté ho úplně naprogramujte."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Adresa {address} byla zapsána, ale žádné zařízení na ní není dosažitelné. Zkontrolujte, jakou adresu má zařízení nyní, a spusťte operaci znovu."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Zařízení dostalo adresu {address}, ale po restartu už neodpovědělo. Z jeho aplikace nebylo nic zapsáno. Spusťte programování znovu, jakmile zařízení poběží."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Zařízení s adresou {address} přestalo odpovídat. Spusťte operaci znovu."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "Spojení se zařízením bylo narušeno. Spusťte operaci znovu. Pokud se opět nezdaří, zkontrolujte sběrnici a rozhraní."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Zařízení ukončilo spojení. Možná je k němu připojen jiný program. Zkuste to za chvíli znovu."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Telegram se nepodařilo odeslat. Zkontrolujte spojení s rozhraním a zda je rozhraní připojeno ke sběrnici."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Zařízení přijímá jen krátké telegramy, tato operace však potřebuje delší (možné: {usable}, potřebné: {required}). Zkontrolujte, zda se aplikace hodí k zařízení."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "Spojení přenáší jen krátké telegramy, tato operace však potřebuje delší (možné: {usable}, potřebné: {required}). Použijte rozhraní a spojky, které přenášejí dlouhé telegramy."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Zařízení odpovědělo neočekávaně. Spusťte operaci znovu. Pokud se opět nezdaří, restartujte zařízení a zkontrolujte, zda se k němu aplikace hodí."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Zařízení hlásí {read}, aplikace očekává {expected} (objekt {object}, vlastnost {property}). Zkontrolujte, zda se aplikace hodí k zařízení."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Zařízení neobsahuje očekávaná data. Naprogramujte ho úplně. Pokud se to nezdaří, zkontrolujte, zda se aplikace hodí k zařízení."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Zařízení odmítlo přístup k části svých dat. Zkontrolujte, zda se aplikace hodí k zařízení."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Zařízení neodpovědělo při čtení nebo zápisu své paměti. Spusťte operaci znovu."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Zařízení neprovedlo jeden krok operace. Restartujte ho a spusťte operaci znovu. Pokud se opět nezdaří, zkontrolujte, zda se aplikace hodí k zařízení."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Projekt má pro toto zařízení více skupinových adres, propojení nebo klíčů KNX Secure, než kolik se do něj vejde. Některé odeberte a spusťte operaci znovu."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Zařízení nepřevzalo svůj nový Tool Key a stále používá předchozí. Naprogramujte ho znovu."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Zpráva výrobce: „{text}“."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Může být také zabezpečené pomocí KNX Secure: pak odpovídá jen se svým klíčem. V tom případě přidejte jeho certifikát zařízení do projektu nebo načtěte svazek klíčů, který obsahuje jeho Tool Key."

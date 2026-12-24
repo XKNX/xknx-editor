@@ -24,6 +24,8 @@ from xknxeditor.download.errors import (
     InsufficientApduLength,
     LoadStateError,
     PropertyAccessRejected,
+    TooManyEntries,
+    UnexpectedAnswer,
 )
 from xknxeditor.download.image import (
     DownloadImage,
@@ -939,7 +941,7 @@ async def test_write_past_a_described_capacity_is_refused_before_anything_is_wri
         await runner.run()
         assert device.properties[1, 53] == b"\x01\x02\x03"
         return
-    with pytest.raises(DownloadError, match="at most 2 elements"):
+    with pytest.raises(TooManyEntries, match="at most 2 elements"):
         await runner.run()
     assert not any(isinstance(p, PropertyValueWrite) for p in device.sent)
 
@@ -1949,7 +1951,6 @@ async def test_compare_prop_rejects_a_truncated_response() -> None:
     The compare is the gate that stops a download reaching the wrong device, so a device that
     answers one octet of a five octet application id has not passed it - it has failed to answer.
     """
-    from xknxeditor.download.errors import VerificationError
     from xknxeditor.namespaces.intermediate.ld_ctrl_compare_prop_t import (
         LdCtrlCompareProp,
     )
@@ -1968,7 +1969,7 @@ async def test_compare_prop_rejects_a_truncated_response() -> None:
     runner = LoadProcedureRunner(
         application, DownloadImage(segments=(), properties=()), DeviceProgrammer(device)
     )
-    with pytest.raises(VerificationError, match="beyond the response"):
+    with pytest.raises(UnexpectedAnswer, match="beyond the response"):
         await runner.run()
 
 

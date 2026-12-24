@@ -28,7 +28,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
-from .errors import ImageError
+from .errors import ImageError, TooManyEntries
 from .tables import Association, in_table_order
 
 
@@ -42,7 +42,9 @@ def build_group_address_table_b(group_addresses: Sequence[int]) -> bytes:
     """
     addresses = sorted(set(group_addresses))
     if len(addresses) > 0xFFFF:
-        raise ImageError(f"group address table has too many entries: {len(addresses)}")
+        raise TooManyEntries(
+            f"group address table has too many entries: {len(addresses)}"
+        )
     out = bytearray(_u16(len(addresses)))
     for address in addresses:
         out += _u16(address)
@@ -73,7 +75,7 @@ def build_association_table_b(
     """
     ordered = in_table_order(associations)
     if len(ordered) > 0xFFFF:
-        raise ImageError(f"association table has too many entries: {len(ordered)}")
+        raise TooManyEntries(f"association table has too many entries: {len(ordered)}")
     out = bytearray(_u16(len(ordered)))
     for association in ordered:
         reference = association.group_address_index + 1

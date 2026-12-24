@@ -122,6 +122,9 @@ from .errors import (
     LoadStateMachineInError,
     PropertyAccessRejected,
     SegmentNotAllocated,
+    ToolKeyNotTaken,
+    TooManyEntries,
+    UnexpectedAnswer,
     UnsupportedProcedureError,
     VerificationError,
     product_message,
@@ -873,7 +876,7 @@ class LoadProcedureRunner:
             capacity = capacities[key]
             last = control.start_element + control.count - 1
             if capacity is not None and last > capacity:
-                raise DownloadError(
+                raise TooManyEntries(
                     f"{self._target()} holds at most {capacity} elements in "
                     f"object {key[0]} property {key[1]}, the download writes {last}"
                 )
@@ -944,11 +947,13 @@ class LoadProcedureRunner:
                     quoted = product_message(message)
                     if isinstance(error, PropertyAccessRejected):
                         raise PropertyAccessRejected(
-                            quoted, error_code=error.error_code
+                            quoted,
+                            error_code=error.error_code,
+                            product_text=message,
                         ) from error
                     details = error.details
                     raise error.with_message(
-                        f"{quoted} {details}" if details else quoted
+                        f"{quoted} {details}" if details else quoted, message
                     ) from error
                 return False
             logger.info(
@@ -1827,7 +1832,7 @@ class LoadProcedureRunner:
             self.property_reads.pop(key, None)
             await self._load_image_prop(control.read)
             if len(self.property_reads.get(key, b"")) != control.size:
-                raise VerificationError(
+                raise UnexpectedAnswer(
                     "Required property read returned incomplete data"
                 )
             return
@@ -3410,7 +3415,7 @@ class LoadProcedureRunner:
         """The device secures its answer to the write with the key it uses from then on (3/5/1
         6.3.10.4). Only its answer with the new one shows that it gave up the one before."""
         if getattr(self._manager, "active_key", None) != key:
-            raise DownloadError(
+            raise ToolKeyNotTaken(
                 "The device did not take its new Tool Key. It still uses the one before."
             )
         self.tool_key_loaded = True
@@ -3492,7 +3497,7 @@ class LoadProcedureRunner:
             data_text(control.prop_id, data),
         )
         if not data or len(data) % control.count:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"property capture for object {self._object_label(index)} property {control.prop_id}: "
                 f"received {len(data)} octet(s) for {control.count} element(s)"
             )
@@ -3502,7 +3507,7 @@ class LoadProcedureRunner:
             and control.start_element > 0
             and width not in (2, 4)
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"invalid table reference capture for object {self._object_label(index)}: "
                 f"expected 2 or 4 octets per element, received {width}"
             )
@@ -3676,7 +3681,7 @@ class LoadProcedureRunner:
         # not pass the compare vacuously - the overlapping-prefix rule below
         # would otherwise match against an empty prefix.
         if not read_back:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"property compare for object {self._object_label(index)} property {control.prop_id} "
                 "read no data from the device"
             )
@@ -3684,7 +3689,7 @@ class LoadProcedureRunner:
             captured_width is not None
             and len(read_back) != captured_width * control.count
         ):
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"property compare for object {self._object_label(index)} property {control.prop_id}: "
                 f"device returned {len(read_back)} octet(s), captured range requires "
                 f"{captured_width * control.count}; expected "
@@ -3697,7 +3702,7 @@ class LoadProcedureRunner:
                 2 * control.count,
                 4 * control.count,
             ):
-                raise VerificationError(
+                raise UnexpectedAnswer(
                     f"invalid table reference for object {self._object_label(index)}: "
                     f"expected 2 or 4 octets per element, received {len(read_back)} "
                     f"for {control.count} element(s)"
@@ -3737,7 +3742,7 @@ class LoadProcedureRunner:
         # pass the very check that exists to stop us programming the wrong device.
         uncovered = _significant_octets(expected, mask, start=len(read_back))
         if uncovered:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"property compare for object {self._object_label(index)} property {control.prop_id}: "
                 f"device returned {len(read_back)} octet(s) but {len(expected)} were expected "
                 f"and {uncovered} octet(s) beyond the response still carry data to check. "
@@ -3836,7 +3841,7 @@ class LoadProcedureRunner:
         firmware version, ``[2216203124736,]``)."""
         read_back = await self._read_property(index, control)
         if not read_back:
-            raise VerificationError(
+            raise UnexpectedAnswer(
                 f"property compare for object {self._object_label(index)} property {control.prop_id} "
                 "read no data from the device"
             )
@@ -3847,13 +3852,13 @@ class LoadProcedureRunner:
             self._object_label(index),
             control.prop_id,
             value_range,
-            read_back.hex(),
+            data_text(control.prop_id, read_back),
             "match" if matched else "MISMATCH",
         )
         if not matched:
             raise CompareMismatch(
                 f"property compare failed for object {self._object_label(index)} property "
-                f"{control.prop_id}: read {read_back.hex()} is outside {value_range}",
+                f"{control.prop_id}: read {data_text(control.prop_id, read_back)} is outside {value_range}",
                 object_index=index,
                 property_id=control.prop_id,
                 read=read_back,

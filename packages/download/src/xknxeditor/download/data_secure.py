@@ -106,6 +106,14 @@ class SecureProgrammingError(DownloadError):
     """The secure programming session could not be established or verified."""
 
 
+class KeysNotAccepted(SecureProgrammingError):
+    """The device answered none of the keys known for it."""
+
+
+class BackboneKeyNotWritten(SecureProgrammingError):
+    """The installation's backbone key would go to a device in the clear."""
+
+
 class CemiSecurer(Protocol):
     """The ``xknx.cemi_handler.data_secure`` hook interface.
 

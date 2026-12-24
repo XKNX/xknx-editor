@@ -539,7 +539,7 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
             ),
             ("connection_dali_replace", {"revision": ""}),
         ):
-            await _error(client, tool, "only reads this DALI", node_id=7, **options)
+            await _error(client, tool, "only read this DALI", node_id=7, **options)
         assert commissioner.calls == read
 
 

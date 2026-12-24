@@ -4547,26 +4547,30 @@ class ProjectService:
         state = self._state(project_id)
         return self._additional_infos(self._require_device(state, device_id))
 
-    def additional_addresses_in_use(self, project_id: str) -> dict[int, set[int]]:
-        """By device id: the indices (see :meth:`additional_addresses`) of its additional
-        individual addresses that are set, of all devices in one query. A device on no line has
-        none."""
+    def additional_addresses_in_use(self, project_id: str) -> dict[int, dict[int, str]]:
+        """By device id: its additional individual addresses that are set, as ``a.l.d`` by their
+        index (see :meth:`additional_addresses`), of all devices in one query. A device on no
+        line has none."""
         rows = (
             self._state(project_id)
             .session.query(
                 DeviceAdditionalAddress.device_id,
                 DeviceAdditionalAddress.address,
-                Device.segment_id,
+                Line.address,
+                Area.address,
             )
             .join(Device, Device.id == DeviceAdditionalAddress.device_id)
+            .join(Segment, Segment.id == Device.segment_id)
+            .join(Line, Line.id == Segment.line_id)
+            .join(Area, Area.id == Line.area_id)
             .order_by(DeviceAdditionalAddress.id)
         )
         entries: dict[int, int] = {}
-        result: dict[int, set[int]] = {}
-        for device_id, address, segment_id in rows:
+        result: dict[int, dict[int, str]] = {}
+        for device_id, address, line, area in rows:
             index = entries[device_id] = entries.get(device_id, 0) + 1
-            if address is not None and segment_id is not None:
-                result.setdefault(device_id, set()).add(index)
+            if address is not None:
+                result.setdefault(device_id, {})[index] = format_ia(area, line, address)
         return result
 
     def assign_additional_addresses(
@@ -7102,6 +7106,13 @@ class ProjectService:
         :meth:`.EventStore.check_steps`)."""
         with self._state(project_id).store.check_steps(refusal):
             yield
+
+    @contextlib.contextmanager
+    def grown_security_tables(self, project_id: str) -> Generator[set[int]]:
+        """Collect the devices whose security tables can be larger after the edits made inside
+        (see :meth:`.EventStore.grown_tables`)."""
+        with self._state(project_id).store.grown_tables() as grown:
+            yield grown
 
     def checks_steps(self, project_id: str) -> bool:
         """Whether :meth:`check_steps` runs."""

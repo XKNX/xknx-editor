@@ -1890,6 +1890,15 @@ msgstr "Les tables de sécurité de {device} ne peuvent pas contenir cette liais
 msgid "The security tables of {device} have no room for this change."
 msgstr "Les tables de sécurité de {device} n'ont pas de place pour cette modification."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tables KNX Secure trop petites pour le prochain téléchargement :"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device} : places pour les clés de groupe : {places}, nécessaires : {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device} : places pour les émetteurs : {places}, nécessaires : {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "La copie « {device} » a besoin de tables de sécurité plus grandes que ne le permet son application."
 
@@ -2473,6 +2482,15 @@ msgstr "Configuration du plugin"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Appuyez sur « Lire le bus DALI » pour lister les ECG sur la passerelle."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Les appareils DALI ont peut-être d'autres adresses maintenant. Relisez-les."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Le scan peut attribuer des adresses courtes aux appareils DALI qui n'en ont pas. Cette action est irréversible. Scanner le bus ?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "L'appareil DALI avec l'adresse courte {old} reçoit l'adresse courte {new}. Le bus est scanné avant et après, ce qui peut attribuer des adresses courtes aux appareils qui n'en ont pas. Cette action est irréversible. Modifier l'adresse ?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Appuyez sur « Lire depuis le participant » ou « Scanner le bus » pour lister les appareils DALI."
@@ -3275,8 +3293,8 @@ msgstr "Définir la page de codes sur {code_page}"
 msgid "Encrypted"
 msgstr "Chiffré"
 
-msgid "The device did not respond ({detail})."
-msgstr "L'appareil n'a pas répondu ({detail})."
+msgid "The device did not respond."
+msgstr "L'appareil n'a pas répondu."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "L'appareil à l'adresse {address} a refusé la connexion. Un autre programme y est peut-être connecté. Réessayez dans un instant."
@@ -3284,8 +3302,8 @@ msgstr "L'appareil à l'adresse {address} a refusé la connexion. Un autre progr
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Un appareil à l'adresse {address} accuse réception, mais ne répond pas ; l'adresse n'est donc pas libre. Vérifiez de quel appareil il s'agit et redémarrez-le, ou utilisez une autre adresse. Réessayez ensuite."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Un appareil utilise déjà l'adresse {address}, mais il ne peut pas être programmé ({detail}). Vérifiez de quel appareil il s'agit."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Un appareil utilise déjà l'adresse {address}, mais il ne peut pas être programmé. Vérifiez de quel appareil il s'agit."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Vérifiez que l'appareil est alimenté et joignable depuis cette interface (ligne, coupleur)."
@@ -4254,14 +4272,14 @@ msgstr "Renommer la plage de groupes {target} en {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Renommer le métier {target} en {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "L'interface n'a pas confirmé l'envoi à temps ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "L'interface n'a pas confirmé l'envoi à temps."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Une connexion lente, comme un tunnel distant ou un VPN, demande des attentes plus longues : augmentez le Délai de confirmation dans Réglages > Connexion."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Le chemin de communication via le coupleur {coupler} n'a pas pu être ouvert ({detail}). Vérifiez le coupleur et ses paramètres de sécurité."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Le chemin de communication via le coupleur {coupler} n'a pas pu être ouvert. Vérifiez le coupleur et ses paramètres de sécurité."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "L'adresse de domaine de cet appareil sécurisé n'a pas pu être chargée, car le coupleur {coupler} ne prend pas en charge la sécurité."
@@ -6070,6 +6088,39 @@ msgstr "Liés : {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Les paires qui partagent déjà une adresse de groupe sont ignorées, sauf si vous en saisissez une nouvelle."
 
+msgid "Switch Programming LED On"
+msgstr "Allumer la LED de programmation"
+
+msgid "Switch Programming LED Off"
+msgstr "Éteindre la LED de programmation"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Montre lequel de plusieurs participants est celui-ci. Tant que sa LED de programmation est allumée, le participant est en mode programmation. La LED s'éteint d'elle-même après 10 minutes, avant un téléchargement et lorsque vous vous déconnectez, fermez le projet ou quittez."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "La LED de programmation de {device} est d'abord éteinte."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "La LED de programmation est allumée et s'éteint dans {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} n'a pas confirmé que sa LED de programmation est éteinte. Si elle est encore allumée, le participant peut prendre la prochaine adresse individuelle attribuée. Vérifiez la LED sur le participant."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "La LED de programmation de {device} est allumée et n'a pas pu être éteinte. Le participant prendrait l'adresse destinée à un autre. Appuyez sur son bouton de programmation, puis réessayez."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "La LED de programmation de {address} ne peut pas être commandée d'ici : l'éditeur ne sait pas comment faire pour ce type de participant ({mask}). Appuyez plutôt sur le bouton de programmation du participant."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Impossible tant qu'une opération sur le bus est en cours ou en attente"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "« Bloquer les écritures sur le bus » est activé (Paramètres > Connexion)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} n'a pas confirmé que sa LED de programmation est éteinte et peut prendre l'adresse destinée à un autre participant. Vérifiez la LED sur le participant, puis réessayez."
+
 msgid "Suggest Functions…"
 msgstr "Suggérer des fonctions…"
 
@@ -6123,3 +6174,132 @@ msgstr "À créer : {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Sans pièce : {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "L'appareil n'a pas été déplacé, car le segment n'existe plus."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Le projet n'a pas de réglages de plugin pour {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "La modification ne correspond pas aux réglages de plugin enregistrés pour {device}. Rien n'a été modifié."
+
+msgid "The change was not accepted: {error}"
+msgstr "La modification n'a pas été acceptée : {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Les réglages de plugin de {device} ne peuvent pas être lus et ne sont pas affichés."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Cette valeur n'est pas autorisée ici. Rien n'a été modifié."
+
+msgid "The list is full. Remove an entry first."
+msgstr "La liste est pleine. Supprimez d'abord une entrée."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Les appareils de cette ligne DALI consommeraient plus de 190 mA. Retirez-en un d'abord."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Les capteurs de cette ligne DALI auraient besoin de plus de 64 adresses. Retirez-en un d'abord."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} n'est pas une adresse de groupe valide. Les prochaines adresses libres ont été utilisées à la place."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "L'aide et les images de {device} ne peuvent pas être lues dans le fichier produit. Importez de nouveau le produit."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Le formulaire de rapport d'erreur n'a pas pu être ouvert dans un navigateur."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "L'appareil n'a pas été déplacé, car la ligne n'a plus d'adresse individuelle libre."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Aucun appareil n'est en mode programmation. Appuyez sur le bouton de programmation de l'appareil, puis relancez l'opération."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Plusieurs appareils sont en mode programmation. Quittez le mode programmation des autres, puis relancez l'opération."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "L'appareil en mode programmation a l'adresse {found}, et non {expected}. Quittez son mode programmation, puis relancez l'opération."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "L'appareil à l'adresse {address} est peut-être encore en mode programmation. Si sa LED de programmation est allumée, appuyez sur son bouton de programmation. Sinon, il risque de prendre la prochaine adresse programmée."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Aucun appareil avec le numéro de série {serial} ne répond. Vérifiez le numéro de série dans le projet, et que l'appareil est alimenté et joignable depuis cette interface (ligne, coupleur)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Le numéro de série de l'appareil à l'adresse {address} n'a pas pu être lu, or c'est par lui que l'appareil reçoit sa nouvelle adresse. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "L'appareil avec le numéro de série {serial} n'a pas confirmé l'adresse {address}. Vérifiez qu'il est alimenté et joignable, puis relancez l'opération."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "L'appareil a le numéro de série {found}, le projet a {stored} pour lui. Vérifiez qu'il s'agit du bon appareil, ou corrigez le numéro de série dans le projet."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "L'appareil en mode programmation n'a pas communiqué son numéro de série ; ce n'est donc peut-être pas l'appareil avec le numéro de série {stored}. Vérifiez qu'il s'agit du bon appareil, puis relancez l'opération."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Un autre appareil utilise déjà l'adresse {address}. Donnez une autre adresse à l'un des deux, puis relancez l'opération."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "L'appareil n'a répondu à aucune des clés connues. Vérifiez qu'il s'agit du bon appareil, et que son certificat d'appareil dans le projet ou le trousseau de clés chargé lui correspond."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "La clé du backbone IP sécurisé n'est donnée qu'à un appareil sécurisé. Ajoutez le certificat de cet appareil au projet, puis programmez-le complètement."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "L'adresse {address} a été écrite, mais aucun appareil n'y est joignable. Vérifiez quelle adresse l'appareil a maintenant, puis relancez l'opération."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "L'appareil a reçu l'adresse {address}, mais n'a plus répondu après son redémarrage. Rien de son application n'a été écrit. Relancez la programmation dès que l'appareil fonctionne."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "L'appareil à l'adresse {address} ne répond plus. Relancez l'opération."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "La connexion à l'appareil a été perturbée. Relancez l'opération. Si elle échoue encore, vérifiez le bus et l'interface."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "L'appareil a mis fin à la connexion. Un autre programme y est peut-être connecté. Réessayez dans un instant."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Un télégramme n'a pas pu être envoyé. Vérifiez la connexion à l'interface, et que l'interface est reliée au bus."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "L'appareil n'accepte que des télégrammes courts, mais cette opération en demande de plus longs (possible : {usable}, nécessaire : {required}). Vérifiez que l'application convient à l'appareil."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "La connexion ne transmet que des télégrammes courts, mais cette opération en demande de plus longs (possible : {usable}, nécessaire : {required}). Utilisez une interface et des coupleurs qui transmettent les télégrammes longs."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "L'appareil a donné une réponse inattendue. Relancez l'opération. Si elle échoue encore, redémarrez l'appareil et vérifiez que l'application lui convient."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "L'appareil indique {read}, l'application attend {expected} (objet {object}, propriété {property}). Vérifiez que l'application convient à l'appareil."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "L'appareil ne contient pas les données attendues. Programmez-le complètement. En cas d'échec, vérifiez que l'application convient à l'appareil."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "L'appareil a refusé l'accès à une partie de ses données. Vérifiez que l'application convient à l'appareil."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "L'appareil n'a pas répondu pendant la lecture ou l'écriture de sa mémoire. Relancez l'opération."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "L'appareil n'a pas exécuté une étape de l'opération. Redémarrez-le, puis relancez l'opération. Si elle échoue encore, vérifiez que l'application convient à l'appareil."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Le projet a plus d'adresses de groupe, de liens ou de clés KNX Secure pour cet appareil qu'il ne peut en contenir. Supprimez-en quelques-uns, puis relancez l'opération."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "L'appareil n'a pas adopté sa nouvelle Tool Key et utilise encore la précédente. Programmez-le à nouveau."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Message du fabricant : « {text} »."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Il est peut-être aussi sécurisé avec KNX Secure : il ne répond alors qu'avec sa clé. Dans ce cas, ajoutez son certificat d'appareil au projet, ou chargez le trousseau de clés qui contient sa Tool Key."

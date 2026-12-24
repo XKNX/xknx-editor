@@ -961,6 +961,37 @@ def test_siemens_sensors_are_added_and_removed_until_none_fits(
         assert outcome(siemens.project, siemens.node) == before
 
 
+async def test_mcp_gets_why_a_siemens_change_is_refused(
+    siemens: Setup, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    section = _sensors(siemens)
+    row = next(p for s in _sections(siemens) for p in s.parameters if p.writable)
+    kind = section.collection.item_types[0][0]
+    item = plugin_params.collection_item_id(section.parameters[0].label)
+
+    def refuse(*args: Any) -> bytes:
+        raise EditError("technical", S.SIEMENS_LIST_FULL)
+
+    for name in ("apply_edit", "add_item", "remove_item"):
+        monkeypatch.setattr(siemens_writer, name, refuse)
+    steps = siemens.steps
+    of_section = {"node_id": siemens.node, "section": section.section}
+    async with Client(build_server(siemens.ctx)) as client:
+        for tool, arguments in (
+            (
+                "project_set_plugin_parameter",
+                {"node_id": siemens.node, "ref_id": row.ref_id, "value": row.value},
+            ),
+            (
+                "project_add_plugin_item",
+                {**of_section, "name": "Sensor", "item_type": kind},
+            ),
+            ("project_remove_plugin_item", {**of_section, "item_id": item}),
+        ):
+            assert S.SIEMENS_LIST_FULL in await _refused(client, tool, **arguments)
+    assert siemens.steps == steps
+
+
 def test_a_triton_display_is_set_up_exported_and_imported(
     button: Setup, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

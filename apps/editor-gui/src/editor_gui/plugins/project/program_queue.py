@@ -199,6 +199,8 @@ class QueueItem:
     )
     # Confirmed to program a device whose hardware needs the manufacturer's plugin.
     without_plugin: bool = False
+    # The device supports KNX Secure and is addressed without a key.
+    without_key: bool = False
     # The device's current address, for an individual address overwrite.
     current_address: str | None = None
     # Address the device by its serial number instead of programming mode.
@@ -895,7 +897,9 @@ def _outcome(
     if stopped and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
         hint = ""
-        if isinstance(error, CanceledWithHint | ProgrammingModeLeftOn):
+        if isinstance(error, ProgrammingModeLeftOn):
+            hint = (error_text(error) if error_text is not None else None) or str(error)
+        elif isinstance(error, CanceledWithHint):
             hint = str(error)
         elif item.action is not None and item.action.kind == "gira_dali":
             hint = gira_lock_hint(error)
