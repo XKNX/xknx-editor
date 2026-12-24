@@ -18,7 +18,7 @@ class RecoverPlugin:
         self._api = api
         self._service = RecoverService(api)
         self._service.set_logger(Logger(api.log, "recover"))
-        self._panel = RecoverPanel(self._service)
+        self._panel = RecoverPanel(self._service, api.open_device)
         self._focus_requested = False
 
     @property
