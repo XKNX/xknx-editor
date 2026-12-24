@@ -288,12 +288,17 @@ def _search_hooks(application: Application) -> _SearchHooks:
     }
 
 
-def _error_text(error: Exception) -> str:
-    """The text of a failed read or add, as the editor shows it (a medium rule translated)."""
+def _error_text(error: BaseException) -> str:
+    """The text of a failed read or add, as the editor shows it (a medium rule and a lost
+    connection translated)."""
+    from editor_gui.plugins.connection.lost_connection import connection_lost
     from editor_gui.plugins.project.medium_text import medium_error_text
+    from editor_gui.plugins.project.strings import S as PROJECT_S
 
     if isinstance(error, MediumError):
         return medium_error_text(error)
+    if connection_lost(error):
+        return PROJECT_S.CONNECTION_LOST
     return str(error) or type(error).__name__
 
 
@@ -871,7 +876,7 @@ class RecoverService:
         # so programming/testing (or another scan) can use the tunnel again. The Operations
         # panel keeps it in its history with how it ended.
         if exc is not None:
-            self._api.connection.end_operation("failed", str(exc))
+            self._api.connection.end_operation("failed", _error_text(exc))
         elif future.cancelled() or self._cancel:
             self._api.connection.end_operation("canceled")
         else:
@@ -880,7 +885,7 @@ class RecoverService:
             self.phase = "idle" if self.phase == "scanning" else "scanned"
             return
         if exc is not None:
-            self.error = str(exc)
+            self.error = _error_text(exc)
             self.phase = "idle" if self.phase == "scanning" else "scanned"
             return
         result = future.result()
@@ -1092,7 +1097,7 @@ class RecoverService:
                 entry.verify_error = None
             except Exception as exc:  # one device's verify failing must not abort
                 entry.verification = None
-                entry.verify_error = str(exc) or type(exc).__name__
+                entry.verify_error = _error_text(exc)
                 if self._log is not None:
                     self._log.warning(
                         "verify failed", address=entry.address, error=str(exc)
