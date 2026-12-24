@@ -2989,9 +2989,6 @@ msgstr "Memorare scenă"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Memorați poziția curentă a ieșirii ca poziție selectată?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Memorați poziția curentă a ieșirii în scenă?"
-
 msgid "Subline"
 msgstr "Linie secundară"
 
@@ -3127,6 +3124,12 @@ msgstr "Testare poziție emițător"
 msgid "Text (*.txt)"
 msgstr "Text (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Dispozitivele DALI pot avea acum alte adrese. Citiți din nou pagina."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Balastul primește adresa aleasă. Un balast care are deja această adresă primește vechea adresă a celui selectat. Schimbați adresele?"
+
 msgid "The ECG is not on the output"
 msgstr "Balastul nu este pe ieșire"
 
@@ -3147,6 +3150,9 @@ msgstr "Canalul nu este utilizat"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Canalele sunt unite pentru o pompă dublă: canalul A afișează ambele pompe"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Starea curentă înlocuiește ce este memorat pentru scenă. Memorați scena?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Dispozitivul a fost modificat în proiect în timp ce operațiunea aștepta. Încercați din nou."
@@ -3198,6 +3204,12 @@ msgstr "Grupul nu monitorizează energie"
 
 msgid "The input is not used"
 msgstr "Intrarea nu este utilizată"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Ieșirea se calibrează pentru lumină artificială, ceea ce înlocuiește calibrarea memorată. Continuați?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Ieșirea se calibrează pentru lumină naturală, ceea ce înlocuiește calibrarea memorată. Continuați?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Ieșirea nu este o ieșire pentru jaluzele sau rulouri"

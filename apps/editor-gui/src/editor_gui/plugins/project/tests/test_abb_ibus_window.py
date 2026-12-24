@@ -4,6 +4,7 @@ shown, and it writes only after its button and, where there is one, its question
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -16,7 +17,8 @@ from editor_gui.plugins.project.strings import S as PROJECT
 from editor_gui.plugins.project.tests._abb_ibus_window import Window, window
 from editor_gui.plugins.project.tests.test_abb_ibus import APP
 from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
-from xknxeditor.vendor.ibus.model import IbusError
+from xknxeditor.vendor.ibus import device_for, light, ngfc, sahs
+from xknxeditor.vendor.ibus.model import Device, IbusError, PageState, Row
 
 
 @pytest.fixture
@@ -177,6 +179,70 @@ def test_an_action_with_a_question_runs_only_when_it_is_confirmed(
     shown.click(S.CONTINUE)
     shown.finish()
     assert shown.device.ran == [("status", "reset", 0, {}, None, {}, None)]
+
+
+def _real(app_id: str) -> Device:
+    found = device_for(app_id)
+    assert found is not None
+    return found
+
+
+# Actions that overwrite what the device or a lamp keeps, on the pages of the real devices. The
+# tests of xknxeditor.vendor.ibus check the telegrams each call sends.
+_OVERWRITING: list[tuple[Device, str, str, dict[str, Any], str | None, Any]] = [
+    (_real("M-0002_A-A0AB-14-D37B"), "dali", "swap", {"target": 1}, "4", None),
+    (light.examples()[0], "output", "artificial_light_calibration", {}, None, 0),
+    (light.examples()[0], "output", "daylight_calibration", {}, None, 0),
+    (sahs.examples()[0], "status", "store_scene", {"scene": 1}, None, None),
+    (ngfc.examples()[0], "status", "store_scene", {"scene": 1}, None, None),
+]
+
+
+@pytest.mark.parametrize(
+    ("real", "page", "key", "args", "row", "item"),
+    _OVERWRITING,
+    ids=[f"{case[0].product.name} {case[2]}" for case in _OVERWRITING],
+)
+def test_what_overwrites_something_asks_first(
+    shown: Window,
+    monkeypatch: pytest.MonkeyPatch,
+    real: Device,
+    page: str,
+    key: str,
+    args: dict[str, Any],
+    row: str | None,
+    item: Any,
+) -> None:
+    definition = real.page(page)
+    action, table = definition.action(key)
+    # Only this action, so that its button is always inside the window.
+    only = replace(
+        definition,
+        blocks=() if table is None else (replace(table, actions=(action,)),),
+        actions=(action,) if table is None else (),
+    )
+    monkeypatch.setattr(shown.device, "pages", lambda: (only,))
+
+    async def read(*_: Any, **__: Any) -> PageState:
+        assert table is not None
+        return PageState(rows={table.key: [Row("4", 5)]})
+
+    monkeypatch.setattr(shown.device, "read", read)
+    shown.frame()
+    shown.allow_changes()
+    if row is not None:
+        shown.read()
+        shown.click("5", row)
+    button = f"{action.label}…"
+    shown.click(button)
+    assert shown.shows(action.confirm)
+    shown.click(S.CANCEL)
+    shown.finish()
+    assert not shown.device.ran and not shown.shows(action.confirm)
+    shown.click(button)
+    shown.click(S.CONTINUE)
+    shown.finish()
+    assert shown.device.ran == [(page, key, 0, args, row, {}, item)]
 
 
 def test_what_the_device_refuses_is_shown(shown: Window) -> None:

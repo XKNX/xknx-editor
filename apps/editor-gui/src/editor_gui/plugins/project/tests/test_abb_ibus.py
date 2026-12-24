@@ -83,6 +83,7 @@ _ITEMS = Page(
                 Action("switch", "Switch", changes=False),
                 Action("identify", "Identify"),
                 Action("swap", "Swap", renumbers=True),
+                Action("forget", "Forget", confirm="Forget the lamp?"),
             ),
             apply=Action("write", "Write Levels"),
         ),
@@ -682,6 +683,43 @@ async def test_a_renumbering_action_forgets_what_the_rows_were(fake, row):
     # The rows may stand for other devices now, also after a swap gone wrong.
     assert key not in state.edits and key not in state.selected
     assert not state.pages
+
+
+async def test_a_read_after_new_addresses_keeps_no_other_page(fake):
+    """MCP gave the lamps other addresses while the read waited, and no frame was drawn since."""
+    calls = []
+    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    target = device()
+    state = panel._state(target)
+    key = await _read_with_changes(panel, target, state, calls)
+    panel._lamps.changed(target.node_id, 1)
+    panel.start(target, "status", "Read")
+    await _finish(calls)
+    # The other channel has lamps of its own.
+    assert state.edits[key] and ("items", 0, None) in state.pages
+    panel.start(target, "status", "Read")
+    panel._lamps.changed(target.node_id, 0)
+    await _finish(calls)
+    assert list(state.pages) == [("status", 0, None)]
+    assert key not in state.edits and key not in state.selected
+    assert not state.outdated
+
+
+@pytest.mark.parametrize("action", ["identify", "write"])
+async def test_a_click_on_rows_shown_before_new_addresses_is_refused(fake, action):
+    """MCP gave the lamps other addresses between the last frame and the click."""
+    calls = []
+    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    target = device()
+    state = panel._state(target)
+    key = await _read_with_changes(panel, target, state, calls)
+    panel._lamps.changed(target.node_id, 0)
+    row = "0" if action == "identify" else None
+    panel.start(target, "items", action, action=action, row=row)
+    with pytest.raises(ValueError, match="other addresses now"):
+        await _finish(calls)
+    assert not [call for call in fake.calls if call[0] == "run"]
+    assert key not in state.edits and not state.pages
 
 
 async def test_a_page_action_that_changes_the_device_drops_what_was_read(fake):
