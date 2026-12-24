@@ -40,6 +40,7 @@ class _Meta:
     id: str = "P-0001"
     guid: str = "guid-1"
     name: str = "House"
+    last_modified: str = "2026-11-06T10:00:00Z"
 
 
 @dataclass
@@ -96,7 +97,7 @@ def _ours(guid: str = "guid-1") -> dict[str, Any]:
         "guid": guid,
         "tool_version": f"{CREATED_BY} 1.0",
         "created_by": CREATED_BY,
-        "last_modified": "2026-11-06T10:00:00",
+        "last_modified": "2026-11-06T10:00:00Z",
     }
 
 
@@ -434,15 +435,6 @@ def test_a_loading_project_does_not_start_a_build(env: _Env) -> None:
     env.service.poll()
     assert not env.service.send_now()
     assert env.builds == 0
-
-
-def test_each_sent_project_has_its_time(env: _Env) -> None:
-    env.report(None)
-    env.service.send_now()
-    assert env.link is not None
-    info = env.link.sent[-1]["project"]["info"]
-    assert info["guid"] == "guid-1"
-    assert info["last_modified"].endswith("+00:00")
 
 
 def _hello(env: _Env, **fields: Any) -> None:

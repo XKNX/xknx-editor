@@ -20,6 +20,7 @@ from imgui_bundle import imgui
 
 from editor_gui import host, main, self_update, settings, update_check, web
 from editor_gui.app import updates
+from editor_gui.cache import repeat_index_dir
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.host import HostOptions
 from editor_gui.main import KnxGuiApp
@@ -396,6 +397,39 @@ def test_later_asks_again_at_the_next_start(app: _App, started: list[Any]) -> No
     assert app.dialogs == [S.UPDATE_TITLE]
 
 
+def _stub_setup(monkeypatch: pytest.MonkeyPatch) -> dict[str, MagicMock]:
+    """Without what ``setup`` changes for the whole process, by its name."""
+    stubs = {
+        name: MagicMock()
+        for name in (
+            "signing_key_store",
+            "trace_key_store",
+            "keep_long_lived",
+            "set_tree_code",
+            "repeat_index_cache",
+        )
+    }
+    for name, stub in stubs.items():
+        patch_app_global(monkeypatch, name, stub)
+    for name in (
+        "_register_editor",
+        "_start_session",
+        "_can_launch_file_dialog",
+        "_apply_memory_use",
+    ):
+        monkeypatch.setattr(KnxGuiApp, name, MagicMock())
+    return stubs
+
+
+def test_exports_keep_what_they_computed_in_the_cache_folder(
+    app: _App, internet: _Internet, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stubs = _stub_setup(monkeypatch)
+    app.setup()
+    app.finish()
+    assert stubs["repeat_index_cache"].folder == repeat_index_dir()
+
+
 @pytest.mark.parametrize("enabled", [None, True, False])
 def test_nothing_is_asked_at_the_start_when_the_check_is_off(
     app: _App,
@@ -403,17 +437,7 @@ def test_nothing_is_asked_at_the_start_when_the_check_is_off(
     monkeypatch: pytest.MonkeyPatch,
     enabled: bool | None,
 ) -> None:
-    for name in (
-        "signing_key_store",
-        "trace_key_store",
-        "keep_long_lived",
-        "set_tree_code",
-    ):
-        patch_app_global(monkeypatch, name, MagicMock())
-    monkeypatch.setattr(KnxGuiApp, "_register_editor", MagicMock())
-    monkeypatch.setattr(KnxGuiApp, "_start_session", MagicMock())
-    monkeypatch.setattr(KnxGuiApp, "_can_launch_file_dialog", MagicMock())
-    monkeypatch.setattr(KnxGuiApp, "_apply_memory_use", MagicMock())
+    _stub_setup(monkeypatch)
     if enabled is not None:
         app._set_update_check_enabled(not enabled)
         app._set_update_check_enabled(enabled)

@@ -1562,6 +1562,9 @@ msgstr "Aðgangsorðin passa ekki saman."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Verkefni með KNX Secure-tækjum þarf aðgangsorð: það ver lykla þeirra í verkefninu og í útflutningum þess."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Saga þessa verkefnis inniheldur enn lykla KNX Secure-tækja. Án aðgangsorðs væru þeir læsilegir í verkefnisskránni."
+
 msgid "The other project is protected with a password. Enter it to compare:"
 msgstr "Hitt verkefnið er varið með aðgangsorði. Sláðu það inn til að bera saman:"
 

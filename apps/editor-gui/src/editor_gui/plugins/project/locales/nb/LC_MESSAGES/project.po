@@ -664,6 +664,9 @@ msgstr "Passordene er ikke like."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Et prosjekt med KNX Secure-enheter trenger et passord: det beskytter nøklene deres i prosjektet og i eksportene."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Historikken til dette prosjektet inneholder fortsatt nøkler til KNX Secure-enheter. Uten passord ville de være lesbare i prosjektfilen."
+
 msgid "No project log entries"
 msgstr "Ingen oppføringer i prosjektloggen"
 

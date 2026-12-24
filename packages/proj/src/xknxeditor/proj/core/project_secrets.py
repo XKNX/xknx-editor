@@ -35,6 +35,7 @@ from xknxeditor.proj.core.loaded_keys import SECURITY_SUBTREES
 from xknxeditor.proj.models import (
     Base,
     Device,
+    Event,
     GroupAddress,
     Installation,
     Project,
@@ -62,17 +63,22 @@ SECRET_ATTRIBUTES = frozenset(
         "ProjectTracingPassword",
     }
 )
+_NOT_SECURE = frozenset({"BCUKey", "ProjectTracingPassword"})
 #: The secrets that make a project a KNX Secure project, which then needs a password.
-SECURE_ATTRIBUTES = SECRET_ATTRIBUTES - {"BCUKey", "ProjectTracingPassword"}
+SECURE_ATTRIBUTES = SECRET_ATTRIBUTES - _NOT_SECURE
 
 # Columns holding a secret value on its own.
 _SECRET_COLUMNS = frozenset({("group_addresses", "security_key")})
+# A map in an undo step with the keys of group addresses, by their ids.
+_KEYS = "keys"
 # Keys of a JSON map (or of an undo-history snapshot) whose value is a secret.
 _SECRET_FIELDS = SECRET_ATTRIBUTES | {
     "security_key",
     "old_security_key",
+    "old_key",  # the same in steps of earlier versions
     "tool_key",
     "old_tool_key",
+    _KEYS,
 }
 
 _PREFIX = "enc1:"
@@ -226,6 +232,17 @@ def _unsealer(
     return value, xml
 
 
+def _resealer(
+    old: ProjectCipher, new: ProjectCipher
+) -> tuple[Callable[[str], str], Callable[[str], str]]:
+    """Encrypts every token again, wherever it is, so that none is left in the clear."""
+
+    def every_token(text: str) -> str:
+        return _TOKEN.sub(lambda m: new.seal(old.unseal(m.group())), text)
+
+    return every_token, every_token
+
+
 def _walk(
     obj: Any, value: Callable[[str], str], xml: Callable[[str], str], key: object = None
 ) -> Any:
@@ -233,7 +250,10 @@ def _walk(
         return value(obj) if key in _SECRET_FIELDS else xml(obj)
     if isinstance(obj, dict):
         items = cast(dict[str, Any], obj)
-        return {k: _walk(v, value, xml, k) for k, v in items.items()}
+        return {
+            k: _walk(v, value, xml, key if key == _KEYS else k)
+            for k, v in items.items()
+        }
     if isinstance(obj, list):
         return [_walk(v, value, xml) for v in cast(list[Any], obj)]
     return obj
@@ -246,7 +266,9 @@ def recrypt(
     seals the secrets stored in the clear, ``new=None`` stores them in the clear again. Runs inside
     the session's transaction (the caller commits) and covers every table, the undo history too."""
     session.flush()
-    steps = [_unsealer(old)] if old is not None else []
+    steps: list[tuple[Callable[[str], str], Callable[[str], str]]] = []
+    if old is not None:
+        steps.append(_unsealer(old) if new is None else _resealer(old, new))
     if new is not None:
         steps.append(_sealer(new))
     if not steps:
@@ -321,3 +343,38 @@ def has_secure_data(session: Session) -> bool:
         for name, xml in subtrees.items()
         if name in SECURITY_SUBTREES
     )
+
+
+def history_has_secure_data(session: Session) -> bool:
+    """Whether a step of the undo history of a project with a password holds a KNX Secure secret:
+    of a device that was removed, whose adding was undone, or that is not commissioned securely
+    any more. Without the password it would be in the project file in the clear."""
+    text = Event.data.cast(String)
+    steps = session.execute(
+        select(Event.data).where(
+            # An earlier version left the last two in the clear when the password was changed.
+            or_(
+                *(
+                    text.contains(part, autoescape=True)
+                    for part in (_PREFIX, f'"{_KEYS}"', '"old_key"')
+                )
+            )
+        )
+    ).scalars()
+    return any(_holds_secure(data) for data in steps)
+
+
+def _holds_secure(obj: Any, key: object = None) -> bool:
+    if isinstance(obj, str):
+        if key in _NOT_SECURE:
+            return False
+        return bool(obj) and (key in _SECRET_FIELDS or _TOKEN.search(obj) is not None)
+    if isinstance(obj, dict):
+        items = cast(dict[str, Any], obj)
+        return any(
+            _holds_secure(value, key if key == _KEYS else name)
+            for name, value in items.items()
+        )
+    if isinstance(obj, list):
+        return any(_holds_secure(value) for value in cast(list[Any], obj))
+    return False
