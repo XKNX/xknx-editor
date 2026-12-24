@@ -196,6 +196,18 @@ msgstr "Zatrzymaj monitor magistrali"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Interfejs wymaga KNX IP Secure, ale ani projekt, ani załadowany plik kluczy nie zawiera jego haseł."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Interfejs jest nieosiągalny lub nie odpowiada."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Wszystkie tunele interfejsu są zajęte."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Interfejs odrzucił połączenie ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Interfejs nie zaakceptował haseł KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Błąd: {error}"
 

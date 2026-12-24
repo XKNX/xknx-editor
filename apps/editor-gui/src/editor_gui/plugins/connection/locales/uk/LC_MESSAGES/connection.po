@@ -196,6 +196,18 @@ msgstr "Зупинити монітор шини"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Інтерфейс вимагає KNX IP Secure, але ні проєкт, ні завантажена в'язка ключів не містять його паролів."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Інтерфейс недоступний або не відповідає."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Усі тунелі інтерфейсу зайняті."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Інтерфейс відхилив з'єднання ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Інтерфейс не прийняв паролі для KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Помилка: {error}"
 

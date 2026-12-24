@@ -27,6 +27,7 @@ class _Connected:
         self.multicast_group = "224.0.23.12"
         self.is_routing = False
         self.startup_question_open = False
+        self.connect_error = None
         self.connection_type = "tunneling_tcp"
         self.gateways: tuple[Any, ...] = ()
         self.usb_target = None

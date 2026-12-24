@@ -196,6 +196,18 @@ msgstr "バス・モニターを停止"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "インターフェイスには KNX IP Secure が必要ですが、プロジェクトにも読み込まれたキーリングにもそのパスワードがありません。"
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "インターフェイスに到達できないか、応答がありません。"
+
+msgid "All tunnels of the interface are in use."
+msgstr "インターフェイスのトンネルはすべて使用中です。"
+
+msgid "The interface refused the connection ({code})."
+msgstr "インターフェイスが接続を拒否しました ({code})。"
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "インターフェイスが KNX IP Secure のパスワードを受け入れませんでした。"
+
 msgid "Error: {error}"
 msgstr "エラー：{error}"
 

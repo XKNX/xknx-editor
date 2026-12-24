@@ -196,6 +196,18 @@ msgstr "Neprogramirana naprava (tovarniški naslov 15.15.255)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Vmesnik zahteva KNX IP Secure, vendar njegovih gesel nima niti projekt niti naložena zbirka ključev."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Vmesnik ni dosegljiv ali ne odgovarja."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Vsi tuneli vmesnika so zasedeni."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Vmesnik je zavrnil povezavo ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Vmesnik ni sprejel gesel za KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Napaka: {error}"
 

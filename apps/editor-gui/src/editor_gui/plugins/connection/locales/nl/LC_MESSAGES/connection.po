@@ -196,6 +196,18 @@ msgstr "Multicast-routing gebruiken (in plaats van tunneling)"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "De interface vereist KNX IP Secure, maar noch het project noch een geladen keyring bevat de wachtwoorden."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "De interface is niet bereikbaar of antwoordt niet."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Alle tunnels van de interface zijn in gebruik."
+
+msgid "The interface refused the connection ({code})."
+msgstr "De interface heeft de verbinding geweigerd ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "De interface heeft de wachtwoorden voor KNX IP Secure niet geaccepteerd."
+
 msgid "Error: {error}"
 msgstr "Fout: {error}"
 
