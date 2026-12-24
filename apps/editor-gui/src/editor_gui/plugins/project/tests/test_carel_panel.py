@@ -49,8 +49,8 @@ def test_typed_numbers_are_kept_within_their_limits():
         12,
         247,
         1,
-        1,
-        1,
+        None,
+        None,
     ]
 
 
