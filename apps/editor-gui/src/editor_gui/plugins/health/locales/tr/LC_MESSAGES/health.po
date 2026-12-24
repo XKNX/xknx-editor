@@ -19,8 +19,11 @@ msgstr "Sorun bulunamadı"
 msgid "{device}: no individual address"
 msgstr "{device}: bireysel adres yok"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Yinelenen bireysel adres {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Yinelenen bireysel adres {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (ek adres {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Geçersiz bireysel adres {address} ({device})"

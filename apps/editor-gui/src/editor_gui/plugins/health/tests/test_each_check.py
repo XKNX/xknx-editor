@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import io
+import sqlite3
 import threading
 from collections.abc import Callable, Iterator
 from dataclasses import asdict, dataclass
@@ -18,6 +19,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import ComObject, Device
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.cockpit.service import CockpitService
 from editor_gui.plugins.health import HealthPlugin
 from editor_gui.plugins.health.service import (
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
@@ -62,6 +64,7 @@ from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
 )
 from xknxeditor.proj.core.medium import MEDIUM_TP
 from xknxeditor.proj.models import Device as DeviceRow
+from xknxeditor.proj.models import DeviceAdditionalAddress
 
 # pyright: reportPrivateUsage=false
 
@@ -125,6 +128,26 @@ class Editor:
             cast(str, self.project._pid), [["device", node_id, {"address": number}]]
         )
         self.project._bump()
+
+    def interface(self, number: int, *tunnels: int) -> int:
+        """An IP interface with additional addresses of these device numbers."""
+        node = self.add("ip interface", number)
+        for index, tunnel in enumerate(tunnels, start=1):
+            self.project.set_additional_address(node, index, f"1.1.{tunnel}")
+        return node
+
+    def set_tunnel(self, node_id: int, index: int, number: int) -> None:
+        """The number of an additional address as another program may have written it."""
+        session = self.project._svc._state(cast(str, self.project._pid)).session
+        rows = (
+            session.query(DeviceAdditionalAddress)
+            .filter_by(device_id=node_id)
+            .order_by(DeviceAdditionalAddress.id)
+            .all()
+        )
+        rows[index - 1].address = number
+        session.commit()
+        self.project._bump(structural=False)
 
     def set_ip(self, node_id: int, **values: str | None) -> None:
         """IP settings as another program may have written them, None to leave one out."""
@@ -291,6 +314,33 @@ def _duplicate_address(e: Editor) -> Steps:
         lambda: e.set_number(second, 5),
         [(first, None), (second, None)],
         lambda: e.set_address(second, "1.1.6"),
+    )
+
+
+def _device_and_tunnel(e: Editor) -> Steps:
+    device, interface = e.add("sensor", 5), e.interface(10, 200, 201)
+    return Steps(
+        lambda: e.set_tunnel(interface, 2, 5),
+        [(device, None), (interface, None)],
+        lambda: e.project.set_additional_address(interface, 2, "1.1.201"),
+    )
+
+
+def _tunnels_of_two_interfaces(e: Editor) -> Steps:
+    first, second = e.interface(10, 200, 201), e.interface(11, 202, 203)
+    return Steps(
+        lambda: e.set_tunnel(second, 1, 201),
+        [(first, None), (second, None)],
+        lambda: e.project.set_additional_address(second, 1, "1.1.204"),
+    )
+
+
+def _tunnels_of_one_interface(e: Editor) -> Steps:
+    interface = e.interface(10, 200, 201)
+    return Steps(
+        lambda: e.set_tunnel(interface, 2, 200),
+        [(interface, None)],
+        lambda: e.project.set_additional_address(interface, 1, None),
     )
 
 
@@ -519,15 +569,30 @@ _CASES: dict[str, tuple[Severity, Callable[[Editor], Steps]]] = {
 }
 
 
+# Further causes of a check, by what they are.
+_MORE_CASES: dict[str, tuple[str, Callable[[Editor], Steps]]] = {
+    "device and tunnel": (CHECK_DUPLICATE_ADDRESS, _device_and_tunnel),
+    "tunnels of two interfaces": (CHECK_DUPLICATE_ADDRESS, _tunnels_of_two_interfaces),
+    "tunnels of one interface": (CHECK_DUPLICATE_ADDRESS, _tunnels_of_one_interface),
+}
+_ALL_CASES = [
+    *(pytest.param(check, prepare, id=check) for check, (_, prepare) in _CASES.items()),
+    *(
+        pytest.param(check, prepare, id=name)
+        for name, (check, prepare) in _MORE_CASES.items()
+    ),
+]
+
+
 def test_every_check_has_a_case() -> None:
     assert tuple(_CASES) == CHECKS
 
 
-@pytest.mark.parametrize("check", CHECKS)
+@pytest.mark.parametrize(("check", "prepare"), _ALL_CASES)
 async def test_a_check_speaks_goes_with_its_cause_and_comes_back_with_undo(
-    editor: Editor, check: str
+    editor: Editor, check: str, prepare: Callable[[Editor], Steps]
 ) -> None:
-    severity, prepare = _CASES[check]
+    severity = _CASES[check][0]
     steps = prepare(editor)
     project = editor.project
     # The same project but for the cause: silent.
@@ -555,9 +620,11 @@ async def test_a_check_speaks_goes_with_its_cause_and_comes_back_with_undo(
     assert editor.targets(check) == []
 
 
-@pytest.mark.parametrize("check", CHECKS)
-def test_a_click_leads_to_the_element_named(editor: Editor, check: str) -> None:
-    steps = _CASES[check][1](editor)
+@pytest.mark.parametrize(("check", "prepare"), _ALL_CASES)
+def test_a_click_leads_to_the_element_named(
+    editor: Editor, check: str, prepare: Callable[[Editor], Steps]
+) -> None:
+    steps = prepare(editor)
     steps.cause()
     editor.show_only(check)
     if steps.targets == [(None, None)]:
@@ -575,6 +642,56 @@ def test_a_click_leads_to_the_element_named(editor: Editor, check: str) -> None:
             continue
         # The device where a finding is about a device and a group address.
         assert editor.led_to() == ((node, None) if node is not None else (None, ga))
+
+
+@pytest.mark.parametrize("name", _MORE_CASES)
+def test_the_device_overview_says_the_same(editor: Editor, name: str) -> None:
+    check, prepare = _MORE_CASES[name]
+    steps = prepare(editor)
+    overview = CockpitService(editor.project)
+
+    def shown() -> list[tuple[int, str]]:
+        """What the overview tells of the findings the window has, by device."""
+        messages = {f.message for f in editor.found(check)}
+        return sorted(
+            (row.node_id, message)
+            for row in overview.rows()
+            for _, message in row.issues
+            if message in messages
+        )
+
+    assert shown() == []
+    steps.cause()
+    found = editor.found(check)
+    assert found
+    assert shown() == sorted((cast(int, f.device_node_id), f.message) for f in found)
+
+
+async def test_only_a_product_without_an_application_program_needs_no_address(
+    editor: Editor,
+) -> None:
+    project = editor.project
+    unknown = project.add_device("P-1", "HP-1", "Unknown", None, no_address=True)
+    assert unknown is not None
+    # A product whose hardware program loads no application, as a power supply's.
+    product = next(p for p in editor.catalog.get_products() if p.name == "sensor")
+    with sqlite3.connect(editor.folder / "catalog.xknxcatalog") as db:
+        db.execute(
+            "UPDATE hardware_programs SET application_id = NULL WHERE id = ?",
+            (product.hardware2program_ref_id,),
+        )
+    supply = project.add_device(
+        product.product_ref_id,
+        product.hardware2program_ref_id,
+        "Power supply",
+        None,
+        no_address=True,
+    )
+    assert supply is not None
+    assert not editor.device(supply).has_application
+    assert [d.node_id for d in project.unloaded_devices] == [unknown]
+    assert editor.targets(CHECK_NO_ADDRESS) == [(unknown, None)]
+    await editor.assert_same_everywhere()
 
 
 def _same_named(editor: Editor, kind: str) -> tuple[str, list[Target]]:
