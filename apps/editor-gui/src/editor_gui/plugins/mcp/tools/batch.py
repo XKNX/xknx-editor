@@ -35,6 +35,7 @@ from editor_gui.plugins.mcp.tools.project import (
     link_id_between,
     perform_link,
     perform_set_sending,
+    perform_unlink,
     resolve_in_scope,
     resolve_parameter_id,
 )
@@ -310,7 +311,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             link_id = link_id_between(
                 project, _device(p), p["com_object_ref_id"], _group_address_id(p)
             )
-        project.unlink_com_object_from_ga(link_id)
+        perform_unlink(project, link_id)
         return {"assignment_id": link_id}
 
     def _op_change_bus_interface(p: dict[str, Any]) -> dict[str, Any]:
@@ -378,8 +379,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     def _op_set_com_object_flag(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
-        project.set_flag(device, p["com_object_ref_id"], p["flag"], p["value"])
-        return {"node_id": device.node_id, "com_object_ref_id": p["com_object_ref_id"]}
+        ref = p["com_object_ref_id"]
+        co = device.find_com_object(ref)
+        if co is None:
+            raise ValueError(f"no com-object {ref!r} on device {device.node_id}")
+        if co.db_id is None:
+            raise ValueError(f"com-object {ref!r} is not editable (not instantiated)")
+        project.set_flag(device, ref, p["flag"], p["value"])
+        return {"node_id": device.node_id, "com_object_ref_id": ref}
+
+    def _op_rename_group_range(p: dict[str, Any]) -> dict[str, Any]:
+        range_id = int(p["group_range_id"])
+        if project.element_details("group_range", range_id) is None:
+            raise ValueError(f"no group range with id {range_id}")
+        project.rename_group_range(range_id, p["name"].strip())
+        return {"group_range_id": range_id}
+
+    def _op_rename_function(p: dict[str, Any]) -> dict[str, Any]:
+        function_id = int(p["function_id"])
+        if project.find_function(function_id) is None:
+            raise ValueError(f"no function with id {function_id}")
+        project.rename_function(function_id, p["name"].strip())
+        return {"function_id": function_id}
 
     def _op_set_com_object_acknowledgement(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
@@ -673,20 +694,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             ),
         ),
-        "rename_group_range": (
-            ("group_range_id", "name"),
-            lambda p: (
-                project.rename_group_range(int(p["group_range_id"]), p["name"].strip()),
-                {"group_range_id": int(p["group_range_id"])},
-            )[1],
-        ),
-        "rename_function": (
-            ("function_id", "name"),
-            lambda p: (
-                project.rename_function(int(p["function_id"]), p["name"].strip()),
-                {"function_id": int(p["function_id"])},
-            )[1],
-        ),
+        "rename_group_range": (("group_range_id", "name"), _op_rename_group_range),
+        "rename_function": (("function_id", "name"), _op_rename_function),
         "set_group_address_dpt": (
             (),
             _on_group_address(
@@ -981,7 +990,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and restores undo and redo history. Later operations are skipped.
         atomic=false continues, so applied=true can coexist with failures.
         ok counts successful handler returns even after rollback; inspect rolled_back and
-        each result. Handlers can return without changing anything, so re-read critical edits."""
+        each result. An operation whose value is set already is "ok" too."""
         require_project(ctx)
 
         if dry_run:

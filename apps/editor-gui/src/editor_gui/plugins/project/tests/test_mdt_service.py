@@ -11,6 +11,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from packages.vendor.tests.test_mdt_firmware import metadata_archive
 from packages.vendor.tests.test_mdt_symbol_resources import symbol_archive
+from xknxeditor.namespaces.intermediate.application_program_t import ApplicationProgram
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.vendor.mdt import encode_symbol
 from xknxeditor.vendor.mdt.firmware import FirmwareInfo
@@ -18,9 +19,23 @@ from xknxeditor.vendor.mdt.layout import parameter_map
 from xknxeditor.vendor.mdt.symbols import recovered_symbol_entries
 
 
+class MadeUpCatalog(CatalogService):
+    """Also has the applications the tests make up, so that a project still finds them when
+    it builds its devices again."""
+
+    def __init__(self, path: Path) -> None:
+        super().__init__(path)
+        self.made_up: dict[str, ApplicationProgram] = {}
+
+    def get_application(self, application_id: str) -> ApplicationProgram | None:
+        return self.made_up.get(application_id) or super().get_application(
+            application_id
+        )
+
+
 @pytest.fixture
 def project(tmp_path: Path) -> Iterator[ProjectService]:
-    service = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
+    service = ProjectService(MadeUpCatalog(tmp_path / "catalog.xknxcatalog"))
     service.set_logger(Logger(LogService(), "project"))
     service.new(tmp_path / "project.xknx")
     try:
@@ -33,6 +48,9 @@ def add_device(
     project: ProjectService,
     app_id: str,
     modules: dict[int, dict[str, str]] | None = None,
+    *,
+    group_object: bool = False,
+    address: int = 5,
 ) -> int:
     # DCA profiles are selected by application ID. Reuse a small application
     # for the device and keep all symbol data in the real project store.
@@ -64,8 +82,34 @@ def add_device(
         xml = xml.replace(
             "</ChannelIndependentBlock>", instance + "</ChannelIndependentBlock>"
         )
+    if group_object:
+        co = f"{app_id}_O-1"
+        xml = xml.replace(
+            "<ParameterCalculations>",
+            f'<ComObjectTable><ComObject Id="{co}" Name="Switch" Text="Switch" '
+            'Number="1" FunctionText="" ObjectSize="1 Bit" ReadFlag="Disabled" '
+            'WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" '
+            'UpdateFlag="Disabled" ReadOnInitFlag="Disabled" /></ComObjectTable>'
+            f'<ComObjectRefs><ComObjectRef Id="{co}_R-1" RefId="{co}" />'
+            "</ComObjectRefs><ParameterCalculations>",
+            1,
+        ).replace(
+            f'<Module Id="{app_id}_MD-1_M-1"',
+            f'<ParameterBlock Id="{app_id}_PB-9" Text="Objects">'
+            f'<ComObjectRefRef RefId="{co}_R-1" /></ParameterBlock>'
+            f'<Module Id="{app_id}_MD-1_M-1"',
+            1,
+        )
     app = parse_application_xml(xml.replace("M-00FA", "M-0083").encode(), "M-0083")[0]
-    node = project.add_device("P-1", "HP-1", "MDT", app, address=5)
+    return add_application_device(project, app, address)
+
+
+def add_application_device(
+    project: ProjectService, app: ApplicationProgram, address: int = 5
+) -> int:
+    assert isinstance(project._catalog, MadeUpCatalog)
+    project._catalog.made_up[app.id] = app
+    node = project.add_device("P-1", f"HP-{app.id}", "MDT", app, address=address)
     assert node is not None
     return node
 

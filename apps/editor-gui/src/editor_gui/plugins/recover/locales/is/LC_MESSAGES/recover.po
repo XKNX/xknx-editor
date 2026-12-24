@@ -266,6 +266,12 @@ msgstr "Hlaða vörugögnum fyrir útgáfu %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Önnur forritsútgáfa: tæki %(installed)s, endurheimt %(used)s. Ekki bætt sjálfkrafa við verkefnið."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Endurlestur mistókst, fyrri niðurstaðan er geymd: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Endurlestur gaf ófullkomna niðurstöðu, fyrri heila niðurstaðan er geymd."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ekki skipt út í verkefninu: tækið sem var bætt við áður var fjarlægt, eða vistfangi þess eða vöru var breytt. „Bæta við opna verkefnið“ bætir niðurstöðunni við sem nýju tæki."
 

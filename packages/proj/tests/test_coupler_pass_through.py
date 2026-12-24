@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.service import ProjectService
 from xknxeditor.proj.db import make_engine, url_for
-from xknxeditor.proj.models import GroupAddress, GroupRange, Line
+from xknxeditor.proj.models import GroupAddress, GroupRange, Line, Segment
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, Path]:
@@ -198,3 +198,50 @@ def test_a_main_segment_without_additional_addresses_adds_none(
 
     # Only the sub segment lists one: it belongs to that segment's coupler.
     assert additional == []
+
+
+def test_several_couplers_are_read_in_the_queries_of_one(tmp_path: Path) -> None:
+    svc, pid, src = _project(tmp_path)
+    svc.create_group_address(pid, 0, 0x0802, "flagged")
+    area_id = svc.create_area(pid, 0, 2, "Area 2")
+    lines = [svc.create_line(pid, area_id, n, f"Line {n}") for n in (1, 2, 3)]
+    sub = svc.add_segment(pid, lines[0])
+    svc.close(pid)
+    with Session(make_engine(url_for(src))) as s:
+        s.query(GroupAddress).one().unfiltered = True
+        for line_id, listed in zip(lines, ("1", "2,x,70000, 3", ""), strict=True):
+            s.get(Line, line_id).additional_group_addresses = listed  # type: ignore[union-attr]
+        s.get(Segment, sub).additional_group_addresses = "9"  # type: ignore[union-attr]
+        s.commit()
+
+    svc2 = ProjectService()
+    pid2 = svc2.open(src)
+    state = svc2._state(pid2)  # pyright: ignore[reportPrivateUsage]
+    queries: list[str] = []
+
+    def record(*args: object) -> None:
+        queries.append(str(args[2]))
+
+    couplers = [(0x2100, None), (0x2200, None), (0x2300, None), (0x2164, sub)]
+    unknown = [(0x3100, None), (0x2165, 9999)]
+    event.listen(state.engine, "before_cursor_execute", record)
+    try:
+        one = svc2.coupler_pass_through(pid2, 0x2200)
+        for_one = len(queries)
+        several = svc2.coupler_pass_throughs(pid2, [*couplers, *unknown])
+        for_several = len(queries) - for_one
+    finally:
+        event.remove(state.engine, "before_cursor_execute", record)
+    svc2.close(pid2)
+
+    # A segment of line 2.1 lists its own, so its coupler takes those of the main segment: none.
+    assert several == {
+        (0x2100, None): ([0x0802], []),
+        (0x2200, None): ([0x0802], [2, 3]),
+        (0x2300, None): ([0x0802], []),
+        (0x2164, sub): ([0x0802], [9]),
+        (0x3100, None): ([0x0802], []),
+        (0x2165, 9999): ([0x0802], []),
+    }
+    assert one == several[0x2200, None]
+    assert for_several == for_one

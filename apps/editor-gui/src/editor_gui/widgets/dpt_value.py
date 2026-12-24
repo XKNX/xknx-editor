@@ -350,8 +350,15 @@ class _Free(_Editor):
             self.text = str(value)
 
 
+# The states of a switch that can be not valid, in the order of its drop-down.
+_SWITCH_STATES = (None, False, True)
+
+
 @dataclass
 class _Field:
+    """One value of a compound type. Its kind is that of xknx, or ``switch``: a boolean that can
+    also be not valid (left out), with ``selected`` the index in :data:`_SWITCH_STATES`."""
+
     name: str
     kind: str
     required: bool
@@ -361,6 +368,14 @@ class _Field:
     text: str = ""
     selected: int = 0  # -1: a value from the bus that is none of the options
     checked: bool = False
+
+
+def _option_texts(item: _Field) -> list[str]:
+    """The texts of the drop-down of ``item``; "-" leaves the value out."""
+    if item.kind == "switch":
+        return ["-", S.PARAM_OFF, S.PARAM_ON]
+    options = [_option_text(option) for option in item.options]
+    return options if item.required else ["-", *options]
 
 
 @dataclass
@@ -394,15 +409,13 @@ class _Fields(_Editor):
                 0.0 if inline else column if column is not None else label_w + px(16.0)
             )
             item_id = f"##{widget_id}_{item.name}"
-            if item.kind == "enum":
-                options = item.options if item.required else ["-", *item.options]
+            if item.kind in ("enum", "switch"):
+                options = _option_texts(item)
                 imgui.set_next_item_width(px(110.0 if inline else 180.0))
                 current = options[item.selected] if item.selected >= 0 else ""
-                if begin_combo(item_id, _option_text(current)):
+                if begin_combo(item_id, current):
                     for option_index, option in enumerate(options):
-                        if imgui.selectable(
-                            _option_text(option), item.selected == option_index
-                        )[0]:
+                        if imgui.selectable(option, item.selected == option_index)[0]:
                             item.selected = option_index
                     end_combo()
             elif item.kind == "boolean":
@@ -426,6 +439,10 @@ class _Fields(_Editor):
                 options = item.options if item.required else [None, *item.options]
                 if options[item.selected] is not None:
                     values[item.name] = options[item.selected]
+            elif item.kind == "switch":
+                state = _SWITCH_STATES[item.selected]
+                if state is not None:
+                    values[item.name] = state
             elif item.kind == "boolean":
                 values[item.name] = item.checked
             elif item.text.strip():
@@ -474,6 +491,8 @@ class _Fields(_Editor):
                     [*item.options] if item.required else [None, *item.options]
                 )
                 item.selected = _index_of(value, options)
+            elif item.kind == "switch":
+                item.selected = _index_of(value, _SWITCH_STATES)
             elif item.kind == "boolean":
                 item.checked = bool(value)
             elif value is None:
@@ -786,6 +805,9 @@ def _complex_fields(transcoder: type[DPTComplex[Any]]) -> list[_Field] | None:
             if default in options:
                 item.selected = options.index(default)
         elif item.kind == "boolean":
+            if not item.required and default is None:
+                # xknx has None for it: neither on nor off, but not valid.
+                item.kind = "switch"
             item.checked = bool(default)
         fields.append(item)
     return fields
