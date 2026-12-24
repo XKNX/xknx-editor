@@ -106,7 +106,7 @@ class ExportSnapshot:
         *,
         log: Logger | None = None,
         on_collected: Callable[[], None] | None = None,
-    ) -> tuple[dict[str, bytes], bytes | None, bool]:
+    ) -> tuple[Mapping[str, bytes], bytes | None, bool]:
         """The product data of the catalog for ``export_knxproj``, as the catalog was when the
         project was copied (see :func:`catalog_export_sources`)."""
         from editor_gui.plugins.project.knxproj_manufacturer import (
