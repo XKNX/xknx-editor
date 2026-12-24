@@ -571,8 +571,18 @@ def _authorize_levels(
     )
 
 
-def _property_services(application: Application, master: MasterData | None) -> bool:
-    """BCU1 masks have no property services. Unknown masks keep the probes."""
+def _property_services(
+    application: Application,
+    master: MasterData | None,
+    security: DeviceSecurity | None,
+) -> bool:
+    """BCU1 masks have no property services. Unknown masks keep the probes.
+
+    A device reached with ``security`` has them whatever its mask's management model says: its
+    keys are properties of its Security Interface Object. That holds for the line couplers
+    MV-0912 and MV-091A, which are managed like a BCU 1."""
+    if security is not None:
+        return True
     program = getattr(application, "program", None)
     mask_version = getattr(program, "mask_version", None)
     if not isinstance(mask_version, str):
@@ -1113,7 +1123,7 @@ async def download(
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=authorize_levels,
             memory_service_count=memory_cap,
-            property_services=_property_services(application, master),
+            property_services=_property_services(application, master, security),
             application_loaded=application_loaded,
             application2=application2,
             access_key=access_key,
@@ -1123,7 +1133,7 @@ async def download(
         """The device at the address accepts none of the keys: a replacement has another
         serial number."""
         mask_check.check(descriptor)
-        if not _property_services(application, master):
+        if not _property_services(application, master, security):
             return
         serial, _ = await _device_serial_number(xknx, address, None)
         await _check_serial_number(
@@ -1139,7 +1149,7 @@ async def download(
     answering_serial: bytes | None = None
     if found is not None:
         mask_check.check(found)
-        if _property_services(application, master):
+        if _property_services(application, master, security):
             answering_serial, key = await _device_serial_number(xknx, address, security)
             await _check_serial_number(
                 address,
@@ -1496,7 +1506,7 @@ async def preflight(
             apdu_overhead=_apdu_overhead(security),
             authorize_levels=_authorize_levels(application, master, security),
             memory_service_count=memory_cap,
-            property_services=_property_services(application, master),
+            property_services=_property_services(application, master, security),
             application_loaded=application_loaded,
             application2=application2,
             access_key=access_key,

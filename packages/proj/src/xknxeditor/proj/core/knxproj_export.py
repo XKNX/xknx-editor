@@ -114,6 +114,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
 )
+from xknxeditor.proj.core.repeat_index_cache import RepeatIndexCache
 from xknxeditor.proj.core.schema_attributes import (
     DEVICE,
     INSTALLATION,
@@ -121,6 +122,8 @@ from xknxeditor.proj.core.schema_attributes import (
     PROJECT_INFORMATION,
     known,
 )
+from xknxeditor.proj.core.text_limits import LongText, long_texts
+from xknxeditor.proj.core.whole_file import whole_file
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
     UNDEFINED_STATUS,
@@ -141,6 +144,11 @@ from xknxeditor.proj.models import (
 )
 
 logger = logging.getLogger(__name__)
+
+# The project schemas whose lines have segments.
+_SEGMENT_SCHEMAS = frozenset({"22", "23"})
+# How many of the names that are too long the message of an export has.
+_LONG_TEXTS_SHOWN = 5
 
 # A certificate signer turns the freshly computed folder signature into a project certificate.
 # Args: (pid, folder_signature_b64_bytes, project_name); returns the ``{pid}.certificate`` bytes,
@@ -226,7 +234,8 @@ class ExportResult:
     the KNX master-data version written. ``area_count``/``line_count`` describe the topology,
     ``com_object_link_count`` the group-object links written, ``floor_count``/``room_count`` the
     location spaces below buildings, and ``function_count`` the building functions.
-    ``product_prune`` reports the product data left out by ``remove_unused_products``.
+    ``product_prune`` reports the product data left out by ``remove_unused_products``. ``long_texts``
+    are the names longer than the project schema allows; they are written as they are.
     """
 
     schema: str
@@ -254,6 +263,7 @@ class ExportResult:
     room_count: int = 0
     function_count: int = 0
     product_prune: ProductPruneReport | None = None
+    long_texts: list[LongText] = field(default_factory=list[LongText])
 
     def __str__(
         self,
@@ -890,6 +900,7 @@ def export_knxproj(
     module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
     | None = None,
     group_object_trees: Mapping[int, str] | None = None,
+    outdated_couplers: Collection[int] = (),
     binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
     | None = None,
 ) -> ExportResult:
@@ -964,6 +975,9 @@ def export_knxproj(
         trees are kept (namespace-free XML). The importer takes the objects a tree lists as the
         device's active ones; a device whose tree still misses one is exported to have its
         activity calculated again (``IsActivityCalculated="false"``).
+      outdated_couplers: The couplers, by device id, whose filter table changed since they were
+        loaded. Their group communication is written as not loaded: the archive has no other mark
+        for it, and an importer takes the table of a coupler marked as loaded to be the current one.
     """
     ns = _ns_for(schema)  # validate the requested schema early
     logger.debug(
@@ -1067,6 +1081,7 @@ def export_knxproj(
             com_object_link_count = session.query(ComObjectLink).count()
             function_count = session.query(Function).count()
             project_name_out = project.name
+            too_long = long_texts(session, project, segments=schema in _SEGMENT_SCHEMAS)
             created_by, tool_version = _SCHEMA_TOOLS[schema]
             audit, missing_refs, signed, certificate = _Writer(
                 ns,
@@ -1074,6 +1089,7 @@ def export_knxproj(
                 tool_version,
                 module_arguments=module_arguments,
                 group_object_trees=group_object_trees,
+                outdated_couplers=outdated_couplers,
                 binary_data_transform=binary_data_transform,
             ).write_archive(
                 Path(dest),
@@ -1112,6 +1128,17 @@ def export_knxproj(
             "export references %s, which is not in the bundled manufacturer data; ETS will reject "
             "the import (the device's product data is missing from the catalog bundle)",
             ref,
+        )
+    if too_long:
+        # Nobody's text is cut without asking: they are written as they are and named here.
+        texts = [str(text) for text in too_long]
+        more = len(texts) - _LONG_TEXTS_SHOWN
+        logger.warning(
+            "names longer than a KNX project allows were exported unchanged, ETS may not accept "
+            "them; shorten them: %s%s",
+            ", ".join(texts[:_LONG_TEXTS_SHOWN]),
+            f" and {more} more (see the log)" if more > 0 else "",
+            extra={"names": "; ".join(texts)} if more > 0 else None,
         )
     logger.debug(
         "export_knxproj done: %s (signed=%d unverifiable=%d missing_refs=%d)",
@@ -1163,6 +1190,7 @@ def export_knxproj(
         room_count=room_count,
         function_count=function_count,
         product_prune=prune_report,
+        long_texts=too_long,
     )
 
 
@@ -1263,6 +1291,10 @@ def _module_instance_of(ref: str) -> str | None:
 
 # The iterations of a repeat counted at most (see module_repeat_indexes).
 _MAX_REPEAT_COUNT = 1024
+
+
+# The repeat indexes of the programs exported last, for the next export.
+repeat_index_cache = RepeatIndexCache()
 
 
 def _repeat_index_program(app_xml: bytes) -> ET.Element | None:
@@ -1806,6 +1838,7 @@ class _Writer:
         module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
         | None = None,
         group_object_trees: Mapping[int, str] | None = None,
+        outdated_couplers: Collection[int] = (),
         binary_data_transform: Callable[
             [Device, Mapping[int, str]], Mapping[str, bytes]
         ]
@@ -1814,6 +1847,7 @@ class _Writer:
         self._ns = ns
         self._module_arguments = module_arguments or {}
         self._group_object_trees = group_object_trees or {}
+        self._outdated_couplers = frozenset(outdated_couplers)
         self._binary_data_transform = binary_data_transform
         self._created_by = created_by
         self._tool_version = tool_version
@@ -1838,7 +1872,7 @@ class _Writer:
         # differs from the written schema (a cross-schema export), only the captured device
         # attributes the written schema defines are written. Defaults to the written schema (all).
         self._source_schema = schema
-        self._uses_segments = schema in {"22", "23"}
+        self._uses_segments = schema in _SEGMENT_SCHEMAS
         # Trade@Context only exists from project/20 onward; the v10-v14 Trade_t binding has no such
         # attribute, so emitting it produces XML that fails schema-14 validation on re-read.
         self._trade_has_context = schema in {"20", "21", "22", "23"}
@@ -2130,15 +2164,10 @@ class _Writer:
 
         # Written next to ``dest`` and moved over it when complete: a cancelled or failed export
         # leaves no partial archive and an existing file unchanged.
-        partial = dest.with_name(f".{dest.name}.{os.getpid()}.part")
-        try:
+        with whole_file(dest) as partial:
             # The encrypted folder is stored as it is, like in genuine archives.
             stored = {f"{pid}.zip"} if password else set[str]()
             _write_members(partial, members, stored, check_cancelled)
-            os.replace(partial, dest)
-        except BaseException:
-            partial.unlink(missing_ok=True)
-            raise
         return (
             audit,
             missing_refs,
@@ -2500,6 +2529,7 @@ class _Writer:
             else None,
             CommunicationPartLoaded="true"
             if device.communication_part_loaded
+            and device.id not in self._outdated_couplers
             else None,
             MediumConfigLoaded="true" if device.medium_config_loaded else None,
             ParametersLoaded="true" if device.parameters_loaded else None,
@@ -2883,7 +2913,9 @@ class _Writer:
         if indexes is None:
             data = self._product_members.get(f"{app_id.split('_', 1)[0]}/{app_id}.xml")
             try:
-                indexes = module_repeat_indexes(data) if data else {}
+                indexes = (
+                    repeat_index_cache.get(data, module_repeat_indexes) if data else {}
+                )
             except ET.ParseError:
                 indexes = {}
             self._repeat_indexes[app_id] = indexes

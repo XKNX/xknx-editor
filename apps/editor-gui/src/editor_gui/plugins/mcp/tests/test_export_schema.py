@@ -14,6 +14,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
+from editor_gui import running_tasks
 from editor_gui.plugins.mcp.server import build_server
 from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.proj import EtsExportError, export_knxproj
@@ -28,12 +29,14 @@ async def test_export_uses_the_export_format(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     export = Mock(
         return_value=SimpleNamespace(
             unverifiable_folders=[],
             missing_references=[],
             schema_incompatible_products=[],
             import_notes=[],
+            long_texts=[],
         )
     )
     monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
@@ -47,6 +50,8 @@ async def test_export_uses_the_export_format(
             )
         assert result["status"] == "exported"
         assert export.call_args.kwargs["schema"] == chosen
+        # Couplers with an outdated filter table are exported as such, as from the menu.
+        assert export.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()
 
@@ -70,16 +75,22 @@ async def test_local_export_uses_the_export_format(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     stage = Mock(return_value=SimpleNamespace(unverifiable_files=[]))
-    signer = Mock(
-        return_value=SimpleNamespace(
+    asked: list[str] = []
+
+    def sign(*_args: Any, **_options: Any) -> SimpleNamespace:
+        # Exiting the editor meanwhile asks first.
+        asked.extend(task.label for task in running_tasks.tasks() if task.asks)
+        return SimpleNamespace(
             certificate_written=True,
             validation_ok=True,
             license_name="Owner",
             licensed_devices=1,
             notes=(),
         )
-    )
+
+    signer = Mock(side_effect=sign)
     monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: version_6)
     monkeypatch.setattr("xknxeditor.proj.ets5_local_available", lambda: True)
     monkeypatch.setattr(
@@ -100,6 +111,9 @@ async def test_local_export_uses_the_export_format(
         assert result["status"] == "exported"
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == staged
+        (label,) = asked
+        assert "out.knxproj" in label
+        assert stage.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()
 

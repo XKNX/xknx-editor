@@ -70,6 +70,7 @@ from xknx.telegram.apci import (
 from xknx.telegram.tpci import TDataConnected
 
 from .errors import ConnectionEndedUnanswered
+from .log_text import payload_text
 from .management_transport import install as _install_transport
 
 # The messages read like xknx's own, under its logger.
@@ -263,8 +264,8 @@ class _MatchingP2PConnection(P2PConnection):
             logger.debug(
                 "%s: ignored %s, it arrived before %s",
                 self.address,
-                telegram.payload,
-                payload,
+                payload_text(telegram.payload),
+                payload_text(payload),
             )
         self._response_waiter = loop.create_future()
         _PENDING.add(id(self))
@@ -304,8 +305,8 @@ class _MatchingP2PConnection(P2PConnection):
             logger.debug(
                 "%s: ignored %s, it does not answer %s",
                 self.address,
-                telegram.payload,
-                payload,
+                payload_text(telegram.payload),
+                payload_text(payload),
             )
             if not self._connected and not self._response_waiter.done():
                 # the T_Disconnect arrived while the waiter held the skipped telegram, so it

@@ -172,9 +172,12 @@ async def test_wrong_ack_sequence_alone_is_no_acknowledgement() -> None:
 @pytest.mark.parametrize("later", [False, True])
 @pytest.mark.parametrize("acknowledged", [False, True])
 async def test_a_disconnect_tells_whether_the_frame_was_acknowledged(
-    acknowledged: bool, later: bool
+    acknowledged: bool, later: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Without the acknowledgement the device is busy, with it it has no answer."""
+    # A timer may fire 16 ms late on Windows: the disconnect has to come before the wait ends.
+    monkeypatch.setattr(management, "MANAGEMENT_ACK_TIMEOUT", 1.0)
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 1.0)
     peer = _Peer()
     connection = await peer.connect()
 
@@ -293,6 +296,38 @@ async def test_repeated_nak_exhausts_the_same_transport_budget() -> None:
         await connection.send_data(_WRITE)
     assert peer.sequences == [0, 0, 0, 0]
     await _assert_closed(peer, connection)
+
+
+async def test_a_key_that_did_not_arrive_is_not_in_the_error() -> None:
+    """The errors reach the window and the log."""
+    key = bytes(range(16))
+    write = apci.PropertyValueWrite(object_index=5, property_id=56, data=key)
+    texts: list[str] = []
+
+    async def fails(answer: Callable[[Telegram], None]) -> None:
+        peer = _Peer()
+        connection = await peer.connect()
+        peer.on_data = answer.__get__(peer)
+        with pytest.raises(ManagementConnectionError) as caught:
+            await connection.send_data(write)
+        texts.append(str(caught.value))
+
+    def refuse(peer: _Peer, _telegram: Telegram) -> None:
+        peer.receive(tpci.TNak(0))
+
+    def ignore(_peer: _Peer, _telegram: Telegram) -> None: ...
+
+    def lose(_peer: _Peer, telegram: Telegram) -> None:
+        raise ConfirmationError(f"timed out for {telegram}")
+
+    def break_off(_peer: _Peer, telegram: Telegram) -> None:
+        raise CommunicationError(f"could not send {telegram}")
+
+    for answer in (refuse, ignore, lose, break_off):
+        await fails(answer)
+    for text in texts:
+        assert 'property_id="56"' in text
+        assert key.hex() not in text
 
 
 @pytest.mark.parametrize("before_disconnect", ["nothing", "ack", "response", "both"])

@@ -42,13 +42,19 @@ from collections import deque
 from collections.abc import Callable
 from typing import Any, cast
 
-from starlette.websockets import WebSocket, WebSocketDisconnect
+from starlette.websockets import WebSocket
 
 logger = logging.getLogger(__name__)
 
 PROTOCOL = 1
 # Closes the connection a new peer replaces.
 _CLOSE_REPLACED = 4409
+
+
+async def _close(socket: WebSocket, code: int) -> None:
+    # Closed already, or gone.
+    with contextlib.suppress(Exception):
+        await socket.close(code=code)
 
 
 class HostLink:
@@ -62,6 +68,8 @@ class HostLink:
         self._socket: WebSocket | None = None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._outbox: asyncio.Queue[dict[str, Any]] | None = None
+        # The replaced peers whose connections are being closed.
+        self._closing: set[asyncio.Task[None]] = set()
         # Increases with every new peer, so its state can be asked for again.
         self.generation = 0
 
@@ -70,25 +78,33 @@ class HostLink:
         with self._lock:
             return self._socket is not None
 
-    def receive(self) -> list[dict[str, Any]]:
-        """The messages that arrived since the last call (GUI thread)."""
+    def receive(self, generation: int | None = None) -> list[dict[str, Any]]:
+        """The messages that arrived since the last call (GUI thread). With ``generation``, none
+        (they wait) while the peer is another one than that."""
         with self._lock:
+            if generation is not None and generation != self.generation:
+                return []
             messages = list(self._inbox)
             self._inbox.clear()
         return messages
 
     def send(self, message: dict[str, Any]) -> bool:
         """Send ``message`` (from any thread); False without a peer. The message is serialized on
-        the server's thread, so it must not change after the call."""
+        the server's thread, so it must not change after the call. One that cannot be serialized
+        is answered with a ``result`` that says why."""
         with self._lock:
             loop, outbox = self._loop, self._outbox
             if self._socket is None or loop is None or outbox is None:
                 return False
-        loop.call_soon_threadsafe(outbox.put_nowait, message)
+        try:
+            loop.call_soon_threadsafe(outbox.put_nowait, message)
+        except RuntimeError:  # the server has ended
+            return False
         return True
 
     async def serve(self, socket: WebSocket, hello: dict[str, Any]) -> None:
-        """Talk to ``socket`` (accepted) until it closes; ``hello`` is sent first."""
+        """Talk to ``socket`` (accepted) until it closes, a send fails or a new peer replaces
+        it; ``hello`` is sent first."""
         outbox: asyncio.Queue[dict[str, Any]] = asyncio.Queue()
         with self._lock:
             previous = self._socket
@@ -100,45 +116,81 @@ class HostLink:
             self.generation += 1
             self._inbox.clear()
         if previous is not None:
-            with contextlib.suppress(Exception):
-                await previous.close(code=_CLOSE_REPLACED)
+            # On its own: a dead peer may take long to close.
+            closing = asyncio.create_task(_close(previous, _CLOSE_REPLACED))
+            self._closing.add(closing)
+            closing.add_done_callback(self._closing.discard)
+            self._notify()
         logger.info("host link connected")
         outbox.put_nowait(hello)
-        sender = asyncio.create_task(self._send(socket, outbox))
+        talking = (
+            asyncio.create_task(self._send(socket, outbox)),
+            asyncio.create_task(self._listen(socket)),
+        )
         try:
-            while True:
-                self._received(await socket.receive_text())
-        except WebSocketDisconnect:
-            pass
+            await asyncio.wait(talking, return_when=asyncio.FIRST_COMPLETED)
         finally:
-            sender.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await sender
+            # First of all: nobody waits for this peer any more.
             with self._lock:
                 if self._socket is socket:
                     self._socket = self._loop = self._outbox = None
                     self.generation += 1
             logger.info("host link closed")
             self._notify()
+            for task in talking:
+                task.cancel()
+            await asyncio.wait(talking)
+            for task in talking:
+                if not task.cancelled() and (failed := task.exception()) is not None:
+                    # The peer is gone, noticed by a send.
+                    logger.debug("host link failed: %s", type(failed).__name__)
 
     async def _send(
         self, socket: WebSocket, outbox: asyncio.Queue[dict[str, Any]]
     ) -> None:
         while True:
             message = await outbox.get()
-            # A project is megabytes of JSON: not on the server's loop.
-            text = await asyncio.to_thread(json.dumps, message, separators=(",", ":"))
+            try:
+                # A project is megabytes of JSON: not on the server's loop.
+                text = await asyncio.to_thread(
+                    json.dumps, message, separators=(",", ":")
+                )
+            except (TypeError, ValueError, RuntimeError) as exc:
+                logger.warning("a message to the host cannot be written: %s", exc)
+                if "id" in message:
+                    error = str(exc) or type(exc).__name__
+                    self._take(
+                        socket, {"type": "result", "id": message["id"], "error": error}
+                    )
+                continue
             await socket.send_text(text)
 
-    def _received(self, text: str) -> None:
+    async def _listen(self, socket: WebSocket) -> None:
+        while (message := await socket.receive())["type"] != "websocket.disconnect":
+            # A binary message is not one of the link's.
+            if isinstance(text := message.get("text"), str):
+                self._received(socket, text)
+
+    def _received(self, socket: WebSocket, text: str) -> None:
         try:
             message: object = json.loads(text)
-        except ValueError:
+            if "\\ud" in text or "\\uD" in text:
+                # JSON can name half of a surrogate pair, a text no window can show.
+                whole = json.dumps(message, ensure_ascii=False).encode(
+                    "utf-8", "replace"
+                )
+                message = json.loads(whole)
+        except (ValueError, RecursionError):
             return
-        if not isinstance(message, dict) or "type" not in message:
-            return
+        if isinstance(message, dict) and "type" in message:
+            self._take(socket, cast("dict[str, Any]", message))
+
+    def _take(self, socket: WebSocket, message: dict[str, Any]) -> None:
+        """Hand a message of ``socket`` on, unless another peer replaced it."""
         with self._lock:
-            self._inbox.append(cast("dict[str, Any]", message))
+            if self._socket is not socket:
+                return
+            self._inbox.append(message)
         self._notify()
 
     def _notify(self) -> None:

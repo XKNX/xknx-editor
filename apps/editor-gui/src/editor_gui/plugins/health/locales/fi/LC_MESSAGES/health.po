@@ -79,10 +79,8 @@ msgstr "{address} {name}: ei tietopisteen tyyppiä"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: projektissa ei ole tunnettua arvolähdettä"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} laite ohitettiin – sovellus ei ole luettelossa"
-msgstr[1] "{count} laitetta ohitettiin – sovellus ei ole luettelossa"
+msgid "{device}: product data missing"
+msgstr "{device}: tuotetiedot puuttuvat"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Reititin ilman suojattua reititystä"
 msgid "Group Object Size Mismatch"
 msgstr "Ryhmäobjektin koko ei täsmää"
 
-msgid "Application Not in Catalog"
-msgstr "Sovellus ei ole luettelossa"
+msgid "Product Data Missing"
+msgstr "Tuotetiedot puuttuvat"
 
 msgid "Programming Pending"
 msgstr "Ohjelmointi odottaa"
@@ -163,7 +161,8 @@ msgstr "Ei tunnettua arvolähdettä"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Useita lähetyskykyisiä ryhmäobjekteja"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Ryhmäosoitteet, joihin mikään projektin laite ei lähetä.\nLähteenä lasketaan myös:\n- Home Assistant\n- merkintä ”Toisen ohjelman kirjoittama”\n- Ryhmäseurannan sähkeet projektin ulkopuolelta"
 
 msgid "Shown Checks"

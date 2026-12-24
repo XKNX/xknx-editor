@@ -141,10 +141,8 @@ from editor_gui.cache import (
 )
 from editor_gui.cache import (
     move_product_cache,
-    product_cache_dir,
 )
 from editor_gui.certs import ensure_ca_bundle
-from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.device import device_label as device_label
 from editor_gui.dock_menus import render_section_menus as render_section_menus
 from editor_gui.dock_proportions import SectionProportions, stored_dock_size
@@ -211,8 +209,6 @@ from editor_gui.local_time import iso_date_text as iso_date_text
 from editor_gui.log_file import log_dir as log_dir
 from editor_gui.master_data import (
     MasterDataInfo,
-    MasterDataLoader,
-    load_master,
 )
 from editor_gui.master_data import (
     master_xml_bytes as master_xml_bytes,
@@ -222,24 +218,23 @@ from editor_gui.myknx_oauth import (
 )
 from editor_gui.os_open import open_url as open_url
 from editor_gui.plugins.backups import BackupsPlugin
-from editor_gui.plugins.base import API_VERSION, Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.base import Logger, PanelDefinition
 from editor_gui.plugins.bus_diagram import BusDiagramPlugin
-from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
+from editor_gui.plugins.catalog import CatalogPlugin
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.plugin import (
     parse_connection_type as parse_connection_type,
 )
-from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health import HealthPlugin
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
 from editor_gui.plugins.keyring import KeyringPlugin
-from editor_gui.plugins.logger import LoggerPlugin, LogService
+from editor_gui.plugins.logger import LoggerPlugin
 from editor_gui.plugins.mcp import McpServerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin
 from editor_gui.plugins.monitor import persistence as persistence
-from editor_gui.plugins.project import ProjectPlugin, ProjectService
+from editor_gui.plugins.project import ProjectPlugin
 from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources as catalog_export_sources,
 )
@@ -247,7 +242,6 @@ from editor_gui.plugins.project.knxproj_manufacturer import (
     collect_manufacturer_bundle as collect_manufacturer_bundle,
 )
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin_export import (
     binary_data_for_export as binary_data_for_export,
 )
@@ -267,6 +261,7 @@ from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError as PortInUseError
+from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.settings import config_dir, export_schema, load_settings, save_settings
 from editor_gui.settings_model import Setting as Setting
 from editor_gui.settings_model import SettingsPage
@@ -608,9 +603,6 @@ class KnxGuiApp(
 ):
     def __init__(self, catalog_path: Path) -> None:
         self._catalog_service_path = catalog_path
-        self._catalog_service = CatalogService(
-            catalog_path, parse_cache_dir=product_cache_dir()
-        )
 
         self._open_file_dialog: file_dialogs.OpenFileDialog | None = None
         self._save_file_dialog: file_dialogs.SaveFileDialog | None = None
@@ -837,8 +829,6 @@ class KnxGuiApp(
         # Why the last start failed (port in use, ...), shown with the server status until the next
         # start.
         self._mcp_error: str | None = None
-        # Runs MCP tool bodies on this (imgui) thread; drained each frame in gui_menu.
-        self._ui_executor = MainThreadExecutor(wake=wake_frame)
         # Transient toasts, auto-raised from warning/error log records (visible failure feedback).
         self._toasts = Toasts()
         self._toast_seen_ts = time.time()
@@ -953,62 +943,38 @@ class KnxGuiApp(
             [],
         )
 
-        self._project_service = ProjectService(self._catalog_service)
-        # When the user last moved the mouse, clicked or typed (see note_input).
-        self._last_input = 0.0
-        self._project_service.ui_busy = self._ui_busy
-        self._connection_service = ConnectionService(wake=wake_frame)
-        self._log_service = LogService()
-        self._log = Logger(self._log_service, "app")
-
-        # Global KNX master data (mask-version default procedures): needed to resolve
-        # an UNLOAD scope and default/merged load procedures during a download.
-        # Failure leaves master unset: the footer omits the version, and the loader gets it
-        # while the editor runs (see gui_menu), at the latest for a download that needs it.
-        self._master_info: MasterDataInfo | None = None
-        self._master_loader: MasterDataLoader | None = None
-        try:
-            self._set_master(*load_master())
-        except Exception as exc:  # whatever it is, the editor starts without it
-            self._log.warning(
-                "KNX master data could not be loaded; until it is, some devices cannot be "
-                "programmed and data point types have no names",
-                error=str(exc) or type(exc).__name__,
-            )
-            self._master_loader = MasterDataLoader(self._set_master, self._log)
-            self._connection_service.load_master = self._master_loader.load
-        from editor_gui.programming_abb_ibus import restore_descriptions
-
-        restore_descriptions(config_dir())
-
-        self._plugin_api = PluginAPI(
-            api_version=API_VERSION,
-            project=self._project_service,
-            catalog=self._catalog_service,
-            connection=self._connection_service,
-            log=self._log_service,
+        hooks = RuntimeHooks(
+            wake=wake_frame,
+            master_reloaded=self._set_master,
             notify=self._flash_toast,
             warn=self._warn_toast,
-            main_thread=self._ui_executor,
             run_background=self._run_bg,
             after_background=self._after_bg,
             can_run_background=self._can_run_bg,
             request_project_password=self._ask_project_password,
             request_vd_password=self._ask_vd_password,
         )
+        rt = build_runtime(catalog_path, hooks)
+        self._catalog_service = rt.api.catalog
+        self._project_service = rt.project
+        self._connection_service = rt.connection
+        self._log_service = rt.log
+        self._log = Logger(rt.log, "app")
+        self._ui_executor = rt.executor
+        self._plugin_api = rt.api
+        self._operations = rt.operations
+        self._master_info = rt.master_info
+        self._master_loader = rt.master_loader
+        # When the user last moved the mouse, clicked or typed (see note_input).
+        self._last_input = 0.0
+        self._project_service.ui_busy = self._ui_busy
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
         self._monitor_plugin = MonitorPlugin(self._plugin_api)
         self._keyring_plugin = KeyringPlugin(self._plugin_api)
 
-        from editor_gui.runtime.wiring import use_project_lookups
-
-        use_project_lookups(
-            self._connection_service,
-            self._project_service,
-            self._keyring_plugin.service,
-        )
+        self._connection_service.keyring = self._keyring_plugin.service
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api)
         self._home_assistant_plugin = HomeAssistantPlugin(
@@ -1029,9 +995,6 @@ class KnxGuiApp(
             self._plugin_api,
             get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
             get_log_state=self._monitor_plugin.service.group_log_state,
-        )
-        self._operations = self._plugin_api.operations = OperationsService(
-            self._plugin_api
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,

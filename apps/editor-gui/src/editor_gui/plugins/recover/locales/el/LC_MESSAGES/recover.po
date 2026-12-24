@@ -260,11 +260,57 @@ msgstr "Φόρτωση δεδομένων προϊόντος για την έκ�
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Διαφορετική έκδοση εφαρμογής: συσκευή %(installed)s, ανάκτηση %(used)s. Δεν προστίθεται αυτόματα στο έργο."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Η νέα ανάγνωση απέτυχε, το προηγούμενο αποτέλεσμα διατηρείται: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Η νέα ανάγνωση έδωσε ελλιπές αποτέλεσμα, το προηγούμενο πλήρες διατηρείται."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή που είχε προστεθεί αφαιρέθηκε ή άλλαξε η διεύθυνση ή το προϊόν της. Το «Προσθήκη στο Ανοιχτό Έργο» προσθέτει το αποτέλεσμα ως νέα συσκευή."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή φορτίστηκε με ασφάλεια και το κλειδί KNX Secure της θα διαγραφόταν μαζί της. Το νέο αποτέλεσμα διατηρείται εδώ."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "Το %(name)s είναι το ανοιχτό έργο και δεν αντικαθίσταται. Επιλέξτε άλλο όνομα."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Δεν ήταν δυνατή η δημιουργία του έργου: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Ανακτήθηκε (μέρη δεν διαβάστηκαν)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Δεν ήταν δυνατή η ανάγνωση: %(what)s"
+
+msgid "group addresses"
+msgstr "διευθύνσεις ομάδων"
+
+msgid "links of the group objects"
+msgstr "συνδέσεις των αντικειμένων επικοινωνίας"
+
+msgid "flags of the group objects"
+msgstr "σημαίες των αντικειμένων επικοινωνίας"
+
+msgid "settings in memory area %(name)s"
+msgstr "ρυθμίσεις στην περιοχή μνήμης %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "ρυθμίσεις στην ιδιότητα %(property)s του αντικειμένου %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "ρυθμίσεις στην ιδιότητα %(property)s του τύπου αντικειμένου %(type)s, αρ. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (εν μέρει)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d ακόμη μέρος"
+msgstr[1] "%(count)d ακόμη μέρη"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "Προστέθηκε %(count)d συσκευή χωρίς τα μέρη που δεν ήταν δυνατό να διαβαστούν· αναφέρονται στη στήλη «Αποτέλεσμα»."
+msgstr[1] "Προστέθηκαν %(count)d συσκευές χωρίς τα μέρη που δεν ήταν δυνατό να διαβαστούν· αναφέρονται στη στήλη «Αποτέλεσμα»."

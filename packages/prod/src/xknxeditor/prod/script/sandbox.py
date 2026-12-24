@@ -182,7 +182,9 @@ class ScriptContext:
             except HostError as exc:
                 return {"e": {"message": exc.message, "number": exc.number}}
             except Exception as exc:
-                return {"e": {"message": str(exc), "number": E_FAIL}}
+                # An error without a text (such as a timeout) is told by its name.
+                message = str(exc) or type(exc).__name__
+                return {"e": {"message": message, "number": E_FAIL}}
 
         return call
 

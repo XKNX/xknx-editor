@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Coroutine
 from contextlib import asynccontextmanager, nullcontext
 from typing import Any
 
@@ -302,6 +302,71 @@ async def _write_commissioning(
     )
 
 
+async def _release_lock(
+    programmer: GiraDaliProgrammer,
+    odx: int,
+    *,
+    line: int,
+    timeout: float,
+    poll_interval: float,
+) -> None:
+    """Release the commissioning lock and wait until the gateway shows it as free."""
+    loop = asyncio.get_running_loop()
+    await _write_commissioning(
+        programmer,
+        odx,
+        bytes((int(GiraCommissioningCommand.LOCK), 0, 0, 0)),
+    )
+    deadline = loop.time() + timeout
+    while True:
+        st = await read_commissioning_state(programmer, line=line)
+        if (
+            st.command == GiraCommissioningCommand.LOCK
+            and st.state == GiraLockState.FREE
+        ) or st.command == GiraCommissioningCommand.IDLE:
+            break
+        if (
+            st.command == GiraCommissioningCommand.LOCK
+            and st.state == GiraLockState.ERROR
+        ):
+            raise DaliCommissioningError(
+                f"Gira DALI line {line} failed releasing commissioning lock"
+            )
+        if loop.time() >= deadline:
+            raise DaliCommissioningError(
+                f"Timed out releasing Gira DALI line {line} commissioning lock"
+            )
+        await asyncio.sleep(poll_interval)
+
+
+_LOCK_LEFT = "gira_line_may_be_locked"
+
+
+def line_may_be_locked(error: BaseException) -> bool:
+    """Whether ``error``, raised by a commissioning command, left the line possibly locked: the
+    lock could not be released, or not for certain. ``error`` is what ended the command first."""
+    return getattr(error, _LOCK_LEFT, False)
+
+
+async def _finish(work: Coroutine[Any, Any, None], failed: str) -> None:
+    """Run the release ``work`` to its end also when canceled meanwhile, and pass the cancel on
+    after it. An error of ``work`` is logged as ``failed`` then, and noted at the cancel."""
+    task = asyncio.ensure_future(work)
+    canceled: asyncio.CancelledError | None = None
+    while not task.done():
+        try:
+            await asyncio.wait({task})
+        except asyncio.CancelledError as exc:
+            canceled = exc
+    if canceled is None:
+        task.result()
+        return
+    if not task.cancelled() and (error := task.exception()) is not None:
+        _LOG.warning(failed, exc_info=error)
+        setattr(canceled, _LOCK_LEFT, True)
+    raise canceled
+
+
 @asynccontextmanager
 async def commissioning_lock(
     programmer: GiraDaliProgrammer,
@@ -310,10 +375,13 @@ async def commissioning_lock(
     timeout: float = 10.0,
     poll_interval: float = 0.1,
 ) -> AsyncGenerator[None]:
-    """Acquire and release the gateway ``PID 209`` commissioning lock for ``line``."""
+    """Acquire and release the gateway ``PID 209`` commissioning lock for ``line``.
+
+    What is raised when the release fails is still the first error, see
+    :func:`line_may_be_locked`."""
     odx = object_index_for_line(line)
     loop = asyncio.get_running_loop()
-    exited_with_exc = False
+    first_error: BaseException | None = None
     try:
         await _write_commissioning(
             programmer,
@@ -336,38 +404,26 @@ async def commissioning_lock(
                 )
             await asyncio.sleep(poll_interval)
         yield
-    except BaseException:
-        exited_with_exc = True
+    except BaseException as exc:
+        first_error = exc
         raise
     finally:
         try:
-            await _write_commissioning(
-                programmer,
-                odx,
-                bytes((int(GiraCommissioningCommand.LOCK), 0, 0, 0)),
+            # A cancel during the release (a second one, or one right at the end) must not leave
+            # the line locked.
+            await _finish(
+                _release_lock(
+                    programmer,
+                    odx,
+                    line=line,
+                    timeout=timeout,
+                    poll_interval=poll_interval,
+                ),
+                f"Failed to release Gira DALI line {line} commissioning lock after a cancel",
             )
-            release_deadline = loop.time() + timeout
-            while True:
-                st = await read_commissioning_state(programmer, line=line)
-                if (
-                    st.command == GiraCommissioningCommand.LOCK
-                    and st.state == GiraLockState.FREE
-                ) or st.command == GiraCommissioningCommand.IDLE:
-                    break
-                if (
-                    st.command == GiraCommissioningCommand.LOCK
-                    and st.state == GiraLockState.ERROR
-                ):
-                    raise DaliCommissioningError(
-                        f"Gira DALI line {line} failed releasing commissioning lock"
-                    )
-                if loop.time() >= release_deadline:
-                    raise DaliCommissioningError(
-                        f"Timed out releasing Gira DALI line {line} commissioning lock"
-                    )
-                await asyncio.sleep(poll_interval)
-        except Exception:
-            if not exited_with_exc:
+        except Exception as exc:
+            setattr(first_error or exc, _LOCK_LEFT, True)
+            if first_error is None:
                 raise
             _LOG.warning(
                 "Failed to release Gira DALI line %d commissioning lock during cleanup",
@@ -414,8 +470,12 @@ async def _run_commissioning_command(
                 raise DaliCommissioningError(
                     f"Gira commissioning command {expected_cmd} failed with ERROR state: {raw.hex()}"
                 )
-            if state_obj.state != GiraFunctionState.ACTIVE:
+            if state_obj.state == GiraFunctionState.COMPLETE:
                 return state_obj
+            if state_obj.state != GiraFunctionState.ACTIVE:
+                raise DaliCommissioningError(
+                    f"Gira commissioning command {expected_cmd} failed with unknown state: {raw.hex()}"
+                )
         elif saw_command and state_obj.command == GiraCommissioningCommand.IDLE:
             return state_obj
         if loop.time() >= deadline:
@@ -435,6 +495,19 @@ def _lock_ctx(
     if acquire_lock:
         return commissioning_lock(programmer, line=line, poll_interval=poll_interval)
     return nullcontext()
+
+
+def _search_result(line: int, state: GiraCommissioningState) -> GiraSearchResult:
+    """The result of a search. A register that is idle again holds no numbers of it."""
+    if state.command == GiraCommissioningCommand.IDLE:
+        return GiraSearchResult(line, None, None, None, state.raw)
+    return GiraSearchResult(
+        line=line,
+        total_found=state.arg1,
+        new_found=state.arg2,
+        state=GiraFunctionState(state.state),
+        raw=state.raw,
+    )
 
 
 async def search_evgs(
@@ -467,13 +540,7 @@ async def search_evgs(
             poll_interval=poll_interval,
             check_ff_error=True,
         )
-    return GiraSearchResult(
-        line=line,
-        total_found=st.arg1,
-        new_found=st.arg2,
-        state=GiraFunctionState(st.state),
-        raw=st.raw,
-    )
+    return _search_result(line, st)
 
 
 async def delete_group_assignments(
@@ -614,13 +681,7 @@ async def search_control_devices(
             timeout=timeout,
             poll_interval=poll_interval,
         )
-    return GiraSearchResult(
-        line=line,
-        total_found=st.arg1,
-        new_found=st.arg2,
-        state=GiraFunctionState(st.state),
-        raw=st.raw,
-    )
+    return _search_result(line, st)
 
 
 async def reset_control_devices(

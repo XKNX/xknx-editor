@@ -44,6 +44,9 @@ def closed(monkeypatch: pytest.MonkeyPatch) -> list[bool]:
         monkeypatch.setattr(widgets.imgui, name, lambda *_: None)
     monkeypatch.setattr(widgets.imgui, "input_text", text)
     monkeypatch.setattr(widgets.imgui, "input_text_with_hint", text)
+    monkeypatch.setattr(
+        widgets, "limited_input", lambda _label, name, *_: (False, name)
+    )
     monkeypatch.setattr(widgets.imgui, "get_style", lambda: widgets.imgui.Style())
     monkeypatch.setattr(
         widgets.imgui, "get_content_region_avail", lambda: widgets.imgui.ImVec2(400, 9)
