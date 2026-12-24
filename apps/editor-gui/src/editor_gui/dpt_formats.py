@@ -21,6 +21,7 @@ class EnumFormat:
 class NumberFormat:
     unit: str = ""
     coefficient: float | None = None
+    signed: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,7 +129,11 @@ def _simple(item: Any) -> DptFormat | None:
     if kind.endswith("FormatEnumeration"):
         return EnumFormat({value.value: value.text for value in item.enum_value})
     if kind.endswith(("FormatUnsignedInteger", "FormatSignedInteger")):
-        return NumberFormat(item.unit or "", getattr(item, "coefficient", None))
+        return NumberFormat(
+            item.unit or "",
+            getattr(item, "coefficient", None),
+            signed=kind.endswith("FormatSignedInteger"),
+        )
     if kind.endswith("FormatFloat"):
         return NumberFormat(item.unit or "")
     return None
@@ -220,7 +225,8 @@ def master_formats(master: Any) -> dict[str, DptFormat]:
     return formats
 
 
-_cached: tuple[int, dict[str, DptFormat]] = (0, {})
+# With the master data object itself: the id of one that is gone may be given to the next.
+_cached: tuple[Any, dict[str, DptFormat]] = (None, {})
 
 
 def cached_master_formats(master: Any) -> dict[str, DptFormat]:
@@ -228,8 +234,8 @@ def cached_master_formats(master: Any) -> dict[str, DptFormat]:
     global _cached
     if master is None:
         return {}
-    if _cached[0] != id(master):
-        _cached = (id(master), master_formats(master))
+    if _cached[0] is not master:
+        _cached = (master, master_formats(master))
     return _cached[1]
 
 
@@ -252,7 +258,7 @@ def master_names(master: Any) -> dict[str, str]:
     return names
 
 
-_cached_names: tuple[int, dict[str, str]] = (0, {})
+_cached_names: tuple[Any, dict[str, str]] = (None, {})
 
 
 def cached_master_names(master: Any) -> dict[str, str]:
@@ -260,6 +266,6 @@ def cached_master_names(master: Any) -> dict[str, str]:
     global _cached_names
     if master is None:
         return {}
-    if _cached_names[0] != id(master):
-        _cached_names = (id(master), master_names(master))
+    if _cached_names[0] is not master:
+        _cached_names = (master, master_names(master))
     return _cached_names[1]

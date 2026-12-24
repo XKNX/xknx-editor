@@ -137,6 +137,9 @@ class _ProductSecurity(SecurityContext):
         catalog = self._service._catalog  # pyright: ignore[reportPrivateUsage]
         return True, "SecurityProxy" in catalog.coupler_capabilities(program)
 
+    def product(self, device: "DeviceRow") -> tuple[str | None, str | None]:
+        return device.hardware2program_ref_id, device.application_program_ref_id
+
     def interface_index(self, device: "DeviceRow", ref_id: str) -> int:
         app = self._service._resolve_app(  # pyright: ignore[reportPrivateUsage]
             device.hardware2program_ref_id, device.application_program_ref_id

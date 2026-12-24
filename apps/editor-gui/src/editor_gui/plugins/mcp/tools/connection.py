@@ -23,6 +23,7 @@ from editor_gui.plugins.mcp.context import (
     McpContext,
     ProjectBusyError,
     make_tool,
+    no_connection,
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
@@ -165,7 +166,11 @@ def not_started(service: ConnectionService, what: str) -> ToolError:
             "wait until it has ended"
         )
     if service.xknx is None:
-        return ToolError(f"{what} could not start (no KNX connection)")
+        return no_connection(
+            service,
+            f"{what} could not start (no KNX connection)",
+            f"{what} could not start: ",
+        )
     return ToolError(f"{what} could not start; see the editor log (project_log)")
 
 
@@ -390,6 +395,8 @@ def start_connect(
     def begin() -> ConnectionState:
         state = ctx.api.connection.state
         if state.can_connect:
+            if ctx.api.connection.busmonitor_active:
+                raise no_connection(ctx.api.connection, "")
             start()
         elif state != ConnectionState.CONNECTING:
             check_target()
@@ -406,7 +413,10 @@ def start_connect(
 def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
     state = ctx.api.connection.wait_for_connect(timeout)
     if state != ConnectionState.CONNECTED:
-        raise ToolError(f"connect failed (state: {state.value})")
+        reason = ctx.run_on_ui(lambda: ctx.connection_plugin.connect_error)
+        raise ToolError(
+            f"connect failed (state: {state.value})" + (f": {reason}" if reason else "")
+        )
     return {
         "state": state.value,
         "connected": True,
@@ -424,9 +434,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Without an open connection the editor connects through the backbone's Bus
         # Connection (project_set_backbone), else the user selects one in the editor.
         if not ctx.api.connection.can_reach_bus():
-            raise ToolError(
+            raise no_connection(
+                service,
                 "no KNX connection; connect first with connection_connect (configured gateway) "
-                "or connection_scan + connection_connect_gateway / connection_connect_usb"
+                "or connection_scan + connection_connect_gateway / connection_connect_usb",
             )
 
     def _device(node_id: int | None, device_address: str | None) -> Device:
@@ -586,6 +597,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself, and ``interrupted`` is false again. Routing has no link that could be lost: it is
         always false there.
 
+        ``error`` is why the last connect failed, while ``state`` is "error", else null.
+
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
         itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
@@ -622,6 +635,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
+            "error": conn.connect_error,
         }
         gateway = conn.gateway_info if connected else None
         if gateway is not None:
@@ -1134,7 +1148,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Disconnect from the bus. Returns the resulting connection state. Refused while bus
         operations run or wait (see connection_operations), where the editor asks the user;
         ``interrupt_operation`` true disconnects all the same, e.g. when an operation hangs. That
-        cuts a running download off partway and can leave its device partially loaded."""
+        cuts a running download off partway and can leave its device partially loaded.
+
+        A lamp or sensor that a DALI identify tool or the editor made blink is stopped first, on
+        the connection still open; ``state`` stays "disconnecting" meanwhile, a few seconds at
+        most when its gateway does not answer (the log then names it)."""
 
         def disconnect() -> ConnectionState:
             _refuse_during_operation(interrupt_operation)

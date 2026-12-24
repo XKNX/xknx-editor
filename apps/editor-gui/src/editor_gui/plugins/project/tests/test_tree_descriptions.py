@@ -168,6 +168,7 @@ def test_an_edit_in_the_details_stays_with_its_element(
 ) -> None:
     log: list[str] = []
     project = SimpleNamespace(
+        download_generation=1,
         selected_space_id=1,
         selected_element=None,
         find_space=lambda space_id: SimpleNamespace(id=space_id),
@@ -182,6 +183,8 @@ def test_an_edit_in_the_details_stays_with_its_element(
     )
     plugin._get_selected_node_ids = None  # pyright: ignore[reportPrivateUsage]
     plugin._details_shown = None  # pyright: ignore[reportPrivateUsage]
+    plugin._details_session = 1  # pyright: ignore[reportPrivateUsage]
+    monkeypatch.setattr(plugin_module, "leave_text_field", lambda: False)
     plugin.group_address_extras = None
     storing = [False]
     monkeypatch.setattr(plugin_module, "edit_being_stored", lambda: storing[0])
@@ -227,6 +230,7 @@ def test_a_group_address_shows_the_extras_below_its_details(
 ) -> None:
     log: list[str] = []
     project = SimpleNamespace(
+        download_generation=1,
         selected_space_id=None,
         selected_element=("group_address", 7),
         element_details=lambda kind, ident: SimpleNamespace(
@@ -239,6 +243,8 @@ def test_a_group_address_shows_the_extras_below_its_details(
     plugin._element_details = cast(Any, _Details("element", log))  # pyright: ignore[reportPrivateUsage]
     plugin._get_selected_node_ids = None  # pyright: ignore[reportPrivateUsage]
     plugin._details_shown = None  # pyright: ignore[reportPrivateUsage]
+    plugin._details_session = 1  # pyright: ignore[reportPrivateUsage]
+    monkeypatch.setattr(plugin_module, "leave_text_field", lambda: False)
     plugin.group_address_extras = lambda raw: log.append(f"extras:{raw}")
     monkeypatch.setattr(plugin_module, "edit_being_stored", lambda: False)
     plugin._render_device()  # pyright: ignore[reportPrivateUsage]

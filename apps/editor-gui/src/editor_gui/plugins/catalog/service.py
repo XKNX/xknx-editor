@@ -577,6 +577,23 @@ class CatalogService:
             raise first_error
         return added
 
+    def online_order_number(self, item_id: str) -> str:
+        """The order number of an online product, as the products listed while browsing or the
+        cached index give it; empty when they do not. No network."""
+        listed = [
+            *self._browsed.values(),
+            *(self._online_client.cached_index() or {}).values(),
+        ]
+        return next(
+            (
+                item.order_number
+                for items in listed
+                for item in items
+                if item.id == item_id
+            ),
+            "",
+        )
+
     def _offered_languages(self, catalog_item_ids: list[str]) -> list[str]:
         """The text languages of the given catalog items, as the cached index or the products
         listed while browsing give them."""

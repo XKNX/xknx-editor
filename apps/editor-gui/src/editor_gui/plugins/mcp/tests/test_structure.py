@@ -136,7 +136,11 @@ async def test_copy_and_remove_devices(tmp_path: Path) -> None:
         assert values() == ["1", "1"]
 
         removed = await _data(client, "project_remove_device", node_id=copies[0])
-        assert removed == {"status": "removed", "node_id": copies[0]}
+        assert removed == {
+            "status": "removed",
+            "node_id": copies[0],
+            "devices_with_loaded_key": [],
+        }
         assert len(project.devices) == 2
         await _data(client, "project_undo")
         assert len(project.devices) == 3
