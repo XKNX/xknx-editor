@@ -394,6 +394,59 @@ def test_queued_timeout_rechecks_completion_before_canceling(
         assert bus.cancelled()
 
 
+@pytest.mark.parametrize("unwind", [0.0, 5.0])
+@pytest.mark.parametrize(
+    ("asked", "reason"),
+    [
+        (
+            "serial_number_question",
+            "it was waiting for an answer: the device has the serial number 00FAD6B25D85, the "
+            "project 00FAE70AA822 (connection_answer_serial_number)",
+        ),
+        (
+            "full_download_question",
+            "it was waiting for an answer: whether to overwrite the application in the device "
+            "(connection_answer_overwrite)",
+        ),
+        ("answered", None),
+        (None, None),
+    ],
+)
+def test_a_timeout_names_the_question_nobody_answered(
+    tmp_path: Path, asked: str | None, reason: str | None, unwind: float
+) -> None:
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: bus)
+    item = QueueItem(1, "1.1.5", "Dimmer", DownloadScope.FULL, ended=Future())
+    queue.enqueue(item)
+    item.serial_number_asked = (
+        bytes.fromhex("00FAD6B25D85"),
+        bytes.fromhex("00FAE70AA822"),
+    )
+    question: Future[bool] = Future()
+    if asked == "full_download_question":
+        item.full_download_question = question
+    elif asked is not None:
+        item.serial_number_question = question
+    if asked == "answered":
+        question.set_result(True)
+
+    def cancel(canceled: QueueItem) -> None:
+        # The end of the download takes its question back.
+        queue.cancel_item(canceled)
+        item.full_download_question = item.serial_number_question = None
+
+    ctx.api.cancel_operation = cancel
+    with pytest.raises(ToolError) as raised:
+        wait_for_operation(ctx, item, 0, unwind=unwind)
+    ended = "the operation did not finish within 0 s and was canceled"
+    assert str(raised.value) == (f"{ended}; {reason}" if reason else ended)
+
+
 @pytest.mark.parametrize("sent", [True, False, None])
 def test_a_reset_that_was_sent_is_not_told_as_canceled(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sent: bool | None
