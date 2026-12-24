@@ -9,7 +9,7 @@ from xml.etree import ElementTree as ET
 import pytest
 from sqlalchemy.orm import Session
 
-from editor_gui import export_snapshot, main
+from editor_gui import export_snapshot, main, running_tasks
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.proj.core.project_store import StoreFormat
@@ -251,14 +251,22 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
     worker_thread = threading.Thread
     did_edit = False
 
-    def delayed_start(*, target, daemon):
+    def delayed_start(*, target, daemon, name):
         def edit_then_start():
             nonlocal did_edit
             project.edit_plugin_parameter(
                 current(project, nid), "powertool:0:function", "dim_rocker"
             )
             did_edit = True
-            return worker_thread(target=target, daemon=daemon)
+            # Exiting asks about it, by the name of what it writes.
+            (task,) = running_tasks.tasks()
+            name = {
+                "store": "store",
+                "archive": "archive.knxproj",
+                "local": "signed.knxproj",
+            }[mode]
+            assert task.asks and name in task.label
+            return worker_thread(target=target, daemon=daemon, name=name)
 
         worker = None
 
@@ -360,6 +368,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         _start_export(app, mode, tmp_path)
         app._myknx_thread.join(timeout=10)
         assert not app._myknx_thread.is_alive()
+        assert running_tasks.tasks() == []
         if fail:
             app._log.error.assert_called_once()
         else:

@@ -425,7 +425,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(change)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_dali_report(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -599,7 +599,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return result
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def connection_dali_program_configuration(
         revision: str,
         channel: int = 0,
@@ -724,7 +724,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def connection_dali_workspace(
         revision: str,
         action: str,
@@ -801,7 +801,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "has_backup": plan.expected is not None,
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_replace(
         revision: str,
         node_id: int | None = None,
@@ -852,7 +852,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _keep_scan(device, channel, scan, version)
         return scan_dict(device.node_id, channel, scan)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_restore(
         revision: str,
         node_id: int | None = None,
@@ -930,7 +930,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if e.slot in groups
         ]
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_dali_scan(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -960,7 +960,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _keep_scan(device, channel, scan, version)
         return scan_dict(device.node_id, channel, scan)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_dali_read_scenes(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1014,7 +1014,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ],
         }
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_dali_read_templates(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1096,7 +1096,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "templates": templates,
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_identify(
         action: IdentifyAction,
         node_id: int | None = None,
@@ -1168,7 +1168,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "group": group,
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_installation(
         installation: Installation,
         node_id: int | None = None,
@@ -1208,7 +1208,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _keep_scan(device, channel, scan, version)
         return scan_dict(device.node_id, channel, scan)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_program_groups(
         groups: list[dict[str, Any]],
         node_id: int | None = None,
@@ -1268,7 +1268,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "saved": saved,
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_dali_program_scenes(
         scenes: list[dict[str, Any]],
         node_id: int | None = None,
@@ -1350,7 +1350,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(f"device {device.node_id} has no individual address")
         return device
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_siemens_dali_scan(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1392,7 +1392,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             device.node_id, await_operation(service, future, timeout, "the DALI scan")
         )
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_siemens_dali_program(
         node_id: int | None = None,
         device_address: str | None = None,

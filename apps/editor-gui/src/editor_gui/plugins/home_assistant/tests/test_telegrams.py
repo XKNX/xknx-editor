@@ -67,6 +67,15 @@ def test_an_address_in_another_style() -> None:
         {"destination": "not an address"},
         {"timestamp": "yesterday"},
         {"source": None},
+        # Values no group telegram has.
+        {"payload": 64},
+        {"payload": -1},
+        {"payload": [256]},
+        {"payload": [-1]},
+        {"payload": [0] * 300},
+        # At the edge of what a date can be, in another time zone.
+        {"timestamp": "0001-01-01T00:00:00+14:00"},
+        {"timestamp": "9999-12-31T23:59:59-12:00"},
     ],
 )
 def test_a_telegram_that_cannot_be_rebuilt(changes: dict[str, Any]) -> None:
@@ -82,3 +91,8 @@ def test_the_connection_named_in_recordings() -> None:
     assert tunnel.connector == "IpTunneling"
     assert tunnel.port == 3671
     assert link_info(None).connector == "IpTunneling"
+
+
+@pytest.mark.parametrize("port", ["text", [], -1, 65536, float("inf"), True, None])
+def test_a_port_that_is_none_is_the_usual_one(port: object) -> None:
+    assert link_info({"type": "tunneling", "port": port}).port == 3671

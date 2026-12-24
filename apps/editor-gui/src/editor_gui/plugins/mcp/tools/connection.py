@@ -25,6 +25,7 @@ from editor_gui.plugins.mcp.context import (
     ProjectBusyError,
     make_tool,
     no_connection,
+    note_operation,
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
@@ -227,6 +228,7 @@ def wait_for_operation(
     is canceled (ToolError), unless it finishes within ``unwind`` s after that all the same (a
     master reset that was sent already). ``on_tick`` (if given) runs every poll interval while
     waiting, to push a progress update to the client."""
+    note_operation(item)
     assert item.ended is not None
     try:
         return _await_result(item.ended, timeout, on_tick)
@@ -265,7 +267,7 @@ def wait_for_operation(
                 raise ToolError(
                     f"the operation did not finish within {timeout} s and is being canceled, "
                     "but it may have reached the device already; see connection_operations "
-                    "for how it ends"
+                    f"(operation_id {item.operation_id}) for how it ends"
                 ) from exc
             # Failed: it ran to its end, but could not be recorded in the project.
             if last.state is not OperationState.CANCELED:
@@ -1230,7 +1232,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_program_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1500,7 +1502,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _for_target(target, record, completed=True)
         return programmed(result)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_evaluate_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1645,7 +1647,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_assign_individual_address(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1715,7 +1717,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         addresses = {str(a) for a in _await(future, timeout, "the read")}
         return {"addresses": sorted(addresses, key=address_order)}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_restart_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1738,7 +1740,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             _await(future, timeout, "the restart")
         return {"status": "restarted", "node_id": device.node_id}
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_master_reset_device(
         reset: MasterReset,
         node_id: int | None = None,

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import functools
 import sys
 from types import SimpleNamespace
 from typing import Any
@@ -11,14 +12,19 @@ import pytest
 
 from editor_gui import mac_open, main
 from editor_gui.main import KnxGuiApp
+from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 
 
 def _app(*, started: bool, startup_file: str | None = None) -> SimpleNamespace:
+    warned: list[str] = []
     return SimpleNamespace(
+        warned=warned,
+        _warn_toast=warned.append,
         _session_started=started,
         startup_file=startup_file,
         _finder_file=None,
+        _file_told_waiting=None,
         _editor_requests=collections.deque[dict[str, Any]](),
     )
 
@@ -54,12 +60,17 @@ class _Frames:
         self.app._do_open_project = lambda path, **options: self.opened.append(
             (path, options)
         )
-        self.app._finder_file_can_open = lambda: KnxGuiApp._finder_file_can_open(
-            self.app  # type: ignore[arg-type]
-        )
+        self.app._idle_frames = 0
+        self.app._ui_executor = SimpleNamespace(pending=False)
+        self.operations = False
+        self.app._operations_pending = lambda: self.operations
+        for name in ("_can_open_sent_file", "_tell_file_waits"):
+            method = getattr(KnxGuiApp, name)
+            setattr(self.app, name, functools.partial(method, self.app))
 
     def run(self, count: int = 1) -> None:
         for _ in range(count):
+            KnxGuiApp._count_idle_frames(self.app)  # type: ignore[arg-type]
             KnxGuiApp._handle_editor_requests(self.app)  # type: ignore[arg-type]
 
     @property
@@ -176,6 +187,22 @@ def test_of_two_projects_opened_one_after_the_other_the_last_is_opened(
     frames.popup = False
     frames.run(3)
     assert frames.files == ["/b.xknx"]
+    # The one it replaced is named.
+    assert frames.app.warned == [S.FILES_NOT_OPENED.format(names="a.xknx")]
+
+
+def test_a_project_from_the_finder_waits_for_bus_operations_and_says_so_once(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    frames = _Frames(monkeypatch)
+    frames.operations = True
+    _open(frames.app, ["/Haus.xknx"])
+    frames.run(5)
+    assert frames.opened == []
+    assert frames.app.warned == [S.FILE_WAITS_FOR_BUS.format(name="Haus.xknx")]
+    frames.operations = False
+    frames.run()
+    assert frames.files == ["/Haus.xknx"]
 
 
 @pytest.mark.parametrize("started", [False, True])
@@ -186,6 +213,7 @@ def test_of_several_files_the_first_is_opened(started: bool):
     assert (app.startup_file, app._finder_file) == (
         (None, "/a.xknx") if started else ("/a.xknx", None)
     )
+    assert app.warned == [S.FILES_NOT_OPENED.format(names="b.xknx")]
 
 
 @pytest.mark.parametrize("started", [False, True])

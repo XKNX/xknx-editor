@@ -1,8 +1,8 @@
 """Touch input of the browser UI: a finger works like the mouse where that fits, and like on a
 touch screen where the mouse has nothing alike.
 
-- A tap clicks. What its press opens under the finger (a submenu at the screen's edge, a
-  drop-down list) is not clicked by its release.
+- A tap clicks. What the finger or its press opens under it (a submenu at the screen's edge, a
+  drop-down list) is not clicked.
 - A swipe scrolls the list or panel under the finger, with momentum, in the direction it
   started in (up and down, or sideways); sideways on a tab bar it moves the tabs. Where nothing
   scrolls that way, or the finger is on a scroll bar, a window's title or something that shows a
@@ -104,6 +104,8 @@ class TouchGestures:
         self._start = (0.0, 0.0)
         self._last = (0.0, 0.0)
         self._down_frame = -1
+        # The window the finger touched, as soon as the frame after it tells.
+        self._touched: int | None = None
         self._target: str | None = None
         # The direction a swipe scrolls in: up and down, else sideways.
         self._vertical = True
@@ -123,12 +125,15 @@ class TouchGestures:
         return self._state != "idle" or self._flinging or self._tap is not None
 
     def needs_frame(self, event: dict[str, Any]) -> bool:
-        """Whether ``event`` has to wait for the next frame: whether a swipe scrolls depends on
-        what is under the finger, which the frame after it touched shows."""
+        """Whether ``event`` has to wait for the next frame: whether a swipe scrolls, and what a
+        tap clicks, depends on what is under the finger, which the frame after it touched shows.
+        """
         return (
             self._state == "touched"
-            and event.get("p") == "move"
-            and self._beyond_slop(event)
+            and (
+                event.get("p") == "up"
+                or (event.get("p") == "move" and self._beyond_slop(event))
+            )
             and self._ui.frame() <= self._down_frame
         )
 
@@ -150,6 +155,7 @@ class TouchGestures:
             self._start = self._last = (x, y)
             ui.move(x, y)
             self._down_frame = ui.frame()
+            self._touched = None
             return
         if phase == "move":
             if self._state == "touched" and self._beyond_slop(event):
@@ -190,9 +196,15 @@ class TouchGestures:
             return
         if phase == "up":
             if self._state == "touched":
-                # Released once it is clear what the press opened (see step).
-                ui.button(0, True)
-                self._tap = (ui.frame(), ui.pointer_window())
+                window = ui.pointer_window()
+                if self._touched is not None and window != self._touched:
+                    # Touching it was enough to open something over it (a submenu): the tap is
+                    # done, and must not click what is under the finger now.
+                    ui.leave()
+                else:
+                    # Released once it is clear what the press opened (see step).
+                    ui.button(0, True)
+                    self._tap = (ui.frame(), window)
             elif self._state == "hold":
                 # A long press: the right button.
                 ui.button(1, True)
@@ -225,6 +237,12 @@ class TouchGestures:
     def step(self, now: float) -> None:
         """Once per frame (``now`` in seconds, any clock): release a tap, scroll by the finger's
         movement, or let the content move on after a swipe."""
+        if (
+            self._state == "touched"
+            and self._touched is None
+            and self._ui.frame() > self._down_frame
+        ):
+            self._touched = self._ui.pointer_window()
         if self._tap is not None:
             pressed, window = self._tap
             if self._ui.frame() >= pressed + _TAP_RELEASE_FRAMES:
@@ -430,7 +448,11 @@ class ImGuiTouchUi:
         # The bindings type it as non-optional, but it can be None.
         if window is None:  # pyright: ignore[reportUnnecessaryComparison]
             return 0
-        return window.root_window.id_
+        # A submenu is a window of its own here, for imgui it is a child of the menu it is in.
+        child, menu = imgui.WindowFlags_.child_window, imgui.WindowFlags_.child_menu
+        while window.flags & child and not window.flags & menu:
+            window = window.parent_window
+        return window.id_
 
     def scroll(self, target: str, dx: float, dy: float) -> bool:
         internal = imgui.internal

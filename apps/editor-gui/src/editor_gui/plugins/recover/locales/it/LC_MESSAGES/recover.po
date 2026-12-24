@@ -291,3 +291,42 @@ msgstr "%(name)s è il progetto aperto e non viene sostituito. Scegliere un altr
 
 msgid "The project could not be created: %(error)s"
 msgstr "Impossibile creare il progetto: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Recuperato (parti non lette)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Impossibile leggere: %(what)s"
+
+msgid "group addresses"
+msgstr "indirizzi di gruppo"
+
+msgid "links of the group objects"
+msgstr "collegamenti degli oggetti di comunicazione"
+
+msgid "flags of the group objects"
+msgstr "flag degli oggetti di comunicazione"
+
+msgid "settings in memory area %(name)s"
+msgstr "impostazioni nell’area di memoria %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "impostazioni nella proprietà %(property)s dell’oggetto %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "impostazioni nella proprietà %(property)s del tipo di oggetto %(type)s, n. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (in parte)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d altra parte"
+msgstr[1] "%(count)d di altre parti"
+msgstr[2] "%(count)d altre parti"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d dispositivo è stato aggiunto senza le parti che non è stato possibile leggere; sono indicate nella colonna «Risultato»."
+msgstr[1] "%(count)d di dispositivi sono stati aggiunti senza le parti che non è stato possibile leggere; sono indicate nella colonna «Risultato»."
+msgstr[2] "%(count)d dispositivi sono stati aggiunti senza le parti che non è stato possibile leggere; sono indicate nella colonna «Risultato»."
