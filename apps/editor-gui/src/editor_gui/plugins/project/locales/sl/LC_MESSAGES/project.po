@@ -4053,6 +4053,30 @@ msgstr "Celotna privzeta knjižnica ni priložena temu projektu."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekt se je med izbiro knjižnice spremenil. Uvozi jo znova."
 
+msgid "This is not an MDT device."
+msgstr "To ni naprava MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Naprava na tem naslovu ni proizvod podjetja MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Naprava se je med branjem spremenila. Preberite jo znova."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Ta naprava ne posreduje svoje identitete strojne/programske opreme."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Naprava je odgovorila z neveljavno identiteto strojne/programske opreme."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Naprava se je nehala odzivati, preden je bila prebrana njena identiteta strojne/programske opreme. Preberite jo znova."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalog vdelane programske opreme, shranjen v projektu, je poškodovan. Dokler ga znova ne uvozite, se uporablja katalog urejevalnika."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Ta datoteka ne vsebuje veljavnega kataloga vdelane programske opreme. Izberite MDT Firmware Update .etsapp ali Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Preberi simbole iz naprave"
 
@@ -4109,6 +4133,9 @@ msgstr "Ni določeno"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Primerja identiteto strojne/programske opreme naprave s tem katalogom. Ne namešča vdelane programske opreme. Uvoz kataloga: MDT Firmware Update .etsapp ali Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Odgovoril je drug izdelek: naprava sporoča {reported}, v projektu je {product}. Preverite fizični naslov in izdelek."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identitete strojne/programske opreme ni bilo mogoče določiti. Preberite napravo, da preverite združljivost."

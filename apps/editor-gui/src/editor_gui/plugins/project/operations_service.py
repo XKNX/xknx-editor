@@ -940,7 +940,10 @@ class OperationsService:
             IncompatibleMaskVersion,
         )
         from xknxeditor.download.timeouts import confirmation_timed_out
+        from xknxeditor.vendor.mdt.firmware import NotMdtDevice
 
+        if isinstance(error, NotMdtDevice):
+            return S.MDT_FIRMWARE_OTHER_MANUFACTURER
         if isinstance(error, DeviceCertificateRequired):
             return S.DEVICE_CERTIFICATE_REQUIRED
         if isinstance(error, DifferentProgramLoaded):

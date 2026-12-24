@@ -3904,6 +3904,30 @@ msgstr "Hele standardbiblioteket er ikke vedlagt dette prosjektet."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Prosjektet ble endret mens biblioteket ble valgt. Importer det på nytt."
 
+msgid "This is not an MDT device."
+msgstr "Dette er ikke en MDT-enhet."
+
+msgid "The device at this address is not from MDT."
+msgstr "Enheten på denne adressen er ikke fra MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Enheten ble endret under lesingen. Les den på nytt."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Denne enheten oppgir ikke maskinvare-/programvareidentiteten sin."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Enheten svarte med en ugyldig maskinvare-/programvareidentitet."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Enheten sluttet å svare før maskinvare-/programvareidentiteten var lest. Les den på nytt."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Fastvarekatalogen som er lagret i prosjektet, er skadet. Editorens egen brukes til en ny importeres."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Denne filen inneholder ingen gyldig fastvarekatalog. Velg MDT Firmware Update .etsapp eller Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Les symboler fra enheten"
 
@@ -3960,6 +3984,9 @@ msgstr "Ikke fastslått"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Sammenligner enhetens maskinvare-/programvareidentitet med denne katalogen. Installerer ikke fastvare. Katalogimport: MDT Firmware Update .etsapp eller Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Et annet produkt svarte: enheten melder {reported}, prosjektet har {product}. Kontroller den individuelle adressen og produktet."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Maskinvare-/programvareidentiteten kunne ikke fastslås. Les enheten for å kontrollere kompatibiliteten."

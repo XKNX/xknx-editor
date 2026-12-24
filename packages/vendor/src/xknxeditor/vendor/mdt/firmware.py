@@ -6,12 +6,13 @@ import base64
 import binascii
 import json
 import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from functools import lru_cache
 from importlib.resources import files
 from io import BytesIO
-from typing import Protocol
+from typing import Literal, Protocol
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -23,6 +24,18 @@ from .symbols import ARCHIVE_ERRORS
 
 MAX_ARCHIVE_SIZE = 128 * 1024 * 1024
 MAX_CATALOG_SIZE = 2 * 1024 * 1024
+
+
+# Why a device's identity is missing: it does not have it, answered with something else, or did
+# not answer (any more).
+IdentityProblem = Literal["unavailable", "invalid", "unanswered"]
+
+
+class NotMdtDevice(ValueError):
+    """The device that answered is not from MDT."""
+
+    def __init__(self) -> None:
+        super().__init__("Device does not report MDT manufacturer 0083")
 
 
 @dataclass(frozen=True)
@@ -48,7 +61,9 @@ class FirmwareInfo:
     hardware_type: bytes | None
     version_property: bytes | None
     bsl_info: bytes | None = None
+    # What went wrong while the identity was read, for the log; and what that means.
     identity_error: str | None = None
+    identity_problem: IdentityProblem | None = None
 
     @property
     def bootloader(self) -> BootloaderInfo | None:
@@ -78,6 +93,30 @@ def installed_version(order_info: bytes | None, version: bytes | None) -> str | 
         text = f"{order_info[9] >> 4}.{order_info[9] & 15}"
         beta = order_info[8] == 11
     return text + ("-beta" if beta else "")
+
+
+def reported_product(order_info: bytes | None) -> str | None:
+    """The middle part of the order number the device names, e.g. "0424R" for AKD-0424R.02.
+
+    The order information of the two devices known (AKD-0424R.02, AKH-0800) is a code of the
+    family, that part filled up with FFh to six bytes, the hardware version and two bytes with
+    the firmware version. Only this form with four digits is taken; nothing is known about how
+    products with other names fill it."""
+    if order_info is None or len(order_info) != 10:
+        return None
+    match = re.fullmatch(
+        rb"[^\x00\xff]([0-9]{4}[A-Z]{0,2})\xff*", order_info[:7], re.DOTALL
+    )
+    # The hardware version, not one more character of a text.
+    if match is None or not 1 <= order_info[7] < 0x20:
+        return None
+    return match[1].decode("ascii")
+
+
+def _middle_part(product: str) -> str | None:
+    """ "0424R" of the order number "AKD-0424R.02"."""
+    match = re.fullmatch(r"[A-Z]+[-_]([A-Z0-9]+)(?:\.\w+)?", product.strip().upper())
+    return match[1] if match else None
 
 
 class PropertyReader(Protocol):
@@ -114,27 +153,49 @@ async def read_bsl_info(reader: PropertyReader) -> bytes:
 
 
 async def read_firmware(reader: PropertyReader) -> FirmwareInfo:
-    """Read version properties and identity without enabling firmware programming."""
+    """Read version properties and identity without enabling firmware programming.
+
+    What the device does not have stays None. When it answers nothing at all after its
+    manufacturer, the connection is lost: that error is raised."""
     manufacturer = await reader.read_property(0, 12)
     if manufacturer != b"\x00\x83":
-        raise ValueError("Device does not report MDT manufacturer 0083")
+        raise NotMdtDevice
+
+    unanswered: XKNXException | None = None
+    answered = False
 
     async def optional(pid: int, size: int) -> bytes | None:
+        nonlocal answered, unanswered
         try:
             data = await reader.read_property(0, pid)
-        except (DownloadError, XKNXException):
+        except DownloadError:
+            answered = True
             return None
+        except XKNXException as exc:
+            unanswered = unanswered or exc
+            return None
+        answered = True
         return data if len(data) == size else None
 
     order = await optional(15, 10)
     version = await optional(25, 2) if order and order[8] == 0xFF else None
     hardware = await optional(78, 6)
     bsl_info = None
+    identity_problem: IdentityProblem | None = None
     identity_error = None
     try:
         bsl_info = await read_bsl_info(reader)
     except (DownloadError, XKNXException, ValueError) as exc:
-        identity_error = str(exc)
+        if unanswered is not None and not answered and isinstance(exc, XKNXException):
+            raise unanswered from exc
+        if isinstance(exc, XKNXException):
+            identity_problem = "unanswered"
+        elif isinstance(exc, DownloadError):
+            identity_problem = "unavailable"
+        else:
+            identity_problem = "invalid"
+        # A connection the device closed has an error without a text.
+        identity_error = str(exc) or type(exc).__name__
     return FirmwareInfo(
         131,
         installed_version(order, version),
@@ -143,6 +204,7 @@ async def read_firmware(reader: PropertyReader) -> FirmwareInfo:
         version,
         bsl_info,
         identity_error,
+        identity_problem,
     )
 
 
@@ -226,6 +288,34 @@ class FirmwareCatalog:
                 key=lambda r: version_key(r.version),
             )
         )
+
+    def names_other_product(
+        self, info: FirmwareInfo, product: str, same_hardware: Iterable[str] = ()
+    ) -> bool:
+        """Whether the device clearly names another product than ``product``.
+
+        ``same_hardware`` are further order numbers of the project's product. Neither the
+        family nor the hardware version is compared. False also when it is not clear."""
+        reported = reported_product(info.order_info)
+        own = _middle_part(product)
+        if reported is None or own is None:
+            return False
+        if reported == own or reported in map(_middle_part, same_hardware):
+            return False
+        if info.hardware_key is not None:
+            key = info.hardware_key.hex()
+            by_key = {
+                _middle_part(r.product) for r in self.releases if r.hardware_key == key
+            }
+            # The identity must not speak for the project's product, or for a third one.
+            if by_key and (own in by_key or reported not in by_key):
+                return False
+        if re.match(r"\d{4}(?!\d)", own) and own[:4] != reported[:4]:
+            return True
+        # Only letters differ, or the names are built differently: a variant, unless the
+        # catalog knows them as products of their own.
+        known = {_middle_part(r.product) for r in self.releases}
+        return reported in known and (own in known or own[:4] != reported[:4])
 
     def variants_for_product(
         self, product: str

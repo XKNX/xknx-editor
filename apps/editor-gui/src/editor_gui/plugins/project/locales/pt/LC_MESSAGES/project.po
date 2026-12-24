@@ -3970,6 +3970,30 @@ msgstr "A biblioteca predefinida completa não está anexada a este projeto."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "O projeto mudou durante a escolha da biblioteca. Importe-a novamente."
 
+msgid "This is not an MDT device."
+msgstr "Este não é um dispositivo MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "O dispositivo neste endereço não é da MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "O dispositivo mudou durante a leitura. Leia-o novamente."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Este dispositivo não fornece a sua identificação de hardware/software."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "O dispositivo respondeu com uma identificação de hardware/software inválida."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "O dispositivo deixou de responder antes de a sua identificação de hardware/software ser lida. Leia-o novamente."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "O catálogo de firmware guardado no projeto está danificado. É usado o do editor até que um seja importado novamente."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Este ficheiro não contém um catálogo de firmware válido. Escolha o ficheiro .etsapp do MDT Firmware Update ou Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Ler símbolos do dispositivo"
 
@@ -4026,6 +4050,9 @@ msgstr "Não determinada"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Compara a identificação de hardware/software do dispositivo com este catálogo. Não instala firmware. Importar catálogo: MDT Firmware Update .etsapp ou Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Respondeu outro produto: o dispositivo indica {reported}, o projeto tem {product}. Verifique o endereço individual e o produto."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Não foi possível determinar a identificação de hardware/software. Leia o dispositivo para verificar a compatibilidade."

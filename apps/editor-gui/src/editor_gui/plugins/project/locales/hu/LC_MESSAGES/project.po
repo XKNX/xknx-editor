@@ -3931,6 +3931,30 @@ msgstr "A teljes alapértelmezett könyvtár nincs a projekthez csatolva."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "A projekt megváltozott a könyvtár kiválasztása közben. Importáld újra."
 
+msgid "This is not an MDT device."
+msgstr "Ez nem MDT-eszköz."
+
+msgid "The device at this address is not from MDT."
+msgstr "Az ezen a címen lévő eszköz nem az MDT gyártmánya."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Az eszköz megváltozott a beolvasás közben. Olvassa be újra."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Ez az eszköz nem adja meg a hardver-/szoftverazonosítóját."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Az eszköz érvénytelen hardver-/szoftverazonosítóval válaszolt."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Az eszköz nem válaszolt tovább, mielőtt a hardver-/szoftverazonosítója beolvasásra került volna. Olvassa be újra."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "A projektben tárolt firmware-katalógus sérült. A szerkesztő saját katalógusa van használatban, amíg újra nem importál egyet."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Ez a fájl nem tartalmaz érvényes firmware-katalógust. Válassza az MDT Firmware Update .etsapp vagy a Firmware.zip fájlt."
+
 msgid "Read Symbols from Device"
 msgstr "Szimbólumok olvasása az eszközről"
 
@@ -3987,6 +4011,9 @@ msgstr "Nincs meghatározva"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Összehasonlítja az eszköz hardver-/szoftverazonosítóját ezzel a katalógussal. Nem telepít firmware-t. Katalógusimport: MDT Firmware Update .etsapp vagy Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Másik termék válaszolt: az eszköz ezt jelenti: {reported}, a projektben ez szerepel: {product}. Ellenőrizze a fizikai címet és a terméket."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "A hardver-/szoftverazonosító nem határozható meg. Olvassa be az eszközt a kompatibilitás ellenőrzéséhez."

@@ -2,13 +2,19 @@ name: PR title lint
 
 on:
   pull_request:
-    types: [opened, edited, synchronize]
+    types: [opened, edited, synchronize, reopened, closed]
+
+# As in ci.yml: only the newest run of a pull request, and none any more once it is closed.
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   pull-requests: read
 
 jobs:
   lint-pr-title:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: amannn/action-semantic-pull-request@e32d7e603df1aa1ba07e981f2a23455dee596825 # v5
