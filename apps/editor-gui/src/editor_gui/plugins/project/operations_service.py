@@ -43,7 +43,6 @@ from editor_gui.plugins.project.program_queue import (
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
-from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -895,11 +894,15 @@ class OperationsService:
             serial_number,
             taken_over=True,
             has_address=has_address,
-            # Reached with the loaded key it holds that one. Any other loaded key belongs to the
-            # device with the number before.
-            same_device=keys is not None and keys.loaded_tool_key == key,
+            # Reached with a key the project's device may hold it is that one. Else a loaded key
+            # belongs to the device with the number before.
+            same_device=keys is not None and key in keys.held,
         )
-        if key is not None and keys is not None and keys.tool_key == key:
+        if (
+            key is not None
+            and keys is not None
+            and key in (keys.tool_key, *keys.unconfirmed)
+        ):
             self._api.project.set_tool_key_loaded(device, key)
         self.program_queue.enqueue(
             QueueItem(
@@ -940,7 +943,10 @@ class OperationsService:
             IncompatibleMaskVersion,
         )
         from xknxeditor.download.timeouts import confirmation_timed_out
+        from xknxeditor.vendor.mdt.firmware import NotMdtDevice
 
+        if isinstance(error, NotMdtDevice):
+            return S.MDT_FIRMWARE_OTHER_MANUFACTURER
         if isinstance(error, DeviceCertificateRequired):
             return S.DEVICE_CERTIFICATE_REQUIRED
         if isinstance(error, DifferentProgramLoaded):
@@ -1552,17 +1558,32 @@ class OperationsService:
             )
 
     def _record_cut_download(self) -> None:
+        """Record the running download as one that ended here. It goes on without the project, so
+        whether the device takes a new Tool Key is open. One that has ended just now is recorded
+        with its result."""
+        from concurrent.futures import Future
+
+        from xknxeditor.download.errors import PartialDownloadError
+
         item = self.program_queue.current
-        if item is not None and item.finish_download is not None and not item.test:
-            try:
-                self._record_interrupted(item, getattr(item.scope, "value", "full"))
-            except ProjectWriteError as exc:
-                # The project still has to close.
-                self._api.log.warning(
-                    "interrupted download not recorded",
-                    plugin="project",
-                    error=str(exc),
-                )
+        if item is None or item.finish_download is None or item.test:
+            return
+        ended = item.future
+        if ended is not None and ended.done():
+            finish, item.finish_download = item.finish_download, None
+        else:
+            finish = item.finish_download
+            ended = Future[Any]()
+            ended.set_exception(
+                PartialDownloadError("the project was closed", tool_key_sent=True)
+            )
+        try:
+            finish(ended)
+        except Exception as exc:
+            # The project still has to close.
+            self._api.log.warning(
+                "download not recorded", plugin="project", error=str(exc)
+            )
 
     def _find_ip_after_download(self, node_id: int) -> None:
         """Look for a downloaded IP device on the network when its address is assigned
@@ -1602,6 +1623,12 @@ class OperationsService:
         from xknxeditor.download.scope import PartialDownload
 
         if item.scope is None:
+            return None
+        # An MCP client previews its edits with the test, before it downloads them.
+        if item.origin is None and (
+            refusal := self._api.project.test_programming_refusal(item.node_id)
+        ):
+            item.message = refusal
             return None
         label = device_label(device)
         view = TestView(
@@ -1663,10 +1690,11 @@ class OperationsService:
 
     def _changed_since_test(self, item: QueueItem) -> Callable[[], bool]:
         """Whether the result of the test ``item`` may be outdated, asked in every frame its
-        window is open: the project was edited or closed, or the device written to. A test only
-        starts in a project without edits."""
+        window is open: the project was edited since the test started or closed, or the device
+        written to."""
         project = self._api.project
         generation = project.download_generation
+        tested = project.edits()
         revision: int | None = None
         edited = written = False
 
@@ -1677,7 +1705,7 @@ class OperationsService:
             # Compares the whole history: only after a change, and not while a save holds the
             # project (it has no state key then, and would tell no edits).
             if project.revision != revision and project.state_key():
-                revision, edited = project.revision, project.edited_since_open()
+                revision, edited = project.revision, project.edits() != tested
             queue = self.program_queue
             # Kept: the history can be cleared.
             written = written or any(

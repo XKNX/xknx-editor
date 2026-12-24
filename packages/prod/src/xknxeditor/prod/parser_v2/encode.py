@@ -19,9 +19,15 @@ from collections.abc import (
     Sequence,
 )
 from functools import lru_cache
+from itertools import accumulate
 from typing import NamedTuple
 
-from xknxeditor.namespaces.intermediate import ApplicationProgram, ModuleDef
+from xknxeditor.namespaces.intermediate import (
+    ApplicationProgram,
+    Module,
+    ModuleDef,
+    Repeat,
+)
 from xknxeditor.namespaces.intermediate.application_program_static_t_parameters_parameter import (
     ApplicationProgramStaticParametersParameter,
 )
@@ -1424,6 +1430,9 @@ def _collect_scope_writes(
         members = [up for up in item.parameter if up.id in referenced]
         if any(up.id in values for up in item.parameter):
             _collect_union(item, values, ms, target, gated=True, ranks=ranks)
+            hidden = [up for up in members if up.id not in values]
+            if hidden and keep:
+                _collect_kept(item, ms, target, hidden)
         elif members and defaults:
             _collect_union(item, {}, ms, target)
         elif members and keep:
@@ -1520,7 +1529,8 @@ def collect_writes(
     """Gather every parameter write into a Writes bundle, split into mem and prop.
 
     With ``inactive_ranges``, an application downloading invisible parameters as
-    ``Background`` also yields the ranges of inactive parameters, marked ``keep``.
+    ``Background`` also yields the ranges of inactive parameters, marked ``keep``, those
+    of union members hidden beside a shown one included.
     Without ``modules`` those of the module instances are left out.
     """
     out = Writes()
@@ -1574,6 +1584,9 @@ def collect_writes(
                 gated=active_ids is not None,
                 ranks=ranks,
             )
+            hidden = [up for up in members if up.id not in overrides]
+            if hidden and active_ids is not None:
+                _collect_kept(item, None, target, hidden)
 
         if state is None or ranks is None:
             for item in s.parameters.choice:
@@ -1906,6 +1919,173 @@ class WrittenField(NamedTuple):
         return (w.object_index, w.object_type, w.property_id, w.occurrence)
 
 
+def _placed_modules(dynamic: object) -> Iterator[tuple[Module, bool]]:
+    """Every Module the tree ``dynamic`` can place, whatever is selected, and whether that
+    depends on a parameter (a choose, or a Repeat with a parameter for its count)."""
+    walking: list[tuple[object, bool]] = [(dynamic, False)]
+    while walking:
+        elem, selected = walking.pop()
+        if isinstance(elem, Module):
+            yield elem, selected
+            continue
+        for when in getattr(elem, "when", None) or ():
+            walking.extend((child, True) for child in when.choice)
+        selected = selected or (
+            isinstance(elem, Repeat) and bool(elem.parameter_ref_id)
+        )
+        walking.extend(
+            (child, selected) for child in getattr(elem, "choice", None) or ()
+        )
+
+
+class SharedPlaces:
+    """Which places in memory and in properties an application can store several parameters at:
+    the members of a union, and parameters or modules it uses instead of one another without a
+    union. Worked out from every module the application can place, with the offsets its
+    arguments give; the same parameter of two instances at one place counts as one.
+
+    An address an Allocator gives depends on the modules placed before. Where different
+    modules take theirs from one Allocator, not all of them always, every parameter placed by
+    it counts as shared."""
+
+    def __init__(self, app: ApplicationProgram, idx: ApplicationIndexer) -> None:
+        self._idx = idx
+        users: dict[str, set[str]] = {}
+        selected: set[str] = set()
+        trees = [app.dynamic, *(md.dynamic for md in idx.module_defs.values())]
+        for tree in trees:
+            for module, depends in _placed_modules(tree):
+                for arg in module.choice:
+                    if isinstance(arg, ModuleNumericArg) and arg.allocator_ref_id:
+                        users.setdefault(arg.allocator_ref_id, set()).add(module.ref_id)
+                        if depends:
+                            selected.add(arg.allocator_ref_id)
+        self._mixed = {a for a in selected if len(users[a]) > 1}
+        # The parameters at an address of such an Allocator.
+        self._allocated: set[str] = set()
+        # By address space the first and the end bit of each parameter's fields, with its id.
+        self._fields: dict[object, set[tuple[int, int, str]]] = {}
+        referenced = _refs_of_parameters(idx)
+        own = Writes()
+        if app.static.parameters is not None:
+            for item in app.static.parameters.choice:
+                if isinstance(item, ApplicationProgramStaticParametersParameter):
+                    _collect_param(item, {}, None, own)
+                else:
+                    _collect_union(
+                        item, {up.id: up.value for up in item.parameter}, None, own
+                    )
+        self._add(own, referenced)
+        placed: set[tuple[object, ...]] = set()
+        # The trees with the numeric arguments of the module they are in: the value, None when
+        # it is not known, and whether an Allocator in ``_mixed`` gives it.
+        walking: list[tuple[object, dict[str, tuple[int | None, bool]]]] = [
+            (app.dynamic, {})
+        ]
+        while walking:
+            tree, outer = walking.pop()
+            for module, _depends in _placed_modules(tree):
+                arguments = {
+                    arg.ref_id: self._argument(arg, outer)
+                    for arg in module.choice
+                    if isinstance(arg, ModuleNumericArg)
+                }
+                key = (module.ref_id, *sorted(arguments.items(), key=lambda a: a[0]))
+                md = idx.module_defs.get(module.ref_id)
+                if md is None or key in placed:
+                    continue
+                placed.add(key)
+                self._place(md, arguments, referenced)
+                walking.append((md.dynamic, arguments))
+        self._sorted = {space: sorted(fields) for space, fields in self._fields.items()}
+        self._reach = {
+            space: list(accumulate((end for _, end, _ in fields), max))
+            for space, fields in self._sorted.items()
+        }
+
+    def _argument(
+        self, arg: ModuleNumericArg, outer: Mapping[str, tuple[int | None, bool]]
+    ) -> tuple[int | None, bool]:
+        base, mixed = (
+            outer.get(arg.base_value, (0, False))
+            if arg.base_value is not None
+            else (0, False)
+        )
+        if arg.allocator_ref_id is not None:
+            return None, mixed or arg.allocator_ref_id in self._mixed
+        return (None if base is None else (arg.value or 0) + base), mixed
+
+    def _place(
+        self,
+        md: ModuleDef,
+        arguments: Mapping[str, tuple[int | None, bool]],
+        referenced: Mapping[str, list[str]],
+    ) -> None:
+        if md.static.parameters is None:
+            return
+        scope = ModuleState(
+            md.id,
+            {
+                ref_id: ModuleNumericArg(ref_id=ref_id, value=value)
+                for ref_id, (value, _mixed) in arguments.items()
+            },
+            ref_id=md.id,
+        )
+        mixed = {ref_id for ref_id, (_value, by_mixed) in arguments.items() if by_mixed}
+        writes = Writes()
+        for item in md.static.parameters.choice:
+            parameter = isinstance(item, ModuleDefStaticParametersParameter)
+            if getattr(item.choice, "base_offset", None) in mixed:
+                self._allocated.update(
+                    [item.id] if parameter else (up.id for up in item.parameter)
+                )
+            elif parameter:
+                _collect_param(item, {}, scope, writes)
+            else:
+                members = {up.id: up.value for up in item.parameter}
+                _collect_union(item, members, scope, writes)
+        self._add(writes, referenced)
+
+    def _add(self, writes: Writes, referenced: Mapping[str, list[str]]) -> None:
+        for w in (*writes.mem, *writes.prop):
+            pt = self._idx.parameter_types.get(w.parameter_type)
+            in_memory = isinstance(w, MemWrite)
+            size = (
+                type_size_in_bit(pt.choice, for_property=not in_memory)
+                if pt is not None
+                else None
+            )
+            if not size or w.param_id not in referenced:
+                continue
+            start = w.offset * 8 + w.bit_offset
+            self._fields.setdefault(_space_of(w), set()).add(
+                (start, start + size, w.param_id)
+            )
+
+    def shared(self, field: WrittenField) -> bool:
+        """Whether another parameter can be stored over bits of ``field``."""
+        own = field.write.param_id
+        if own in self._allocated:
+            return True
+        space = _space_of(field.write)
+        fields, reach = self._sorted.get(space, []), self._reach.get(space, [])
+        start, end = field.start_bit, field.start_bit + field.size_in_bit
+        at = bisect_left(fields, (end,)) - 1
+        while at >= 0 and reach[at] > start:
+            _first, last, other = fields[at]
+            if last > start and other != own:
+                return True
+            at -= 1
+        return False
+
+
+def _space_of(w: MemWrite | PropWrite) -> object:
+    """The address space ``w`` writes to: its code segment, or its property."""
+    if isinstance(w, MemWrite):
+        return w.seg_id
+    return (w.object_index, w.object_type, w.property_id, w.occurrence)
+
+
 class WrittenFields:
     """Every field a download writes a parameter's value to, in the order it writes them (where
     fields share bits, the later one holds them), and what tells the value of bits read from
@@ -1919,6 +2099,7 @@ class WrittenFields:
         state: GlobalState,
         text_encoding: str | None = None,
     ) -> None:
+        self._app = app
         self._idx = idx
         self._little_endian = _program_little_endian(app)
         self._text_encoding = text_encoding or text_parameter_encoding(app)
@@ -2017,11 +2198,13 @@ class WrittenFields:
         return width is not None and width <= field.written_bits
 
     def shares_memory(self, field: WrittenField) -> bool:
-        """Whether other settings are stored at the same place (a union's member): a device set
-        up otherwise holds another setting's value there."""
-        return isinstance(
-            self._idx.parameters.get(field.write.param_id), UnionParameter
-        )
+        """Whether the application can store other settings at the same place (see
+        :class:`SharedPlaces`): a device set up otherwise holds another setting's value
+        there."""
+        places = self._idx.shared_places
+        if places is None:
+            places = self._idx.shared_places = SharedPlaces(self._app, self._idx)
+        return places.shared(field)
 
     def ui_parameter(self, field: WrittenField) -> UiParameter:
         """The parameter of ``field`` as the parameter view would show it, for one it does not

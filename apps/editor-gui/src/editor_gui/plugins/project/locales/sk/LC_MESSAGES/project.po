@@ -426,8 +426,11 @@ msgstr "Línia {number} odstránená"
 msgid "Line: {old} -> {new}"
 msgstr "Línia: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nedá sa spustiť: projekt bol od otvorenia zmenený a nemusí už zodpovedať zariadeniu. Vráťte zmeny tejto relácie alebo projekt znova otvorte."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nedá sa spustiť: projekt bol od otvorenia zmenený a toto zariadenie ešte čaká na naprogramovanie. Naprogramujte ho, vráťte späť zmeny tejto relácie alebo projekt znova otvorte."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nedá sa spustiť: niektorá zmena od otvorenia projektu sa môže týkať tohto zariadenia, hoci nie je označené ako čakajúce na naprogramovanie. Vykonajte úplné nahratie, vráťte späť zmeny tejto relácie alebo projekt znova otvorte."
 
 msgid "Duplicate"
 msgstr "Duplikovať"
@@ -4043,6 +4046,30 @@ msgstr "K tomuto projektu nie je pripojená úplná predvolená knižnica."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekt sa počas výberu knižnice zmenil. Importujte ju znova."
 
+msgid "This is not an MDT device."
+msgstr "Toto nie je zariadenie MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Zariadenie na tejto adrese nie je od spoločnosti MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Zariadenie sa počas čítania zmenilo. Načítajte ho znova."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Toto zariadenie neposkytuje svoju identitu hardvéru/softvéru."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Zariadenie odpovedalo neplatnou identitou hardvéru/softvéru."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Zariadenie prestalo odpovedať skôr, než sa načítala jeho identita hardvéru/softvéru. Načítajte ho znova."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalóg firmvéru uložený v projekte je poškodený. Kým sa znova neimportuje, použije sa katalóg editora."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Tento súbor neobsahuje platný katalóg firmvéru. Vyberte MDT Firmware Update .etsapp alebo Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Načítať symboly zo zariadenia"
 
@@ -4099,6 +4126,9 @@ msgstr "Neurčené"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Porovná identitu hardvéru/softvéru zariadenia s týmto katalógom. Neinštaluje firmvér. Import katalógu: MDT Firmware Update .etsapp alebo Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Odpovedal iný produkt: zariadenie hlási {reported}, v projekte je {product}. Skontrolujte individuálnu adresu a produkt."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identitu hardvéru/softvéru sa nepodarilo určiť. Načítajte zariadenie na overenie kompatibility."
@@ -6059,3 +6089,57 @@ msgstr "Prepojené: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, ktoré už majú spoločnú skupinovú adresu, sa vynechajú, ak nezadáte novú."
+
+msgid "Suggest Functions…"
+msgstr "Navrhnúť funkcie…"
+
+msgid "Suggest Functions"
+msgstr "Navrhnúť funkcie"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Svetlá a žalúzie nájdené v skupinových adresách prepojených s akčnými členmi. Zásuvka tu vyzerá ako svetlo: zmeňte jej typ."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nenašlo sa žiadne svetlo ani žalúzia, ktoré by ešte neboli vo funkcii."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Najprv pridajte miestnosti budovy: každá funkcia je v niektorej z nich."
+
+msgid "Searching for lights and blinds…"
+msgstr "Hľadajú sa svetlá a žalúzie…"
+
+msgid "The search failed: {error}"
+msgstr "Hľadanie zlyhalo: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrovať návrhy…"
+
+msgid "Choose a room"
+msgstr "Vyberte miestnosť"
+
+msgid "Choose a room: {rooms}"
+msgstr "Vyberte miestnosť: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Možné miestnosti"
+
+msgid "Whole Building"
+msgstr "Celá budova"
+
+msgid "Selected Suggestions"
+msgstr "Vybrané návrhy"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kliknutím na návrh ho zmeníte. S klávesom {key} alebo Shift vyberiete viac návrhov a zmeníte ich spolu."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Klepnite na návrhy, ktoré chcete zmeniť. Viac návrhov sa zmení spolu."
+
+msgid "(different)"
+msgstr "(rôzne)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Vytvorí sa: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Bez miestnosti: {count}"

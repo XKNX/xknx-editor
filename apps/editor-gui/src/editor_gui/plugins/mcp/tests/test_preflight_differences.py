@@ -67,6 +67,7 @@ async def test_the_differences_with_both_values() -> None:
             "path": ["Channel A", "Switching"],
             "device_value": None,
             "device_text": "0xc8 (not a valid value)",
+            "reason": "invalid",
         },
         {
             **channel,

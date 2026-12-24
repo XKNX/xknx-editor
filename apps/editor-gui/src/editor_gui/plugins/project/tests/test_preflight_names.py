@@ -754,3 +754,33 @@ def test_a_link_of_an_object_whose_number_is_not_certain() -> None:
     rows, told = _link_differences(planned, device, project)
     assert not told
     assert rows == ()
+
+
+async def test_the_flags_of_an_object_linked_on_neither_side_are_told() -> None:
+    """The device has flags for an object the project does not use, and no link of it: another
+    link that differs does not tell it."""
+    mask = "MV-07B0"
+    device = t.device_with(mask)
+    bus = t.loaded(mask, t.image_of(device, _LINKS))
+    record = 0x3800 + 2 + 2 * (4 - 1)
+    assert (bus.memory[record], bus.memory[record + 1]) == (0, 0)
+    bus.memory[record] = 0x53
+    differences = await _on(mask, device, bus, _LINKS[:3])
+    assert len(differences.links) == 1
+    assert [(o.number, o.device) for o in differences.objects] == [(4, (0x53, 0))]
+
+
+def test_why_the_device_has_no_value() -> None:
+    parameter = UiParameter("R-1", "Label", "5", None)
+    reasons = {
+        (value, bits, partly): SettingDifference(
+            parameter, (), True, value, bits, "05", partly, False
+        ).reason
+        for value, bits, partly in (
+            ("7", "07", False),
+            (None, "c8", False),
+            (None, "07", True),
+            (None, "", False),
+        )
+    }
+    assert list(reasons.values()) == [None, "invalid", "partly", "not_read"]

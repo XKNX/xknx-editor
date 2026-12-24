@@ -8,6 +8,7 @@ from concurrent.futures import Future
 from typing import Any
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import (
@@ -21,7 +22,7 @@ from editor_gui.plugins.project.program_queue import (
     operations_pending,
 )
 from editor_gui.plugins.project.strings import S
-from xknxeditor.download.errors import PartialDownloadError
+from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.prod.script import ScriptAborted, ScriptError
@@ -323,6 +324,21 @@ def test_cancel_current_cancels_an_address_download() -> None:
     assert current.state is OperationState.CANCELED
     assert current.future is None
     assert h.queue.current is None
+
+
+def test_a_canceled_address_download_tells_of_the_device_left_in_programming_mode() -> (
+    None
+):
+    h = _Harness()
+    h.queue.enqueue(QueueItem(1, "1.1.1", "D1", scope=DownloadScope.INDIVIDUAL_ADDRESS))
+    current = h.queue.current
+    assert current is not None and current.future is not None
+    h.queue.cancel_current()
+    error = ProgrammingModeLeftOn("Canceled", IndividualAddress("1.1.9"))
+    current.future.set_exception(error)
+    assert current.state is OperationState.CANCELED
+    assert current.message == f"{S.OPERATION_CANCELED_BY_USER} {error}"
+    assert "1.1.9" in str(error)
 
 
 def test_a_canceled_download_ends_only_once_it_stopped() -> None:

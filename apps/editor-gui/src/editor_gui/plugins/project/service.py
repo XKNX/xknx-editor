@@ -15,7 +15,6 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from collections import Counter
 from collections.abc import (
     Callable,
     Collection,
@@ -26,7 +25,7 @@ from collections.abc import (
 )
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -132,7 +131,10 @@ from editor_gui.plugins.project.service_mixins.group_links import (
 from editor_gui.plugins.project.service_mixins.group_links import (
     GroupAddressInfo as GroupAddressInfo,
 )
-from editor_gui.plugins.project.service_mixins.group_links import GroupLinksMixin
+from editor_gui.plugins.project.service_mixins.group_links import (
+    GroupLinksMixin,
+    is_powerline,
+)
 from editor_gui.plugins.project.service_mixins.group_links import (
     SuggestedGroupAddresses as SuggestedGroupAddresses,
 )
@@ -217,6 +219,11 @@ from editor_gui.plugins.project.service_mixins.topology import (
 )
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.unlisted_edits import (
+    UnlistedEdit,
+    loaded_devices,
+    unlisted_edits,
+)
 from editor_gui.settings import config_dir
 from editor_gui.strings import S as APP_S
 from xknxeditor.catalog.core.hardware import FactoryData
@@ -262,7 +269,7 @@ from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
     TreeRow,
 )
-from xknxeditor.proj.core.ga_export import GaCsvExport
+from xknxeditor.proj.core.ga_export import GaCsvExport, NewGaProject
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -277,7 +284,7 @@ from xknxeditor.proj.core.medium import (
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 from xknxeditor.proj.core.product_data import Row
 from xknxeditor.proj.core.project_secrets import check_project_password
-from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS
+from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS, BinaryDataEntry
 from xknxeditor.proj.core.space_rules import SpaceRuleError
 
 if TYPE_CHECKING:
@@ -500,7 +507,8 @@ class _DeviceInputs:
     com_objects: tuple[_ComObjectOverrides, ...]
     # Raw plug-in blobs attached to the device row (e.g. the Siemens N141/03 DCA
     # ``BLOB_PARA``). Carried through so :func:`_compute_device` can hand the live
-    # SQLAlchemy-mapped rows to the ``Device`` without re-querying.
+    # SQLAlchemy-mapped rows to the ``Device`` without re-querying; copies of them
+    # (``BinaryDataEntry``) for an evaluation on another thread.
     binary_data: tuple[Any, ...] = ()
     # Gives the product's factory image (see Device.factory_image).
     factory_image: Callable[[], FactoryData | None] | None = None
@@ -1264,6 +1272,43 @@ class DeviceProduct:
         )
 
 
+type _StepKey = tuple[int, str, str]
+
+
+class _History(NamedTuple):
+    """The effective steps of the history, by their key (see ``ProjectService._read_history``)."""
+
+    # The edits, each with what it changes without marking the devices as to be downloaded.
+    edits: dict[_StepKey, tuple[UnlistedEdit, ...]]
+    # The downloads of a whole application, each with its devices.
+    downloads: dict[_StepKey, frozenset[int]]
+
+
+def _uses_project_code_page(device: Device) -> bool:
+    """Whether the device's application has texts it encodes with the project's codepage."""
+    from xknxeditor.namespaces.intermediate.application_program_static_t_options_text_parameter_encoding_selector import (
+        TextEncodingSelector,
+    )
+    from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+        ParameterTypeTypeText,
+    )
+
+    if device.app is None:
+        return False
+    options = device.app.program.static.options
+    if (
+        options is None
+        or options.text_parameter_encoding_selector
+        is not TextEncodingSelector.USE_PROJECT_CODE_PAGE
+    ):
+        return False
+    idx = device.app.tree_builder().idx
+    return any(
+        isinstance(idx.type_of(ref), ParameterTypeTypeText)
+        for ref in idx.parameter_refs
+    )
+
+
 class ProjectService(
     CarelMixin,
     DaliMixin,
@@ -1348,9 +1393,9 @@ class ProjectService(
         self._missing_refs: tuple[int, list[str]] | None = None
         self._plugin_cache: dict[str, bool] = {}
         self._configuration_app_cache: tuple[str, list[ConfigurationApp]] | None = None
-        # Signature of the non-reverted events at open — the baseline the read-only pre-flight
-        # compares against, so opening a previously-edited project is not itself "modified".
-        self._history_baseline: frozenset[tuple[int, str, str]] = frozenset()
+        # The effective steps of the history at open — the baseline for the read-only pre-flight,
+        # so opening a previously-edited project is not itself "modified".
+        self._opened_history = _History({}, {})
         # The last state key (see state_key) and the (generation, revision) it was taken at.
         self._state_key: tuple[tuple[int, int], str] = ((-1, -1), "")
         # Optional (i_done, total) callback invoked while (re)building the device views — lets the
@@ -1689,31 +1734,11 @@ class ProjectService(
         return None
 
     def _code_page_conflict(self) -> str | None:
-        from xknxeditor.namespaces.intermediate.application_program_static_t_options_text_parameter_encoding_selector import (
-            TextEncodingSelector,
-        )
-        from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
-            ParameterTypeTypeText,
-        )
-
         if self.programming_conflict(None) is None:
             return None
         for device in self.devices:
             reason = self.programming_conflict(device.node_id)
-            if reason is None or device.app is None:
-                continue
-            options = device.app.program.static.options
-            if (
-                options is None
-                or options.text_parameter_encoding_selector
-                is not TextEncodingSelector.USE_PROJECT_CODE_PAGE
-            ):
-                continue
-            idx = device.app.tree_builder().idx
-            if any(
-                isinstance(idx.type_of(ref), ParameterTypeTypeText)
-                for ref in idx.parameter_refs
-            ):
+            if reason is not None and _uses_project_code_page(device):
                 return reason
         return None
 
@@ -2531,7 +2556,7 @@ class ProjectService(
                 self._read_only = not os.access(working, os.W_OK)
                 self._reset()
                 self._svc.set_security_context(new_pid, _ProductSecurity(self))
-                self._history_baseline = self._history_key()
+                self._opened_history = self._read_history()
                 if self.mirroring_active:
                     self._log.info(
                         "network location: working on a local copy",
@@ -2837,8 +2862,9 @@ class ProjectService(
         *,
         cancel: threading.Event | None = None,
         committing: Callable[[], None] | None = None,
-    ) -> None:
-        """Import a GA export (``ga-export/01`` XML) into a new project at ``dest`` and open it.
+    ) -> NewGaProject:
+        """Import a GA export (XML or CSV) into a new project at ``dest`` and open it. Returns
+        how many addresses were taken over and which were not (see the core).
 
         A GA export carries only the group-address tree (no devices, topology or product
         data), so there is no catalog ingest and no password - unlike import_knxproj. The
@@ -2856,7 +2882,12 @@ class ProjectService(
             try:
                 # Name the project after the user-chosen dest, not the temp file we build into.
                 check_cancelled(cancel)
-                _import_ga_export(source, tmp, project_name=dest.stem)
+                made = _import_ga_export(
+                    source,
+                    tmp,
+                    project_name=dest.stem,
+                    range_names=self._svc.range_names(),
+                )
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
@@ -2864,6 +2895,18 @@ class ProjectService(
             finally:
                 Path(tmp).unlink(missing_ok=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
+        self._log_left_out(source, made.invalid)
+        return made
+
+    def _log_left_out(self, source: Path, invalid: Collection[str]) -> None:
+        """The result dialog names the first addresses left out, the log has all of them."""
+        if invalid:
+            self._log.warning(
+                "group addresses left out, as they are not valid",
+                file=source.name,
+                addresses=", ".join(invalid),
+                shown=True,
+            )
 
     def export_ga_export(self, dest: Path) -> int:
         """Write the open project's group-address tree to ``dest`` as a ga-export .xml.
@@ -2914,7 +2957,7 @@ class ProjectService(
             with self._io_lock:
                 # Teardown writes the local working file back to a network home (if mirroring).
                 self._teardown_current(write_back=write_back)
-                self._history_baseline = frozenset()
+                self._opened_history = _History({}, {})
                 self._log.info("project closed")
 
     @io_guarded(lambda: "")
@@ -3511,7 +3554,14 @@ class ProjectService(
             with self._recheck_lock:
                 self._recheck_queue[row.id] = _Recheck(
                     device=device,
-                    inputs=self._device_inputs(row, app.id),
+                    # Copies of the rows, which a commit expires: using them on the other thread
+                    # would read them again in the main thread's session.
+                    inputs=replace(
+                        self._device_inputs(row, app.id),
+                        binary_data=tuple(
+                            BinaryDataEntry.of(entry) for entry in row.binary_data
+                        ),
+                    ),
                     content=content,
                     source=source,
                     data=stored[1],
@@ -3623,6 +3673,8 @@ class ProjectService(
                 device.product_name = job.device.product_name
                 device.description = job.device.description
                 device.individual_address = job.device.individual_address
+                # The project's rows in place of their copies.
+                device.binary_data = job.device.binary_data
                 self._log.info(
                     "device group objects changed by the new version",
                     device_id=node_id,
@@ -6330,7 +6382,10 @@ class ProjectService(
         project, and for one whose Security the devices linked to its group addresses cannot take:
         nothing of it is imported then."""
         from xknxeditor.proj import GroupAddressSecurityError
-        from xknxeditor.proj.core.ga_export import read_group_address_file
+        from xknxeditor.proj.core.ga_export import (
+            read_group_address_file,
+            repeated_addresses,
+        )
 
         if self._pid is None:
             raise ValueError("No project is open.")
@@ -6379,22 +6434,13 @@ class ProjectService(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        if export.invalid:
-            # The dialog names the first ones, the log has all of them.
-            self._log.warning(
-                "group addresses left out, as they are not valid",
-                file=path.name,
-                addresses=", ".join(export.invalid),
-                shown=True,
-            )
-        rows = Counter(ga.address for ga in export.addresses)
-        repeated = [format_ga(a, export.style) for a, n in rows.items() if n > 1]
+        self._log_left_out(path, export.invalid)
         return (
             event.added,
             event.updated,
             event.skipped,
             list(export.invalid),
-            repeated,
+            repeated_addresses(export),
         )
 
     def remove_group_range(self, range_id: int) -> None:
@@ -8010,27 +8056,101 @@ class ProjectService(
             for entry in self._svc.history(self._pid)
         ]
 
-    def _history_key(self) -> frozenset[tuple[int, str, str]]:
-        """Signature of the currently-effective (non-reverted) events.
+    def _read_history(self) -> _History:
+        """The currently-effective (non-reverted) steps.
 
-        Includes the event type and a repr of its data, not just the id: a store that deletes
-        events on branch (undo + new command) can reuse an id, which an id-only set would miss.
+        Their key includes the event type and a repr of its data, not just the id: a store that
+        deletes events on branch (undo + new command) can reuse an id, which an id-only set would
+        miss.
 
-        Commissioning bookkeeping (recorded right after a successful program) is excluded: it
+        Commissioning bookkeeping (recorded right after a successful program) is no edit: it
         never affects the generated image, so it must not count as "edited" and lock out the
         read-only pre-flight self-test on a device that was only re-programmed."""
+        history = _History({}, {})
         if self._pid is None:
-            return frozenset()
-        return frozenset(
-            (entry.id, entry.event_type, repr(entry.data))
-            for entry in self._svc.history(self._pid)
-            if not entry.reverted and entry.event_type != "SetDeviceCommissioning"
-        )
+            return history
+        for entry in self._svc.history(self._pid):
+            if entry.reverted:
+                continue
+            key = (entry.id, entry.event_type, repr(entry.data))
+            if entry.event_type != "SetDeviceCommissioning":
+                history.edits[key] = unlisted_edits(entry.event_type, entry.data)
+            if loaded := loaded_devices(entry.event_type, entry.data):
+                history.downloads[key] = loaded
+        return history
+
+    @io_guarded(frozenset)
+    def edits(self) -> frozenset[_StepKey]:
+        """The edits in effect, to compare with those of another time: an undone one is none."""
+        return frozenset(self._read_history().edits)
 
     @io_guarded(lambda: False)
     def edited_since_open(self) -> bool:
         """Whether the effective edit set changed since the project was opened.
 
         Opening a previously-edited project is not "modified"; only edits (or undo/redo) made in
-        this session since the open count. Used to gate the read-only pre-flight self-test."""
-        return self._history_key() != self._history_baseline
+        this session since the open count."""
+        return self._read_history().edits.keys() != self._opened_history.edits.keys()
+
+    @io_guarded(lambda: None)
+    def test_programming_refusal(self, node_id: int) -> str | None:
+        """Why "Test Programming" would mislead for the device: it compares the device with what
+        the project would program, so an edit the device does not hold yet shows as a difference.
+        None when it can run: in a project not edited since it was opened (also a saved one with
+        edits of before), or when nothing is to be downloaded for this device. An edit
+        :meth:`pending_downloads` does not know (see :mod:`.unlisted_edits`) counts until the
+        application is downloaded after it."""
+        history, opened = self._read_history(), self._opened_history
+        if history.edits.keys() == opened.edits.keys():
+            return None
+        if node_id in self.pending_downloads():
+            return S.PREFLIGHT_NOT_DOWNLOADED
+        downloads = [k for k, nodes in history.downloads.items() if node_id in nodes]
+        last = max((step for step, _kind, _data in downloads), default=0)
+        open_edits = {
+            edit
+            for key, found in history.edits.items()
+            if key not in opened.edits and key[0] > last
+            for edit in found
+        }
+        # An undone step is not in the history any more. A download of this session that still
+        # is was made after it: to undo a step, those after it are undone first.
+        if all(key in opened.downloads for key in downloads):
+            open_edits |= {
+                edit
+                for key, found in opened.edits.items()
+                if key not in history.edits
+                for edit in found
+            }
+        if any(self._concerns(edit, node_id) for edit in open_edits):
+            return S.PREFLIGHT_EDIT_NOT_LISTED
+        return None
+
+    def _concerns(self, edit: UnlistedEdit, node_id: int) -> bool:
+        """Whether the edit can change what the device would be programmed with."""
+        from editor_gui.plugin_providers import provider_for
+
+        device = self.find_device_by_node_id(node_id)
+        row = self._svc.device_row(self._pid, node_id) if self._pid else None
+        if device is None or row is None:
+            return False
+        if edit.device_id not in (None, node_id):
+            return False
+        if edit.com_object_id is not None and all(
+            co.id != edit.com_object_id for co in row.com_objects
+        ):
+            return False
+        match edit.concern:
+            case "name":
+                return self._is_ip_device_on_line(row)
+            case "code_page":
+                return _uses_project_code_page(device)
+            case "plugin":
+                try:
+                    return provider_for(device) is not None
+                except ValueError:
+                    return True
+            case "powerline":
+                return is_powerline(device)
+            case "any":
+                return True

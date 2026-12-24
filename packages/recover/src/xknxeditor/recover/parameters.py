@@ -1609,10 +1609,9 @@ def _unwritten_property_cells(ui: DynamicUI, cells: Collection[_Cell]) -> set[_C
 def _unwritten_memory_cells(ui: DynamicUI, cells: Collection[_Cell]) -> set[_Cell]:
     """Of ``cells``, the bytes of absolute code segments a full download of ``ui`` writes
     nothing into (see :meth:`_SearchCache.written_octets`): no active setting is stored
-    there, and the download writes neither the segment's data (none in the segment of a
-    group object table) nor a group table there. The device keeps what an earlier download
-    left there, so they only tell apart results that fit the device alike otherwise. None
-    outside a search."""
+    there, and the download writes neither the segment's data nor a group table there. The
+    device keeps what an earlier download left there, so they only tell apart results that
+    fit the device alike otherwise. None outside a search."""
     cache: _SearchCache | None = getattr(_SEARCH, "cache", None)
     if cache is None:
         return set()

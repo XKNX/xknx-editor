@@ -446,3 +446,17 @@ def test_a_stored_number_is_kept_within_its_limits(
     value: object, expected: float | None
 ) -> None:
     assert settings.number(value, 1, 60) == expected
+
+
+@pytest.mark.skipif(
+    os.name != "nt", reason="only Windows refuses to replace an open file"
+)
+def test_a_file_another_program_holds_for_a_moment_is_saved(tmp_path: Path) -> None:
+    settings.save_settings("app", {"recent_files": []})
+    held = (tmp_path / "app.json").open("rb")
+    release = threading.Timer(0.2, held.close)
+    release.start()
+    settings.save_settings("app", {"recent_files": ["x"]})
+    release.join()
+    assert _stored(tmp_path, "app") == {"recent_files": ["x"]}
+    assert settings.take_problems() == []

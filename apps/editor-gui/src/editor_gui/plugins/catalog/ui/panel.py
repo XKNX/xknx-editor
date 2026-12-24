@@ -20,6 +20,10 @@ from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
     OnlineCatalogHTTPError,
 )
+from editor_gui.plugins.catalog.search_words import (
+    having_words,
+    product_search_text,
+)
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
 from editor_gui.plugins.project.ui.paste_special import (
@@ -201,6 +205,8 @@ class _LocalManufacturer:
     id: str
     label: str
     products: _ProductRows
+    # What a search looks for its words in, for each row: kept, as it is needed at every key typed.
+    search_texts: list[str]
 
 
 def _by_manufacturer(products: list[ProductSummary]) -> list[_LocalManufacturer]:
@@ -216,38 +222,38 @@ def _by_manufacturer(products: list[ProductSummary]) -> list[_LocalManufacturer]
         by_manufacturer.setdefault(product.manufacturer_id, {}).setdefault(
             _key(product), product
         )
-    return [
-        _LocalManufacturer(
-            mfr_id,
-            labels[mfr_id],
-            _ProductRows(
-                [
-                    (f"{_label(product)}##{_key(product)}", product)
-                    # Newest version first within a product.
-                    for product in sorted(
-                        by_manufacturer[mfr_id].values(),
-                        key=lambda p: (
-                            (p.name or p.product_ref_id).lower(),
-                            (p.order_number or "").lower(),
-                            -(p.application_version or 0),
-                        ),
-                    )
-                ]
+    manufacturers: list[_LocalManufacturer] = []
+    for mfr_id in sorted(by_manufacturer, key=lambda m: labels[m].lower()):
+        listed = sorted(
+            by_manufacturer[mfr_id].values(),
+            # Newest version first within a product.
+            key=lambda p: (
+                (p.name or p.product_ref_id).lower(),
+                (p.order_number or "").lower(),
+                -(p.application_version or 0),
             ),
         )
-        for mfr_id in sorted(by_manufacturer, key=lambda m: labels[m].lower())
-    ]
+        manufacturers.append(
+            _LocalManufacturer(
+                mfr_id,
+                labels[mfr_id],
+                _ProductRows([(f"{_label(p)}##{_key(p)}", p) for p in listed]),
+                [product_search_text(p) for p in listed],
+            )
+        )
+    return manufacturers
 
 
 def _matching(manufacturers: list[_LocalManufacturer], search: str) -> _ProductRows:
-    """The products whose name, order number, version or manufacturer contains ``search``
-    (lower case), each with its manufacturer."""
+    """The products that have every word of ``search`` in their name, order number, version or
+    manufacturer (as the online catalog is searched), each with its manufacturer."""
     return _ProductRows(
         [
             (f"{mfr.label} - {label}", product)
             for mfr in manufacturers
-            for label, product in mfr.products.rows
-            if search in mfr.label.lower() or search in _label(product).lower()
+            for label, product in having_words(
+                zip(mfr.search_texts, mfr.products.rows, strict=True), search
+            )
         ]
     )
 

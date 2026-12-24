@@ -469,6 +469,12 @@ def test_a_script_that_never_ends_can_be_stopped(
     monkeypatch.setattr(program_queue, "FORCE_STOP_AFTER", 0.0)
     monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 60)
     device = editor.connection.device
+
+    def fall_silent(payload: APCI) -> None:
+        if isinstance(payload, PropertyValueRead) and payload.property_id == 60:
+            device.silent = (PropertyValueRead,)
+
+    device.on_request = fall_silent
     node_id = editor.add(
         _handler(f'online.connect(); progress.setText("running"); {body}')
     )
@@ -476,7 +482,6 @@ def test_a_script_that_never_ends_can_be_stopped(
     run = item.script
     assert run is not None
     editor.until(lambda: run.text == "running")
-    device.silent = (PropertyValueRead,)
     editor.queue.cancel_current()
     item.force_stop()
     editor.finish(item)

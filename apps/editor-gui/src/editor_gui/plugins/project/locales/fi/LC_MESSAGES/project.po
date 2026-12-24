@@ -1105,8 +1105,11 @@ msgstr "Arviointi epäonnistui"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Vain luku -testi: vertaa sitä, mitä lataus kirjoittaisi, laitteen nykyiseen sisältöön. Laitteeseen ei kirjoiteta mitään."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Ei voida suorittaa: projektia on muutettu avaamisen jälkeen, eikä se ehkä enää vastaa laitetta. Kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Ei voida suorittaa: projektia on muutettu avaamisen jälkeen, ja tämän laitteen ohjelmointi odottaa vielä. Ohjelmoi se, kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Ei voida suorittaa: projektin avaamisen jälkeen tehty muutos voi koskea tätä laitetta, vaikka sen ohjelmointia ei ole merkitty odottavaksi. Tee täysi lataus, kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Ei voi suorittaa: ei KNX-yhteyttä. Yhdistä yhdyskäytävään ({menu}-valikko) ja varmista, että laite on tavoitettavissa yksilöllisessä osoitteessaan."
@@ -3955,6 +3958,30 @@ msgstr "Täydellistä oletuskirjastoa ei ole liitetty tähän projektiin."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekti muuttui kirjastoa valittaessa. Tuo se uudelleen."
 
+msgid "This is not an MDT device."
+msgstr "Tämä ei ole MDT-laite."
+
+msgid "The device at this address is not from MDT."
+msgstr "Tässä osoitteessa oleva laite ei ole MDT:n valmistama."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Laite muuttui lukemisen aikana. Lue se uudelleen."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Tämä laite ei ilmoita laitteisto-/ohjelmistotunnistettaan."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Laite vastasi virheellisellä laitteisto-/ohjelmistotunnisteella."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Laite lakkasi vastaamasta ennen kuin sen laitteisto-/ohjelmistotunniste oli luettu. Lue se uudelleen."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Projektiin tallennettu laiteohjelmistoluettelo on vioittunut. Editorin omaa luetteloa käytetään, kunnes luettelo tuodaan uudelleen."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Tämä tiedosto ei sisällä kelvollista laiteohjelmistoluetteloa. Valitse MDT Firmware Update .etsapp tai Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Lue symbolit laitteesta"
 
@@ -4011,6 +4038,9 @@ msgstr "Ei määritetty"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Vertaa laitteen laitteisto-/ohjelmistotunnistetta tähän luetteloon. Ei asenna laiteohjelmistoa. Luettelon tuonti: MDT Firmware Update .etsapp tai Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Toinen tuote vastasi: laite ilmoittaa {reported}, projektissa on {product}. Tarkista yksilöllinen osoite ja tuote."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Laitteisto-/ohjelmistotunnistetta ei voitu määrittää. Lue laite yhteensopivuuden tarkistamiseksi."
@@ -5968,3 +5998,57 @@ msgstr "Linkitetty: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."
+
+msgid "Suggest Functions…"
+msgstr "Ehdota toimintoja…"
+
+msgid "Suggest Functions"
+msgstr "Ehdota toimintoja"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Valot ja kaihtimet, jotka löytyivät toimilaitteisiin linkitetyistä ryhmäosoitteista. Pistorasia näyttää tässä valolta: vaihda sen tyyppi."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Yhtään valoa tai kaihdinta, joka ei ole jo toiminnossa, ei löytynyt."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Lisää ensin rakennuksen huoneet: jokainen toiminto on jossakin huoneessa."
+
+msgid "Searching for lights and blinds…"
+msgstr "Etsitään valoja ja kaihtimia…"
+
+msgid "The search failed: {error}"
+msgstr "Haku epäonnistui: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Suodata ehdotuksia…"
+
+msgid "Choose a room"
+msgstr "Valitse huone"
+
+msgid "Choose a room: {rooms}"
+msgstr "Valitse huone: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mahdolliset huoneet"
+
+msgid "Whole Building"
+msgstr "Koko rakennus"
+
+msgid "Selected Suggestions"
+msgstr "Valitut ehdotukset"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Muuta ehdotusta napsauttamalla sitä. {key}- tai Shift-näppäimellä valitset useita ja muutat ne yhdessä."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Napauta ehdotuksia, joita haluat muuttaa. Useat muutetaan yhdessä."
+
+msgid "(different)"
+msgstr "(eri arvoja)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Luodaan: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Ilman huonetta: {count}"

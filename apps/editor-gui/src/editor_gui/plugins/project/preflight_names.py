@@ -20,7 +20,7 @@ from collections.abc import Iterable, Iterator, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field, replace
 from itertools import accumulate, groupby
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from editor_gui.device import com_object_display_name
 from editor_gui.plugins.project.device_diff import walk_parameters
@@ -105,6 +105,16 @@ class SettingDifference:
     @property
     def project_value(self) -> str:
         return self.parameter.value
+
+    @property
+    def reason(self) -> Literal["not_read", "partly", "invalid"] | None:
+        """Why there is no ``device_value``: the device did not return it, only a part of it
+        is known, or its bits are no value of the parameter."""
+        if self.device_value is not None:
+            return None
+        if not self.device_bits:
+            return "not_read"
+        return "partly" if self.partly else "invalid"
 
 
 @dataclass(frozen=True, slots=True)
@@ -671,6 +681,7 @@ def _told_by_link(difference: ObjectDifference, report: PreflightReport) -> bool
         device[1] != project[1] or device[0] ^ project[0] != COMMUNICATION_FLAG
     ):
         return False
+    sides: list[bool] = []
     for record, tables in (
         (device, report.device_tables),
         (project, report.planned_tables),
@@ -686,7 +697,9 @@ def _told_by_link(difference: ObjectDifference, report: PreflightReport) -> bool
         )
         if linked != bool(record[0] & COMMUNICATION_FLAG):
             return False
-    return True
+        sides.append(linked)
+    # Linked on neither side it has no link to tell it.
+    return sides[0] != sides[1]
 
 
 def _table_of(

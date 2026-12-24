@@ -255,7 +255,8 @@ def _table_segment_initialized(
     product declares them leave the rest of their segment to its data: the octets
     after the address table's and the association table's ``MaxEntries`` are
     written from the segment, as far as its mask allows. Packed tables end their
-    segments, and other table layouts write nothing of the seed.
+    segments. The seed around the group object table comes with the table itself
+    (see :func:`_group_communication_segments`).
     """
     static = application.program.static
     com_object_table = static.com_object_table
@@ -1283,8 +1284,8 @@ def written_octets(application: Application, ui: DynamicUI) -> dict[str, bytes]:
     """The octets of each absolute code segment (by segment id, ``0xFF`` for each octet
     written) a full download of ``ui`` writes: what its active parameters encode, the
     segment's data where the download initializes the segment with it (all of a segment
-    with Data and without a Mask; not in the segment of a group object table, nor past the
-    data or outside its mask, see :func:`build_image`), and the group communication tables.
+    with Data and without a Mask; not outside its mask, see :func:`build_image`), and the
+    group communication tables.
     The device keeps what it held in the others (what an earlier download wrote there).
     Built without links: a download with links writes longer address and association tables.
     Empty when the image does not build; user memory (an address space of its own) is left
@@ -1607,8 +1608,9 @@ def _group_communication_segments(
                     seed_mask[run_control] = 0
                 initialized = seed_mask
             elif bcu2_group_object_table(mask_version):
-                # GroupObjectTable_Bcu2 is not reallocated; a full download writes
-                # the table only, not the rest of the seed.
+                pointers = not (application.program.id or "").startswith(
+                    BCU2_HIDDEN_POINTERS
+                )
                 data, mask, partial_octets = _short_com_object_table(
                     seed[0],
                     ui,
@@ -1618,12 +1620,27 @@ def _group_communication_segments(
                     application,
                     table_offset,
                     record_count,
-                    pointers=not (application.program.id or "").startswith(
-                        BCU2_HIDDEN_POINTERS
-                    ),
+                    pointers=pointers,
                     count_unset=count_unset,
                     explicit=explicit,
                 )
+                # A full download writes the rest of the table's code segment too, as
+                # far as the product gives data for it and its Mask allows; the other
+                # two tables are taken out again in _bcu_group_tables.
+                octets = _data_octets(
+                    application, com_object_table.code_segment, len(data)
+                )
+                if octets is not None:
+                    initialized = bytearray(
+                        _unreserved(octets, base, reserved_memory(mask_version))
+                    )
+                    if not pointers:
+                        start = table_offset + _SHORT_HEADER
+                        end = min(
+                            start + record_count * _SHORT_RECORD, len(initialized)
+                        )
+                        for pointer in range(start, end, _SHORT_RECORD):
+                            initialized[pointer] = 0
             elif m112_group_object_table(mask_version):
                 # The static table also holds objects with no dynamic ComObjectRef
                 # (unused channels, antitheft, …), and a hole has no object at all;
@@ -1798,6 +1815,21 @@ def _seed_initialized(application: Application, segment_id: str, offset: int) ->
                 mask is None or (offset < len(mask) and mask[offset] != 0)
             )
     return False
+
+
+def _data_octets(application: Application, segment_id: str, size: int) -> bytes | None:
+    """The octets (0xFF each) of an absolute code segment of ``size`` octets a full
+    download writes from the product's data: all of them without a ``Mask`` (zeros past
+    the data), else those of the data the ``Mask`` does not leave out. ``None`` when the
+    product gives no data for the segment."""
+    code = application.program.static.code
+    for segment in code.absolute_segment if code is not None else ():
+        if segment.id == segment_id and segment.data is not None:
+            octets = _product_octets(application, segment_id, size)
+            if segment.mask is not None:
+                octets = octets[: len(segment.data)].ljust(size, b"\x00")
+            return octets
+    return None
 
 
 def _product_octets(application: Application, segment_id: str, size: int) -> bytes:

@@ -99,6 +99,22 @@ def test_a_commissioned_device_starts_with_its_tool_key() -> None:
     assert security.keys == (_LOADED, _PLANNED, _FDSK, _KEYRING)
 
 
+def test_the_keys_a_device_may_have_taken_come_after_the_loaded_one() -> None:
+    sent = (bytes([1]) * 16, bytes([2]) * 16)
+    service, _ = _service(
+        DeviceKeys(_PLANNED, _LOADED, _FDSK, unconfirmed=(*sent, _LOADED))
+    )
+    security = service._download_security(_DEVICE, _PLANNED)  # pyright: ignore[reportPrivateUsage]
+    assert security is not None
+    assert security.keys == (_LOADED, *sent, _PLANNED, _FDSK, _KEYRING)
+    # Every other operation, also at another address.
+    for found in (
+        service.security_for(_DEVICE),
+        service._current_address_security(_DEVICE, "1.1.250", security),  # pyright: ignore[reportPrivateUsage]
+    ):
+        assert found is not None and found.keys == (_LOADED, *sent, _FDSK, _KEYRING)
+
+
 def test_commissioning_uses_a_keyring_key_the_project_lacks() -> None:
     service, _ = _service(DeviceKeys(tool_key=_PLANNED, loaded_tool_key=None))
     security = service._download_security(_DEVICE, _PLANNED)  # pyright: ignore[reportPrivateUsage]
@@ -129,4 +145,6 @@ def test_the_factory_key_is_the_alternative_after_a_master_reset() -> None:
     )
     security = service.security_for(_DEVICE)
     assert security is not None and security.tool_key == _LOADED
-    assert security.alternative_keys == (_FDSK,)
+    # Last the one of a loaded keyring: a device commissioned elsewhere may not have taken the
+    # project's key.
+    assert security.alternative_keys == (_FDSK, _KEYRING)

@@ -1102,8 +1102,11 @@ msgstr "評価に失敗しました"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "読み取り専用テスト：ダウンロードで書き込まれる内容とデバイス上の内容を比較します。デバイスには何も書き込まれません。"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "実行できません。プロジェクトは開いてから変更されており、デバイスと一致しない可能性があります。このセッションの変更を元に戻すか、プロジェクトを開き直してください。"
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "実行できません。プロジェクトは開いてから変更されており、このデバイスはまだ書き込み待ちです。書き込みを行うか、このセッションの変更を元に戻すか、プロジェクトを開き直してください。"
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "実行できません。このデバイスは書き込み待ちとは表示されていませんが、プロジェクトを開いてからの変更が関係している可能性があります。完全ダウンロードを実行するか、このセッションの変更を元に戻すか、プロジェクトを開き直してください。"
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "実行できません：KNX 接続がありません。ゲートウェイに接続し（［{menu}］メニュー）、デバイスがその個別アドレスで到達可能であることを確認してください。"
@@ -3892,6 +3895,30 @@ msgstr "このプロジェクトには完全な既定ライブラリが添付さ
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "ライブラリの選択中にプロジェクトが変更されました。再度インポートしてください。"
 
+msgid "This is not an MDT device."
+msgstr "これは MDT のデバイスではありません。"
+
+msgid "The device at this address is not from MDT."
+msgstr "このアドレスのデバイスは MDT 製ではありません。"
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "読み取り中にデバイスが変更されました。もう一度読み取ってください。"
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "このデバイスはハードウェア／ソフトウェア識別情報を提供していません。"
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "デバイスから無効なハードウェア／ソフトウェア識別情報が返されました。"
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "ハードウェア／ソフトウェア識別情報を読み取る前にデバイスが応答しなくなりました。もう一度読み取ってください。"
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "プロジェクトに保存されているファームウェアカタログが破損しています。再度インポートするまで、エディター付属のカタログを使用します。"
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "このファイルには有効なファームウェアカタログが含まれていません。MDT Firmware Update の .etsapp または Firmware.zip を選択してください。"
+
 msgid "Read Symbols from Device"
 msgstr "デバイスからシンボルを読み取り"
 
@@ -3948,6 +3975,9 @@ msgstr "未確認"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "デバイスのハードウェア／ソフトウェア識別情報をこのカタログと比較します。ファームウェアはインストールしません。カタログのインポート: MDT Firmware Update .etsapp または Firmware.zip。"
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "別の製品が応答しました: デバイスの報告は {reported}、プロジェクトでは {product} です。個別アドレスと製品を確認してください。"
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "ハードウェア／ソフトウェア識別情報を確認できませんでした。互換性を確認するにはデバイスを読み取ってください。"
@@ -5900,3 +5930,57 @@ msgstr "リンク済み: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"
+
+msgid "Suggest Functions…"
+msgstr "機能を提案…"
+
+msgid "Suggest Functions"
+msgstr "機能を提案"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "アクチュエーターにリンクされたグループ・アドレスから見つかったライトとブラインドです。コンセントはここではライトのように見えるため、タイプを変更してください。"
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "まだ機能に含まれていないライトやブラインドは見つかりませんでした。"
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "先に建物の部屋を追加してください。機能は必ずいずれかの部屋に属します。"
+
+msgid "Searching for lights and blinds…"
+msgstr "ライトとブラインドを検索しています…"
+
+msgid "The search failed: {error}"
+msgstr "検索に失敗しました：{error}"
+
+msgid "Filter suggestions…"
+msgstr "提案をフィルター…"
+
+msgid "Choose a room"
+msgstr "部屋を選択"
+
+msgid "Choose a room: {rooms}"
+msgstr "部屋を選択：{rooms}"
+
+msgid "Possible Rooms"
+msgstr "候補の部屋"
+
+msgid "Whole Building"
+msgstr "建物全体"
+
+msgid "Selected Suggestions"
+msgstr "選択した提案"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "提案をクリックすると変更できます。{key} または Shift を押しながら複数を選択し、まとめて変更できます。"
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "変更する提案をタップしてください。複数の提案はまとめて変更されます。"
+
+msgid "(different)"
+msgstr "（異なる値）"
+
+msgid "To be created: {count}/{total}"
+msgstr "作成予定：{count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "部屋なし：{count}"

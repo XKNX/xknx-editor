@@ -154,3 +154,15 @@ async def test_without_a_result_the_tool_says_why(
     queue.state, queue.message = state, message
     with pytest.raises(Exception, match=message):
         await run()
+
+
+async def test_edits_the_device_does_not_hold_are_told(evaluate: Any) -> None:
+    """The test runs, to preview them, and says why the editor's window would refuse it."""
+    from editor_gui.plugins.project.strings import S
+
+    _queue, project, run = evaluate
+    assert (await run())["not_downloaded"] == S.PREFLIGHT_NOT_DOWNLOADED
+    (device,) = project.devices
+    project.record_download(device.node_id, "full")
+    project.create_group_address("1/2/3", "Light")
+    assert (await run())["not_downloaded"] is None

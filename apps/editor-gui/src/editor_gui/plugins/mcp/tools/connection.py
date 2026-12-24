@@ -101,6 +101,9 @@ _OPERATION_NAMES: dict[str, str] = {
 }
 # How long a timed-out operation may take to unwind after it was canceled.
 _UNWIND_TIMEOUT = 10.0
+# The same for an overwrite of an individual address: a device that does not acknowledge any more
+# is given up after 12 s (four times the 3 s of an acknowledgement).
+_OVERWRITE_UNWIND_TIMEOUT = 15.0
 # A Gira DALI command first releases the lock of its line, for up to 10 s.
 GIRA_UNWIND_TIMEOUT = 15.0
 _RECORD_TIMEOUT = 30.0
@@ -212,7 +215,11 @@ def await_operation(
         except CanceledWithHint as canceled:
             hint = f". {canceled}"
         except Exception as own:
-            if left := gira_lock_hint(own):
+            from xknxeditor.download.errors import ProgrammingModeLeftOn
+
+            if isinstance(own, ProgrammingModeLeftOn):
+                hint = f". {own}"
+            elif left := gira_lock_hint(own):
                 hint = f". {left}"
         raise ToolError(
             f"{what} did not finish within {timeout} s and was canceled{hint}"
@@ -456,6 +463,7 @@ def preflight_differences(
                 "project_value": setting.project_value,
                 "device_text": device_text,
                 "project_text": project_text,
+                **({} if setting.reason is None else {"reason": setting.reason}),
                 **({} if setting.shown else {"hidden": True}),
                 **({"shared_memory": True} if setting.shared else {}),
             }
@@ -719,11 +727,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if item is None or item.ended is None:
             raise ToolError(f"no device with node_id {node_id}")
         on_tick = _download_progress(service, mcp_ctx, address)
-        # An unload can be a master reset, which goes on when it was sent already.
-        unload = scope.name in ("UNLOAD", "UNLOAD_ALL")
-        ended = wait_for_operation(
-            ctx, item, timeout, on_tick, unwind=_UNWIND_TIMEOUT if unload else 0.0
-        )
+        unwind = 0.0
+        if scope.name in ("UNLOAD", "UNLOAD_ALL"):
+            # It can be a master reset, which goes on when it was sent already.
+            unwind = _UNWIND_TIMEOUT
+        elif scope.name == "OVERWRITE_INDIVIDUAL_ADDRESS":
+            # It ends the device's programming mode, and tells when it cannot.
+            unwind = _OVERWRITE_UNWIND_TIMEOUT
+        ended = wait_for_operation(ctx, item, timeout, on_tick, unwind=unwind)
         if ended.message == S.DEVICE_CERTIFICATE_REQUIRED:
             raise _certificate_error(node_id)
         return finished(ended)
@@ -1649,7 +1660,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cancel it. A project switch or a change to the device's address or application before
         the operation starts prevents the preview. It never writes to the device.
 
-        Returns {node_id, result, project_changed, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
+        Returns {node_id, result, project_changed, not_downloaded, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
         changed_segments, changed_properties, load_states, not_loaded, not_compared, summary,
         locations}. ``result`` says what the test found as a whole: "match", "only_benign" (only
         differences without a meaning: the device carries the configuration), "different" (a
@@ -1657,7 +1668,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         them), "incomplete" (no configured difference, but ``not_compared`` lists what could not
         be compared) or "nothing_compared" (e.g. an unload scope). Only the first two say that
         the device carries the configuration. ``project_changed`` is true when the project was
-        changed while the test ran: the result may be outdated, run it again. ``not_compared``
+        changed while the test ran: the result may be outdated, run it again. ``not_downloaded`` is
+        null, or says why "Test Programming" in the editor refuses this device at the moment: the
+        project was edited since it was opened and the device may not hold those edits yet, so
+        differences can be your own edits, not a fault of the device. ``not_compared``
         lists the memory {memory, size, unread_bytes} the device did not return all bytes of and
         the properties {object, property, size, unread_bytes} it returned no value for, and the
         function properties {object, property, function_property: true} the download calls (object
@@ -1691,9 +1705,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         first, before a download overwrites a value changed at the device:
         - settings: {ref_id, label, path (its channel and pages), device_value, project_value,
           device_text, project_text (as shown, with the unit)} per parameter with another value.
-          device_value is null when the device's bits are no value of the parameter (device_text
-          has them in hex) or were not read, or when they are only
-          part of the value (device_text says which). hidden: true for one the parameter view does not show, shared_memory:
+          device_value is null where the device tells none, with the reason: "invalid" (its bits
+          are no value of the parameter), "partly" (they are only a part of the value; for both
+          device_text has them in hex) or "not_read" (it returned nothing there).
+          hidden: true for one the parameter view does not show, shared_memory:
           true when other settings use the same memory: a device set up differently holds one of
           theirs there. ref_id is that of project_get_parameter.
         - links: {object_number, object_name ("" when not known), group_address,
@@ -1740,12 +1755,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # What classes the differences, of the project the test starts with: an edit meanwhile
         # must not turn a configured difference into a default. They read the device UI, so
         # they run on the UI thread.
-        runtime_addresses, driven_bits, state_key, tested = ctx.run_locked(
-            lambda: (
-                runtime_managed_addresses(device),
-                parameter_driven_bits(device),
-                ctx.api.project.state_key(),
-                project_tested_with(ctx.api.project, device),
+        runtime_addresses, driven_bits, state_key, tested, not_downloaded = (
+            ctx.run_locked(
+                lambda: (
+                    runtime_managed_addresses(device),
+                    parameter_driven_bits(device),
+                    ctx.api.project.state_key(),
+                    project_tested_with(ctx.api.project, device),
+                    ctx.api.project.test_programming_refusal(device.node_id),
+                )
             )
         )
         queued = _run_queued(target, requested, timeout, test=True)
@@ -1782,6 +1800,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "node_id": device.node_id,
             "result": preflight_verdict(report, classes),
             "project_changed": ctx.run_locked(ctx.api.project.state_key) != state_key,
+            "not_downloaded": not_downloaded,
             "changed_bytes": report.total_changed_bytes,
             "config_bytes": classes.config_bytes,
             "default_bytes": classes.default_bytes,
