@@ -16,9 +16,12 @@ from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import file_dialogs, trace_key, web
+from editor_gui.error_text import error_text
 from editor_gui.local_time import stamp_text
+from editor_gui.plugins.logger.service import one_line
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
+from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import same_line_if_fits
@@ -128,9 +131,10 @@ class ProjectLogPanel:
                 if t.encrypted:
                     imgui.text_disabled(comment)
                     continue
-                imgui.text_unformatted(comment or "-")
+                # One line: all rows have the same height. The tooltip has the comment as it is.
+                imgui.text_unformatted(one_line(comment) or "-")
                 if comment and imgui.is_item_hovered():
-                    imgui.set_tooltip(comment)
+                    wrapped_tooltip(comment)
         imgui.end_table()
 
     # --- key extraction bar --------------------------------------------------------------
@@ -203,7 +207,7 @@ class ProjectLogPanel:
                     # The assembly could not load its dependency next to it.
                     self._result_error = S.PROJECT_LOG_NEEDS_LOG4NET
                 else:
-                    self._result_error = f"{type(exc).__name__}: {exc}"
+                    self._result_error = error_text(exc)
 
         threading.Thread(target=_work, daemon=True).start()
 
@@ -265,7 +269,9 @@ class ProjectLogPanel:
             return t.user_name.lower()
         if self._sort_key == 2:
             return self._display(t).lower()
-        return t.date
+        # Fractions of a second are written without trailing zeros, or not at all: the "Z"
+        # would sort 10:00:00Z behind 10:00:00.5Z.
+        return t.date.rstrip("Z")
 
     def _matches(self, t: ProjectTrace, needle: str) -> bool:
         return (

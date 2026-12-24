@@ -140,6 +140,8 @@ def reset(folder: Path) -> None:
 
 def start(folder: Path, name: str) -> dict[str, Any]:
     settings._told.clear()  # pyright: ignore[reportPrivateUsage]
+    # On Windows each start wraps them once more, for the colours of the console.
+    streams = sys.stdout, sys.stderr
     try:
         editor = Editor()
         values = editor.values()
@@ -147,6 +149,8 @@ def start(folder: Path, name: str) -> dict[str, Any]:
         load_settings(name)
     except Exception as error:
         return {"error": repr(error)[:300]}
+    finally:
+        sys.stdout, sys.stderr = streams
     return {
         "values": values,
         "problems": [

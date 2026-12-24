@@ -181,6 +181,12 @@ msgstr "Befejezetlen műveletek"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "A buszon még futnak vagy várakoznak műveletek. Ha most kilép, a futó letöltés félbeszakad, és a készülék csak részben betöltve maradhat, a várakozó műveletek pedig elvesznek."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Még futnak feladatok. Ha most kilép, a program megszakítja őket, vagy ha ez nem lehetséges, előbb befejezi:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "A szerkesztő kilép, amint ezek a feladatok véget értek. Az a feladat, amely nem ér véget, egy idő után megszakad."
+
 msgid "Exit Anyway"
 msgstr "Kilépés mindenképp"
 
@@ -436,8 +442,14 @@ msgstr "Például: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Termékkatalógus importálva: új termékverziók: {count}, forrás: {name}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "Már a katalógusban volt, semmi új nem lett importálva: {name}"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nem található termék ebben: {name}, semmi sem lett importálva"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name} importálása nem sikerült: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Nem importált fájlok ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Termékkatalógus importálása"
@@ -1392,6 +1404,15 @@ msgstr "Újabb indítása"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Az az XKNX Editor időközben leállt."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Az az XKNX Editor nem válaszol."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} megnyílik, amint a buszon futó műveletek befejeződtek."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nem lett megnyitva, mert egyszerre csak egy projekt lehet nyitva: {names}"
 
 msgid "Project Already Open"
 msgstr "A projekt már meg van nyitva"

@@ -1658,6 +1658,20 @@ class MenuStrings:
         )
 
     @property
+    def EXIT_TASKS_TEXT(self) -> str:
+        return _(
+            "Tasks are still running. If you exit now, they are canceled, or finished first "
+            "if they cannot be canceled:"
+        )
+
+    @property
+    def EXIT_ENDING_TEXT(self) -> str:
+        return _(
+            "The editor exits once these tasks have ended. A task that does not end is cut off "
+            "after a while."
+        )
+
+    @property
     def EXIT_ANYWAY(self) -> str:
         return _("Exit Anyway")
 
@@ -2129,8 +2143,16 @@ class MenuStrings:
         return _("In catalog")
 
     @property
-    def KNXPROD_IMPORT_NOTHING_NEW(self) -> str:
-        return _("{name} was already in the catalog, nothing new imported")
+    def KNXPROD_IMPORT_NO_PRODUCTS(self) -> str:
+        return _("No products found in {name}, nothing was imported")
+
+    @property
+    def KNXPROD_IMPORT_FAILED(self) -> str:
+        return _("Import of {name} failed: {error}")
+
+    @property
+    def KNXPROD_IMPORT_SKIPPED(self) -> str:
+        return _("Files not imported ({count}):")
 
     @property
     def KNXPROD_IMPORT_TITLE(self) -> str:
@@ -2781,6 +2803,18 @@ class _CombinedStrings(BaseStrings, MenuStrings):
     @property
     def EDITOR_GONE(self) -> str:
         return _("That XKNX Editor has ended in the meantime.")
+
+    @property
+    def EDITOR_NO_ANSWER(self) -> str:
+        return _("That XKNX Editor does not answer.")
+
+    @property
+    def FILE_WAITS_FOR_BUS(self) -> str:
+        return _("{name} opens once the operations on the bus have ended.")
+
+    @property
+    def FILES_NOT_OPENED(self) -> str:
+        return _("Not opened, as only one project can be open at a time: {names}")
 
     @property
     def PROJECT_ELSEWHERE_TITLE(self) -> str:

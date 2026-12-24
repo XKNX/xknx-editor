@@ -366,6 +366,7 @@ class FrameMixin(Declared):
         self._project_service.take_rechecked_devices()
         self._project_service.take_calculated_values()
         self._project_service.take_product_data()
+        self._restore_hidden_tabs()
         self._sync_device_section()
         self._sync_project_log()
         self._keep_selected_tab()
@@ -547,10 +548,7 @@ class FrameMixin(Declared):
             self._toasts.add(text, level, 15.0)
         for text in limited_text.take_notices():
             self._toasts.add(text, "warning", 8.0)
-        for rec in self._log_service.get_records():
-            if rec.timestamp <= self._toast_seen_ts:
-                continue
-            self._toast_seen_ts = rec.timestamp
+        for rec in self._log_service.take_new():
             text = log_toast(rec.level, rec.plugin, rec.event, rec.payload)
             if text is not None:
                 self._toasts.add(text, rec.level, 6.0)

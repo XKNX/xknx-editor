@@ -220,7 +220,7 @@ def export_schema() -> str:
     return schema if schema in ("20", "23") else "23"
 
 
-def save_settings(name: str, data: dict[str, Any]) -> None:
+def save_settings(name: str, data: dict[str, Any]) -> bool:
     """Write ``data`` to ``<config_dir>/<name>.json``, readable only by the user.
 
     The file is replaced as a whole: another editor never reads half of it, and it stays as it was
@@ -230,6 +230,8 @@ def save_settings(name: str, data: dict[str, Any]) -> None:
     ``mcp.json`` holds the MCP server's bearer token, which under the default umask would otherwise
     be written world-readable (``-rw-r--r--``). The new file is only the user's from the start, so
     the content is never briefly readable by other local users.
+
+    Returns whether it was saved.
     """
     path = settings_file(name)
     with _lock:
@@ -239,9 +241,10 @@ def save_settings(name: str, data: dict[str, Any]) -> None:
             _write_whole(path, json.dumps(data, indent=2).encode("utf-8"))
         except OSError:
             report_problem(SettingsProblem("not_saved", path))
-            return
+            return False
         _found(path)
         _known[path] = dict(data)
+        return True
 
 
 def save_changed_settings(
@@ -254,13 +257,17 @@ def save_changed_settings(
 
     For settings kept in memory and saved together; the others load the file, change their entry
     and save it (:func:`save_settings`)."""
+    path = settings_file(name)
     with _lock:
-        known = {**defaults, **_known.get(settings_file(name), {})}
+        before = dict(_known.get(path, {}))
+        known = {**defaults, **before}
         stored = load_settings(name)
         for key, value in data.items():
             if key not in stored or key not in known or known[key] != value:
                 stored[key] = value
-        save_settings(name, stored)
+        # This editor still has its own values, also where another one changed the file: without
+        # that they would count as changed here at the next save, and take the change back.
+        _known[path] = {**stored, **data} if save_settings(name, stored) else before
 
 
 def _with_what_was_lost(path: Path, data: dict[str, Any]) -> dict[str, Any]:

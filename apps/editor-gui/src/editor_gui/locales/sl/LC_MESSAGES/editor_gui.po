@@ -181,6 +181,12 @@ msgstr "Operacije niso končane"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Na vodilu se operacije še izvajajo ali čakajo. Če zdaj zaprete program, se prenos, ki poteka, prekine na sredi in naprava lahko ostane naložena le delno, čakajoče operacije pa se zavržejo."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Opravila se še izvajajo. Če zdaj zaprete program, se prekličejo ali pa se najprej dokončajo, če jih ni mogoče preklicati:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Urejevalnik se zapre, ko se ta opravila končajo. Opravilo, ki se ne konča, se čez nekaj časa prekine."
+
 msgid "Exit Anyway"
 msgstr "Vseeno zapri"
 
@@ -442,8 +448,14 @@ msgstr "Na primer: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Katalog izdelkov uvožen iz {name} – nove različice izdelkov: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} je bil že v katalogu, nič novega ni bilo uvoženo"
+msgid "No products found in {name}, nothing was imported"
+msgstr "V {name} ni bilo najdenih izdelkov, nič ni bilo uvoženo"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Uvoz {name} ni uspel: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Neuvožene datoteke ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Uvoz kataloga izdelkov"
@@ -1398,6 +1410,15 @@ msgstr "Zaženi še enega"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ta XKNX Editor se je medtem končal."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Ta XKNX Editor se ne odziva."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se odpre, ko se operacije na vodilu končajo."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ni odprto, ker je hkrati lahko odprt le en projekt: {names}"
 
 msgid "Project Already Open"
 msgstr "Projekt je že odprt"

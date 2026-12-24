@@ -262,7 +262,8 @@ def test_another_editor_never_reads_half_a_file(tmp_path: Path) -> None:
 
     writer = threading.Thread(target=save)
     writer.start()
-    while not ended.is_set():
+    # Without a pause Windows would hardly ever let the writer replace the file.
+    while not ended.wait(0.001):
         raw = settings._read(tmp_path / "app.json")  # pyright: ignore[reportPrivateUsage]
         assert raw is not None and "recent_files" in json.loads(raw)
     writer.join()
@@ -281,7 +282,9 @@ def test_two_editors_change_different_settings(tmp_path: Path) -> None:
     # Of the same setting, the last change counts.
     _elsewhere(tmp_path, "backups", expire_days=20)
     backup_settings.save(backup_settings.replace(mine, expire_days=8))
-    assert _stored(tmp_path, "backups")["expire_days"] == 8
+    stored = _stored(tmp_path, "backups")
+    # The other editor's earlier change stays at every later save as well.
+    assert (stored["on_close"], stored["expire_days"]) == (True, 8)
 
 
 def test_two_editors_without_settings_change_different_ones(tmp_path: Path) -> None:
@@ -379,7 +382,7 @@ def test_the_user_reads_what_happened(
         _mirror_notice=None,
         _read_only_notice=None,
         _project_service=SimpleNamespace(take_notices=list),
-        _log_service=SimpleNamespace(get_records=list),
+        _log_service=SimpleNamespace(take_new=list),
         _log=SimpleNamespace(warning=lambda _event, **data: logged.append(data)),
         _toasts=SimpleNamespace(
             add=lambda text, level, _seconds: shown.append((text, level)),
