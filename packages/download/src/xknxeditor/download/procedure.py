@@ -678,6 +678,10 @@ class LoadProcedureRunner:
         self._memory_captures: dict[
             tuple[LdCtrlMemAddrSpace | int | None, int], int
         ] = {}
+        # What a failed attempt of the same download captured (see repeats).
+        self._earlier_memory_captures: dict[
+            tuple[LdCtrlMemAddrSpace | int | None, int], int
+        ] = {}
         self._enable_segment_write = True
         # Inline WriteMem (ADM1 WriteDirect) is read back when this stays true.
         # Procedures that never set the variable keep today's Verify behaviour.
@@ -787,6 +791,14 @@ class LoadProcedureRunner:
         # The octets of the memory a control writes, reported while it runs (see run).
         self._memory_progress: Callable[[int, int], None] | None = None
 
+    def repeats(self, earlier: LoadProcedureRunner) -> None:
+        """This run repeats the download ``earlier`` failed in: what that read of the device's
+        memory to write it back stays, as the device may hold by now what ``earlier`` wrote in
+        between. The masks of BCU 1 and BCU 2 read the length of the address table, set it to 1
+        while they load, and write back what they read: read again, a length of 1 would stay,
+        and the device had no group addresses left."""
+        self._earlier_memory_captures = dict(earlier._memory_captures)
+
     async def run(
         self,
         progress: Callable[[int, int], None] | None = None,
@@ -804,7 +816,7 @@ class LoadProcedureRunner:
         in_scope = self.prevalidate()
         self._property_captures.clear()
         self.property_reads.clear()
-        self._memory_captures.clear()
+        self._memory_captures = dict(self._earlier_memory_captures)
         self._factory_registered.clear()
         self._fill_registered.clear()
         self._enable_segment_write = True
