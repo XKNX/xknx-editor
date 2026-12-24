@@ -3,7 +3,7 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
@@ -673,7 +673,9 @@ class ProjectPlugin:
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
             suggestions=FunctionSuggestions(
-                FunctionSearcher(api.project), api.project.accept_function_candidates
+                FunctionSearcher(api.project),
+                api.project.accept_function_candidates,
+                self._device_text,
             ),
         )
 
@@ -891,6 +893,11 @@ class ProjectPlugin:
         clip = self._api.project.copy_device_config(node_id)
         if clip is not None:
             self._device_config_clipboard = clip
+
+    def _device_text(self, node_id: int) -> str:
+        """The device as the device lists show it; empty when it is not loaded."""
+        device = self._api.project.find_device_by_node_id(node_id)
+        return device_label(device) if device is not None else ""
 
     def _can_paste_config(self, node_id: int) -> bool:
         clip = self._device_config_clipboard
@@ -4083,6 +4090,12 @@ class ProjectPlugin:
     def import_group_addresses(self) -> None:
         """Ask for a group address file and import it into the open project."""
         self._group_addresses_panel.start_import()
+
+    def show_group_address_project_result(
+        self, added: int, invalid: Sequence[str], repeated: Sequence[str]
+    ) -> None:
+        """Tell what a group address file opened as a new project gave."""
+        self._group_addresses_panel.show_new_project_result(added, invalid, repeated)
 
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()

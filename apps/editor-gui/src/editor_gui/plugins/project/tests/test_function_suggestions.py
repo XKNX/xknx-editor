@@ -701,3 +701,27 @@ def test_the_functions_get_the_group_addresses_with_their_role(user: _User) -> N
             "SwitchOnOff",
         )
     ]
+
+
+def test_the_selected_one_tells_its_actuator_as_the_device_lists_do(
+    user: _User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Also one without a name of its own, which the lists show with its product."""
+    label = "1.1.100  Switch Actuator"
+    monkeypatch.setattr(
+        user.panel("buildings")._suggestions, "_device_text", lambda _id: label
+    )
+    told: list[str] = []
+    real = imgui.text_wrapped
+
+    def text_wrapped(text: str) -> None:
+        told.append(text)
+        real(text)
+
+    monkeypatch.setattr(imgui, "text_wrapped", text_wrapped)
+    user.suggest()
+    user.row("CH-1")
+    assert any(text.startswith(f"{label}: Lamp 10 (3/0/1)") for text in told)
+    user.panel("buildings")._suggestions._filter = "switch actuator"
+    user.frames(2)
+    assert set(user.cells) == {"CH-1", "CH-2", "CH-3", "CH-4"}

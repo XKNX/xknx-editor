@@ -18,6 +18,11 @@ from xknxeditor.proj import (
     prune_product_members,
 )
 from xknxeditor.proj.core.knxproj_signing import verify_directory_signature
+from xknxeditor.proj.core.packed_members import (
+    PackedMember,
+    PackedMembers,
+    pack,
+)
 from xknxeditor.proj.core.product_prune import read_product_subset
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import Device, Project
@@ -362,6 +367,34 @@ def test_prune_keeps_application_named_by_device() -> None:
     assert f"{M1}/{A3}.xml" in out
     assert A3 not in report.application_programs
     assert f"{M1}/Baggages/a3.png" in out
+
+
+def test_an_unused_program_is_not_unpacked_for_its_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A product file can have hundreds of large programs, and adding devices prunes it for each
+    device. Only the baggages need the whole program."""
+    members = {n: d for n, d in _synthetic().items() if not n.endswith("Baggages.xml")}
+    out, expected = prune_product_members(members, _USED_PRODUCTS, _USED_PROGRAMS)
+    packed = PackedMembers()
+    for name, data in members.items():
+        packed.put(name, pack(data))
+    names = {id(packed.held(name)): name for name in packed}
+    unpacked: list[str] = []
+    read = PackedMember.read
+
+    def counted(member: PackedMember) -> bytes:
+        unpacked.append(names[id(member)])
+        return read(member)
+
+    monkeypatch.setattr(PackedMember, "read", counted)
+    result, report = prune_product_members(packed, _USED_PRODUCTS, _USED_PROGRAMS)
+
+    assert report == expected
+    assert report.names[A2] == f"App & {A2[-4:]} V1.2"
+    assert unpacked
+    assert not [name for name in unpacked if "_A-" in name]
+    assert result == out
 
 
 def test_prune_nothing_unused_is_byte_identical() -> None:

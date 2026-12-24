@@ -57,7 +57,7 @@ _LIST_HEIGHT = 380.0
 _MIN_LIST_HEIGHT = 120.0
 _FIELD_WIDTH = 240.0
 # The lines the group addresses of the selected suggestion get; more of them scroll.
-_DETAIL_LINES = 3
+_DETAIL_LINES = 2
 
 # The device and channel of a suggestion: the same as long as it is suggested.
 type _Key = tuple[int, str]
@@ -79,6 +79,8 @@ class _Row:
     # As suggested, and with what the user chose.
     suggested: FunctionCandidate
     chosen: FunctionCandidate
+    # The actuator, as the device lists show it.
+    device: str
     room: str
     addresses: str
     # Whether Apply creates it.
@@ -120,9 +122,11 @@ class FunctionSuggestions:
         self,
         searcher: FunctionSearcher,
         create: Callable[[Sequence[FunctionCandidate]], object],
+        device_text: Callable[[int], str],
     ) -> None:
         self._searcher = searcher
         self._create = create
+        self._device_text = device_text
         self._open = False
         self._filter = ""
         self._choices: dict[_Key, _Choice] = {}
@@ -229,6 +233,7 @@ class FunctionSuggestions:
             key,
             found,
             chosen,
+            self._device_text(found.device_id) or found.device_name,
             room,
             ", ".join(found.group_address_texts),
             space_id is not None and not choice.left_out,
@@ -245,9 +250,7 @@ class FunctionSuggestions:
         return [
             row
             for row in self._rows
-            if any(
-                needle in text.lower() for text in (*row.cells, row.chosen.device_name)
-            )
+            if any(needle in text.lower() for text in (*row.cells, row.device))
         ]
 
     # -- the dialog --------------------------------------------------------
@@ -312,6 +315,7 @@ class FunctionSuggestions:
         height = min(px(_LIST_HEIGHT), dialog_room() - self._height_below)
         self._render_list(shown, max(height, px(_MIN_LIST_HEIGHT)))
         start = imgui.get_cursor_pos_y()
+        self._render_counts()
         selected = [row for row in shown if row.key in self._selected]
         imgui.separator_text(f"{S.SUGGEST_FUNCTIONS_SELECTED} ({len(selected)})")
         self._render_select_buttons(shown, selected)
@@ -319,7 +323,6 @@ class FunctionSuggestions:
         self._render_fields(selected)
         imgui.end_disabled()
         self._render_details(selected)
-        self._render_counts()
         # With the room for the line that tells that the project is searched.
         self._height_below = (
             imgui.get_cursor_pos_y() - start + imgui.get_frame_height_with_spacing()
@@ -561,7 +564,7 @@ class FunctionSuggestions:
                         found.group_address_texts, found.roles, strict=True
                     )
                 ]
-                imgui.text_wrapped(f"{found.device_name}: {', '.join(addresses)}")
+                imgui.text_wrapped(f"{selected[0].device}: {', '.join(addresses)}")
             elif not selected:
                 imgui.push_style_color(
                     imgui.Col_.text,

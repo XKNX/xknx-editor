@@ -6,8 +6,13 @@ long in a project with many group addresses, although most edits do not touch it
 counts as a change of it, except for one that only writes the tables or columns named here: none
 of them is read for the list. So a write that nobody thought of has the list read again.
 
+Most of those that count change few group addresses: a link one, a new number one. Which entries
+of the list a write can change is told by :func:`changed_addresses`, only these are read again.
+Here too every write that is not known has all of them read.
+
 Only writes of the open project itself are seen. What another program writes to the file (a second
-editor that opened the project anyway) shows after the next write that counts.
+editor that opened the project anyway) shows once all of them are read again, as after the next
+step, which the history refuses then.
 """
 
 from __future__ import annotations
@@ -81,6 +86,20 @@ UNRELATED_COLUMNS: dict[str, frozenset[str]] = {
     ),
 }
 
+#: Tables the list depends on only by the links and by what is secured, both of which it reads
+#: each time.
+READ_EACH_TIME = frozenset(
+    {
+        "areas",
+        "lines",
+        "segments",
+        "devices",
+        "device_additional_addresses",
+        "com_objects",
+        "com_object_links",
+    }
+)
+
 # SQLAlchemy asks for the ``table_info`` to see whether a table exists; each step of the history
 # begins with its BEGIN.
 _READ = re.compile(
@@ -90,6 +109,15 @@ _READ = re.compile(
 _ROWS = re.compile(r'\s*(?:INSERT\s+INTO|DELETE\s+FROM)\s+"?(\w+)"?', re.IGNORECASE)
 _UPDATE = re.compile(
     r'\s*UPDATE\s+"?(\w+)"?\s+SET\s+(.*?)(?:\s+WHERE\s.*)?', re.IGNORECASE | re.DOTALL
+)
+_WRITTEN = re.compile(
+    r'\s*(?:INSERT\s+INTO|DELETE\s+FROM|UPDATE)\s+"?(\w+)"?', re.IGNORECASE
+)
+# The write of one group address, whose id is the last parameter.
+_ONE_ADDRESS = re.compile(
+    r"\s*UPDATE\s+group_addresses\s+SET\s+[^()]*\s"
+    r"WHERE\s+group_addresses\.id\s*=\s*\?\s*",
+    re.IGNORECASE,
 )
 _VALUE = re.compile(r'\s*"?(\w+)"?\s*=\s*\?\s*')
 
@@ -111,19 +139,51 @@ def changes_addresses(statement: str) -> bool:
     return any(column is None or column[1] not in unrelated for column in columns)
 
 
+def changed_addresses(
+    statement: str, parameters: Any, executemany: bool
+) -> set[int] | None:
+    """The ids of the group addresses whose entries in the list a write that
+    :func:`changes_addresses` can change, besides their links and whether they are secured
+    (see :data:`READ_EACH_TIME`); None when it can be any."""
+    if (table := _WRITTEN.match(statement)) is not None and table[1] in READ_EACH_TIME:
+        return set()
+    if _ONE_ADDRESS.fullmatch(statement) is None:
+        return None
+    return {row[-1] for row in (parameters if executemany else [parameters])}
+
+
 class AddressWrites:
     """Counts the writes to a project's database that can change the list of its group
-    addresses (see :func:`changes_addresses`), and the transactions taken back."""
+    addresses (see :func:`changes_addresses`), and the transactions taken back. ``changed`` are
+    the ids of the group addresses changed since the list was read (see
+    :func:`changed_addresses`), None when it can be any."""
 
     def __init__(self, engine: Engine) -> None:
         self.count = 0
+        self.changed: set[int] | None = None
         event.listen(engine, "before_cursor_execute", self._execute)
         event.listen(engine, "rollback", self._rollback)
         event.listen(engine, "rollback_savepoint", self._rollback)
 
-    def _execute(self, _conn: Any, _cursor: Any, statement: str, *_args: Any) -> None:
-        if changes_addresses(statement):
-            self.count += 1
+    def _execute(
+        self,
+        _conn: Any,
+        _cursor: Any,
+        statement: str,
+        parameters: Any,
+        _context: Any,
+        executemany: bool,
+    ) -> None:
+        if not changes_addresses(statement):
+            return
+        self.count += 1
+        if self.changed is not None:
+            changed = changed_addresses(statement, parameters, executemany)
+            if changed is None:
+                self.changed = None
+            else:
+                self.changed |= changed
 
     def _rollback(self, *_args: Any) -> None:
         self.count += 1
+        self.changed = None

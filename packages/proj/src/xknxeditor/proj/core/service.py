@@ -21,6 +21,7 @@ import secrets
 import sqlite3
 import unicodedata
 import zipfile
+from bisect import bisect_left
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
@@ -185,7 +186,6 @@ from xknxeditor.proj.core.function_detect import LinkedObject, detect_loads, may
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.ga_export import (
     GaExport,
-    GaRange,
     GroupAddressStyleMismatch,
 )
 from xknxeditor.proj.core.ga_security import (
@@ -205,6 +205,7 @@ from xknxeditor.proj.core.ga_security import (
     linked_devices,
     loaded_key_devices,
     modes_changed_by_move,
+    portions,
     project_security,
     secure_commissioned,
     secured_group_addresses,
@@ -214,6 +215,7 @@ from xknxeditor.proj.core.ga_security import (
     unsecured_assignment,
 )
 from xknxeditor.proj.core.identity import qualified_com_object_ref
+from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.ip_settings import (
     ASSIGN_AUTO,
     ASSIGN_FIXED,
@@ -222,6 +224,11 @@ from xknxeditor.proj.core.ip_settings import (
     parse_ipv4,
 )
 from xknxeditor.proj.core.knxproj_export import relidref
+from xknxeditor.proj.core.loaded_keys import (
+    SECURITY_SUBTREES,
+    set_unconfirmed_keys,
+    unconfirmed_keys,
+)
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
     defined_programs,
@@ -318,6 +325,16 @@ _BACKBONE_KEY_NEEDS_PASSWORD = "a backbone key is stored with the project passwo
 DEFAULT_MULTICAST_ADDRESS = "224.0.23.12"
 
 
+@dataclass(frozen=True)
+class _ListedAddresses:
+    """The group addresses as :meth:`ProjectService.grouped_addresses` gave them last, with what
+    was read for them: the group objects linked to each, and which are secured."""
+
+    infos: list[tuple[int, GroupAddressInfo]]
+    links: dict[int, list[int]]
+    secured: set[int]
+
+
 @dataclass
 class _Open:
     engine: Engine
@@ -331,6 +348,8 @@ class _Open:
     password: str | None = None
     # Tells the open file from another one at its path (see :func:`_file_id`).
     file_id: tuple[int, int] | None = None
+    # None when nothing is known of what changed since: then all of them are read.
+    listed: _ListedAddresses | None = None
 
 
 def _file_id(path: Path) -> tuple[int, int] | None:
@@ -681,11 +700,21 @@ class CurrentLine:
 class DeviceKeys:
     """A device's KNX Data Secure tool keys from the project. ``loaded_tool_key`` is the key the
     device holds; ``tool_key`` the one it is given on secure commissioning; ``fdsk`` its factory
-    key from the device certificates. ``None`` when absent."""
+    key from the device certificates. ``None`` when absent. ``unconfirmed`` are the keys it may
+    have taken instead of the loaded one, as its answer did not arrive."""
 
     tool_key: bytes | None
     loaded_tool_key: bytes | None
     fdsk: bytes | None = None
+    unconfirmed: tuple[bytes, ...] = ()
+
+    @property
+    def held(self) -> tuple[bytes, ...]:
+        """The Tool Keys the device may hold, the loaded one first."""
+        if self.loaded_tool_key is None:
+            return ()
+        others = [key for key in self.unconfirmed if key != self.loaded_tool_key]
+        return (self.loaded_tool_key, *dict.fromkeys(others))
 
 
 @dataclass(frozen=True)
@@ -1302,114 +1331,6 @@ def _with_master(blob: bytes, master: bytes) -> bytes:
             info.compress_type = zipfile.ZIP_DEFLATED
             zf.writestr(info, master)
     return buffer.getvalue()
-
-
-class _ImportFolders:
-    """The folders of a group address import, as :class:`.ImportGroupAddresses` takes them in
-    ``entries``: each with the position of its parent and the folder of the project it is.
-    ``rows`` are the project's folders."""
-
-    def __init__(
-        self, rows: list[GroupRange], style: GroupAddressStyle, names: RangeNames
-    ) -> None:
-        self.entries: list[list[Any]] = []
-        self._style = style
-        self._names = names
-        self._rows: list[GroupRange | None] = []
-        self._windows = [(r.range_start, r.range_end) for r in rows]
-        self._children: dict[int | None, list[GroupRange]] = {}
-        for row in rows:
-            self._children.setdefault(row.parent_id, []).append(row)
-        # Address 0 is reserved, so a range from 0 is the same as one from 1.
-        self._positions: dict[tuple[int | None, int, int], int] = {}
-
-    def add_file_range(self, group_range: GaRange, parent: int | None) -> None:
-        """A folder of the file with those in it; ``parent`` is the position of the one it is in.
-        A middle group goes below its main group wherever the file has it: earlier versions
-        nested the middle groups below middle group 0, and so did their XML exports."""
-        start, end = group_range.range_start, group_range.range_end
-        if self._style is GroupAddressStyle.THREE_LEVEL:
-            main, middle = ranges_for(max(1, start), self._style, self._names)
-            if (max(1, start), end) == middle[:2] and (
-                parent is not None
-                or self._position(None, *main[:2]) is not None
-                or self._row(None, *main[:2]) is not None
-                or self._row(None, start, end) is None
-            ):
-                parent = self._add_default(main, None)
-        position = self._add(start, end, group_range.name, parent, group_range.security)
-        for child in group_range.children:
-            self.add_file_range(child, position)
-
-    def add_missing(self, address: int) -> None:
-        """The default folders a new group address gets, when no folder that can hold it does: in
-        the three-level style a middle group, else any."""
-        three_level = self._style is GroupAddressStyle.THREE_LEVEL
-        if any(
-            start <= address <= end and not (three_level and end - start > 0xFF)
-            for start, end in self._windows
-        ):
-            return
-        parent: int | None = None
-        for level in ranges_for(address, self._style, self._names):
-            parent = self._add_default(level, parent)
-
-    def _add_default(self, level: tuple[int, int, str], parent: int | None) -> int:
-        """The folder ``level`` (see :func:`ranges_for`), named so only when it is new."""
-        start, end, name = level
-        position = self._position(parent, start, end)
-        if position is not None:
-            return position
-        exists = self._row(parent, start, end) is not None
-        return self._add(start, end, "" if exists else name, parent, None)
-
-    def _add(
-        self, start: int, end: int, name: str, parent: int | None, security: str | None
-    ) -> int:
-        position = self._position(parent, start, end)
-        if position is not None:
-            # Twice in the file, or made for a middle group before its main group came.
-            entry = self.entries[position]
-            entry[2] = name or entry[2]
-            entry[4] = security or entry[4]
-            return position
-        position = len(self.entries)
-        self._positions[parent, max(1, start), end] = position
-        row = self._row(parent, start, end)
-        if row is not None:
-            start, end = row.range_start, row.range_end
-        parent_start = None if parent is None else self.entries[parent][0]
-        self.entries.append(
-            [start, end, name, parent_start, security, parent, row and row.id]
-        )
-        self._rows.append(row)
-        self._windows.append((start, end))
-        return position
-
-    def _position(self, parent: int | None, start: int, end: int) -> int | None:
-        return self._positions.get((parent, max(1, start), end))
-
-    def _row(self, parent: int | None, start: int, end: int) -> GroupRange | None:
-        """The project's folder with this span below the entry ``parent`` (None: at the top): the
-        one directly there, else one deeper, where earlier versions put middle groups. Group 0
-        can start at 0 or 1, and an earlier version left it an end one too low."""
-        above = None if parent is None else self._rows[parent]
-        if parent is not None and above is None:
-            return None
-        siblings = self._children.get(None if above is None else above.id, [])
-        below = list(siblings) if above is not None else []
-        for row in below:
-            below += self._children.get(row.id, [])
-        numbered = self._style is not GroupAddressStyle.FREE
-        for rows in (siblings, below):
-            for row in rows:
-                if (row.range_start, row.range_end) == (start, end):
-                    return row
-            for row in rows if start <= 1 else ():
-                ends = (end, end - 1) if numbered else (end,)
-                if row.range_start <= 1 and row.range_end in ends:
-                    return row
-        return None
 
 
 class ProjectService:
@@ -2423,7 +2344,7 @@ class ProjectService:
         if export.style is not style:
             raise GroupAddressStyleMismatch(export.style, style)
         inst = self._installation(state, installation)
-        folders = _ImportFolders(
+        folders = ImportFolders(
             state.session.query(GroupRange)
             .filter(GroupRange.installation_id == inst.id)
             .order_by(GroupRange.range_start, GroupRange.id)
@@ -5308,18 +5229,69 @@ class ProjectService:
     ) -> None:
         """Record that the device uses ``tool_key`` now (``LoadedToolKey``): the one a download
         wrote, which is not the project's any more when another editor gave the device a new one
-        or turned its secure commissioning off meanwhile. Raises a :class:`ProjectWriteError`
-        (``KEY_NOT_STORED``) when it cannot be stored."""
+        or turned its secure commissioning off meanwhile. It is the only one the device has then.
+        Raises a :class:`ProjectWriteError` (``KEY_NOT_STORED``) when it cannot be stored."""
         state = self._state(project_id)
+        device, security, stored = self._key_to_note(state, device_id, tool_key)
+        if security.get("LoadedToolKey") == stored and not unconfirmed_keys(device):
+            return
+        security.set("LoadedToolKey", stored)
+        set_unconfirmed_keys(device, [])
+        self._store_security(state, device_id, security)
+
+    def set_tool_key_unconfirmed(
+        self, project_id: str, device_id: int, tool_key: bytes
+    ) -> None:
+        """Record that a download sent the device ``tool_key`` without its answer arriving. It may
+        have that one or any it could have before, so all of them are kept until one is known to
+        be its own (:meth:`set_tool_key_loaded`). For a device that held none it counts as loaded:
+        what it can have besides is its FDSK or a key from elsewhere (a keyring). Raises like :meth:`set_tool_key_loaded`."""
+        state = self._state(project_id)
+        device, security, stored = self._key_to_note(state, device_id, tool_key)
+        loaded, unconfirmed = security.get("LoadedToolKey"), unconfirmed_keys(device)
+        if stored == loaded:
+            return
+        if loaded is None:
+            security.set("LoadedToolKey", stored)
+        else:
+            others = [key for key in unconfirmed if key != stored]
+            set_unconfirmed_keys(device, [stored, *others])
+        self._store_security(state, device_id, security)
+
+    def set_tool_key_answered(
+        self, project_id: str, device_id: int, tool_key: bytes
+    ) -> None:
+        """Record that the device answered to ``tool_key``: when it is one of several the device
+        may have, the others are given up."""
+        state = self._state(project_id)
+        # Else the keys cannot be read, or they went with the device, and all of them stay.
+        if (
+            not state.store.same_password()
+            or self._stored_device(state, device_id) is None
+        ):
+            return
+        keys = self.device_keys(project_id, device_id)
+        if keys is not None and len(keys.held) > 1 and tool_key in keys.held:
+            self.set_tool_key_loaded(project_id, device_id, tool_key)
+
+    def _key_to_note(
+        self, state: _Open, device_id: int, tool_key: bytes
+    ) -> tuple[Device, ET.Element, str]:
+        """The device and its ``<Security>`` as the file has them now, and ``tool_key`` as it is
+        stored there."""
+        device = self._stored_device(state, device_id)
         # The number of a removed device goes to the next one, which does not have the key.
-        if self._stored_device(state, device_id) is None or any(
+        if device is None or any(
             isinstance(step, AddDevice) and step.device_id == device_id
             for step in state.store.steps_elsewhere()
         ):
             raise self._key_not_stored(state)
         security = self._security_element(state, device_id)
         if state.store.same_password():
-            stored = self._stored_tool_key(state, security, tool_key)
+            known = [security.get("LoadedToolKey"), security.get("ToolKey")]
+            stored = self._stored_tool_key(
+                state, [*known, *unconfirmed_keys(device)], tool_key
+            )
         else:
             # Neither can the keys be read, nor could one encrypted here. The project's own is
             # the one written unless it was changed too.
@@ -5330,16 +5302,14 @@ class ProjectService:
                 for step in state.store.steps_elsewhere()
             ):
                 raise self._key_not_stored(state)
-        if security.get("LoadedToolKey") == stored:
-            return
-        security.set("LoadedToolKey", stored)
-        self._store_security(state, device_id, security)
+        return device, security, stored
 
     @staticmethod
-    def _stored_tool_key(state: _Open, security: ET.Element, tool_key: bytes) -> str:
-        """``tool_key`` as ``<Security>`` stores it: as it is there already, else encrypted."""
-        for name in ("LoadedToolKey", "ToolKey"):
-            stored = security.get(name)
+    def _stored_tool_key(
+        state: _Open, known: Iterable[str | None], tool_key: bytes
+    ) -> str:
+        """``tool_key`` as the project stores it: as one of the ``known`` ones, else encrypted."""
+        for stored in known:
             if stored and (
                 _key(state.cipher.value(stored) if state.cipher is not None else stored)
                 == tool_key
@@ -5384,12 +5354,15 @@ class ProjectService:
 
     def set_tool_key_unloaded(self, project_id: str, device_id: int) -> None:
         """Record that the device holds no Tool Key any more (a factory reset): its
-        ``LoadedToolKey`` goes; its Tool Key stays for the next secure commissioning."""
+        ``LoadedToolKey`` goes, and so do those it may have taken; its Tool Key stays for the next
+        secure commissioning."""
         state = self._state(project_id)
         security = self._security_element(state, device_id)
-        if "LoadedToolKey" not in security.attrib:
+        device = state.session.get_one(Device, device_id)
+        if "LoadedToolKey" not in security.attrib and not unconfirmed_keys(device):
             return
-        del security.attrib["LoadedToolKey"]
+        security.attrib.pop("LoadedToolKey", None)
+        set_unconfirmed_keys(device, [])
         self._store_security(state, device_id, security)
 
     @staticmethod
@@ -5846,14 +5819,17 @@ class ProjectService:
         except ET.ParseError:
             security = ET.Element("Security")
 
-        def key(name: str) -> bytes | None:
-            value = security.get(name)
+        def key(value: str | None) -> bytes | None:
             if value and state.cipher is not None:
                 value = state.cipher.value(value)
             return _key(value)
 
+        unconfirmed = [key(value) for value in unconfirmed_keys(device)]
         keys = DeviceKeys(
-            tool_key=key("ToolKey"), loaded_tool_key=key("LoadedToolKey"), fdsk=fdsk
+            tool_key=key(security.get("ToolKey")),
+            loaded_tool_key=key(security.get("LoadedToolKey")),
+            fdsk=fdsk,
+            unconfirmed=tuple(value for value in unconfirmed if value is not None),
         )
         return keys if keys.tool_key or keys.loaded_tool_key or keys.fdsk else None
 
@@ -7281,13 +7257,13 @@ class ProjectService:
 
     def security_digest(self, project_id: str) -> str:
         """A digest of the KNX Secure data that is stored directly, not as an undo step, so the
-        history does not tell when it changes: the devices' ``<Security>`` and
-        ``<BusInterfaces>``, the backbone security and key, and the keys of the group
-        addresses. Taken from the values as stored (encrypted). Empty when there is none."""
+        history does not tell when it changes: the devices' ``<Security>``, ``<BusInterfaces>``
+        and ``<LoadedKeys>``, the backbone security and key, and the keys of the group addresses.
+        Taken from the values as stored (encrypted). Empty when there is none."""
         session = self._state(project_id).session
         found: list[tuple[str, int, str, str]] = []
         for device_id, subtrees in session.query(Device.id, Device.extra_subtrees):
-            for name in ("Security", "BusInterfaces"):
+            for name in SECURITY_SUBTREES:
                 if xml := (subtrees or {}).get(name):
                     # An undo can put an attribute back in another place.
                     found.append(("device", device_id, name, ET.canonicalize(xml)))
@@ -7626,7 +7602,9 @@ class ProjectService:
 
     def grouped_addresses(self, project_id: str) -> list[tuple[int, GroupAddressInfo]]:
         """Every group address as :meth:`group_addresses` gives it, with the id of its group:
-        :meth:`group_ranges` can build the tree from it without reading the addresses again."""
+        :meth:`group_ranges` can build the tree from it without reading the addresses again.
+        The entries an edit left as they are stay the same objects, and with all of them so does
+        the list: neither is to be changed."""
         return self._ga_infos(self._state(project_id))
 
     def address_writes(self, project_id: str) -> int:
@@ -7984,9 +7962,9 @@ class ProjectService:
         ga = state.session.get(GroupAddress, group_address_id)
         if ga is None:
             raise KeyError(f"No group address with id {group_address_id}")
-        return self._ga_info(
-            ga, self._style(state), secured_group_addresses(state.session)
-        )
+        # As much as the list needs, which is mostly read after the same edit.
+        security = project_security(state.session, for_tables=True)
+        return self._ga_info(ga, self._style(state), security.secured_anywhere)
 
     def next_free_group_address(
         self, project_id: str, installation: int, *, start: int = 1
@@ -8108,6 +8086,9 @@ class ProjectService:
     def _ga_info(
         self, ga: GroupAddress, style: GroupAddressStyle, secured: set[int]
     ) -> GroupAddressInfo:
+        """The group address, ``secured`` being those a security table can hold that are
+        secured (see :class:`.ga_security.ProjectSecurity`): any other is with ``On`` only."""
+        mode = effective_mode(ga)
         return GroupAddressInfo(
             id=ga.id,
             address=ga.address,
@@ -8117,9 +8098,9 @@ class ProjectService:
             links=[link.com_object_id for link in ga.links],
             description=ga.description,
             comment=ga.comment,
-            data_secure=ga.id in secured,
+            data_secure=mode == "On" or ga.id in secured,
             security_mode=ga.security_mode,
-            effective_security_mode=effective_mode(ga),
+            effective_security_mode=mode,
             forced_by=_forced_by(ga.group_range),
             central=ga.central,
             unfiltered=ga.unfiltered,
@@ -8129,20 +8110,90 @@ class ProjectService:
 
     def _ga_infos(self, state: _Open) -> list[tuple[int, GroupAddressInfo]]:
         """Every group address as :meth:`_ga_info` gives it, with the id of its group, in the
-        order of the ids. Only the groups are read as database objects, there are few of them:
-        one per address and link would take several times as long, and this runs after every
-        edit."""
+        order of the ids. This runs after every edit, and few of them change with it: only those
+        are read again that were written, are linked to other group objects or are secured now
+        and were not (or the other way round)."""
         session = state.session
-        style = self._style(state)
-        secured = secured_group_addresses(session)
-        ranges = session.query(GroupRange).all()
-        forced = {row.id: _forced_by(row) for row in ranges}
-        written = {row.id: _written_from(row) for row in ranges}
+        # Those left out of it are secured with Security ``On`` only, see _ga_info.
+        secured = project_security(session, for_tables=True).secured_anywhere
         links: dict[int, list[int]] = {}
         for ga_id, com_object_id in session.query(
             ComObjectLink.group_address_id, ComObjectLink.com_object_id
         ).order_by(ComObjectLink.id):
             links.setdefault(ga_id, []).append(com_object_id)
+        # What was waiting to be written has been by now. Should a read below fail, all are read
+        # the next time.
+        listed, state.listed = state.listed, None
+        writes = state.address_writes
+        changed, writes.changed = writes.changed, set()
+        infos: list[tuple[int, GroupAddressInfo]] | None = None
+        if listed is not None and changed is not None:
+            changed |= secured ^ listed.secured
+            changed |= {
+                ga_id
+                for ga_id in links.keys() | listed.links.keys()
+                if links.get(ga_id) != listed.links.get(ga_id)
+            }
+            infos = self._renewed_ga_infos(state, listed.infos, changed, links, secured)
+        if infos is None:
+            infos = self._read_ga_infos(state, links, secured)
+        state.listed = _ListedAddresses(infos, links, secured)
+        return infos
+
+    def _renewed_ga_infos(
+        self,
+        state: _Open,
+        infos: list[tuple[int, GroupAddressInfo]],
+        changed: Collection[int],
+        links: Mapping[int, list[int]],
+        secured: Collection[int],
+    ) -> list[tuple[int, GroupAddressInfo]] | None:
+        """``infos`` with the ``changed`` group addresses read again; None when one of them is
+        not among them."""
+        if not changed:
+            return infos
+        renewed = infos.copy()
+        for entry in self._read_ga_infos(state, links, secured, changed):
+            ga_id = entry[1].id
+            place = bisect_left(infos, ga_id, key=lambda known: known[1].id)
+            if place == len(infos) or infos[place][1].id != ga_id:
+                return None
+            renewed[place] = entry
+        return renewed
+
+    def _read_ga_infos(
+        self,
+        state: _Open,
+        links: Mapping[int, list[int]],
+        secured: Collection[int],
+        ga_ids: Collection[int] | None = None,
+    ) -> list[tuple[int, GroupAddressInfo]]:
+        """The group addresses, or those with the ids, for :meth:`_ga_infos`. Only the groups are
+        read as database objects, there are few of them: one per address and link would take
+        several times as long."""
+        session = state.session
+        style = self._style(state)
+        ranges = session.query(GroupRange).all()
+        forced = {row.id: _forced_by(row) for row in ranges}
+        written = {row.id: _written_from(row) for row in ranges}
+        rows = session.query(
+            GroupAddress.id,
+            GroupAddress.group_range_id,
+            GroupAddress.address,
+            GroupAddress.name,
+            GroupAddress.datapoint_type,
+            GroupAddress.description,
+            GroupAddress.comment,
+            GroupAddress.security_mode,
+            GroupAddress.central,
+            GroupAddress.unfiltered,
+            GroupAddress.written_by_another_program,
+        ).order_by(GroupAddress.id)
+        found = (
+            [rows]
+            if ga_ids is None
+            else [rows.filter(GroupAddress.id.in_(ids)) for ids in portions(ga_ids)]
+        )
         infos: list[tuple[int, GroupAddressInfo]] = []
         for (
             ga_id,
@@ -8156,20 +8207,9 @@ class ProjectService:
             central,
             unfiltered,
             written_by_another_program,
-        ) in session.query(
-            GroupAddress.id,
-            GroupAddress.group_range_id,
-            GroupAddress.address,
-            GroupAddress.name,
-            GroupAddress.datapoint_type,
-            GroupAddress.description,
-            GroupAddress.comment,
-            GroupAddress.security_mode,
-            GroupAddress.central,
-            GroupAddress.unfiltered,
-            GroupAddress.written_by_another_program,
-        ).order_by(GroupAddress.id):
+        ) in itertools.chain.from_iterable(found):
             forced_by = forced[range_id]
+            mode = forced_by.mode if forced_by is not None else security_mode
             info = GroupAddressInfo(
                 id=ga_id,
                 address=address,
@@ -8179,11 +8219,9 @@ class ProjectService:
                 links=links.get(ga_id, []),
                 description=description,
                 comment=comment,
-                data_secure=ga_id in secured,
+                data_secure=mode == "On" or ga_id in secured,
                 security_mode=security_mode,
-                effective_security_mode=(
-                    forced_by.mode if forced_by is not None else security_mode
-                ),
+                effective_security_mode=mode,
                 forced_by=forced_by,
                 central=central,
                 unfiltered=unfiltered,

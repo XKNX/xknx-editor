@@ -304,6 +304,28 @@ async def test_an_interrupted_download_records_the_key_without_another_change(
     assert editors.keys().loaded_tool_key == editors.written[0]
 
 
+@pytest.mark.parametrize("activated", [True, False])
+async def test_a_key_sent_without_an_answer_is_noted_besides_the_one_before(
+    editors: _Editors, activated: bool
+) -> None:
+    """Also when the other editor gives the device a third one, or none, meanwhile."""
+    await _data(editors.ours, "connection_program_device", node_id=editors.node_id)
+    editors.other.api.project.open(Path(editors.path), "secret")
+    editors.new_key()
+    editors.reopen()
+    editors.ends = PartialDownloadError("failed after ...", tool_key_sent=True)
+    editors.meanwhile = lambda: (
+        editors.new_key()
+        if activated
+        else editors.theirs("set_secure_commissioning", editors.node_id, False)
+    )
+    assert "another editor has changed" in await editors.download()
+    first, second = editors.written
+    keys = editors.keys()
+    assert keys.held == (first, second)
+    assert keys.tool_key not in keys.held and (keys.tool_key is None) != activated
+
+
 async def test_a_download_ended_before_the_key_was_sent_records_none(
     editors: _Editors,
 ) -> None:

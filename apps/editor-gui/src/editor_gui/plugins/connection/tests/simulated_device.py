@@ -131,7 +131,7 @@ class SimulatedDevice:
 
     def _numbered(self) -> CEMILData:
         frame = self._frame(tpci.TDataConnected(self._sequence))
-        self._sequence += 1
+        self._sequence = (self._sequence + 1) % 16
         return frame
 
     def _answer(self, payload: APCI) -> None:

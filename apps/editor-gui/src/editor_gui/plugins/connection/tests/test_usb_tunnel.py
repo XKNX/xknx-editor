@@ -76,8 +76,8 @@ USB_CONNECTION_TYPE = getattr(
 @pytest.fixture(autouse=True)
 def short_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
     """Don't wait long for answers the fake interface doesn't give."""
-    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 0.2)
-    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 0.2)
+    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 1.0)
+    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 1.0)
 
 
 class TestUSBTunnel:
@@ -623,9 +623,14 @@ class TestUSBTunnel:
         interface = fake_hid.interface
         interface.answers = False
         interface.reset()
-        await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
+        # Both wait until requests without an answer are given up.
+        await until(
+            lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED, timeout=10
+        )
         interface.answers = True
-        await until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
+        await until(
+            lambda: self.states[-1][0] is XknxConnectionState.CONNECTED, timeout=10
+        )
         assert interface.open_count >= 2
         await tunnel.stop_reconnect()
         await tunnel.disconnect()
@@ -772,10 +777,14 @@ class TestUSBTunnel:
         interface.unplugged.set()
         await until(lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED)
         # reconnect attempts fail while it is unplugged
-        await asyncio.sleep(0.05)
-        assert [state for state, _ in self.states].count(
-            XknxConnectionState.CONNECTING
-        ) > 2
+        await until(
+            lambda: (
+                [state for state, _ in self.states].count(
+                    XknxConnectionState.CONNECTING
+                )
+                > 2
+            )
+        )
         interface.unplugged.clear()
         await until(lambda: self.states[-1][0] is XknxConnectionState.CONNECTED)
         assert interface.open_count == 2

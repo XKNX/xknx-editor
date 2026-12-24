@@ -31,8 +31,8 @@ REPORT = bytes.fromhex("011309000800010f01000001").ljust(64, b"\x00")
 @pytest.fixture(autouse=True)
 def short_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
     """Don't wait long for answers the fake interface doesn't give."""
-    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 0.2)
-    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 0.2)
+    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 1.0)
+    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 1.0)
 
 
 def _tunnel() -> USBTunnel:

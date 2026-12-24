@@ -14,6 +14,7 @@ from typing import Any, cast
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.mcp.server import build_server
@@ -564,6 +565,57 @@ async def test_an_unload_running_too_long_tells_that_its_reset_was_sent(
     # Its entry in the operations, which there is none of without the queue.
     assert (unloaded.pop("operation_id", None) is not None) is queued
     assert unloaded == {"status": "not_confirmed", "node_id": node_id, "scope": scope}
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+@pytest.mark.parametrize("queued", [True, False])
+async def test_an_overwrite_running_too_long_tells_of_the_programming_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, queued: bool
+) -> None:
+    """Canceled, it could not switch the device off again."""
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.errors import ProgrammingModeLeftOn
+
+    ctx = _build_ctx(tmp_path)
+    connection = ctx.api.connection
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    future: Future[Any] = Future()
+    monkeypatch.setattr(connection, "program_device", lambda *_a, **_k: future)
+    error = ProgrammingModeLeftOn("Canceled", IndividualAddress("1.1.9"))
+
+    def cancel(_future: Future[Any]) -> None:
+        threading.Timer(0.1, lambda: future.set_exception(error)).start()
+
+    monkeypatch.setattr(connection, "cancel_operation", cancel)
+    if queued:
+        queue = ProgramQueue(
+            is_busy=lambda: False, start=lambda _item: future, cancel=cancel
+        )
+
+        def queue_program(
+            node_id: int, scope: Any, *, origin: str, **_options: Any
+        ) -> QueueItem:
+            item = QueueItem(
+                node_id, "1.1.5", "D", scope, origin=origin, ended=Future()
+            )
+            queue.enqueue(item)
+            return item
+
+        ctx.api.queue_program = queue_program
+        ctx.api.cancel_operation = lambda _item: queue.cancel_current()
+    async with Client(build_server(ctx)) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        with pytest.raises(ToolError) as told:
+            await _data(
+                client,
+                "connection_program_device",
+                node_id=node_id,
+                scope="OVERWRITE_INDIVIDUAL_ADDRESS",
+                current_address="1.1.9",
+                timeout=0.2,
+            )
+    assert "was canceled" in str(told.value)
+    assert str(told.value).endswith(str(error))
 
 
 def test_an_unload_that_could_not_be_recorded_is_not_called_canceled() -> None:

@@ -3,7 +3,8 @@ that can change them, and show every change."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import random
+from collections.abc import Callable, Iterator
 from copy import deepcopy
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.mcp.tests.test_server import _build, _data
 from editor_gui.plugins.project.service import ProjectService
 from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
+from xknxeditor.proj.models import GroupAddress
 
 
 @pytest.fixture
@@ -41,9 +43,12 @@ def _check_current(proj: ProjectService) -> dict[str, str]:
     """That the list and the tree show what the project holds now; the names by address."""
     pid = proj._pid  # pyright: ignore[reportPrivateUsage]
     assert pid is not None
-    stored = proj._svc.group_addresses(pid)  # pyright: ignore[reportPrivateUsage]
     listed = proj.group_addresses
     tree = proj.get_group_range_tree()
+    # Each of them read on its own, past the list that is kept.
+    state = proj._svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+    ids = state.session.query(GroupAddress.id).order_by(GroupAddress.id).all()
+    stored = [proj._svc.group_address(pid, ga_id) for (ga_id,) in ids]  # pyright: ignore[reportPrivateUsage]
     assert tree == proj._svc.group_ranges(pid, 0)  # pyright: ignore[reportPrivateUsage]
     assert sorted(_in_tree(tree), key=lambda ga: ga.id) == stored
     assert [
@@ -102,6 +107,133 @@ def test_edits_that_leave_the_addresses_alone_keep_both(tmp_path: Path) -> None:
         assert project.link_com_object_to_ga(com_object.db_id, ga)
         assert project.get_group_range_tree() is not tree
         _check_current(project)
+    finally:
+        project.close()
+
+
+def test_only_the_entry_of_a_changed_address_is_made_again(tmp_path: Path) -> None:
+    _catalog, project, _product = _project_with_device(tmp_path)
+    try:
+        gas = [project.create_group_address(f"1/1/{n}", f"GA {n}") for n in range(1, 6)]
+        com_object = next(
+            co for co in project.devices[0].com_objects if co.db_id is not None
+        )
+        ga = gas[2]
+        assert ga is not None and com_object.db_id is not None
+        com_object_id = com_object.db_id
+        link: list[int | None] = []
+        steps: dict[str, Callable[[], object]] = {
+            "rename": lambda: project.rename_group_address(ga, "Lamp"),
+            "renumber": lambda: project.set_group_address_address(ga, "1/1/99"),
+            "link": lambda: link.append(
+                project.link_com_object_to_ga(com_object_id, ga)
+            ),
+            "undo": project.undo,
+            "redo": project.redo,
+        }
+        for name, step in steps.items():
+            before = project.group_addresses
+            step()
+            after = project.group_addresses
+            made = [
+                new.id for old, new in zip(before, after, strict=True) if old is not new
+            ]
+            assert made == [ga], name
+            _check_current(project)
+        # What goes or comes has all of them made again.
+        project.remove_group_address(ga)
+        assert len(_check_current(project)) == 4
+        assert project.undo()
+        assert len(_check_current(project)) == 5
+    finally:
+        project.close()
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_random_edits_show_in_both(tmp_path: Path, seed: int) -> None:
+    """With undo and redo, edits taken back, and a change to another project and back."""
+    rng = random.Random(seed)
+    _catalog, project, _product = _project_with_device(tmp_path)
+    path = project.path
+    assert path is not None
+    other = tmp_path / "other.xknx"
+    try:
+        for n in range(1, 6):
+            project.create_group_address(f"1/1/{n}", f"GA {n}")
+
+        def edit() -> None:
+            ids = [g.id for g in project.group_addresses]
+            if not ids or rng.random() < 0.15:
+                address = (
+                    f"{rng.randrange(1, 4)}/{rng.randrange(3)}/{rng.randrange(1, 200)}"
+                )
+                project.create_group_address(address, "New")
+                return
+            ga = rng.choice(ids)
+            objects = [
+                co.db_id
+                for d in project.devices
+                for co in d.com_objects
+                if co.db_id is not None
+            ]
+            links = [
+                link.id
+                for co in objects
+                for link in project.get_links_for_com_object(co)
+            ]
+            groups = [g.id for g in project.get_group_range_tree()]
+            steps: list[Callable[[], object]] = [
+                lambda: project.rename_group_address(ga, f"Name {rng.random()}"),
+                lambda: project.set_group_address_address(
+                    ga, f"{rng.randrange(1, 4)}/1/{rng.randrange(1, 200)}"
+                ),
+                lambda: project.set_group_address_dpt(
+                    ga, rng.choice(["1.001", "5.001"])
+                ),
+                lambda: project.set_group_address_central(ga, rng.random() < 0.5),
+                lambda: project.set_element_security(
+                    "group_range", rng.choice(groups), rng.choice(["Off", "Auto"])
+                ),
+                lambda: project.remove_group_address(ga),
+            ]
+            if objects:
+                steps += 3 * [
+                    lambda: project.link_com_object_to_ga(rng.choice(objects), ga)
+                ]
+            if links:
+                steps.append(
+                    lambda: project.unlink_com_object_from_ga(rng.choice(links))
+                )
+            rng.choice(steps)()
+
+        for _ in range(40):
+            kind = rng.random()
+            if kind < 0.6:
+                edit()
+            elif kind < 0.75:
+                project.undo()
+            elif kind < 0.85:
+                project.redo()
+            elif kind < 0.95:
+                with (
+                    pytest.raises(RuntimeError, match="stop"),
+                    project.one_undo_step(atomic=True),
+                ):
+                    edit()
+                    _check_current(project)
+                    edit()
+                    raise RuntimeError("stop")
+            else:
+                if other.exists():
+                    project.open(other)
+                else:
+                    project.new(other)
+                    project.create_group_address("1/1/1", "Other")
+                _check_current(project)
+                edit()
+                _check_current(project)
+                project.open(path)
+            _check_current(project)
     finally:
         project.close()
 
