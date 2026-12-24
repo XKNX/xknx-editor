@@ -2997,6 +2997,11 @@ msgstr "Vapaita ryhmäosoitteita ei ole enää jäljellä."
 msgid "The project has no such group object."
 msgstr "Projektissa ei ole tätä ryhmäobjektia."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} linkkiä ei luotu:"
+msgstr[1] "{count} linkkiä ei luotu:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} objekti ei saanut ryhmäosoitetta:"

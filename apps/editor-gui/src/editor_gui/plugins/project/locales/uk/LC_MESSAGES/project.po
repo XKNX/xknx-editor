@@ -3002,6 +3002,12 @@ msgstr "Вільних групових адрес більше немає."
 msgid "The project has no such group object."
 msgstr "У проєкті немає цього групового об'єкта."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} зв'язок не створено:"
+msgstr[1] "{count} зв'язки не створено:"
+msgstr[2] "{count} зв'язків не створено:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} об'єкт не отримав групової адреси:"

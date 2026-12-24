@@ -3023,6 +3023,11 @@ msgstr "Ekkert laust hópvistfang er eftir."
 msgid "The project has no such group object."
 msgstr "Verkefnið hefur ekki þennan samskiptahlut."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} tenging var ekki búin til:"
+msgstr[1] "{count} tengingar voru ekki búnar til:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} hlutur fékk ekkert hópvistfang:"

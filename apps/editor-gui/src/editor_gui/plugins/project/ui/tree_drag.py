@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 # What can be dragged.
 DragKind = Literal[
@@ -83,12 +84,19 @@ def copy_held() -> bool:
 def drop_target(
     accepts: Callable[[Dragged], bool],
     accepts_copy: Callable[[Dragged], bool] = lambda _dragged: False,
+    *,
+    area: tuple[internal.ImRect, int] | None = None,
 ) -> Drop | None:
     """The item just drawn as a place to drop on: what is let go over it when ``accepts`` takes
     it (``accepts_copy`` while a key that makes a copy is held), else nothing (and the
-    not-allowed pointer while over it)."""
+    not-allowed pointer while over it). ``area``: this place on the screen, with an imgui id of
+    its own, instead of the item."""
     dragged = dragging()
-    if dragged is None or not imgui.begin_drag_drop_target():
+    if dragged is None or not (
+        imgui.begin_drag_drop_target()
+        if area is None
+        else internal.begin_drag_drop_target_custom(*area)
+    ):
         return None
     drop: Drop | None = None
     if (accepts_copy if copy_held() else accepts)(dragged):

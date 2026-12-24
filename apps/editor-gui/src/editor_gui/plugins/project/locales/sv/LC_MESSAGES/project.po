@@ -2997,6 +2997,11 @@ msgstr "Det finns ingen ledig gruppadress kvar."
 msgid "The project has no such group object."
 msgstr "Projektet har inte detta gruppobjekt."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} koppling skapades inte:"
+msgstr[1] "{count} kopplingar skapades inte:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} objekt fick ingen gruppadress:"

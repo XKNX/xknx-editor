@@ -3,9 +3,10 @@ including the group-address assignment column with linking/unlinking.
 """
 
 import time
-from collections.abc import Callable, Iterable, Mapping
+from bisect import bisect_right
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Protocol
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
@@ -48,7 +49,12 @@ from editor_gui.widgets.tables import (
     table_header_menu,
 )
 from editor_gui.widgets.text_util import fit_text
-from editor_gui.widgets.tree import VisibleRows, row_height, tree_node
+from editor_gui.widgets.tree import (
+    VisibleRows,
+    row_height,
+    scroll_while_dragging,
+    tree_node,
+)
 from editor_gui.word_search import (
     Words,
     has_words,
@@ -71,6 +77,21 @@ PasteLinks = Callable[[int, list[tuple[int, bool]], bool], None]
 PasteWhole = Callable[[Callable[[], None]], None]
 # The size of a main datapoint type, spelled as a group object's size; None when unknown.
 TypeSize = Callable[[int], str | None]
+
+
+class RowDrop(Protocol):
+    """What can be dropped on the rows of the table."""
+
+    @property
+    def dragging(self) -> bool:
+        """Whether something is being dragged that a row may take."""
+        ...
+
+    def row(
+        self, area: internal.ImRect, item_id: int, com_objects: Sequence[ComObject]
+    ) -> None:
+        """The row at ``area`` on the screen as a place to drop on, for ``com_objects``."""
+        ...
 
 
 @dataclass
@@ -326,12 +347,14 @@ class GroupObjectsTable:
         tell: Callable[[str], None] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         type_size: TypeSize = lambda _main: None,
+        row_drop: RowDrop | None = None,
     ) -> None:
         """What was copied in another ``get_session`` is not pasted: its links are ids of that
         project. ``tell`` says so after Ctrl+V. ``dpt_names`` are the names of the datapoint types
         by token, from the master data."""
         self._dpt_names = dpt_names
         self._type_size = type_size
+        self._row_drop = row_drop
         self._get_session = get_session
         self._session = SessionWatch(get_session)
         self._tell = tell
@@ -539,14 +562,55 @@ class GroupObjectsTable:
         else:
             data_table_headers()
 
+        drop = self._row_drop
+        if drop is not None and not drop.dragging:
+            drop = None
+        # Where on the screen each row starts, noted only while something is dragged.
+        tops: list[float] = []
         for com_obj in com_objects:
             self._render_row(device, com_obj, get_links, get_all_group_addresses)
+            if drop is not None:
+                tops.append(internal.get_current_table().row_pos_y1)
+        table = internal.get_current_table()
+        if drop is not None:
+            scroll_while_dragging(table.bg2_clip_rect_for_draw_cmd.min.y)
 
         imgui.end_table()
+        if drop is not None:
+            self._drop_on_row(drop, device, com_objects, table, tops)
         # The link/create dialog is drawn here (not as a per-row popup) so it survives clicks on
         # other left-hand tabs and can be docked.
         self._render_add_window(get_links, get_all_group_addresses)
         self._render_description_popup()
+
+    def _drop_on_row(
+        self,
+        drop: RowDrop,
+        device: Device,
+        com_objects: list[ComObject],
+        table: internal.Table,
+        tops: list[float],
+    ) -> None:
+        """Offer the row under the pointer, over the whole width of the ``table`` just drawn, to
+        what is dragged: for all checked objects when its own is checked, else only for its own."""
+        index = bisect_right(tops, imgui.get_io().mouse_pos.y) - 1
+        if index < 0:
+            return
+        bottoms = [*tops[1:], table.row_pos_y2]
+        com_object, top, bottom = com_objects[index], tops[index], bottoms[index]
+        targets = [com_object]
+        if com_object.id in self._selected and com_object.db_id is not None:
+            targets = self._checked_targets(com_objects)
+        # What is in view of it: a row scrolled up goes on behind the header.
+        shown = table.inner_clip_rect
+        area = internal.ImRect(
+            shown.min.x,
+            max(top, table.bg2_clip_rect_for_draw_cmd.min.y),
+            shown.max.x,
+            min(bottom, shown.max.y),
+        )
+        item_id = imgui.get_id(f"##drop_{device.node_id}_{com_object.id}")
+        drop.row(area, item_id, targets)
 
     def _render_headers(self, com_objects: list[ComObject]) -> None:
         """The header row: a checkbox before "#" that checks every listed object (or none), then

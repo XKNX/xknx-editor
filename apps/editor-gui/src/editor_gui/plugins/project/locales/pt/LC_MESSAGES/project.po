@@ -3003,6 +3003,12 @@ msgstr "Não resta nenhum endereço de grupo livre."
 msgid "The project has no such group object."
 msgstr "O projeto não tem este objeto de grupo."
 
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} vínculo não foi criado:"
+msgstr[1] "{count} de vínculos não foram criados:"
+msgstr[2] "{count} vínculos não foram criados:"
+
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
 msgstr[0] "{count} objeto não recebeu endereço de grupo:"
