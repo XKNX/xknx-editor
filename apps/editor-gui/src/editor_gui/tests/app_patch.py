@@ -1,6 +1,25 @@
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from threading import Event
 
 import pytest
+
+from editor_gui.plugins.project.project_model import EvaluatedExport
+from xknxeditor.proj import ExportInputs
+
+
+@dataclass(frozen=True)
+class NoDevices:
+    """What a stub of the project service captures for an export: nothing to evaluate."""
+
+    path: Path | None = None
+
+    def evaluate_export(
+        self, _cancel: Event, _progress: Callable[[int, int], None]
+    ) -> EvaluatedExport:
+        return EvaluatedExport(ExportInputs(), {}, frozenset())
 
 
 def patch_app_global(monkeypatch: pytest.MonkeyPatch, name: str, value: object) -> None:

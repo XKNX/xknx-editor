@@ -375,3 +375,12 @@ msgstr "Širší ako pole: displej text oreže na oboch stranách."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Viac znakov, než displej v tomto poli zobrazí: zvyšok oreže."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Maximálna dĺžka: {limit}. Text bol skrátený."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Príliš dlhé: {length}/{limit}. Aby sa text uložil, skráťte ho."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Nezmenené, text bol stále príliš dlhý: {length}/{limit}."

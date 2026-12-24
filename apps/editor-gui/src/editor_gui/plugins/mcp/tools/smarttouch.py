@@ -95,6 +95,30 @@ def add_item(
             return project.smarttouch_add_function(node_id, _FUNCTION_LISTS[kind], name)
 
 
+def _item_name(panel: object, item_id: int) -> str | None:
+    """The name of the item ``item_id`` in what ``ProjectService.smarttouch`` returns."""
+    if isinstance(panel, dict):
+        entry = cast("dict[str, object]", panel)
+        name = entry.get("name")
+        if entry.get("id") == item_id and isinstance(name, str):
+            return name
+        children = list(entry.values())
+    elif isinstance(panel, list):
+        children = cast("list[object]", panel)
+    else:
+        return None
+    return next(
+        (n for c in children if (n := _item_name(c, item_id)) is not None), None
+    )
+
+
+def rename_item(project: ProjectService, node_id: int, item_id: int, name: str) -> None:
+    """Rename an item of the panel; raises ValueError for an empty name an RTC does not take."""
+    project.smarttouch_rename(node_id, item_id, name)
+    if not name and _item_name(project.smarttouch(node_id), item_id):
+        raise ValueError(f"item {item_id} needs a name")
+
+
 def edit(
     project: ProjectService, node_id: int, action: str, p: Mapping[str, Any]
 ) -> int | None:
@@ -122,7 +146,7 @@ def edit(
                 p.get("position"),
             )
         case "rename":
-            project.smarttouch_rename(node_id, int(p["item_id"]), str(p["name"]))
+            rename_item(project, node_id, int(p["item_id"]), str(p["name"]))
             return int(p["item_id"])
         case "move":
             parent = p.get("parent_id")
@@ -331,7 +355,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return _write(
             node_id,
             device_address,
-            lambda node: project.smarttouch_rename(node, item_id, name),
+            lambda node: rename_item(project, node, item_id, name),
             item_id,
         )
 
