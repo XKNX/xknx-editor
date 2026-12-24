@@ -332,8 +332,8 @@ class SecurityMixin(Declared):
     def noticing_unsecured(self) -> Generator[set[int]]:
         """Tell the user which group addresses the edits made inside put in the clear (see
         :meth:`_unsecured_notice`), as a link to a device in the clear does with those that are
-        secured automatically. Filled at the end: their ids; empty within another one, which
-        tells them."""
+        secured automatically. Filled at the end: their ids; empty within another one or an undo
+        step, which tells them."""
         unsecured: set[int] = set()
         pid = self._pid
         # The keys are stored with the project password: without one nothing is secured.
@@ -342,6 +342,12 @@ class SecurityMixin(Declared):
             return
         with self._io_lock:
             before = self._svc.secured_group_addresses(pid)
+        if self._secured_before_step is not None:
+            # The step compares at its end, for this edit and those after it.
+            self._secured_before_step.update(before)
+            self._noticing_unsecured = True
+            yield unsecured
+            return
         if not before:
             yield unsecured
             return
@@ -350,10 +356,39 @@ class SecurityMixin(Declared):
             yield unsecured
         finally:
             self._noticing_unsecured = False
-            if self._pid == pid:
-                with self._io_lock:
-                    unsecured |= before - self._svc.secured_group_addresses(pid)
-                self._unsecured.update(unsecured)
+            unsecured |= self._unsecured_since(pid, before)
+
+    @contextlib.contextmanager
+    def _noticing_unsecured_once(self) -> Generator[None]:
+        """For an undo step: the edits inside that use :meth:`noticing_unsecured` are looked at
+        together, from the first of them to the end, as each look evaluates the whole project.
+        A step without such an edit costs and tells nothing."""
+        pid = self._pid
+        if (
+            pid is None
+            or self._noticing_unsecured
+            or self._secured_before_step is not None
+        ):
+            yield
+            return
+        before = self._secured_before_step = set[int]()
+        try:
+            yield
+        finally:
+            self._secured_before_step = None
+            self._noticing_unsecured = False
+            if before:
+                self._unsecured_since(pid, before)
+
+    def _unsecured_since(self, pid: str, before: set[int]) -> set[int]:
+        """The group addresses secured ``before`` that are in the clear now, noted for
+        :meth:`_unsecured_notice`."""
+        if self._pid != pid:
+            return set()
+        with self._io_lock:
+            unsecured = before - self._svc.secured_group_addresses(pid)
+        self._unsecured.update(unsecured)
+        return unsecured
 
     def _unsecured_notice(self) -> str | None:
         """The message about the group addresses edits put in the clear since the last call;

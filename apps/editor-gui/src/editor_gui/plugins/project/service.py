@@ -1380,6 +1380,8 @@ class ProjectService(
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
         self._noticing_unsecured = False
+        # Those secured before the first such edit of the running undo step; None outside one.
+        self._secured_before_step: set[int] | None = None
         # The devices whose security tables edits have made too large, not told yet, with the
         # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
         self._outgrown_before: dict[int, tuple[int, int]] = {}
@@ -7663,8 +7665,9 @@ class ProjectService(
             yield
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
-        # Once for all edits: one can fill a table that a later one empties.
-        with self.noticing_outgrown():
+        # Once for all edits: one can fill a table that a later one empties, and each look at
+        # what is secured evaluates the whole project.
+        with self.noticing_outgrown(), self._noticing_unsecured_once():
             try:
                 with (
                     self._svc.keep_security_tables(pid),
