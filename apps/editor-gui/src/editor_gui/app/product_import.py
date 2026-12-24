@@ -10,6 +10,7 @@ from imgui_bundle import portable_file_dialogs as pfd
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.updates import _link  # pyright: ignore[reportPrivateUsage]
+from editor_gui.error_text import error_text
 from editor_gui.local_time import date_text
 from editor_gui.master_data import master_xml_bytes
 from editor_gui.strings import S
@@ -106,6 +107,28 @@ def _resolve_download_url(url: str, *, timeout: float = 30.0) -> str:
 
 # Bytes a product download reads at a time, between looks whether it was cancelled.
 _DOWNLOAD_CHUNK = 256 * 1024
+
+
+def _log_url(url: str) -> str:
+    """``url`` for the log: without a user name and password, and without its query, where links to
+    private files carry a token."""
+    head, sep, rest = url.partition("://")
+    path, query, _ = rest.partition("?")
+    server, slash, path = path.partition("/")
+    server = server.rpartition("@")[2]
+    return f"{head}{sep}{server}{slash}{path}" + ("?<redacted>" if query else "")
+
+
+def _without_credentials(text: str, url: str) -> str:
+    """``text`` (of an error) without the password or the query of ``url``: Python names a part of
+    ``user:password@server`` as an invalid port."""
+    rest = url.partition("://")[2]
+    path, _, query = rest.partition("?")
+    credentials = path.partition("/")[0].rpartition("@")[0]
+    for secret in (query, credentials, credentials.partition(":")[2]):
+        if secret:
+            text = text.replace(secret, "<redacted>")
+    return text
 
 
 def _download_bytes(
@@ -259,18 +282,22 @@ class ProductImportMixin(Declared):
                 )
                 self._project_service.refresh_catalog_resolution(rebuild=True)
             except ImportCancelled:
-                self._log.info("load from url cancelled", url=url)
+                self._log.info("load from url cancelled", url=_log_url(url))
                 self._knxprod_result = S.IMPORT_CANCELLED
                 return
             except Exception as e:
                 self._log.error(
-                    "load from url failed", url=url, error=f"{type(e).__name__}: {e}"
+                    "load from url failed",
+                    url=_log_url(url),
+                    error=_without_credentials(error_text(e), url),
                 )
                 self._knxprod_result = S.URL_IMPORT_FAILED.format(error=str(e))
                 return
             added = imported.products
             new = sum(imported.is_new(product) for product in added)
-            self._log.info("loaded from url", url=url, versions=len(added), new=new)
+            self._log.info(
+                "loaded from url", url=_log_url(url), versions=len(added), new=new
+            )
             if added:
                 self._import_rows_result = (
                     _import_summary(len(added), new, url),

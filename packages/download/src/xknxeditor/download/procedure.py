@@ -130,6 +130,7 @@ from .factory_image import FactoryLocation, FactorySegment, FactoryStamp, Proper
 from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
+from .log_text import data_text
 from .master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
 from .preflight import (
@@ -3411,7 +3412,7 @@ class LoadProcedureRunner:
             control.count,
             control.start_element,
             len(data),
-            data.hex(),
+            data_text(control.prop_id, data),
         )
         if not data or len(data) % control.count:
             raise VerificationError(
@@ -3589,9 +3590,9 @@ class LoadProcedureRunner:
             control.start_element,
             source,
             captured_width,
-            (control.inline_data or b"").hex(),
-            expected.hex(),
-            read_back.hex(),
+            data_text(control.prop_id, control.inline_data or b""),
+            data_text(control.prop_id, expected),
+            data_text(control.prop_id, read_back),
             control.mask.hex() if control.mask is not None else "none",
         )
         # A device that returns no data (absent property / rejected read) must
@@ -3609,8 +3610,9 @@ class LoadProcedureRunner:
             raise VerificationError(
                 f"property compare for object {self._object_label(index)} property {control.prop_id}: "
                 f"device returned {len(read_back)} octet(s), captured range requires "
-                f"{captured_width * control.count}; expected {expected.hex()} "
-                f"read {read_back.hex()}"
+                f"{captured_width * control.count}; expected "
+                f"{data_text(control.prop_id, expected)} "
+                f"read {data_text(control.prop_id, read_back)}"
             )
 
         if control.prop_id == PID_TABLE_REFERENCE and control.start_element > 0:
@@ -3662,7 +3664,8 @@ class LoadProcedureRunner:
                 f"property compare for object {self._object_label(index)} property {control.prop_id}: "
                 f"device returned {len(read_back)} octet(s) but {len(expected)} were expected "
                 f"and {uncovered} octet(s) beyond the response still carry data to check. "
-                f"Expected {expected.hex()}, read {read_back.hex()}"
+                f"Expected {data_text(control.prop_id, expected)}, "
+                f"read {data_text(control.prop_id, read_back)}"
             )
         length = min(len(read_back), len(expected))
         matched = _bytes_match(read_back, expected, mask, length)
@@ -3676,8 +3679,8 @@ class LoadProcedureRunner:
         if not matched:
             raise CompareMismatch(
                 f"property compare failed for object {self._object_label(index)} property "
-                f"{control.prop_id}: expected {expected.hex()} "
-                f"read {read_back.hex()}",
+                f"{control.prop_id}: expected {data_text(control.prop_id, expected)} "
+                f"read {data_text(control.prop_id, read_back)}",
                 object_index=index,
                 property_id=control.prop_id,
                 expected=expected,

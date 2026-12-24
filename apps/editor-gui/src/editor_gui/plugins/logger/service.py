@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import logging
+import re
 import sys
+import threading
 import time
 import traceback
 from collections import deque
@@ -16,8 +18,18 @@ import structlog
 from editor_gui.cemi_diagnostics import cemi_error_details
 from editor_gui.local_time import time_text
 from editor_gui.log_file import PlainTextFile, session_log
+from xknxeditor.download.log_text import without_keys
 
 _MAX_RECORDS = 10_000
+
+# How much of an entry its row shows (wider than any screen): a longer text would be measured
+# every frame.
+_LINE_LENGTH = 1_000
+
+# What neither the window nor the clipboard can take: control characters (a NUL, which some gateway
+# names carry, ends the text there) and halves of a surrogate pair (a file name that is no valid
+# Unicode has them; Dear ImGui refuses the whole text).
+_NOT_SHOWN = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\ud800-\udfff]")
 
 # Standard attributes present on every stdlib LogRecord; anything else came from ``extra=`` and is
 # surfaced as payload. Computed once from a probe record so it tracks the running Python version.
@@ -107,22 +119,48 @@ class LogRecord:
         every frame)."""
         return time_text(datetime.fromtimestamp(self.timestamp))
 
+    @cached_property
+    def full_text(self) -> str:
+        """The message and its values, as the row and the copied log have them."""
+        if not self.payload:
+            return self.event
+        return "  ".join([self.event, *(f"{k}={v}" for k, v in self.payload.items())])
+
+    @cached_property
+    def line_parts(self) -> tuple[str, str]:
+        """The message and its values as the row shows them: on one line, as all rows of the
+        table have the same height, and cut where they are very long."""
+        event = one_line(self.event)
+        return event, one_line(self.full_text[len(self.event) :])
+
+    @property
+    def shortened(self) -> bool:
+        """Whether the row shows the entry differently from what it is."""
+        return "".join(self.line_parts) != self.full_text
+
     def as_text(self) -> str:
         """The record as a line of the copied log, with its traceback below."""
-        line = f"{self.timestamp_str} {self.level.upper()} [{self.plugin}] {self.event}"
-        if self.payload:
-            line += "  " + "  ".join(f"{k}={v}" for k, v in self.payload.items())
+        line = f"{self.timestamp_str} {self.level.upper()} [{self.plugin}] {self.full_text}"
         if self.traceback:
             line += "\n" + self.traceback
         return line
 
 
+def one_line(text: str) -> str:
+    """``text`` for a table row: its line breaks as spaces, cut after ``_LINE_LENGTH``."""
+    if len(text) > _LINE_LENGTH:
+        text = text[:_LINE_LENGTH] + "…"
+    return re.sub(r"[ \t]*[\r\n]+[ \t]*", " ", text)
+
+
+def _clean(text: str) -> str:
+    """``text`` as the log keeps it: without keys, and without what cannot be shown."""
+    return _NOT_SHOWN.sub("", without_keys(text))
+
+
 def log_text(records: Iterable[LogRecord]) -> str:
     """``records`` as text for the clipboard."""
-    text = "\n".join(record.as_text() for record in records)
-    # Strip control chars (esp. NUL, which some payloads like a gateway name carry): a NUL
-    # terminates the C string in set_clipboard_text and would truncate the whole copy.
-    return "".join(c for c in text if c in "\n\t" or c.isprintable())
+    return _NOT_SHOWN.sub("", "\n".join(record.as_text() for record in records))
 
 
 class LogService:
@@ -132,12 +170,26 @@ class LogService:
         # call, so its id/length are not a safe change signal (a bounded deque keeps a constant length
         # while its contents roll over); the UI caches its filtered view against this instead.
         self._version = 0
+        # Records come from any thread. How many of the newest ``take_new`` has not given out.
+        self._lock = threading.Lock()
+        self._new = 0
         self._configure_structlog()
         self._install_stdlib_bridge()
 
     def _store(self, record: LogRecord) -> None:
-        self._records.append(record)
-        self._version += 1
+        record.event = _clean(record.event)
+        record.payload = {_clean(k): _clean(v) for k, v in record.payload.items()}
+        record.traceback = _clean(record.traceback)
+        with self._lock:
+            self._records.append(record)
+            self._new = min(self._new + 1, _MAX_RECORDS)
+            self._version += 1
+
+    def _render_line(
+        self, logger: Any, method: str, event_dict: MutableMapping[str, Any]
+    ) -> str:
+        """The line for the console and the log file, without keys as the log."""
+        return without_keys(str(self._renderer(logger, method, event_dict)))
 
     def _wrap_payload(
         self, logger: Any, method: str, event_dict: MutableMapping[str, Any]
@@ -188,7 +240,7 @@ class LogService:
                 structlog.processors.add_log_level,
                 structlog.processors.TimeStamper(fmt="%H:%M:%S", utc=False),
                 self._capture,
-                self._renderer,
+                self._render_line,
             ],
             wrapper_class=structlog.make_filtering_bound_logger(logging.DEBUG),
             context_class=dict,
@@ -270,7 +322,7 @@ class LogService:
             line["payload"] = payload
         if record.exc_info:
             line["exc_info"] = record.exc_info
-        self._stream.write(self._renderer(None, level, line) + "\n")
+        self._stream.write(self._render_line(None, level, line) + "\n")
 
     def debug(self, event: str, plugin: str, **kwargs: Any) -> None:
         structlog.get_logger().debug(event, plugin=plugin, **kwargs)
@@ -287,6 +339,14 @@ class LogService:
     def get_records(self) -> list[LogRecord]:
         return list(self._records)
 
+    def take_new(self) -> list[LogRecord]:
+        """The records stored since the last call (those still kept), oldest first. Their times
+        do not tell: two can have the same one, and the computer's clock can be set back."""
+        with self._lock:
+            new = list(self._records)[-self._new :] if self._new else []
+            self._new = 0
+        return new
+
     def records_between(self, start: float, end: float) -> list[LogRecord]:
         """The records from ``start`` to ``end`` (timestamps, both included)."""
         return [r for r in self.get_records() if start <= r.timestamp <= end]
@@ -295,5 +355,7 @@ class LogService:
         return self._version
 
     def clear(self) -> None:
-        self._records.clear()
-        self._version += 1
+        with self._lock:
+            self._records.clear()
+            self._new = 0
+            self._version += 1

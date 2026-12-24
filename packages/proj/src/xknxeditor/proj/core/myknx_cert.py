@@ -20,6 +20,7 @@ import email.message
 import io
 import json
 import logging
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -135,15 +136,25 @@ def _redact_url(url: str) -> str:
     return f"{base}?<redacted>" if sep else base
 
 
+# A token in a JSON response (``access_token``, ``refresh_token``, ``id_token``), and the device code
+# the access token is fetched with. A body that ends within the value is cut there.
+_TOKEN_FIELD = re.compile(
+    r'("(?:\w*token|device_code|client_secret)"\s*:\s*)"(?:[^"\\]|\\.)*(?:"|$)',
+    re.IGNORECASE,
+)
+
+
 def _body_preview(body: bytes, limit: int = 2000) -> str:
     """Return a log-safe, truncated text preview of a response body.
 
-    Response *bodies* on these endpoints carry no secrets (login returns a status string; the
+    The OAuth endpoints answer with the tokens of the user's account (:data:`_TOKEN_FIELD`), which
+    are left out. The other *bodies* carry no secrets (login returns a status string; the
     certificate endpoint returns the certificate that is embedded in the shared ``.knxproj``), so
     they are safe to log for user bug reports. The rotating ``X-OT-Token``/``X-Session-ID`` live in
     *headers*, which are deliberately never logged (see :func:`_redact_url`).
     """
     text = body.decode("utf-8", "replace").strip()
+    text = _TOKEN_FIELD.sub(r'\1"<redacted>"', text)
     return (
         text[:limit] + f"... ({len(body)} bytes total)" if len(text) > limit else text
     )

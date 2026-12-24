@@ -517,10 +517,7 @@ class FrameMixin(Declared):
             self._read_only_notice = None
         for level, text in self._project_service.take_notices():
             self._toasts.add(text, level, 15.0)
-        for rec in self._log_service.get_records():
-            if rec.timestamp <= self._toast_seen_ts:
-                continue
-            self._toast_seen_ts = rec.timestamp
+        for rec in self._log_service.take_new():
             text = log_toast(rec.level, rec.plugin, rec.event, rec.payload)
             if text is not None:
                 self._toasts.add(text, rec.level, 6.0)
