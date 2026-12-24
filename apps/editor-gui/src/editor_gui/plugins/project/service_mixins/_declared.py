@@ -525,6 +525,7 @@ class Declared:
         def _place_full(self, step: Callable[[], object]) -> bool: ...
 
         _noticing_unsecured: bool
+        _secured_before_step: set[int] | None
         _unsecured: set[int]
 
         def noticing_unsecured(
