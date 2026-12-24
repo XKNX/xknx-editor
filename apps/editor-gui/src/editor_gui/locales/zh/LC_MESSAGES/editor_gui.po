@@ -1547,6 +1547,24 @@ msgstr "搜索配置"
 msgid "No setting matches the search."
 msgstr "没有与搜索匹配的配置。"
 
+msgid "This value cannot be used and is not saved."
+msgstr "此值无法使用，未保存。"
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "配置文件 {file} 已损坏。其中的配置已恢复为默认值。"
+
+msgid "The damaged file was kept as {file}."
+msgstr "损坏的文件已保留为 {file}。"
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "无法读取配置文件 {file}。其中的配置已恢复为默认值。"
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "无法将配置保存到 {folder}。退出编辑器后更改将丢失。"
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "无法读取保护总线的配置，因此“阻止写入总线”已开启。请在“配置 > 连接”中检查该项和“受保护的组地址”。"
+
 msgid "General"
 msgstr "常规"
 

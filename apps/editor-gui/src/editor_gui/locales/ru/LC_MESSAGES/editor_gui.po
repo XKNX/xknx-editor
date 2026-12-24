@@ -1549,6 +1549,24 @@ msgstr "Поиск в установках"
 msgid "No setting matches the search."
 msgstr "Ни одна установка не соответствует поиску."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Это значение нельзя использовать, оно не сохраняется."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Файл настроек {file} повреждён. Его настройки снова имеют значения по умолчанию."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Повреждённый файл сохранён как {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Не удаётся прочитать файл настроек {file}. Его настройки снова имеют значения по умолчанию."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Не удаётся сохранить настройки в {folder}. Изменения будут потеряны при закрытии редактора."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Не удаётся прочитать настройки, защищающие шину, поэтому «Блокировать запись на шину» включено. Проверьте этот параметр и «Защищённые Групповые Адреса» в разделе Установки > Подключение."
+
 msgid "General"
 msgstr "Общие"
 

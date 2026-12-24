@@ -1620,6 +1620,24 @@ msgstr "Leita í stillingum"
 msgid "No setting matches the search."
 msgstr "Engin stilling passar við leitina."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Ekki er hægt að nota þetta gildi og það er ekki vistað."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Stillingaskráin {file} er skemmd. Stillingar hennar eru aftur sjálfgefnar."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Skemmda skráin var geymd sem {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Ekki er hægt að lesa stillingaskrána {file}. Stillingar hennar eru aftur sjálfgefnar."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Ekki er hægt að vista stillingar í {folder}. Breytingar glatast þegar ritlinum er lokað."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Ekki er hægt að lesa stillingarnar sem verja busann og því er „Loka á skrif á bus“ virkt. Athugaðu það og „Varin hópvistföng“ í Stillingar > Tenging."
+
 msgid "General"
 msgstr "Almennt"
 

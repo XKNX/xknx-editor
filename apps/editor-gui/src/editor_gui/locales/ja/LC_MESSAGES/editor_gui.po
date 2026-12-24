@@ -1547,6 +1547,24 @@ msgstr "設定を検索"
 msgid "No setting matches the search."
 msgstr "検索に一致する設定はありません。"
 
+msgid "This value cannot be used and is not saved."
+msgstr "この値は使用できないため、保存されません。"
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "設定ファイル {file} は破損しています。その設定は既定値に戻りました。"
+
+msgid "The damaged file was kept as {file}."
+msgstr "破損したファイルは {file} として保存されています。"
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "設定ファイル {file} を読み取れません。その設定は既定値に戻りました。"
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "{folder} に設定を保存できません。エディターを終了すると変更は失われます。"
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "バスを保護する設定を読み取れないため、「バスへの書き込みをブロック」がオンになっています。「設定 > 接続」で、この設定と「保護されたグループアドレス」を確認してください。"
+
 msgid "General"
 msgstr "全般"
 

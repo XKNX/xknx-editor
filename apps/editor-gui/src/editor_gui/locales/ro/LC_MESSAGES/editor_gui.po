@@ -1621,6 +1621,24 @@ msgstr "Căutare în setări"
 msgid "No setting matches the search."
 msgstr "Nicio setare nu corespunde căutării."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Această valoare nu poate fi folosită și nu este salvată."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Fișierul de setări {file} este deteriorat. Setările lui au revenit la valorile implicite."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Fișierul deteriorat a fost păstrat ca {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Fișierul de setări {file} nu poate fi citit. Setările lui au revenit la valorile implicite."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Setările nu pot fi salvate în {folder}. Modificările se pierd la închiderea editorului."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Setările care protejează magistrala nu pot fi citite, așa că „Blocare scrieri pe magistrală” este activată. Verificați-o, împreună cu „Adrese de Grup Protejate”, în Setări > Conexiune."
+
 msgid "General"
 msgstr "General"
 
