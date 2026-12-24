@@ -387,7 +387,7 @@ class MemorySegment:
     # The seed a full download writes in place of ``initialized_mask``: a code segment the
     # product gives no Mask for is written whole (its data, zeros past it), less the octets
     # the mask reserves for itself. ``None``: ``initialized_mask`` in a full download too,
-    # also for an absolute segment without Data, which the parameters alone are written to.
+    # also for a segment without Data, which the parameters alone are written to.
     whole_mask: bytes | None = None
 
     def __post_init__(self) -> None:
@@ -856,21 +856,13 @@ def build_image(
                     if not mask[offset]
                 )
         # A full download writes a code segment without a Mask whole: its data, zeros past it.
-        # In an absolute segment without Data either, it writes the parameters alone.
+        # In a segment without Data either, it writes the parameters alone.
         whole: bytes | None = (
             b"\xff" * len(data)
             if segment_id not in table_ids
             and (
                 declaration is None
-                or (
-                    declaration.mask is None
-                    and (
-                        declaration.data is not None
-                        or isinstance(
-                            declaration, ApplicationProgramStaticCodeRelativeSegment
-                        )
-                    )
-                )
+                or (declaration.mask is None and declaration.data is not None)
             )
             else None
         )
@@ -1082,7 +1074,6 @@ def with_second_program(
         seed: bytes | None,
         seed_mask: bytes | None,
         standard: bool = False,
-        in_object: bool = False,
     ):
         data = (seed or b"")[:size]
         initialized = bytes([0xFF]) * len(data)
@@ -1099,17 +1090,16 @@ def with_second_program(
             data.ljust(size, b"\x00"),
             bytes(size),
             initialized.ljust(size, b"\x00"),
-            # Without a Mask a full download writes the segment whole, but for an absolute
-            # one without Data.
+            # Without a Mask a full download writes a segment with Data whole.
             whole_mask=b"\xff" * size
-            if seed_mask is None and (in_object or seed is not None)
+            if seed_mask is None and seed is not None
             else None,
         )
 
     relative = [
         ObjectMemorySegment(
             s.load_state_machine,
-            memory(s.offset, s.size, s.data, s.mask, in_object=True),
+            memory(s.offset, s.size, s.data, s.mask),
         )
         for s in code.relative_segment
     ]
@@ -1196,9 +1186,9 @@ def relative_segment_fills(
     when it allocates the segment (``LdCtrlRelSegment`` of the segment's load state machine
     with mode bit 0 set), by segment id: what the device holds there where no parameter is
     written (an inactive parameter under ``DownloadInvisibleParameters="None"``). Left out
-    are segments filled with zeros, those not filled, those with data of their own (the
-    download writes that data) and those without a Mask (the download writes them whole,
-    see ``MemorySegment.whole_mask``). Raises
+    are segments filled with zeros, those not filled and those with data of their own (the
+    download writes that data, without a Mask the whole segment, see
+    ``MemorySegment.whole_mask``). Raises
     :class:`~xknxeditor.download.errors.DownloadError` when the procedure does not
     resolve."""
     code = application.program.static.code
@@ -1214,9 +1204,7 @@ def relative_segment_fills(
     return {
         segment.id: fills[segment.load_state_machine]
         for segment in code.relative_segment
-        if segment.data is None
-        and segment.mask is not None
-        and fills.get(segment.load_state_machine)
+        if segment.data is None and fills.get(segment.load_state_machine)
     }
 
 

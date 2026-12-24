@@ -1045,6 +1045,12 @@ msgstr[0] "Nezměněno v {count} kanálu: {channels}"
 msgstr[1] "Nezměněno v {count} kanálech: {channels}"
 msgstr[2] "Nezměněno v {count} kanálech: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Nezměněno u {count} zařízení: {devices}"
+msgstr[1] "Nezměněno u {count} zařízení: {devices}"
+msgstr[2] "Nezměněno u {count} zařízení: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "V žádném jiném kanálu není odpovídající parametr"
 
@@ -1940,6 +1946,18 @@ msgstr "Programovat skupiny…"
 msgid "Scenes"
 msgstr "Scény"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Programují se jen zaškrtnuté hodnoty. Všechny ostatní zůstanou v bráně beze změny."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Hodnoty skupin bez svítidla se neprogramují: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Prohledání našlo u těchto čísel jiné svítidlo nebo žádné. Jejich změny skupin byly zahozeny: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Svítidla teď mohou mít nové adresy. Před programováním skupin prohledejte sběrnici."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Pro definování scén přiřaďte předřadníky výše do skupin."
 
@@ -2395,6 +2413,15 @@ msgstr "Aplikace nemá žádné statické parametry."
 
 msgid "Program DCA State"
 msgstr "Naprogramovat stav DCA"
+
+msgid "Program DCA State…"
+msgstr "Naprogramovat stav DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Naprogramovat {device}? Konfigurace DALI v zařízení bude nahrazena konfigurací uloženou v projektu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt se změnil, zatímco byl dotaz otevřený. Nic nebylo naprogramováno. Zkuste to znovu."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Odešle nastavení zařízení DALI do brány jako hodnoty vlastností."
@@ -3152,6 +3179,9 @@ msgstr "Zařízení neodpovědělo ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Zařízení na adrese {address} odmítlo spojení. Možná je k němu připojen jiný program. Zkuste to za chvíli znovu."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Zařízení na adrese {address} potvrzuje příjem, ale neodpovídá, adresa tedy není volná. Zkontrolujte, o které zařízení jde, a restartujte ho, nebo použijte jinou adresu. Pak to zkuste znovu."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Adresu {address} už používá zařízení, které nelze naprogramovat ({detail}). Zkontrolujte, o které zařízení jde."
 
@@ -3328,6 +3358,15 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} skupinová adresa přidána do '{target}'."
 msgstr[1] "{count} skupinové adresy přidány do '{target}'."
 msgstr[2] "{count} skupinových adres přidáno do '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Odstranit '{name}' a všechna zařízení v něm? Tuto akci lze vrátit zpět."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Tím se odstraní i klíč KNX Secure {count} zařízení, které bylo nahráno zabezpečeně. Bez svého klíče lze zařízení znovu použít až po ručním resetu. Uschovejte si kopii projektu, nebo zařízení nejdříve uvolněte či resetujte."
+msgstr[1] "Tím se odstraní i klíče KNX Secure {count} zařízení, která byla nahrána zabezpečeně. Bez svého klíče lze zařízení znovu použít až po ručním resetu. Uschovejte si kopii projektu, nebo tato zařízení nejdříve uvolněte či resetujte."
+msgstr[2] "Tím se odstraní i klíče KNX Secure {count} zařízení, která byla nahrána zabezpečeně. Bez svého klíče lze zařízení znovu použít až po ručním resetu. Uschovejte si kopii projektu, nebo tato zařízení nejdříve uvolněte či resetujte."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3739,6 +3778,18 @@ msgstr "Barva"
 
 msgid "Transparency"
 msgstr "Průhlednost"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Dosud neuloženo: {pages}. Tyto změny se po zavření projektu nebo editoru ztratí."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Uložená stránka se mezitím změnila. Přepište ji svými změnami, nebo je zahoďte a zobrazí se."
+
+msgid "Overwrite Stored Page"
+msgstr "Přepsat uloženou stránku"
+
+msgid "Discard Changes"
+msgstr "Zahodit změny"
 
 msgid "Program Symbols…"
 msgstr "Naprogramovat symboly…"
@@ -5147,6 +5198,12 @@ msgstr "Nastavit všechny parametry panelu na výchozí hodnoty? Všechna propoj
 msgid "The panel is repaired."
 msgstr "Panel je opraven."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Změna odstraní tato propojení skupinových adres. Funkce Zpět je obnoví."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel se mezitím změnil. Zkuste to prosím znovu."
+
 msgid "There was nothing to repair."
 msgstr "Nebylo co opravovat."
 
@@ -5574,6 +5631,9 @@ msgstr "Některé oblasti se ztratí, protože nebylo možné vytvořit všechny
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Některá zařízení se ztratí, protože jejich skupinové objekty nelze přiřadit k rozšířeným skupinovým adresám."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Některá zařízení se ztratí, protože chybí jejich produktová data."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Některé linie se ztratí, protože nebylo možné vytvořit všechny nové linie."
 
@@ -5858,3 +5918,9 @@ msgstr "Projekt nebylo možné zapsat do {home}: {error}\nVaše změny zůstáva
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} byl během otevření projektu změněn jinde, proto nebyl přepsán. Vaše změny zůstávají v místní kopii editoru. Otevřete projekt znovu a zvolte jednu z obou verzí."
+
+msgid "Linked: {addresses}"
+msgstr "Propojeno: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Páry, které už sdílejí skupinovou adresu, se vynechají, pokud nezadáte novou."

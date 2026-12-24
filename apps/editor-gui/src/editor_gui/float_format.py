@@ -7,6 +7,7 @@ parameter type's display format, factor and offset are not applied.
 from __future__ import annotations
 
 import math
+import re
 
 
 def format_float(stored: str, *, decimal: str = ".") -> str:
@@ -29,18 +30,9 @@ def parse_float(
     group: str = ",",
 ) -> str | None:
     """The value to store for ``text`` as entered, clamped to the range; None if not a number.
-
-    With the decimal separator present, group separators are ignored; without it, a point or a
-    comma is taken as the decimal separator."""
-    cleaned = text.strip().replace(" ", "").replace("\xa0", "")
-    if decimal in cleaned:
-        if group != decimal:
-            cleaned = cleaned.replace(group, "")
-        cleaned = cleaned.replace(decimal, ".")
-    else:
-        cleaned = cleaned.replace(",", ".")
+    The separators are read as in :func:`plain_number`."""
     try:
-        value = float(cleaned)
+        value = float(plain_number(text, decimal=decimal, group=group))
     except ValueError:
         return None
     if not math.isfinite(value):
@@ -50,6 +42,25 @@ def parse_float(
     if maximum is not None:
         value = min(maximum, value)
     return general_float(value)
+
+
+def plain_number(text: str, *, decimal: str, group: str) -> str:
+    """``text`` as entered, in the form ``float`` and ``int`` read; "" for one with an underscore,
+    which they would skip.
+
+    With the decimal separator present, group separators are ignored; without it, a point or a
+    comma is taken as the decimal separator. Spaces and apostrophes that group are ignored in
+    any case."""
+    if "_" in text:
+        return ""
+    cleaned = re.sub(r"\s", "", text)
+    if group in ("'", "\u2019"):
+        cleaned = cleaned.replace("'", "").replace("\u2019", "")
+    if decimal in cleaned:
+        if group != decimal:
+            cleaned = cleaned.replace(group, "")
+        return cleaned.replace(decimal, ".")
+    return cleaned.replace(",", ".")
 
 
 def general_float(value: float) -> str:

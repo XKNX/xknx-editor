@@ -75,6 +75,10 @@ CopyDevice = Callable[[Device, int | None, int | None, int | None], int | None]
 # Lets the plug-in data of the copy (by id) of a device hold the group addresses the copy links:
 # by the id of one the source links that of the copy.
 CopyGroups = Callable[[Device, int, Mapping[int, int]], None]
+# Whether the product data a copy of the device is made with is there.
+HasProductData = Callable[[Device], bool]
+# Whether a copy of the device can go to the segment (by its id; None: a new one) of the medium.
+Fits = Callable[[Device, int | None, str], bool]
 
 # The fields a copy takes over from its source, per kind.
 _DEVICE_FIELDS = (
@@ -170,6 +174,7 @@ class PasteError(Exception):
     topology does not allow it, ``medium`` says how), or for an Extended Copy whose losses were
     not accepted "lost_group_addresses" (not every new group address finds an address, the
     copies would not link those), "lost_devices" (on Powerline, a group address a copy would link is too high),
+    "lost_product_data" (that of a device is missing, it cannot be copied),
     "lost_segments" (a line has room for no further segment), "lost_lines" or "lost_areas"
     (no line or area number left). "target": the elements may not go there, ``text`` says why."""
 
@@ -196,6 +201,8 @@ def paste_error_text(error: PasteError) -> str:
         return S.COPY_LOST_ASSOCIATIONS
     if error.reason == "lost_devices":
         return S.COPY_LOST_DEVICES
+    if error.reason == "lost_product_data":
+        return S.COPY_LOST_PRODUCT_DATA
     if error.reason == "lost_segments":
         return S.COPY_LOST_SEGMENTS
     if error.reason == "lost_lines":
@@ -217,7 +224,8 @@ class Paster:
     """Makes the copies of one paste (see the module) through the project service ``core``.
     ``pid`` is the open project, ``installation`` its installation, ``style`` its group
     address style; ``copy_device`` makes a device (see :data:`CopyDevice`), ``copy_groups``
-    completes it once it is linked (see :data:`CopyGroups`)."""
+    completes it once it is linked (see :data:`CopyGroups`); ``has_product_data`` and ``fits``
+    tell beforehand what becomes of a copy."""
 
     def __init__(
         self,
@@ -228,6 +236,8 @@ class Paster:
         style: GroupAddressStyle,
         copy_device: CopyDevice,
         copy_groups: CopyGroups,
+        has_product_data: HasProductData,
+        fits: Fits,
     ) -> None:
         self._core = core
         self._pid = pid
@@ -237,6 +247,8 @@ class Paster:
         self._style = style
         self._copy_device = copy_device
         self._copy_groups = copy_groups
+        self.has_product_data = has_product_data
+        self.fits = fits
 
     @functools.cached_property
     def _early_flags(self) -> dict[int, set[str]]:
