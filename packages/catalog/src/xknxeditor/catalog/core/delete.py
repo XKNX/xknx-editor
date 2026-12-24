@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,6 +28,7 @@ from xknxeditor.catalog.models import (
     HardwareProgramCouplerCapability,
     HardwareProgramMediumType,
     Manufacturer,
+    UncatalogedProduct,
 )
 
 logger = logging.getLogger(__name__)
@@ -73,8 +75,37 @@ def _unused_files(session: Session, programs: list[_Program]) -> list[str]:
     return sorted(file for file in files if stored_name(file) not in used)
 
 
+def _delete_uncataloged(
+    session: Session, product_ref_id: str, hardware_program_id: str | None
+) -> set[str]:
+    """Take the product off the list of products without a catalog item; its programs there."""
+    row = UncatalogedProduct
+    selected = row.product_ref_id == product_ref_id
+    if hardware_program_id is not None:
+        selected &= row.hardware_program_id == hardware_program_id
+    programs = set(session.scalars(select(row.hardware_program_id).where(selected)))
+    session.execute(delete(row).where(selected))
+    return programs
+
+
+def _in_use(session: Session, programs: set[str], needed: Collection[str]) -> set[str]:
+    """The ``programs`` that are among ``needed`` or load an application program that is."""
+    return {
+        program
+        for program, application in session.execute(
+            select(HardwareProgram.id, HardwareProgram.application_id).where(
+                HardwareProgram.id.in_(programs)
+            )
+        )
+        if program in needed or application in needed
+    }
+
+
 def _delete_rows(
-    session: Session, product_ref_id: str, hardware_program_id: str | None = None
+    session: Session,
+    product_ref_id: str,
+    hardware_program_id: str | None,
+    needed: Collection[str],
 ) -> tuple[ProductDeletion, list[_Program]] | None:
     """Delete the product's rows and everything left unreferenced, without committing."""
     csp = CatalogSectionProduct
@@ -84,17 +115,27 @@ def _delete_rows(
     rows = session.execute(
         select(csp.section_id, csp.hardware_program_id).where(selected)
     ).all()
-    if not rows:
+    uncataloged = _delete_uncataloged(session, product_ref_id, hardware_program_id)
+    if not rows and not uncataloged:
         return None
     section_ids = {section_id for section_id, _ in rows}
     program_ids = {program_id for _, program_id in rows}
+    # A program that came with a project stays for the devices that use it.
+    uncataloged -= program_ids
+    program_ids |= uncataloged - _in_use(session, uncataloged, needed)
     session.execute(delete(csp).where(selected))
 
-    # Hardware programs no longer bound to any catalog item.
+    # Hardware programs no longer bound to any catalog item or product without one.
     still_bound = set(
         session.scalars(
             select(csp.hardware_program_id).where(
                 csp.hardware_program_id.in_(program_ids)
+            )
+        )
+    ) | set(
+        session.scalars(
+            select(UncatalogedProduct.hardware_program_id).where(
+                UncatalogedProduct.hardware_program_id.in_(program_ids)
             )
         )
     )
@@ -218,14 +259,18 @@ def _delete_rows(
 
 
 def plan_product_deletion(
-    engine: Engine, product_ref_id: str, hardware_program_id: str | None = None
+    engine: Engine,
+    product_ref_id: str,
+    hardware_program_id: str | None = None,
+    *,
+    needed: Collection[str] = (),
 ) -> ProductDeletion | None:
     """What :func:`delete_product` would remove, without changing anything.
 
-    Returns ``None`` when no catalog item has ``product_ref_id``."""
+    Returns ``None`` when the catalog does not list ``product_ref_id``."""
     with Session(engine) as session:
         try:
-            result = _delete_rows(session, product_ref_id, hardware_program_id)
+            result = _delete_rows(session, product_ref_id, hardware_program_id, needed)
         finally:
             session.rollback()
     return None if result is None else result[0]
@@ -256,6 +301,7 @@ def delete_product(
     product_ref_id: str,
     hardware_program_id: str | None = None,
     *,
+    needed: Collection[str] = (),
     cache_dir: Path | None = None,
 ) -> ProductDeletion | None:
     """Delete one product (every catalog item with ``product_ref_id``) in a single transaction.
@@ -266,13 +312,19 @@ def delete_product(
     Removes what is left unreferenced: hardware programs bound to no catalog item (with their medium
     types), hardware without programs, applications without programs, empty catalog sections up the
     tree, and manufacturers with neither hardware nor sections. Only rows reached from the deleted
-    product are considered, so programs ingested without a catalog item (project product data) stay.
+    product are considered, so other programs ingested without a catalog item (project product data)
+    stay.
+
+    A product that came without a catalog item is taken off the list. Its hardware program goes
+    like that of a catalog item, unless it or its application program is among ``needed`` (ids of
+    what the devices of the open project use): the project may be the only source of it.
+
     After the commit, unreferenced ``.knxprod`` archives in the catalog's store and the removed
     applications' parse-cache entries in ``cache_dir`` are deleted and the database is vacuumed.
 
-    Returns ``None`` (and changes nothing) when no catalog item has ``product_ref_id``."""
+    Returns ``None`` (and changes nothing) when the catalog does not list ``product_ref_id``."""
     with Session(engine) as session:
-        result = _delete_rows(session, product_ref_id, hardware_program_id)
+        result = _delete_rows(session, product_ref_id, hardware_program_id, needed)
         if result is None:
             return None
         deletion, programs = result

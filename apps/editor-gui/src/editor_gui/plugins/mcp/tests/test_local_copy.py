@@ -198,3 +198,29 @@ async def test_an_unusable_local_copy_is_told_with_the_project_file(
     for text in (opened["read_only"], str(caught.value)):
         assert f"{home} (the editor's local copy of it)" in text
         assert "copies" not in text
+
+
+@pytest.mark.skipif(
+    os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="permissions do not stop this user from writing",
+)
+async def test_a_client_is_told_that_the_folder_cannot_be_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+    copies = tmp_path / "copies"
+    copies.mkdir()
+    monkeypatch.setattr(project, "_mirror_dir", lambda: copies)
+    home = tmp_path / "protected" / "p.xknx"
+    home.parent.mkdir()
+    project.new(home)
+    project.close()
+    home.parent.chmod(0o555)
+    try:
+        async with Client(mcp) as client:
+            opened = await _data(client, "project_open", path=str(home))
+            (notice,) = opened["notices"]
+            assert str(home.parent) in notice
+            assert (await _data(client, "project_status"))["local_copy"] is True
+    finally:
+        home.parent.chmod(0o755)

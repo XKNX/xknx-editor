@@ -339,3 +339,27 @@ msgstr "(nuk ofrohet për shkarkim)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Katalogu online nuk e ofron këtë produkt për shkarkim në asnjë treg. Në vend të kësaj ngarkoni skedarin .knxprod të prodhuesit me {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Sasia"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Po shtohet {count} pajisje…"
+msgstr[1] "Po shtohen {count} pajisje…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "U shtua {count} pajisje: {name}"
+msgstr[1] "U shtuan {count} pajisje: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "U shtuan {added} nga {count} pajisje: {name}."
+msgstr[1] "U shtuan {added} nga {count} pajisje: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "Linja nuk ka më asnjë adresë individuale të lirë."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Certifikata e çdo pajisjeje kërkohet kur ajo programohet."

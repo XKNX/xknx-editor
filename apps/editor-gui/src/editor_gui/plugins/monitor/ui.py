@@ -49,13 +49,15 @@ class MonitorPanel:
         notify: Callable[[str], None] | None = None,
         on_select_device: Callable[[int], None] | None = None,
         saved_with_project: Callable[[], bool] | None = None,
+        get_current_index: Callable[[], ProjectIndex] | None = None,
     ) -> None:
         """``saved_with_project``: whether the Group Monitor's telegrams are kept in a file of the
-        project."""
+        project. ``get_index`` can be a few frames behind an edit, ``get_current_index`` is not."""
         self._service = service
         self._connection = connection
         self._get_group_addresses = get_group_addresses
         self._get_index = get_index
+        self._get_current_index = get_current_index or get_index
         self._views = {
             kind: TelegramView(
                 kind,
@@ -64,6 +66,7 @@ class MonitorPanel:
                 notify,
                 on_select_device,
                 saved_with_project if kind is MonitorKind.GROUP else None,
+                self._get_current_index,
             )
             for kind in MonitorKind
         }
@@ -190,6 +193,11 @@ class MonitorPanel:
         if raw is None or not connected or protected:
             return
         if write and entry is not None:
+            # The index can be a few frames behind an edit: not with the data point type of before.
+            current = self._get_current_index().group_addresses.get(raw)
+            if current is None or current.dpt != entry.dpt:
+                return
+        if write and entry is not None:
             payload = self._cmd_value.payload()
             if payload is not None:
                 self._service.send_payload(address, payload)
@@ -204,6 +212,8 @@ class MonitorPanel:
         frame = focused.frame
         if frame is None or not frame.group_value or frame.destination is None:
             return
+        # Filled only once: not from an index that is a few frames behind an edit.
+        index = self._get_current_index()
         self._cmd_address = index.group_address_text(frame.destination)
         payload = frame.value_payload
         entry = index.group_addresses.get(frame.destination)

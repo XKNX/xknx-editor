@@ -443,7 +443,6 @@ class ProjectPlugin:
             on_master_reset_device=self._master_reset_device,
             programming_led=ProgrammingLedActions(
                 current=lambda: api.connection.programming_led.led,
-                refusal=self.operations.programming_led_refusal,
                 switch=self._switch_programming_led,
             ),
             suggest_ga=self._suggest_ga_for_object,
@@ -1424,7 +1423,7 @@ class ProjectPlugin:
 
     def _switch_programming_led(self, device: "Device", on: bool) -> None:
         if on:
-            self.operations.enqueue_action(device.node_id, "programming_led_on")
+            self.operations.enqueue_action(device.node_id, "programming_mode_on")
         else:
             self.operations.queue_programming_led_off()
 

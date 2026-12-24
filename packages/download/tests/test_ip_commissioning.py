@@ -26,7 +26,7 @@ from xknxeditor.download.data_secure import (
     BackboneKeyNotWritten,
     SecureProgrammingError,
 )
-from xknxeditor.download.errors import SerialNumberNotFoundError
+from xknxeditor.download.errors import RestartUnconfirmed, SerialNumberNotFoundError
 
 SERIAL = bytes.fromhex("00837AA2039C")
 MULTICAST = bytes((224, 0, 23, 12))
@@ -263,9 +263,11 @@ def _ip_bus(
         calls.append(("read serial", address))
         return SERIAL
 
-    async def verify(xknx: XKNX, address: IndividualAddress, security: object) -> bytes:
+    async def verify(
+        xknx: XKNX, address: IndividualAddress, security: object
+    ) -> tuple[bytes, RestartUnconfirmed]:
         calls.append(("verify", address))
-        return SERIAL
+        return SERIAL, RestartUnconfirmed(address)
 
     async def check(xknx: XKNX, address: IndividualAddress) -> None:
         return None
@@ -317,13 +319,16 @@ async def test_an_ip_device_overwritten_secured(
     _path(monkeypatch, calls)
     _ip_bus(monkeypatch, calls)
     current = IndividualAddress("1.0.9")
+    doubts: list[object] = []
     await commissioning.download_individual_address(
         cast("XKNX", None),
         _NEW,
         current_address=current,
         current_security=cast("Any", object()),
         domain_address=MULTICAST,
+        restart_doubt=doubts.append,
     )
+    assert [type(doubt) for doubt in doubts] == [RestartUnconfirmed]
     assert calls == [
         ("path", (_NEW, False, KnxMedium.IP)),
         ("read serial", current),

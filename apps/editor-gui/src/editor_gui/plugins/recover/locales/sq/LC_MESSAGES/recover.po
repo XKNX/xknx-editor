@@ -326,3 +326,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "U shtua %(count)d pajisje pa pjesët që nuk mund të lexoheshin; ato tregohen në kolonën “Rezultati”."
 msgstr[1] "U shtuan %(count)d pajisje pa pjesët që nuk mund të lexoheshin; ato tregohen në kolonën “Rezultati”."
+
+msgid "Name"
+msgstr "Emri"
+
+msgid "Note"
+msgstr "Shënim"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Pajisjet që nuk u përgjigjën (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Projekti i ka këto pajisje, por asgjë nuk u përgjigj në adresat e tyre. Arsye të mundshme: pa energji, jo të lidhura me bus-in, adresë tjetër nga ajo në projekt ose një bashkues ndërmjet që nuk i përcjell telegramet."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Sipas projektit nuk është programuar kurrë me këtë adresë: ende nuk mund të përgjigjet atje"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Pajisjet që nuk mund të lexoheshin (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Në këto adresa reagoi një pajisje, por të dhënat e saj nuk mund të lexoheshin."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "U kërkua vetëm në një pjesë të intervalit. Për adresat e tjera nuk dihet asgjë."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Lidhja me ndërfaqen u ndërpre gjatë kërkimit. Adresat që nuk u përgjigjën që nga ai çast nuk janë renditur."

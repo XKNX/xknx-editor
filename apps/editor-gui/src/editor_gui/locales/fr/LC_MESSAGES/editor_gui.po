@@ -43,6 +43,12 @@ msgstr "Cet emplacement se trouve sur un lecteur réseau :\n{home}\n\nLes fichi
 msgid "Use a Local Copy"
 msgstr "Utiliser une copie locale"
 
+msgid "Folder Not Writable"
+msgstr "Dossier non accessible en écriture"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "L'éditeur ne peut pas écrire dans ce dossier :\n{folder}\n\nChoisissez un autre dossier pour le projet."
+
 msgid "Two Versions of the Project"
 msgstr "Deux versions du projet"
 

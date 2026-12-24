@@ -339,3 +339,27 @@ msgstr "(δεν προσφέρεται για λήψη)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Ο ηλεκτρονικός κατάλογος δεν προσφέρει αυτό το προϊόν για λήψη σε καμία αγορά. Φορτώστε αντί γι' αυτό το αρχείο .knxprod του κατασκευαστή με {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Ποσότητα"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Προσθήκη {count} συσκευής…"
+msgstr[1] "Προσθήκη {count} συσκευών…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "Προστέθηκε {count} συσκευή: {name}"
+msgstr[1] "Προστέθηκαν {count} συσκευές: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "Προστέθηκαν {added} από {count} συσκευή: {name}."
+msgstr[1] "Προστέθηκαν {added} από {count} συσκευές: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "Η γραμμή δεν έχει άλλη ελεύθερη ατομική διεύθυνση."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Το πιστοποιητικό κάθε συσκευής ζητείται κατά τη φόρτισή της."

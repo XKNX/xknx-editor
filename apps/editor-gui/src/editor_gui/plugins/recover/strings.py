@@ -455,5 +455,55 @@ class RecoverStrings:
     def NEW_FAILED(self) -> str:
         return _("The project could not be created: %(error)s")
 
+    @property
+    def COL_NAME(self) -> str:
+        return _("Name")
+
+    @property
+    def COL_NOTE(self) -> str:
+        return _("Note")
+
+    @property
+    def SILENT_TITLE(self) -> str:
+        return _("Devices That Did Not Answer (%(count)d)")
+
+    @property
+    def SILENT_HINT(self) -> str:
+        return _(
+            "The project has these devices, but nothing answered at their addresses. Possible "
+            "reasons: no power, not connected to the bus, another address than in the project, "
+            "or a coupler in between that does not pass the telegrams on."
+        )
+
+    @property
+    def SILENT_NOT_PROGRAMMED(self) -> str:
+        return _(
+            "According to the project never programmed with this address: it cannot answer "
+            "there yet"
+        )
+
+    @property
+    def UNREADABLE_TITLE(self) -> str:
+        return _("Devices That Could Not Be Read (%(count)d)")
+
+    @property
+    def UNREADABLE_HINT(self) -> str:
+        return _(
+            "A device responded at these addresses, but its data could not be read."
+        )
+
+    @property
+    def SCAN_PARTIAL(self) -> str:
+        return _(
+            "Only a part of the range was scanned. Nothing is known about the other addresses."
+        )
+
+    @property
+    def SCAN_INTERRUPTED(self) -> str:
+        return _(
+            "The connection to the interface was interrupted during the scan. Addresses that "
+            "did not answer from then on are not listed."
+        )
+
 
 S = RecoverStrings()

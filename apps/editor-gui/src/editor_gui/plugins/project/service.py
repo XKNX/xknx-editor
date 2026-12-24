@@ -9,6 +9,7 @@ import io
 import os
 import platform
 import re
+import secrets
 import shutil
 import subprocess
 import threading
@@ -58,7 +59,12 @@ from editor_gui.dpt import dpt_from_token
 from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.applications_ahead import (
+    ApplicationsAhead,
+    applications_by_use,
+)
 from editor_gui.plugins.project.code_page import code_page_text
+from editor_gui.plugins.project.device_loading import DeviceLoader
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
     ExtendedCopyOptions,
@@ -1272,6 +1278,17 @@ class DeviceProduct:
         )
 
 
+@dataclass(frozen=True)
+class AddedDevices:
+    """What :meth:`ProjectService.add_same_devices` added, and what kept it from adding more."""
+
+    node_ids: list[int]
+    # The line has no free individual address left.
+    line_full: bool = False
+    # Why the next device was refused, as the user is told; "" when none was.
+    refused: str = ""
+
+
 type _StepKey = tuple[int, str, str]
 
 
@@ -1380,6 +1397,8 @@ class ProjectService(
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
         self._noticing_unsecured = False
+        # Those secured before the first such edit of the running undo step; None outside one.
+        self._secured_before_step: set[int] | None = None
         # The devices whose security tables edits have made too large, not told yet, with the
         # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
         self._outgrown_before: dict[int, tuple[int, int]] = {}
@@ -1387,6 +1406,8 @@ class ProjectService(
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
+        # Whether the user was told that the changes of the open project stay in the local copy.
+        self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -1436,10 +1457,12 @@ class ProjectService(
         self._product_running = False
         self._product_again = False
         self._product_results: list[tuple[_ProductJob, dict[str, Row]]] = []
-        # Applications loading in the background, and those that failed to load (their devices
-        # are then built without a snapshot, which shows them as not loadable).
+        # Loads and evaluates the devices shown, and the applications that failed to load (their
+        # devices are then built without a snapshot, which shows them as not loadable).
+        self._device_loader = DeviceLoader(
+            lambda: self._selected_node_id, lambda: self.wake_ui()
+        )
         self._loading_lock = threading.Lock()
-        self._loading: set[str] = set()
         self._failed_loads: set[str] = set()
         self._handled_failures: set[str] = set()
         # Bumped whenever the project changes (_reset); a background load started for an earlier
@@ -1463,6 +1486,8 @@ class ProjectService(
         # Whether the user works in the app just now (set by the app): the evaluation in the
         # background waits for a pause, its Python code would slow every frame down.
         self.ui_busy: Callable[[], bool] = lambda: False
+        # Starts the next frame at once (any thread; set by the app).
+        self.wake_ui: Callable[[], None] = lambda: None
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
         # All group addresses with what they were read at (see _grouped_addresses), and the list
@@ -1522,11 +1547,15 @@ class ProjectService(
         # between a few devices is instant instead of re-parsing each time. Older ones are released.
         self._dynui_lru: list[int] = []
         self._dynui_keep = 3
-        # Devices whose evaluated parameters were used since the last frame ended, and those
-        # outside the selection that were used in the frame before (see release_unused_dynamic_ui).
+        # Devices whose evaluated parameters were used since the last frame ended, and those used
+        # before and not released yet (see release_unused_dynamic_ui), by their object's identity.
         self._dynui_used: dict[int, Device] = {}
         self._dynui_idle: dict[int, Device] = {}
         self._navigation = _NavigationState()
+        # Loads the project's applications while the user pauses, and the project it did so for
+        # (its load generation).
+        self._applications_ahead = ApplicationsAhead(lambda: self.ui_busy())
+        self._ahead_generation = -1
         # Re-instantiate a device's persisted com-objects on a function/mode parameter change, scoped
         # to exactly the objects that parameter controls (its ChooseWhenNode branches). Only the
         # objects the parameter governs are added/removed; channels and globals stay as configured.
@@ -1996,6 +2025,20 @@ class ProjectService(
         home = self.mirror_home
         return working if home is None else S.LOCAL_COPY_OF.format(path=home)
 
+    def unwritable_notice(self, path: Path) -> str | None:
+        """What to tell the user when the folder of the project file ``path`` cannot be written,
+        so changes stay in the local copy. ``None`` when a plain file can be written there, as on
+        a drive that only SQLite cannot use."""
+        probe = path.with_name(f".xknx-writeprobe-{secrets.token_hex(8)}.tmp")
+        try:
+            probe.write_bytes(b"x")
+        except OSError:
+            return _with_save_as(S.LOCAL_COPY_STAYS, path.parent)
+        finally:
+            with contextlib.suppress(OSError):
+                probe.unlink(missing_ok=True)
+        return None
+
     @property
     def working_path(self) -> Path | None:
         """The local SQLite file the engine uses — equal to :attr:`path` for a local project, or a
@@ -2325,6 +2368,7 @@ class ProjectService(
         self._path = None
         self._working_path = None
         self._read_only = False
+        self._told_unwritable = False
         self._generation += 1
         self._download_generation = self._generation
         self._mdt_firmware_reads.clear()
@@ -2396,6 +2440,9 @@ class ProjectService(
                 home=str(path),
                 working=str(working),
             )
+            if notice := self.unwritable_notice(path):
+                self._notices.append(("warning", notice))
+                self._told_unwritable = True
         self._log.info("project created", path=str(path))
 
     @staticmethod
@@ -2479,6 +2526,10 @@ class ProjectService(
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
+            old = self.mirror_home
+            if old and self._told_unwritable and self.unwritable_notice(old):
+                # The user knows that the old file stays as it is. The new one has the changes.
+                self._teardown_current(write_back=False)
             self.open(new_path, password, placed=True)
             self._download_generation = session
             self._navigation = navigation
@@ -2585,6 +2636,9 @@ class ProjectService(
                     self._notices.append(
                         ("warning", S.LOCAL_COPY_ONLY.format(home=path))
                     )
+                elif copy is not None and (notice := self.unwritable_notice(path)):
+                    self._notices.append(("warning", notice))
+                    self._told_unwritable = True
 
     def open_model_snapshot(
         self, path: Path, password: str | None, calculated_devices: frozenset[int]
@@ -3079,8 +3133,8 @@ class ProjectService(
         self._source_cache.clear()
         self._imported_programs = None
         self._unavailable_products.clear()
+        self._device_loader.clear()
         with self._loading_lock:
-            self._loading.clear()
             self._failed_loads.clear()
             self._load_generation += 1
         with self._recheck_lock:
@@ -3090,6 +3144,7 @@ class ProjectService(
             self._calculated_anew.clear()
             self._calculated_pending.clear()
         self._calculated_stored = 0
+        self._applications_ahead.stop()
         self._handled_failures.clear()
         self._read_code_page()
 
@@ -3153,9 +3208,27 @@ class ProjectService(
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
                 self._keep_rejected_inputs(d, rebuilt)
+                if d.evaluated and self._shown_in_editor(node_id, rebuilt.app):
+                    # Restored from its snapshot, as after a refused edit: its pages stay.
+                    rebuilt.dynamic_ui  # noqa: B018 - evaluates it
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
+                self._forget_replaced(d)
                 return
+
+    def _shown_in_editor(self, node_id: int, app: Application | None) -> bool:
+        """Whether the editor shows the device, or did last: the selected one and those edited
+        together with it."""
+        if node_id in self._dynui_lru:
+            return True
+        if app is None or node_id not in self._selected_node_ids:
+            return False
+        return any(
+            d.node_id == self._selected_node_id
+            and d.app is not None
+            and d.app.id == app.id
+            for d in self._devices_cache or ()
+        )
 
     @staticmethod
     def _keep_rejected_inputs(replaced: Device, device: Device) -> None:
@@ -3305,6 +3378,37 @@ class ProjectService(
         frame)."""
         if self._calculated_pending:
             self._store_calculated()
+
+    def _load_ahead_anew(self, dropped: Iterable[Application]) -> None:
+        """The devices get other applications (any thread, with the lock held): stop loading the
+        ones before ahead, begin again once the devices are built, and no longer keep those in
+        ``dropped`` in memory that none uses any more."""
+        self._applications_ahead.stop()
+        self._ahead_generation = -1
+        used = {id(app) for app in self._app_cache.values()}
+        for app in dropped:
+            if id(app) not in used:
+                app.discard()
+
+    @io_guarded(lambda: None)
+    def load_applications_ahead(self) -> None:
+        """Begin to load the open project's applications ahead, once it is open and the user
+        pauses (main thread, every frame; see ApplicationsAhead). Not where so little memory is
+        free that only one device stays evaluated (see set_resident_devices)."""
+        if (
+            self._ahead_generation == self._load_generation
+            or not self.is_open
+            or self.loading
+            or self._devices_cache is None
+            or self._devices_cache_version != self._version
+            or self._dynui_keep <= 1
+            or self.ui_busy()
+            # Being evaluated again after an update, which loads them.
+            or self._recheck_queue
+        ):
+            return
+        self._ahead_generation = self._load_generation
+        self._applications_ahead.start(applications_by_use(self._devices_cache))
 
     @property
     def revision(self) -> int:
@@ -3746,7 +3850,13 @@ class ProjectService(
                     device_id=row.id,
                     app=app.id,
                 )
-            device = _compute_device(self._device_inputs(row, app.id), app)
+            # A device that is shown would be evaluated again at once.
+            shown = self._shown_in_editor(row.id, app)
+            device = _compute_device(
+                self._device_inputs(row, app.id), app, release=not shown
+            )
+            if shown and device.evaluated:
+                self._note_dynamic_ui_use(device)
             self._build_keys[row.id] = _device_source_key(row)
             return device
         except Exception as e:
@@ -3950,6 +4060,10 @@ class ProjectService(
             )
             self._devices_cache = devices
             self._object_index = None
+            reused = {id(d) for d in devices}
+            for old in previous.values():
+                if id(old) not in reused:
+                    self._forget_replaced(old)
             self._unloaded_devices = unloaded
             self._devices_cache_version = self._version
         return self._devices_cache
@@ -3961,24 +4075,22 @@ class ProjectService(
         return self._unloaded_devices
 
     def application_ready(self, device: Device) -> bool:
-        """Whether ``device``'s application is loaded. If not, it is loaded in the background and
-        this answers ``False`` until it is; a device restored from its snapshot loads it only
+        """Whether the parameters of ``device`` can be shown. If not, its application is loaded
+        and its parameters are evaluated in the background and this answers ``False`` until they
+        are (see DeviceLoader); a device restored from its snapshot loads its application only
         when it is used."""
         app = device.app
-        if app is None or app.loaded or device.evaluated:
+        if app is None or device.parameters_ready:
             return True
         with self._loading_lock:
-            failed = app.id in self._failed_loads
-            if not failed and app.id not in self._loading:
-                self._loading.add(app.id)
-                generation = self._load_generation
-                threading.Thread(
-                    target=self._load_application,
-                    args=(app, generation),
-                    name="application-load",
-                    daemon=True,
-                ).start()
-        if failed and app.id not in self._handled_failures:
+            # Not once another load of it worked: its devices are then shown as any other.
+            failed = app.id in self._failed_loads and not app.loaded
+            generation = self._load_generation
+        if not failed:
+            return self._device_loader.ready(
+                device, lambda: self._load_application(app, generation)
+            )
+        if app.id not in self._handled_failures:
             # Build its devices again from their application, which reports them as not
             # loadable, as a project open without snapshots does. Drop every cached wrapper for
             # this application id, not just this instance: two hardware programs can resolve to the
@@ -3991,7 +4103,8 @@ class ProjectService(
             self._bump()
         return False
 
-    def _load_application(self, app: Application, generation: int) -> None:
+    def _load_application(self, app: Application, generation: int) -> bool:
+        """Load ``app`` (any thread); whether it could be loaded."""
         try:
             app.resolved()
         except Exception as e:
@@ -4004,10 +4117,8 @@ class ProjectService(
                 # A load started for an earlier project must not write into the current one.
                 if generation == self._load_generation:
                     self._failed_loads.add(app.id)
-        finally:
-            with self._loading_lock:
-                if generation == self._load_generation:
-                    self._loading.discard(app.id)
+            return False
+        return True
 
     def find_device_by_node_id(self, node_id: int) -> Device | None:
         return next((d for d in self.devices if d.node_id == node_id), None)
@@ -4418,6 +4529,82 @@ class ProjectService(
             self._app_cache[hardware2program_ref_id] = app
         self._bump()
         return device_id
+
+    def add_same_devices(
+        self,
+        count: int,
+        label: Callable[[int], str],
+        *,
+        product_ref_id: str,
+        hardware2program_ref_id: str | None,
+        app: Application | None,
+        product: DeviceProduct,
+        secure_commissioning: bool | None = None,
+        space_id: int | None = None,
+        segment_id: int | None = None,
+    ) -> AddedDevices:
+        """Add ``count`` devices of one product as :meth:`add_device` adds one, all on the same
+        line, in one undo step named ``label(number added)``. The first one that is refused, or
+        that would get no individual address as the line is full, ends it; the ones before it
+        stay. Raises ``MediumError`` as :meth:`add_device`, nothing is added then."""
+        added: list[int] = []
+        if self._pid is None:
+            return AddedDevices(added)
+        segment_id = self._segment_for_new_device(segment_id, space_id)
+        # The reason of a refusal is returned with the number, not shown on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            with self.one_undo_step(lambda: label(len(added)), atomic=True):
+                for _ in range(count):
+                    if self._line_full(segment_id, hardware2program_ref_id):
+                        return AddedDevices(added, line_full=True)
+                    try:
+                        node_id = self.add_device(
+                            product_ref_id,
+                            hardware2program_ref_id=hardware2program_ref_id,
+                            name="",
+                            app=app,
+                            product=product,
+                            secure_commissioning=secure_commissioning,
+                            space_id=space_id,
+                            segment_id=segment_id,
+                        )
+                    except MediumError:
+                        # The same for every device: the first one is refused already.
+                        raise
+                    except ValueError as exc:
+                        return AddedDevices(added, refused=str(exc))
+                    if node_id is None:
+                        break
+                    added.append(node_id)
+        finally:
+            raise_on_refusal.reset(token)
+        return AddedDevices(added)
+
+    def _segment_for_new_device(
+        self, segment_id: int | None, space_id: int | None
+    ) -> int | None:
+        """The segment :meth:`add_device` puts a device on: the one given, else the Current Line
+        of its space, else the default one."""
+        if segment_id is None and space_id is not None and self._pid is not None:
+            segment_id = self._svc.current_line_segment(self._pid, space_id)
+        return self._default_device_segment_id() if segment_id is None else segment_id
+
+    def _line_full(
+        self, segment_id: int | None, hardware2program_ref_id: str | None
+    ) -> bool:
+        """Whether a new device on ``segment_id`` finds no free individual address."""
+        if self._pid is None or segment_id is None:
+            return False
+        try:
+            self._svc.next_free_individual_address_for_segment(
+                self._pid,
+                segment_id,
+                coupler=self._starts_at_zero(hardware2program_ref_id, segment_id),
+            )
+        except ValueError:
+            return True
+        return False
 
     def set_param(self, device: Device, param_id: str, value: str) -> None:
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
@@ -7689,8 +7876,9 @@ class ProjectService(
             yield
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
-        # Once for all edits: one can fill a table that a later one empties.
-        with self.noticing_outgrown():
+        # Once for all edits: one can fill a table that a later one empties, and each look at
+        # what is secured evaluates the whole project.
+        with self.noticing_outgrown(), self._noticing_unsecured_once():
             try:
                 with (
                     self._svc.keep_security_tables(pid),
