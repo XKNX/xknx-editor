@@ -11,9 +11,7 @@ preset (L7651) ships; a free ``LabelSheet`` lets the user enter any grid in mill
 
 from __future__ import annotations
 
-import csv
 import html
-import io
 from dataclasses import dataclass
 
 # Canonical field order. Selected fields are always emitted in this order, regardless of the order
@@ -53,15 +51,6 @@ def build_table(
     header = [labels.get(f, f) for f in field_ids]
     rows = [[rec.get(f, "") for f in field_ids] for rec in records]
     return header, rows
-
-
-def labels_csv(header: list[str], rows: list[list[str]]) -> str:
-    """Render ``header`` + ``rows`` as CSV text (RFC-4180 quoting via :mod:`csv`)."""
-    buf = io.StringIO()
-    writer = csv.writer(buf)
-    writer.writerow(header)
-    writer.writerows(rows)
-    return buf.getvalue()
 
 
 @dataclass(frozen=True)

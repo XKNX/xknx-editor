@@ -1018,10 +1018,30 @@ def test_master_source_reuses_signed_master_offline(tmp_path: Path) -> None:
     svc.close(pid)
 
     out = tmp_path / "out.knxproj"
-    export_knxproj(src, out, master_source=source)
+    result = export_knxproj(src, out, master_source=source)
 
     with zipfile.ZipFile(out) as zf:
         assert zf.read("knx_master.xml") == signed_master
+    assert result.master_version == 521
+
+
+def test_the_result_has_the_version_of_the_generated_master(tmp_path: Path) -> None:
+    src = tmp_path / "src.xknx"
+    svc = ProjectService()
+    svc.close(svc.create(src, "P-MASTER"))
+    out = tmp_path / "out.knxproj"
+    assert export_knxproj(src, out, master_version=224).master_version == 224
+
+
+def test_the_result_has_the_generated_version_for_an_unusable_master(
+    tmp_path: Path,
+) -> None:
+    """A master that cannot be written is replaced by the generated one."""
+    src = tmp_path / "src.xknx"
+    svc = ProjectService()
+    svc.close(svc.create(src, "P-MASTER"))
+    out = tmp_path / "out.knxproj"
+    assert export_knxproj(src, out, master_xml=b"<KNX").master_version == 1
 
 
 def test_export_schema14_namespace_and_round_trip(tmp_path: Path) -> None:

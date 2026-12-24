@@ -403,9 +403,13 @@ def test_nothing_is_asked_at_the_start_when_the_check_is_off(
     monkeypatch: pytest.MonkeyPatch,
     enabled: bool | None,
 ) -> None:
-    for name in ("signing_key_store", "trace_key_store", "keep_long_lived"):
-        monkeypatch.setattr(main, name, MagicMock())
-    monkeypatch.setattr(main, "set_tree_code", MagicMock())
+    for name in (
+        "signing_key_store",
+        "trace_key_store",
+        "keep_long_lived",
+        "set_tree_code",
+    ):
+        patch_app_global(monkeypatch, name, MagicMock())
     monkeypatch.setattr(KnxGuiApp, "_register_editor", MagicMock())
     monkeypatch.setattr(KnxGuiApp, "_start_session", MagicMock())
     monkeypatch.setattr(KnxGuiApp, "_can_launch_file_dialog", MagicMock())

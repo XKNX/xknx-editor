@@ -1105,8 +1105,11 @@ msgstr "Arviointi epäonnistui"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Vain luku -testi: vertaa sitä, mitä lataus kirjoittaisi, laitteen nykyiseen sisältöön. Laitteeseen ei kirjoiteta mitään."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Ei voida suorittaa: projektia on muutettu avaamisen jälkeen, eikä se ehkä enää vastaa laitetta. Kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Ei voida suorittaa: projektia on muutettu avaamisen jälkeen, ja tämän laitteen ohjelmointi odottaa vielä. Ohjelmoi se, kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Ei voida suorittaa: projektin avaamisen jälkeen tehty muutos voi koskea tätä laitetta, vaikka sen ohjelmointia ei ole merkitty odottavaksi. Tee täysi lataus, kumoa tämän istunnon muutokset tai avaa projekti uudelleen."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Ei voi suorittaa: ei KNX-yhteyttä. Yhdistä yhdyskäytävään ({menu}-valikko) ja varmista, että laite on tavoitettavissa yksilöllisessä osoitteessaan."
@@ -1247,6 +1250,60 @@ msgstr "Avaa projekti, jossa on vähintään kaksi laitetta verrattavaksi."
 
 msgid "Filter devices by address, name or description…"
 msgstr "Suodata laitteita osoitteen, nimen tai kuvauksen mukaan…"
+
+msgid "Differences ({count})"
+msgstr "Erot ({count})"
+
+msgid "Memory ({count})"
+msgstr "Muisti ({count})"
+
+msgid "Setting"
+msgstr "Asetus"
+
+msgid "In the Device"
+msgstr "Laitteessa"
+
+msgid "In the Project"
+msgstr "Projektissa"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (ei näy parametreissa)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (ei kelvollinen arvo)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (vain osa arvosta)"
+
+msgid "Not read"
+msgstr "Ei luettu"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Muutkin asetukset käyttävät samaa kohtaa laitteen muistissa. Jos laitteen asetukset ovat toiset, näytetty arvo kuuluu jollekin niistä."
+
+msgid "Group object {number}: {name}"
+msgstr "Ryhmäobjekti {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Ryhmäobjekti {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (liput, prioriteetti, pituus)"
+
+msgid "Group address {address}"
+msgstr "Ryhmäosoite {address}"
+
+msgid "Only in the device"
+msgstr "Vain laitteessa"
+
+msgid "Sends on it"
+msgstr "Lähettää siihen"
+
+msgid "Only receives"
+msgstr "Vain vastaanottaa"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Ei kuulu mihinkään asetukseen: {location}"
 
 msgid "Parameters"
 msgstr "Parametrit"
@@ -1828,6 +1885,15 @@ msgstr "Laitteen {device} suojaustaulukoihin ei mahdu tätä linkkiä."
 
 msgid "The security tables of {device} have no room for this change."
 msgstr "Laitteen {device} suojaustaulukoissa ei ole tilaa tälle muutokselle."
+
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure -taulukot ovat liian pieniä seuraavaan lataukseen:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: paikkoja ryhmäavaimille: {places}, tarvitaan: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: paikkoja lähettäjille: {places}, tarvitaan: {needed}"
 
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopio ”{device}” tarvitsee suuremmat suojaustaulukot kuin sen sovellus sallii."
@@ -2411,6 +2477,15 @@ msgstr "Plugin-asetukset"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Paina ”Lue DALI-väylä” luetellaksesi yhdyskäytävän ECG:t."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI-laitteilla voi nyt olla eri osoitteet. Lue ne uudelleen."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Skannaus voi antaa lyhyen osoitteen DALI-laitteille, joilla ei ole sellaista. Tätä ei voi kumota. Skannataanko väylä?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "DALI-laite, jonka lyhyt osoite on {old}, saa lyhyen osoitteen {new}. Väylä skannataan ennen ja jälkeen, mikä voi antaa lyhyen osoitteen laitteille, joilla ei ole sellaista. Tätä ei voi kumota. Muutetaanko osoite?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Paina ”Lue laitteesta” tai ”Scannaa väylä” luetellaksesi DALI-laitteet."
@@ -3212,8 +3287,8 @@ msgstr "Aseta koodisivuksi {code_page}"
 msgid "Encrypted"
 msgstr "Salattu"
 
-msgid "The device did not respond ({detail})."
-msgstr "Laite ei vastannut ({detail})."
+msgid "The device did not respond."
+msgstr "Laite ei vastannut."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Osoitteessa {address} oleva laite hylkäsi yhteyden. Toinen ohjelma saattaa olla yhteydessä siihen. Yritä hetken kuluttua uudelleen."
@@ -3221,8 +3296,8 @@ msgstr "Osoitteessa {address} oleva laite hylkäsi yhteyden. Toinen ohjelma saat
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Osoitteessa {address} oleva laite kuittaa mutta ei vastaa, joten osoite ei ole vapaa. Tarkista, mikä laite se on, ja käynnistä se uudelleen tai käytä toista osoitetta. Yritä sitten uudelleen."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Jokin laite käyttää jo osoitetta {address}, mutta sitä ei voi ohjelmoida ({detail}). Tarkista, mikä laite se on."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Jokin laite käyttää jo osoitetta {address}, mutta sitä ei voi ohjelmoida. Tarkista, mikä laite se on."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Tarkista, että laitteessa on virta ja että siihen saadaan yhteys tästä rajapinnasta (linja, kytkin)."
@@ -3901,6 +3976,30 @@ msgstr "Täydellistä oletuskirjastoa ei ole liitetty tähän projektiin."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekti muuttui kirjastoa valittaessa. Tuo se uudelleen."
 
+msgid "This is not an MDT device."
+msgstr "Tämä ei ole MDT-laite."
+
+msgid "The device at this address is not from MDT."
+msgstr "Tässä osoitteessa oleva laite ei ole MDT:n valmistama."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Laite muuttui lukemisen aikana. Lue se uudelleen."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Tämä laite ei ilmoita laitteisto-/ohjelmistotunnistettaan."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Laite vastasi virheellisellä laitteisto-/ohjelmistotunnisteella."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Laite lakkasi vastaamasta ennen kuin sen laitteisto-/ohjelmistotunniste oli luettu. Lue se uudelleen."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Projektiin tallennettu laiteohjelmistoluettelo on vioittunut. Editorin omaa luetteloa käytetään, kunnes luettelo tuodaan uudelleen."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Tämä tiedosto ei sisällä kelvollista laiteohjelmistoluetteloa. Valitse MDT Firmware Update .etsapp tai Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Lue symbolit laitteesta"
 
@@ -3957,6 +4056,9 @@ msgstr "Ei määritetty"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Vertaa laitteen laitteisto-/ohjelmistotunnistetta tähän luetteloon. Ei asenna laiteohjelmistoa. Luettelon tuonti: MDT Firmware Update .etsapp tai Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Toinen tuote vastasi: laite ilmoittaa {reported}, projektissa on {product}. Tarkista yksilöllinen osoite ja tuote."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Laitteisto-/ohjelmistotunnistetta ei voitu määrittää. Lue laite yhteensopivuuden tarkistamiseksi."
@@ -4105,14 +4207,14 @@ msgstr "Nimeä ryhmäalue uudelleen: {target} → {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Nimeä vaihto uudelleen: {target} → {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Liitäntä ei vahvistanut lähetystä ajoissa ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Liitäntä ei vahvistanut lähetystä ajoissa."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Hidas yhteys, kuten etätunneli tai VPN, tarvitsee pidempiä odotuksia: kasvata Vahvistuksen aikakatkaisua kohdassa Asetukset > Yhteys."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Tiedonsiirtoreittiä yhdistimen {coupler} kautta ei voitu avata ({detail}). Tarkista yhdistin ja sen suojausasetukset."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Tiedonsiirtoreittiä yhdistimen {coupler} kautta ei voitu avata. Tarkista yhdistin ja sen suojausasetukset."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Tämän suojatun laitteen toimialueosoitetta ei voitu ladata, koska yhdistin {coupler} ei tue suojausta."
@@ -5914,3 +6016,219 @@ msgstr "Linkitetty: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."
+
+msgid "Switch Programming LED On"
+msgstr "Sytytä ohjelmointi-LED"
+
+msgid "Switch Programming LED Off"
+msgstr "Sammuta ohjelmointi-LED"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Näyttää, mikä useista laitteista tämä on. Kun ohjelmointi-LED palaa, laite on ohjelmointitilassa. LED sammuu itsestään 10 minuutin kuluttua, ennen latausta ja kun katkaiset yhteyden, suljet projektin tai lopetat."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Laitteen {device} ohjelmointi-LED sammutetaan ensin."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Ohjelmointi-LED palaa ja sammuu ajan {time} kuluttua."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos se palaa yhä, laite voi ottaa seuraavan annettavan yksilöllisen osoitteen. Tarkista laitteen LED."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Laitteen {device} ohjelmointi-LED palaa, eikä sitä voitu sammuttaa. Laite ottaisi toiselle tarkoitetun osoitteen. Paina sen ohjelmointipainiketta ja yritä uudelleen."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Laitteen {address} ohjelmointi-LEDiä ei voi ohjata täältä: editori ei tiedä, miten se tehdään tälle laitetyypille ({mask}). Paina sen sijaan laitteen ohjelmointipainiketta."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Ei mahdollista, kun väylätoiminto on käynnissä tai odottaa"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "”Estä kirjoitukset väylälle” on käytössä (Asetukset > Yhteys)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut, ja se voi ottaa toiselle laitteelle tarkoitetun osoitteen. Tarkista laitteen LED ja yritä uudelleen."
+
+msgid "Suggest Functions…"
+msgstr "Ehdota toimintoja…"
+
+msgid "Suggest Functions"
+msgstr "Ehdota toimintoja"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Valot ja kaihtimet, jotka löytyivät toimilaitteisiin linkitetyistä ryhmäosoitteista. Pistorasia näyttää tässä valolta: vaihda sen tyyppi."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Yhtään valoa tai kaihdinta, joka ei ole jo toiminnossa, ei löytynyt."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Lisää ensin rakennuksen huoneet: jokainen toiminto on jossakin huoneessa."
+
+msgid "Searching for lights and blinds…"
+msgstr "Etsitään valoja ja kaihtimia…"
+
+msgid "The search failed: {error}"
+msgstr "Haku epäonnistui: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Suodata ehdotuksia…"
+
+msgid "Choose a room"
+msgstr "Valitse huone"
+
+msgid "Choose a room: {rooms}"
+msgstr "Valitse huone: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mahdolliset huoneet"
+
+msgid "Whole Building"
+msgstr "Koko rakennus"
+
+msgid "Selected Suggestions"
+msgstr "Valitut ehdotukset"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Muuta ehdotusta napsauttamalla sitä. {key}- tai Shift-näppäimellä valitset useita ja muutat ne yhdessä."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Napauta ehdotuksia, joita haluat muuttaa. Useat muutetaan yhdessä."
+
+msgid "(different)"
+msgstr "(eri arvoja)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Luodaan: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Ilman huonetta: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Laitetta ei siirretty, koska segmenttiä ei enää ole."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projektissa ei ole laajennuksen asetuksia laitteelle {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Muutos ei sovi laitteelle {device} tallennettuihin laajennuksen asetuksiin. Mitään ei muutettu."
+
+msgid "The change was not accepted: {error}"
+msgstr "Muutosta ei hyväksytty: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Laitteen {device} laajennuksen asetuksia ei voi lukea, eikä niitä näytetä."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Tämä arvo ei ole sallittu tässä. Mitään ei muutettu."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Luettelo on täynnä. Poista ensin jokin kohta."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Tämän DALI-linjan laitteet tarvitsisivat yli 190 mA. Poista ensin yksi."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Tämän DALI-linjan anturit tarvitsisivat yli 64 osoitetta. Poista ensin yksi."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} ei ole kelvollinen ryhmäosoite. Sen sijaan käytettiin seuraavia vapaita osoitteita."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Laitteen {device} ohjetta ja kuvia ei voi lukea tuotetiedostosta. Tuo tuote uudelleen."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Virheraportin lomaketta ei voitu avata selaimessa."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Laitetta ei siirretty, koska linjassa ei ole vapaata yksilöllistä osoitetta."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Mikään laite ei ole ohjelmointitilassa. Paina laitteen ohjelmointipainiketta ja käynnistä toiminto uudelleen."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Useampi kuin yksi laite on ohjelmointitilassa. Lopeta muiden ohjelmointitila ja käynnistä toiminto uudelleen."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Ohjelmointitilassa olevan laitteen osoite on {found}, ei {expected}. Lopeta sen ohjelmointitila ja käynnistä toiminto uudelleen."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Laite osoitteessa {address} voi olla yhä ohjelmointitilassa. Jos sen ohjelmointiledi palaa, paina sen ohjelmointipainiketta. Muuten se saattaa ottaa seuraavan ohjelmoitavan osoitteen."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Mikään laite, jonka sarjanumero on {serial}, ei vastaa. Tarkista projektin sarjanumero ja että laitteessa on virta ja että siihen saadaan yhteys tästä rajapinnasta (linja, kytkin)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Osoitteessa {address} olevan laitteen sarjanumeroa ei voitu lukea, mutta laite saa uuden osoitteensa sen avulla. Tarkista, että laite on oikea, ja käynnistä toiminto uudelleen."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Laite, jonka sarjanumero on {serial}, ei vahvistanut osoitetta {address}. Tarkista, että siinä on virta ja että siihen saadaan yhteys, ja käynnistä toiminto uudelleen."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Laitteen sarjanumero on {found}, projektissa sille on {stored}. Tarkista, että laite on oikea, tai korjaa sarjanumero projektissa."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Ohjelmointitilassa oleva laite ei ilmoittanut sarjanumeroaan, joten se ei ehkä ole laite, jonka sarjanumero on {stored}. Tarkista, että laite on oikea, ja käynnistä toiminto uudelleen."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Toinen laite käyttää jo osoitetta {address}. Anna toiselle niistä toinen osoite ja käynnistä toiminto uudelleen."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Laite ei vastannut millään tunnetuista avaimista. Tarkista, että laite on oikea ja että projektissa oleva laitteen varmenne tai ladattu avainnippu kuuluu sille."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Suojatun IP-runkoverkon avain annetaan vain suojatulle laitteelle. Lisää tämän laitteen varmenne projektiin ja ohjelmoi laite sitten kokonaan."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Osoite {address} kirjoitettiin, mutta siellä ei tavoiteta mitään laitetta. Tarkista, mikä osoite laitteella on nyt, ja käynnistä toiminto uudelleen."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Laite sai osoitteen {address}, mutta ei enää vastannut uudelleenkäynnistyksen jälkeen. Sen sovelluksesta ei kirjoitettu mitään. Käynnistä ohjelmointi uudelleen, kun laite on käynnissä."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Laite osoitteessa {address} ei enää vastaa. Käynnistä toiminto uudelleen."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "Yhteys laitteeseen häiriintyi. Käynnistä toiminto uudelleen. Jos se epäonnistuu taas, tarkista väylä ja rajapinta."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Laite katkaisi yhteyden. Siihen voi olla yhteydessä toinen ohjelma. Yritä hetken kuluttua uudelleen."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Sanomaa ei voitu lähettää. Tarkista yhteys rajapintaan ja että rajapinta on kytketty väylään."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Laite ottaa vastaan vain lyhyitä sanomia, mutta tämä toiminto tarvitsee pidempiä (mahdollinen: {usable}, tarvitaan: {required}). Tarkista, että sovellus sopii laitteeseen."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "Yhteys välittää vain lyhyitä sanomia, mutta tämä toiminto tarvitsee pidempiä (mahdollinen: {usable}, tarvitaan: {required}). Käytä rajapintaa ja kytkimiä, jotka välittävät pitkiä sanomia."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Laite antoi odottamattoman vastauksen. Käynnistä toiminto uudelleen. Jos se epäonnistuu taas, käynnistä laite uudelleen ja tarkista, että sovellus sopii siihen."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Laite ilmoittaa {read}, sovellus odottaa {expected} (objekti {object}, ominaisuus {property}). Tarkista, että sovellus sopii laitteeseen."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Laitteessa ei ole odotettuja tietoja. Ohjelmoi se kokonaan. Jos se epäonnistuu, tarkista, että sovellus sopii laitteeseen."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Laite esti pääsyn osaan tiedoistaan. Tarkista, että sovellus sopii laitteeseen."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Laite ei vastannut, kun sen muistia luettiin tai kirjoitettiin. Käynnistä toiminto uudelleen."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Laite ei suorittanut yhtä toiminnon vaihetta. Käynnistä laite uudelleen ja sitten toiminto uudelleen. Jos se epäonnistuu taas, tarkista, että sovellus sopii laitteeseen."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Projektissa on tälle laitteelle enemmän ryhmäosoitteita, linkkejä tai KNX Secure -avaimia kuin siihen mahtuu. Poista niistä joitakin ja käynnistä toiminto uudelleen."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Laite ei ottanut uutta Tool Key -avaintaan käyttöön ja käyttää yhä edellistä. Ohjelmoi se uudelleen."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Valmistajan viesti: ”{text}”."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Se voi olla myös suojattu KNX Securella: silloin se vastaa vain avaimellaan. Lisää siinä tapauksessa laitteen varmenne projektiin tai lataa avainnippu, jossa on sen Tool Key."

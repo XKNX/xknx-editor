@@ -641,3 +641,78 @@ msgstr "Shkrimi i skedarit dështoi: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Pajisja {device} është në radhë për programim ose po programohet. Prisni derisa të përfundojë programimi ose anuloni veprimin."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Nuk ka lidhje me busin. Lidhuni së pari në menynë Gateway."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Nuk u shkrua asgjë në bus, sepse është aktiv «Blloko shkrimet në bus» (Cilësimet > Lidhja)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Për momentin editori mund vetëm ta lexojë këtë gateway DALI. Nuk u shkrua asgjë në të."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Veprimi nuk u nis, sepse projekti u mbyll."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Në bus po kryhet një veprim tjetër. Provoni përsëri kur të ketë përfunduar."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} nuk ka adresë individuale. Jepini një së pari."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Mungon adresa individuale që {device} ka tani. Futeni atë së pari."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} mund të programohet vetëm me plugin-in e prodhuesit."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Programimi vetëm i adresës individuale nuk mund të testohet."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Veprimi nuk u nis, sepse rruga drejt pajisjes nuk mund të përgatitej: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Vargu i ngarkuar i çelësave nuk ka çelës për {device}, prandaj pajisja aksesohet pa KNX Secure. Nëse është vënë në punë në mënyrë të sigurt, ngarkoni së pari vargun e saj të çelësave."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Vlera nuk u dërgua te {address}: asnjë pajisje e vënë në punë në mënyrë të sigurt nuk mund ta dërgojë. Vini së pari në punë një pajisje që dërgon në këtë adresë."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "{address} nuk u lexua: asnjë pajisje e vënë në punë në mënyrë të sigurt nuk mund ta dërgojë kërkesën. Vini së pari në punë një pajisje që dërgon në këtë adresë."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Pajisja {sender} nuk e dërgoi telegramin e siguruar te {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Telegrami është i dëmtuar dhe nuk u dërgua."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Nuk u dërgua asgjë, sepse adresa e grupit është e mbrojtur (Cilësimet > Lidhja)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Ndërfaqja nuk e konfirmoi telegramin. Kontrolloni lidhjen me busin."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Telegrami nuk u dërgua: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "Gateway-i DALI {address} nuk ruajti gjithçka që u shkrua. Përsëriteni veprimin."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Nuk është caktuar adresë gateway-i. Futni një ose zgjidhni një ndërfaqe në menynë Gateway."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Lidhja me {target} dështoi: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Nuk u gjet asnjë ndërfaqe KNX në rrjet. Kontrolloni nëse është e ndezur ose futni adresën e saj në menynë Gateway."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "Kërkimi i ndërfaqeve KNX dështoi: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "Ndërfaqja USB {interface} nuk është e lidhur. Lidheni ose zgjidhni një lidhje tjetër."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} nuk është adresë grupi dhe nuk mbrohet. Korrigjoni adresat e mbrojtura të grupit te Cilësimet > Lidhja."

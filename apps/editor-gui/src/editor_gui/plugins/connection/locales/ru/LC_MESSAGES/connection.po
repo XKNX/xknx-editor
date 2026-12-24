@@ -645,3 +645,78 @@ msgstr "Не удалось записать файл: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Устройство {device} находится в очереди на программирование или уже программируется. Дождитесь завершения программирования или отмените операцию."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Нет подключения к шине. Сначала подключитесь в меню «Шлюз»."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "На шину ничего не записано, так как включено «Блокировать запись на шину» (Установки > Подключение)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Пока редактор может только читать этот шлюз DALI. В него ничего не записано."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Операция не запущена, так как проект был закрыт."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "На шине выполняется другая операция. Повторите попытку, когда она завершится."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "У {device} нет индивидуального адреса. Сначала назначьте его."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Не указан индивидуальный адрес, который {device} имеет сейчас. Сначала введите его."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} можно запрограммировать только с помощью плагина производителя."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Программирование только индивидуального адреса нельзя проверить."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Операция не запущена, так как не удалось подготовить путь к устройству: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "В загруженной связке ключей нет ключа для {device}, поэтому обращение к устройству идёт без KNX Secure. Если оно введено в эксплуатацию с защитой, сначала загрузите его связку ключей."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Значение не отправлено на {address}: его не может отправить ни одно устройство, введённое в эксплуатацию с защитой. Сначала введите в эксплуатацию устройство, которое отправляет на этот адрес."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "Адрес {address} не прочитан: запрос не может отправить ни одно устройство, введённое в эксплуатацию с защитой. Сначала введите в эксплуатацию устройство, которое отправляет на этот адрес."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Устройство {sender} не отправило защищённую телеграмму на {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Телеграмма повреждена и не отправлена."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Ничего не отправлено, так как групповой адрес защищён (Установки > Подключение)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Интерфейс не подтвердил телеграмму. Проверьте подключение к шине."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Телеграмма не отправлена: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "Шлюз DALI {address} сохранил не всё, что было записано. Повторите операцию."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Адрес шлюза не задан. Введите его или выберите интерфейс в меню «Шлюз»."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Не удалось подключиться к {target}: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "В сети не найден интерфейс KNX. Проверьте, включён ли он, или введите его адрес в меню «Шлюз»."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "Не удалось выполнить поиск интерфейсов KNX: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "USB-интерфейс {interface} не подключён. Подключите его или выберите другое подключение."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} не является групповым адресом и не защищён. Исправьте защищённые групповые адреса в Установки > Подключение."

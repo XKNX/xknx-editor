@@ -6,6 +6,7 @@ from __future__ import annotations
 import asyncio
 import re
 from collections.abc import Callable, Iterator
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -1607,7 +1608,8 @@ def test_column_widths_set_by_the_user_are_kept(
 def test_a_replacement_and_a_restore_make_older_scans_outdated(
     window: E64Window, action: str
 ) -> None:
-    root = dca.document(window.data)
+    # ``document`` returns the same tree for the same data, also to the tests after this one.
+    root = deepcopy(dca.document(window.data))
     root.set("CanRestore", "True")
     for item in root.findall("ecgs/ECG"):
         item.set("flags", "4")

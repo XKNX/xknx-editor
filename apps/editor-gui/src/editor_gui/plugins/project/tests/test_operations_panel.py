@@ -272,10 +272,11 @@ def _test_plugin(
             can_reach_bus=lambda: True,
             evaluate_device=evaluate_device,
             xknx=object(),
-            take_refusal=lambda: None,
+            take_refusal=lambda **_: None,
         ),
         project=SimpleNamespace(
-            edited_since_open=lambda: False,
+            edits=frozenset,
+            test_programming_refusal=lambda _n: None,
             download_generation=1,
             is_open=True,
             revision=1,
@@ -313,10 +314,13 @@ def test_a_failed_test_shows_the_error_as_the_operations_list() -> None:
     device: Any = plugin._api.project.find_device_by_node_id(1)  # pyright: ignore[reportPrivateUsage]
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     plugin.program_queue.tick()
-    message = product_message("Firmware passt nicht")
-    evaluations[0].set_exception(CompareMismatch(message))
-    # Its text without the exception's class name in front.
-    assert shown == [("error", "1.1.5  Dimmer", S.SCOPE_FULL, message)]
+    message = "Firmware passt nicht."
+    evaluations[0].set_exception(
+        CompareMismatch(product_message(message), product_text=message)
+    )
+    # The manufacturer's text, marked as such in the editor's language.
+    text = S.PRODUCT_MESSAGE.format(text="Firmware passt nicht")
+    assert shown == [("error", "1.1.5  Dimmer", S.SCOPE_FULL, text)]
 
 
 def test_test_programming_waits_in_the_queue_while_the_bus_is_busy() -> None:
@@ -398,6 +402,65 @@ def test_two_requests_for_the_same_test_stay_one() -> None:
     assert [i.scope for i in plugin.program_queue.queued] == [DownloadScope.PARAMETERS]
 
 
+def test_an_edit_the_device_does_not_hold_refuses_its_test() -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [True], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    project: Any = plugin._api.project  # pyright: ignore[reportPrivateUsage]
+    device = project.find_device_by_node_id(1)
+    refusal: list[str | None] = ["edited"]
+    project.test_programming_refusal = lambda _n: refusal[0]
+    refused = ("error", "1.1.5  Dimmer", S.SCOPE_FULL, "edited")
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    assert shown == [refused]
+    assert plugin.program_queue.queued == []
+
+    # Edited while the test waits for the bus.
+    refusal[0] = None
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    refusal[0] = "edited"
+    busy[0] = False
+    plugin.program_queue.tick()
+    assert evaluations == []
+    assert shown == [refused, refused]
+
+
+def test_an_mcp_client_can_preview_its_edits() -> None:
+    from editor_gui.plugins.project.program_queue import ORIGIN_MCP, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [False], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    project: Any = plugin._api.project  # pyright: ignore[reportPrivateUsage]
+    project.test_programming_refusal = lambda _n: "edited"
+    item = QueueItem(
+        1, "1.1.5", "Dimmer", DownloadScope.FULL, origin=ORIGIN_MCP, test=True
+    )
+    device = project.find_device_by_node_id(1)
+    assert plugin.operations._start_test(item, device) is evaluations[0]  # pyright: ignore[reportPrivateUsage]
+
+
+def test_a_result_of_an_edited_project_is_outdated_by_the_next_edit() -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [False], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    project: Any = plugin._api.project  # pyright: ignore[reportPrivateUsage]
+    # Edited and downloaded before the test.
+    project.edits = lambda: frozenset({1})
+    device = project.find_device_by_node_id(1)
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    evaluations[0].set_result("report")
+    changed: Any = shown[0][-2]
+    assert changed() is False
+    project.revision += 1
+    assert changed() is False
+    project.revision += 1
+    project.edits = lambda: frozenset({1, 2})
+    assert changed() is True
+
+
 @pytest.mark.parametrize(
     "change", ["edit", "undo", "save", "other project", "closed", "download", "restart"]
 )
@@ -411,13 +474,13 @@ def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
     device = project.find_device_by_node_id(1)
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     evaluations[0].set_result("report")
-    changed: Any = shown[0][-1]
+    changed: Any = shown[0][-2]
     assert changed() is False
     queue = plugin.program_queue
 
     def edit(edited: bool, key: str = "edited") -> None:
         project.revision += 1
-        project.edited_since_open = lambda: edited
+        project.edits = lambda: frozenset({1} if edited else ())
         project.state_key = lambda: key
 
     match change:
@@ -432,7 +495,7 @@ def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
             edit(False, key="")
             assert changed() is False
             project.state_key = lambda: "edited"
-            project.edited_since_open = lambda: True
+            project.edits = lambda: frozenset({1})
         case "other project":
             project.download_generation += 1
         case "closed":
@@ -790,7 +853,9 @@ def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
     elif change == "address":
         device.individual_address = "1.1.6"
     else:
-        device.app = SimpleNamespace(id="other")
+        device.app = SimpleNamespace(
+            id="other", facts=SimpleNamespace(is_secure_enabled=False)
+        )
     following = plugin.operations.enqueue_program(
         1, DownloadScope.FULL, origin="MCP", test=True
     )
@@ -946,7 +1011,11 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
     plugin: Any = _test_plugin(busy, [], [])
     project = plugin._api.project
     device = project.find_device_by_node_id(1)
-    device.app = SimpleNamespace(id="M-00FA_A-A012-51-9712", name="Dimmer")
+    device.app = SimpleNamespace(
+        id="M-00FA_A-A012-51-9712",
+        name="Dimmer",
+        facts=SimpleNamespace(is_secure_enabled=False),
+    )
     recorded: list[int] = []
     project.set_device_commissioning = lambda n, **kw: recorded.append(n)
     project.group_address_style = "ThreeLevel"

@@ -27,7 +27,7 @@ from editor_gui.plugins.mcp.tests.test_server import (
 from editor_gui.plugins.project.device_diff import (
     DeviceDiffResult,
     DiffRow,
-    _walk_parameters,
+    walk_parameters,
 )
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import device_compare
@@ -146,7 +146,7 @@ def test_a_changed_parameter_shows_both_values(bench: _Bench) -> None:
     device = bench.device(bench.b)
     parameter, _path = next(
         (p, path)
-        for p, path in _walk_parameters(device.get_ui(), [])
+        for p, path in walk_parameters(device.get_ui(), [])
         if p.value in ("0", "1")
     )
     old = parameter.value

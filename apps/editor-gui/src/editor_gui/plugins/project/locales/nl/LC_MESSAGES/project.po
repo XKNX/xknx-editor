@@ -937,8 +937,11 @@ msgstr "CSV"
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Kan niet worden uitgevoerd: geen KNX-verbinding. Maak verbinding met een gateway (menu {menu}) en zorg dat het apparaat bereikbaar is op zijn individuele adres."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Kan niet uitvoeren: het project is sinds het openen gewijzigd en komt mogelijk niet meer overeen met het apparaat. Maak de wijzigingen van deze sessie ongedaan of open het project opnieuw."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Kan niet worden uitgevoerd: het project is gewijzigd sinds het is geopend en dit apparaat moet nog worden geprogrammeerd. Programmeer het, maak de wijzigingen van deze sessie ongedaan of open het project opnieuw."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Kan niet worden uitgevoerd: een wijziging sinds het openen van het project kan dit apparaat betreffen, hoewel niet is aangegeven dat programmering vereist is. Voer een volledige download uit, maak de wijzigingen van deze sessie ongedaan of open het project opnieuw."
 
 msgid "Changed"
 msgstr "Gewijzigd"
@@ -1715,6 +1718,15 @@ msgstr "De beveiligingstabellen van {device} kunnen deze koppeling niet bevatten
 msgid "The security tables of {device} have no room for this change."
 msgstr "De beveiligingstabellen van {device} hebben geen ruimte voor deze wijziging."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure-tabellen te klein voor de volgende download:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: plaatsen voor groepssleutels: {places}, nodig: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: plaatsen voor zenders: {places}, nodig: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "De kopie “{device}” heeft grotere beveiligingstabellen nodig dan de applicatie toestaat."
 
@@ -1747,6 +1759,60 @@ msgstr "Veld"
 
 msgid "Filter devices by address, name or description…"
 msgstr "Apparaten filteren op adres, naam of beschrijving…"
+
+msgid "Differences ({count})"
+msgstr "Verschillen ({count})"
+
+msgid "Memory ({count})"
+msgstr "Geheugen ({count})"
+
+msgid "Setting"
+msgstr "Instelling"
+
+msgid "In the Device"
+msgstr "In het apparaat"
+
+msgid "In the Project"
+msgstr "In het project"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (niet zichtbaar in de parameters)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (geen geldige waarde)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (slechts een deel van de waarde)"
+
+msgid "Not read"
+msgstr "Niet gelezen"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Andere instellingen gebruiken dezelfde plaats in het geheugen van het apparaat. Als het apparaat anders is ingesteld, hoort de getoonde waarde bij een daarvan."
+
+msgid "Group object {number}: {name}"
+msgstr "Groepsobject {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Groepsobject {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (vlaggen, prioriteit, lengte)"
+
+msgid "Group address {address}"
+msgstr "Groepsadres {address}"
+
+msgid "Only in the device"
+msgstr "Alleen in het apparaat"
+
+msgid "Sends on it"
+msgstr "Zendt hierop"
+
+msgid "Only receives"
+msgstr "Ontvangt alleen"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Niet toegewezen aan een instelling: {location}"
 
 msgid "Group Objects"
 msgstr "Groepsobjecten"
@@ -2410,6 +2476,15 @@ msgstr "DALI-bus wordt uit object {object_index} gelezen…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Klik op 'DALI-bus lezen' om de EVG's van de gateway op te sommen."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "De DALI-apparaten kunnen nu andere adressen hebben. Lees ze opnieuw."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "De scan kan korte adressen geven aan DALI-apparaten die er geen hebben. Dit kan niet ongedaan worden gemaakt. De bus scannen?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Het DALI-apparaat met het korte adres {old} krijgt het korte adres {new}. De bus wordt ervoor en erna gescand, wat korte adressen kan geven aan apparaten die er geen hebben. Dit kan niet ongedaan worden gemaakt. Het adres wijzigen?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Klik op 'Van apparaat lezen' of 'Bus scannen' om de DALI-apparaten op te sommen."
@@ -3241,8 +3316,8 @@ msgstr "Codepagina instellen op {code_page}"
 msgid "Encrypted"
 msgstr "Versleuteld"
 
-msgid "The device did not respond ({detail})."
-msgstr "Het apparaat heeft niet geantwoord ({detail})."
+msgid "The device did not respond."
+msgstr "Het apparaat heeft niet geantwoord."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Het apparaat met adres {address} heeft de verbinding geweigerd. Mogelijk is er een ander programma mee verbonden. Probeer het zo dadelijk opnieuw."
@@ -3250,8 +3325,8 @@ msgstr "Het apparaat met adres {address} heeft de verbinding geweigerd. Mogelijk
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Een apparaat met adres {address} bevestigt de ontvangst, maar antwoordt niet. Het adres is dus niet vrij. Controleer welk apparaat het is en start het opnieuw, of gebruik een ander adres. Probeer het daarna opnieuw."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Een apparaat gebruikt het adres {address} al, maar kan niet worden geprogrammeerd ({detail}). Controleer welk apparaat het is."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Een apparaat gebruikt het adres {address} al, maar kan niet worden geprogrammeerd. Controleer welk apparaat het is."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Controleer of het apparaat voeding heeft en vanaf deze interface bereikbaar is (lijn, koppelaar)."
@@ -3932,6 +4007,30 @@ msgstr "De volledige standaardbibliotheek is niet bij dit project gevoegd."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Het project is gewijzigd tijdens het kiezen van de bibliotheek. Importeer deze opnieuw."
 
+msgid "This is not an MDT device."
+msgstr "Dit is geen MDT-apparaat."
+
+msgid "The device at this address is not from MDT."
+msgstr "Het apparaat op dit adres is niet van MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Het apparaat is tijdens het uitlezen gewijzigd. Lees het opnieuw uit."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Dit apparaat geeft zijn hardware-/software-identiteit niet door."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Het apparaat antwoordde met een ongeldige hardware-/software-identiteit."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Het apparaat antwoordde niet meer voordat de hardware-/software-identiteit was uitgelezen. Lees het opnieuw uit."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "De firmwarecatalogus in het project is beschadigd. De eigen catalogus van de editor wordt gebruikt totdat er opnieuw een wordt geïmporteerd."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Dit bestand bevat geen geldige firmwarecatalogus. Kies de .etsapp van MDT Firmware Update of Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Symbolen van apparaat lezen"
 
@@ -3988,6 +4087,9 @@ msgstr "Niet bepaald"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Vergelijkt de hardware-/software-identiteit van het apparaat met deze catalogus. Installeert geen firmware. Catalogusimport: MDT Firmware Update .etsapp of Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Een ander product heeft geantwoord: het apparaat meldt {reported}, het project bevat {product}. Controleer het fysieke adres en het product."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "De hardware-/software-identiteit kon niet worden bepaald. Lees het apparaat uit om de compatibiliteit te controleren."
@@ -4136,14 +4238,14 @@ msgstr "Groepsbereik {target} hernoemen naar {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Technisch gebouw {target} hernoemen naar {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "De interface heeft het verzenden niet op tijd bevestigd ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "De interface heeft het verzenden niet op tijd bevestigd."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Een trage verbinding, zoals een tunnel op afstand of een VPN, heeft langere wachttijden nodig: verhoog de Time-out bevestiging in Instellingen > Verbinding."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Het communicatiepad via de koppelaar {coupler} kon niet worden geopend ({detail}). Controleer de koppelaar en de beveiligingsinstellingen ervan."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Het communicatiepad via de koppelaar {coupler} kon niet worden geopend. Controleer de koppelaar en de beveiligingsinstellingen ervan."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Het domeinadres van dit beveiligde apparaat kon niet worden geladen, omdat de koppelaar {coupler} geen beveiliging ondersteunt."
@@ -5948,3 +6050,219 @@ msgstr "Gekoppeld: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paren die al een groepsadres delen, worden overgeslagen, tenzij u een nieuw adres invoert."
+
+msgid "Switch Programming LED On"
+msgstr "Programmeer-LED inschakelen"
+
+msgid "Switch Programming LED Off"
+msgstr "Programmeer-LED uitschakelen"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Laat zien welk van meerdere apparaten dit is. Zolang de programmeer-LED brandt, staat het apparaat in programmeermodus. De LED gaat vanzelf uit na 10 minuten, vóór een download en wanneer u de verbinding verbreekt, het project sluit of afsluit."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Eerst wordt de programmeer-LED van {device} uitgeschakeld."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "De programmeer-LED brandt en gaat uit over {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als die nog brandt, kan het apparaat het volgende individuele adres overnemen dat wordt toegewezen. Controleer de LED op het apparaat."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "De programmeer-LED van {device} brandt en kon niet worden uitgeschakeld. Het apparaat zou het adres overnemen dat voor een ander bedoeld is. Druk op de programmeerknop van het apparaat en probeer het opnieuw."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "De programmeer-LED van {address} kan van hieruit niet worden geschakeld: de editor weet niet hoe dat bij dit type apparaat gaat ({mask}). Druk in plaats daarvan op de programmeerknop op het apparaat."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Niet mogelijk zolang een busbewerking actief is of wacht"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "‘Schrijven naar de bus blokkeren’ is ingeschakeld (Instellingen > Verbinding)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is en kan het adres overnemen dat voor een ander apparaat bedoeld is. Controleer de LED op het apparaat en probeer het opnieuw."
+
+msgid "Suggest Functions…"
+msgstr "Functies voorstellen…"
+
+msgid "Suggest Functions"
+msgstr "Functies voorstellen"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lampen en jaloezieën gevonden in de groepsadressen die aan de actoren zijn gekoppeld. Een stopcontact lijkt hier op een lamp: wijzig het type."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Er is geen lamp of jaloezie gevonden die nog niet in een functie zit."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Voeg eerst de kamers van het gebouw toe: elke functie zit in een kamer."
+
+msgid "Searching for lights and blinds…"
+msgstr "Lampen en jaloezieën zoeken…"
+
+msgid "The search failed: {error}"
+msgstr "Het zoeken is mislukt: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Voorstellen filteren…"
+
+msgid "Choose a room"
+msgstr "Kies een kamer"
+
+msgid "Choose a room: {rooms}"
+msgstr "Kies een kamer: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mogelijke kamers"
+
+msgid "Whole Building"
+msgstr "Hele gebouw"
+
+msgid "Selected Suggestions"
+msgstr "Geselecteerde voorstellen"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klik op een voorstel om het te wijzigen. Met {key} of Shift selecteert u er meerdere en wijzigt u ze samen."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Tik op de voorstellen die u wilt wijzigen. Meerdere worden samen gewijzigd."
+
+msgid "(different)"
+msgstr "(verschillend)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Wordt aangemaakt: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Zonder kamer: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Het apparaat is niet verplaatst, omdat het segment niet meer bestaat."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Het project heeft geen plug-in-instellingen voor {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "De wijziging past niet bij de opgeslagen plug-in-instellingen van {device}. Er is niets gewijzigd."
+
+msgid "The change was not accepted: {error}"
+msgstr "De wijziging is niet geaccepteerd: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "De plug-in-instellingen van {device} kunnen niet worden gelezen en worden niet getoond."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Deze waarde is hier niet toegestaan. Er is niets gewijzigd."
+
+msgid "The list is full. Remove an entry first."
+msgstr "De lijst is vol. Verwijder eerst een item."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "De apparaten op deze DALI-lijn zouden meer dan 190 mA nodig hebben. Verwijder er eerst een."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "De sensoren op deze DALI-lijn zouden meer dan 64 adressen nodig hebben. Verwijder er eerst een."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} is geen geldig groepsadres. In plaats daarvan zijn de volgende vrije adressen gebruikt."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "De hulp en afbeeldingen van {device} kunnen niet uit het productbestand worden gelezen. Importeer het product opnieuw."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Het formulier voor het foutrapport kon niet in een browser worden geopend."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Het apparaat is niet verplaatst, omdat de lijn geen vrij individueel adres heeft."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Er is geen apparaat in programmeermodus. Druk op de programmeerknop van het apparaat en start de bewerking opnieuw."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Er is meer dan één apparaat in programmeermodus. Beëindig de programmeermodus van de andere en start de bewerking opnieuw."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Het apparaat in programmeermodus heeft het adres {found}, niet {expected}. Beëindig de programmeermodus ervan en start de bewerking opnieuw."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Het apparaat met adres {address} staat mogelijk nog in programmeermodus. Druk op de programmeerknop als de programmeer-led brandt. Anders neemt het misschien het volgende adres over dat wordt geprogrammeerd."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Geen apparaat met serienummer {serial} antwoordt. Controleer het serienummer in het project en of het apparaat voeding heeft en vanaf deze interface bereikbaar is (lijn, koppelaar)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Het serienummer van het apparaat met adres {address} kon niet worden gelezen, maar het apparaat krijgt daarmee zijn nieuwe adres. Controleer of het het juiste apparaat is en start de bewerking opnieuw."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Het apparaat met serienummer {serial} heeft het adres {address} niet bevestigd. Controleer of het voeding heeft en bereikbaar is en start de bewerking opnieuw."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Het apparaat heeft serienummer {found}, het project heeft er {stored} voor. Controleer of het het juiste apparaat is of corrigeer het serienummer in het project."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Het apparaat in programmeermodus heeft zijn serienummer niet doorgegeven en is dus misschien niet het apparaat met serienummer {stored}. Controleer of het het juiste apparaat is en start de bewerking opnieuw."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Een ander apparaat gebruikt het adres {address} al. Geef een van de twee een ander adres en start de bewerking opnieuw."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Het apparaat heeft op geen van de bekende sleutels geantwoord. Controleer of het het juiste apparaat is en of het apparaatcertificaat in het project of de geladen keyring erbij hoort."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "De sleutel van de beveiligde IP-backbone wordt alleen aan een beveiligd apparaat gegeven. Voeg het apparaatcertificaat van dit apparaat toe aan het project en programmeer het daarna volledig."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Het adres {address} is geschreven, maar daar is geen apparaat bereikbaar. Controleer welk adres het apparaat nu heeft en start de bewerking opnieuw."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Het apparaat heeft het adres {address} gekregen, maar antwoordde na de herstart niet meer. Van de applicatie is niets geschreven. Start het programmeren opnieuw zodra het apparaat werkt."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Het apparaat met adres {address} antwoordt niet meer. Start de bewerking opnieuw."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "De verbinding met het apparaat is verstoord. Start de bewerking opnieuw. Mislukt het weer, controleer dan de bus en de interface."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Het apparaat heeft de verbinding beëindigd. Misschien is een ander programma ermee verbonden. Probeer het zo meteen opnieuw."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Een telegram kon niet worden verzonden. Controleer de verbinding met de interface en of de interface met de bus is verbonden."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Het apparaat accepteert alleen korte telegrammen, maar deze bewerking heeft langere nodig (mogelijk: {usable}, nodig: {required}). Controleer of de applicatie bij het apparaat past."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "De verbinding draagt alleen korte telegrammen over, maar deze bewerking heeft langere nodig (mogelijk: {usable}, nodig: {required}). Gebruik een interface en koppelaars die lange telegrammen doorlaten."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Het apparaat gaf een onverwacht antwoord. Start de bewerking opnieuw. Mislukt het weer, herstart dan het apparaat en controleer of de applicatie erbij past."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Het apparaat meldt {read}, de applicatie verwacht {expected} (object {object}, eigenschap {property}). Controleer of de applicatie bij het apparaat past."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Het apparaat bevat niet de verwachte gegevens. Programmeer het volledig. Mislukt dat, controleer dan of de applicatie bij het apparaat past."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Het apparaat heeft de toegang tot een deel van zijn gegevens geweigerd. Controleer of de applicatie bij het apparaat past."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Het apparaat antwoordde niet terwijl het geheugen werd gelezen of geschreven. Start de bewerking opnieuw."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Het apparaat heeft een stap van de bewerking niet uitgevoerd. Herstart het en start de bewerking opnieuw. Mislukt het weer, controleer dan of de applicatie bij het apparaat past."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Het project heeft meer groepsadressen, koppelingen of KNX Secure-sleutels voor dit apparaat dan het kan bevatten. Verwijder er enkele en start de bewerking opnieuw."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Het apparaat heeft de nieuwe Tool Key niet overgenomen en gebruikt nog de vorige. Programmeer het opnieuw."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Melding van de fabrikant: \"{text}\"."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Het kan ook met KNX Secure zijn beveiligd: dan antwoordt het alleen met zijn sleutel. Voeg in dat geval het apparaatcertificaat toe aan het project of laad de keyring die de Tool Key bevat."

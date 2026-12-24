@@ -166,10 +166,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (installed_version is newer than latest_compatible_version: the catalog may be
         outdated), installed_version_unknown, no_compatible_release or
         hardware_identity_not_read. Versions compare numerically (4.10 > 4.9).
+        other_product is true when the device clearly names another product than the
+        project's (product): the address or the project may be wrong. reported_product is
+        what it names, the middle part of an order number ("0424R" for AKD-0424R.02), or
+        null when its order information names none clearly; then nothing is claimed and
+        other_product is false.
         Missing readouts are null; identity_error
         describes a failed identity read. Comparison uses this catalog snapshot,
         not a live update server. hardware_compatibility_verified describes catalog
         matching only, not a tested firmware download.
+        catalog_error is null, or says that the project's catalog is damaged and the
+        editor's own is used instead (catalog_source).
         bootloader is null or an object with numeric version_code, crc_type_code,
         max_telegram_length (bytes) and encryption_type_code from the identity reply.
         Version and algorithm codes are raw identifiers, not KNX Secure settings.
@@ -1744,15 +1751,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "lost_links": lost,
                 }
             plugin = _plugin()
-            if ref_id.startswith(("triton_lcd:", "dali_backup:")):
-                try:
-                    plugin.handle_param_change(
-                        device, ref_id, value, raise_on_error=True
-                    )
-                except ValueError as exc:
-                    raise ToolError(str(exc)) from exc
-            else:
-                plugin.handle_param_change(device, ref_id, value)
+            try:
+                plugin.handle_param_change(device, ref_id, value, raise_on_error=True)
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
             # A parameter edit can rebuild the device: read the value back from the new one.
             _mapping, after = _plugin_sections(require_device(project, device.node_id))
             now = next(
@@ -2100,7 +2102,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if types and item_type not in types:
                 raise ToolError("item_type must be one of: " + ", ".join(sorted(types)))
             before = len(found.parameters)
-            plugin.add_plugin_collection_item(device, binding, item_type, name)
+            try:
+                plugin.add_plugin_collection_item(
+                    device, binding, item_type, name, raise_on_error=True
+                )
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
             count = len(
                 _find_section(
                     require_device(project, device.node_id), section
@@ -2132,7 +2139,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if item_id not in {collection_item_id(p.label) for p in found.parameters}:
                 raise ToolError(f"no item {item_id!r} in {section!r}")
             before = len(found.parameters)
-            plugin.remove_plugin_collection_item(device, found.collection, item_id)
+            try:
+                plugin.remove_plugin_collection_item(
+                    device, found.collection, item_id, raise_on_error=True
+                )
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
             count = len(
                 _find_section(
                     require_device(project, device.node_id), section

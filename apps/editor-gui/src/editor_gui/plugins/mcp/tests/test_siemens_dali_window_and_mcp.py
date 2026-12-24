@@ -26,9 +26,11 @@ from editor_gui.plugins.project.tests._siemens_dali_window import (
     window,
 )
 from editor_gui.plugins.project.tests.test_siemens_dali_window import (
+    ASKS,
     WRITES,
     prepared,
     press,
+    question,
 )
 from xknxeditor.dali.connection import DaliCommissioningError
 
@@ -279,6 +281,193 @@ async def test_a_waiting_tool_does_not_reach_a_changed_gateway(
         with pytest.raises(ToolError, match="changed"):
             await waiting
     assert shown.sessions == ["1.1.21"] and not shown.gateway.sent
+
+
+# --- addresses changed meanwhile ---------------------------------------------------------------
+
+_BOTH = pytest.mark.parametrize("app", [MODERN, LEGACY])
+
+
+async def _renumber(
+    client: Client[Any], shown: Window, change: str, *, sensors: bool = False
+) -> None:
+    """The device 9 of the first line becomes 12 through a tool: its address is changed, or a
+    discovery finds it there."""
+    devices = shown.gateway.devices[(0, sensors)]
+    tool, args = _call(change, 0, sensors, devices[9])
+    if change == "discover":
+        devices[12] = devices.pop(9)
+    result = await _data(client, tool, **args)
+    assert [d["short_address"] for d in result["devices"]] == [7, 12]
+
+
+@_BOTH
+@pytest.mark.parametrize("sensors", [False, True])
+@pytest.mark.parametrize("change", ASKS)
+async def test_the_tab_drops_its_list_when_a_tool_changed_the_addresses(
+    opened: Open, tmp_path: Path, app: str, sensors: bool, change: str
+) -> None:
+    shown = prepared(opened(app), sensors=sensors)
+    async with _client(shown, tmp_path) as client:
+        # Reading changes no address.
+        await _data(client, _TOOL + "read", node_id=3, sensors=sensors)
+        shown.frame()
+        assert shown.rects("9") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+        await _renumber(client, shown, change, sensors=sensors)
+    shown.frame()
+    assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.rects("9")
+    # Nothing can be sent to a device that was listed.
+    assert not shown.rects(S.DALI_BLINK) and not shown.rects(f"{S.E64_APPLY}…")
+    shown.scan()
+    assert shown.rects("12") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+
+
+@pytest.mark.parametrize("change", ASKS)
+async def test_the_other_lists_stay(opened: Open, tmp_path: Path, change: str) -> None:
+    shown = opened(MODERN)
+    shown.scan()
+    shown.select(sensors=True)
+    shown.scan()
+    shown.select(line=1)
+    shown.scan()
+    shown.choose(S.E64_ECG, S.E64_DEVICE)
+    shown.scan()
+    async with _client(shown, tmp_path) as client:
+        await _renumber(client, shown, change)
+    shown.frame()
+    assert shown.shows("300009")
+    shown.choose(S.E64_INPUT_DEVICES, S.E64_DEVICE)
+    assert shown.shows("400009")
+    shown.choose(S.DALI_CHANNEL_N.format(n=1), S.DALI_CHANNEL)
+    assert shown.shows("200009") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+    shown.choose(S.E64_ECG, S.E64_DEVICE)
+    assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.shows("100009")
+
+
+@pytest.mark.parametrize("change", ASKS)
+async def test_a_question_about_a_listed_device_goes_with_the_list(
+    opened: Open, tmp_path: Path, change: str
+) -> None:
+    shown = prepared(opened(MODERN))
+    press(shown, "address", None)
+    assert question("address") in shown.texts
+    async with _client(shown, tmp_path) as client:
+        await _renumber(client, shown, change)
+        shown.gateway.sent.clear()
+    shown.frame(3)
+    assert question("address") not in shown.texts
+    assert not shown.rects(S.DALI_CONTINUE)
+    assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.gateway.sent
+    # The tab can be used again.
+    shown.scan()
+    assert shown.rects("12")
+
+
+async def test_the_question_before_a_scan_is_still_right_after_another_one(
+    opened: Open, tmp_path: Path
+) -> None:
+    shown = prepared(opened(MODERN))
+    press(shown, "discover", None)
+    async with _client(shown, tmp_path) as client:
+        await _renumber(client, shown, "discover")
+        shown.gateway.sent.clear()
+    shown.frame()
+    assert question("discover") in shown.texts and not shown.rects("9")
+    shown.click(S.DALI_CONTINUE)
+    shown.finish()
+    assert shown.gateway.commands == [bytes((0, 17, 0))]
+    assert shown.rects("12") and not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+
+
+@asynccontextmanager
+async def _busy(client: Client[Any], shown: Window) -> AsyncIterator[asyncio.Task[Any]]:
+    """The other gateway is being read until ``hold`` ends, so what is asked for now waits."""
+    shown.gateway.hold = True
+    requests = shown.gateway.requests
+    reading = asyncio.create_task(_data(client, _TOOL + "read", node_id=4))
+    await _until(lambda: shown.gateway.requests > requests)
+    yield reading
+
+
+_ADDRESSED = [
+    *((MODERN, a) for a in WRITES if a != "discover"),
+    *((LEGACY, a) for a in WRITES[1:8]),
+]
+
+
+@pytest.mark.parametrize(("app", "action"), _ADDRESSED)
+async def test_an_action_of_the_tab_that_waited_for_new_addresses_is_refused(
+    opened: Open, tmp_path: Path, app: str, action: str
+) -> None:
+    shown = prepared(opened(app))
+    devices = shown.gateway.devices[(0, False)]
+    async with _client(shown, tmp_path) as client, _busy(client, shown) as other:
+        renumbering = asyncio.create_task(_data(client, _TOOL + "discover", node_id=3))
+        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        press(shown, action)
+        assert shown.operations.program_queue.waiting_count == 2
+        devices[12] = devices.pop(9)
+        shown.gateway.hold = False
+        await other
+        await renumbering
+    shown.finish()
+    assert shown.last.state is OperationState.FAILED
+    assert shown.gateway.commands == [bytes((0, 17, 0))]
+    # Told once, and the list is gone.
+    assert shown.texts.count(S.SIEMENS_DALI2_OUTDATED) == 1
+    assert not shown.rects("9")
+    if app == LEGACY:
+        assert not shown.connection.siemens_dali2_identification._sessions  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.parametrize(("app", "action"), _ADDRESSED)
+async def test_a_tool_that_waited_for_new_addresses_is_refused(
+    opened: Open, tmp_path: Path, app: str, action: str
+) -> None:
+    shown = prepared(opened(app))
+    async with _client(shown, tmp_path) as client, _busy(client, shown) as other:
+        press(shown, "discover")
+        tool, args = _call(action, 0, False, 0x100009)
+        waiting = asyncio.create_task(_data(client, tool, **args))
+        await _until(lambda: shown.operations.program_queue.waiting_count == 2)
+        shown.gateway.hold = False
+        await other
+        with pytest.raises(ToolError, match=S.SIEMENS_DALI2_OUTDATED):
+            await waiting
+        assert shown.gateway.commands == [bytes((0, 17, 0))]
+        # Asked again, it is for the addresses of now.
+        if action != "blink":
+            await _data(client, tool, **args)
+            assert len(shown.gateway.commands) > 1 or action.startswith("read ")
+
+
+@_BOTH
+async def test_reading_is_not_refused_after_new_addresses(
+    opened: Open, tmp_path: Path, app: str
+) -> None:
+    shown = opened(app)
+    shown.gateway.hold = True
+    async with _client(shown, tmp_path) as client:
+        calls = [
+            asyncio.create_task(_data(client, _TOOL + action, node_id=3))
+            for action in ("discover", "discover", "read")
+        ]
+        await _until(lambda: shown.operations.program_queue.waiting_count == 2)
+        shown.gateway.hold = False
+        for result in await asyncio.gather(*calls):
+            assert result["available"]
+
+
+@_BOTH
+@pytest.mark.parametrize("change", ASKS)
+async def test_the_tools_say_to_ask_the_user(
+    opened: Open, tmp_path: Path, app: str, change: str
+) -> None:
+    async with _client(opened(app), tmp_path) as client:
+        tools = {
+            tool.name: tool.description or "" for tool in await client.list_tools()
+        }
+    assert "get the user's consent" in " ".join(tools[_TOOL + change].split())
 
 
 @pytest.mark.parametrize("line", [0, 1])

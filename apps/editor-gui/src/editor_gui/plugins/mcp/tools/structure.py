@@ -5,14 +5,18 @@ the device tree's context menu, the Buildings view and the group address folders
 
 from __future__ import annotations
 
+import threading
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict
 
+from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.full_tables import outgrown_tables
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
     Name,
@@ -45,6 +49,7 @@ from xknxeditor.proj.core.paste import (
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from editor_gui.plugins.project.function_search import FunctionSearch
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.proj.core.service import FunctionCandidate, GroupRangeInfo
 
@@ -53,6 +58,8 @@ if TYPE_CHECKING:
 FunctionType = Literal["FT-0", "FT-1", "FT-6", "FT-7", "FT-8", "FT-9", "FT-10"]
 
 _MAX_COPIES = 100
+# How often the functions to suggest are searched while the project changes, before giving up.
+_SEARCHES = 3
 
 
 class AcceptedSuggestion(BaseModel):
@@ -157,18 +164,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         [{node_id, name, individual_address}] of the device when it was downloaded with KNX
         Secure, else []: its key was deleted with it, and without the key it can only be used
         again after a reset by hand. Tell the user, who can undo this, keep a copy of the project,
-        or unload or reset the device first."""
+        or unload or reset the device first. security_tables_too_small is there only when a group address is secured from now on, because
+        its last device in the clear has gone, and a device has no room for that in its KNX Secure
+        tables, so that its next download is refused: [{node_id, name, individual_address,
+        group_keys_needed, group_key_places, senders_needed, sender_places}] (places null: any
+        number). Tell the user."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
-            keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
+            with project.noticing_outgrown() as outgrown:
+                keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:
                 project.set_multi_selection(None, [])
             return {
                 "status": "removed",
                 "node_id": nid,
                 "devices_with_loaded_key": keys,
+                **outgrown_tables(outgrown),
             }
 
         return ctx.run_locked(_remove)
@@ -601,6 +614,36 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
+    def _with_suggestions[T](use: Callable[[list[FunctionCandidate]], T]) -> T:
+        """What ``use`` gives, on the UI thread, for the functions to suggest. They are searched
+        in a copy of the project on this thread, so that the window goes on meanwhile."""
+
+        def capture() -> FunctionSearch:
+            search = project.capture_function_search()
+            if search is None:
+                raise ToolError("the project is still loading or has closed")
+            return search
+
+        # An edit during the search makes its result stale: it searches again then.
+        for _attempt in range(_SEARCHES):
+            search = ctx.run_locked(capture)
+            try:
+                found = search.find(threading.Event())
+            except BackupError as exc:
+                raise ToolError(f"the project could not be copied: {exc}") from exc
+
+            def take(
+                search: FunctionSearch = search,
+                found: list[FunctionCandidate] = found,
+            ) -> tuple[T] | None:
+                if not project.take_function_candidates(search, found):
+                    return None
+                return (use(found),)
+
+            if (answer := ctx.run_locked(take)) is not None:
+                return answer[0]
+        raise ToolError("the project changed while it was searched; retry shortly")
+
     @tool("read")
     def project_suggest_functions() -> dict[str, Any]:
         """Suggest building functions for the lights and blinds of the project that are in none
@@ -622,12 +665,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         role}]}."""
         require_project(ctx)
 
-        def _suggest() -> dict[str, Any]:
+        def _suggest(candidates: list[FunctionCandidate]) -> dict[str, Any]:
             devices = {
                 d.node_id: d for d in (*project.devices, *project.unloaded_devices)
             }
             items: list[dict[str, Any]] = []
-            for found in project.function_candidates():
+            for found in candidates:
                 device = devices.get(found.device_id)
                 items.append(
                     {
@@ -663,7 +706,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "without_space": sum(item["space_id"] is None for item in items),
             }
 
-        return ctx.run_locked(_suggest)
+        return _with_suggestions(_suggest)
 
     @tool("write")
     def project_accept_suggested_functions(
@@ -687,8 +730,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if twice:
             raise ToolError(f"suggestion passed more than once: {', '.join(twice)}")
 
-        def _accept() -> dict[str, Any]:
-            found = {_suggestion_id(c): c for c in project.function_candidates()}
+        def _accept(candidates: list[FunctionCandidate]) -> dict[str, Any]:
+            found = {_suggestion_id(c): c for c in candidates}
             accepted: list[FunctionCandidate] = []
             for wanted in suggestions:
                 candidate = found.get(wanted.suggestion_id)
@@ -732,7 +775,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "count": len(ids),
             }
 
-        return ctx.run_locked(_accept)
+        return _with_suggestions(_accept)
 
     # --- group ranges ---------------------------------------------------------
 
@@ -978,13 +1021,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_remove_group_range(group_range_id: int) -> dict[str, Any]:
         """Remove a group address folder (main or middle group) with everything in it: its middle
         groups, their group addresses and the links of those. Undoable with project_undo.
-        Returns {status: "removed", group_range_id}."""
+        Returns {status: "removed", group_range_id}; security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             if project.element_details("group_range", group_range_id) is None:
                 raise ToolError(f"no group range with id {group_range_id}")
-            project.remove_group_range(group_range_id)
-            return {"status": "removed", "group_range_id": group_range_id}
+            with project.noticing_outgrown() as outgrown:
+                project.remove_group_range(group_range_id)
+            return {
+                "status": "removed",
+                "group_range_id": group_range_id,
+                **outgrown_tables(outgrown),
+            }
 
         return ctx.run_locked(_remove)

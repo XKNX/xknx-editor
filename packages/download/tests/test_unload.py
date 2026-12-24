@@ -21,7 +21,11 @@ from xknx.telegram.address import IndividualAddress
 from xknx.telegram.apci import PropertyValueRead, PropertyValueResponse
 
 import xknxeditor.download.unload as unload
-from xknxeditor.download.errors import ProgrammingModeError
+from xknxeditor.download.errors import (
+    NoDeviceInProgrammingMode,
+    ProgrammingModeError,
+    ProgrammingModeStillOn,
+)
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.resources import MaskResources
 from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAddrSpace
@@ -242,9 +246,14 @@ async def test_a_device_that_stays_in_programming_mode(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     stays = [IndividualAddress("15.15.255")]
-    with pytest.raises(ProgrammingModeError, match="still in programming mode"):
+    with pytest.raises(
+        ProgrammingModeStillOn, match="still in programming mode"
+    ) as raised:
         await _write(monkeypatch, [[IndividualAddress("1.1.24")], *[stays] * 4])
-    with pytest.raises(ProgrammingModeError, match="No device is in programming mode"):
+    assert str(raised.value.address) == "15.15.255"
+    with pytest.raises(
+        NoDeviceInProgrammingMode, match="No device is in programming mode"
+    ):
         await _write(monkeypatch, [[]])
 
 
@@ -501,8 +510,9 @@ async def test_a_programming_mode_that_cannot_be_ended_is_told(
             await task
     else:
         message = "not sent. The device 1.1.24 may still be in programming mode"
-        with pytest.raises(ProgrammingModeError, match=message) as error:
+        with pytest.raises(ProgrammingModeStillOn, match=message) as error:
             await task
+        assert str(error.value.address) == "1.1.24"
         assert isinstance(error.value.__cause__, ConfirmationError)
     assert "could not end the programming mode of 1.1.24: gone" in caplog.text
 

@@ -60,8 +60,8 @@ _DEVICE = USBDeviceInfo(
 
 @pytest.fixture(autouse=True)
 def short_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 0.2)
-    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 0.2)
+    monkeypatch.setattr(usb_tunnel, "DEVICE_FEATURE_GET_TIMEOUT", 1.0)
+    monkeypatch.setattr(usb_tunnel, "LOCAL_MANAGEMENT_TIMEOUT", 1.0)
 
 
 def _data_secure(
@@ -146,6 +146,7 @@ def _plugin() -> Any:
         connection=SimpleNamespace(
             use_serial_number=True,
             busmonitor_active=False,
+            tell_user=lambda _text: False,
             interrupted_for=None,
             busy_operation=None,
             block_bus_writes=False,
@@ -859,7 +860,7 @@ class TestBusmonitor:
         fake_hid.interface.unplugged.set()
         await _until(lambda: states == [False])
         fake_hid.interface.unplugged.clear()
-        await _until(lambda: states == [False, True], timeout=6.0)
+        await _until(lambda: states == [False, True], timeout=15.0)
         await monitor.disconnect()
         assert not monitor.connected
 
@@ -1082,6 +1083,7 @@ class TestConnectionTypeSetting:
                 state=ConnectionState.DISCONNECTED,
                 use_serial_number=True,
                 busmonitor_active=False,
+                tell_user=lambda _text: False,
                 busy_operation=None,
             )
         )

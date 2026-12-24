@@ -50,6 +50,7 @@ class _Queue:
         self.driven = _DRIVEN
         self.state_key: Callable[[], str] = str
         self.during: Callable[[], object] = lambda: None
+        self.on_program: Callable[..., QueueItem] = self.program
 
     def program(self, node_id: int, scope: Any, **options: Any) -> QueueItem:
         item = QueueItem(node_id, "1.1.5", "D", scope, ended=Future(), **options)
@@ -71,7 +72,7 @@ async def evaluate(
     monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
     queue = _Queue()
     queue.state_key = ctx.api.project.state_key
-    ctx.api.queue_program = queue.program
+    ctx.api.queue_program = lambda *args, **options: queue.on_program(*args, **options)
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         await _data(client, "catalog_import_product", path=str(_FIXTURE))
@@ -153,3 +154,15 @@ async def test_without_a_result_the_tool_says_why(
     queue.state, queue.message = state, message
     with pytest.raises(Exception, match=message):
         await run()
+
+
+async def test_edits_the_device_does_not_hold_are_told(evaluate: Any) -> None:
+    """The test runs, to preview them, and says why the editor's window would refuse it."""
+    from editor_gui.plugins.project.strings import S
+
+    _queue, project, run = evaluate
+    assert (await run())["not_downloaded"] == S.PREFLIGHT_NOT_DOWNLOADED
+    (device,) = project.devices
+    project.record_download(device.node_id, "full")
+    project.create_group_address("1/2/3", "Light")
+    assert (await run())["not_downloaded"] is None

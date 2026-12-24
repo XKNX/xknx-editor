@@ -174,7 +174,7 @@ class _FirmwareReader:
             or response.object_index != 0
             or response.property_id != 242
         ):
-            raise VerificationError("Invalid MDT firmware identity response")
+            raise ValueError("Invalid MDT firmware identity response")
         return response.data
 
 

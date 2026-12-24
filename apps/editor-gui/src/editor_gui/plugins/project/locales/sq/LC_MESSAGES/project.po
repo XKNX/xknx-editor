@@ -1105,8 +1105,11 @@ msgstr "Testi dështoi"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Test vetëm për lexim: krahason të dhënat që do të shkruheshin në pajisje gjatë programimit me të dhënat që ndodhen aktualisht në të. Asgjë nuk shkruhet në pajisje."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nuk mund të ekzekutohet: projekti është ndryshuar që kur u hap dhe mund të mos përputhet më me pajisjen. Zhbëni ndryshimet e kësaj seance ose rihapeni projektin."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nuk mund të ekzekutohet: projekti është ndryshuar që kur u hap dhe programimi i kësaj pajisjeje është ende në pritje. Programojeni, zhbëni ndryshimet e këtij sesioni ose rihapni projektin."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nuk mund të ekzekutohet: një ndryshim që nga hapja e projektit mund të ketë të bëjë me këtë pajisje, edhe pse programimi i saj nuk është shënuar në pritje. Kryeni një programim të plotë, zhbëni ndryshimet e këtij sesioni ose rihapni projektin."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Nuk mund të ekzekutohet: pa lidhje KNX. Lidhuni me një gateway (menyja {menu}) dhe sigurohuni që pajisja arrihet në adresën e saj individuale."
@@ -1247,6 +1250,60 @@ msgstr "Hapni një projekt me të paktën dy pajisje për të krahasuar."
 
 msgid "Filter devices by address, name or description…"
 msgstr "Filtro pajisjet sipas adresës, emrit ose përshkrimit…"
+
+msgid "Differences ({count})"
+msgstr "Ndryshimet ({count})"
+
+msgid "Memory ({count})"
+msgstr "Memoria ({count})"
+
+msgid "Setting"
+msgstr "Cilësimi"
+
+msgid "In the Device"
+msgstr "Në pajisje"
+
+msgid "In the Project"
+msgstr "Në projekt"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (nuk shfaqet te parametrat)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (vlerë e pavlefshme)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (vetëm një pjesë e vlerës)"
+
+msgid "Not read"
+msgstr "Nuk u lexua"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Edhe cilësime të tjera përdorin të njëjtin vend në memorien e pajisjes. Nëse pajisja është konfiguruar ndryshe, vlera e shfaqur i përket njërit prej tyre."
+
+msgid "Group object {number}: {name}"
+msgstr "Objekti i grupit {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Objekti i grupit {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flamujt, prioriteti, gjatësia)"
+
+msgid "Group address {address}"
+msgstr "Adresa e grupit {address}"
+
+msgid "Only in the device"
+msgstr "Vetëm në pajisje"
+
+msgid "Sends on it"
+msgstr "Dërgon në të"
+
+msgid "Only receives"
+msgstr "Vetëm merr"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Nuk i përket asnjë cilësimi: {location}"
 
 msgid "Parameters"
 msgstr "Parametrat"
@@ -1828,6 +1885,15 @@ msgstr "Tabelat e sigurisë së {device} nuk mund ta mbajnë këtë lidhje."
 
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabelat e sigurisë së {device} nuk kanë vend për këtë ndryshim."
+
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabelat KNX Secure janë shumë të vogla për programimin e ardhshëm:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: vende për çelësa grupi: {places}, nevojiten: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: vende për dërgues: {places}, nevojiten: {needed}"
 
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopja “{device}” ka nevojë për tabela sigurie më të mëdha sesa lejon aplikacioni i saj."
@@ -2412,6 +2478,15 @@ msgstr "Konfigurimi i plugin-it"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Shtypni “Lexo busin DALI” për të listuar ECG-të në gateway."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Pajisjet DALI mund të kenë tani adresa të tjera. Lexojini përsëri."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Skanimi mund t'u japë adresa të shkurtra pajisjeve DALI që nuk kanë. Ky veprim nuk mund të zhbëhet. Të skanohet busi?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Pajisja DALI me adresën e shkurtër {old} merr adresën e shkurtër {new}. Busi skanohet para dhe pas, gjë që mund t'u japë adresa të shkurtra pajisjeve që nuk kanë. Ky veprim nuk mund të zhbëhet. Të ndryshohet adresa?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Shtypni “Lexo nga pajisja” ose “Skano busin” për të listuar pajisjet DALI."
 
@@ -2961,7 +3036,7 @@ msgid "Don't copy"
 msgstr "Mos kopjo"
 
 msgid "Keep"
-msgstr "Mbaj të njëjtat adresa"
+msgstr "Mbaj"
 
 msgid "Create new group address in middle group"
 msgstr "Krijo adresë të re grupi në grupin e mesëm"
@@ -3212,8 +3287,8 @@ msgstr "Cakto faqen e kodit në {code_page}"
 msgid "Encrypted"
 msgstr "I enkriptuar"
 
-msgid "The device did not respond ({detail})."
-msgstr "Pajisja nuk u përgjigj ({detail})."
+msgid "The device did not respond."
+msgstr "Pajisja nuk u përgjigj."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Pajisja në adresën {address} e refuzoi lidhjen. Mund të jetë i lidhur me të një program tjetër. Provoni përsëri pas pak."
@@ -3221,8 +3296,8 @@ msgstr "Pajisja në adresën {address} e refuzoi lidhjen. Mund të jetë i lidhu
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Një pajisje në adresën {address} konfirmon marrjen, por nuk përgjigjet, prandaj adresa nuk është e lirë. Kontrolloni se cila pajisje është dhe riniseni, ose përdorni një adresë tjetër. Pastaj provoni përsëri."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Një pajisje e përdor tashmë adresën {address}, por nuk mund të programohet ({detail}). Kontrolloni se cila pajisje është."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Një pajisje e përdor tashmë adresën {address}, por nuk mund të programohet. Kontrolloni se cila pajisje është."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Kontrolloni që pajisja të jetë e ushqyer me tension dhe e arritshme nga kjo ndërfaqe (linja, çiftuesi)."
@@ -3573,7 +3648,7 @@ msgid "Medium Configuration"
 msgstr "Konfigurimi i mediumit"
 
 msgid "The standard download would overwrite the configuration this device keeps only in the manufacturer's plugin (its settings have no place in the device's memory), so the device would lose them. Program it with the manufacturer's plugin instead."
-msgstr "Programimi standard do të mbishkruante konfigurimin që kjo pajisje e ruan vetëm në plugin-in e prodhuesit (cilësimet e saj nuk kanë vend në memorien e pajisjes), prandaj pajisja do t'i humbiste. Programojeni në vend të kësaj me plugin-in e prodhuesit."
+msgstr "Programimi standard do të mbishkruante konfigurimin që kjo pajisje e ruan vetëm në plugin-in e prodhuesit (cilësimet e saj nuk kanë vend në memorien e pajisjes), prandaj pajisja do t'i humbiste. Programojeni me plugin-in e prodhuesit."
 
 msgid "Set Up Plugin"
 msgstr "Konfiguro plugin-in"
@@ -3901,6 +3976,30 @@ msgstr "Biblioteka e plotë e parazgjedhur nuk është bashkëngjitur këtij pro
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekti ndryshoi gjatë zgjedhjes së bibliotekës. Importojeni përsëri."
 
+msgid "This is not an MDT device."
+msgstr "Kjo nuk është pajisje MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Pajisja në këtë adresë nuk është nga MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Pajisja ndryshoi gjatë leximit. Lexojeni përsëri."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Kjo pajisje nuk e jep identitetin e saj të harduerit/softuerit."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Pajisja u përgjigj me një identitet të pavlefshëm të harduerit/softuerit."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Pajisja pushoi së përgjigjuri para se të lexohej identiteti i saj i harduerit/softuerit. Lexojeni përsëri."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalogu i firmuerit i ruajtur në projekt është i dëmtuar. Përdoret ai i vetë redaktuesit derisa të importohet përsëri një."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Ky skedar nuk përmban katalog të vlefshëm firmueri. Zgjidhni skedarin .etsapp të MDT Firmware Update ose Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Lexo simbolet nga pajisja"
 
@@ -3957,6 +4056,9 @@ msgstr "I papërcaktuar"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Krahason identitetin e harduerit/softuerit të pajisjes me këtë katalog. Nuk instalon firmuer. Importi i katalogut: MDT Firmware Update .etsapp ose Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "U përgjigj një produkt tjetër: pajisja raporton {reported}, projekti ka {product}. Kontrolloni adresën individuale dhe produktin."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identiteti i harduerit/softuerit nuk mund të përcaktohej. Lexoni pajisjen për të kontrolluar përputhshmërinë."
@@ -4105,14 +4207,14 @@ msgstr "Riemërto diapazonin e grupeve {target} në {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Riemërto sektorin {target} në {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Ndërfaqja nuk e konfirmoi dërgimin në kohë ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Ndërfaqja nuk e konfirmoi dërgimin në kohë."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Një lidhje e ngadaltë, si një tunel në distancë ose një VPN, ka nevojë për pritje më të gjata: rrisni Afatin e konfirmimit te Cilësimet > Lidhja."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Hapja e rrugës së komunikimit përmes bashkuesit {coupler} dështoi ({detail}). Kontrolloni bashkuesin dhe cilësimet e tij të sigurisë."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Hapja e rrugës së komunikimit përmes bashkuesit {coupler} dështoi. Kontrolloni bashkuesin dhe cilësimet e tij të sigurisë."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Ngarkimi i adresës së domenit të kësaj pajisjeje të sigurt dështoi, sepse bashkuesi {coupler} nuk mbështet sigurinë."
@@ -5412,13 +5514,13 @@ msgid "Importing product data… {done}/{total}"
 msgstr "Po importohen të dhënat e produktit… {done}/{total}"
 
 msgid "Written by Another Program"
-msgstr "E shkruar nga një program tjetër"
+msgstr "Shkruhet nga një program tjetër"
 
 msgid "Another program (a visualisation, Home Assistant) writes this group address: Health counts it as having a value source. Kept in the project only, not exported."
-msgstr "Një program tjetër (një vizualizim, Home Assistant) e shkruan këtë adresë grupi: Shëndeti e konsideron si me burim vlerash. Ruhet vetëm në projekt, nuk eksportohet."
+msgstr "Një program tjetër (p.sh. një vizualizim ose Home Assistant) shkruan vlera në këtë adresë grupi: paneli “Shëndeti” e konsideron si adresë me burim vlerash. Shënimi ruhet vetëm në projekt dhe nuk eksportohet."
 
 msgid "Another program (a visualisation, Home Assistant) writes the group addresses of this group, also those added later: Health counts them as having a value source. Kept in the project only, not exported."
-msgstr "Një program tjetër (një vizualizim, Home Assistant) shkruan adresat e grupit të këtij grupi, edhe ato të shtuara më vonë: Shëndeti i konsideron si me burim vlerash. Ruhet vetëm në projekt, nuk eksportohet."
+msgstr "Një program tjetër (p.sh. një vizualizim ose Home Assistant) shkruan vlera në adresat e këtij grupi, përfshirë edhe ato që shtohen më vonë: paneli “Shëndeti” i konsideron si adresa me burim vlerash. Shënimi ruhet vetëm në projekt dhe nuk eksportohet."
 
 msgid "Marked on the group '{name}'"
 msgstr "Shënuar në grupin '{name}'"
@@ -5427,19 +5529,19 @@ msgid "Mark group address as written by another program"
 msgstr "Shëno adresën e grupit si të shkruar nga një program tjetër"
 
 msgid "Mark group address as not written by another program"
-msgstr "Shëno adresën e grupit si jo të shkruar nga një program tjetër"
+msgstr "Shëno adresën e grupit si të pashkruar nga një program tjetër"
 
 msgid "Mark group as written by another program"
 msgstr "Shëno grupin si të shkruar nga një program tjetër"
 
 msgid "Mark group as not written by another program"
-msgstr "Shëno grupin si jo të shkruar nga një program tjetër"
+msgstr "Shëno grupin si të pashkruar nga një program tjetër"
 
 msgid "Target Line"
 msgstr "Linja e synuar"
 
 msgid "Line of each source device"
-msgstr "Linja e secilës pajisje burim"
+msgstr "Linja e çdo pajisjeje burimore"
 
 msgid "Associations"
 msgstr "Lidhjet"
@@ -5451,19 +5553,19 @@ msgid "Middle Groups"
 msgstr "Grupet e mesme"
 
 msgid "Lose"
-msgstr "Hiq"
+msgstr "Mos mbaj"
 
 msgid "Fixed"
 msgstr "Fikse"
 
 msgid "Keep central"
-msgstr "Mbaj qendroret"
+msgstr "Mbaj adresat qendrore"
 
 msgid "Group addresses marked as central (such as time, date or a central off) stay shared: every copy links the same ones."
-msgstr "Adresat e grupit të shënuara si qendrore (si ora, data ose fikja qendrore) mbeten të përbashkëta: çdo kopje lidh të njëjtat."
+msgstr "Adresat e grupeve të shënuara si qendrore (si ora, data ose fikja qendrore) mbeten të përbashkëta: çdo kopje lidhet me të njëjtat adresa."
 
 msgid "Keep: the copies link the same group addresses as the source. Create: each copy gets new group addresses of its own. Lose: the copies link nothing."
-msgstr "Mbaj të njëjtat adresa: kopjet lidhin të njëjtat adresa grupi si burimi. Krijo: çdo kopje merr adresat e veta të reja të grupit. Hiq: kopjet nuk lidhin asgjë."
+msgstr "Mbaj: kopjet lidhen me të njëjtat adresa grupi si burimi. Krijo: çdo kopje merr adresat e veta të reja të grupeve. Mos mbaj: kopjet nuk lidhen me asnjë adresë grupi."
 
 msgid "Reuse existing main groups"
 msgstr "Ripërdor grupet kryesore ekzistuese"
@@ -5475,7 +5577,7 @@ msgid "Renaming"
 msgstr "Riemërtimi"
 
 msgid "Renaming Name and Description"
-msgstr "Riemërto emrin dhe përshkrimin"
+msgstr "Riemërtimi i emrit dhe i përshkrimit"
 
 msgid "Replace text"
 msgstr "Zëvendëso tekstin"
@@ -5532,19 +5634,19 @@ msgid "Source"
 msgstr "Burimi"
 
 msgid "First free address used"
-msgstr "U përdor adresa e parë e lirë"
+msgstr "Përdoret adresa e parë e lirë"
 
 msgid "Not created"
-msgstr "Nuk u krijua"
+msgstr "Nuk krijohet"
 
 msgid "Existing group used"
-msgstr "U përdor grupi ekzistues"
+msgstr "Përdoret grupi ekzistues"
 
 msgid "Linked by every copy: {addresses}"
-msgstr "E lidhur nga çdo kopje: {addresses}"
+msgstr "Çdo kopje lidhet me: {addresses}"
 
 msgid "Some associations get lost, because not all new group addresses could be created."
-msgstr "Disa lidhje humbasin, sepse jo të gjitha adresat e reja të grupit mund të krijoheshin."
+msgstr "Disa lidhje do të mungojnë, sepse nuk mund të krijohen të gjitha adresat e reja të grupeve."
 
 msgid "Do you want to continue?"
 msgstr "Doni të vazhdoni?"
@@ -5553,7 +5655,7 @@ msgid "Invalid regular expression: {error}"
 msgstr "Shprehje e rregullt e pavlefshme: {error}"
 
 msgid "Area of each source line"
-msgstr "Zona e çdo linje burim"
+msgstr "Zona e çdo linje burimore"
 
 msgid "Areas"
 msgstr "Zonat"
@@ -5565,22 +5667,22 @@ msgid "Building parts"
 msgstr "Pjesët e ndërtesës"
 
 msgid "Copy devices, building parts, trades, areas, lines, segments, groups or group addresses several times with what is in them. Copied devices keep their parameters and link the same group addresses as the source, none, or new ones of their own; places, numbers and names follow the options below."
-msgstr "Kopjo disa herë pajisje, pjesë ndërtese, sektorë, zona, linja, segmente, grupe ose adresa grupi me përmbajtjen e tyre. Pajisjet e kopjuara ruajnë parametrat e tyre dhe lidhin të njëjtat adresa grupi si burimi, asnjë ose të reja të veta; vendet, numrat dhe emrat ndjekin opsionet më poshtë."
+msgstr "Kopjoni disa herë pajisje, pjesë ndërtese, sektorë, zona, linja, segmente, grupe ose adresa grupi, së bashku me përmbajtjen e tyre. Pajisjet e kopjuara ruajnë parametrat e tyre dhe mund të lidhen me të njëjtat adresa grupi si pajisja burimore, të mos lidhen me asnjë adresë grupi ose të lidhen me adresa të reja vetëm për to. Vendosja, numrat dhe emrat përcaktohen nga opsionet më poshtë."
 
 msgid "Create: the copied functions link the new group addresses of their copy when associations are created, the source's when they are kept, and else new ones of their own. Lose: they link none."
-msgstr "Krijo: funksionet e kopjuara lidhin adresat e reja të grupit të kopjes së tyre kur krijohen lidhje, ato të burimit kur mbahen, dhe përndryshe të reja të veta. Hiq: nuk lidhin asnjë."
+msgstr "Krijo: kur lidhjet krijohen, funksionet e kopjuara lidhen me adresat e reja të krijuara për kopjen; kur lidhjet mbahen, me të njëjtat adresa grupi që përdorin funksionet burimore; përndryshe, me adresa të reja vetëm për to. Mos mbaj: nuk lidhen me asnjë adresë grupi."
 
 msgid "Functions"
 msgstr "Funksionet"
 
 msgid "Group Addresses of Functions"
-msgstr "Adresat e grupit të funksioneve"
+msgstr "Adresat e grupeve të funksioneve"
 
 msgid "Group Ranges"
 msgstr "Diapazonet e grupeve"
 
 msgid "Group of each source group address"
-msgstr "Grupi i çdo adrese grupi burim"
+msgstr "Grupi i çdo adrese grupi burimore"
 
 msgid "Group ranges"
 msgstr "Diapazonet e grupeve"
@@ -5589,19 +5691,19 @@ msgid "Keep: the copied devices go into the area, line or segment of their sourc
 msgstr "Mbaj: pajisjet e kopjuara shkojnë në zonën, linjën ose segmentin e burimit të tyre. Krijo: çdo kopje merr një vend të ri."
 
 msgid "Keep: the copied devices go into the building part of their source. Create: each copy gets a new copy of that building part. Lose: they go into none."
-msgstr "Mbaj: pajisjet e kopjuara shkojnë në pjesën e ndërtesës së burimit të tyre. Krijo: çdo kopje merr një kopje të re të asaj pjese ndërtese. Hiq: nuk shkojnë askund."
+msgstr "Mbaj: pajisjet e kopjuara shkojnë në pjesën e ndërtesës ku ndodhet burimi i tyre. Krijo: çdo kopje merr një kopje të re të asaj pjese ndërtese. Mos mbaj: nuk caktohen në asnjë pjesë ndërtese."
 
 msgid "Keep: the copied devices go into the trade of their source. Lose: they go into none."
-msgstr "Mbaj: pajisjet e kopjuara shkojnë në sektorin e burimit të tyre. Hiq: nuk shkojnë askund."
+msgstr "Mbaj: pajisjet e kopjuara shkojnë në sektorin e burimit të tyre. Mos mbaj: nuk shtohen në asnjë sektor."
 
 msgid "Line of each source segment"
-msgstr "Linja e çdo segmenti burim"
+msgstr "Linja e çdo segmenti burimor"
 
 msgid "Lines"
 msgstr "Linjat"
 
 msgid "Main group of each source middle group"
-msgstr "Grupi kryesor i çdo grupi të mesëm burim"
+msgstr "Grupi kryesor i çdo grupi të mesëm burimor"
 
 msgid "Main groups"
 msgstr "Grupet kryesore"
@@ -5610,25 +5712,25 @@ msgid "Main or middle groups"
 msgstr "Grupet kryesore ose të mesme"
 
 msgid "Nothing of this kind in this project."
-msgstr "Asgjë e këtij lloji në këtë projekt."
+msgstr "Nuk ka asgjë të këtij lloji në këtë projekt."
 
 msgid "Segments"
 msgstr "Segmentet"
 
 msgid "Some areas get lost, because not all new areas could be created."
-msgstr "Disa zona humbasin, sepse jo të gjitha zonat e reja mund të krijoheshin."
+msgstr "Disa zona të reja nuk mund të krijohen."
 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
-msgstr "Disa pajisje do të humbasin, sepse objektet e tyre të grupit nuk mund të lidhen me adresa grupi të zgjeruara."
+msgstr "Disa pajisje nuk do të kopjohen, sepse objektet e tyre të grupit nuk mund të lidhen me adresa grupi të zgjeruara."
 
 msgid "Some devices will get lost, because their product data is missing."
 msgstr "Disa pajisje do të humbasin, sepse mungojnë të dhënat e tyre të produktit."
 
 msgid "Some lines get lost, because not all new lines could be created."
-msgstr "Disa linja humbasin, sepse jo të gjitha linjat e reja mund të krijoheshin."
+msgstr "Disa linja të reja nuk mund të krijohen."
 
 msgid "Some segments get lost, because not all new segments could be created."
-msgstr "Disa segmente humbasin, sepse jo të gjitha segmentet e reja mund të krijoheshin."
+msgstr "Disa segmente të reja nuk mund të krijohen."
 
 msgid "Source Type"
 msgstr "Lloji i burimit"
@@ -5664,10 +5766,10 @@ msgid "Target Trade"
 msgstr "Sektori i synuar"
 
 msgid "The copies cannot go to the chosen target."
-msgstr "Kopjet nuk mund të shkojnë te objektivi i zgjedhur."
+msgstr "Kopjet nuk mund të vendosen në destinacionin e zgjedhur."
 
 msgid "Top level"
-msgstr "Niveli i sipërm"
+msgstr "Niveli më i lartë"
 
 msgid "Without individual address"
 msgstr "Pa adresë individuale"
@@ -5685,22 +5787,22 @@ msgid "Save color temperature"
 msgstr "Ruaj temperaturën e ngjyrës"
 
 msgid "Write the project short addresses to the DALI gateway?"
-msgstr "Të shkruhen adresat e shkurtra të projektit në portën DALI?"
+msgstr "Të shkruhen adresat e shkurtra të projektit në gateway-in DALI?"
 
 msgid "Acceleration"
 msgstr "Përshpejtimi"
 
 msgid "Import Gateway XML…"
-msgstr "Importo XML-në e portës…"
+msgstr "Importo XML-në e gateway-it…"
 
 msgid "Export Gateway XML…"
-msgstr "Eksporto XML-në e portës…"
+msgstr "Eksporto XML-në e gateway-it…"
 
 msgid "Export Gateway Report…"
-msgstr "Eksporto raportin e portës…"
+msgstr "Eksporto raportin e gateway-it…"
 
 msgid "Replace the gateway configuration and object associations with the selected XML file?"
-msgstr "Të zëvendësohen konfigurimi i portës dhe lidhjet e objekteve me skedarin XML të zgjedhur?"
+msgstr "Të zëvendësohen konfigurimi i gateway-it dhe lidhjet e objekteve me skedarin XML të zgjedhur?"
 
 msgid "The XML contains individual battery emergency lights. These will be removed on import."
 msgstr "XML-ja përmban ndriçues emergjence me bateri individuale. Ata do të hiqen gjatë importimit."
@@ -5712,7 +5814,7 @@ msgid "Reset Configuration…"
 msgstr "Rivendos konfigurimin…"
 
 msgid "Reset all gateway settings and object associations?"
-msgstr "Të rivendosen të gjitha cilësimet e portës dhe lidhjet e objekteve?"
+msgstr "Të rivendosen të gjitha cilësimet e gateway-it dhe lidhjet e objekteve?"
 
 msgid "Delete the selected item and its assignments?"
 msgstr "Të fshihet elementi i zgjedhur dhe caktimet e tij?"
@@ -5721,10 +5823,10 @@ msgid "Hide assigned devices"
 msgstr "Fshih pajisjet e caktuara"
 
 msgid "Delete ECG Names…"
-msgstr "Fshi emrat ECG…"
+msgstr "Fshi emrat e ECG-ve…"
 
 msgid "Delete all ECG names?"
-msgstr "Të fshihen të gjithë emrat ECG?"
+msgstr "Të fshihen të gjithë emrat e ECG-ve?"
 
 msgid "The imported product archive is missing. Import the product again to open its help."
 msgstr "Arkivi i produktit të importuar mungon. Importojeni produktin përsëri për të hapur ndihmën."
@@ -5739,10 +5841,10 @@ msgid "Blink continuously"
 msgstr "Pulso vazhdimisht"
 
 msgid "Found ECGs"
-msgstr "Balastet e gjetura"
+msgstr "ECG të gjetura"
 
 msgid "New ECGs"
-msgstr "Balaste të reja"
+msgstr "ECG të reja"
 
 msgid "The files hold no SmartSensor character set."
 msgstr "Skedarët nuk përmbajnë asnjë grup karakteresh të SmartSensor."
@@ -5775,7 +5877,7 @@ msgid "The device is no Gira SmartSensor with a configuration the editor support
 msgstr "Pajisja nuk është një Gira SmartSensor me një konfigurim që editori e mbështet."
 
 msgid "The SmartSensor does not keep the names, the update flags of the objects, the polarities of the standby and knob objects, the brightness value, the password mask texts and the second language of some display texts: they get the plug-in's defaults."
-msgstr "SmartSensor nuk ruan emrat, flamujt e përditësimit të objekteve, polaritetet e objekteve të gatishmërisë dhe të çelësit rrotullues, vlerën e ndriçimit, tekstet e maskës së fjalëkalimit dhe gjuhën e dytë të disa teksteve të ekranit: ato marrin vlerat e paracaktuara të plug-in-it."
+msgstr "SmartSensor nuk ruan emrat, flamujt e përditësimit të objekteve, polaritetet e objekteve të gatishmërisë dhe të butonit rrotullues, vlerën e ndriçimit, tekstet e maskës së fjalëkalimit dhe gjuhën e dytë të disa teksteve të ekranit: ato marrin vlerat e parazgjedhura të plugin-it."
 
 msgid "{unit}: {parameter} = {value}"
 msgstr "{unit}: {parameter} = {value}"
@@ -5790,19 +5892,19 @@ msgid "Exchange the configuration with the manufacturer's tool as a {extension} 
 msgstr "Shkëmbejeni konfigurimin me mjetin e prodhuesit si skedar {extension}, ose rindërtojeni nga një imazh memorieje i lexuar nga një pajisje ({image})."
 
 msgid "{message}. Create them, or import the file without its group addresses?"
-msgstr "{message}. T'i krijoj, apo ta importoj skedarin pa adresat e tij të grupit?"
+msgstr "{message}. Të krijohen apo të importohet skedari pa adresat e grupeve?"
 
 msgid "Create Group Addresses"
-msgstr "Krijo adresat e grupit"
+msgstr "Krijo adresat e grupeve"
 
 msgid "Import without Group Addresses"
-msgstr "Importo pa adresat e grupit"
+msgstr "Importo pa adresat e grupeve"
 
 msgid "Reset Settings…"
 msgstr "Rivendos cilësimet…"
 
 msgid "All configured data of the SmartSensor is lost: it gets the plug-in's defaults and its group objects lose their links. Continue?"
-msgstr "Të gjitha të dhënat e konfiguruara të SmartSensor humbasin: ai merr vlerat e paracaktuara të plug-in-it dhe objektet e tij të grupit humbasin lidhjet. Të vazhdoj?"
+msgstr "Të gjitha të dhënat e konfiguruara të SmartSensor humbasin: ai merr vlerat e parazgjedhura të plugin-it dhe objektet e tij të grupit humbasin lidhjet. Të vazhdohet?"
 
 msgid "Resources"
 msgstr "Burimet"
@@ -5835,7 +5937,7 @@ msgid "The file holds no configuration of a Gira SmartSensor."
 msgstr "Skedari nuk përmban asnjë konfigurim të një Gira SmartSensor."
 
 msgid "{message}. Create them?"
-msgstr "{message}. T'i krijoj?"
+msgstr "{message}. Të krijohen?"
 
 msgid "The download succeeded, but the project or device changed. The download status was not saved."
 msgstr "Shkarkimi përfundoi me sukses, por projekti ose pajisja ndryshoi. Gjendja e shkarkimit nuk u ruajt."
@@ -5917,3 +6019,219 @@ msgstr "Të lidhura: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Çiftet që ndajnë tashmë një adresë grupi lihen jashtë, përveç nëse jepni një të re."
+
+msgid "Switch Programming LED On"
+msgstr "Ndiz LED-in e programimit"
+
+msgid "Switch Programming LED Off"
+msgstr "Fik LED-in e programimit"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Tregon cila nga disa pajisje është kjo. Për sa kohë LED-i i programimit është i ndezur, pajisja është në modalitetin e programimit. LED-i fiket vetë pas 10 minutash, para një programimi dhe kur shkëputeni, mbyllni projektin ose dilni."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Fillimisht fiket LED-i i programimit i {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "LED-i i programimit është i ndezur dhe fiket pas {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse është ende i ndezur, pajisja mund të marrë adresën tjetër individuale që caktohet. Kontrolloni LED-in në pajisje."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "LED-i i programimit i {device} është i ndezur dhe nuk mund të fikej. Pajisja do të merrte adresën e caktuar për një tjetër. Shtypni butonin e saj të programimit dhe provoni sërish."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "LED-i i programimit i {address} nuk mund të komandohet nga këtu: redaktori nuk e di si bëhet për këtë lloj pajisjeje ({mask}). Shtypni në vend të kësaj butonin e programimit në pajisje."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Nuk është e mundur ndërsa një veprim në bus është në ekzekutim ose në pritje"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "“Blloko shkrimet në bus” është aktiv (Cilësimet > Lidhja)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur dhe mund të marrë adresën e caktuar për një pajisje tjetër. Kontrolloni LED-in në pajisje dhe provoni sërish."
+
+msgid "Suggest Functions…"
+msgstr "Sugjero funksione…"
+
+msgid "Suggest Functions"
+msgstr "Sugjero funksione"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Drita dhe grila të gjetura në adresat e grupeve të lidhura me aktuatorët. Një prizë duket këtu si dritë: ndryshoni llojin e saj."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nuk u gjet asnjë dritë ose grilë që nuk është ende në një funksion."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Shtoni së pari dhomat e ndërtesës: çdo funksion është në njërën prej tyre."
+
+msgid "Searching for lights and blinds…"
+msgstr "Po kërkohen drita dhe grila…"
+
+msgid "The search failed: {error}"
+msgstr "Kërkimi dështoi: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtro sugjerimet…"
+
+msgid "Choose a room"
+msgstr "Zgjidhni një dhomë"
+
+msgid "Choose a room: {rooms}"
+msgstr "Zgjidhni një dhomë: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Dhoma të mundshme"
+
+msgid "Whole Building"
+msgstr "E gjithë ndërtesa"
+
+msgid "Selected Suggestions"
+msgstr "Sugjerimet e zgjedhura"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klikoni një sugjerim për ta ndryshuar. Me {key} ose Shift zgjidhni disa dhe i ndryshoni bashkë."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Prekni sugjerimet që doni të ndryshoni. Disa ndryshohen bashkë."
+
+msgid "(different)"
+msgstr "(të ndryshme)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Do të krijohen: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Pa dhomë: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Pajisja nuk u zhvendos, sepse segmenti nuk ekziston më."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekti nuk ka cilësime plugin-i për {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Ndryshimi nuk përputhet me cilësimet e ruajtura të plugin-it për {device}. Nuk u ndryshua asgjë."
+
+msgid "The change was not accepted: {error}"
+msgstr "Ndryshimi nuk u pranua: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Cilësimet e plugin-it të {device} nuk mund të lexohen dhe nuk shfaqen."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Kjo vlerë nuk lejohet këtu. Nuk u ndryshua asgjë."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Lista është plot. Hiqni së pari një zë."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Pajisjeve në këtë linjë DALI do t'u duheshin më shumë se 190 mA. Hiqni së pari një."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Sensorëve në këtë linjë DALI do t'u duheshin më shumë se 64 adresa. Hiqni së pari një."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nuk është adresë e vlefshme grupi. Në vend të saj u përdorën adresat e lira pasuese."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ndihma dhe figurat e {device} nuk mund të lexohen nga skedari i produktit. Importojeni përsëri produktin."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulari për raportin e gabimit nuk mund të hapej në shfletues."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Pajisja nuk u zhvendos, sepse linja nuk ka adresë individuale të lirë."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Asnjë pajisje nuk është në modalitetin e programimit. Shtypni butonin e programimit të pajisjes dhe nisni përsëri veprimin."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Më shumë se një pajisje është në modalitetin e programimit. Mbyllni modalitetin e programimit të të tjerave dhe nisni përsëri veprimin."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Pajisja në modalitetin e programimit ka adresën {found}, jo {expected}. Mbyllni modalitetin e saj të programimit dhe nisni përsëri veprimin."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Pajisja me adresën {address} mund të jetë ende në modalitetin e programimit. Nëse LED-i i saj i programimit është i ndezur, shtypni butonin e saj të programimit. Përndryshe mund të marrë adresën e radhës që programohet."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Asnjë pajisje me numrin serial {serial} nuk përgjigjet. Kontrolloni numrin serial në projekt dhe që pajisja të jetë e ushqyer me tension dhe e arritshme nga kjo ndërfaqe (linja, çiftuesi)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Numri serial i pajisjes me adresën {address} nuk mund të lexohej, por pajisja e merr adresën e re nëpërmjet tij. Kontrolloni që të jetë pajisja e duhur dhe nisni përsëri veprimin."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Pajisja me numrin serial {serial} nuk e konfirmoi adresën {address}. Kontrolloni që të jetë e ushqyer me tension dhe e arritshme dhe nisni përsëri veprimin."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Pajisja ka numrin serial {found}, projekti ka {stored} për të. Kontrolloni që të jetë pajisja e duhur ose korrigjoni numrin serial në projekt."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Pajisja në modalitetin e programimit nuk e tregoi numrin e saj serial, prandaj mund të mos jetë pajisja me numrin serial {stored}. Kontrolloni që të jetë pajisja e duhur dhe nisni përsëri veprimin."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Një pajisje tjetër e përdor tashmë adresën {address}. Jepini njërës prej tyre një adresë tjetër dhe nisni përsëri veprimin."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Pajisja nuk iu përgjigj asnjërit prej çelësave të njohur. Kontrolloni që të jetë pajisja e duhur dhe që certifikata e pajisjes në projekt ose keyring-u i ngarkuar t'i përkasë asaj."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Çelësi i backbone-it IP të siguruar i jepet vetëm një pajisjeje të siguruar. Shtoni certifikatën e kësaj pajisjeje në projekt dhe pastaj programojeni plotësisht."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Adresa {address} u shkrua, por atje nuk arrihet asnjë pajisje. Kontrolloni çfarë adrese ka tani pajisja dhe nisni përsëri veprimin."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Pajisja mori adresën {address}, por nuk u përgjigj më pas rinisjes. Asgjë nga aplikacioni i saj nuk u shkrua. Nisni përsëri programimin sapo pajisja të punojë."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Pajisja me adresën {address} nuk përgjigjet më. Nisni përsëri veprimin."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "Lidhja me pajisjen u ndërpre. Nisni përsëri veprimin. Nëse dështon sërish, kontrolloni busin dhe ndërfaqen."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Pajisja e mbylli lidhjen. Ndoshta një program tjetër është i lidhur me të. Provoni përsëri pas pak."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Një telegram nuk mund të dërgohej. Kontrolloni lidhjen me ndërfaqen dhe që ndërfaqja të jetë e lidhur me busin."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Pajisja pranon vetëm telegrame të shkurtra, por ky veprim kërkon më të gjata (e mundshme: {usable}, e nevojshme: {required}). Kontrolloni që aplikacioni t'i përshtatet pajisjes."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "Lidhja përcjell vetëm telegrame të shkurtra, por ky veprim kërkon më të gjata (e mundshme: {usable}, e nevojshme: {required}). Përdorni një ndërfaqe dhe çiftues që përcjellin telegrame të gjata."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Pajisja dha një përgjigje të papritur. Nisni përsëri veprimin. Nëse dështon sërish, rinisni pajisjen dhe kontrolloni që aplikacioni t'i përshtatet asaj."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Pajisja raporton {read}, aplikacioni pret {expected} (objekti {object}, vetia {property}). Kontrolloni që aplikacioni t'i përshtatet pajisjes."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Pajisja nuk përmban të dhënat e pritura. Programojeni plotësisht. Nëse dështon, kontrolloni që aplikacioni t'i përshtatet pajisjes."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Pajisja refuzoi qasjen në një pjesë të të dhënave të saj. Kontrolloni që aplikacioni t'i përshtatet pajisjes."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Pajisja nuk u përgjigj gjatë leximit ose shkrimit të memories së saj. Nisni përsëri veprimin."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Pajisja nuk kreu një hap të veprimit. Riniseni dhe pastaj nisni përsëri veprimin. Nëse dështon sërish, kontrolloni që aplikacioni t'i përshtatet pajisjes."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Projekti ka më shumë adresa grupi, lidhje ose çelësa KNX Secure për këtë pajisje sesa mund të mbajë ajo. Hiqni disa prej tyre dhe nisni përsëri veprimin."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Pajisja nuk e mori Tool Key të ri dhe përdor ende të mëparshmin. Programojeni përsëri."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Mesazhi i prodhuesit: \"{text}\"."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Mund të jetë edhe e siguruar me KNX Secure: atëherë përgjigjet vetëm me çelësin e saj. Në këtë rast shtoni certifikatën e pajisjes në projekt ose ngarkoni keyring-un që përmban Tool Key të saj."

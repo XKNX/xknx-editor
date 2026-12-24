@@ -1222,7 +1222,11 @@ def export_knxproj(
         signed=signed,
         certificate=certificate,
         project_name=project_name_out,
-        master_version=master_version,
+        master_version=(
+            master_version
+            if master_xml is None
+            else _master_version(master_xml, schema)
+        ),
         area_count=area_count,
         line_count=line_count,
         com_object_link_count=com_object_link_count,

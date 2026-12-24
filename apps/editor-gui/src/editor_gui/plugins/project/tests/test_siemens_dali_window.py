@@ -52,14 +52,25 @@ def frames(shown: Window) -> list[bytes]:
     return [data[4:8] for data in shown.gateway.commands if data[1] == 65]
 
 
-def press(shown: Window, action: str) -> None:
-    """Press the button of an action; the fields keep what they hold."""
+# The actions that ask first.
+ASKS = ("discover", "address")
+
+
+def press(shown: Window, action: str, answer: str | None = S.DALI_CONTINUE) -> None:
+    """Press the button of an action, and ``answer`` its question if it asks one; the fields
+    keep what they hold."""
+    _press(shown, action)
+    if answer is not None and shown.rects(answer):
+        shown.click(answer)
+
+
+def _press(shown: Window, action: str) -> None:
     if action == "read":
         shown.click(S.E64_BUS_ACTIONS["read"], index=0)
     elif action == "level":
         shown.click(S.E64_TEST, index=0)
     elif action == "address":
-        shown.click(S.E64_APPLY)
+        shown.click(f"{S.E64_APPLY}…")
     elif action.startswith("read "):
         shown.click(S.E64_BUS_ACTIONS["read"], action.removeprefix("read "))
     elif action in ("temperature", "rgbw"):
@@ -67,7 +78,7 @@ def press(shown: Window, action: str) -> None:
     else:
         shown.click(
             {
-                "discover": S.DALI_SCAN,
+                "discover": f"{S.DALI_SCAN}…",
                 "blink": S.DALI_BLINK,
                 "stop": S.DALI_STOP,
                 "on": S.DALI_SWITCH_ON,
@@ -440,9 +451,14 @@ def test_a_failed_action_is_told_and_does_not_count(
         )
     else:
         assert not values_shown(shown)
-    # The inventory read before stays, and nothing was moved.
-    assert shown.rects("7") and shown.rects("9") and not shown.rects("12")
     assert shown.gateway.devices == before
+    if action in ASKS:
+        # The gateway may have given other addresses before it failed.
+        assert shown.shows(S.SIEMENS_DALI2_OUTDATED) and not shown.rects("9")
+        shown.scan()
+    # The inventory read before stays, and nothing was moved.
+    assert not shown.shows(S.SIEMENS_DALI2_OUTDATED)
+    assert shown.rects("7") and shown.rects("9") and not shown.rects("12")
     # The next one works, and the reason goes.
     press(shown, "status")
     shown.finish()
@@ -465,7 +481,11 @@ def test_a_canceled_action_is_told_and_does_not_count(
     shown.finish()
     assert shown.last.state is OperationState.CANCELED
     assert shown.shows(S.OPERATION_CANCELED_BY_USER)
-    assert not values_shown(shown) and shown.rects("9")
+    assert not values_shown(shown)
+    assert bool(shown.rects("9")) == (action not in ASKS)
+    if action in ASKS:
+        assert shown.shows(S.SIEMENS_DALI2_OUTDATED)
+        shown.scan()
     press(shown, "status")
     shown.finish()
     assert values_shown(shown) and not shown.shows(S.OPERATION_CANCELED_BY_USER)
@@ -476,7 +496,7 @@ def test_an_action_canceled_while_it_waits_is_told(opened: Open) -> None:
     shown.gateway.hold = True
     press(shown, "status")
     shown.show(shown.second)
-    shown.click(S.DALI_SCAN)
+    press(shown, "discover")
     assert shown.operations.program_queue.waiting_count == 1
     shown.operations.program_queue.cancel(shown.second.node_id)
     shown.frame(2)
@@ -530,12 +550,88 @@ def test_a_connection_lost_while_the_action_waits(opened: Open) -> None:
     shown.gateway.hold = True
     press(shown, "status")
     shown.show(shown.second)
-    shown.click(S.DALI_SCAN)
+    press(shown, "discover")
     shown.disconnect()
     shown.gateway.hold = False
     shown.finish()
     assert shown.shows(S.SCRIPT_NOT_CONNECTED)
     assert shown.sessions[-1] == GATEWAY
+
+
+# --- the questions before addresses change ------------------------------------------------------
+
+
+def question(action: str) -> str:
+    if action == "discover":
+        return S.SIEMENS_DALI2_CONFIRM_SCAN
+    return S.SIEMENS_DALI2_CONFIRM_ADDRESS.format(old=9, new=12)
+
+
+@pytest.mark.parametrize("app", [MODERN, LEGACY])
+@pytest.mark.parametrize("sensors", [False, True])
+@pytest.mark.parametrize("action", ASKS)
+def test_an_action_that_changes_addresses_asks_first(
+    opened: Open, app: str, sensors: bool, action: str
+) -> None:
+    shown = prepared(opened(app), line=1, sensors=sensors)
+    history = len(shown.operations.program_queue.history)
+    requests = shown.gateway.requests
+    for answer in (S.DALI_CANCEL, S.DALI_CONTINUE):
+        press(shown, action, None)
+        assert question(action) in shown.texts
+        shown.frame(5)
+        assert shown.gateway.requests == requests
+        assert len(shown.operations.program_queue.history) == history
+        shown.click(answer)
+        shown.finish()
+        assert question(action) not in shown.texts
+        # A No sends nothing and keeps the list; a Yes does it once.
+        done = answer == S.DALI_CONTINUE
+        assert bool(shown.gateway.sent) == done
+        assert len(shown.operations.program_queue.history) == history + done
+        assert shown.rects("9") or done
+    assert shown.last.state is OperationState.FINISHED
+    assert {(a, n) for a, n, _ in shown.gateway.sent} == {(GATEWAY, 1)}
+
+
+@pytest.mark.parametrize("app", [MODERN, LEGACY])
+def test_no_other_action_asks(opened: Open, app: str) -> None:
+    shown = prepared(opened(app))
+    for action in ("read", *(WRITES if app == MODERN else WRITES[:8])):
+        if action in ("blink", *ASKS):
+            continue
+        press(shown, action, None)
+        assert not shown.rects(S.DALI_CONTINUE)
+        shown.finish()
+        assert shown.last.state is OperationState.FINISHED
+    press(shown, "blink", None)
+    assert not shown.rects(S.DALI_CONTINUE)
+    if app == LEGACY:
+        shown.click(S.DALI_STOP, index=0)
+    shown.finish()
+
+
+def test_an_impossible_address_is_refused_without_a_question(opened: Open) -> None:
+    shown = prepared(opened(MODERN))
+    shown.type("9", S.E64_SHORT_ADDRESS)
+    press(shown, "address", None)
+    assert not shown.rects(S.DALI_CONTINUE)
+    assert shown.shows("Invalid DALI-2 target")
+
+
+@pytest.mark.parametrize("action", ASKS)
+def test_a_yes_does_nothing_once_the_connection_is_lost(
+    opened: Open, action: str
+) -> None:
+    shown = prepared(opened(MODERN))
+    press(shown, action, None)
+    shown.disconnect()
+    shown.frame()
+    shown.click(S.DALI_CONTINUE)
+    shown.finish()
+    assert question(action) in shown.texts and not shown.gateway.sent
+    shown.click(S.DALI_CANCEL)
+    assert question(action) not in shown.texts and shown.rects("9")
 
 
 # --- something else chosen meanwhile -----------------------------------------------------------

@@ -15,7 +15,11 @@ from xknx.telegram.apci import (
 )
 
 from xknxeditor.download import programmer as programmer_module
-from xknxeditor.download.errors import CompareMismatch, VerificationError
+from xknxeditor.download.errors import (
+    CompareMismatch,
+    UnexpectedAnswer,
+    VerificationError,
+)
 from xknxeditor.download.procedure import (
     MemoryServices,
     long_memory_services,
@@ -100,7 +104,7 @@ async def test_an_error_return_code_fails() -> None:
     device = FakeDevice()
     device.extended_write_code = 0xF1
     programmer = _programmer(device)
-    with pytest.raises(VerificationError, match="return code 0xf1"):
+    with pytest.raises(UnexpectedAnswer, match="return code 0xf1"):
         await programmer.write_memory(0x10000, b"\x01")
 
 
