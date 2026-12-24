@@ -6433,3 +6433,33 @@ msgstr[2] "{count} di essi sono usati altrove, ad esempio da Home Assistant, da 
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "La connessione all'interfaccia si è interrotta. Ripristinarla e riprovare."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Attiva il flag {flag} di {count} oggetto di comunicazione"
+msgstr[1] "Attiva il flag {flag} di {count} di oggetti di comunicazione"
+msgstr[2] "Attiva il flag {flag} di {count} oggetti di comunicazione"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Disattiva il flag {flag} di {count} oggetto di comunicazione"
+msgstr[1] "Disattiva il flag {flag} di {count} di oggetti di comunicazione"
+msgstr[2] "Disattiva il flag {flag} di {count} oggetti di comunicazione"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Imposta la priorità di {count} oggetto di comunicazione su {value}"
+msgstr[1] "Imposta la priorità di {count} di oggetti di comunicazione su {value}"
+msgstr[2] "Imposta la priorità di {count} oggetti di comunicazione su {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Ripristina la priorità di {count} oggetto di comunicazione"
+msgstr[1] "Ripristina la priorità di {count} di oggetti di comunicazione"
+msgstr[2] "Ripristina la priorità di {count} oggetti di comunicazione"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} oggetto di comunicazione è stato escluso perché il suo flag è bloccato."
+msgstr[1] "{count} di oggetti di comunicazione sono stati esclusi perché il loro flag è bloccato."
+msgstr[2] "{count} oggetti di comunicazione sono stati esclusi perché il loro flag è bloccato."

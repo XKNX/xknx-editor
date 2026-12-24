@@ -6351,3 +6351,28 @@ msgstr[1] "{count} από αυτές χρησιμοποιούνται αλλού
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Η σύνδεση με τη διεπαφή διακόπηκε. Αποκαταστήστε την και δοκιμάστε ξανά."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Ενεργοποίηση flag {flag}: {count} αντικείμενο επικοινωνίας"
+msgstr[1] "Ενεργοποίηση flag {flag}: {count} αντικείμενα επικοινωνίας"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Απενεργοποίηση flag {flag}: {count} αντικείμενο επικοινωνίας"
+msgstr[1] "Απενεργοποίηση flag {flag}: {count} αντικείμενα επικοινωνίας"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Ορισμός προτεραιότητας: {count} αντικείμενο επικοινωνίας → {value}"
+msgstr[1] "Ορισμός προτεραιότητας: {count} αντικείμενα επικοινωνίας → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Επαναφορά προτεραιότητας: {count} αντικείμενο επικοινωνίας"
+msgstr[1] "Επαναφορά προτεραιότητας: {count} αντικείμενα επικοινωνίας"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} αντικείμενο επικοινωνίας παραλείφθηκε, επειδή το flag του είναι κλειδωμένο."
+msgstr[1] "{count} αντικείμενα επικοινωνίας παραλείφθηκαν, επειδή το flag τους είναι κλειδωμένο."

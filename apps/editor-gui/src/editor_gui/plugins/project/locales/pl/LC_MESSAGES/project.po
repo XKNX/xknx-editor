@@ -6425,3 +6425,33 @@ msgstr[2] "{count} z nich jest używanych gdzie indziej, na przykład przez Home
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Połączenie z interfejsem zostało przerwane. Przywróć je i spróbuj ponownie."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Włącz flagę {flag}: {count} obiekt grupy"
+msgstr[1] "Włącz flagę {flag}: {count} obiekty grupy"
+msgstr[2] "Włącz flagę {flag}: {count} obiektów grupy"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Wyłącz flagę {flag}: {count} obiekt grupy"
+msgstr[1] "Wyłącz flagę {flag}: {count} obiekty grupy"
+msgstr[2] "Wyłącz flagę {flag}: {count} obiektów grupy"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Ustaw priorytet: {count} obiekt grupy → {value}"
+msgstr[1] "Ustaw priorytet: {count} obiekty grupy → {value}"
+msgstr[2] "Ustaw priorytet: {count} obiektów grupy → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Przywróć priorytet: {count} obiekt grupy"
+msgstr[1] "Przywróć priorytet: {count} obiekty grupy"
+msgstr[2] "Przywróć priorytet: {count} obiektów grupy"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "Pominięto {count} obiekt grupy, ponieważ jego flaga jest zablokowana."
+msgstr[1] "Pominięto {count} obiekty grupy, ponieważ ich flaga jest zablokowana."
+msgstr[2] "Pominięto {count} obiektów grupy, ponieważ ich flaga jest zablokowana."

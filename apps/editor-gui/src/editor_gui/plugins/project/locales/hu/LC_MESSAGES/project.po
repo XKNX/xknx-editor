@@ -6376,3 +6376,28 @@ msgstr[1] "Közülük {count} máshol használatban van, például a Home Assist
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Megszakadt a kapcsolat az interfésszel. Állítsa helyre, majd próbálja újra."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Flag bekapcsolása ({flag}): {count} kommunikációs objektum"
+msgstr[1] "Flag bekapcsolása ({flag}): {count} kommunikációs objektum"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Flag kikapcsolása ({flag}): {count} kommunikációs objektum"
+msgstr[1] "Flag kikapcsolása ({flag}): {count} kommunikációs objektum"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Prioritás beállítása: {count} kommunikációs objektum → {value}"
+msgstr[1] "Prioritás beállítása: {count} kommunikációs objektum → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Prioritás visszaállítása: {count} kommunikációs objektum"
+msgstr[1] "Prioritás visszaállítása: {count} kommunikációs objektum"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} kommunikációs objektum kimaradt, mert a flagje zárolva van."
+msgstr[1] "{count} kommunikációs objektum kimaradt, mert a flagje zárolva van."

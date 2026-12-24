@@ -618,6 +618,40 @@ class PluginConfigMixin(Declared):
         device.last_lost_links = lost
         return lost
 
+    def _set_native_objects_fields(
+        self,
+        device: Device,
+        references: Sequence[str],
+        fields: Mapping[str, object],
+        label: str,
+    ) -> bool:
+        """Change the same ``fields`` of several group objects of a device configured through a
+        plug-in, all at once and checked as those of a single one; False for any other device."""
+        from editor_gui.plugin_providers import NativeObjectEditValidator, provider_for
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            provider = provider_for(current)
+            if provider is None:
+                return False
+            if hasattr(provider, "validate_object_edit"):
+                cast(NativeObjectEditValidator, provider).validate_object_edit(
+                    current, fields
+                )
+            state = provider.read(current)
+            sources = (
+                state.objects if state.source_objects is None else state.source_objects
+            )
+            keys = {source.reference: source.key for source in sources}
+            targets = {target.key: target.reference for target in state.objects}
+            if not keys.keys() >= set(references):
+                raise ValueError("Group object has no unique compatible native role")
+            changes = {targets[keys[reference]]: fields for reference in references}
+            self._configure_plugin(
+                current, provider, state, label=label, object_changes=changes
+            )
+            return True
+
     def _refuse_lost_links(
         self, device: Device, lost: list[dict[str, Any]], object_ids: Mapping[str, int]
     ) -> None:

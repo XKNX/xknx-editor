@@ -6452,3 +6452,33 @@ msgstr[2] "{count} z nich sa používa inde, napríklad v Home Assistant, tuneli
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Spojenie s rozhraním bolo prerušené. Obnovte ho a skúste to znova."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Zapnúť príznak {flag}: {count} skupinový objekt"
+msgstr[1] "Zapnúť príznak {flag}: {count} skupinové objekty"
+msgstr[2] "Zapnúť príznak {flag}: {count} skupinových objektov"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Vypnúť príznak {flag}: {count} skupinový objekt"
+msgstr[1] "Vypnúť príznak {flag}: {count} skupinové objekty"
+msgstr[2] "Vypnúť príznak {flag}: {count} skupinových objektov"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "{count} skupinový objektastaviť prioritu: {count} skupinový objekt → {value}"
+msgstr[1] "{count} skupinové objektyastaviť prioritu: {count} skupinové objekty → {value}"
+msgstr[2] "{count} skupinových objektovastaviť prioritu: {count} skupinových objektov → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Obnoviť prioritu: {count} skupinový objekt"
+msgstr[1] "Obnoviť prioritu: {count} skupinové objekty"
+msgstr[2] "Obnoviť prioritu: {count} skupinových objektov"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} skupinový objekt bol vynechaný, pretože jeho príznak je zamknutý."
+msgstr[1] "{count} skupinové objekty boli vynechané, pretože ich príznak je zamknutý."
+msgstr[2] "{count} skupinových objektov bolo vynechaných, pretože ich príznak je zamknutý."

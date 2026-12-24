@@ -6374,3 +6374,28 @@ msgstr[1] "{count} þeirra eru notuð annars staðar, til dæmis af Home Assista
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Tengingin við viðmótið rofnaði. Komdu henni aftur á og reyndu aftur."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Kveikja á flaggi {flag}: {count} samskiptahlutur"
+msgstr[1] "Kveikja á flaggi {flag}: {count} samskiptahlutir"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Slökkva á flaggi {flag}: {count} samskiptahlutur"
+msgstr[1] "Slökkva á flaggi {flag}: {count} samskiptahlutir"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Setja forgang: {count} samskiptahlutur → {value}"
+msgstr[1] "Setja forgang: {count} samskiptahlutir → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Endurstilla forgang: {count} samskiptahlutur"
+msgstr[1] "Endurstilla forgang: {count} samskiptahlutir"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} samskiptahlut var sleppt þar sem flagg hans er læst."
+msgstr[1] "{count} samskiptahlutum var sleppt þar sem flagg þeirra er læst."

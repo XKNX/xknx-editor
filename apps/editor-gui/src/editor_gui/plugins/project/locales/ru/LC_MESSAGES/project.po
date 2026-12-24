@@ -6426,3 +6426,33 @@ msgstr[2] "{count} из них используются в другом мест
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Соединение с интерфейсом прервано. Восстановите его и повторите попытку."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Включить флаг {flag}: {count} групповой объект"
+msgstr[1] "Включить флаг {flag}: {count} групповых объекта"
+msgstr[2] "Включить флаг {flag}: {count} групповых объектов"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Выключить флаг {flag}: {count} групповой объект"
+msgstr[1] "Выключить флаг {flag}: {count} групповых объекта"
+msgstr[2] "Выключить флаг {flag}: {count} групповых объектов"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Задать приоритет: {count} групповой объект → {value}"
+msgstr[1] "Задать приоритет: {count} групповых объекта → {value}"
+msgstr[2] "Задать приоритет: {count} групповых объектов → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Сбросить приоритет: {count} групповой объект"
+msgstr[1] "Сбросить приоритет: {count} групповых объекта"
+msgstr[2] "Сбросить приоритет: {count} групповых объектов"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "Пропущен {count} групповой объект, так как его флаг заблокирован."
+msgstr[1] "Пропущено {count} групповых объекта, так как их флаг заблокирован."
+msgstr[2] "Пропущено {count} групповых объектов, так как их флаг заблокирован."

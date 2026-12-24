@@ -6426,3 +6426,33 @@ msgstr[2] "{count} з них використовуються деінде, на
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "З'єднання з інтерфейсом перервано. Відновіть його та повторіть спробу."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Увімкнути прапорець {flag}: {count} груповий об'єкт"
+msgstr[1] "Увімкнути прапорець {flag}: {count} групові об'єкти"
+msgstr[2] "Увімкнути прапорець {flag}: {count} групових об'єктів"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Вимкнути прапорець {flag}: {count} груповий об'єкт"
+msgstr[1] "Вимкнути прапорець {flag}: {count} групові об'єкти"
+msgstr[2] "Вимкнути прапорець {flag}: {count} групових об'єктів"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Задати пріоритет: {count} груповий об'єкт → {value}"
+msgstr[1] "Задати пріоритет: {count} групові об'єкти → {value}"
+msgstr[2] "Задати пріоритет: {count} групових об'єктів → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Скинути пріоритет: {count} груповий об'єкт"
+msgstr[1] "Скинути пріоритет: {count} групові об'єкти"
+msgstr[2] "Скинути пріоритет: {count} групових об'єктів"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "Пропущено {count} груповий об'єкт, оскільки його прапорець заблоковано."
+msgstr[1] "Пропущено {count} групові об'єкти, оскільки їхній прапорець заблоковано."
+msgstr[2] "Пропущено {count} групових об'єктів, оскільки їхній прапорець заблоковано."

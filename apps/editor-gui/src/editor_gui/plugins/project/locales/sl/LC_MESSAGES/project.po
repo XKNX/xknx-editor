@@ -6529,3 +6529,38 @@ msgstr[3] "{count} od njih se uporablja drugje, na primer v Home Assistant, tune
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Povezava z vmesnikom je bila prekinjena. Obnovite jo in poskusite znova."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Vklop zastavice {flag}: {count} komunikacijski objekt"
+msgstr[1] "Vklop zastavice {flag}: {count} komunikacijska objekta"
+msgstr[2] "Vklop zastavice {flag}: {count} komunikacijski objekti"
+msgstr[3] "Vklop zastavice {flag}: {count} komunikacijskih objektov"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Izklop zastavice {flag}: {count} komunikacijski objekt"
+msgstr[1] "Izklop zastavice {flag}: {count} komunikacijska objekta"
+msgstr[2] "Izklop zastavice {flag}: {count} komunikacijski objekti"
+msgstr[3] "Izklop zastavice {flag}: {count} komunikacijskih objektov"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "{count} komunikacijski objektastavitev prioritete: {count} komunikacijski objekt → {value}"
+msgstr[1] "{count} komunikacijska objektaastavitev prioritete: {count} komunikacijska objekta → {value}"
+msgstr[2] "{count} komunikacijski objektiastavitev prioritete: {count} komunikacijski objekti → {value}"
+msgstr[3] "{count} komunikacijskih objektovastavitev prioritete: {count} komunikacijskih objektov → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Ponastavitev prioritete: {count} komunikacijski objekt"
+msgstr[1] "Ponastavitev prioritete: {count} komunikacijska objekta"
+msgstr[2] "Ponastavitev prioritete: {count} komunikacijski objekti"
+msgstr[3] "Ponastavitev prioritete: {count} komunikacijskih objektov"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} komunikacijski objekt je bil izpuščen, ker je njegova zastavica zaklenjena."
+msgstr[1] "{count} komunikacijska objekta sta bila izpuščena, ker je njuna zastavica zaklenjena."
+msgstr[2] "{count} komunikacijski objekti so bili izpuščeni, ker je njihova zastavica zaklenjena."
+msgstr[3] "{count} komunikacijskih objektov je bilo izpuščenih, ker je njihova zastavica zaklenjena."

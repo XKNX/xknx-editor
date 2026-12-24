@@ -133,7 +133,8 @@ compatibility checks, and every change has full undo/redo. The context menu of a
 address chooses the one an object sends on. Several selected group addresses are moved, copied,
 deleted or given a data type together, and linked by dragging them from the tree onto a row of the
 Group Objects tab. The list below the tree shows, unlinks and opens the objects of a group address,
-and a switch leaves only the group addresses without a link. In the Group Objects tab, the searchable
+and a switch leaves only the group addresses without a link. In the Group Objects tab, flags,
+priority and links of all checked objects are changed together, and the searchable
 Modules dropdown shows the product's channel and group-object folder hierarchy and can show
 several groups together. Selecting a parent includes its subgroups. Select All modules to clear
 the filter, or Without module for ungrouped objects. The search field above the table looks through

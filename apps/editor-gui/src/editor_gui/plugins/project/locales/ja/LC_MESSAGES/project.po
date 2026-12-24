@@ -6267,3 +6267,23 @@ msgstr[0] "そのうち{count}件は、Home Assistant、トンネル、建物の
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "インターフェースとの接続が切断されました。接続を復旧してから、もう一度お試しください。"
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "フラグ {flag} をオン: {count}件のグループ・オブジェクト"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "フラグ {flag} をオフ: {count}件のグループ・オブジェクト"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "優先を設定: {count}件のグループ・オブジェクト → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "優先をリセット: {count}件のグループ・オブジェクト"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "フラグがロックされているため、{count}件のグループ・オブジェクトを除外しました。"

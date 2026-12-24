@@ -6348,3 +6348,28 @@ msgstr[1] "{count} av dem används på annat håll, till exempel av Home Assista
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Anslutningen till gränssnittet bröts. Återställ den och försök igen."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Slå på flagga {flag} för {count} gruppobjekt"
+msgstr[1] "Slå på flagga {flag} för {count} gruppobjekt"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Slå av flagga {flag} för {count} gruppobjekt"
+msgstr[1] "Slå av flagga {flag} för {count} gruppobjekt"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Ange prioritet för {count} gruppobjekt till {value}"
+msgstr[1] "Ange prioritet för {count} gruppobjekt till {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Återställ prioritet för {count} gruppobjekt"
+msgstr[1] "Återställ prioritet för {count} gruppobjekt"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} gruppobjekt utelämnades eftersom dess flagga är låst."
+msgstr[1] "{count} gruppobjekt utelämnades eftersom deras flagga är låst."

@@ -6348,3 +6348,28 @@ msgstr[1] "{count} niistä on käytössä muualla, esimerkiksi Home Assistantiss
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Yhteys liitäntään katkesi. Palauta yhteys ja yritä uudelleen."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Ota merkki {flag} käyttöön: {count} ryhmäobjekti"
+msgstr[1] "Ota merkki {flag} käyttöön: {count} ryhmäobjektia"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Poista merkki {flag} käytöstä: {count} ryhmäobjekti"
+msgstr[1] "Poista merkki {flag} käytöstä: {count} ryhmäobjektia"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Aseta prioriteetti: {count} ryhmäobjekti → {value}"
+msgstr[1] "Aseta prioriteetti: {count} ryhmäobjektia → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Palauta prioriteetti: {count} ryhmäobjekti"
+msgstr[1] "Palauta prioriteetti: {count} ryhmäobjektia"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} ryhmäobjekti ohitettiin, koska sen merkki on lukittu."
+msgstr[1] "{count} ryhmäobjektia ohitettiin, koska niiden merkki on lukittu."

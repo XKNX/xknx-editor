@@ -1157,6 +1157,20 @@ def link_id_between(
     )
 
 
+def check_com_objects(device: Device, ref_ids: list[str]) -> None:
+    """Raise a ToolError unless ``ref_ids`` are group objects of the device that can be edited."""
+    if not ref_ids:
+        raise ToolError("pass com_object_ref_ids")
+    found = {ref: device.find_com_object(ref) for ref in ref_ids}
+    if unknown := [ref for ref, co in found.items() if co is None]:
+        raise ToolError(f"no com-objects {unknown} on device {device.node_id}")
+    if missing := [ref for ref, co in found.items() if co and co.db_id is None]:
+        raise ToolError(
+            f"com-objects {missing} are not instantiated in the project "
+            "(not linkable/editable)"
+        )
+
+
 def perform_unlink(project: ProjectService, link_id: int) -> None:
     """Remove a link; raises ValueError when there is none with this id. Shared by
     project_unlink_com_object and the batch op."""
@@ -4527,6 +4541,43 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_set)
 
     @tool("write")
+    def project_set_com_objects_flag(
+        com_object_ref_ids: list[str],
+        flag: Flag,
+        value: bool,
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, int]:
+        """Set one flag (as in project_set_com_object_flag) of several group objects of a device to
+        the same value in one undo step, as a click in one of the checked rows of the Group Objects
+        tab does. Identify the device by ``node_id`` OR ``device_address`` (an individual address
+        like "1.0.30"); pass exactly one. Pass ref_ids from project_list_com_objects for that
+        device; each must have linkable=true. Objects that have the value already are left out, and
+        so are those whose flag is locked. Either all others are changed or none: when one is
+        refused (the device is being programmed, its plug-in decides on the flags, a KNX Secure
+        table would be too small), the error tells why. Undoable with project_undo; program the
+        device to apply the change on the bus.
+        Returns {node_id, changed, locked}: how many were changed, and how many were left out as
+        their flag is locked."""
+        require_project(ctx)
+
+        def _set() -> dict[str, int]:
+            device = _require_device(node_id, device_address)
+            check_com_objects(device, com_object_ref_ids)
+            result = project.set_com_object_flags(
+                device, com_object_ref_ids, flag, value
+            )
+            if result.refused:
+                raise ToolError(result.refused)
+            return {
+                "node_id": device.node_id,
+                "changed": result.changed,
+                "locked": result.locked,
+            }
+
+        return ctx.run_locked(_set, timeout=_SLOW)
+
+    @tool("write")
     def project_set_parameter(
         value: str,
         parameter_ref_id: str | None = None,
@@ -5804,20 +5855,44 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_unlink)
 
     @tool("destructive")
-    def project_unlink_com_objects(assignment_ids: list[int]) -> dict[str, Any]:
-        """Remove several links between group objects and group addresses in one undo step, as
-        "Remove Links" on the selected objects of a group address does in the GUI. Pass
-        ``assignment_ids`` as project_unlink_com_object takes them (ids from
-        project_get_ga_assignments or project_get_com_object_links). Either all are removed or
-        none: when some cannot be (a device being programmed), the error names them and why.
-        Undoable with project_undo; program the affected devices to apply it on the bus. Returns
-        {removed_assignment_ids}; security_tables_too_small as for project_remove_device."""
+    def project_unlink_com_objects(
+        assignment_ids: list[int] | None = None,
+        com_object_ref_ids: list[str] | None = None,
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Remove several links between group objects and group addresses in one undo step. Pass
+        either ``assignment_ids`` as project_unlink_com_object takes them (ids from
+        project_get_ga_assignments or project_get_com_object_links), as "Remove Links" on the
+        selected objects of a group address does in the GUI, or ``com_object_ref_ids`` (ref_ids
+        from project_list_com_objects) of the device ``node_id`` OR ``device_address`` to remove
+        all links of these objects, as "Remove Links" in the Group Objects tab does. Either all are
+        removed or none: when some cannot be (a device being programmed), the error names them and
+        why. Undoable with project_undo; program the affected devices to apply it on the bus.
+        Returns {removed_assignment_ids}, empty when the objects have no links;
+        security_tables_too_small as for project_remove_device."""
         require_project(ctx)
+        by_object = (com_object_ref_ids, node_id, device_address)
+        if (assignment_ids is None) == all(v is None for v in by_object):
+            raise ToolError(
+                "pass assignment_ids, or com_object_ref_ids with their device"
+            )
 
         def _unlink() -> dict[str, Any]:
-            link_ids = list(dict.fromkeys(assignment_ids))
-            if not link_ids:
-                raise ToolError("pass assignment_ids")
+            if assignment_ids is None:
+                device = _require_device(node_id, device_address)
+                refs = com_object_ref_ids or []
+                check_com_objects(device, refs)
+                link_ids = [
+                    link.id
+                    for ref in dict.fromkeys(refs)
+                    if (co := device.find_com_object(ref)) and co.db_id is not None
+                    for link in project.get_links_for_com_object(co.db_id)
+                ]
+            else:
+                link_ids = list(dict.fromkeys(assignment_ids))
+                if not link_ids:
+                    raise ToolError("pass assignment_ids")
             unknown = [i for i in link_ids if not project.has_link(i)]
             if unknown:
                 raise ToolError(

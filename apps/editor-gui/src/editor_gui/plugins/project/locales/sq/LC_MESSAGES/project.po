@@ -6351,3 +6351,28 @@ msgstr[1] "{count} prej tyre përdoren diku tjetër, për shembull nga Home Assi
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Lidhja me ndërfaqen u ndërpre. Rivendoseni dhe provoni përsëri."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Aktivizo flamurin {flag}: {count} objekt grupi"
+msgstr[1] "Aktivizo flamurin {flag}: {count} objekte grupi"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Çaktivizo flamurin {flag}: {count} objekt grupi"
+msgstr[1] "Çaktivizo flamurin {flag}: {count} objekte grupi"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Cakto prioritetin: {count} objekt grupi → {value}"
+msgstr[1] "Cakto prioritetin: {count} objekte grupi → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Rivendos prioritetin: {count} objekt grupi"
+msgstr[1] "Rivendos prioritetin: {count} objekte grupi"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} objekt grupi u la jashtë, sepse flamuri i tij është i kyçur."
+msgstr[1] "{count} objekte grupi u lanë jashtë, sepse flamuri i tyre është i kyçur."

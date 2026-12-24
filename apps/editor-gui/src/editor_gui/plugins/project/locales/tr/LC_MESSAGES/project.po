@@ -6348,3 +6348,28 @@ msgstr[1] "Bunlardan {count} tanesi başka yerde, örneğin Home Assistant, bir 
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Arabirimle bağlantı kesildi. Bağlantıyı yeniden kurup tekrar deneyin."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "{flag} bayrağını aç: {count} grup nesnesi"
+msgstr[1] "{flag} bayrağını aç: {count} grup nesnesi"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "{flag} bayrağını kapat: {count} grup nesnesi"
+msgstr[1] "{flag} bayrağını kapat: {count} grup nesnesi"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Önceliği belirle: {count} grup nesnesi → {value}"
+msgstr[1] "Önceliği belirle: {count} grup nesnesi → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Önceliği sıfırla: {count} grup nesnesi"
+msgstr[1] "Önceliği sıfırla: {count} grup nesnesi"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} grup nesnesi, bayrağı kilitli olduğu için atlandı."
+msgstr[1] "{count} grup nesnesi, bayrakları kilitli olduğu için atlandı."
