@@ -9,6 +9,7 @@ from editor_gui.plugins.logger.service import LogRecord, log_text
 from editor_gui.plugins.logger.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
+from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import same_line_if_fits
@@ -81,6 +82,9 @@ def _level_name(level: str) -> str:
     }.get(level, level)
 
 
+# How much of an entry its tooltip shows; the copied log has all of it.
+_TOOLTIP_LENGTH = 4_000
+
 _LEVEL_RANK = {"debug": 0, "info": 1, "warning": 2, "error": 3, "critical": 4}
 # (label, minimum rank) options for the level filter dropdown. "Debug" (rank 0) is the lowest, so it
 # shows every record incl. the package traces; the levels above it hide progressively more.
@@ -141,10 +145,10 @@ class LogPanel:
         return [
             r
             for r in records
-            if fl in r.event.lower()
+            if fl in r.full_text.lower()
+            or fl in "".join(r.line_parts).lower()
             or fl in r.plugin.lower()
             or fl in r.level.lower()
-            or any(fl in v.lower() for v in r.payload.values())
         ]
 
     def _record_as_text(self, record: LogRecord) -> str:
@@ -259,12 +263,14 @@ class LogPanel:
         imgui.text_disabled(record.timestamp_str)
 
         imgui.table_set_column_index(2)
+        event, values = record.line_parts
         imgui.push_style_color(imgui.Col_.text, color)
-        imgui.text(record.event)
+        imgui.text_unformatted(event)
         imgui.pop_style_color()
-        if record.payload:
-            payload_str = "  " + "  ".join(
-                f"{k}={v}" for k, v in record.payload.items()
-            )
+        hovered = imgui.is_item_hovered()
+        if values:
             imgui.same_line(0, 0)
-            imgui.text_disabled(payload_str)
+            imgui.text_disabled(values)
+            hovered = hovered or imgui.is_item_hovered()
+        if hovered and record.shortened:
+            wrapped_tooltip(record.full_text[:_TOOLTIP_LENGTH])

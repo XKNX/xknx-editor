@@ -83,6 +83,7 @@ _ITEMS = Page(
                 Action("switch", "Switch", changes=False),
                 Action("identify", "Identify"),
                 Action("swap", "Swap", renumbers=True),
+                Action("forget", "Forget", confirm="Forget the lamp?"),
             ),
             apply=Action("write", "Write Levels"),
         ),
@@ -684,6 +685,43 @@ async def test_a_renumbering_action_forgets_what_the_rows_were(fake, row):
     assert not state.pages
 
 
+async def test_a_read_after_new_addresses_keeps_no_other_page(fake):
+    """MCP gave the lamps other addresses while the read waited, and no frame was drawn since."""
+    calls = []
+    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    target = device()
+    state = panel._state(target)
+    key = await _read_with_changes(panel, target, state, calls)
+    panel._lamps.changed(target.node_id, 1)
+    panel.start(target, "status", "Read")
+    await _finish(calls)
+    # The other channel has lamps of its own.
+    assert state.edits[key] and ("items", 0, None) in state.pages
+    panel.start(target, "status", "Read")
+    panel._lamps.changed(target.node_id, 0)
+    await _finish(calls)
+    assert list(state.pages) == [("status", 0, None)]
+    assert key not in state.edits and key not in state.selected
+    assert not state.outdated
+
+
+@pytest.mark.parametrize("action", ["identify", "write"])
+async def test_a_click_on_rows_shown_before_new_addresses_is_refused(fake, action):
+    """MCP gave the lamps other addresses between the last frame and the click."""
+    calls = []
+    panel = AbbIbusPanel(lambda *args: calls.append(args))
+    target = device()
+    state = panel._state(target)
+    key = await _read_with_changes(panel, target, state, calls)
+    panel._lamps.changed(target.node_id, 0)
+    row = "0" if action == "identify" else None
+    panel.start(target, "items", action, action=action, row=row)
+    with pytest.raises(ValueError, match="other addresses now"):
+        await _finish(calls)
+    assert not [call for call in fake.calls if call[0] == "run"]
+    assert key not in state.edits and not state.pages
+
+
 async def test_a_page_action_that_changes_the_device_drops_what_was_read(fake):
     calls = []
     panel = AbbIbusPanel(lambda *args: calls.append(args))
@@ -839,6 +877,19 @@ def test_a_file_without_descriptions_shows_why(lacking, monkeypatch, tmp_path):
     )
     assert missing_descriptions(lacking) is not None
     assert not (tmp_path / DESCRIPTIONS_FILE).exists()
+
+
+def test_a_damaged_file_does_not_end_the_tab(lacking, monkeypatch, tmp_path):
+    panel = AbbIbusPanel(lambda *args: None, _folder=lambda: tmp_path)
+
+    def damaged(path):
+        raise IndexError("no such section")
+
+    _load(monkeypatch, panel, device(), damaged)
+    assert panel._loading.failed and "no such section" in panel._loading.message
+    # Another file can be chosen.
+    _load(monkeypatch, panel, device(), lambda path: _files(lacking.definition))
+    assert missing_descriptions(lacking) is None
 
 
 def test_descriptions_of_other_devices_are_kept_but_named(

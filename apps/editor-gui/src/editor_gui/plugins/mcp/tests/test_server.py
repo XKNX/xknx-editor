@@ -2388,6 +2388,7 @@ async def test_programming_runs_in_the_operations_queue(
             "status": "programmed",
             "node_id": node_id,
             "scope": "PARAMETERS",
+            "operation_id": queued[0].operation_id,
         }
         outcome.update(result=DownloadResult(reset_unconfirmed=True))
         unloaded = await _data(
@@ -2397,6 +2398,7 @@ async def test_programming_runs_in_the_operations_queue(
             "status": "not_confirmed",
             "node_id": node_id,
             "scope": "UNLOAD_ALL",
+            "operation_id": queued[-1].operation_id,
         }
         assert queued.pop().scope is DownloadScope.UNLOAD_ALL
         outcome.update(result=None)

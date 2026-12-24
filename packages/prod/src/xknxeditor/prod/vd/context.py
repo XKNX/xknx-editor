@@ -6,10 +6,13 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from .ids import manufacturer_id
+from .left_out import LeftOut
 from .replacers import Replacer, byte_swapper, comfort_plugin, optimized_download
 from .text import culture_name, two_letter
 
 if TYPE_CHECKING:
+    from typing import Literal
+
     from .baggage import BaggageDoc
     from .database import Database, Row
     from .dump import Value
@@ -72,6 +75,10 @@ class Context:
     refids: dict[int, str]
     warnings: list[str]
     errors: list[str]
+    # each part left out, with the one of the errors that tells of it
+    left_out: list[tuple[str, LeftOut]]
+    # the programs products name but the package lacks, with the error: number in the database
+    missing_programs: dict[int, str]
     default_language: str
     manufacturer_languages: dict[str, str]
     ip_programs: set[str]
@@ -79,6 +86,7 @@ class Context:
     comfort_plugin: Replacer
     optimized_download: Replacer
     baggage_docs: list[BaggageDoc]
+    baggage_size: int  # bytes of the baggage files so far
     _groups: dict[tuple[str, str], dict[Value, list[Row]]]
     _primary_keys: dict[str, str | None]
     _texts: dict[int, list[TextAttr]] | None
@@ -89,6 +97,8 @@ class Context:
         self.refids = {}
         self.warnings = []
         self.errors = []
+        self.left_out = []
+        self.missing_programs = {}
         self.default_language = "en-US"
         self.manufacturer_languages = {}
         self.ip_programs = set()
@@ -97,9 +107,17 @@ class Context:
         self.optimized_download = optimized_download()
         # the baggages converted so far (programs move some to their manufacturer)
         self.baggage_docs = []
+        self.baggage_size = 0
         self._groups = {}
         self._primary_keys = {}
         self._texts = None
+
+    def leave_out(
+        self, kind: Literal["program", "file"], name: str, reason: str, message: str
+    ) -> None:
+        """Note that a program or file is missing in the result; ``message`` is the error."""
+        self.errors.append(message)
+        self.left_out.append((message, LeftOut(kind, name, reason)))
 
     # database access
 

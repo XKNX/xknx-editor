@@ -34,6 +34,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
         io_lock=None,
         download_generation=1,
         devices=[device],
+        unloaded_devices=[],
         path=None,
         working_path=None,
     )
@@ -67,6 +68,20 @@ def test_mcp_gets_the_missing_certificate_message_without_a_dialog(
     assert item is not None and item.state is OperationState.FAILED
     assert item.message == S.DEVICE_CERTIFICATE_REQUIRED
     ask.assert_not_called()
+
+
+@pytest.mark.parametrize(("origin", "button"), [(None, True), (ORIGIN_MCP, False)])
+def test_only_the_editor_has_the_user_press_the_button_for_an_unload(
+    origin: str | None, button: bool
+) -> None:
+    """Over MCP nobody is asked to: the address goes by serial number, or the device is switched
+    to programming mode."""
+    service, project, connection = _setup()
+    project.download_parts.return_value = PartialDownload(DownloadScope.UNLOAD_ALL)
+    connection.program_device.return_value = Future[Any]()
+    service.enqueue_program(7, DownloadScope.UNLOAD_ALL, origin=origin)
+    options = connection.program_device.call_args.kwargs
+    assert options["in_programming_mode"] is button
 
 
 def test_the_filter_table_recorded_is_the_one_written() -> None:

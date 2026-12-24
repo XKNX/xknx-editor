@@ -2989,9 +2989,6 @@ msgstr "Tallenna tilanne"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Tallennetaanko lähdön nykyinen asento valituksi asennoksi?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Tallennetaanko lähdön nykyinen asento tilanteeseen?"
-
 msgid "Subline"
 msgstr "Alalinja"
 
@@ -3127,6 +3124,12 @@ msgstr "Testaa lähettimen sijainti"
 msgid "Text (*.txt)"
 msgstr "Teksti (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "DALI-laitteilla voi nyt olla eri osoitteet. Lue sivu uudelleen."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Liitäntälaite saa valitun osoitteen. Liitäntälaite, jolla on jo tämä osoite, saa valitun laitteen vanhan osoitteen. Vaihdetaanko osoitteet?"
+
 msgid "The ECG is not on the output"
 msgstr "Liitäntälaite ei ole lähdöllä"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanavaa ei käytetä"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanavat on yhdistetty kaksoispumpulle: kanava A näyttää molemmat pumput"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Nykyinen tila korvaa tilanteelle tallennetut arvot. Tallennetaanko tilanne?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Laite muuttui projektissa toiminnon odottaessa. Yritä uudelleen."
@@ -3198,6 +3204,12 @@ msgstr "Ryhmä ei valvo energiaa"
 
 msgid "The input is not used"
 msgstr "Tuloa ei käytetä"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Lähtö kalibroidaan keinovalolle, mikä korvaa tallennetun kalibroinnin. Jatketaanko?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Lähtö kalibroidaan päivänvalolle, mikä korvaa tallennetun kalibroinnin. Jatketaanko?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Lähtö ei ole sälekaihdin- tai rullakaihdinlähtö"

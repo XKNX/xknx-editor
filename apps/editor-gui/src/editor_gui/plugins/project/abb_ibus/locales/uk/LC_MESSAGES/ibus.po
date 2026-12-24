@@ -2989,9 +2989,6 @@ msgstr "Зберегти сцену"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Зберегти поточне положення виходу як вибране положення?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Зберегти поточне положення виходу в сцені?"
-
 msgid "Subline"
 msgstr "Підлінія"
 
@@ -3127,6 +3124,12 @@ msgstr "Перевірити положення передавача"
 msgid "Text (*.txt)"
 msgstr "Текст (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Пристрої DALI тепер можуть мати інші адреси. Прочитайте сторінку знову."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "ЕПРА отримає обрану адресу. ЕПРА, який уже має цю адресу, отримає попередню адресу виділеного. Поміняти адреси?"
+
 msgid "The ECG is not on the output"
 msgstr "ЕПРА відсутній на виході"
 
@@ -3147,6 +3150,9 @@ msgstr "Канал не використовується"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Канали об'єднано для здвоєного насоса: канал A показує обидва насоси"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Поточний стан замінить те, що збережено для сцени. Зберегти сцену?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Пристрій було змінено в проєкті, поки операція очікувала. Спробуйте ще раз."
@@ -3198,6 +3204,12 @@ msgstr "Група не контролює енергію"
 
 msgid "The input is not used"
 msgstr "Вхід не використовується"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Вихід буде відкалібровано для штучного світла, це замінить збережене калібрування. Продовжити?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Вихід буде відкалібровано для денного світла, це замінить збережене калібрування. Продовжити?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Вихід не є виходом жалюзі або рольставень"

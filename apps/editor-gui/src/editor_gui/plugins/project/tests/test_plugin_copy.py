@@ -1630,6 +1630,7 @@ def test_the_user_is_told_what_a_copy_does_not_have(
     plugin: Any = object.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(project=proj, tell_refused=told.append)
     plugin._device_config_clipboard = proj.copy_device_config(source)
+    plugin._topology_panel = SimpleNamespace(marked_with=lambda node: (node,))
     segment = proj.device_segments()[source]
     message = "Not copied: Plugin data Secret (1.1.1 Source)"
 

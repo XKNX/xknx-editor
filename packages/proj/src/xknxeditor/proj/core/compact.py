@@ -23,6 +23,8 @@ from xknxeditor.proj.core.product_prune import (
     STEP_VACUUM,
     ProductPruneReport,
     ProgressCallback,
+    combine_reports,
+    product_blob_ids,
     prune_product_blob,
 )
 from xknxeditor.proj.db import ProjectWriteError
@@ -33,6 +35,17 @@ logger = logging.getLogger(__name__)
 
 class CompactCancelled(Exception):
     """The compaction was cancelled before anything was written."""
+
+
+class CompactChanged(Exception):
+    """The project was changed since it was analysed, so more would be removed than the analysis
+    named. Nothing was written; ``analysis`` is what would be removed now."""
+
+    def __init__(self, analysis: CompactResult) -> None:
+        super().__init__(
+            "the project was changed since it was analysed; nothing was removed"
+        )
+        self.analysis = analysis
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,23 +102,6 @@ def used_product_ids(session: Session) -> UsedProductIds:
     )
 
 
-def _combined(a: ProductPruneReport, b: ProductPruneReport) -> ProductPruneReport:
-    """One report of what two prunes removed."""
-    return ProductPruneReport(
-        application_programs=a.application_programs + b.application_programs,
-        hardware=a.hardware + b.hardware,
-        products=a.products + b.products,
-        catalog_items=a.catalog_items + b.catalog_items,
-        baggages=a.baggages + b.baggages,
-        manufacturers=a.manufacturers + b.manufacturers,
-        removed_members=a.removed_members + b.removed_members,
-        changed_members=a.changed_members + b.changed_members,
-        names={**a.names, **b.names},
-        size_before=a.size_before + b.size_before,
-        size_after=a.size_after + b.size_after,
-    )
-
-
 def _pruned(
     session: Session, progress: ProgressCallback | None, *, apply: bool
 ) -> tuple[Project, bytes | None, ProductPruneReport]:
@@ -120,10 +116,10 @@ def _pruned(
     used = used_product_ids(session)
     if progress is not None:
         progress(STEP_DEVICES, 1, 1)
-    rows = prune_rows(session, used.hardware2programs, apply=apply)
+    rows, kept = prune_rows(session, used.hardware2programs, apply=apply)
     blob = project.imported_product_members
     if not blob:
-        return project, None, rows
+        return project, None, rows.without(kept)
     new_blob, report = prune_product_blob(
         blob,
         used.products,
@@ -132,7 +128,10 @@ def _pruned(
         progress=progress,
     )
     new = None if report.nothing_removed else new_blob
-    return project, new, _combined(report, rows)
+    # Only what is in neither afterwards is gone.
+    if not rows.nothing_removed:
+        kept |= product_blob_ids(new_blob)
+    return project, new, combine_reports(report, rows).without(kept)
 
 
 def _free_bytes(session: Session) -> int:
@@ -141,15 +140,21 @@ def _free_bytes(session: Session) -> int:
     return int(pages) * int(size)
 
 
+def _estimate(
+    session: Session, path: Path, report: ProductPruneReport
+) -> CompactResult:
+    before = path.stat().st_size
+    saved = report.size_before - report.size_after + _free_bytes(session)
+    return CompactResult(report, before, max(0, before - saved), applied=False)
+
+
 def analyse_compaction(
     session: Session, path: Path, progress: ProgressCallback | None = None
 ) -> CompactResult:
     """Report what :func:`compact_project` would remove, without changing anything."""
     project, _blob, report = _pruned(session, progress, apply=False)
     session.expire(project, ["imported_product_members"])
-    before = path.stat().st_size
-    saved = report.size_before - report.size_after + _free_bytes(session)
-    return CompactResult(report, before, max(0, before - saved), applied=False)
+    return _estimate(session, path, report)
 
 
 def compact_project(
@@ -158,11 +163,14 @@ def compact_project(
     path: Path,
     progress: ProgressCallback | None = None,
     cancelled: Callable[[], bool] | None = None,
+    expected: ProductPruneReport | None = None,
 ) -> CompactResult:
     """Remove unused stored product data and ``VACUUM`` the project file.
 
     ``cancelled`` is polled at every analysis step and before the first write; when it returns true
-    the project is left unchanged and :class:`CompactCancelled` is raised."""
+    the project is left unchanged and :class:`CompactCancelled` is raised. ``expected`` is the
+    report the user agreed to: when anything it does not name would be removed,
+    :class:`CompactChanged` is raised instead. Whatever is raised, the project has all its data."""
 
     def step(name: str, done: int, total: int) -> None:
         if cancelled is not None and cancelled():
@@ -174,14 +182,18 @@ def compact_project(
     before = path.stat().st_size
     try:
         project, new_blob, report = _pruned(session, step, apply=True)
+        if expected is not None and not report.named() <= expected.named():
+            session.rollback()
+            raise CompactChanged(_estimate(session, path, report))
         step(STEP_STORE, 0, 1)
-    except CompactCancelled:
+        if new_blob is not None:
+            project.imported_product_members = new_blob
+        session.commit()
+    except BaseException:
+        # Also rows only marked as deleted so far, which the next edit would delete.
         session.rollback()
         session.expire_all()
         raise
-    if new_blob is not None:
-        project.imported_product_members = new_blob
-    session.commit()
     if progress is not None:
         progress(STEP_STORE, 1, 1)
         progress(STEP_VACUUM, 0, 1)
@@ -189,6 +201,8 @@ def compact_project(
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
             conn.exec_driver_sql("VACUUM")
     except ProjectWriteError as error:
+        if report.nothing_removed:
+            raise  # nothing was done at all
         # The unused data is removed already. The file reuses the space, or shrinks next time.
         logger.warning("the project file was not shrunk: %s", error.__cause__)
     if progress is not None:

@@ -13,6 +13,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui import running_tasks
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
@@ -189,10 +190,10 @@ def downloads(editor: Editor, monkeypatch: pytest.MonkeyPatch) -> list[Any]:
     """The downloads started, which run when the test calls them. The product is not local yet."""
     started: list[Any] = []
 
-    def thread(target: Any, args: tuple[Any, ...], daemon: bool) -> Any:
-        return SimpleNamespace(start=lambda: started.append(lambda: target(*args)))
+    def thread(target: Any, **_options: Any) -> Any:
+        return SimpleNamespace(start=lambda: started.append(target))
 
-    monkeypatch.setattr(panel_module, "threading", SimpleNamespace(Thread=thread))
+    monkeypatch.setattr(running_tasks, "threading", SimpleNamespace(Thread=thread))
     for product in editor.catalog.get_products():
         editor.catalog.delete_product(
             product.product_ref_id, product.hardware2program_ref_id

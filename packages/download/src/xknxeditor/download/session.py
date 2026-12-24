@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 
 from xknx.exceptions import ManagementConnectionError
 
+from .log_text import payload_text
+
 if TYPE_CHECKING:
     from xknx import XKNX
     from xknx.management.management import P2PConnection
@@ -38,7 +40,7 @@ class XknxBusConnection:
         telegram = await self._connection.request(payload)
         if expected is not None and not isinstance(telegram.payload, expected):
             raise ManagementConnectionError(
-                f"Received unexpected telegram: {telegram.payload}"
+                f"Received unexpected telegram: {payload_text(telegram.payload)}"
             )
         return telegram
 

@@ -15,6 +15,7 @@ are also anonymous, so the GUI can browse and download products without a MyKnx 
 
 from __future__ import annotations
 
+import http.client
 import io
 import json
 import re
@@ -23,6 +24,7 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -31,6 +33,7 @@ from typing import TypeGuard, cast
 
 from editor_gui.languages import culture, ui_cultures
 from editor_gui.plugins.catalog.search_words import search_words, squash
+from xknxeditor.proj.core.whole_file import write_whole
 
 DEFAULT_BASE_URL = "https://onlinecatalog.knx.org"
 MASTER_DATA_URL = "https://update.knx.org/data/XML/project-23/knx_master.xml"
@@ -44,6 +47,8 @@ _INDEX_SAVE_EVERY = (
     10  # persist the growing index every N manufacturers, for resumability
 )
 _TIMEOUT_SECONDS = 30.0
+# More than any index or product: an answer that does not end does not fill the memory.
+_RESPONSE_LIMIT = 512 * 1024 * 1024
 
 
 def download_languages(locale: str) -> list[str]:
@@ -213,6 +218,8 @@ class OnlineIndexStatus:
     manufacturers: int
     products: int
     fetched_at: str | None
+    # Manufacturers the last refresh could not fetch; what the cache has of them is kept.
+    failed: int = 0
 
 
 def _local_name(tag: object) -> str:
@@ -220,14 +227,25 @@ def _local_name(tag: object) -> str:
     return str(tag).rsplit("}", 1)[-1]
 
 
+def _xml_root(xml_bytes: bytes, what: str) -> ET.Element:
+    """The root of an XML answer, which may also be a web page or cut off."""
+    try:
+        return ET.fromstring(xml_bytes)
+    except (ET.ParseError, ValueError, LookupError) as exc:  # also an unknown encoding
+        raise OnlineCatalogError(f"{what} is not valid XML: {exc}") from exc
+
+
 def parse_manufacturer_ids(xml_bytes: bytes) -> list[int]:
     """Parse the ``Download/Manufacturers`` XML into a sorted list of manufacturer ids."""
-    root = ET.fromstring(xml_bytes)
-    ids = [
-        int(cast(str, e.text))
-        for e in root
-        if _local_name(e.tag) == "unsignedShort" and (e.text or "").strip()
-    ]
+    root = _xml_root(xml_bytes, "manufacturer list")
+    try:
+        ids = [
+            int(cast(str, e.text))
+            for e in root
+            if _local_name(e.tag) == "unsignedShort" and (e.text or "").strip()
+        ]
+    except ValueError as exc:
+        raise OnlineCatalogError(f"manufacturer list is damaged: {exc}") from exc
     if not ids:
         raise OnlineCatalogError("manufacturer list is empty")
     return sorted(ids)
@@ -235,7 +253,7 @@ def parse_manufacturer_ids(xml_bytes: bytes) -> list[int]:
 
 def parse_manufacturer_names(xml_bytes: bytes) -> dict[int, str]:
     """Parse ``knx_master.xml`` into ``{manufacturer_id: name}``."""
-    root = ET.fromstring(xml_bytes)
+    root = _xml_root(xml_bytes, "master data")
     names: dict[int, str] = {}
     for element in root.iter():
         if _local_name(element.tag) != "Manufacturer":
@@ -271,7 +289,12 @@ def _unwrap_products_knxprod(response: bytes) -> bytes:
                 None,
             )
             if inner is not None:
-                return zf.read(inner)
+                try:
+                    return zf.read(inner)
+                except (zipfile.BadZipFile, zlib.error, EOFError) as exc:
+                    raise OnlineCatalogError(
+                        f"the downloaded product file is damaged: {exc}"
+                    ) from exc
     except zipfile.BadZipFile:
         pass  # not a ZIP at all -> let the caller's import surface a clear error
     return response
@@ -289,36 +312,50 @@ def _http_error_detail(exc: urllib.error.HTTPError) -> str:
 
 
 def _http_get(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": _USER_AGENT})
-    try:
-        with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
-            return response.read()
-    except urllib.error.HTTPError as exc:
-        raise OnlineCatalogError(
-            f"{url}: {exc.code} {exc.reason}{_http_error_detail(exc)}"
-        ) from exc
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        reason = getattr(exc, "reason", None) or exc
-        raise OnlineCatalogError(f"{url}: {reason}") from exc
+    return _http_send(urllib.request.Request(url, headers={"User-Agent": _USER_AGENT}))
 
 
 def _http_post(url: str, body: bytes, content_type: str = "application/json") -> bytes:
-    request = urllib.request.Request(
-        url,
-        data=body,
-        headers={"User-Agent": _USER_AGENT, "Content-Type": content_type},
-        method="POST",
+    return _http_send(
+        urllib.request.Request(
+            url,
+            data=body,
+            headers={"User-Agent": _USER_AGENT, "Content-Type": content_type},
+            method="POST",
+        )
     )
+
+
+def _http_send(request: urllib.request.Request) -> bytes:
+    """The complete answer to ``request``; every failure is an :class:`OnlineCatalogError`."""
+    url = request.full_url
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
-            return response.read()
+            return _read_whole(url, response)
     except urllib.error.HTTPError as exc:
         raise OnlineCatalogHTTPError(
             f"{url}: {exc.code} {exc.reason}{_http_error_detail(exc)}", exc.code
         ) from exc
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+    # An answer that is cut off or no HTTP is an HTTPException, which is no OSError.
+    except (OSError, http.client.HTTPException) as exc:
         reason = getattr(exc, "reason", None) or exc
         raise OnlineCatalogError(f"{url}: {reason}") from exc
+
+
+def _read_whole(url: str, response: http.client.HTTPResponse) -> bytes:
+    """The body of ``response``, refused when it is larger than the limit or cut off."""
+    # With a size, read() returns what there is of an answer that is cut off, without an error.
+    announced = response.length
+    data = bytearray()
+    while chunk := response.read(1024 * 1024):
+        data += chunk
+        if len(data) > _RESPONSE_LIMIT:
+            raise OnlineCatalogError(
+                f"{url}: the answer is larger than {_RESPONSE_LIMIT} bytes"
+            )
+    if announced is not None and len(data) < announced:
+        raise http.client.IncompleteRead(bytes(data), announced - len(data))
+    return bytes(data)
 
 
 def _is_dict(value: object) -> TypeGuard[dict[str, object]]:
@@ -332,6 +369,26 @@ def _ci_get(d: dict[str, object], key: str) -> object:
         if k.lower() == key.lower():
             return v
     return None
+
+
+def _ci_list(d: dict[str, object], key: str) -> list[object]:
+    """The list under ``key`` (see :func:`_ci_get`); empty when there is none."""
+    value = _ci_get(d, key)
+    return cast(list[object], value) if isinstance(value, list) else []
+
+
+def _index_data(index_bytes: bytes) -> dict[str, object]:
+    """The JSON object of a ``Download/Index/{mfr}`` response. Anything else, such as an error
+    message, is refused: it is not a manufacturer without products."""
+    try:
+        data: object = json.loads(index_bytes)
+    except ValueError as exc:
+        raise OnlineCatalogError(f"index is not valid JSON: {exc}") from exc
+    if not _is_dict(data) or not {"entries", "manufacturerid"} & {
+        key.lower() for key in data
+    }:
+        raise OnlineCatalogError("the answer is not a product index")
+    return data
 
 
 def _application_identifier(app_ident: object) -> tuple[int, int, int] | None:
@@ -381,7 +438,7 @@ def _section_paths(
         if not (isinstance(section_id, str) and section_id):
             return
         translations: list[tuple[str, str]] = []
-        for translation in cast(Iterable[object], _ci_get(raw, "Translations") or []):
+        for translation in _ci_list(raw, "Translations"):
             if _is_dict(translation):
                 language = _ci_get(translation, "Language")
                 text = _ci_get(translation, "Text")
@@ -394,26 +451,20 @@ def _section_paths(
             translations=tuple(translations),
         )
         path = (*above, section)
-        for entry_id in cast(
-            Iterable[object], _ci_get(raw, "IndexFileEntrieIds") or []
-        ):
+        for entry_id in _ci_list(raw, "IndexFileEntrieIds"):
             if isinstance(entry_id, str):
                 paths.setdefault(entry_id, path)
-        for child in cast(Iterable[object], _ci_get(raw, "ChildSections") or []):
+        for child in _ci_list(raw, "ChildSections"):
             walk(child, path)
 
-    for raw in cast(Iterable[object], _ci_get(data, "Sections") or []):
+    for raw in _ci_list(data, "Sections"):
         walk(raw, ())
     return paths
 
 
 def parse_markets(index_bytes: bytes) -> list[OnlineMarket]:
     """The markets a ``Download/Index/{mfr}`` response lists, with their translated names."""
-    try:
-        data = json.loads(index_bytes)
-    except ValueError as exc:
-        raise OnlineCatalogError(f"index is not valid JSON: {exc}") from exc
-    markets = _ci_get(data, "Markets") if _is_dict(data) else None
+    markets = _ci_get(_index_data(index_bytes), "Markets")
     found: list[OnlineMarket] = []
     for market in cast(list[object], markets) if isinstance(markets, list) else []:
         if not _is_dict(market):
@@ -487,24 +538,19 @@ def parse_catalog_items(index_bytes: bytes) -> list[OnlineCatalogItem]:
     localizes it to the preferred product language (:meth:`OnlineCatalogItem.name_in`). Sorted by
     default display name.
     """
-    try:
-        data = json.loads(index_bytes)
-    except ValueError as exc:
-        raise OnlineCatalogError(f"index is not valid JSON: {exc}") from exc
-
+    data = _index_data(index_bytes)
     mfr_id = 0
-    if _is_dict(data):
-        raw_mid = _ci_get(data, "ManufacturerId")
-        if isinstance(raw_mid, int):
-            mfr_id = raw_mid
-        elif isinstance(raw_mid, str) and raw_mid.strip().lstrip("-").isdigit():
-            mfr_id = int(raw_mid)
-    mfr_name = str(_ci_get(data, "ManufacturerName") or "") if _is_dict(data) else ""
+    raw_mid = _ci_get(data, "ManufacturerId")
+    if isinstance(raw_mid, int):
+        mfr_id = raw_mid
+    elif isinstance(raw_mid, str) and raw_mid.strip().lstrip("-").isdigit():
+        mfr_id = int(raw_mid)
+    mfr_name = str(_ci_get(data, "ManufacturerName") or "")
 
-    entries = _ci_get(data, "Entries") if _is_dict(data) else None
-    sections = _section_paths(data) if _is_dict(data) else {}
-    in_market = _market_catalog_ids(data) if _is_dict(data) else None
-    markets = _markets_by_item(data) if _is_dict(data) else None
+    entries = _ci_get(data, "Entries")
+    sections = _section_paths(data)
+    in_market = _market_catalog_ids(data)
+    markets = _markets_by_item(data)
     items: list[OnlineCatalogItem] = []
     if isinstance(entries, list):
         for entry in cast(list[object], entries):
@@ -666,6 +712,11 @@ def _item_from_dict(d: dict[str, object]) -> OnlineCatalogItem:
     )
 
 
+def _json_bytes(value: object) -> bytes:
+    # A lone surrogate, which JSON can carry, is not UTF-8.
+    return json.dumps(value, ensure_ascii=False).encode("utf-8", "replace")
+
+
 def search_index(
     index: dict[int, list[OnlineCatalogItem]],
     query: str,
@@ -755,19 +806,16 @@ class OnlineCatalogClient:
     def _load_cache(self) -> list[OnlineManufacturer] | None:
         try:
             raw = json.loads(self._cache_path.read_text(encoding="utf-8"))
-            return [OnlineManufacturer(item["id"], item["name"]) for item in raw]
-        except (OSError, ValueError, KeyError):
-            return None
+            return [OnlineManufacturer(int(m["id"]), str(m["name"])) for m in raw]
+        except (OSError, ValueError, KeyError, TypeError):
+            return None  # damaged: replaced by the next refresh
 
     def _save_cache(self, manufacturers: list[OnlineManufacturer]) -> None:
         try:
             self._cache_path.parent.mkdir(parents=True, exist_ok=True)
-            self._cache_path.write_text(
-                json.dumps(
-                    [{"id": m.id, "name": m.name} for m in manufacturers],
-                    ensure_ascii=False,
-                ),
-                encoding="utf-8",
+            write_whole(
+                self._cache_path,
+                _json_bytes([{"id": m.id, "name": m.name} for m in manufacturers]),
             )
         except OSError:
             pass  # a missing cache only costs a re-download, never a failure
@@ -828,11 +876,11 @@ class OnlineCatalogClient:
         if local:
             try:
                 return parse_manufacturer_names(local)
-            except (OnlineCatalogError, ET.ParseError):
+            except OnlineCatalogError:
                 pass
         try:
             return parse_manufacturer_names(_http_get(MASTER_DATA_URL))
-        except (OnlineCatalogError, ET.ParseError):
+        except OnlineCatalogError:
             cached = self._load_cache()
             if not cached:
                 raise
@@ -864,7 +912,11 @@ class OnlineCatalogClient:
         """Build/refresh the full product index. Resumable: unless ``force``, manufacturers already
         in the cache are skipped, so an aborted build continues where it stopped; those cached
         without their markets are fetched again. Persists every few manufacturers so a cancel
-        keeps its progress. ``should_cancel`` stops the loop early."""
+        keeps its progress. ``should_cancel`` stops the loop early.
+
+        A manufacturer that cannot be fetched keeps what the cache has of it and counts as
+        ``failed``; when nothing could be fetched and nothing is cached, the last error is
+        raised."""
         ids = parse_manufacturer_ids(
             _http_get(f"{self._base_url}/Download/Manufacturers")
         )
@@ -874,33 +926,47 @@ class OnlineCatalogClient:
                 self._index_loaded = True
             index: dict[int, list[OnlineCatalogItem]] = dict(self._index or {})
             markets: dict[str, OnlineMarket] = dict(self._markets or {})
-        if force:
-            index, markets = {}, {}
         total = len(ids)
         since_save = 0
+        fetched = failed = 0
+        canceled = False
+        error: OnlineCatalogError | None = None
         for done, mid in enumerate(ids, start=1):
             if should_cancel is not None and should_cancel():
+                canceled = True
                 break
-            if mid not in index or any(i.markets is None for i in index[mid]):
+            if force or mid not in index or any(i.markets is None for i in index[mid]):
                 try:
                     data = self.download_index(mid)
                     index[mid] = parse_catalog_items(data)
                     markets.update((m.id, m) for m in parse_markets(data))
-                except OnlineCatalogError:
+                except OnlineCatalogError as exc:
+                    failed += 1
+                    error = exc
                     # Transient error: leave this manufacturer uncached so a later (resumable)
                     # build retries it, instead of caching [] and skipping it forever.
                     if progress_cb is not None:
                         progress_cb(done, total)
                     continue
+                fetched += 1
                 since_save += 1
                 if since_save >= _INDEX_SAVE_EVERY:
                     self._publish_index(index, markets)
                     since_save = 0
             if progress_cb is not None:
                 progress_cb(done, total)
-        self._publish_index(index, markets)
+        if error is not None and not index:
+            raise error
+        if force and not canceled:
+            index = {mid: items for mid, items in index.items() if mid in ids}
+        # Without anything new the cache stays as old as it is.
+        if fetched or not failed:
+            self._publish_index(index, markets)
         return OnlineIndexStatus(
-            len(index), sum(len(v) for v in index.values()), self._index_fetched_at
+            len(index),
+            sum(len(v) for v in index.values()),
+            self._index_fetched_at,
+            failed,
         )
 
     def _publish_index(
@@ -942,9 +1008,10 @@ class OnlineCatalogClient:
                 for mid, items in entries.items()
             }
             markets = _markets_from_cache(raw.get("markets"))
-            return index, raw.get("fetched_at"), markets
-        except (OSError, ValueError, KeyError, TypeError):
-            return None, None, None
+            fetched_at = raw.get("fetched_at")
+            return index, fetched_at if isinstance(fetched_at, str) else None, markets
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return None, None, None  # damaged: replaced by the next refresh
 
     def _save_index(
         self,
@@ -967,8 +1034,6 @@ class OnlineCatalogClient:
                     mid: {"name": m.name, "tr": [list(pair) for pair in m.translations]}
                     for mid, m in markets.items()
                 }
-            self._index_path.write_text(
-                json.dumps(payload, ensure_ascii=False), encoding="utf-8"
-            )
+            write_whole(self._index_path, _json_bytes(payload))
         except OSError:
             pass  # a missing cache only costs a re-download, never a failure

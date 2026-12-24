@@ -238,6 +238,9 @@ class CatalogWindow:
         monkeypatch.setattr(
             panel_module, "threading", SimpleNamespace(Thread=self._thread)
         )
+        monkeypatch.setattr(
+            panel_module, "running_tasks", SimpleNamespace(start=self._task)
+        )
         self.texts: list[str] = []
         self.rows: list[str] = []
         self._places: dict[str, tuple[float, float]] = {}
@@ -253,6 +256,10 @@ class CatalogWindow:
         return SimpleNamespace(
             start=lambda: self._workers.append(lambda: target(*args))
         )
+
+    def _task(self, _label: str, work: Callable[[], None], **_kwargs: Any) -> Any:
+        self._workers.append(work)
+        return SimpleNamespace(is_alive=lambda: work in self._workers)
 
     def _save_file(self, _title: str, name: str, _filters: list[str]) -> _SaveDialog:
         self.suggested = name

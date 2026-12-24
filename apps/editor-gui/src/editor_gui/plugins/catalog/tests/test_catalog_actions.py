@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui import running_tasks
 from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog import online_catalog
 from editor_gui.plugins.catalog.online_catalog import (
@@ -69,9 +70,8 @@ def test_confirm_delete_and_fetch_missing_application(
         )
     )
     shown: list[str] = []
-    monkeypatch.setattr(
-        panel_module, "threading", SimpleNamespace(Thread=_InlineThread)
-    )
+    for module in (panel_module, running_tasks):
+        monkeypatch.setattr(module, "threading", SimpleNamespace(Thread=_InlineThread))
     monkeypatch.setattr(imgui, "text_wrapped", shown.append)
 
     def frame() -> None:
@@ -132,9 +132,8 @@ def test_refresh_updates_the_current_search_and_double_click_imports_without_a_p
     plugin = CatalogPlugin(
         PluginAPI(API_VERSION, project, catalog, ConnectionService(), LogService())
     )
-    monkeypatch.setattr(
-        panel_module, "threading", SimpleNamespace(Thread=_InlineThread)
-    )
+    for module in (panel_module, running_tasks):
+        monkeypatch.setattr(module, "threading", SimpleNamespace(Thread=_InlineThread))
 
     def get(url: str) -> bytes:
         if url.endswith("/Manufacturers"):

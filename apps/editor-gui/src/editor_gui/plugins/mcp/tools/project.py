@@ -3,7 +3,8 @@
 """Project editing tools: lifecycle, reads, mutations, undo/redo, export.
 
 Every tool body runs on the imgui main thread via ``ctx.run_on_ui`` because the project/catalog
-services are not thread-safe (see :mod:`editor_gui.plugins.mcp.context`).
+services are not thread-safe (see :mod:`editor_gui.plugins.mcp.context`). The .knxproj exports only
+copy the project there and work on the copy.
 
 ID conventions: ``node_id`` (int, from project_list_devices) identifies a device; a com-object is
 addressed by ``(node_id, com_object_ref_id)`` where ``com_object_ref_id`` is the ``ref_id`` from
@@ -15,9 +16,10 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection
+import threading
+from collections.abc import Callable, Collection, Generator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
-from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
@@ -25,21 +27,30 @@ from fastmcp.exceptions import ToolError
 from pydantic import Field
 from sqlalchemy.exc import SQLAlchemyError
 
+from editor_gui import running_tasks
 from editor_gui.device import (
-    collect_ui_parameters as _collect_ui_parameters,
-)
-from editor_gui.device import (
+    UnloadedDevice,
     com_object_display_name,
     com_object_search_texts,
     object_size_text,
 )
+from editor_gui.device import (
+    collect_ui_parameters as _collect_ui_parameters,
+)
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.dpt_formats import cached_master_names
+from editor_gui.export_snapshot import (
+    ExportSnapshot,
+    OtherProjectOpen,
+    capture_export,
+)
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
+from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import (
     McpContext,
+    ProjectBusyError,
     change_project,
     make_tool,
     require_project,
@@ -82,11 +93,11 @@ PLUGIN_PARAMETERS_ERROR = (
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from editor_gui.device import ComObject, Device, UnloadedDevice
+    from editor_gui.device import ComObject, Device
     from editor_gui.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
-    from xknxeditor.proj import CompactResult
+    from xknxeditor.proj import CompactResult, ExportInputs
 
 # Slow, file/parse-heavy operations get a generous main-thread budget (they briefly hold the frame).
 _SLOW = 300.0
@@ -354,6 +365,12 @@ def _bus_interface_change(
     return found, ids
 
 
+def unsecured_ids(unsecured: Collection[int]) -> dict[str, list[int]]:
+    """The part of a result naming the group addresses an edit put in the clear (see
+    ``ProjectService.noticing_unsecured``); empty without one."""
+    return {"unsecured_group_address_ids": sorted(unsecured)} if unsecured else {}
+
+
 def change_bus_interface(
     project: ProjectService,
     device: Device,
@@ -366,9 +383,10 @@ def change_bus_interface(
     addresses, as for :func:`_bus_interface_change`."""
     found, ids = _bus_interface_change(project, device, interface, action, **named)
     ref_id = found.ref_id
-    marked = project.change_bus_interface_group_addresses(
-        device.node_id, ref_id, **{action: ids}
-    )
+    with project.noticing_unsecured() as unsecured:
+        marked = project.change_bus_interface_group_addresses(
+            device.node_id, ref_id, **{action: ids}
+        )
     updated = next(
         i for i in project.bus_interfaces(device.node_id) if i.ref_id == ref_id
     )
@@ -377,6 +395,7 @@ def change_bus_interface(
         "changed": marked is not None,
         "needs_download": sorted(marked or ()),
         "bus_interface": bus_interface_dict(updated),
+        **unsecured_ids(unsecured),
     }
 
 
@@ -997,7 +1016,8 @@ def perform_link(
 ) -> dict[str, Any] | None:
     """Create a com-object -> group-address link and build a feedback result: idempotent dedup
     (``already_linked``, no duplicate row), ``dpt_mismatch`` and ``replaced_sending_group_address_ids``
-    (see :func:`_link_annotations`), and ``hidden: true`` when the device's parameters hide the
+    (see :func:`_link_annotations`), ``unsecured_group_address_ids`` (the group addresses the link
+    put in the clear), and ``hidden: true`` when the device's parameters hide the
     com-object (see :func:`com_object_hidden`). ``co`` is the resolved com-object (``db_id`` set).
     ``is_sending`` True makes the link the object's sending one; the object's first link always
     is. Raises ValueError with the reason when KNX Secure does not allow the link; returns None
@@ -1036,13 +1056,15 @@ def perform_link(
             **annotations,
         }
     reasons: list[str] = []
-    link_id = project.link_com_object_to_ga(
-        co.db_id, group_address_id, is_sending, on_refused=reasons.append
-    )
+    with project.noticing_unsecured() as unsecured:
+        link_id = project.link_com_object_to_ga(
+            co.db_id, group_address_id, is_sending, on_refused=reasons.append
+        )
     if link_id is None:
         if reasons:
             raise ValueError(reasons[0])
         return None
+    annotations.update(unsecured_ids(unsecured))
     return {
         **base,
         "link_id": link_id,
@@ -1945,8 +1967,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (36 characters, groups separated by "-"). A device with the certificate's serial number is
         then commissioned securely with it. With ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30") the certificate is for that device: one without a serial number
-        takes the certificate's, one with another is refused. Needs a password-protected
-        project."""
+        takes the certificate's (refused when another device has that one), one with another is
+        refused. One undo step. Needs a password-protected project."""
         from editor_gui.device_info import serial_from_project, serial_to_project
         from xknxeditor.proj import ProjectPasswordRequired
         from xknxeditor.proj.core.fdsk import InvalidFdskError, parse_fdsk
@@ -1973,14 +1995,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         f"the certificate is for serial number {serial.hex().upper()}, "
                         f"device {device.node_id} has {current.hex().upper()}"
                     )
+                # A serial number is that of one device: the code is from another label.
+                for other in (*project.devices, *project.unloaded_devices):
+                    if current is not None or other.node_id == device.node_id:
+                        continue
+                    info = project.get_device_info(other.node_id)
+                    if info and serial_from_project(info.serial_number) == serial:
+                        raise ToolError(
+                            f"serial number {serial.hex().upper()} is already that of device "
+                            f"{other.node_id} ({other.individual_address or '-'})"
+                        )
             try:
-                project.add_device_certificate(code)
+                with project.one_undo_step(
+                    PROJECT_S.HISTORY_EV_SET_CERTIFICATES, structural=False
+                ):
+                    project.add_device_certificate(code)
+                    if device is not None:
+                        project.set_device_commissioning(
+                            device.node_id, serial_number=serial_to_project(serial)
+                        )
             except ProjectPasswordRequired as exc:
                 raise ToolError("set a project password first") from exc
-            if device is not None:
-                project.set_device_commissioning(
-                    device.node_id, serial_number=serial_to_project(serial)
-                )
             return {"serial_number": serial.hex().upper()}
 
         return ctx.run_locked(_add)
@@ -2323,6 +2358,41 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return out
 
+    exporting = threading.Lock()
+
+    @contextmanager
+    def _exported_copy() -> Generator[ExportSnapshot]:
+        """The open project as it is now, for an export on this thread: only copying it holds the
+        window. One export at a time: of two to the same file, the one called later has to win."""
+        session = ctx.run_locked(lambda: project.download_generation, timeout=_SLOW)
+        if not exporting.acquire(timeout=_SLOW):
+            raise ProjectBusyError(
+                "project busy: another export is running; retry shortly"
+            )
+        try:
+            prepared = ctx.run_locked(
+                lambda: capture_export(project, ctx.api.catalog, session),
+                timeout=_SLOW,
+            )
+            try:
+                yield prepared
+            finally:
+                if ctx.api.main_thread is None:
+                    prepared.cleanup()
+                else:
+                    prepared.finish(ctx.api.main_thread)
+        except OtherProjectOpen as exc:
+            raise ToolError(
+                "nothing was exported: the project was closed or another one opened meanwhile"
+            ) from exc
+        except BackupError as exc:
+            raise ToolError(f"the project could not be copied: {exc}") from exc
+        finally:
+            exporting.release()
+
+    def _evaluated(prepared: ExportSnapshot) -> ExportInputs:
+        return prepared.evaluate(threading.Event(), lambda _done, _text: None)
+
     @tool("destructive")
     def project_export_knxproj(dest: str) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
@@ -2351,32 +2421,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         import_notes: list[dict[str, Any]] = []
         long_names: list[dict[str, Any]] = []
 
-        def _export() -> None:
-            from editor_gui.plugins.project.knxproj_manufacturer import (
-                catalog_export_sources,
-            )
-            from xknxeditor.proj import export_knxproj
+        from xknxeditor.proj import export_knxproj
 
-            # Export READS the SQLite file, so use the working copy (a network project's home file
-            # is only current after a write-back).
-            source = project.working_path
-            if source is None:
-                raise ToolError("no project is open")
-            inputs = project.export_inputs()
+        with (
+            running_tasks.running(
+                APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
+            ),
+            _exported_copy() as prepared,
+        ):
+            inputs = _evaluated(prepared)
             with writing(dest):
                 result = export_knxproj(
-                    source,
+                    prepared.source,
                     Path(dest),
                     schema=export_schema(),
-                    password=project.project_password,
-                    catalog_sources=partial(
-                        catalog_export_sources, catalog=ctx.api.catalog
-                    ),
+                    password=prepared.password,
+                    catalog_sources=prepared.catalog_sources,
                     # The current signed master, cached with the app's master data.
                     fetch_master=True,
                     master_cache_dir=config_dir(),
                     module_arguments=inputs.module_arguments,
                     group_object_trees=inputs.group_object_trees,
+                    outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
             import_notes.extend(notes_data(result.import_notes))
@@ -2410,7 +2476,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 incompatible_devices.extend(
                     {"node_id": node_id, "name": name}
                     for node_id, name in devices_of_manufacturers(
-                        source, result.schema_incompatible_products
+                        prepared.source, result.schema_incompatible_products
                     )
                 )
                 warnings.append(
@@ -2420,8 +2486,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     + ", ".join(result.schema_incompatible_products)
                     + " (remove the incompatible_devices or export for the newer ETS)"
                 )
-
-        ctx.run_locked(_export, timeout=_SLOW)
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
         # usable export: report it as incomplete rather than a success.
         out: dict[str, Any] = {
@@ -2463,9 +2527,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         import shutil
         import tempfile
 
-        from editor_gui.plugins.project.knxproj_manufacturer import (
-            catalog_export_sources,
-        )
         from xknxeditor.proj import (
             EtsExportError,
             ets5_local_available,
@@ -2490,38 +2551,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         unsigned_files: list[str] = []
 
-        def _stage() -> str | None:
-            # Reads project state, so it runs on the UI thread under the lock. The slow ETS run
-            # happens afterwards, off the lock, so the GUI is not blocked for minutes.
-            source = project.working_path
-            if source is None:
-                raise ToolError("no project is open")
-            inputs = project.export_inputs()
-            staged_export = export_knxproj(
-                source,
-                staged,
-                schema=schema,
-                password=project.project_password,
-                catalog_sources=partial(
-                    catalog_export_sources, catalog=ctx.api.catalog
-                ),
-                fetch_master=True,
-                master_cache_dir=config_dir(),
-                module_arguments=inputs.module_arguments,
-                group_object_trees=inputs.group_object_trees,
-                binary_data_transform=binary_data_for_export,
-            )
-            unsigned_files.extend(staged_export.unverifiable_files)
-            return project.project_password
-
         try:
-            password = ctx.run_locked(_stage, timeout=_SLOW)
-            sign = sign_local(
-                staged,
-                dest,
-                password=password or None,
-                accept_untested=accept_untested,
-            )
+            with running_tasks.running(
+                APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
+            ):
+                # The slow ETS run happens after this, when the next export can start.
+                with _exported_copy() as prepared:
+                    inputs = _evaluated(prepared)
+                    staged_export = export_knxproj(
+                        prepared.source,
+                        staged,
+                        schema=schema,
+                        password=prepared.password,
+                        catalog_sources=prepared.catalog_sources,
+                        fetch_master=True,
+                        master_cache_dir=config_dir(),
+                        module_arguments=inputs.module_arguments,
+                        group_object_trees=inputs.group_object_trees,
+                        outdated_couplers=inputs.outdated_couplers,
+                        binary_data_transform=binary_data_for_export,
+                    )
+                unsigned_files.extend(staged_export.unverifiable_files)
+                sign = sign_local(
+                    staged,
+                    dest,
+                    password=prepared.password or None,
+                    accept_untested=accept_untested,
+                )
         except EtsExportError as exc:
             if not unsigned_files:
                 raise
@@ -2631,7 +2687,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """List project devices, including those whose product data is missing, optionally
         filtering names by a case-insensitive substring.
         Returns {items, count}; each item has {node_id, name, individual_address, description,
-        pending_download_parts}. The parts are individual_address, application_program,
+        product_data_missing, pending_download_parts}. product_data_missing is true when the
+        application of the device could not be loaded, as its product is not in the catalog or
+        damaged. The parts are individual_address, application_program,
         parameters, group_communication and medium_config; an empty list means nothing pending.
         A coupler has group_communication pending too while it holds an outdated filter table
         (see coupler_filter_table).
@@ -2647,6 +2705,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return [
                 {
                     **_device_dict(d),
+                    "product_data_missing": isinstance(d, UnloadedDevice),
                     "pending_download_parts": list(pending.get(d.node_id, ())),
                 }
                 for d in devices
@@ -2662,7 +2721,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Read a project device. Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"); pass exactly one. Returns {node_id, name, individual_address,
-        description, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
+        description, product_data_missing, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
         product_name, manufacturer_name, additional_addresses, last_modified, last_downloaded} when
         catalog metadata is available. individual_address is null when unset. last_modified (its
         configuration last changed) and last_downloaded are UTC times as the project stores them
@@ -2685,6 +2744,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             info = project.get_device_info(device.node_id)
             data = _device_dict(device)
+            data["product_data_missing"] = isinstance(device, UnloadedDevice)
             data["pending_download_parts"] = list(
                 project.pending_downloads().get(device.node_id, ())
             )
@@ -4280,7 +4340,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not listed again) and, with KNX Data Secure, the devices that get another sender; bus_interface is as in project_get_bus_interfaces. A group address
         with security "On" is refused unless the interface is secured and its device commissioned
         securely. One with "Auto" is in the clear while it is assigned to an interface that is not
-        secured by its own setting; that is refused when a group object on it requires security.
+        secured by its own setting (unsecured_group_address_ids lists those that were secured
+        until now); that is refused when a group object on it requires security.
         Refused too when a linked device has no room for the tunnel in its KNX Secure tables; the
         error names it. A refused address fails the call without a change. This does not write
         the bus."""
@@ -5451,7 +5512,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         com_object_ref_id, com_object_db_id, group_address_id, is_sending, already_linked} plus, when
         relevant, ``dpt_mismatch`` ({com_object, group_address} — the GA keeps its own DPT, so the
         DPT metadata differs; verify compatibility) and ``replaced_sending_group_address_ids``
-        (the group addresses the object sent to before the new sending link took over), and
+        (the group addresses the object sent to before the new sending link took over),
+        ``unsecured_group_address_ids`` (the group addresses KNX Data Secure secured automatically
+        that communicate in the clear because of the link, as it brings a device that is not
+        commissioned securely to them: tell the user, project_undo secures them again), and
         ``hidden: true`` when the device's parameters currently hide the object (the link is kept,
         but the application does not use the object until a parameter shows it; check the
         activating parameter).
