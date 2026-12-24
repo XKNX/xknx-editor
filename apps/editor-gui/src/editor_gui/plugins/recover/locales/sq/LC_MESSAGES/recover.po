@@ -260,6 +260,12 @@ msgstr "Ngarko të dhënat e produktit për versionin %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Version tjetër i programit aplikativ: pajisja %(installed)s, versioni për rikuperim %(used)s. Nuk shtohet automatikisht në projekt."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Rileximi dështoi, rezultati i mëparshëm ruhet: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Rileximi dha një rezultat të paplotë, rezultati i mëparshëm i plotë ruhet."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Nuk u zëvendësua në projekt: pajisja e shtuar më parë u hoq, ose u ndryshua adresa ose produkti i saj. \"Shto në projektin e hapur\" e shton rezultatin si pajisje të re."
 

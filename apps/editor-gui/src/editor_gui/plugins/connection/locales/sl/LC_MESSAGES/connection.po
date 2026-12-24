@@ -564,6 +564,12 @@ msgstr "Uporabi način NAT"
 msgid "No configured connections yet."
 msgstr "Konfiguriranih povezav še ni."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "To je naslov multicast. Noben vmesnik ga ne more imeti."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekt ni več odprt. Povezava ni bila nastavljena kot njegova povezava."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Naslov ni niti naslov IP niti veljavno ime gostitelja."
 

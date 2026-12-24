@@ -101,6 +101,8 @@ def test_no_tunnelling_connection(text: str) -> None:
         ("gateway", True),
         ("0.0.0.0", False),
         ("255.255.255.255", False),
+        ("224.0.23.12", False),
+        ("239.255.255.255", False),
         ("192.168.0", False),
         ("192.168.0.300", False),
         ("-bad.example", False),

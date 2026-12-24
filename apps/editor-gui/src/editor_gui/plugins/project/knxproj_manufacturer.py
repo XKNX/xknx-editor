@@ -104,13 +104,14 @@ def read_manufacturer_bundle(
     is needed here, so the reader can also run outside the shared project lock.
     """
     bundle = ManufacturerBundle()
-    masters: list[bytes] = []
+    # Most sources carry the same master: each is kept, and read by _merge_masters, only once.
+    masters: dict[bytes, None] = {}
     for knxprod_path, manufacturer_ids in needed.items():
         try:
             with zipfile.ZipFile(knxprod_path) as zf:
                 names = zf.namelist()
                 if "knx_master.xml" in names:
-                    masters.append(zf.read("knx_master.xml"))
+                    masters.setdefault(zf.read("knx_master.xml"))
                 members = [
                     name
                     for mid in manufacturer_ids
@@ -157,7 +158,7 @@ def read_manufacturer_bundle(
             # Source archive gone or unreadable: skip every ref that pointed at it.
             bundle.skipped_refs.update(manufacturer_ids)
 
-    bundle.master_xml = _merge_masters(masters)
+    bundle.master_xml = _merge_masters(list(masters))
     return bundle
 
 

@@ -3289,6 +3289,13 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "已向“{target}”添加 {count} 个组地址。"
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "删除“{name}”及其中的所有设备？此操作可以撤消。"
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "这还会删除 {count} 个已安全下载的设备的 KNX Secure 密钥。没有密钥，设备只有在手动复位后才能再次使用。请保留项目副本，或先卸载或复位设备。"
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "删除 {count} 个设备"

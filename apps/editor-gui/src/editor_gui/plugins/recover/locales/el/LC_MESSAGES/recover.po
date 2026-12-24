@@ -260,6 +260,12 @@ msgstr "Φόρτωση δεδομένων προϊόντος για την έκ�
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Διαφορετική έκδοση εφαρμογής: συσκευή %(installed)s, ανάκτηση %(used)s. Δεν προστίθεται αυτόματα στο έργο."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Η νέα ανάγνωση απέτυχε, το προηγούμενο αποτέλεσμα διατηρείται: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Η νέα ανάγνωση έδωσε ελλιπές αποτέλεσμα, το προηγούμενο πλήρες διατηρείται."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή που είχε προστεθεί αφαιρέθηκε ή άλλαξε η διεύθυνση ή το προϊόν της. Το «Προσθήκη στο Ανοιχτό Έργο» προσθέτει το αποτέλεσμα ως νέα συσκευή."
 

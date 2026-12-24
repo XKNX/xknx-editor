@@ -268,6 +268,12 @@ msgstr "Produktdaten für Version %(version)s laden"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Abweichende Applikationsversion: Gerät %(installed)s, Wiederherstellung %(used)s. Wird nicht automatisch zum Projekt hinzugefügt."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Erneutes Lesen fehlgeschlagen, das frühere Ergebnis bleibt erhalten: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Erneutes Lesen ergab ein unvollständiges Ergebnis, das frühere vollständige bleibt erhalten."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Im Projekt nicht ersetzt: Das zuvor hinzugefügte Gerät wurde entfernt, oder seine Adresse oder sein Produkt wurde geändert. „Zum geöffneten Projekt hinzufügen“ fügt das Ergebnis als neues Gerät hinzu."
 
