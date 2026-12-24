@@ -4600,22 +4600,35 @@ class ProjectService(
         label: str | None,
         *,
         generation: int | None = None,
-    ) -> None:
-        """Store values a running parameter script already applied to its locked device.
+        app_id: str | None = None,
+    ) -> bool:
+        """Store values a running parameter script already applied to its locked device; whether
+        they are stored now.
 
-        ``generation`` is the project identity captured when the operation started; a mismatch means
-        the project was closed or replaced while the operation ran, so the write is dropped rather
-        than applied to the wrong project."""
-        if generation is not None and generation != self._generation:
+        ``generation`` is the project session (:attr:`download_generation`) captured when the
+        operation started; a mismatch means the project was closed or replaced while the operation
+        ran, so the write is dropped rather than applied to the wrong project. So it is when the
+        device was deleted or no longer has the application ``app_id``."""
+        if generation is not None and generation != self._download_generation:
             self._log.warning(
                 "dropping script changes for a project that is no longer open",
                 node_id=node_id,
             )
-            return
+            return False
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
-        if self._pid is None or not values:
-            return
+        if self._pid is None:
+            return False
         device = self.find_device_by_node_id(node_id)
+        if app_id is not None and (
+            device is None or device.app is None or device.app.id != app_id
+        ):
+            self._log.warning(
+                "dropping script changes for a device that was changed meanwhile",
+                node_id=node_id,
+            )
+            return False
+        if not values:
+            return True
         self._svc.set_parameters(
             self._pid,
             node_id,
@@ -4628,12 +4641,13 @@ class ProjectService(
         if device is not None:
             self._forget_replaced_inputs(device, changes)
         self._bump(structural=False)
+        return True
 
     def finish_script_changes(
         self, node_id: int, old_active: set[str], *, generation: int | None = None
     ) -> None:
         """After a parameter script: reconcile com-objects and rebuild the device from the project."""
-        if generation is not None and generation != self._generation:
+        if generation is not None and generation != self._download_generation:
             return
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None or device.app is None:
