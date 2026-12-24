@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import Device
 from editor_gui.native_pages import NativeConfirmationRequired
+from editor_gui.plugins.project import device_loading
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter
@@ -102,11 +103,19 @@ def _select_elsewhere(window: ParameterWindow, node_id: int) -> None:
     window.frames(4)
 
 
+@pytest.mark.parametrize("resident", [3, 1])
 @pytest.mark.parametrize("tab", ["parameters", "channels"])
 def test_a_value_typed_when_the_selection_changes_is_stored_where_it_was_typed(
-    window: ParameterWindow, nodes: list[int], tab: str
+    window: ParameterWindow,
+    nodes: list[int],
+    monkeypatch: pytest.MonkeyPatch,
+    tab: str,
+    resident: int,
 ) -> None:
     a, b, _ = nodes
+    # With 1 (little memory) the selection releases the device the value was typed for, which is
+    # not waited for in the background.
+    window.project.set_resident_devices(resident)
     if tab == "channels":
         window.open_channels()
         window.type(window.cell(a, 2), "7")
@@ -115,6 +124,7 @@ def test_a_value_typed_when_the_selection_changes_is_stored_where_it_was_typed(
     else:
         window.type(window.field(a, OTHER), "7")
         ref_id, others = OTHER, ["0", "0"]
+    monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.0)
     _select_elsewhere(window, b)
     assert window.values(ref_id) == ["7", *others]
     # The keyboard no longer goes into a field.

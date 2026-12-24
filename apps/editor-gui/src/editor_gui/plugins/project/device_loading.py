@@ -30,8 +30,11 @@ class _Job:
     load: Callable[[], bool]
     evaluate: Callable[[], Evaluation]
     take: Callable[[Evaluation], bool]
-    # The frame it was asked for last in (see DeviceLoader.end_frame).
+    # The frames it was asked for first and last in (see DeviceLoader.end_frame).
+    first: int
     asked: int
+    # How often the loader had been cleared before (see DeviceLoader.clear).
+    project: int
     done: threading.Event = field(default_factory=threading.Event)
     # What it gave; None when the application could not be loaded or the evaluation failed.
     evaluation: Evaluation | None = None
@@ -59,7 +62,9 @@ class DeviceLoader:
         self._failed: dict[int, Device] = {}
         self._working = False
         self._frame = 0
-        self._wait_until = 0.0
+        # How long the window waited in this frame (seconds).
+        self._waited = 0.0
+        self._project = 0
 
     def ready(self, device: Device, load: Callable[[], bool]) -> bool:
         """Whether the parameters of ``device``, which are not evaluated, can be shown now: they
@@ -70,11 +75,23 @@ class DeviceLoader:
             return True
         with self._lock:
             job = self._jobs.get(key)
-            first = job is None
+            wait = 0.0
             if job is None:
-                job = _Job(device, load, *device.evaluation(), self._frame)
-                if all(other.done.is_set() for other in self._jobs.values()):
-                    self._wait_until = time.monotonic() + _FIRST_WAIT
+                job = _Job(
+                    device,
+                    load,
+                    *device.evaluation(),
+                    first=self._frame,
+                    asked=self._frame,
+                    project=self._project,
+                )
+                # Behind a device that takes longer it would not be ready either.
+                wait = _FIRST_WAIT - self._waited
+                if any(
+                    not other.done.is_set() and other.first < self._frame
+                    for other in self._jobs.values()
+                ):
+                    wait = 0.0
                 self._jobs[key] = job
                 if not self._working:
                     self._working = True
@@ -82,9 +99,11 @@ class DeviceLoader:
                         target=self._work, name="device-load", daemon=True
                     ).start()
             job.asked = self._frame
-        if first:
-            # Several devices asked for together share the time.
-            job.done.wait(max(0.0, self._wait_until - time.monotonic()))
+        if wait > 0:
+            # All devices asked for in a frame share the time.
+            started = time.monotonic()
+            job.done.wait(wait)
+            self._waited += time.monotonic() - started
         if not job.done.is_set():
             return False
         with self._lock:
@@ -98,6 +117,7 @@ class DeviceLoader:
 
     def end_frame(self) -> None:
         """Forget the devices nobody asked for in the whole frame before (once per frame)."""
+        self._waited = 0.0
         with self._lock:
             self._frame += 1
             for key, job in list(self._jobs.items()):
@@ -108,6 +128,7 @@ class DeviceLoader:
         """Forget every device: another project is opened."""
         with self._lock:
             self._jobs.clear()
+            self._project += 1
         self._failed.clear()
 
     def _next(self) -> _Job | None:
@@ -135,6 +156,9 @@ class DeviceLoader:
                         job.evaluation = job.evaluate()
             except Exception:
                 job.failed = True
-            finally:
-                job.done.set()
+            if job.project != self._project and job.device.app is not None:
+                # Closed meanwhile, which left out what was being loaded and evaluated.
+                job.evaluation = None
+                job.device.app.unload()
+            job.done.set()
             self._wake()

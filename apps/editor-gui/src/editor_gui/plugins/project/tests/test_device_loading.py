@@ -9,6 +9,7 @@ from __future__ import annotations
 import random
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable, Iterator
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from editor_gui.plugins.project import device_loading
 from editor_gui.plugins.project.device_loading import DeviceLoader
 from editor_gui.plugins.project.service import ProjectService
 from xknxeditor.prod import Application
+from xknxeditor.prod import application as residency
 from xknxeditor.prod.application import parse_application_xml
 
 APP = "M-00FA_A-0007-01-0000"
@@ -165,6 +167,45 @@ def test_devices_selected_together_are_waited_for_once(
     _wait(lambda: all([proj.application_ready(d) for d in devices]))
 
 
+def test_devices_ready_one_after_the_other_are_waited_for_once(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evaluate = device_module._new_dynamic_ui
+
+    def slowly(*args: object) -> object:
+        time.sleep(0.02)
+        return evaluate(*args)  # pyright: ignore[reportArgumentType]
+
+    nodes = [_add(proj, str(n)) for n in range(15)]
+    devices = [_device(proj, node_id) for node_id in nodes]
+    for device in devices:
+        device.release_dynamic_ui()
+    monkeypatch.setattr(device_module, "_new_dynamic_ui", slowly)
+    monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.05)
+    waited: list[float] = []
+    for _frame in range(3):
+        for device in devices:
+            proj.application_ready(device)
+        waited.append(proj._device_loader._waited)
+        proj._device_loader.end_frame()
+    # Each takes less than the time, all of them more.
+    assert 0 < waited[0] < 0.2
+    _wait(lambda: all([proj.application_ready(d) for d in devices]))
+
+
+def test_a_loaded_device_nobody_shows_is_released(proj: ProjectService) -> None:
+    """Selected or compared with a device that still loads, and left before that is ready."""
+    shown, other = _device(proj, _add(proj, "A")), _device(proj, _add(proj, "B"))
+    proj.set_resident_devices(1)
+    proj.selected_device = shown
+    other.release_dynamic_ui()
+    _wait(lambda: proj.application_ready(other))
+    assert other.evaluated
+    for _frame in range(3):
+        proj.release_unused_dynamic_ui()
+    assert not other.evaluated
+
+
 def test_an_edit_while_a_device_loads_is_kept(
     proj: ProjectService, gate: _Gate
 ) -> None:
@@ -260,6 +301,31 @@ def test_a_closed_project_leaves_nothing(
     other.release_dynamic_ui()
     _wait(lambda: proj.application_ready(other))
     assert other.evaluated
+
+
+def test_a_project_closed_while_a_device_is_evaluated_frees_its_application(
+    proj: ProjectService, gate: _Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(residency, "_resident", OrderedDict())
+    app = _app()
+    app.set_reloader(_app)
+    node_id = proj.add_device("P-1", "HP-1", "Fan Coil", app)
+    assert node_id is not None
+    evaluated = threading.Event()
+    calculate = device_module._parameter_pages
+
+    def held(*args: object) -> object:
+        evaluated.set()
+        time.sleep(0.05)
+        return calculate(*args)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(device_module, "_parameter_pages", held)
+    _asked(proj, node_id, gate)
+    gate.open.set()
+    assert evaluated.wait(20)
+    proj.close()
+    _wait(lambda: not proj._device_loader._working)
+    assert not app.loaded and not residency._resident
 
 
 def test_values_calculated_in_the_background_are_stored(

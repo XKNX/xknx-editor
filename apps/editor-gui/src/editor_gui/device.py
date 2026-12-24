@@ -582,6 +582,9 @@ class Device:
             if evaluation.calculated is not None:
                 self.calculate_anew = False
                 self._take_calculated(*evaluation.calculated)
+            if self._dynamic_ui is not None and self.dynamic_ui_used is not None:
+                # Released again when nobody comes to show it.
+                self.dynamic_ui_used(self)
             return True
 
         return evaluate, take
