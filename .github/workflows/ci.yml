@@ -4,11 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+    # The first three are the default. Closing or merging one only cancels its run (see below).
+    types: [opened, synchronize, reopened, closed]
 
 # A newer commit of a pull request cancels the run of the older one. By number, because branches
 # of different forks can have the same name. On main a run that has started is finished, and of
 # those that wait for it only the newest is kept: many merges in a row would fill the queue, and
 # every other run of the organization would wait behind them for hours.
+# A closed or merged pull request starts a run without jobs, which needs no runner and cancels the
+# one that still waits or runs.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -16,6 +20,7 @@ concurrency:
 jobs:
   lint:
     name: Lint (ruff)
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,6 +33,7 @@ jobs:
 
   typecheck:
     name: Type check (pyright)
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,6 +45,7 @@ jobs:
 
   test:
     name: Tests (${{ matrix.part }})
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -75,6 +82,7 @@ jobs:
 
   script-conformance:
     name: Script conformance (${{ matrix.os }})
+    if: github.event.action != 'closed'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -90,6 +98,7 @@ jobs:
 
   build:
     name: Build packages
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
