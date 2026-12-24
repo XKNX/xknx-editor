@@ -3812,13 +3812,13 @@ class LoadProcedureRunner:
             self._object_label(index),
             control.prop_id,
             value_range,
-            read_back.hex(),
+            data_text(control.prop_id, read_back),
             "match" if matched else "MISMATCH",
         )
         if not matched:
             raise CompareMismatch(
                 f"property compare failed for object {self._object_label(index)} property "
-                f"{control.prop_id}: read {read_back.hex()} is outside {value_range}",
+                f"{control.prop_id}: read {data_text(control.prop_id, read_back)} is outside {value_range}",
                 object_index=index,
                 property_id=control.prop_id,
                 read=read_back,

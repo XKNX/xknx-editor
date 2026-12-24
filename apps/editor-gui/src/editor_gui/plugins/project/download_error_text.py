@@ -207,12 +207,12 @@ def _mismatch_text(error: CompareMismatch) -> str:
     product = _product_text(error.product_text)
     if (
         error.property_id is None
-        or error.read is None
+        or (read := error.read_text) is None
         or (expected := error.expected_text) is None
     ):
         return product or S.CONTENT_DIFFERS
     text = S.VALUE_DIFFERS.format(
-        read=error.read.hex(" ").upper(),
+        read=read,
         expected=expected,
         object=error.object_label
         if error.object_label is not None

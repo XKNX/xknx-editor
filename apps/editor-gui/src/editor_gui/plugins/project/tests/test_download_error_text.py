@@ -148,6 +148,20 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
         ),
         ("00 11 33", "xx 11 22", "78"),
     ),
+    # A property that holds a key (56: the tool key): only how long the values are.
+    (
+        e.CompareMismatch(
+            _DETAIL,
+            object_index=4,
+            property_id=56,
+            expected=bytes(range(16)),
+            read=bytes(range(16, 32)),
+        ),
+        lambda: S.VALUE_DIFFERS.format(
+            read="<16 octets>", expected="<16 octets>", object=4, property=56
+        ),
+        ("<16 octets>", "56"),
+    ),
     (e.PropertyAccessRejected(_DETAIL), lambda: S.ACCESS_REFUSED, ()),
     (e.MemoryReadNotAnswered(_DETAIL), lambda: S.MEMORY_NOT_ANSWERED, ()),
     (e.MemoryWriteNotAcknowledged(_DETAIL), lambda: S.MEMORY_NOT_ANSWERED, ()),

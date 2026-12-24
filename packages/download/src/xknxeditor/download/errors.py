@@ -233,9 +233,12 @@ class CompareMismatch(VerificationError):
 
     @property
     def expected_text(self) -> str | None:
-        """The octets the application expects; those the mask excludes are shown as ``xx``."""
+        """The octets the application expects; those the mask excludes are shown as ``xx``. Only
+        their number when they hold a key."""
         if self.expected is None:
             return None
+        if hidden := self._key_text(self.expected):
+            return hidden
         mask = self.mask or b""
         mask += b"\xff" * max(0, len(self.expected) - len(mask))
         return " ".join(
@@ -244,21 +247,35 @@ class CompareMismatch(VerificationError):
         )
 
     @property
+    def read_text(self) -> str | None:
+        """The octets the device reported, or only their number when they hold a key."""
+        if self.read is None:
+            return None
+        return self._key_text(self.read) or self.read.hex(" ").upper()
+
+    def _key_text(self, data: bytes) -> str | None:
+        """What to show instead of ``data`` when it holds a key, else ``None``."""
+        # Imported here: the modules that name the key properties import this one.
+        from .log_text import data_text
+
+        if self.property_id is None:
+            return None
+        text = data_text(self.property_id, data)
+        return None if text == data.hex() else text
+
+    @property
     def details(self) -> str | None:
         """What the device reported against what the application expects, for a property
         compare; octets the mask excludes are shown as ``xx``."""
-        expected = self.expected_text
-        if self.property_id is None or expected is None or self.read is None:
+        expected, read = self.expected_text, self.read_text
+        if self.property_id is None or expected is None or read is None:
             return None
         name = _PROPERTY_NAMES.get(self.property_id) if self.object_index == 0 else None
         if self.property_id == _PID_PROGRAM_VERSION:
             name = "application version"
         obj = self.object_label if self.object_label is not None else self.object_index
         what = name or f"property {self.property_id} of object {obj}"
-        return (
-            f"The device reports {what} {self.read.hex(' ').upper()}, "
-            f"the application expects {expected}."
-        )
+        return f"The device reports {what} {read}, the application expects {expected}."
 
 
 def product_message(text: str) -> str:
