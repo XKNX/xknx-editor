@@ -1825,6 +1825,15 @@ msgstr "{device} 的安全表无法容纳此链接。"
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device} 的安全表没有空间容纳此更改。"
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure 表对于下次下载来说太小："
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}：组密钥位置：{places}，需要：{needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}：发送方位置：{places}，需要：{needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "副本“{device}”需要的安全表大于其应用程序所允许的大小。"
 
@@ -2406,6 +2415,15 @@ msgstr "插件配置"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "按下「读取 DALI 总线」以列出网关上的 ECG。"
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI 设备现在可能有其他地址。请重新读取。"
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "扫描可能会为没有短地址的 DALI 设备分配短地址。此操作无法撤消。是否扫描总线？"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "短地址为 {old} 的 DALI 设备将获得短地址 {new}。之前和之后都会扫描总线，这可能会为没有短地址的设备分配短地址。此操作无法撤消。是否更改地址？"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "按下「从设备读取」或「扫描总线」以列出 DALI 设备。"

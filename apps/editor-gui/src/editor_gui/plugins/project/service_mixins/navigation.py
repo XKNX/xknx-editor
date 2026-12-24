@@ -272,17 +272,20 @@ class NavigationMixin(Declared):
         assert self._pid is not None
         return self._svc.topology(self._pid, _INSTALLATION)
 
-    def _default_device_segment_id(self) -> int:
+    def _default_device_segment_id(self) -> int | None:
         """Segment a new device lands on when no line is chosen: the first TP line (end devices
         belong on a TP line, not the IP backbone/main line). Falls back to the very first segment
-        if the project has no TP line (e.g. an IP-only setup)."""
-        installation = self._installation()
-        for area in installation.areas:
-            for line in area.lines:
-                for segment in line.segments:
-                    if segment.medium_type == MEDIUM_TP:
-                        return segment.id
-        return installation.areas[0].lines[0].segments[0].id
+        if the project has no TP line (e.g. an IP-only setup); None if it has no line at all."""
+        segments = [
+            segment
+            for area in self._installation().areas
+            for line in area.lines
+            for segment in line.segments
+        ]
+        first_tp = next((s for s in segments if s.medium_type == MEDIUM_TP), None)
+        if first_tp is not None:
+            return first_tp.id
+        return segments[0].id if segments else None
 
     @property
     def selected_space_id(self) -> int | None:

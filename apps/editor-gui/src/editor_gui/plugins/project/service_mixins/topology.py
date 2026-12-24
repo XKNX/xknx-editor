@@ -209,7 +209,8 @@ class TopologyMixin(Declared):
         step = functools.partial(self._svc.remove_area, self._pid, area_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def rename_area(self, area_id: int, old_name: str, new_name: str) -> None:
@@ -246,7 +247,8 @@ class TopologyMixin(Declared):
         step = functools.partial(self._svc.remove_line, self._pid, line_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def rename_line(self, line_id: int, old_name: str, new_name: str) -> None:
@@ -498,7 +500,8 @@ class TopologyMixin(Declared):
         step = functools.partial(self._svc.remove_segment, self._pid, segment_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def rename_segment(self, segment_id: int, name: str) -> None:
@@ -966,7 +969,8 @@ class TopologyMixin(Declared):
         )
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def park_device(self, node_id: int) -> None:
@@ -979,7 +983,8 @@ class TopologyMixin(Declared):
         )
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     @io_guarded(dict)

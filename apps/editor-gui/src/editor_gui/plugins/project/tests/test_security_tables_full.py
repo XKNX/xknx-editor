@@ -1125,6 +1125,8 @@ def test_a_device_with_a_table_too_large_already_can_be_replaced(
     assert _plugin(proj).tools_replace_device(plain, template) == (2, [])
     (new,) = {device.node_id for device in proj.devices} - known
     assert _table(proj, new)[0] == 2
+    # No worse than before, so there is nothing to tell.
+    assert S.SECURE_TABLES_TOO_SMALL not in str(proj.take_notices())
 
 
 def test_a_replacement_with_room_for_less_is_refused(

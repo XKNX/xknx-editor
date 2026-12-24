@@ -1832,6 +1832,15 @@ msgstr "Sikkerhedstabellerne i {device} har ikke plads til denne sammenkædning.
 msgid "The security tables of {device} have no room for this change."
 msgstr "Sikkerhedstabellerne i {device} har ikke plads til denne ændring."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure-tabeller, der er for små til næste download:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: pladser til gruppenøgler: {places}, nødvendige: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: pladser til afsendere: {places}, nødvendige: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopien “{device}” har brug for større sikkerhedstabeller, end dens applikation tillader."
 
@@ -2414,6 +2423,15 @@ msgstr "Pluginkonfiguration"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Tryk på „Læs DALI-bus“ for at vise ECG'er på gatewayen."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI-enhederne kan have andre adresser nu. Læs dem igen."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Scanningen kan give korte adresser til DALI-enheder, der ikke har nogen. Dette kan ikke fortrydes. Vil du scanne bussen?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "DALI-enheden med den korte adresse {old} får den korte adresse {new}. Bussen scannes før og efter, hvilket kan give korte adresser til enheder, der ikke har nogen. Dette kan ikke fortrydes. Vil du ændre adressen?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Tryk på „Læs fra enhed“ eller „Scan bus“ for at vise DALI-enhederne."

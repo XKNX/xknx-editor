@@ -1832,6 +1832,15 @@ msgstr "Laitteen {device} suojaustaulukoihin ei mahdu tätä linkkiä."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Laitteen {device} suojaustaulukoissa ei ole tilaa tälle muutokselle."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure -taulukot ovat liian pieniä seuraavaan lataukseen:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: paikkoja ryhmäavaimille: {places}, tarvitaan: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: paikkoja lähettäjille: {places}, tarvitaan: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopio ”{device}” tarvitsee suuremmat suojaustaulukot kuin sen sovellus sallii."
 
@@ -2414,6 +2423,15 @@ msgstr "Plugin-asetukset"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Paina ”Lue DALI-väylä” luetellaksesi yhdyskäytävän ECG:t."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI-laitteilla voi nyt olla eri osoitteet. Lue ne uudelleen."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Skannaus voi antaa lyhyen osoitteen DALI-laitteille, joilla ei ole sellaista. Tätä ei voi kumota. Skannataanko väylä?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "DALI-laite, jonka lyhyt osoite on {old}, saa lyhyen osoitteen {new}. Väylä skannataan ennen ja jälkeen, mikä voi antaa lyhyen osoitteen laitteille, joilla ei ole sellaista. Tätä ei voi kumota. Muutetaanko osoite?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Paina ”Lue laitteesta” tai ”Scannaa väylä” luetellaksesi DALI-laitteet."

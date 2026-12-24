@@ -1836,6 +1836,15 @@ msgstr "Таблицы защиты {device} не могут вместить э
 msgid "The security tables of {device} have no room for this change."
 msgstr "В таблицах защиты {device} нет места для этого изменения."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Таблицы KNX Secure слишком малы для следующей загрузки:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: мест для групповых ключей: {places}, требуется: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: мест для отправителей: {places}, требуется: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Копии «{device}» нужны таблицы защиты большего размера, чем допускает её приложение."
 
@@ -2419,6 +2428,15 @@ msgstr "Настройка плагина"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Нажмите «Прочитать шину DALI», чтобы вывести список ECG на шлюзе."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "У устройств DALI теперь могут быть другие адреса. Прочитайте их снова."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Сканирование может назначить короткие адреса устройствам DALI, у которых их нет. Это действие нельзя отменить. Сканировать шину?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Устройство DALI с коротким адресом {old} получит короткий адрес {new}. До и после этого шина сканируется, при этом устройства без короткого адреса могут его получить. Это действие нельзя отменить. Изменить адрес?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Нажмите «Прочитать из устройства» или «Сканировать шину», чтобы вывести список устройств DALI."

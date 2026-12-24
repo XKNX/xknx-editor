@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from editor_gui.csv_file import separator
 from editor_gui.device import Device, UnloadedDevice
 from editor_gui.plugins.health.service import (
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
@@ -197,7 +198,9 @@ def test_it_can_be_hidden_and_is_exported(project: ProjectService) -> None:
     _add(project, "ip router", 2)
     health = HealthService(project)
     (finding,) = _findings(project)
-    _header, row = csv.reader(io.StringIO(health.export_csv([finding])))
+    _header, row = csv.reader(
+        io.StringIO(health.export_csv([finding])), delimiter=separator()
+    )
     assert row[:2] == [
         S.HEALTH_SEVERITY_WARNING,
         S.CHECK_ROUTER_WITHOUT_SECURED_ROUTING,

@@ -5,6 +5,7 @@ from collections.abc import Callable, Collection, Sequence
 from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
@@ -15,9 +16,12 @@ from editor_gui.plugins.project.space_text import (
     add_title,
     default_function_name,
     default_name,
-    function_type_label,
+    function_label,
+    function_link_text,
+    function_text,
     function_type_presets,
     space_label,
+    trade_label,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -31,6 +35,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
     one_row,
     start_add,
 )
+from editor_gui.plugins.project.ui.building_search import BuildingSearch, Found
 from editor_gui.plugins.project.ui.config_dialog import DeviceConfigDialog
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.group_addresses import (
@@ -154,10 +159,6 @@ def _assign_device_dialog(space_id: int) -> str:
 
 def _link_function_dialog(function_id: int) -> str:
     return f"{S.SPACES_FN_LINK_TITLE}###linkfn{function_id}"
-
-
-def _function_label(function: "FunctionInfo") -> str:
-    return function.name or function.usage_text or function.function_type
 
 
 class SpacesPanel:
@@ -299,6 +300,7 @@ class SpacesPanel:
             why_no_pasted_links,
         )
         self._filter_text: str = ""
+        self._search = BuildingSearch(self._device_label)
         # "Link with Group Address" dialog state.
         self._link_filter = ""
         # "Assign device" dialog state.
@@ -346,11 +348,13 @@ class SpacesPanel:
         self._filter_text = filter_box(
             "##spaces_filter", S.SPACES_FILTER_HINT, self._filter_text
         )
-        flt = self._filter_text.strip().lower()
+        if imgui.get_id("##spaces_filter") == internal.get_active_id():
+            self._search.prepare(self._view)
+        found = self._search.find(self._view, self._filter_text)
         begin_tree_area("##spaces_tree")
         self._shortcut_row = None
         self._forget_deleted()
-        self._render_tree(self._view.spaces, flt)
+        self._render_tree(self._view.spaces, found)
         if self._paste_dialog is not None:
             self._paste_dialog.handle_shortcuts(self._shortcut_row)
         else:
@@ -405,8 +409,9 @@ class SpacesPanel:
                 device.id == device_id for device in self._get_space_devices()
             )
 
-    def _render_tree(self, tree: list["SpaceInfo"], flt: str) -> None:
-        """The buildings and trades below the filter box, with their menus and dialogs."""
+    def _render_tree(self, tree: list["SpaceInfo"], found: Found | None) -> None:
+        """The buildings and trades below the filter box, with their menus and dialogs: only
+        what the filter ``found`` (None: everything)."""
         # "Buildings" holds the buildings, "Trades" the trades: both open by default.
         flags = imgui.TreeNodeFlags_.default_open
         buildings_open = tree_node(f"{S.SPACES_ROOT_BUILDINGS}##spaces_root", flags)
@@ -424,10 +429,10 @@ class SpacesPanel:
             if not tree:
                 imgui.text_disabled(S.SPACES_EMPTY)
             for space in tree:
-                self._render_space(space, flt)
+                self._render_space(space, found)
             imgui.tree_pop()
-        self._render_trades(flt)
-        self._render_unassigned_section(flt)
+        self._render_trades(found)
+        self._render_unassigned_section(found)
 
     def _drag_and_drop_space(self, space: "SpaceInfo") -> None:
         """A space is dragged where its "Move to" puts it; devices are dropped on it."""
@@ -615,14 +620,16 @@ class SpacesPanel:
                     elif not trade and self._on_create_space is not None:
                         self._on_create_space(parent, add_type, name, row.choice)
 
-    def _render_space(self, space: "SpaceInfo", flt: str = "", path: str = "") -> None:
-        if flt and not self._space_has_match(space, flt):
+    def _render_space(
+        self, space: "SpaceInfo", found: Found | None = None, path: str = ""
+    ) -> None:
+        if found is not None and space.id not in found.shown_spaces:
             return  # while filtering, hide spaces with no match anywhere below
         space_path = _join_path(path, space_label(space))
-        # A space that matches by its own name or description shows all its contents; otherwise
-        # only the matching devices/functions (and matching child spaces).
-        self_match = not flt or self._space_matches_self(space, flt)
-        if flt:
+        # A space found itself (by its name, number, type or description) shows all its contents;
+        # otherwise only the devices and functions found (and child spaces with some).
+        show_all = found is None or space.id in found.spaces
+        if found is not None:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         # A click selects the space (its details show in place of the device's), the arrow and
         # a double click open it.
@@ -666,14 +673,16 @@ class SpacesPanel:
         if not open_node:
             return
         for child in space.children:
-            self._render_space(child, flt, space_path)
+            self._render_space(child, found, space_path)
         with leaf_rows():
             for device in space.devices:
-                if self_match or self._device_matches(device, flt):
+                if found is None or show_all or device.id in found.devices:
                     self._render_device(device, space_id=space.id, path=space_path)
         for function in space.functions:
-            if self_match or self._function_matches(function, flt):
-                self._render_function(function, space.id, space_path)
+            if found is None or show_all or found.has_function(function):
+                self._render_function(
+                    function, space.id, space_path, found, space_shown=show_all
+                )
         imgui.tree_pop()
 
     def _clear_selection(self) -> None:
@@ -874,7 +883,7 @@ class SpacesPanel:
 
             def walk(nodes: "list[TradeInfo]", depth: int) -> None:
                 for trade in nodes:
-                    label = f"{trade.number} {trade.name}".strip() or S.TRADES_DEFAULT
+                    label = trade_label(trade)
                     trades.append((f"{'  ' * depth}{label}##mvdtr{trade.id}", trade.id))
                     walk(trade.children, depth + 1)
 
@@ -989,16 +998,16 @@ class SpacesPanel:
             imgui.close_current_popup()
         end_dialog()
 
-    def _render_unassigned_section(self, flt: str = "") -> None:
+    def _render_unassigned_section(self, found: Found | None = None) -> None:
         if self._on_set_device_space is None:
             return
         devices = self._view.unassigned
         # While filtering, only the matching devices (and the section only when one matches).
-        if flt:
-            devices = [d for d in devices if self._device_matches(d, flt)]
+        if found is not None:
+            devices = [d for d in devices if d.id in found.devices]
         if not devices:
             return
-        if flt:
+        if found is not None:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         if not tree_node(f"{S.SPACES_UNASSIGNED_TITLE} ({len(devices)})##unassigned"):
             return
@@ -1016,45 +1025,6 @@ class SpacesPanel:
         # Unnamed: the product/hardware name; the description shows behind its icon only.
         primary = device.name or device.product_name or device.hardware_name or "?"
         return f"{ia}{primary}".strip()
-
-    @staticmethod
-    def _space_matches_self(space: "SpaceInfo", flt: str) -> bool:
-        return (
-            flt in (space.name or "").lower()
-            or flt in (space.space_type or "").lower()
-            or flt in (space.description or "").lower()
-        )
-
-    @staticmethod
-    def _device_matches(device: "SpaceDeviceInfo", flt: str) -> bool:
-        fields = (
-            device.name,
-            device.individual_address,
-            device.product_name,
-            device.hardware_name,
-            device.manufacturer_name,
-            device.description,
-        )
-        return any(flt in (f or "").lower() for f in fields)
-
-    @staticmethod
-    def _function_matches(function: "FunctionInfo", flt: str) -> bool:
-        fields = (
-            function.usage_text,
-            function.name,
-            function.function_type,
-            function.description,
-        )
-        return any(flt in (f or "").lower() for f in fields)
-
-    def _space_has_match(self, space: "SpaceInfo", flt: str) -> bool:
-        if self._space_matches_self(space, flt):
-            return True
-        if any(self._device_matches(d, flt) for d in space.devices):
-            return True
-        if any(self._function_matches(fn, flt) for fn in space.functions):
-            return True
-        return any(self._space_has_match(child, flt) for child in space.children)
 
     def _render_device(
         self,
@@ -1203,7 +1173,7 @@ class SpacesPanel:
 
     # -- trades -----------------------------------------------------------------------------
 
-    def _render_trades(self, flt: str) -> None:
+    def _render_trades(self, found: Found | None) -> None:
         """The "Trades" root: the trades, each with its sub-trades and devices."""
         trades = self._view.trades
         open_root = tree_node(
@@ -1218,21 +1188,15 @@ class SpacesPanel:
         if not open_root:
             return
         for trade in trades:
-            self._render_trade(trade, flt)
+            self._render_trade(trade, found)
         imgui.tree_pop()
 
-    def _trade_has_match(self, trade: "TradeInfo", flt: str) -> bool:
-        return (
-            flt in trade.name.lower()
-            or flt in (trade.description or "").lower()
-            or any(self._device_matches(d.device, flt) for d in trade.devices)
-            or any(self._trade_has_match(child, flt) for child in trade.children)
-        )
-
-    def _render_trade(self, trade: "TradeInfo", flt: str) -> None:
-        if flt and not self._trade_has_match(trade, flt):
+    def _render_trade(self, trade: "TradeInfo", found: Found | None) -> None:
+        if found is not None and trade.id not in found.shown_trades:
             return
-        if flt:
+        # As a space: one found itself shows all its devices.
+        show_all = found is None or trade.id in found.trades
+        if found is not None:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         # A click selects the trade (its details show in place of the device's), the arrow and
         # a double click open it.
@@ -1249,7 +1213,7 @@ class SpacesPanel:
                 on_delete=(lambda: remove(trade.id)) if remove is not None else None,
                 on_rename=lambda: self._on_select_element("trade", trade.id),
             )
-        label = f"{trade.number} {trade.name}".strip() or S.TRADES_DEFAULT
+        label = trade_label(trade)
         open_node = tree_node(f"{label}##trade{trade.id}", flags)
         if row_chosen():
             self._clear_selection()
@@ -1265,10 +1229,10 @@ class SpacesPanel:
         if not open_node:
             return
         for child in trade.children:
-            self._render_trade(child, flt)
+            self._render_trade(child, found)
         with leaf_rows():
             for link in trade.devices:
-                if not flt or self._device_matches(link.device, flt):
+                if found is None or show_all or link.device.id in found.devices:
                     self._render_device(link.device, trade_id=trade.id)
         imgui.tree_pop()
 
@@ -1415,10 +1379,21 @@ class SpacesPanel:
         end_dialog()
 
     def _render_function(
-        self, function: "FunctionInfo", space_id: int, path: str = ""
+        self,
+        function: "FunctionInfo",
+        space_id: int,
+        path: str = "",
+        found: Found | None = None,
+        *,
+        space_shown: bool = True,
     ) -> None:
-        label = _function_label(function)
-        type_label = function_type_label(function.function_type)
+        """A function with its group addresses; all of them when the filter found the function
+        itself or its whole space is shown (``space_shown``), else only those found."""
+        label = function_label(function)
+        by_link = found is not None and function.id in found.functions_by_link
+        refs = function.group_addresses
+        if found is not None and not space_shown and function.id not in found.functions:
+            refs = [ref for ref in refs if ref.id in found.links]
         # A click selects the function, the arrow and a double click open it.
         flags = (
             imgui.TreeNodeFlags_.open_on_arrow
@@ -1435,7 +1410,26 @@ class SpacesPanel:
                 on_delete=(lambda: remove(function.id)) if remove is not None else None,
                 on_rename=lambda: self._on_select_element("function", function.id),
             )
-        open_node = tree_node(f"ƒ {label}  [{type_label}]##fn{function.id}", flags)
+        # Open while one of its group addresses is found. This is a node of its own for imgui, so
+        # that the function is open or closed as before once the filter no longer finds one.
+        node = "found##fn" if by_link else "fn"
+        row = f"{function_text(function)}##{node}{function.id}"
+        if by_link:
+            # A filter can open thousands of functions: those out of view only take their room.
+            # The dialog of one stays open though, which belongs to its open node.
+            if row_out_of_view(
+                keep=self._selected_function == function.id
+                or any(ref.id == self._selected_link for ref in refs)
+                or function.id in dragged_ids("function"),
+                rows=1 + len(refs),
+            ):
+                imgui.push_id(row)
+                self._open_if_pending(_link_function_dialog(function.id))
+                self._render_link_dialog(function.id)
+                imgui.pop_id()
+                return
+            imgui.set_next_item_open(True, imgui.Cond_.always)
+        open_node = tree_node(row, flags)
         if row_chosen():
             self._clear_selection()
             self._selected_function = function.id
@@ -1449,15 +1443,14 @@ class SpacesPanel:
         if not open_node:
             return
         with leaf_rows():
-            for ref in function.group_addresses:
+            for ref in refs:
                 self._render_function_link(ref)
         imgui.tree_pop()
 
     def _render_function_link(self, ref: "FunctionGroupAddressInfo") -> None:
         """A group address a function is linked with: a click selects the group address (its
         details show), its menu's "Delete" (or the Delete key) unlinks it."""
-        role = f"  ({ref.role})" if ref.role else ""
-        text = f"{ref.text}  {ref.name}".strip() + role
+        text = function_link_text(ref)
         selected = self._selected_link == ref.id and self._get_selected_element() in (
             None,
             ("group_address", ref.group_address_id),
@@ -1494,7 +1487,7 @@ class SpacesPanel:
         )
         if not context_menu(f"##fnctx{function.id}"):
             return
-        name = _function_label(function)
+        name = function_label(function)
         if render_copy_name_path_items(name, _join_path(path, name)) and editable:
             imgui.separator()
         if not editable:
@@ -1560,7 +1553,7 @@ class SpacesPanel:
             str(first.id),
         )
         free = style is GroupAddressStyle.FREE
-        target = _function_label(function)
+        target = function_label(function)
 
         def add(request: AddRequest) -> None:
             now = self._get_ga_range_tree() if self._get_ga_range_tree else []
