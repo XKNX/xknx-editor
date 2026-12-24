@@ -283,8 +283,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
+        DeviceSnap,
     )
     from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+    from editor_gui.plugins.project.project_snapshot import ProjectRead
     from editor_gui.programming_mdt import FirmwareReadTarget
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
@@ -496,9 +498,12 @@ class _DeviceInputs:
     project_code_page: Callable[[], str | None] | None = None
 
 
-def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
+def _compute_device(
+    inputs: _DeviceInputs, app: Application, *, release: bool = True
+) -> Device:
     """The device evaluated from ``app``; reads nothing from the project, so it runs on any
-    thread."""
+    thread. ``release``: drop its evaluator, else the caller does that once it has read what it
+    needs."""
     device = Device(
         node_id=inputs.node_id,
         name=inputs.name,
@@ -542,7 +547,8 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
     device.get_visible_com_objects()
-    device.release_dynamic_ui()
+    if release:
+        device.release_dynamic_ui()
     return device
 
 
@@ -3854,13 +3860,13 @@ class ProjectService(
 
     def _device_differences(
         self,
-        mine: tuple[_ProjectService, str, Any],
-        theirs: tuple[_ProjectService, str, Any],
+        mine: "tuple[ProjectRead, DeviceSnap]",
+        theirs: "tuple[ProjectRead, DeviceSnap]",
         resolve_app: "Callable[[str | None, str | None], Application | None]",
     ) -> "list[DetailRow]":
         """The parameters and group objects in which a device differs between two projects,
-        each given as (service, project id, device row), as Compare Devices shows them; none
-        when either device cannot be built from its application."""
+        each given as (project, device), as Compare Devices shows them; none when either device
+        cannot be built from its application."""
         from editor_gui.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
@@ -3868,37 +3874,25 @@ class ProjectService(
         )
         from editor_gui.plugins.project.project_diff import DetailRow
 
-        def snapshot(svc: _ProjectService, pid: str, row: Any) -> DeviceSnapshot | None:
-            if row is None:
-                return None
+        def snapshot(read: "ProjectRead", snap: "DeviceSnap") -> DeviceSnapshot | None:
+            row = read.rows[snap.id]
             app = resolve_app(
                 row.hardware2program_ref_id,
                 getattr(row, "application_program_ref_id", None),
             )
             if app is None:
                 return None
+            # Its evaluator is kept for reading the parameters: released, it would be built and
+            # evaluated a second time.
             device = _compute_device(
-                self._device_inputs(
-                    row,
-                    app.id,
-                    individual_address=svc.individual_address(pid, row.id) or "",
-                ),
+                self._device_inputs(row, app.id, individual_address=snap.ia),
                 app,
+                release=False,
             )
-
-            def links(db_id: int) -> list[tuple[int, bool]]:
-                return [
-                    (link.group_address_id, link.is_sending)
-                    for link in svc.com_object_links(pid, db_id)
-                ]
-
-            def address(ga_id: int) -> str:
-                try:
-                    return svc.group_address(pid, ga_id).text
-                except KeyError:
-                    return ""
-
-            return snapshot_device(device, links, address)
+            try:
+                return snapshot_device(device, read.links_of, read.address)
+            finally:
+                device.release_dynamic_ui()
 
         a = snapshot(*mine)
         b = snapshot(*theirs)

@@ -33,7 +33,9 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
+        DeviceSnap,
     )
+    from editor_gui.plugins.project.project_snapshot import ProjectRead
     from editor_gui.plugins.project.service import Assignment, GroupAddressInfo
     from editor_gui.plugins.project.service_mixins import ParamMode
     from editor_gui.plugins.project.service_mixins.carry_over import ObjectSettings
@@ -254,8 +256,8 @@ class Declared:
         def couplers_needing_download(self) -> frozenset[int]: ...
         def _device_differences(
             self,
-            mine: tuple[_ProjectService, str, Any],
-            theirs: tuple[_ProjectService, str, Any],
+            mine: "tuple[ProjectRead, DeviceSnap]",
+            theirs: "tuple[ProjectRead, DeviceSnap]",
             resolve_app: "Callable[[str | None, str | None], Application | None]",
         ) -> "list[DetailRow]": ...
         def _committed_device(self, row: Any) -> Device | None: ...
