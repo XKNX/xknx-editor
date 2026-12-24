@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.connection.write_guard import protected_reason
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -31,7 +31,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _require_connection() -> None:
         # Also through Home Assistant's connection while the editor has none.
         if not monitor.can_send():
-            raise ToolError("no KNX connection")
+            raise no_connection(ctx.api.connection, "no KNX connection")
 
     @tool("read")
     def monitor_latest(address: str) -> dict[str, Any]:

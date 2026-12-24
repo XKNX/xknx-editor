@@ -23,6 +23,7 @@ from editor_gui.plugins.mcp.context import (
     McpContext,
     ProjectBusyError,
     make_tool,
+    no_connection,
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
@@ -165,7 +166,11 @@ def not_started(service: ConnectionService, what: str) -> ToolError:
             "wait until it has ended"
         )
     if service.xknx is None:
-        return ToolError(f"{what} could not start (no KNX connection)")
+        return no_connection(
+            service,
+            f"{what} could not start (no KNX connection)",
+            f"{what} could not start: ",
+        )
     return ToolError(f"{what} could not start; see the editor log (project_log)")
 
 
@@ -390,6 +395,8 @@ def start_connect(
     def begin() -> ConnectionState:
         state = ctx.api.connection.state
         if state.can_connect:
+            if ctx.api.connection.busmonitor_active:
+                raise no_connection(ctx.api.connection, "")
             start()
         elif state != ConnectionState.CONNECTING:
             check_target()
@@ -427,9 +434,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Without an open connection the editor connects through the backbone's Bus
         # Connection (project_set_backbone), else the user selects one in the editor.
         if not ctx.api.connection.can_reach_bus():
-            raise ToolError(
+            raise no_connection(
+                service,
                 "no KNX connection; connect first with connection_connect (configured gateway) "
-                "or connection_scan + connection_connect_gateway / connection_connect_usb"
+                "or connection_scan + connection_connect_gateway / connection_connect_usb",
             )
 
     def _device(node_id: int | None, device_address: str | None) -> Device:

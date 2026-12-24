@@ -165,6 +165,8 @@ def gateway_services(gateway: GatewayDescriptor) -> list[str]:
 _AUTOSTART_RETRY_SECONDS = 30.0
 # Seconds between the attempts to reopen a lost connection.
 _REOPEN_SECONDS = 5.0
+# How long the end of the editor waits for the interface to confirm that it is disconnected.
+_SHUTDOWN_SECONDS = 3.0
 # How long a lost connection is left to xknx's own in-place auto-reconnect before a full
 # teardown and reconnect is forced (the recovery a manual disconnect/connect does). xknx retries
 # every few seconds; a wedged tunnel (e.g. after a heartbeat timeout) never recovers on its own.
@@ -352,6 +354,9 @@ class ConnectionPlugin:
     _configured_in_settings = False
     _ip_after_usb = False
     _opening: asyncio.Task[None] | None = None
+    _busmonitor_task: asyncio.Task[None] | None = None
+    _busmonitor_restores = True
+    _shutting_down = False
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
@@ -2015,7 +2020,11 @@ class ConnectionPlugin:
     def _connect_with_credentials(self) -> None:
         """Connect once the project or a keyring has the credentials the interface requires, e.g.
         after the project opened that the startup connection came too early for."""
-        if not self._retry_on_credentials or self._state != ConnectionState.ERROR:
+        if (
+            not self._retry_on_credentials
+            or self._state != ConnectionState.ERROR
+            or self.busmonitor_active
+        ):
             return
         now = time.monotonic()
         if now < self._credentials_check_at:
@@ -2598,17 +2607,32 @@ class ConnectionPlugin:
             return
         if self._operation_blocks("start bus monitor"):
             return
+        # Afterwards it is as it is now: a connection the user had closed is not opened.
+        self._busmonitor_restores = self._state not in (
+            ConnectionState.DISCONNECTED,
+            ConnectionState.DISCONNECTING,
+        )
+        # What still opens the normal connection again (a lost one, changed settings) ends.
+        self._session += 1
         service.set_busmonitor_state(BusmonitorState.STARTING)
         self._run_async(self._start_busmonitor_async())
 
     async def _start_busmonitor_async(self) -> None:
+        self._busmonitor_task = asyncio.current_task()
         service = self._api.connection
         gateway_ip, port = self._endpoint()
         link = self._link_info()
         target = self._busmonitor_target
         self._log.info("starting bus monitor", target=target, port=port)
         if self._interface is not None or self._xknx is not None:
-            await self._disconnect_async()
+            try:
+                await self._disconnect_async()
+            except Exception as err:
+                # Closed all the same, only not acknowledged.
+                self._log.warning(
+                    "disconnect before the bus monitor failed",
+                    error=f"{type(err).__name__}: {err}",
+                )
         monitor: BusmonitorConnection | UsbBusmonitorConnection
         if self._usb_target is not None:
             monitor = UsbBusmonitorConnection(
@@ -2658,6 +2682,7 @@ class ConnectionPlugin:
         self._run_async(self._stop_busmonitor_async(restore))
 
     async def _stop_busmonitor_async(self, restore: bool) -> None:
+        self._busmonitor_task = asyncio.current_task()
         service = self._api.connection
         monitor, self._busmonitor = self._busmonitor, None
         if monitor is not None:
@@ -2672,8 +2697,13 @@ class ConnectionPlugin:
             await self._restore_connection()
 
     async def _restore_connection(self) -> None:
-        """Reconnect the normal connection to the same gateway."""
-        if not self._state.can_connect:
+        """Reconnect the normal connection to the same gateway, if there was one before the bus
+        monitor."""
+        if (
+            not self._state.can_connect
+            or not self._busmonitor_restores
+            or self._shutting_down
+        ):
             return
         self._state = ConnectionState.CONNECTING
         self._error_message = None
@@ -2911,14 +2941,38 @@ class ConnectionPlugin:
         await self._scan_async(auto_connect=True, connect_from=retry_from)
 
     def shutdown(self) -> None:
-        if self._busmonitor is not None:
-            self._run_async(self._stop_busmonitor_async(restore=False))
-        if self._interface is not None:
-            self._run_async(self._disconnect_async())
-        if self._async_loop is not None:
-            self._async_loop.call_soon_threadsafe(self._async_loop.stop)
+        self._shutting_down = True
+        self._session += 1
+        loop = self._async_loop
+        if loop is not None and loop.is_running():
+            closing = asyncio.run_coroutine_threadsafe(self._close_connections(), loop)
+            try:
+                closing.result(_SHUTDOWN_SECONDS)
+            except TimeoutError:
+                self._log.warning(
+                    "the interface did not confirm the disconnect in time"
+                )
+            except Exception as err:
+                self._log.warning(
+                    "disconnect failed", error=f"{type(err).__name__}: {err}"
+                )
+            loop.call_soon_threadsafe(loop.stop)
         # hidapi crashes on quit if its exit-time teardown runs after the GUI run loop is gone.
         cancel_hidapi_atexit()
+
+    async def _close_connections(self) -> None:
+        """Close what is open when the editor ends. The interface would keep a tunnel it is not
+        told about, and take no other one until it notices."""
+        if self._opening is not None:
+            await self._disconnect_async()
+        task = self._busmonitor_task
+        if task is not None:
+            # A bus monitor being started is known only once it is open.
+            await asyncio.wait([task])
+        if self._busmonitor is not None:
+            await self._stop_busmonitor_async(restore=False)
+        if self._interface is not None:
+            await self._disconnect_async()
 
     def tick(self) -> None:
         self._refresh_data_secure()

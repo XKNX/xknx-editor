@@ -30,7 +30,7 @@ from editor_gui.gira_dali import (
     single_device_type_label,
     sync_bus_to_project,
 )
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 from editor_gui.plugins.mcp.tools.connection import (
     await_operation,
     not_started,
@@ -318,7 +318,7 @@ def _run_bus_op[T](
 ) -> T:
     service = ctx.api.connection
     if not service.can_reach_bus():
-        raise ToolError("No KNX connection")
+        raise no_connection(service, "No KNX connection")
     ended = run_queued_action(
         ctx,
         device.node_id,
@@ -1774,7 +1774,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             session = selection_test(ctx.api.project, device)
             if action == "start":
                 if not ctx.api.connection.can_reach_bus():
-                    raise ValueError("No KNX connection")
+                    raise no_connection(ctx.api.connection, "No KNX connection")
                 session, operation = start_selection_test(
                     ctx.api.project, device, numbers or [], function=function, data=data
                 )

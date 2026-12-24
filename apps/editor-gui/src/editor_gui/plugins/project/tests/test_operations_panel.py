@@ -358,6 +358,8 @@ def test_test_programming_without_a_bus_connection_is_not_queued() -> None:
     busy, evaluations, shown = [False], [], []
     plugin = _test_plugin(busy, evaluations, shown)
     plugin._api.connection.can_reach_bus = lambda: False  # pyright: ignore[reportPrivateUsage]
+    reason: list[str | None] = [None]
+    plugin._api.connection.no_connection_reason = lambda: reason[0]  # pyright: ignore[reportPrivateUsage]
     device: Any = plugin._api.project.find_device_by_node_id(1)  # pyright: ignore[reportPrivateUsage]
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     # The hint names the menu with its label, in every language.
@@ -378,6 +380,11 @@ def test_test_programming_without_a_bus_connection_is_not_queued() -> None:
     finally:
         set_locale("en")
     assert "(Menü Gateway)" in shown[0][3]
+    # The bus monitor holds the interface: connecting is no way out.
+    shown.clear()
+    reason[0] = "the bus monitor is running"
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    assert shown[0][3] == reason[0]
 
 
 def test_a_test_names_its_scope_and_reads_while_it_runs() -> None:

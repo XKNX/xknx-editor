@@ -3658,7 +3658,8 @@ class ProjectPlugin:
             self._preflight_result.submit_error(
                 label,
                 scope_label(scope),
-                S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
+                self._api.connection.no_connection_reason()
+                or S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
             )
             return
         # The test validates our image generation against the device's programmed state, which
