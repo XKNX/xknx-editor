@@ -154,10 +154,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "no_project" (none open here), "not_linked" (the KNX
         integration holds no project or another one: project_in_home_assistant names it),
         "older_copy" (it holds a newer version of the open project, or may hold one: the copy
-        open here is not sent until the user decides), "up_to_date", "pending" (changes not sent yet: they are sent a moment after the last
-        change when auto_update is on), "building" (preparing project data), "sending" or
-        "failed" (error says why). auto_update is
-        the setting home_assistant_auto_update (settings_get/settings_set, on by default).
+        open here is not sent until the user decides), "up_to_date", "pending" (changes not
+        sent yet: they are sent a moment after the last change when auto_update is on),
+        "building" (preparing project data), "sending" or "failed" (error says why). auto_update
+        is the setting home_assistant_auto_update (settings_get/settings_set, on by default).
         decision_waiting: true while the user is asked whether to use the open project
         ("not_linked") or to replace the newer version with it ("older_copy"):
         home_assistant_use_project says yes, home_assistant_decline_project not now.

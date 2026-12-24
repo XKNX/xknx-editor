@@ -368,7 +368,19 @@ def test_a_project_changed_after_an_earlier_version_sent_it(
     assert editor.names == ["New"] and not editor.asks
 
 
-@pytest.mark.parametrize("held", ["yesterday", 5, ["x"], {}])
+def test_a_project_sent_by_an_earlier_version_the_moment_it_was_changed(
+    start: Callable[[], _Editor],
+    copies: tuple[Path, Path],
+    home_assistant: _HomeAssistant,
+) -> None:
+    # It may have been changed again since, which that time does not tell.
+    _sent_by_an_earlier_version(home_assistant, "10:02:00.5")
+    editor = start()
+    editor.open(copies[1])
+    assert editor.names == [] and editor.asks
+
+
+@pytest.mark.parametrize("held", ["yesterday", "yesterdayZ", 5, ["x"], {}])
 def test_a_time_that_cannot_be_read_asks(
     start: Callable[[], _Editor],
     copies: tuple[Path, Path],
