@@ -621,14 +621,6 @@ def _restore_subprocess_library_path() -> None:
         os.environ.pop("LD_LIBRARY_PATH", None)
 
 
-def set_anti_aliasing(options: hello_imgui.OpenGlOptions) -> None:
-    """Switch the anti-aliasing of the whole window off on the software-OpenGL compat build (Mesa on
-    the CPU, no GPU). hello_imgui asks for 8 samples per pixel, which take the CPU six times as long
-    as one: 100 ms instead of 16 ms for a frame. ImGui smooths its text and lines itself."""
-    if os.environ.get("XKNX_SOFTWARE_GL") == "1":
-        options.anti_aliasing_samples = 0
-
-
 class KnxGuiApp(
     KnxprojExportMixin,
     ExportSigningMixin,
@@ -700,6 +692,14 @@ def _stored_layout_size(
     ):
         return None
     return stored_dock_size(ini_path)
+
+
+def set_anti_aliasing(options: hello_imgui.OpenGlOptions) -> None:
+    """Switch the anti-aliasing of the whole window off on the software-OpenGL compat build (Mesa on
+    the CPU, no GPU). hello_imgui asks for 8 samples per pixel, which take the CPU six times as long
+    as one: 100 ms instead of 16 ms for a frame. ImGui smooths its text and lines itself."""
+    if os.environ.get("XKNX_SOFTWARE_GL") == "1":
+        options.anti_aliasing_samples = 0
 
 
 def _detect_locale() -> str:
