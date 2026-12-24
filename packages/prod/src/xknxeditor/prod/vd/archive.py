@@ -16,13 +16,18 @@ import zlib
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from xknxeditor.prod.errors import ArchiveError, PasswordRequired, check_cancelled
+from xknxeditor.prod.errors import (
+    ArchiveError,
+    DamagedOrWrongPassword,
+    PasswordRequired,
+    check_cancelled,
+)
 
 from .dump import Dump
 
 if TYPE_CHECKING:
     import threading
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
 _INIT_KEYS: tuple[int, int, int] = (0x12345678, 0x23456789, 0x34567890)
 _CHUNK = 1 << 20
@@ -87,13 +92,16 @@ def read_dump(
     source: str | Path | bytes,
     *,
     passwords: Sequence[bytes] | None = None,
+    opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
 ) -> Dump:
     """Read the table dump of a ``.vd*`` file (path or raw bytes).
 
-    ``passwords`` are tried together with :func:`configured_passwords`; when none are available a
-    :class:`~xknxeditor.prod.errors.PasswordRequired` is raised. Setting ``cancel`` stops the
-    decryption with :class:`ImportCancelled`."""
+    ``passwords`` are tried together with :func:`configured_passwords`; when none are available or
+    none of them fits, a :class:`~xknxeditor.prod.errors.PasswordRequired` is raised (a
+    :class:`~xknxeditor.prod.errors.DamagedOrWrongPassword` when one seemed to fit). ``opened``
+    is called with the password that opened the file, if it needed one. Setting ``cancel`` stops
+    the decryption with :class:`ImportCancelled`."""
     data = source if isinstance(source, bytes) else Path(source).read_bytes()
     try:
         # the entries keep their offsets in ``data`` also where the central directory is moved
@@ -102,7 +110,9 @@ def read_dump(
         raise ArchiveError(f"Not a product database (no ZIP archive): {e}") from e
     with archive:
         entry = _dump_entry(archive)
-        return Dump(_read_entry(archive, data, entry, _resolve(passwords), cancel))
+        return Dump(
+            _read_entry(archive, data, entry, _resolve(passwords), opened, cancel)
+        )
 
 
 def open_zip(data: bytes) -> zipfile.ZipFile:
@@ -165,6 +175,7 @@ def _read_entry(
     data: bytes,
     entry: zipfile.ZipInfo,
     passwords: Sequence[bytes],
+    opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
 ) -> bytes:
     if not entry.flag_bits & 0x1:
@@ -184,6 +195,7 @@ def _read_entry(
     # The last byte of the 12-byte encryption header checks the password: the high byte of the CRC,
     # or of the modification time when the sizes follow the data (flag bit 3).
     check = (entry._raw_time >> 8) & 0xFF if entry.flag_bits & 0x8 else entry.CRC >> 24  # pyright: ignore[reportAttributeAccessIssue,reportUnknownMemberType]
+    damaged = False
     for password in passwords:
         keys = _keys(password)
         header = _decrypt(encrypted[:12], keys)
@@ -196,15 +208,25 @@ def _read_entry(
             check_cancelled(cancel)
             plain += _decrypt(encrypted[part : part + _CHUNK], keys)
         del plain[:12]
-        content = (
-            zlib.decompress(plain, -15)
-            if entry.compress_type == zipfile.ZIP_DEFLATED
-            else bytes(plain)
+        try:
+            content = (
+                zlib.decompress(plain, -15)
+                if entry.compress_type == zipfile.ZIP_DEFLATED
+                else bytes(plain)
+            )
+        except zlib.error:
+            content = None
+        if content is not None and zlib.crc32(content) == entry.CRC:
+            if opened is not None:
+                opened(password)
+            return content
+        # One wrong password in 256 passes the check byte: another one may be the right one.
+        damaged = True
+    if damaged:
+        raise DamagedOrWrongPassword(
+            "The product database is damaged (CRC error), or the password is wrong"
         )
-        if zlib.crc32(content) != entry.CRC:
-            raise ArchiveError("The product database is damaged (CRC error)")
-        return content
-    raise ArchiveError("The product database is protected with an unknown password")
+    raise PasswordRequired("The product database is protected with an unknown password")
 
 
 def _crc_table() -> list[int]:

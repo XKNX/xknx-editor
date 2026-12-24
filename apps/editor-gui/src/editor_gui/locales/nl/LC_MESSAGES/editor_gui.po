@@ -66,8 +66,14 @@ msgstr "Project opslaan als"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Productcatalogus geïmporteerd: {count} nieuwe productversie(s) uit {name}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} stond al in de catalogus, niets nieuws geïmporteerd"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Geen producten gevonden in {name}, er is niets geïmporteerd"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importeren van {name} mislukt: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Niet geïmporteerde bestanden ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Productcatalogus importeren"

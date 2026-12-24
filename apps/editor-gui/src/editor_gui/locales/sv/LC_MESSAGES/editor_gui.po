@@ -964,8 +964,14 @@ msgstr "Hårdvara"
 msgid "Registered"
 msgstr "Registrerad"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} fanns redan i katalogen, inget nytt importerat"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Inga produkter hittades i {name}, inget importerades"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import av {name} misslyckades: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Filer som inte importerades ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import av produktkatalog"
