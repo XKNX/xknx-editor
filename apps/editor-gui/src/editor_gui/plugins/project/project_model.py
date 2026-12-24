@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.proj.core.application_digest import ApplicationDigest
     from xknxeditor.proj.core.export_inputs import ExportCacheRows, ExportInputs
+    from xknxeditor.proj.core.service import FunctionCandidate
 
 
 class ProjectModelUnavailable(Exception):
@@ -99,6 +100,10 @@ class ProjectModelSnapshot:
 
         (inputs, calculated, unloaded), updates = self._evaluate(cancel, evaluate)
         return EvaluatedExport(inputs, updates, calculated, unloaded)
+
+    def function_candidates(self, cancel: Event) -> list[FunctionCandidate]:
+        """The building functions to suggest (see ``ProjectService.function_candidates``)."""
+        return self._evaluate(cancel, lambda project: project.function_candidates())[0]
 
     def _evaluate[T](
         self, cancel: Event, evaluate: Callable[[ProjectService], T]

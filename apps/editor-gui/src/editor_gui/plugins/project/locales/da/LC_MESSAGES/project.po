@@ -1105,8 +1105,11 @@ msgstr "Evaluering mislykkedes"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Skrivebeskyttet test: sammenligner det, en download ville skrive, med det, der er på enheden. Intet skrives til enheden."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Kan ikke køre: projektet er ændret siden åbningen og svarer muligvis ikke længere til enheden. Fortryd ændringerne i denne session, eller åbn projektet igen."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Kan ikke køre: Projektet er ændret, siden det blev åbnet, og denne enhed afventer stadig programmering. Programmér den, fortryd ændringerne i denne session, eller åbn projektet igen."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Kan ikke køre: En ændring, siden projektet blev åbnet, kan vedrøre denne enhed, selv om den ikke er markeret som afventende programmering. Udfør en fuld download, fortryd ændringerne i denne session, eller åbn projektet igen."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Kan ikke køres: ingen KNX-forbindelse. Opret forbindelse til en gateway (menuen {menu}), og sørg for, at enheden kan nås på sin individuelle adresse."
@@ -3901,6 +3904,30 @@ msgstr "Det komplette standardbibliotek er ikke vedlagt dette projekt."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projektet blev ændret under valg af bibliotek. Importér det igen."
 
+msgid "This is not an MDT device."
+msgstr "Dette er ikke en MDT-enhed."
+
+msgid "The device at this address is not from MDT."
+msgstr "Enheden på denne adresse er ikke fra MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Enheden blev ændret under læsningen. Læs den igen."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Denne enhed oplyser ikke sin hardware-/softwareidentitet."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Enheden svarede med en ugyldig hardware-/softwareidentitet."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Enheden holdt op med at svare, før dens hardware-/softwareidentitet var læst. Læs den igen."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Firmwarekataloget i projektet er beskadiget. Editorens eget bruges, indtil et nyt importeres."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Denne fil indeholder ikke et gyldigt firmwarekatalog. Vælg MDT Firmware Update .etsapp eller Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Læs symboler fra enhed"
 
@@ -3957,6 +3984,9 @@ msgstr "Ikke fastslået"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Sammenligner enhedens hardware-/softwareidentitet med dette katalog. Installerer ikke firmware. Katalogimport: MDT Firmware Update .etsapp eller Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Et andet produkt svarede: enheden melder {reported}, projektet har {product}. Kontrollér den individuelle adresse og produktet."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Hardware-/softwareidentiteten kunne ikke fastslås. Læs enheden for at kontrollere kompatibiliteten."
@@ -5914,3 +5944,57 @@ msgstr "Sammenkædet: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par, der allerede deler en gruppeadresse, udelades, medmindre du angiver en ny."
+
+msgid "Suggest Functions…"
+msgstr "Foreslå funktioner…"
+
+msgid "Suggest Functions"
+msgstr "Foreslå funktioner"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lys og persienner fundet i de gruppeadresser, der er forbundet med aktuatorerne. En stikkontakt ligner et lys her: skift dens type."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Der blev ikke fundet lys eller persienner, som ikke allerede er i en funktion."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Tilføj først bygningens rum: hver funktion ligger i et rum."
+
+msgid "Searching for lights and blinds…"
+msgstr "Søger efter lys og persienner…"
+
+msgid "The search failed: {error}"
+msgstr "Søgningen mislykkedes: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrer forslag…"
+
+msgid "Choose a room"
+msgstr "Vælg et rum"
+
+msgid "Choose a room: {rooms}"
+msgstr "Vælg et rum: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mulige rum"
+
+msgid "Whole Building"
+msgstr "Hele bygningen"
+
+msgid "Selected Suggestions"
+msgstr "Valgte forslag"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klik på et forslag for at ændre det. Med {key} eller Shift vælger du flere og ændrer dem samlet."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Tryk på de forslag, du vil ændre. Flere ændres samlet."
+
+msgid "(different)"
+msgstr "(forskellige)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Oprettes: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Uden rum: {count}"

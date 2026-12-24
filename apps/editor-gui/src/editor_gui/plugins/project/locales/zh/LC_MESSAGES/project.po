@@ -1102,8 +1102,11 @@ msgstr "评估失败"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "只读测试：将下载会写入的内容与设备上的内容进行比较。不会向设备写入任何内容。"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "无法运行：项目自打开后已被更改，可能不再与设备匹配。请撤销本次会话的更改，或重新打开项目。"
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "无法运行：项目自打开以来已被更改，此设备仍在等待编程。请对其编程、撤销本次会话的更改，或重新打开项目。"
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "无法运行：自项目打开以来的某项更改可能涉及此设备，尽管它未被标记为等待编程。请执行完整下载、撤销本次会话的更改，或重新打开项目。"
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "无法运行：没有 KNX 连接。请连接到网关（“{menu}”菜单），并确保设备可通过其物理地址访问。"
@@ -3837,6 +3840,30 @@ msgstr "此项目未附带完整的默认符号库。"
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "选择符号库期间项目已更改。请重新导入。"
 
+msgid "This is not an MDT device."
+msgstr "这不是 MDT 设备。"
+
+msgid "The device at this address is not from MDT."
+msgstr "此地址的设备不是 MDT 的产品。"
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "读取期间设备已更改。请重新读取。"
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "此设备不提供其硬件/软件标识。"
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "设备返回了无效的硬件/软件标识。"
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "在读取完硬件/软件标识之前，设备停止了响应。请重新读取。"
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "项目中保存的固件目录已损坏。在重新导入之前，将使用编辑器自带的目录。"
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "此文件不包含有效的固件目录。请选择 MDT Firmware Update 的 .etsapp 或 Firmware.zip。"
+
 msgid "Read Symbols from Device"
 msgstr "从设备读取符号"
 
@@ -3893,6 +3920,9 @@ msgstr "尚未确定"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "将设备的硬件/软件标识与此目录进行比较。不安装固件。目录导入：MDT Firmware Update .etsapp 或 Firmware.zip。"
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "应答的是另一个产品：设备报告 {reported}，项目中为 {product}。请检查物理地址和产品。"
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "无法确定硬件/软件标识。请读取设备以检查兼容性。"
@@ -5845,3 +5875,57 @@ msgstr "已链接：{addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"
+
+msgid "Suggest Functions…"
+msgstr "建议功能…"
+
+msgid "Suggest Functions"
+msgstr "建议功能"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "根据与执行器关联的组地址找到的灯光和百叶窗。插座在这里看起来像灯光：请更改其类型。"
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "未找到尚未归入功能的灯光或百叶窗。"
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "请先添加建筑物的房间：每个功能都属于一个房间。"
+
+msgid "Searching for lights and blinds…"
+msgstr "正在搜索灯光和百叶窗…"
+
+msgid "The search failed: {error}"
+msgstr "搜索失败：{error}"
+
+msgid "Filter suggestions…"
+msgstr "过滤建议…"
+
+msgid "Choose a room"
+msgstr "选择房间"
+
+msgid "Choose a room: {rooms}"
+msgstr "选择房间：{rooms}"
+
+msgid "Possible Rooms"
+msgstr "可能的房间"
+
+msgid "Whole Building"
+msgstr "整栋建筑"
+
+msgid "Selected Suggestions"
+msgstr "选中的建议"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "单击某条建议即可更改。按住 {key} 或 Shift 可选择多条并一起更改。"
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "点按要更改的建议。多条建议会一起更改。"
+
+msgid "(different)"
+msgstr "（不同）"
+
+msgid "To be created: {count}/{total}"
+msgstr "将创建：{count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "无房间：{count}"

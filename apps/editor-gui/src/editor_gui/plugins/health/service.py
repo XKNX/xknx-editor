@@ -8,7 +8,7 @@ can be hidden per project (kept in the settings file ``health.json``, by the pro
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
@@ -20,7 +20,7 @@ from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import IndividualAddress
 
 from editor_gui.csv_file import csv_text
-from editor_gui.device import device_label
+from editor_gui.device import UnloadedDevice, device_label
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.ip_text import ip_fault_text
@@ -34,7 +34,7 @@ from xknxeditor.proj.core.ip_settings import (
 )
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device, UnloadedDevice
+    from editor_gui.device import Device
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.proj.core.service import DeviceLinkInfo
 
@@ -259,6 +259,18 @@ def _is_individual_address(text: str) -> bool:
     except ValueError:
         return False
     return True
+
+
+# How many devices a finding about a shared address names: an import can leave hundreds at one.
+_NAMED_USERS = 5
+
+
+def _address_user(device: Device | UnloadedDevice, index: int) -> str:
+    """A device that uses an individual address, with the ``index`` of its additional address
+    when it is one (0 for the device's own address)."""
+    if not index:
+        return device.display_name
+    return S.HEALTH_ADDITIONAL_ADDRESS.format(device=device.display_name, index=index)
 
 
 def _ip_fault_message(device: str, fault: IpFault, config: Mapping[str, str]) -> str:
@@ -537,23 +549,34 @@ class HealthService:
 
     def _check_addresses(self, devices: list[Device | UnloadedDevice]) -> list[Finding]:
         """Devices without an individual address, with an invalid one, and every device of those
-        that share one."""
+        that share one, be it their own or an additional one (of a tunnel). A product without an
+        application program (a power supply) needs no address: it is never downloaded."""
         out: list[Finding] = []
-        used = Counter(d.individual_address for d in devices)
+        additional = self._project.additional_addresses_in_use()
+        # Who uses each address: the device, and which of its additional addresses it is (0 for
+        # the device's own).
+        used: defaultdict[str, list[tuple[Device | UnloadedDevice, int]]] = defaultdict(
+            list
+        )
+        for d in devices:
+            if d.individual_address:
+                used[d.individual_address].append((d, 0))
+            for index, address in additional.get(d.node_id, {}).items():
+                used[address].append((d, index))
         for d in devices:
             ia = d.individual_address or ""
             if not ia:
-                out.append(
-                    Finding(
-                        Severity.WARNING,
-                        "address",
-                        S.HEALTH_NO_ADDRESS.format(device=device_label(d)),
-                        d.node_id,
-                        check=CHECK_NO_ADDRESS,
+                if isinstance(d, UnloadedDevice) or d.has_application:
+                    out.append(
+                        Finding(
+                            Severity.WARNING,
+                            "address",
+                            S.HEALTH_NO_ADDRESS.format(device=device_label(d)),
+                            d.node_id,
+                            check=CHECK_NO_ADDRESS,
+                        )
                     )
-                )
-                continue
-            if not _is_individual_address(ia):
+            elif not _is_individual_address(ia):
                 out.append(
                     Finding(
                         Severity.ERROR,
@@ -565,13 +588,23 @@ class HealthService:
                         check=CHECK_INVALID_ADDRESS,
                     )
                 )
-            if used[ia] > 1:
+            # Once for each address, also when two of the device's own are the same.
+            for address in dict.fromkeys([ia, *additional.get(d.node_id, {}).values()]):
+                users = used.get(address, [])
+                if len(users) < 2:
+                    continue
+                # The device the finding leads to comes first.
+                users = sorted(users, key=lambda user: user[0].node_id != d.node_id)
                 out.append(
                     Finding(
                         Severity.ERROR,
                         "address",
                         S.HEALTH_DUPLICATE_ADDRESS.format(
-                            address=ia, device=d.display_name
+                            address=address,
+                            devices=", ".join(
+                                [_address_user(*user) for user in users[:_NAMED_USERS]]
+                                + ["…"] * (len(users) > _NAMED_USERS)
+                            ),
                         ),
                         d.node_id,
                         check=CHECK_DUPLICATE_ADDRESS,

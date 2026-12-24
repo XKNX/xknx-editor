@@ -426,8 +426,11 @@ msgstr "Vonal eltávolítva: {number}"
 msgid "Line: {old} -> {new}"
 msgstr "Vonal: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nem futtatható: a projekt a megnyitása óta megváltozott, és lehet, hogy már nem felel meg az eszköznek. Vonja vissza a munkamenet módosításait, vagy nyissa meg újra a projektet."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nem futtatható: a projekt a megnyitása óta megváltozott, és ez az eszköz még programozásra vár. Programozza fel, vonja vissza a munkamenet módosításait, vagy nyissa meg újra a projektet."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nem futtatható: a projekt megnyitása óta végzett egyik módosítás érintheti ezt az eszközt, bár nincs programozásra várként megjelölve. Végezzen teljes programozást, vonja vissza a munkamenet módosításait, vagy nyissa meg újra a projektet."
 
 msgid "Duplicate"
 msgstr "Duplikálás"
@@ -3928,6 +3931,30 @@ msgstr "A teljes alapértelmezett könyvtár nincs a projekthez csatolva."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "A projekt megváltozott a könyvtár kiválasztása közben. Importáld újra."
 
+msgid "This is not an MDT device."
+msgstr "Ez nem MDT-eszköz."
+
+msgid "The device at this address is not from MDT."
+msgstr "Az ezen a címen lévő eszköz nem az MDT gyártmánya."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Az eszköz megváltozott a beolvasás közben. Olvassa be újra."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Ez az eszköz nem adja meg a hardver-/szoftverazonosítóját."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Az eszköz érvénytelen hardver-/szoftverazonosítóval válaszolt."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Az eszköz nem válaszolt tovább, mielőtt a hardver-/szoftverazonosítója beolvasásra került volna. Olvassa be újra."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "A projektben tárolt firmware-katalógus sérült. A szerkesztő saját katalógusa van használatban, amíg újra nem importál egyet."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Ez a fájl nem tartalmaz érvényes firmware-katalógust. Válassza az MDT Firmware Update .etsapp vagy a Firmware.zip fájlt."
+
 msgid "Read Symbols from Device"
 msgstr "Szimbólumok olvasása az eszközről"
 
@@ -3984,6 +4011,9 @@ msgstr "Nincs meghatározva"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Összehasonlítja az eszköz hardver-/szoftverazonosítóját ezzel a katalógussal. Nem telepít firmware-t. Katalógusimport: MDT Firmware Update .etsapp vagy Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Másik termék válaszolt: az eszköz ezt jelenti: {reported}, a projektben ez szerepel: {product}. Ellenőrizze a fizikai címet és a terméket."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "A hardver-/szoftverazonosító nem határozható meg. Olvassa be az eszközt a kompatibilitás ellenőrzéséhez."
@@ -5942,3 +5972,57 @@ msgstr "Összekapcsolva: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."
+
+msgid "Suggest Functions…"
+msgstr "Funkciók javaslata…"
+
+msgid "Suggest Functions"
+msgstr "Funkciók javaslata"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Az aktorokhoz kapcsolt csoportcímek alapján talált lámpák és redőnyök. A dugaszolóaljzat itt lámpának látszik: módosítsa a típusát."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nem található olyan lámpa vagy redőny, amely még nincs funkcióban."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Először adja hozzá az épület helyiségeit: minden funkció egy helyiségben van."
+
+msgid "Searching for lights and blinds…"
+msgstr "Lámpák és redőnyök keresése…"
+
+msgid "The search failed: {error}"
+msgstr "A keresés sikertelen: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Javaslatok szűrése…"
+
+msgid "Choose a room"
+msgstr "Válasszon helyiséget"
+
+msgid "Choose a room: {rooms}"
+msgstr "Válasszon helyiséget: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Lehetséges helyiségek"
+
+msgid "Whole Building"
+msgstr "Teljes épület"
+
+msgid "Selected Suggestions"
+msgstr "Kijelölt javaslatok"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kattintson egy javaslatra a módosításához. A {key} vagy a Shift billentyűvel többet is kijelölhet, és együtt módosíthatja őket."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Koppintson a módosítani kívánt javaslatokra. Több javaslat együtt módosul."
+
+msgid "(different)"
+msgstr "(eltérő)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Létrejön: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Helyiség nélkül: {count}"

@@ -673,7 +673,7 @@ def test_wrong_passwords_lock_out_for_a_while(
 ) -> None:
     monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
     monkeypatch.setattr(server, "_LOGIN_ATTEMPTS", 3)
-    monkeypatch.setattr(server, "_LOGIN_LOCKOUT", 0.5)
+    monkeypatch.setattr(server, "_LOGIN_LOCKOUT", 60.0)
     hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
     with TestClient(
         hub.app(), base_url="http://editor.lan", follow_redirects=False
@@ -684,7 +684,7 @@ def test_wrong_passwords_lock_out_for_a_while(
         locked = client.post("/login", data={"password": _PASSWORD})
         assert locked.status_code == 429
         assert S.WEB_LOGIN_LOCKED in html.unescape(locked.text)
-        time.sleep(0.6)
+        monkeypatch.setattr(server, "_LOGIN_LOCKOUT", 0.0)
         assert client.post("/login", data={"password": _PASSWORD}).status_code == 303
 
 

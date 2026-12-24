@@ -93,7 +93,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders; Health groups its list by it. A duplicate has a finding
-        for each device or group address that shares it. coupler_without_filter_table is a line
+        for each device or group address that shares it. duplicate_address counts the additional
+        individual addresses (of tunnels) too: its message names every device that uses the
+        address and, for an additional one, its index (additional_addresses in
+        project_get_device); two of one device give one finding. no_address leaves out a product
+        without an application program (a power supply), which is never downloaded. coupler_without_filter_table is a line
         or area coupler that is not at x.y.0 or x.0.0 (its message names the address it needs):
         its full download stops. The message says so when the device can also be a
         line repeater, which keeps its address. The IP checks are on the devices a

@@ -59,6 +59,7 @@ from xknxproject.zip.extractor import extract
 from xknxeditor.namespaces import VersionError, detect_version
 from xknxeditor.proj.core import schema_attributes
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.application_flags import only_flags_read
 from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
@@ -709,11 +710,15 @@ def _parse_project(
 ) -> tuple[XMLParser, _WithoutAddress]:
     """Parse with xknxproject, the devices without an individual address and those on no line
     included (see :class:`_WithoutAddress`); when that fails, without them, which then come from
-    the raw XML only."""
+    the raw XML only. Of the application programs only the flags are read that the project needs
+    (see :mod:`application_flags`)."""
     read = _WithoutAddress()
     parser = _ProjectParser(contents)
     try:
-        with _read_devices_without_address(read.found, read.unassigned):
+        with (
+            only_flags_read(),
+            _read_devices_without_address(read.found, read.unassigned),
+        ):
             parser.parse(language)
     except Exception as e:
         if not read.found:
@@ -725,7 +730,8 @@ def _parse_project(
             e,
         )
         parser = _ProjectParser(contents)
-        parser.parse(language)
+        with only_flags_read():
+            parser.parse(language)
         return parser, _WithoutAddress()
     parser.areas = [a for a in parser.areas if a.address != _PLACEHOLDER_AREA]
     for device in parser.devices:

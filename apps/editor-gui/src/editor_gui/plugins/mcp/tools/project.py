@@ -2516,7 +2516,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Restoration needs network access. If sign-in or 2FA is needed, the export stops and asks
         you to sign in in ETS. A locked cloud licence can be recovered at my.knx.org under
         Account > Products > Cloud License: deactivate the active session, then press Refresh
-        in ETS's licence screen. Fails if no validated certificate can be produced.
+        in ETS's licence screen. Fails if no validated certificate can be produced. Also fails,
+        before ETS is started and without writing ``dest``, if the project refers to product data
+        that is not in the catalog; the error lists the missing references. Add these products to
+        the catalog and export again.
 
         Only works on this same machine when it runs on Windows with an ETS installation; otherwise
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
@@ -2570,6 +2573,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         group_object_trees=inputs.group_object_trees,
                         outdated_couplers=inputs.outdated_couplers,
                         binary_data_transform=binary_data_for_export,
+                    )
+                if staged_export.missing_references:
+                    raise ToolError(
+                        "nothing was exported: the project refers to product data that is not in "
+                        "the catalog, so ETS would reject it: "
+                        + ", ".join(staged_export.missing_references)
+                        + ". Add these products to the catalog and export again."
                     )
                 unsigned_files.extend(staged_export.unverifiable_files)
                 sign = sign_local(
@@ -4079,7 +4089,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device whose hardware is a coupler gets x.y.0 on a main segment when that is free. With
         ``space_id`` (an ``id`` from project_spaces) the device is added to that space and,
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
-        otherwise, and when the space has no Current Line, it goes on the first TP line.
+        otherwise, and when the space has no Current Line, it goes on the first TP line. In a
+        project without lines it goes on none and has no individual address.
         A product without an application program (e.g. a power supply) is added as a device with
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
