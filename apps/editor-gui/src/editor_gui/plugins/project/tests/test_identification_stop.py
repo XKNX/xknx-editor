@@ -21,6 +21,7 @@ from xknx import XKNX
 from editor_gui import gira_gateway, identifying, programming_dali
 from editor_gui import settings as app_settings
 from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.gira_dali import GiraIdentified, gira_identifies, set_identifying
 from editor_gui.identifying import Identifies, IdentifyingOperation
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
@@ -604,7 +605,8 @@ def _panel_marks(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         mdt = DaliCommissioningPanel(note(f"mdt {start}"))
         mdt._start(device, "blink", S.DALI_BLINK, _blink(4, start))
         siemens = SiemensDali2Panel(
-            note(f"siemens {start}"), _project=cast(Any, SimpleNamespace(generation=1))
+            note(f"siemens {start}"),
+            _project=cast(Any, SimpleNamespace(generation=1, dali_lamps=LampNumbers())),
         )
         siemens._start(device, "blink" if start else "stop", S.DALI_BLINK)
         e64pro_bus.BusView().start(

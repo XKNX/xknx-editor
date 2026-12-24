@@ -2423,6 +2423,15 @@ msgstr "DALI-bus wordt uit object {object_index} gelezen…"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Klik op 'DALI-bus lezen' om de EVG's van de gateway op te sommen."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "De DALI-apparaten kunnen nu andere adressen hebben. Lees ze opnieuw."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "De scan kan korte adressen geven aan DALI-apparaten die er geen hebben. Dit kan niet ongedaan worden gemaakt. De bus scannen?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Het DALI-apparaat met het korte adres {old} krijgt het korte adres {new}. De bus wordt ervoor en erna gescand, wat korte adressen kan geven aan apparaten die er geen hebben. Dit kan niet ongedaan worden gemaakt. Het adres wijzigen?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Klik op 'Van apparaat lezen' of 'Bus scannen' om de DALI-apparaten op te sommen."
 

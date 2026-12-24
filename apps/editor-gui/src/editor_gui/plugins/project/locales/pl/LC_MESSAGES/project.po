@@ -2429,6 +2429,15 @@ msgstr "Konfiguracja wtyczki"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Naciśnij „Odczytaj magistralę DALI”, aby wyświetlić ECG na bramce."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Urządzenia DALI mogą mieć teraz inne adresy. Odczytaj je ponownie."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Skanowanie może nadać adresy krótkie urządzeniom DALI, które ich nie mają. Tej operacji nie można cofnąć. Skanować magistralę?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Urządzenie DALI o adresie krótkim {old} otrzyma adres krótki {new}. Magistrala jest skanowana przed zmianą i po niej, co może nadać adresy krótkie urządzeniom, które ich nie mają. Tej operacji nie można cofnąć. Zmienić adres?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Naciśnij „Odczytaj z urządzenia” lub „Skanuj magistralę”, aby wyświetlić urządzenia DALI."
 

@@ -2426,6 +2426,15 @@ msgstr "Číta sa zbernica DALI z objektu {object_index}…"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Stlačením „Čítať zbernicu DALI“ zobrazíte predradníky na bráne."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Zariadenia DALI teraz môžu mať iné adresy. Načítajte ich znova."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Prehľadanie môže prideliť krátke adresy zariadeniam DALI, ktoré žiadnu nemajú. Túto akciu nie je možné vrátiť späť. Prehľadať zbernicu?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Zariadenie DALI s krátkou adresou {old} dostane krátku adresu {new}. Predtým a potom sa prehľadá zbernica, čo môže prideliť krátke adresy zariadeniam, ktoré žiadnu nemajú. Túto akciu nie je možné vrátiť späť. Zmeniť adresu?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Stlačením „Načítať zo zariadenia“ alebo „Prehľadať zbernicu“ zobrazíte zariadenia DALI."
 
