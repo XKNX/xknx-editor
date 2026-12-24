@@ -1,0 +1,924 @@
+"""The Gateway menu from the choice to the open connection: the editor connects to the interface
+chosen, says why when it cannot, and only the last choice is open in the end. The search and the
+interfaces are replaced; nothing here reaches a network but the server on this computer."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import threading
+from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
+from imgui_bundle import imgui
+from xknx import XKNX
+from xknx.core.connection_state import XknxConnectionState
+from xknx.exceptions import CommunicationError, IPSecureError, RequestResponseError
+from xknx.io.connection import ConnectionConfig, ConnectionType
+from xknx.io.gateway_scanner import GatewayDescriptor
+from xknx.knxip.dib import TunnelingSlotStatus
+from xknx.knxip.error_code import ErrorCode
+from xknx.telegram import IndividualAddress
+
+from editor_gui import settings as app_settings
+from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection.configured import ConfiguredConnection
+from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.service import SecureTunnel
+from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.usb import usb_device_name
+from editor_gui.plugins.connection.write_guard import protected_patterns, set_protected
+from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
+from editor_gui.plugins.keyring.service import KeyringIpSecrets
+from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.mcp.tests.test_connection_usb import _DEVICE
+from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
+from editor_gui.plugins.project.tests._clicks import Clicks
+from editor_gui.strings import S as app_strings
+from xknxeditor.download.timeouts import bus_timeouts, set_bus_timeouts
+
+from .conftest import until
+from .server.conftest import FakeInterface as FakeBus
+
+# pyright: reportPrivateUsage=false
+
+_A, _B = "192.0.2.10", "192.0.2.20"
+_PASSWORD, _WRONG = "right-Secret-1", "wrong-Secret-2"
+_USB_NAME = usb_device_name(_DEVICE)
+_USB = f"{_USB_NAME}  ({_DEVICE.serial_number})##usb_{_DEVICE.path.hex()}"
+
+
+def _gateway(ip: str, name: str = "", *, secure: bool = False) -> GatewayDescriptor:
+    gateway = GatewayDescriptor(
+        ip,
+        3671,
+        name=name or f"Interface {ip}",
+        individual_address=IndividualAddress("1.1.10"),
+        supports_routing=True,
+        supports_tunnelling=True,
+        supports_tunnelling_tcp=True,
+        supports_secure=secure,
+    )
+    gateway.tunnelling_requires_secure = secure
+    if secure:
+        gateway.tunnelling_slots = {
+            IndividualAddress("1.1.250"): TunnelingSlotStatus(True, True, True)
+        }
+    return gateway
+
+
+def _refused(cause: BaseException) -> CommunicationError:
+    """A failed connect as xknx raises it: what went wrong is the cause."""
+    error = CommunicationError("Tunnel connection could not be established")
+    error.__cause__ = cause
+    return error
+
+
+class _Link:
+    """Stands for the interface of one connection attempt."""
+
+    def __init__(self, network: _Network, xknx: XKNX, target: str, config: Any) -> None:
+        self.network = network
+        self.xknx = xknx
+        self.target = target
+        self.config = config
+        self.open = False
+        self.connection_config = ConnectionConfig()
+
+    async def start(self) -> None:
+        self.network.starting.append(self.target)
+        for step in self.network.steps.get(self.target, ()):
+            await step(self)
+        self.open = True
+        self.set_link(True)
+
+    async def stop(self) -> None:
+        self.open = False
+
+    async def read_max_apdu_length(self) -> int | None:
+        await self.network.apdu_gate.wait()
+        return 254
+
+    def usb_info(self) -> None:
+        return None
+
+    def set_link(self, up: bool) -> None:
+        """The link is lost or back, as xknx notices it by itself."""
+        self.xknx.connection_manager.connection_state_changed(
+            XknxConnectionState.CONNECTED if up else XknxConnectionState.DISCONNECTED
+        )
+
+
+class _Network:
+    """What the search finds and how each interface answers, by its address."""
+
+    def __init__(self) -> None:
+        self.gateways: list[GatewayDescriptor] = []
+        self.usb: list[Any] = []
+        self.searches = 0
+        self.links: list[_Link] = []
+        self.starting: list[str] = []
+        # What an interface does before it is open: raises, or waits.
+        self.steps: dict[str, list[Callable[[_Link], Awaitable[None]]]] = {}
+        self.description_gate = asyncio.Event()
+        self.description_gate.set()
+        self.apdu_gate = asyncio.Event()
+        self.apdu_gate.set()
+
+    async def search_usb(self, _on_error: Any = None) -> list[Any]:
+        return list(self.usb)
+
+    async def search(self, *_args: Any) -> list[GatewayDescriptor]:
+        self.searches += 1
+        return list(self.gateways)
+
+    async def describe(self, host: str, _port: int) -> GatewayDescriptor:
+        await self.description_gate.wait()
+        for gateway in self.gateways:
+            if gateway.ip_addr == host:
+                return gateway
+        raise CommunicationError("no description")
+
+    def fail(self, target: str, error: Exception) -> None:
+        async def step(_link: _Link) -> None:
+            raise error
+
+        self.steps[target] = [step]
+
+    def hold(self, target: str) -> asyncio.Event:
+        """``target`` answers once the event is set."""
+        gate = asyncio.Event()
+
+        async def step(_link: _Link) -> None:
+            await gate.wait()
+
+        self.steps[target] = [step]
+        return gate
+
+    def ip(self, *, xknx: XKNX, connection_config: Any, **_kwargs: Any) -> _Link:
+        config = connection_config
+        target = (
+            config.multicast_group
+            if config.connection_type is ConnectionType.ROUTING
+            else config.gateway_ip
+        )
+        link = _Link(self, xknx, target, config)
+        self.links.append(link)
+        return link
+
+    @property
+    def open(self) -> list[str]:
+        return [link.target for link in self.links if link.open]
+
+
+class _Window:
+    """The editor's connection with its Gateway menu, drawn without a screen."""
+
+    def __init__(self, ctx: Any, network: _Network, clicks: Clicks) -> None:
+        self.ctx = ctx
+        self.network = network
+        self.clicks = clicks
+        self.radios: set[str] = set()
+        self.shown: list[str] = []
+        self.tasks: list[asyncio.Task[None]] = []
+        self.conn = self.start()
+        self.service = ctx.api.connection
+
+    def start(self) -> Any:
+        """The connection of a newly started editor, with the settings saved."""
+        conn = cast(Any, ConnectionPlugin(self.ctx.api))
+
+        loop = asyncio.get_running_loop()
+
+        def run(coro: Coroutine[Any, Any, None]) -> None:
+            if threading.current_thread() is threading.main_thread():
+                self.tasks.append(loop.create_task(coro))
+            else:  # an MCP tool
+                loop.call_soon_threadsafe(run, coro)
+
+        conn._run_async = run
+        self.ctx.connection_plugin = conn
+        return conn
+
+    def draw(self, frames: int = 2) -> str:
+        """Draw the menu; the texts of the last frame."""
+        for _ in range(frames):
+            self.shown.clear()
+            imgui.new_frame()
+            imgui.begin("Gateway")
+            self.conn.render_status_indicator()
+            self.conn.render_menu()
+            imgui.end()
+            imgui.end_frame()
+        assert not self.clicks.items and not self.radios, "nothing to click"
+        return "\n".join(self.shown)
+
+    async def open_menu(self) -> str:
+        """Open the menu, which searches for interfaces, and wait for the result."""
+        self.draw()
+        await until(lambda: not self.conn.scanning)
+        return self.draw()
+
+    def click(self, item: str) -> None:
+        self.clicks.items.add(item)
+        self.draw(1)
+
+    def pick(self, ip: str, connection_type: ConnectionType) -> None:
+        """Click a connection type of a discovered gateway."""
+        self.radios.add(f"##gw_{ip}_{connection_type.name}")
+        self.draw(1)
+
+    async def settled(self) -> None:
+        await until(
+            lambda: (
+                self.conn.state
+                not in (ConnectionState.CONNECTING, ConnectionState.DISCONNECTING)
+            )
+        )
+
+    async def connect(self, ip: str) -> None:
+        self.pick(ip, ConnectionType.TUNNELING_TCP)
+        await self.settled()
+
+    def logged(self, level: str | None = None) -> str:
+        return "\n".join(
+            f"{r.event} {r.payload}"
+            for r in self.ctx.api.log.get_records()
+            if level is None or r.level == level
+        )
+
+    async def close(self) -> None:
+        self.conn._session += 1
+        for task in self.tasks:
+            task.cancel()
+        await asyncio.gather(*self.tasks, return_exceptions=True)
+        await self.conn._disconnect_async()
+        if self.ctx.api.project.is_open:
+            self.ctx.api.project.close()
+
+
+@pytest.fixture
+def clicks(monkeypatch: pytest.MonkeyPatch) -> Iterator[Clicks]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 900)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield Clicks(monkeypatch, plugin_module)
+    imgui.destroy_context(ctx)
+
+
+@pytest.fixture
+async def network(monkeypatch: pytest.MonkeyPatch) -> _Network:
+    network = _Network()
+    monkeypatch.setattr(plugin_module, "search_usb_interfaces", network.search_usb)
+    monkeypatch.setattr(plugin_module, "search_gateways", network.search)
+    monkeypatch.setattr(plugin_module, "scan_addresses", lambda: [])
+    monkeypatch.setattr(plugin_module, "request_description", network.describe)
+    monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", network.ip)
+
+    class UsbLink(_Link):
+        def __init__(self, xknx: XKNX, target: Any, **_kwargs: Any) -> None:
+            super().__init__(network, xknx, target.name, None)
+            network.links.append(self)
+
+    monkeypatch.setattr(plugin_module, "ObservableUSBInterfaceThreaded", UsbLink)
+    return network
+
+
+@pytest.fixture
+async def window(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    network: _Network,
+    clicks: Clicks,
+) -> AsyncIterator[_Window]:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0.01)
+    patterns, timeouts = protected_patterns(), bus_timeouts()
+    window = _Window(_build_ctx(tmp_path), network, clicks)
+    real_radio = plugin_module.radio_button
+
+    def radio_button(label: str, active: bool) -> bool:
+        clicked = real_radio(label, active)
+        key = label[label.index("##") :]
+        if key in window.radios:
+            window.radios.discard(key)
+            return True
+        return clicked
+
+    monkeypatch.setattr(plugin_module, "radio_button", radio_button)
+
+    def noting(real: Callable[..., None]) -> Callable[..., None]:
+        def show(*args: Any) -> None:
+            window.shown.append(args[-1])
+            real(*args)
+
+        return show
+
+    for name in ("text", "text_wrapped", "text_disabled", "text_colored"):
+        monkeypatch.setattr(imgui, name, noting(getattr(imgui, name)))
+    yield window
+    await window.close()
+    set_protected(patterns)
+    set_bus_timeouts(timeouts)
+
+
+# --- choosing --------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("connection_type", "target"),
+    [
+        (ConnectionType.TUNNELING, _B),
+        (ConnectionType.TUNNELING_TCP, _B),
+        (ConnectionType.ROUTING, "224.0.23.12"),
+    ],
+)
+async def test_the_gateway_clicked_is_connected_over_the_type_clicked(
+    window: _Window, connection_type: ConnectionType, target: str
+) -> None:
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    shown = await window.open_menu()
+    assert f"Interface {_A}  ({_A})" in shown and f"Interface {_B}  ({_B})" in shown
+    window.pick(_B, connection_type)
+    await window.settled()
+    (link,) = window.network.links
+    assert (link.target, link.config.connection_type) == (target, connection_type)
+    assert window.network.open == [target]
+    assert window.service.xknx is link.xknx
+    # The menu names what it is connected to.
+    assert S.STATUS_CONNECTED_TO.format(ip=window.conn.shown_target) in window.draw()
+    assert target in window.conn.shown_target
+    # The next start takes the same interface first.
+    saved = app_settings.load_settings("connection")
+    assert saved["preferred_gateway_ip"] == _B
+
+
+async def test_a_typed_address_is_connected_with_its_port_and_type(
+    window: _Window,
+) -> None:
+    window.conn._controller_ip = f"{_A}:3700"
+    await window.open_menu()
+    window.radios.add("##manual_udp")
+    window.draw(1)
+    window.click(S.MENU_CONNECT)
+    await window.settled()
+    (link,) = window.network.links
+    assert (link.config.gateway_ip, link.config.gateway_port) == (_A, 3700)
+    assert link.config.connection_type is ConnectionType.TUNNELING
+    assert window.network.open == [_A]
+
+
+async def test_a_configured_connection_is_connected_as_it_is_configured(
+    window: _Window,
+) -> None:
+    window.conn.add_configured_connection(
+        ConfiguredConnection("Office", _A, 3700, "Udp", use_nat=True)
+    )
+    window.conn.add_configured_connection(ConfiguredConnection("Home", _B, 3671, "Tcp"))
+    await window.open_menu()
+    label = plugin_module.connection_label(window.conn.configured_connections[0])
+    window.click(f"{label}##configured_0")
+    await window.settled()
+    config = window.network.links[0].config
+    assert (config.gateway_ip, config.gateway_port) == (_A, 3700)
+    assert config.connection_type is ConnectionType.TUNNELING
+    assert config.route_back
+    assert window.network.open == [_A]
+
+
+async def test_a_usb_interface_unplugged_before_the_click_can_be_tried_again(
+    window: _Window,
+) -> None:
+    window.network.usb = [_DEVICE]
+    window.network.fail(_USB_NAME, CommunicationError("not plugged in"))
+    await window.open_menu()
+    window.click(_USB)
+    await window.settled()
+    assert window.conn.state is ConnectionState.ERROR
+    assert "not plugged in" in window.draw()
+    # Plugged in again: the same entry connects.
+    window.network.steps.clear()
+    window.click(_USB)
+    await window.settled()
+    assert window.conn.state is ConnectionState.CONNECTED
+    assert window.conn.is_usb
+    assert window.network.open == [_USB_NAME]
+
+
+async def test_the_interface_chosen_stays_when_a_search_no_longer_finds_it(
+    window: _Window,
+) -> None:
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    await window.open_menu()
+    gate = window.network.hold(_A)
+    window.pick(_A, ConnectionType.TUNNELING_TCP)
+    await until(lambda: window.network.starting == [_A])
+    window.network.gateways = [_gateway(_B)]
+    window.conn.scan()
+    await until(lambda: not window.conn.scanning)
+    gate.set()
+    await window.settled()
+    assert window.network.open == [_A]
+    window.click(S.MENU_DISCONNECT)
+    await window.settled()
+    assert window.network.open == []
+    # Offered is only what the last search found.
+    shown = await window.open_menu()
+    assert f"({_A})" not in shown and f"({_B})" in shown
+    assert not window.conn.connect_to_gateway_by_ip(_A)
+    assert window.conn.state is ConnectionState.DISCONNECTED
+
+
+@pytest.mark.parametrize(
+    ("last_used", "found", "connected"),
+    [(_B, [_A, _B], _B), (None, [_A, _B], _A), (_B, [_A], _A), (_B, [], _B)],
+    ids=["the last one", "never one", "the last one is gone", "none found"],
+)
+async def test_the_start_chooses_the_interface(
+    window: _Window, last_used: str | None, found: list[str], connected: str
+) -> None:
+    window.network.gateways = [_gateway(ip) for ip in found]
+    window.conn._preferred_gateway_ip = last_used
+    window.conn._connect_at_startup = True
+    window.conn.autostart()
+    await until(lambda: bool(window.network.links))
+    await window.settled()
+    assert window.network.open == [connected]
+
+
+# --- secured interfaces ----------------------------------------------------------------------
+
+
+def _tunnels(password: str) -> Callable[[str], list[SecureTunnel]]:
+    return lambda host: (
+        [SecureTunnel(2, "1.1.250", password, "auth-Secret-3")]
+        if host == "1.1.10"
+        else []
+    )
+
+
+def _keyring(host: str) -> Any:
+    """A loaded keyring with the interface ``host`` only."""
+    secrets = KeyringIpSecrets(
+        "auth-Secret-3", "mgmt-Secret-4", [(2, "1.1.250", _PASSWORD)]
+    )
+    return SimpleNamespace(
+        ip_secrets=lambda address: secrets if address == host else None,
+        data_secure_tables=lambda: None,
+        backbone_key=lambda: None,
+    )
+
+
+def _check_password(window: _Window) -> None:
+    async def step(link: _Link) -> None:
+        if link.config.secure_config.user_password != _PASSWORD:
+            raise _refused(IPSecureError("Secure session authentication failed"))
+
+    window.network.gateways = [_gateway(_A, secure=True), _gateway(_B)]
+    window.network.steps[_A] = [step]
+
+
+def _assert_no_secret(window: _Window, caplog: pytest.LogCaptureFixture) -> None:
+    for text in (window.logged(), caplog.text, window.draw()):
+        assert "Secret" not in text
+
+
+async def test_a_wrong_password_says_so_and_the_right_one_connects(
+    window: _Window, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    _check_password(window)
+    window.service.project_tunnels = _tunnels(_WRONG)
+    await window.open_menu()
+    await window.connect(_A)
+    assert window.conn.state is ConnectionState.ERROR
+    assert S.CONNECT_SECURE_REFUSED in window.draw()
+    assert S.CONNECT_SECURE_REFUSED in window.logged("error")
+    _assert_no_secret(window, caplog)
+    window.service.project_tunnels = _tunnels(_PASSWORD)
+    await window.connect(_A)
+    assert window.conn.state is ConnectionState.CONNECTED
+    config = window.network.links[-1].config
+    assert config.connection_type is ConnectionType.TUNNELING_TCP_SECURE
+    assert config.secure_config.user_id == 2
+    assert window.network.open == [_A]
+    _assert_no_secret(window, caplog)
+
+
+async def test_without_the_password_it_connects_once_a_keyring_has_it(
+    window: _Window,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setattr(plugin_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    _check_password(window)
+    await window.open_menu()
+    await window.connect(_A)
+    assert window.conn.state is ConnectionState.ERROR
+    assert S.CONNECT_SECURE_NO_CREDENTIALS in window.draw()
+    # Nothing was opened without a password, secured or not.
+    assert window.network.links == []
+    # A keyring without this interface changes nothing.
+    window.service.keyring = _keyring("1.1.99")
+    window.conn.tick()
+    assert window.conn.state is ConnectionState.ERROR
+    window.service.keyring = _keyring("1.1.10")
+    window.conn.tick()
+    await window.settled()
+    assert window.network.open == [_A]
+    _assert_no_secret(window, caplog)
+
+
+async def test_another_choice_ends_the_wait_for_the_password(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(plugin_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    _check_password(window)
+    await window.open_menu()
+    await window.connect(_A)
+    window.network.fail(_B, _refused(OSError()))
+    await window.connect(_B)
+    # The failure of the other interface stays, the first one is not connected instead.
+    window.service.keyring = _keyring("1.1.10")
+    window.conn.tick()
+    assert window.conn.state is ConnectionState.ERROR
+    assert S.CONNECT_NOT_REACHED in window.draw()
+    assert [link.target for link in window.network.links] == [_B]
+
+
+# --- failures --------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (_refused(OSError()), lambda: S.CONNECT_NOT_REACHED),
+        (_refused(RequestResponseError("timeout")), lambda: S.CONNECT_NOT_REACHED),
+        (
+            _refused(
+                RequestResponseError("", error_code=ErrorCode.E_NO_MORE_CONNECTIONS)
+            ),
+            lambda: S.CONNECT_NO_FREE_TUNNEL,
+        ),
+        (
+            _refused(RequestResponseError("", error_code=ErrorCode.E_CONNECTION_TYPE)),
+            lambda: S.CONNECT_REFUSED.format(code="E_CONNECTION_TYPE"),
+        ),
+        (CommunicationError("something else"), lambda: "something else"),
+    ],
+    ids=["unreachable", "no answer", "tunnels in use", "refused", "other"],
+)
+async def test_a_failed_connect_says_why_and_can_be_tried_again(
+    window: _Window, error: Exception, reason: Callable[[], str]
+) -> None:
+    window.network.gateways = [_gateway(_A)]
+    window.network.fail(_A, error)
+    await window.open_menu()
+    await window.connect(_A)
+    assert window.conn.state is ConnectionState.ERROR
+    shown = window.draw()
+    assert S.STATUS_CONNECTION_FAILED in shown and reason() in shown
+    assert reason() in window.logged("error")
+    assert window.network.open == []
+    async with Client(build_server(window.ctx)) as client:
+        assert (await _data(client, "connection_status"))["error"] == reason()
+        with pytest.raises(ToolError) as failed:
+            await client.call_tool("connection_connect_gateway", {"ip": _A})
+        assert reason() in str(failed.value)
+        # Retry connects to the address in the field, the one that failed.
+        window.network.steps.clear()
+        window.click(S.MENU_RETRY)
+        await window.settled()
+        assert (await _data(client, "connection_status"))["error"] is None
+    assert window.network.open == [_A]
+    assert reason() not in window.draw()
+
+
+async def test_a_failure_after_the_interface_opened_closes_it(window: _Window) -> None:
+    window.network.gateways = [_gateway(_A)]
+
+    def broken(*_args: Any) -> None:
+        raise ValueError("unreadable keys")
+
+    window.service.data_secure = broken
+    await window.open_menu()
+    await window.connect(_A)
+    assert window.conn.connect_error == "unreadable keys"
+    assert window.network.starting == [_A]
+    assert window.network.open == []
+
+
+async def test_a_lost_connection_is_shown_until_it_is_back(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(plugin_module, "_SHOW_LOST_SECONDS", 0)
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    await window.connect(_A)
+    (link,) = window.network.links
+    link.set_link(False)
+    assert app_strings.WEB_RECONNECTING in window.draw()
+    link.set_link(True)
+    assert app_strings.WEB_RECONNECTING not in window.draw()
+    await until(lambda: not window.conn._watching_lost)
+    # The same connection, not another one.
+    assert window.network.links == [link] and window.network.open == [_A]
+
+
+async def test_a_connection_lost_for_good_says_why_until_it_is_canceled(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(plugin_module, "_RECONNECT_GRACE_SECONDS", 0)
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.network.fail(_A, _refused(OSError()))
+    window.network.links[0].set_link(False)
+    await until(lambda: len(window.network.links) >= 3)  # tried more than once
+    assert S.CONNECT_NOT_REACHED in window.logged("error")
+    # Between two attempts the menu shows the failure, during one Cancel.
+    await until(lambda: window.conn.state is ConnectionState.ERROR)
+    assert S.CONNECT_NOT_REACHED in window.draw()
+    window.conn.disconnect()
+    await window.settled()
+    tried = len(window.network.links)
+    await asyncio.sleep(0.05)
+    assert len(window.network.links) == tried
+    window.network.steps.clear()
+    await window.connect(_A)
+    assert window.conn.state is ConnectionState.CONNECTED
+    assert window.network.open == [_A]
+
+
+# --- canceling and choosing again ------------------------------------------------------------
+
+
+@pytest.mark.parametrize("at", ["scheduled", "description", "start", "apdu"])
+async def test_a_canceled_connect_leaves_nothing_open(window: _Window, at: str) -> None:
+    """Canceled at every point it waits, then another interface is chosen: that one is the only
+    one open, also once the first would have answered."""
+    network = window.network
+    network.gateways = [_gateway(_A), _gateway(_B)]
+    await window.open_menu()
+    gates = [network.description_gate, network.hold(_A), network.apdu_gate]
+    waits = {"description": 0, "start": 1, "apdu": 2}
+    for index, gate in enumerate(gates):
+        gate.clear()
+        if at != "scheduled" and index < waits[at]:
+            gate.set()
+    window.pick(_A, ConnectionType.TUNNELING_TCP)
+    if at == "start":
+        await until(lambda: network.starting == [_A])
+    elif at == "apdu":
+        await until(lambda: network.open == [_A])
+    elif at == "description":
+        await asyncio.sleep(0.01)
+    assert S.STATUS_CONNECTING in window.draw()
+    window.click(S.SELECT_CONNECTION_CANCEL)
+    await window.settled()
+    assert window.conn.state is ConnectionState.DISCONNECTED
+    assert network.open == []
+    assert window.service.xknx is None
+    network.description_gate.set()
+    network.apdu_gate.set()
+    await window.open_menu()
+    window.pick(_B, ConnectionType.TUNNELING_TCP)
+    gates[1].set()
+    await window.settled()
+    await asyncio.sleep(0.01)
+    assert network.open == [_B]
+    assert window.conn.state is ConnectionState.CONNECTED
+    assert window.service.xknx is network.links[-1].xknx
+    assert window.conn.connect_error is None
+    # Canceling is no failure.
+    assert window.logged("error") == ""
+
+
+@pytest.mark.parametrize("at", ["description", "start"])
+async def test_an_address_changed_while_it_connects_is_the_one_connected(
+    window: _Window, at: str
+) -> None:
+    network = window.network
+    network.gateways = [_gateway(_A), _gateway(_B)]
+    await window.open_menu()
+    gate = network.hold(_A)
+    if at == "description":
+        network.description_gate.clear()
+    window.pick(_A, ConnectionType.TUNNELING_TCP)
+    if at == "start":
+        await until(lambda: network.starting == [_A])
+    else:
+        await asyncio.sleep(0.01)
+    settings = {s.key: s for s in window.conn.settings()}
+    settings["gateway_ip"].set(_B)
+    network.description_gate.set()
+    await until(lambda: network.open == [_B])
+    gate.set()
+    await window.settled()
+    await asyncio.sleep(0.01)
+    assert network.open == [_B]
+    assert window.conn.state is ConnectionState.CONNECTED
+    assert window.service.xknx is network.links[-1].xknx
+    assert window.logged("error") == ""
+
+
+async def test_an_operation_asks_again_when_its_connect_is_canceled(
+    window: _Window,
+) -> None:
+    window.network.hold(_A)
+    window.conn._controller_ip = _B
+    pending = window.conn.open_for_operation()
+    window.conn._connect_for_operation("Office", _A, None)
+    await until(lambda: window.network.starting == [_A])
+    window.conn.disconnect()
+    await until(lambda: window.conn._select_failures != [])
+    await window.settled()
+    assert not pending.done()
+    assert window.conn._select_open
+    # The connection the user chose is back in the field.
+    assert window.conn.controller_ip == _B
+    assert window.network.open == []
+
+
+# --- before the first telegram ---------------------------------------------------------------
+
+
+async def test_the_saved_guards_are_in_place_when_the_start_connects(
+    window: _Window,
+) -> None:
+    settings = {s.key: s for s in window.conn.settings()}
+    settings["connect_at_startup"].set(True)
+    settings["block_bus_writes"].set(True)
+    window.conn._set_protected("7/ 1/2/3")
+    window.conn._set_timeout("response", 9)
+    window.conn.configure(_A, "", False, connection_type=ConnectionType.TUNNELING)
+    # The next start begins without them.
+    window.service.block_bus_writes = False
+    set_protected([])
+    set_bus_timeouts(type(bus_timeouts())())
+    seen: list[Any] = []
+
+    async def step(link: _Link) -> None:
+        seen.append(
+            (
+                window.service.writes_blocked(),
+                protected_patterns(),
+                bus_timeouts().response,
+                link.config.connection_type,
+            )
+        )
+
+    window.network.steps[_A] = [step]
+    window.conn = window.start()
+    window.conn.autostart()
+    await until(lambda: window.network.open == [_A])
+    assert seen == [(True, ["1/2/3", "7/"], 9, ConnectionType.TUNNELING)]
+
+
+# --- another project -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("follow", [False, True])
+async def test_another_project_changes_the_connection_only_when_told_to(
+    window: _Window, tmp_path: Path, follow: bool
+) -> None:
+    project = window.ctx.api.project
+    project.new(tmp_path / "other.xknx")
+    window.conn.set_project_connection(ConfiguredConnection("Other", _B, 3671, "Tcp"))
+    project.close()
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    await window.connect(_A)
+    first = window.network.links[0]
+    settings = {s.key: s for s in window.conn.settings()}
+    settings["use_project_bus_connection"].set(follow)
+    window.conn.tick()
+    project.open(tmp_path / "other.xknx")
+    assert window.conn.project_connection() is not None
+    window.conn.tick()
+    if not follow:
+        assert window.conn.state is ConnectionState.CONNECTED
+        assert window.network.links == [first] and first.open
+        assert window.conn.controller_ip == _A
+        return
+    await until(lambda: window.network.open == [_B])
+    await window.settled()
+    project.close()
+    window.conn.tick()
+    await until(lambda: window.network.open == [_A])
+
+
+# --- the real interface ----------------------------------------------------------------------
+
+
+async def _server() -> KNXIPTunnellingServer:
+    """A KNXnet/IP server with one tunnel, on this computer only, in front of no bus."""
+    xknx = XKNX()
+    bus = FakeBus(xknx)
+    xknx.knxip_interface._interface = bus
+    await bus.connect()
+    server = KNXIPTunnellingServer(
+        xknx,
+        individual_addresses=["1.1.240"],
+        local_ip="127.0.0.1",
+        port=0,
+        discovery=False,
+        tcp=True,
+    )
+    await server.start()
+    return server
+
+
+@pytest.fixture
+def real_interface(network: _Network, monkeypatch: pytest.MonkeyPatch) -> None:
+    from editor_gui.plugins.connection import interface
+
+    monkeypatch.setattr(
+        plugin_module,
+        "ObservableKNXIPInterfaceThreaded",
+        interface.ObservableKNXIPInterfaceThreaded,
+    )
+
+
+def _interface_threads() -> int:
+    return sum(thread.name == "KNX Interface" for thread in threading.enumerate())
+
+
+@pytest.mark.parametrize(
+    "connection_type", [ConnectionType.TUNNELING, ConnectionType.TUNNELING_TCP]
+)
+@pytest.mark.usefixtures("real_interface")
+async def test_when_all_tunnels_are_in_use_it_says_so_until_one_is_free(
+    window: _Window, connection_type: ConnectionType
+) -> None:
+    server = await _server()
+    other = XKNX(
+        connection_config=ConnectionConfig(
+            connection_type=ConnectionType.TUNNELING_TCP,
+            gateway_ip="127.0.0.1",
+            gateway_port=server.port,
+            auto_reconnect=False,
+        )
+    )
+    try:
+        await other.start()
+        window.conn._controller_ip = f"127.0.0.1:{server.port}"
+        window.conn.connect(connection_type=connection_type)
+        await window.settled()
+        assert window.conn.connect_error == S.CONNECT_NO_FREE_TUNNEL
+        await other.stop()
+        await until(lambda: server.tunnels == [])
+        window.conn.connect(connection_type=connection_type)
+        await window.settled()
+        assert window.conn.state is ConnectionState.CONNECTED
+        assert len(server.tunnels) == 1
+        window.conn.disconnect()
+        await window.settled()
+        await until(lambda: server.tunnels == [])
+    finally:
+        await window.conn._disconnect_async()
+        await other.stop()
+        await server.stop()
+
+
+@pytest.mark.usefixtures("real_interface")
+async def test_a_connect_canceled_while_the_interface_is_silent_ends_completely(
+    window: _Window,
+) -> None:
+    """An interface that takes the connection but never answers: after Cancel its socket is
+    closed and its thread has ended."""
+    asked, closed = asyncio.Event(), asyncio.Event()
+
+    async def silent(
+        reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
+        await reader.read(1)
+        asked.set()
+        await reader.read()
+        closed.set()
+        writer.close()
+
+    threads = _interface_threads()
+    server = await asyncio.start_server(silent, "127.0.0.1", 0)
+    try:
+        port = server.sockets[0].getsockname()[1]
+        window.conn._controller_ip = f"127.0.0.1:{port}"
+        window.conn.connect(connection_type=ConnectionType.TUNNELING_TCP)
+        async with asyncio.timeout(5):
+            await asked.wait()
+            window.conn.disconnect()
+            await window.settled()
+            await closed.wait()
+        assert window.conn.state is ConnectionState.DISCONNECTED
+        assert _interface_threads() == threads
+        assert all(task.done() for task in window.tasks)
+        assert window.logged("error") == ""
+    finally:
+        server.close()

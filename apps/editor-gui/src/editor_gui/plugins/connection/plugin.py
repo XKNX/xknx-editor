@@ -37,7 +37,7 @@ from editor_gui.plugins.connection.busmonitor import (
 )
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
-    host_valid,
+    host_error,
     parse_fields,
     parse_parameter,
     unique_name,
@@ -46,6 +46,7 @@ from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
     connection_label,
 )
+from editor_gui.plugins.connection.connect_errors import connect_failure_reason
 from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
 )
@@ -348,8 +349,11 @@ class ConnectionPlugin:
     _project_restore: _KeptSettings | None = None
     _configured: tuple[ConfiguredConnection, ...] = ()
     _configured_dialog: ConfiguredConnectionsDialog | None = None
+    # The project the dialog was opened for (its session, see ProjectService.download_generation).
+    _configured_project = -1
     _configured_in_settings = False
     _ip_after_usb = False
+    _opening: asyncio.Task[None] | None = None
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
@@ -439,6 +443,8 @@ class ConnectionPlugin:
         # The configuration of the open connection, and whether its link is up.
         self._config: ConnectionConfig | None = None
         self._link_up = False
+        # The connection being opened, until it is open or has failed; closing cancels it.
+        self._opening = None
         self._watching_lost = False
         # When the link first went down in the current outage (reset on reconnect), so the grace
         # before a forced reconnect is measured per outage, not from the first ever loss.
@@ -535,6 +541,7 @@ class ConnectionPlugin:
             self._apply_configured,
             notify=api.notify or (lambda _text: None),
             warn=api.tell_refused,
+            stored=self._stored_configured,
         )
         self._configured_in_settings = False
         api.connection.operation_connector = _OperationConnector(self)
@@ -555,6 +562,11 @@ class ConnectionPlugin:
     @property
     def connected(self) -> bool:
         return self._state == ConnectionState.CONNECTED
+
+    @property
+    def connect_error(self) -> str | None:
+        """Why the last connect failed, while the connection is in that state."""
+        return self._error_message if self._state == ConnectionState.ERROR else None
 
     @property
     def controller_ip(self) -> str:
@@ -669,8 +681,9 @@ class ConnectionPlugin:
     ) -> ConfiguredConnection:
         """Add a connection (an empty name: the next free default one); the one added. Raises
         ``ValueError`` for an address no interface can have."""
-        if not host_valid(connection.host):
-            raise ValueError(S.CONFIGURED_HOST_INVALID)
+        error = host_error(connection.host)
+        if error is not None:
+            raise ValueError(error)
         if not connection.name:
             connection = replace(
                 connection,
@@ -704,11 +717,25 @@ class ConnectionPlugin:
         if dialog is None or dialog.is_open:
             return
         self._configured_in_settings = in_settings
+        self._configured_project = self._api.project.download_generation
         dialog.open(
             self._configured,
             self.project_connection(),
             project_open=self._api.project.is_open,
         )
+
+    def _stored_configured(
+        self,
+    ) -> tuple[list[ConfiguredConnection], ConfiguredConnection | None]:
+        """What the Configured Connections dialog's OK has to keep: the connections, and the
+        project's connection. With another project open, that of the project it was opened for."""
+        dialog = self._configured_dialog
+        if (
+            dialog is not None
+            and self._api.project.download_generation != self._configured_project
+        ):
+            return self.configured_connections, dialog.project_before
+        return self.configured_connections, self.project_connection()
 
     def _apply_configured(
         self,
@@ -717,10 +744,15 @@ class ConnectionPlugin:
         changed: bool,
     ) -> None:
         """The Configured Connections dialog's OK: the connections, and the project's
-        connection when its marking changed."""
+        connection when its marking changed. Not that of another project opened meanwhile (over
+        MCP)."""
         self.set_configured_connections(connections)
-        if changed:
-            self.set_project_connection(project)
+        if not changed:
+            return
+        if self._api.project.download_generation != self._configured_project:
+            self._api.tell_refused(S.CONFIGURED_PROJECT_CHANGED)
+            return
+        self.set_project_connection(project)
 
     def tunnel_type_of(self, connection: ConfiguredConnection) -> ConnectionType:
         """The tunnelling a configured connection uses: its protocol; for Automatic TCP when a
@@ -1145,15 +1177,27 @@ class ConnectionPlugin:
         self._refuse_during_operation()
         self._usb_local_busy = True
         return asyncio.run_coroutine_threadsafe(
-            self._switch_usb_local_device(self._session, local_device),
+            self._switch_usb_local_device(
+                self._session, local_device, self._stopping_identification()
+            ),
             self._ensure_async_loop(),
         )
 
-    async def _switch_usb_local_device(self, session: int, local_device: bool) -> None:
-        """Open the USB connection again with local device access on or off; when that fails,
-        open it again as it was."""
+    async def _switch_usb_local_device(
+        self,
+        session: int,
+        local_device: bool,
+        stopping: Coroutine[Any, Any, None] | None = None,
+    ) -> None:
+        """Open the USB connection again with local device access on or off, after ``stopping``;
+        when that fails, open it again as it was."""
         previous = self._usb_local_device
         try:
+            if not await self._still_open_after(stopping, session):
+                # Closed meanwhile: the choice counts for the next connection.
+                self._usb_local_device = local_device
+                self._save_current_settings()
+                return
             self._usb_local_device = local_device
             error = await self._reopen_usb_writing(session)
             if error is None:
@@ -1461,12 +1505,13 @@ class ConnectionPlugin:
             return
         if not interrupt and self._operation_blocks("switch connection type"):
             return
+        stopping = self._stopping_identification()
         self._connection_type = connection_type
         self._save_current_settings()
         self._session += 1
         self._state = ConnectionState.CONNECTING
         self._error_message = None
-        self._run_async(self._reopen(self._session, retry=False))
+        self._run_async(self._reopen(self._session, retry=False, stopping=stopping))
 
     @property
     def shown_target(self) -> str:
@@ -1509,7 +1554,23 @@ class ConnectionPlugin:
 
     async def _connect_async(self, reopen: bool = False) -> None:
         """Open the connection; ``reopen`` replaces a lost or outdated one, so the open
-        recordings go on."""
+        recordings go on. Ends early, without a failure, when the connection is closed
+        meanwhile (:meth:`_disconnect_async`)."""
+        opening = asyncio.ensure_future(self._open_connection(reopen))
+        self._opening = opening
+        try:
+            await opening
+        except asyncio.CancelledError:
+            task = asyncio.current_task()
+            if task is not None and task.cancelling():
+                raise
+            # Not of interest for the next connection.
+            self._startup_connect = False
+        finally:
+            if self._opening is opening:
+                self._opening = None
+
+    async def _open_connection(self, reopen: bool) -> None:
         if not self._has_target:
             # An empty host would be this computer.
             self._log.warning("not connected: no gateway address is set")
@@ -1591,10 +1652,11 @@ class ConnectionPlugin:
                         isinstance(cause, RequestResponseError)
                         and cause.error_code is not None
                     ):
-                        raise (first_refusal or refused) from None
+                        failure = first_refusal or refused
+                        raise failure from failure.__cause__
                     first_refusal = first_refusal or refused
                     if index == len(attempts) - 1:
-                        raise first_refusal from None
+                        raise first_refusal from first_refusal.__cause__
                     with contextlib.suppress(Exception):
                         await self._interface.stop()
                     continue
@@ -1763,7 +1825,11 @@ class ConnectionPlugin:
             if isinstance(e, MissingCredentialsError):
                 self._awaiting_credentials = e.gateway
                 self._retry_on_credentials = True
-            self._error_message = str(e)
+            if self._interface is not None:
+                # It may be open already.
+                with contextlib.suppress(Exception):
+                    await self._interface.stop()
+            self._error_message = connect_failure_reason(e) or str(e)
             self._interface = None
             self._gateway_info = None
             self._usb_info = None
@@ -1835,7 +1901,7 @@ class ConnectionPlugin:
     def _report_failure(self, error: Exception, *, startup: bool) -> None:
         """Log a failed connect as an error (shown as a toast); missing credentials at startup
         only once a project has opened without them (see _connect_with_credentials)."""
-        text = f"{type(error).__name__}: {error}"
+        text = connect_failure_reason(error) or f"{type(error).__name__}: {error}"
         if (
             isinstance(error, MissingCredentialsError)
             and startup
@@ -2290,11 +2356,41 @@ class ConnectionPlugin:
             # Closed by the user: the operations using it fail, and it is not closed again.
             self._operation_open = False
             self._restore_connection_settings()
+        stopping = self._stopping_identification()
         self._session += 1
         self._retry_on_credentials = False
         self._credentials_error = None
         self._state = ConnectionState.DISCONNECTING
-        self._run_async(self._disconnect_async())
+        if stopping is None:
+            self._run_async(self._disconnect_async())
+        else:
+            self._run_async(self._disconnect_after(stopping))
+
+    def _stopping_identification(self) -> Coroutine[Any, Any, None] | None:
+        """What to await before the open connection closes, to stop what the editor made blink;
+        None when there is nothing to stop on it. Asked for before the connection's state
+        changes: an interrupted connection is only known as such while it is connected."""
+        operations = getattr(self._api, "operations", None)
+        if operations is None or self._state != ConnectionState.CONNECTED:
+            return None
+        return operations.stop_identifying_first(self._on_main_thread)
+
+    async def _disconnect_after(self, stopping: Coroutine[Any, Any, None]) -> None:
+        """Close the connection once ``stopping`` has ended."""
+        with self._api.connection.queue_held():
+            await stopping
+            await self._disconnect_async()
+
+    async def _still_open_after(
+        self, stopping: Coroutine[Any, Any, None] | None, session: int
+    ) -> bool:
+        """Await ``stopping``; whether the connection is still the one of ``session`` then, not
+        one the user closed or replaced meanwhile."""
+        if stopping is None:
+            return True
+        with self._api.connection.queue_held():
+            await stopping
+        return session == self._session
 
     def _render_disconnect_question(self) -> None:
         """The question before a disconnect that would cut bus operations off, until it is
@@ -2325,8 +2421,13 @@ class ConnectionPlugin:
         end_dialog()
 
     async def _disconnect_async(self, reopen: bool = False) -> None:
-        """Close the connection; ``reopen`` closes it for a new one, so the open recordings go
-        on."""
+        """Close the connection, also one that is still being opened; ``reopen`` closes it for
+        a new one, so the open recordings go on."""
+        opening, self._opening = self._opening, None
+        if opening is not None:
+            # Ended first: it would go on opening its interface, beside the next connection.
+            opening.cancel()
+            await asyncio.wait([opening])
         if self._unregister_link_state is not None:
             self._unregister_link_state()
             self._unregister_link_state = None
@@ -2457,9 +2558,17 @@ class ConnectionPlugin:
         finally:
             self._watching_lost = False
 
-    async def _reopen(self, session: int, retry: bool = True) -> None:
-        """Close the connection and open it anew; with ``retry`` until it is open or the user
-        connects or disconnects otherwise."""
+    async def _reopen(
+        self,
+        session: int,
+        retry: bool = True,
+        *,
+        stopping: Coroutine[Any, Any, None] | None = None,
+    ) -> None:
+        """Close the connection, after ``stopping``, and open it anew; with ``retry`` until it is
+        open or the user connects or disconnects otherwise."""
+        if not await self._still_open_after(stopping, session):
+            return
         await self._disconnect_async(reopen=True)
         self._api.connection.dispatch_link_state(False)
         while session == self._session:
@@ -2563,11 +2672,15 @@ class ConnectionPlugin:
             return
         if self._operation_blocks("start bus monitor"):
             return
+        stopping = self._stopping_identification()
         service.set_busmonitor_state(BusmonitorState.STARTING)
-        self._run_async(self._start_busmonitor_async())
+        self._run_async(self._start_busmonitor_async(stopping))
 
-    async def _start_busmonitor_async(self) -> None:
+    async def _start_busmonitor_async(
+        self, stopping: Coroutine[Any, Any, None] | None = None
+    ) -> None:
         service = self._api.connection
+        await self._still_open_after(stopping, self._session)
         gateway_ip, port = self._endpoint()
         link = self._link_info()
         target = self._busmonitor_target
@@ -2876,6 +2989,10 @@ class ConnectionPlugin:
         await self._scan_async(auto_connect=True, connect_from=retry_from)
 
     def shutdown(self) -> None:
+        # Its last telegrams, while the project and the connection are still open.
+        operations = getattr(self._api, "operations", None)
+        if operations is not None:
+            operations.stop_identifying()
         if self._busmonitor is not None:
             self._run_async(self._stop_busmonitor_async(restore=False))
         if self._interface is not None:
@@ -3960,9 +4077,10 @@ class ConnectionPlugin:
             self._reopen_when_idle = True
             return
         self._reopen_when_idle = False
+        stopping = self._stopping_identification()
         self._session += 1
         self._log.info("the connection settings changed, connecting again")
-        self._run_async(self._reopen(self._session))
+        self._run_async(self._reopen(self._session, stopping=stopping))
 
     def _reopen_once_idle(self) -> None:
         """Open the connection anew with changed settings once the bus operation that held it
@@ -4046,8 +4164,9 @@ class ConnectionPlugin:
         if self._can_reopen:
             if self._usb_target is not None or wanted is None:
                 # back to a USB interface, or anywhere else: closed and opened anew
+                stopping = self._stopping_identification()
                 self._session += 1
-                self._run_async(self._reopen(self._session))
+                self._run_async(self._reopen(self._session, stopping=stopping))
             else:
                 self._reopen_with_settings()
 
