@@ -18,6 +18,9 @@ from editor_gui.plugins.project.tests.test_bulk_undo import (
     _join_group,
     _secure_pair,
 )
+from editor_gui.plugins.project.tests.test_keeping_secured import (
+    device_without_product_data,
+)
 from editor_gui.plugins.project.tests.test_sending_address import _addresses, _output
 from editor_gui.plugins.project.tests.test_tunnel_group_addresses import with_tunnels
 from xknxeditor.proj.core.fdsk import Fdsk
@@ -140,3 +143,20 @@ async def test_a_certificate_belongs_to_one_device(
             await client.call_tool(tool, {"code": damaged, "node_id": first})
         info = proj.get_device_info(first)
         assert info is not None and info.serial_number == serial_to_project(_SERIAL)
+
+
+async def test_a_certificate_of_a_device_without_product_data_is_refused(
+    tmp_path: Path, proj: ProjectService
+) -> None:
+    proj.set_project_password("test")
+    node = proj.devices[0].node_id
+    owner = device_without_product_data(proj, _SERIAL)
+    history = proj.history()
+    async with Client(_server(tmp_path, proj)) as client:
+        with pytest.raises(Exception, match=f"already that of device {owner}"):
+            await client.call_tool(
+                "project_add_device_certificate", {"code": _CODE, "node_id": node}
+            )
+    info = proj.get_device_info(node)
+    assert info is not None and not info.serial_number
+    assert proj.device_certificate_list() == [] and proj.history() == history

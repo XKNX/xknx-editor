@@ -24,6 +24,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.secure_commissioning import (
     SecureCommissioningDialog,
 )
+from xknxeditor.download.errors import SerialNumberTakenOver
 from xknxeditor.proj import ProjectPasswordRequired
 from xknxeditor.proj.core.fdsk import Fdsk
 from xknxeditor.proj.models import Project
@@ -555,6 +556,64 @@ def test_the_certificate_of_another_device_is_refused(
     assert len(proj.device_certificate_list()) == 1
     assert proj.undo()
     assert proj.cursor == cursor and _serials(proj) == serials
+
+
+def device_without_product_data(proj: ProjectService, serial: bytes) -> int:
+    """A device the project cannot load, with the given serial number."""
+    svc, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    segment = next(
+        segment.id
+        for area in svc.topology(pid, 0).areas
+        for line in area.lines
+        for segment in line.segments
+    )
+    node = svc.add_device(
+        pid,
+        segment,
+        "M-1_H-1_P-1",
+        address=99,
+        name="Old sensor",
+        hardware2program_ref_id="M-1_H-1_HP-1",
+        com_objects=[],
+    )
+    proj._bump()  # pyright: ignore[reportPrivateUsage]
+    proj.set_device_commissioning(node, serial_number=serial_to_project(serial))
+    assert [d.node_id for d in proj.unloaded_devices] == [node]
+    return node
+
+
+def test_the_certificate_of_a_device_without_product_data_is_refused(
+    proj: ProjectService, certificates: Any
+) -> None:
+    device_without_product_data(proj, _SERIAL)
+    (owner,) = proj.unloaded_devices
+    history = proj.history()
+    assert certificates._add_certificate(
+        _FDSK.label
+    ) == S.SERIAL_NUMBER_ALREADY_USED.format(
+        device=f"{owner.individual_address} Old sensor"
+    )
+    assert _serials(proj) == [""] and proj.device_certificate_list() == []
+    assert proj.history() == history
+
+
+def test_a_download_is_not_repeated_for_the_address_of_a_device_without_product_data(
+    proj: ProjectService, certificates: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    other = device_without_product_data(proj, _SERIAL)
+    item = SimpleNamespace(node_id=proj.devices[0].node_id)
+    held = certificates.operations._held_by_other
+    found = SerialNumberTakenOver(_SERIAL, has_address=True)
+    assert not held(item, found)  # it has no Tool Key of its own
+    asked: list[int] = []
+
+    def keys(device: Any) -> Any:
+        asked.append(device.node_id)
+        return SimpleNamespace(loaded_tool_key=bytes(16))
+
+    monkeypatch.setattr(proj, "device_keys", keys)
+    assert held(item, found) and asked == [other]
 
 
 def test_a_certificate_added_twice_is_there_once(

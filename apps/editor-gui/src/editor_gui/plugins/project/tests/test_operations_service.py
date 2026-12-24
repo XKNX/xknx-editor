@@ -32,6 +32,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
         io_lock=None,
         download_generation=1,
         devices=[device],
+        unloaded_devices=[],
         path=None,
         working_path=None,
     )

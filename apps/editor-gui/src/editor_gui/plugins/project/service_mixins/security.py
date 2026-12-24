@@ -1301,7 +1301,7 @@ class SecurityMixin(Declared):
         project password."""
         return self._pid is not None and self._svc.has_secure_data(self._pid)
 
-    def device_keys(self, device: Device) -> "DeviceKeys | None":
+    def device_keys(self, device: Device | UnloadedDevice) -> "DeviceKeys | None":
         """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""
         if self._pid is None:
             return None

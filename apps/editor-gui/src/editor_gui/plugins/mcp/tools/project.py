@@ -1948,7 +1948,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         f"device {device.node_id} has {current.hex().upper()}"
                     )
                 # A serial number is that of one device: the code is from another label.
-                for other in project.devices:
+                for other in (*project.devices, *project.unloaded_devices):
                     if current is not None or other.node_id == device.node_id:
                         continue
                     info = project.get_device_info(other.node_id)

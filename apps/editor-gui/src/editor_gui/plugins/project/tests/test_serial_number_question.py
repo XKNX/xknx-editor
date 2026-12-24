@@ -115,6 +115,7 @@ def test_the_other_device_with_the_number_is_named_once_the_project_can_be_read(
                 SimpleNamespace(node_id=7, individual_address="1.0.58", name="This"),
                 SimpleNamespace(node_id=8, individual_address="1.0.59", name="Other"),
             ],
+            unloaded_devices=[],
         )
     )
     with lock:
