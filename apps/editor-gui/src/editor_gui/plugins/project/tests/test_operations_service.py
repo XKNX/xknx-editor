@@ -22,6 +22,7 @@ from xknxeditor.download.errors import (
     SerialNumberTakenOver,
 )
 from xknxeditor.download.scope import DownloadScope, PartialDownload
+from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 
@@ -103,6 +104,76 @@ def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     assert connection.program_device.call_args.kwargs["serial_number"] == b"654321"
     assert service.program_queue.history == [item]
     assert service.program_queue.current is not None
+
+
+def test_a_cancel_after_the_takeover_starts_no_download_again() -> None:
+    """The user answers Yes and cancels before the editor has started the download again."""
+    service, project, connection = _setup()
+    submitted: list[Any] = []
+    service.program_queue._submit = submitted.append  # pyright: ignore[reportPrivateUsage]
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    item = service.enqueue_program(
+        7, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=b"123456"
+    )
+    assert item is not None
+    future.set_exception(SerialNumberTakenOver(b"654321"))
+    service.cancel(item)
+    submitted.pop()()
+    service.tick()
+    connection.program_device.assert_called_once()
+    project.set_device_commissioning.assert_not_called()
+    assert item.state is OperationState.CANCELED
+    assert item.message == S.OPERATION_CANCELED_BY_USER
+    assert service.program_queue.active == []
+
+
+@pytest.mark.parametrize("kind", ["download", "test", "info", "restart", "script"])
+def test_a_waiting_operation_of_a_deleted_device_says_why_it_did_not_run(
+    kind: str,
+) -> None:
+    service, project, connection = _setup()
+    connection.busy_for_queue.return_value = True
+    connection.operation_connector = None
+    match kind:
+        case "info":
+            item = service.queue_device_info(7, False)
+        case "restart":
+            item = service.enqueue_action(7, "restart")
+        case "script":
+            button = UiButton(id="B-1", text="Run", handler="h", online="1")
+            item = service.enqueue_button(project.devices[0], button)
+        case _:
+            item = service.enqueue_program(
+                7, DownloadScope.FULL, origin=ORIGIN_MCP, test=kind == "test"
+            )
+    project.find_device_by_node_id.return_value = None
+    connection.busy_for_queue.return_value = False
+    service.tick()
+    assert item is not None and item.state is OperationState.FAILED
+    assert item.message == S.DEVICE_CHANGED
+    connection.program_device.assert_not_called()
+    connection.restart_device.assert_not_called()
+
+
+def test_waiting_downloads_say_that_the_connection_is_lost() -> None:
+    service, _, connection = _setup()
+    running: Future[Any] = Future()
+    connection.program_device.return_value = running
+    first = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    second = service.queue_device_info(7, False)
+    third = service.queue_device_info(7, True)
+    assert first is not None and second is not None and third is not None
+    connection.xknx = None
+    connection.no_connection_reason.return_value = None
+    connection.device_info.return_value = None
+    running.set_exception(ConnectionError("connection lost"))
+    # None is left waiting, and each says why.
+    assert service.program_queue.active == []
+    assert service.program_queue.history == [third, second, first]
+    assert first.message == "connection lost"
+    assert {i.state for i in (first, second, third)} == {OperationState.FAILED}
+    assert second.message == third.message == S.SCRIPT_NOT_CONNECTED
 
 
 def test_a_download_knows_the_serial_number_of_the_project() -> None:
