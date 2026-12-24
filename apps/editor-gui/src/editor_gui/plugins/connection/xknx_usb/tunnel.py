@@ -256,10 +256,12 @@ class USBTunnel(Interface):
         "_address_write_failed",
         "_assembler",
         "_bus_connected",
+        "_closing_task",
         "_device",
         "_emi",
         "_established",
         "_features",
+        "_found_path",
         "_identify",
         "_info",
         "_keep_alive_task",
@@ -268,12 +270,14 @@ class USBTunnel(Interface):
         "_medium",
         "_memory",
         "_original_system_status",
+        "_other_paths",
         "_properties",
         "_reconnect_on_loss",
         "_reconnect_task",
         "_rf_domain_address_object",
         "_rf_lock",
         "_send_lock",
+        "_setup_failure",
         "_setup_task",
         "_source_mismatch_logged",
         "_transport_layer",
@@ -285,6 +289,7 @@ class USBTunnel(Interface):
         "individual_address",
         "keyring",
         "path",
+        "preferred_path",
         "product_id",
         "rf_domain_address",
         "serial_number",
@@ -307,6 +312,7 @@ class USBTunnel(Interface):
         product_id: int | None = None,
         serial_number: str | None = None,
         path: bytes | None = None,
+        preferred_path: bytes | None = None,
         auto_reconnect: bool = True,
         auto_reconnect_wait: int = 3,
         busmonitor: bool = False,
@@ -321,10 +327,14 @@ class USBTunnel(Interface):
         Without any of `vendor_id`, `product_id`, `serial_number` and `path` the
         first known KNX USB interface found is used. `path` alone selects the
         interface at that hidapi device path, also one missing from the known KNX
-        USB interfaces. After it was unplugged the interface is looked up again by
-        vendor and product id and serial number, so it is found on another USB
-        port as well; of several identical interfaces without a serial number the
-        one at the old path is preferred, else the first one found is used.
+        USB interfaces. With `preferred_path` the interface there is used where
+        several match; when there is none, the first one found is.
+
+        After it was unplugged the interface is looked up again by vendor and
+        product id and serial number, so it is found on another USB port as well. Of
+        several identical interfaces without a serial number it is the one at the
+        old path, else one that wasn't plugged in beside it before: another
+        interface is on another line, so none that was is used in its place.
 
         With `busmonitor` the EMI server is switched to the bus monitor mode
         instead: every frame on the bus is passed on as L_Busmon.ind, and nothing
@@ -365,6 +375,7 @@ class USBTunnel(Interface):
         self.product_id = product_id
         self.serial_number = serial_number
         self.path = path
+        self.preferred_path = preferred_path
         self.auto_reconnect = auto_reconnect
         self.auto_reconnect_wait = auto_reconnect_wait
         self.keyring = keyring
@@ -380,10 +391,15 @@ class USBTunnel(Interface):
         self._address_write_failed = False
         self._assembler = ReportAssembler()
         self._bus_connected = False
+        # closes the interface; goes on when who waits for it is cancelled
+        self._closing_task: asyncio.Task[None] | None = None
         self._device: HIDDevice | None = None
         self._emi = EMIID.CEMI
         self._established = False
         self._features: _PendingRequests[DeviceFeature, bytes] = _PendingRequests()
+        # where the interface was found, and the ones like it beside it
+        self._found_path: bytes | None = None
+        self._other_paths: frozenset[bytes] = frozenset()
         # EMI2 PEI_Identify: a single request at a time, key None
         self._identify: _PendingRequests[None, int] = _PendingRequests()
         self._info: USBInterfaceInfo | None = None
@@ -401,6 +417,8 @@ class USBTunnel(Interface):
         # one RF setting change at a time: requests of the same property share a key
         self._rf_lock = asyncio.Lock()
         self._send_lock = asyncio.Lock()
+        # why the interface can't be used although each request it has to answer was answered
+        self._setup_failure: str | None = None
         self._setup_task: asyncio.Task[None] | None = None
         self._source_mismatch_logged = False
         self._transport_layer: TransportLayerMapping | None = None
@@ -425,9 +443,15 @@ class USBTunnel(Interface):
                 self.device_info.product_id,
                 self.device_info.serial_number or None,
             )
+            paths = frozenset(device.path for device in devices)
             for device in devices:
-                if device.path == self.device_info.path:
-                    return device
+                if device.path in (self.device_info.path, self._found_path):
+                    return self._found(device, paths)
+            # a path is given out again once the interface there is unplugged
+            self._other_paths &= paths
+            devices = [
+                device for device in devices if device.path not in self._other_paths
+            ]
         elif self.path is not None:
             devices = find_usb_interfaces(
                 self.vendor_id, self.product_id, self.serial_number, path=self.path
@@ -440,11 +464,21 @@ class USBTunnel(Interface):
             )
         if not devices:
             raise CommunicationError("No KNX USB interface found")
+        chosen = next(
+            (device for device in devices if device.path == self.preferred_path),
+            devices[0],
+        )
         if len(devices) > 1:
-            logger.debug(
-                "Found %s KNX USB interfaces - using %s", len(devices), devices[0]
-            )
-        return devices[0]
+            logger.debug("Found %s KNX USB interfaces - using %s", len(devices), chosen)
+        return self._found(
+            chosen, self._other_paths | {device.path for device in devices}
+        )
+
+    def _found(self, chosen: USBDeviceInfo, paths: frozenset[bytes]) -> USBDeviceInfo:
+        """Remember where the interface and, of `paths`, the ones like it are; return it."""
+        self._found_path = chosen.path
+        self._other_paths = paths - {chosen.path}
+        return chosen
 
     async def connect(self) -> None:
         """
@@ -519,6 +553,7 @@ class USBTunnel(Interface):
     async def _setup(self) -> None:
         """Set up the bus access server and the EMI server, in the order of the specification."""
         assert self.device_info is not None
+        self._setup_failure = None
         ids = (self.device_info.vendor_id, self.device_info.product_id)
         before, after_emi = KNX_USB_INTERFACE_TIMING.get(ids, (0.0, 0.0))
         if before:
@@ -579,6 +614,9 @@ class USBTunnel(Interface):
                 await self._switch_back()
                 raise
             max_apdu_length = emi.MAX_APDU_LENGTH
+        if self._setup_failure is not None:
+            # lost during a request that needn't be answered, or right after the last one
+            raise CommunicationError(self._setup_failure)
         if self._medium is None:
             logger.debug(
                 "The medium of KNX USB interface %s is unknown (mask version %s)",
@@ -1371,6 +1409,10 @@ class USBTunnel(Interface):
     def _device_lost(self) -> None:
         """Handle an interface that stopped answering, e.g. because it was unplugged. Callback."""
         logger.warning("Lost connection to KNX USB interface %s", self.device_info)
+        self._setup_failure = "the interface was unplugged"
+        if self._setup_task is not None:
+            # nothing left to set up again: the reconnect does it
+            self._setup_task.cancel()
         self._reconnect_after_loss()
 
     def _reconnect_after_loss(self) -> None:
@@ -1382,10 +1424,13 @@ class USBTunnel(Interface):
         """
         self._end_transport_layer_connection()
         self._prepare_disconnect()
-        if self._reconnect_on_loss and self._reconnect_task is None:
+        if self._reconnect_on_loss and (
+            self._reconnect_task is None or self._reconnect_task.done()
+        ):
 
-            def _reconnect_task_cleanup(_: asyncio.Task[None]) -> None:
-                self._reconnect_task = None
+            def _reconnect_task_cleanup(task: asyncio.Task[None]) -> None:
+                if self._reconnect_task is task:
+                    self._reconnect_task = None
 
             self._reconnect_task = asyncio.create_task(self._reconnect())
             self._reconnect_task.add_done_callback(_reconnect_task_cleanup)
@@ -1474,10 +1519,12 @@ class USBTunnel(Interface):
         )
 
     async def _close_device(self) -> None:
-        """Close the HID device."""
+        """Close the HID device, or wait until it is closed. Goes on when cancelled."""
         if self._device is not None:
             device, self._device = self._device, None
-            await device.close()
+            self._closing_task = asyncio.create_task(device.close())
+        if self._closing_task is not None:
+            await asyncio.shield(self._closing_task)
 
     async def stop_reconnect(self) -> None:
         """Stop reconnecting for good - the connection is about to be shut down."""
@@ -1500,9 +1547,16 @@ class USBTunnel(Interface):
         was_established = self._established
         self._reconnect_on_loss = False
         self._prepare_disconnect()
-        for task in (self._reconnect_task, self._setup_task):
-            if task is not None:
-                task.cancel()
+        tasks = [
+            task
+            for task in (self._reconnect_task, self._setup_task)
+            if task is not None
+        ]
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            # they may be opening or closing the interface
+            await asyncio.wait(tasks)
         if was_established and self.transport_layer and self._device is not None:
             try:
                 await self._property_write(
@@ -1563,8 +1617,12 @@ class USBTunnel(Interface):
             device = self._device
             if device is None:
                 raise CommunicationError("KNX USB interface not connected")
-            for report in frame.to_reports():
-                await device.write(report)
+            try:
+                for report in frame.to_reports():
+                    await device.write(report)
+            except CommunicationError as ex:
+                self._setup_failure = str(ex)
+                raise
             self._last_client_message = asyncio.get_running_loop().time()
 
     async def _send_tunnel_frame(self, raw: bytes) -> None:
