@@ -120,6 +120,8 @@ class Channel:
         self.recording = kind is not MonitorKind.BUS
         # A start entry was written and no stop entry since.
         self.session = False
+        # The session has an entry that its connection was lost, and none since that it is back.
+        self.lost = False
         self.connection_name = ""
         # The session records another program's telegrams (see MonitorService.on_foreign_cemi).
         self.foreign = False
@@ -161,6 +163,11 @@ class MonitorService:
         self._writers: dict[int, set[int]] = {}
         self._writers_read: tuple[int, int] = (-1, 0)
         self._writers_version = 0
+        # The open connection (or the bus monitor's, while that is on) is lost at the moment.
+        self._link_lost = False
+        self._busmonitor_on = False
+        # The connection last recorded: while it is lost and opened anew, there is no other.
+        self._last_link: LinkInfo | None = None
 
     def can_send(self) -> bool:
         """Whether group telegrams can be sent: over this app's connection or another
@@ -272,8 +279,7 @@ class MonitorService:
         with self._lock:
             if not channel.session or channel.connection_name != link.endpoint_name:
                 self._stop_session(channel)
-                self._start_session(channel, link, Mode.LINK_LAYER)
-                channel.foreign = True
+                self._start_session(channel, link, Mode.LINK_LAYER, foreign=True)
             record.connection_name = channel.connection_name
             channel.log.append(record)
         return True
@@ -318,13 +324,17 @@ class MonitorService:
         channel.log.append(record)
 
     def _link_info(self) -> LinkInfo | None:
-        return getattr(self._connection, "link_info", None)
+        link: LinkInfo | None = getattr(self._connection, "link_info", None)
+        if link is None and self._link_lost:
+            return self._last_link
+        return link
 
     # --- connection events ------------------------------------------------
 
     def on_connected(self) -> None:
         self._values = {}
-        for kind in (MonitorKind.GROUP, MonitorKind.ACTIVITY):
+        self._link_restored()
+        for kind in LINK_LAYER_KINDS:
             channel = self.channels[kind]
             if channel.foreign:
                 # Another program's telegrams were recorded until now (see on_foreign_cemi).
@@ -333,27 +343,58 @@ class MonitorService:
                 self._start_session(channel, self._link_info(), Mode.LINK_LAYER)
 
     def on_disconnected(self) -> None:
-        for kind in (MonitorKind.GROUP, MonitorKind.ACTIVITY):
+        self._link_lost = False
+        for kind in LINK_LAYER_KINDS:
             self._stop_session(self.channels[kind])
 
     def on_link_state(self, established: bool) -> None:
-        kind = (
-            RecordKind.CONNECTION_ESTABLISHED
-            if established
-            else RecordKind.CONNECTION_LOST
+        """The open connection (or the bus monitor's) is lost or back. A loss is reported again
+        with every failed attempt to reconnect: only the first one is recorded."""
+        if not established:
+            with self._lock:
+                self._link_lost = True
+                for channel in self.channels.values():
+                    self._record_loss(channel)
+            return
+        self._link_restored()
+        if self.is_connected():
+            for kind in LINK_LAYER_KINDS:
+                channel = self.channels[kind]
+                if channel.session and channel.foreign:
+                    # Recorded while the connection was opened anew.
+                    self._stop_session(channel)
+                    self._start_session(channel, self._link_info(), Mode.LINK_LAYER)
+
+    def _record_loss(self, channel: Channel) -> None:
+        """Record that the connection of ``channel`` is lost, once per loss."""
+        if not channel.session or channel.foreign or channel.lost:
+            return
+        channel.lost = True
+        self._append_link_event(channel, RecordKind.CONNECTION_LOST)
+
+    def _link_restored(self) -> None:
+        """Record in every monitor that has the loss that the connection is back."""
+        with self._lock:
+            self._link_lost = False
+            for channel in self.channels.values():
+                if channel.session and channel.lost:
+                    channel.lost = False
+                    self._append_link_event(channel, RecordKind.CONNECTION_ESTABLISHED)
+
+    def _append_link_event(self, channel: Channel, kind: RecordKind) -> None:
+        channel.log.append(
+            MonitorRecord(
+                kind=kind,
+                ticks=self._clock(),
+                connection_name=channel.connection_name,
+            )
         )
-        for channel in self.channels.values():
-            if channel.session:
-                channel.log.append(
-                    MonitorRecord(
-                        kind=kind,
-                        ticks=self._clock(),
-                        connection_name=channel.connection_name,
-                    )
-                )
 
     def on_busmonitor_state(self, state: BusmonitorState) -> None:
         channel = self.channels[MonitorKind.BUS]
+        self._busmonitor_on = state is not BusmonitorState.OFF
+        if state is BusmonitorState.STARTING or state is BusmonitorState.OFF:
+            self._link_lost = False
         if state is BusmonitorState.RUNNING:
             channel.recording = True
             if not channel.session:
@@ -365,12 +406,22 @@ class MonitorService:
             self._stop_session(channel)
 
     def _start_session(
-        self, channel: Channel, link: LinkInfo | None, mode: Mode
+        self,
+        channel: Channel,
+        link: LinkInfo | None,
+        mode: Mode,
+        *,
+        foreign: bool = False,
     ) -> None:
+        """Write a start entry, and right after it that the connection is lost when it is;
+        ``foreign``: ``link`` is another program's connection."""
         with self._lock:
+            if link is not None and mode is Mode.LINK_LAYER and not foreign:
+                self._last_link = link
             channel.connection_name = link.endpoint_name if link is not None else ""
             channel.session = True
-            channel.foreign = False
+            channel.foreign = foreign
+            channel.lost = False
             channel.log.append(
                 MonitorRecord(
                     kind=RecordKind.START,
@@ -383,6 +434,8 @@ class MonitorService:
                     medium_type=link.medium if link is not None else "",
                 )
             )
+            if self._link_lost:
+                self._record_loss(channel)
 
     def _stop_session(self, channel: Channel) -> None:
         with self._lock:
@@ -409,8 +462,10 @@ class MonitorService:
             self._connection.start_busmonitor()
             return
         channel.recording = True
-        if self.is_connected() and not channel.session:
-            self._start_session(channel, self._connection.link_info, Mode.LINK_LAYER)
+        # A lost connection may be closed at the moment, to be opened anew.
+        reopening = self._link_lost and not self._busmonitor_on
+        if (self.is_connected() or reopening) and not channel.session:
+            self._start_session(channel, self._link_info(), Mode.LINK_LAYER)
 
     def stop(self, kind: MonitorKind) -> None:
         """Stop recording; the Bus Monitor closes its connection and restores the normal one."""
