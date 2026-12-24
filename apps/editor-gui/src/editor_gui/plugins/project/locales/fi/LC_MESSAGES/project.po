@@ -5968,3 +5968,39 @@ msgstr "Luodaan: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Ilman huonetta: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Laitetta ei siirretty, koska segmenttiä ei enää ole."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projektissa ei ole laajennuksen asetuksia laitteelle {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Muutos ei sovi laitteelle {device} tallennettuihin laajennuksen asetuksiin. Mitään ei muutettu."
+
+msgid "The change was not accepted: {error}"
+msgstr "Muutosta ei hyväksytty: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Laitteen {device} laajennuksen asetuksia ei voi lukea, eikä niitä näytetä."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Tämä arvo ei ole sallittu tässä. Mitään ei muutettu."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Luettelo on täynnä. Poista ensin jokin kohta."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Tämän DALI-linjan laitteet tarvitsisivat yli 190 mA. Poista ensin yksi."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Tämän DALI-linjan anturit tarvitsisivat yli 64 osoitetta. Poista ensin yksi."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} ei ole kelvollinen ryhmäosoite. Sen sijaan käytettiin seuraavia vapaita osoitteita."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Laitteen {device} ohjetta ja kuvia ei voi lukea tuotetiedostosta. Tuo tuote uudelleen."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Virheraportin lomaketta ei voitu avata selaimessa."

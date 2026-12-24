@@ -31,6 +31,7 @@ from editor_gui.plugins.connection.plugin import (
     ConnectionPlugin,
 )
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.write_guard import BusWritesBlocked, is_bus_write
 
 _DEVICE = IndividualAddress("1.1.5")
@@ -328,7 +329,7 @@ def test_operations_that_write_are_refused_before_they_start() -> None:
             "written to the bus"
         ], op
         # The reason is kept for the MCP client too.
-        assert service.take_refusal() == log.errors[0], op
+        assert service.take_refusal() == S.REFUSED_WRITES_BLOCKED, op
 
 
 def test_a_dali_scan_is_not_refused() -> None:

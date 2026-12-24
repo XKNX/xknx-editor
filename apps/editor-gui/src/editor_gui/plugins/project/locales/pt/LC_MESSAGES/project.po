@@ -6038,3 +6038,39 @@ msgstr "A criar: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Sem compartimento: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "O dispositivo não foi movido, porque o segmento já não existe."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "O projeto não tem definições de plugin para {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "A alteração não é compatível com as definições de plugin guardadas para {device}. Nada foi alterado."
+
+msgid "The change was not accepted: {error}"
+msgstr "A alteração não foi aceite: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "As definições de plugin de {device} não podem ser lidas e não são mostradas."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Este valor não é permitido aqui. Nada foi alterado."
+
+msgid "The list is full. Remove an entry first."
+msgstr "A lista está cheia. Remova primeiro uma entrada."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Os dispositivos nesta linha DALI precisariam de mais de 190 mA. Remova um primeiro."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Os sensores nesta linha DALI precisariam de mais de 64 endereços. Remova um primeiro."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} não é um endereço de grupo válido. Em vez disso, foram usados os próximos endereços livres."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "A ajuda e as imagens de {device} não podem ser lidas do ficheiro do produto. Importe novamente o produto."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Não foi possível abrir num navegador o formulário do relatório de erro."

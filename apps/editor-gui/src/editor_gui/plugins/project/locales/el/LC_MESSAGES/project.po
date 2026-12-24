@@ -5971,3 +5971,39 @@ msgstr "Θα δημιουργηθούν: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Χωρίς δωμάτιο: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Η συσκευή δεν μετακινήθηκε, επειδή το τμήμα δεν υπάρχει πλέον."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Το έργο δεν έχει ρυθμίσεις plugin για τη συσκευή {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Η αλλαγή δεν ταιριάζει με τις αποθηκευμένες ρυθμίσεις plugin για τη συσκευή {device}. Δεν άλλαξε τίποτα."
+
+msgid "The change was not accepted: {error}"
+msgstr "Η αλλαγή δεν έγινε δεκτή: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Οι ρυθμίσεις plugin της συσκευής {device} δεν μπορούν να διαβαστούν και δεν εμφανίζονται."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Αυτή η τιμή δεν επιτρέπεται εδώ. Δεν άλλαξε τίποτα."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Η λίστα είναι πλήρης. Αφαιρέστε πρώτα μια καταχώριση."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Οι συσκευές σε αυτή τη γραμμή DALI θα χρειάζονταν πάνω από 190 mA. Αφαιρέστε πρώτα μία."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Οι αισθητήρες σε αυτή τη γραμμή DALI θα χρειάζονταν πάνω από 64 διευθύνσεις. Αφαιρέστε πρώτα έναν."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "Το {address} δεν είναι έγκυρη διεύθυνση ομάδας. Αντί γι' αυτό χρησιμοποιήθηκαν οι επόμενες ελεύθερες διευθύνσεις."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Η βοήθεια και οι εικόνες της συσκευής {device} δεν μπορούν να διαβαστούν από το αρχείο προϊόντος. Εισαγάγετε ξανά το προϊόν."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Δεν ήταν δυνατό το άνοιγμα της φόρμας αναφοράς σφάλματος σε πρόγραμμα περιήγησης."

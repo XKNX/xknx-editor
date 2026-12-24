@@ -6039,3 +6039,39 @@ msgstr "À créer : {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Sans pièce : {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "L'appareil n'a pas été déplacé, car le segment n'existe plus."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Le projet n'a pas de réglages de plugin pour {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "La modification ne correspond pas aux réglages de plugin enregistrés pour {device}. Rien n'a été modifié."
+
+msgid "The change was not accepted: {error}"
+msgstr "La modification n'a pas été acceptée : {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Les réglages de plugin de {device} ne peuvent pas être lus et ne sont pas affichés."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Cette valeur n'est pas autorisée ici. Rien n'a été modifié."
+
+msgid "The list is full. Remove an entry first."
+msgstr "La liste est pleine. Supprimez d'abord une entrée."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Les appareils de cette ligne DALI consommeraient plus de 190 mA. Retirez-en un d'abord."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Les capteurs de cette ligne DALI auraient besoin de plus de 64 adresses. Retirez-en un d'abord."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} n'est pas une adresse de groupe valide. Les prochaines adresses libres ont été utilisées à la place."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "L'aide et les images de {device} ne peuvent pas être lues dans le fichier produit. Importez de nouveau le produit."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Le formulaire de rapport d'erreur n'a pas pu être ouvert dans un navigateur."

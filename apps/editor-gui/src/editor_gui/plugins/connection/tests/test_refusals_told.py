@@ -1,0 +1,500 @@
+"""An action that is refused or fails on the connection: the user gets one message in their
+language, the log keeps the technical entry, and MCP gets the reason (#1271)."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable, Iterator
+from concurrent.futures import Future
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from xknx.exceptions import ConfirmationError
+from xknx.io.connection import ConnectionType
+
+from editor_gui import settings as app_settings
+from editor_gui.error_text import without_credentials
+from editor_gui.plugins.base import Logger
+from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.service import (
+    BusmonitorState,
+    ConnectionService,
+    ConnectionState,
+    OperationNotStarted,
+    refusals_shown,
+)
+from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.usb import UsbTarget
+from editor_gui.plugins.connection.write_guard import (
+    BusWritesBlocked,
+    ProtectedRefused,
+)
+from editor_gui.plugins.logger.service import LogRecord, LogService
+from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+from editor_gui.plugins.mcp.tools.connection import not_started
+from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.strings import get_locale, set_locale
+from editor_gui.widgets.toasts import log_toast
+from xknxeditor.download.scope import DownloadScope
+
+# pyright: reportPrivateUsage=false
+
+_DEVICE = cast(
+    Any,
+    SimpleNamespace(
+        individual_address="1.1.5",
+        name="Dimmer",
+        app=None,
+        download_plugin_required=False,
+    ),
+)
+_NO_ADDRESS = cast(Any, SimpleNamespace(individual_address="", name="Dimmer", app=None))
+
+
+class _Editor:
+    """A connection with its log, and every message the user sees: ``told``, then toasts of the
+    log."""
+
+    def __init__(self, service: ConnectionService, log: LogService) -> None:
+        self.service, self.log = service, log
+        self.told: list[str] = []
+        service.tell = self.told.append
+
+    def take(self) -> tuple[list[str], list[LogRecord]]:
+        records = [r for r in self.log.take_new() if r.level in ("warning", "error")]
+        toasts = [log_toast(r.level, r.plugin, r.event, r.payload) for r in records]
+        shown = [*self.told, *(toast for toast in toasts if toast is not None)]
+        self.told.clear()
+        return shown, records
+
+
+@pytest.fixture
+def editor() -> _Editor:
+    log = LogService()
+    service = ConnectionService()
+    service.set_logger(Logger(log, "connection"))
+    service.set_connection(cast(Any, SimpleNamespace(current_address="1.1.1")), None)
+    log.take_new()
+    return _Editor(service, log)
+
+
+def _busy(service: ConnectionService) -> None:
+    assert service.begin_operation("program", "1.1.9")
+
+
+_OPERATIONS: dict[str, Callable[[ConnectionService, Any], Any]] = {
+    "restart": lambda s, d: s.restart_device(d),
+    "reset": lambda s, d: s.master_reset_device(d, 2),
+    "program": lambda s, d: s.program_device(d),
+    "address": lambda s, d: s.program_device(d, DownloadScope.INDIVIDUAL_ADDRESS),
+    "test": lambda s, d: s.evaluate_device(d),
+    "info": lambda s, d: s.device_info(
+        d, group_communication=False, resolve_application=lambda _a: None
+    ),
+    "dali": lambda s, d: s.run_dali(d, lambda _c: cast(Any, None), writes=False),
+    "siemens": lambda s, d: s.run_siemens_dali(d, lambda _c: cast(Any, None)),
+    "gira": lambda s, d: s.run_gira_dali(d, lambda _c: cast(Any, None), writes=False),
+    "abb": lambda s, d: s.run_abb_ibus(d, lambda _c: cast(Any, None)),
+}
+
+
+@pytest.mark.parametrize("name", _OPERATIONS)
+def test_a_busy_bus_and_a_missing_address_are_told_once(
+    editor: _Editor, name: str
+) -> None:
+    start = _OPERATIONS[name]
+    assert start(editor.service, _NO_ADDRESS) is None
+    shown, (record,) = editor.take()
+    assert shown == [S.REFUSED_NO_ADDRESS.format(device="Dimmer")]
+    assert record.event == "Device has no individual address"
+    assert editor.service.take_refusal() == shown[0]
+
+    _busy(editor.service)
+    assert start(editor.service, _DEVICE) is None
+    shown, (record,) = editor.take()
+    assert shown == [S.REFUSED_BUSY]
+    assert record.event == "A bus operation is already running"
+
+
+@pytest.mark.parametrize("name", ["_read_mdt_firmware", "_read_mdt_symbols"])
+def test_reading_an_mdt_device_tells_that_the_bus_is_busy(
+    editor: _Editor, name: str
+) -> None:
+    device = SimpleNamespace(
+        individual_address="1.1.5", name="Push-button", app=SimpleNamespace(id="M-0083")
+    )
+    _busy(editor.service)
+    assert getattr(editor.service, name)(device) is None
+    assert editor.take()[0] == [S.REFUSED_BUSY]
+
+
+def test_mcp_still_names_what_holds_the_bus(editor: _Editor) -> None:
+    _busy(editor.service)
+    editor.service.restart_device(_DEVICE)
+    text = str(not_started(editor.service, "the restart"))
+    assert "(1.1.9) is still running on the bus" in text
+
+    editor.service.end_operation()
+    editor.service.restart_device(_NO_ADDRESS)
+    text = str(not_started(editor.service, "the restart"))
+    assert S.REFUSED_NO_ADDRESS.format(device="Dimmer") in text
+
+
+def test_mcp_gets_no_older_reason_twice(editor: _Editor) -> None:
+    editor.service.restart_device(_NO_ADDRESS)
+    assert editor.service.take_refusal() is not None
+    assert editor.service.take_refusal(common=True) is None
+
+
+def test_blocked_writes_and_a_test_of_an_address_are_told(editor: _Editor) -> None:
+    editor.service.evaluate_device(_DEVICE, DownloadScope.INDIVIDUAL_ADDRESS)
+    assert editor.take()[0] == [S.REFUSED_ADDRESS_TEST]
+    editor.service.program_device(_DEVICE, DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS)
+    assert editor.take()[0] == [S.REFUSED_NO_CURRENT_ADDRESS.format(device="Dimmer")]
+    editor.service.block_bus_writes = True
+    editor.service.restart_device(_DEVICE)
+    shown, (record,) = editor.take()
+    assert shown == [S.REFUSED_WRITES_BLOCKED]
+    assert record.event.startswith("restart_device refused: Block Bus Writes is on")
+
+
+def test_a_device_for_the_plugin_of_its_manufacturer_is_told(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui import device_plugins
+
+    monkeypatch.setattr(
+        device_plugins, "download_needs_plugin_confirmation", lambda _device: True
+    )
+    editor.service.program_device(_DEVICE)
+    assert editor.take()[0] == [S.REFUSED_NEEDS_PLUGIN.format(device="Dimmer")]
+    # The user has just confirmed it: nothing more to tell than that the bus is busy.
+    _busy(editor.service)
+    editor.service.program_device(_DEVICE, without_plugin=True)
+    shown, records = editor.take()
+    assert shown == [S.REFUSED_BUSY] and len(records) == 2
+
+
+def test_without_a_connection_the_status_bar_tells_it(editor: _Editor) -> None:
+    editor.service.set_connection(None, None)
+    assert editor.service.not_connected("restart_device")
+    shown, (record,) = editor.take()
+    assert shown == [] and record.payload["shown"]
+    assert editor.service.not_connected_notice()
+    assert editor.service.take_refusal() is None  # MCP says it in more detail
+    assert editor.service.take_refusal(common=True) == S.REFUSED_NOT_CONNECTED
+
+
+def test_a_reason_the_caller_shows_is_not_told_too(editor: _Editor) -> None:
+    with refusals_shown():
+        editor.service.restart_device(_NO_ADDRESS)
+    shown, (record,) = editor.take()
+    assert shown == [] and record.payload["shown"]
+    assert editor.service.take_refusal() is not None
+    editor.service.restart_device(_NO_ADDRESS)
+    assert len(editor.take()[0]) == 1
+
+
+@pytest.mark.parametrize("shown_by_caller", [False, True])
+def test_it_holds_for_an_operation_that_waits_for_its_connection(
+    editor: _Editor, shown_by_caller: bool
+) -> None:
+    opening: Future[None] = Future()
+    editor.service.operation_connector = cast(
+        Any,
+        SimpleNamespace(
+            open=lambda: opening,
+            release=lambda: None,
+            submit=lambda fn: fn(),
+            opened_for_operations=lambda: False,
+        ),
+    )
+    with refusals_shown(shown_by_caller):
+        waiting = editor.service.connect_for_operation(
+            "restart_device",
+            lambda: editor.service.start_operation(
+                ConnectionService.restart_device, (_NO_ADDRESS,), {}
+            ),
+        )
+    assert waiting is not None
+    opening.set_result(None)
+    reason = S.REFUSED_NO_ADDRESS.format(device="Dimmer")
+    with pytest.raises(OperationNotStarted, match="has no individual address"):
+        waiting.result()
+    assert editor.take()[0] == ([] if shown_by_caller else [reason])
+
+
+def _failed(error: Exception) -> Future[Any]:
+    future: Future[Any] = Future()
+    future.set_exception(error)
+    return future
+
+
+@pytest.mark.parametrize(
+    ("error", "text"),
+    [
+        (ConfirmationError("L_DATA.con"), lambda: S.SEND_NOT_CONFIRMED),
+        (BusWritesBlocked("write"), lambda: S.REFUSED_WRITES_BLOCKED),
+        (ProtectedRefused("write", "7/0/1"), lambda: S.SEND_PROTECTED),
+        (OSError("gone"), lambda: S.SEND_FAILED.format(error="gone")),
+        (TimeoutError(), lambda: S.SEND_FAILED.format(error="TimeoutError")),
+    ],
+)
+def test_a_telegram_not_sent_is_told(
+    editor: _Editor, error: Exception, text: Callable[[], str]
+) -> None:
+    editor.service._log_send_cemi_result(_failed(error))
+    shown, (record,) = editor.take()
+    assert shown == [text()]
+    assert record.event == "send_cemi failed" and record.payload["error"] == str(error)
+
+
+def test_a_secured_telegram_not_sent_is_told(editor: _Editor) -> None:
+    editor.service._log_device_send_result(
+        _failed(OSError("gone")), address="1/2/3", sender="1.1.7"
+    )
+    assert editor.take()[0] == [
+        S.SECURE_SEND_FAILED.format(sender="1.1.7", address="1/2/3", error="gone")
+    ]
+    from xknx.dpt import DPTBinary
+    from xknx.telegram.apci import GroupValueRead, GroupValueWrite
+
+    editor.service._send_through_device("1/2/3", GroupValueRead())
+    assert editor.take()[0] == [S.NO_SECURE_SENDER_READ.format(address="1/2/3")]
+    editor.service._send_through_device("1/2/3", GroupValueWrite(DPTBinary(1)))
+    assert editor.take()[0] == [S.NO_SECURE_SENDER_WRITE.format(address="1/2/3")]
+
+
+def test_a_damaged_telegram_is_told(editor: _Editor) -> None:
+    assert editor.service.send_cemi(b"\x11") is None
+    shown, (record,) = editor.take()
+    assert shown == [S.SEND_DAMAGED]
+    assert record.event == "send_cemi: could not parse CEMI, not delivered"
+
+
+def test_a_gateway_that_kept_not_everything_is_told(editor: _Editor) -> None:
+    done: Future[Any] = Future()
+    done.set_result(False)
+    editor.service._log_dali_result(done, address="1.1.5")
+    assert editor.take()[0] == [S.DALI_NOT_VERIFIED.format(address="1.1.5")]
+
+
+def test_a_keyring_without_the_key_is_told(editor: _Editor) -> None:
+    editor.service.keyring = cast(
+        Any,
+        SimpleNamespace(device_security=lambda _a: None, is_loaded=lambda: True),
+    )
+    with refusals_shown():  # no refusal: the operation goes on
+        assert editor.service.security_for(_DEVICE) is None
+    assert editor.take()[0] == [S.NO_KEY_IN_KEYRING.format(device="Dimmer")]
+
+
+def test_a_path_that_cannot_be_prepared_is_told(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail() -> None:
+        raise RuntimeError("no coupler")
+
+    async def operation() -> None: ...
+
+    editor.service._loop = cast(Any, object())
+    monkeypatch.setattr(editor.service, "_update_installation", fail)
+    assert editor.service.run_async(operation()) is None
+    assert editor.take()[0] == [S.REFUSED_NO_PATH.format(error="no coupler")]
+
+
+def test_without_a_message_the_log_entry_is_shown_as_before(editor: _Editor) -> None:
+    editor.service.tell = None
+    editor.service.restart_device(_NO_ADDRESS)
+    assert editor.take()[0] == ["[connection] Device has no individual address"]
+    Logger(editor.log, "connection").warning("something new", error="why")
+    assert editor.take()[0] == ["[connection] something new: why"]
+
+
+def test_messages_follow_the_language(editor: _Editor) -> None:
+    before = get_locale()
+    try:
+        set_locale("de")
+        editor.service.restart_device(_NO_ADDRESS)
+        shown = editor.take()[0]
+    finally:
+        set_locale(before)
+    assert shown == [
+        "Dimmer hat keine physikalische Adresse. Vergeben Sie zuerst eine."
+    ]
+
+
+def test_messages_from_any_thread_wait_for_the_ui_thread(tmp_path: Path) -> None:
+    warned: list[str] = []
+    runtime = build_runtime(
+        tmp_path / "c.xknxcatalog",
+        RuntimeHooks(warn=warned.append),
+        master=cast(Any, object()),
+    )
+    assert runtime.connection.tell_user("Not sent")
+    assert warned == []
+    runtime.executor.drain()
+    assert warned == ["Not sent"]
+    runtime.close()
+
+
+# --- the connection itself ------------------------------------------------------------------
+
+
+@pytest.fixture
+def window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
+    """The connection plugin; ``run`` keeps what it would do on the network."""
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    ctx = _build_ctx(tmp_path)
+    plugin = cast(Any, ConnectionPlugin(ctx.api))
+    plugin.editor = _Editor(ctx.api.connection, ctx.api.log)
+    plugin._run_async = lambda coro: coro.close()
+    plugin.editor.take()
+    yield plugin
+    ctx.api.project.close()
+
+
+def test_connecting_without_an_address_is_told(window: Any) -> None:
+    window.connect()
+    shown, (record,) = window.editor.take()
+    assert shown == [S.NO_GATEWAY_ADDRESS]
+    assert record.event == "connect refused: no gateway address is set"
+    asyncio.run(window._open_connection(False))
+    assert window.editor.take()[0] == [S.NO_GATEWAY_ADDRESS]
+
+
+def test_connecting_beside_the_bus_monitor_is_told(window: Any) -> None:
+    window._controller_ip = "10.0.0.5"
+    window._api.connection.set_busmonitor_state(BusmonitorState.RUNNING)
+    window.connect()
+    assert window.editor.take()[0] == [S.STATUS_BUSMONITOR_BLOCKED]
+
+
+def test_an_operation_on_the_connection_is_named(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        ConnectionPlugin, "operation_on_connection", property(lambda _s: "Restart")
+    )
+    window._state = ConnectionState.CONNECTED
+    window.switch_connection_type(ConnectionType.TUNNELING_TCP)
+    assert window.editor.take()[0] == [
+        S.OPERATION_ON_CONNECTION.format(operation="Restart")
+    ]
+
+
+def test_a_retry_of_a_connection_that_is_gone_is_told(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        ConnectionPlugin, "retry_refusal", property(lambda _s: S.RETRY_CONFIGURED_GONE)
+    )
+    window._state, window._attempt = ConnectionState.ERROR, object()
+    window.retry()
+    shown, (record,) = window.editor.take()
+    assert shown == [S.RETRY_CONFIGURED_GONE]
+    assert record.event == "not connected again"
+
+
+def test_a_failed_connect_is_told_without_the_password_in_the_address(
+    window: Any,
+) -> None:
+    window._controller_ip = "knx:s3cret@gateway.example:3671"
+    window._report_failure(OSError("no route to knx:s3cret@gateway.example"), startup=0)
+    shown, records = window.editor.take()
+    assert shown == [
+        S.CONNECT_FAILED.format(
+            target="gateway.example:3671",
+            error="OSError: no route to gateway.example",
+        )
+    ]
+    assert records[0].event == "connection failed"
+    assert "s3cret" not in records[0].full_text
+
+
+@pytest.mark.parametrize(
+    ("text", "without"),
+    [
+        ("https://me:pw@host/x", "https://host/x"),
+        ("me:p:w@host:3671 failed", "host:3671 failed"),
+        ("10.0.0.5:3671", "10.0.0.5:3671"),
+        ("mail me@host", "mail me@host"),
+    ],
+)
+def test_credentials_are_left_out(text: str, without: str) -> None:
+    assert without_credentials(text) == without
+
+
+def test_a_search_without_a_result_or_that_fails_is_told(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def nothing(*_args: Any) -> list[Any]:
+        return []
+
+    async def fail(*_args: Any) -> list[Any]:
+        raise OSError("no network")
+
+    monkeypatch.setattr(plugin_module, "search_usb_interfaces", nothing)
+    monkeypatch.setattr(plugin_module, "scan_addresses", lambda: [])
+    monkeypatch.setattr(plugin_module, "search_gateways", nothing)
+    asyncio.run(window._scan_async(auto_connect=True))
+    assert window.editor.take()[0] == [S.NO_INTERFACE_FOUND]
+    monkeypatch.setattr(plugin_module, "search_gateways", fail)
+    asyncio.run(window._scan_async(auto_connect=False))
+    shown, (record,) = window.editor.take()
+    assert shown == [S.SCAN_FAILED.format(error="no network")]
+    assert record.payload["error"] == "OSError: no network"
+
+
+def test_a_usb_interface_not_plugged_in_is_named(window: Any) -> None:
+    target = UsbTarget(vendor_id=1, product_id=2, serial_number="3", name="Interface")
+    window._autostart_usb(target)
+    assert window.editor.take()[0] == [
+        S.USB_NOT_PLUGGED_IN.format(interface=target.label)
+    ]
+
+
+def test_an_invalid_protected_address_is_named(window: Any) -> None:
+    window._load_protected("7/0/1 nonsense")
+    assert window.editor.take()[0] == [S.PROTECTED_LEFT_OUT.format(entry="nonsense")]
+    window._load_protected("")
+
+
+@pytest.mark.parametrize("asked_for", [False, True])
+def test_the_ip_server_tells_why_it_did_not_start(window: Any, asked_for: bool) -> None:
+    from dataclasses import replace
+
+    window._ip_settings = replace(window._ip_settings, enabled=True)
+    window._xknx = object()
+    asyncio.run(window._start_ip_server(asked_for=asked_for))
+    shown, (record,) = window.editor.take()
+    # Applied in the dialog, that shows it.
+    assert shown == ([] if asked_for else [S.IP_SERVER_NEEDS_USB])
+    assert record.event == "KNXnet/IP server not started"
+    assert window.ip_server_error == S.IP_SERVER_NEEDS_USB
+
+
+def test_a_scan_for_programming_mode_tells_it_in_its_window(window: Any) -> None:
+    service = window._api.connection
+    service.set_connection(cast(Any, SimpleNamespace()), None)
+    _busy(service)
+    window._scan_progmode()
+    assert window._progmode_error == S.REFUSED_BUSY
+    assert window.editor.take()[0] == []
+
+
+def test_a_failed_scan_for_programming_mode_is_told_in_its_window_only(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service = window._api.connection
+    scan: Future[Any] = Future()
+    scan.add_done_callback(service._log_progmode_scan_result)
+    monkeypatch.setattr(service, "scan_programming_mode", lambda: scan)
+    window._scan_progmode()
+    scan.set_exception(OSError("gone"))
+    shown, records = window.editor.take()
+    assert shown == [] and len(records) == 2
+    assert window._progmode_error == S.PROGMODE_SCAN_FAILED.format(error="gone")

@@ -6037,3 +6037,39 @@ msgstr "Se crearán: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Sin estancia: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "El dispositivo no se ha movido porque el segmento ya no existe."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "El proyecto no tiene ajustes de plugin para {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "El cambio no es compatible con los ajustes de plugin guardados para {device}. No se ha cambiado nada."
+
+msgid "The change was not accepted: {error}"
+msgstr "El cambio no se ha aceptado: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Los ajustes de plugin de {device} no se pueden leer y no se muestran."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Este valor no está permitido aquí. No se ha cambiado nada."
+
+msgid "The list is full. Remove an entry first."
+msgstr "La lista está llena. Elimine primero una entrada."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Los dispositivos de esta línea DALI necesitarían más de 190 mA. Elimine uno primero."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Los sensores de esta línea DALI necesitarían más de 64 direcciones. Elimine uno primero."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} no es una dirección de grupo válida. En su lugar se han usado las siguientes direcciones libres."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "La ayuda y las imágenes de {device} no se pueden leer del archivo de producto. Importe el producto de nuevo."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "No se ha podido abrir en un navegador el formulario para el informe de error."

@@ -6040,3 +6040,39 @@ msgstr "Da creare: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Senza stanza: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Il dispositivo non è stato spostato, perché il segmento non esiste più."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Il progetto non contiene impostazioni del plugin per {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "La modifica non è compatibile con le impostazioni del plugin salvate per {device}. Non è stato modificato nulla."
+
+msgid "The change was not accepted: {error}"
+msgstr "La modifica non è stata accettata: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Le impostazioni del plugin di {device} non possono essere lette e non vengono mostrate."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Questo valore non è consentito qui. Non è stato modificato nulla."
+
+msgid "The list is full. Remove an entry first."
+msgstr "L'elenco è pieno. Rimuovere prima una voce."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "I dispositivi su questa linea DALI richiederebbero più di 190 mA. Rimuoverne prima uno."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "I sensori su questa linea DALI richiederebbero più di 64 indirizzi. Rimuoverne prima uno."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} non è un indirizzo di gruppo valido. Al suo posto sono stati usati i prossimi indirizzi liberi."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "La guida e le immagini di {device} non possono essere lette dal file del prodotto. Importare di nuovo il prodotto."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Non è stato possibile aprire in un browser il modulo per la segnalazione di errori."

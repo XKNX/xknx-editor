@@ -6841,6 +6841,64 @@ class ProjectStrings:
         return _("Device changed while the operation was queued")
 
     @property
+    def REFUSED_SEGMENT_GONE(self) -> str:
+        return _("The device was not moved, because the segment no longer exists.")
+
+    @property
+    def PLUGIN_CONFIG_MISSING(self) -> str:
+        return _("The project has no plug-in settings for {device}.")
+
+    @property
+    def PLUGIN_CONFIG_NOT_CHANGED(self) -> str:
+        return _(
+            "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+        )
+
+    @property
+    def PLUGIN_CHANGE_REFUSED(self) -> str:
+        return _("The change was not accepted: {error}")
+
+    @property
+    def PLUGIN_SETTINGS_UNREADABLE(self) -> str:
+        return _("The plug-in settings of {device} cannot be read and are not shown.")
+
+    @property
+    def SIEMENS_VALUE_INVALID(self) -> str:
+        return _("This value is not allowed here. Nothing was changed.")
+
+    @property
+    def SIEMENS_LIST_FULL(self) -> str:
+        return _("The list is full. Remove an entry first.")
+
+    @property
+    def SIEMENS_LINE_CURRENT(self) -> str:
+        return _(
+            "The devices on this DALI line would need more than 190 mA. Remove one first."
+        )
+
+    @property
+    def SIEMENS_LINE_ADDRESSES(self) -> str:
+        return _(
+            "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+        )
+
+    @property
+    def GA_START_ADDRESS_INVALID(self) -> str:
+        return _(
+            "{address} is no valid group address. The next free addresses were used instead."
+        )
+
+    @property
+    def PRODUCT_HELP_UNAVAILABLE(self) -> str:
+        return _(
+            "The help and pictures of {device} cannot be read from its product file. Import the product again."
+        )
+
+    @property
+    def BUG_REPORT_NOT_OPENED(self) -> str:
+        return _("The form for the bug report could not be opened in a browser.")
+
+    @property
     def DOWNLOAD_NOT_RECORDED(self) -> str:
         return _(
             "The download succeeded, but the project or device changed. The download status was not saved."

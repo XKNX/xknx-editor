@@ -6099,3 +6099,39 @@ msgstr "Werden erstellt: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Ohne Raum: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Das Gerät wurde nicht verschoben, weil es das Segment nicht mehr gibt."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Das Projekt enthält keine Plugin-Einstellungen für {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Die Änderung passt nicht zu den gespeicherten Plugin-Einstellungen von {device}. Es wurde nichts geändert."
+
+msgid "The change was not accepted: {error}"
+msgstr "Die Änderung wurde nicht angenommen: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Die Plugin-Einstellungen von {device} können nicht gelesen werden und werden nicht angezeigt."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Dieser Wert ist hier nicht zulässig. Es wurde nichts geändert."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Die Liste ist voll. Entfernen Sie zuerst einen Eintrag."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Die Geräte an dieser DALI-Linie würden mehr als 190 mA benötigen. Entfernen Sie zuerst eines."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Die Sensoren an dieser DALI-Linie würden mehr als 64 Adressen benötigen. Entfernen Sie zuerst einen."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} ist keine gültige Gruppenadresse. Stattdessen wurden die nächsten freien Adressen verwendet."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Die Hilfe und die Bilder von {device} können nicht aus der Produktdatei gelesen werden. Importieren Sie das Produkt erneut."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Das Formular für den Fehlerbericht konnte nicht im Browser geöffnet werden."

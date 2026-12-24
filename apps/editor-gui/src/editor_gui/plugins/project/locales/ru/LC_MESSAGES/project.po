@@ -6033,3 +6033,39 @@ msgstr "Будет создано: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Без комнаты: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Устройство не перемещено, так как сегмент больше не существует."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "В проекте нет настроек плагина для {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Изменение не подходит к сохранённым настройкам плагина для {device}. Ничего не изменено."
+
+msgid "The change was not accepted: {error}"
+msgstr "Изменение не принято: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Настройки плагина для {device} не удаётся прочитать, они не показаны."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Это значение здесь недопустимо. Ничего не изменено."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Список заполнен. Сначала удалите одну запись."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Устройствам на этой линии DALI потребовалось бы более 190 мА. Сначала удалите одно из них."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Датчикам на этой линии DALI потребовалось бы более 64 адресов. Сначала удалите один из них."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} не является допустимым групповым адресом. Вместо него использованы следующие свободные адреса."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Справку и изображения для {device} не удаётся прочитать из файла продукта. Импортируйте продукт заново."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Не удалось открыть в браузере форму отчёта об ошибке."

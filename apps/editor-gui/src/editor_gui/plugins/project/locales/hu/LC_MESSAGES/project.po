@@ -5996,3 +5996,39 @@ msgstr "Létrejön: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Helyiség nélkül: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Az eszköz nem lett áthelyezve, mert a szegmens már nem létezik."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "A projektben nincsenek beépülőmodul-beállítások a(z) {device} eszközhöz."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "A módosítás nem illik a(z) {device} eszközhöz tárolt beépülőmodul-beállításokhoz. Semmi sem változott."
+
+msgid "The change was not accepted: {error}"
+msgstr "A módosítás nem lett elfogadva: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "A(z) {device} beépülőmodul-beállításai nem olvashatók, ezért nem jelennek meg."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Ez az érték itt nem megengedett. Semmi sem változott."
+
+msgid "The list is full. Remove an entry first."
+msgstr "A lista megtelt. Először távolítson el egy bejegyzést."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Az ezen a DALI-vonalon lévő eszközöknek több mint 190 mA kellene. Először távolítson el egyet."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Az ezen a DALI-vonalon lévő érzékelőknek több mint 64 cím kellene. Először távolítson el egyet."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "A(z) {address} nem érvényes csoportcím. Helyette a következő szabad címek lettek felhasználva."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "A(z) {device} súgója és képei nem olvashatók ki a termékfájlból. Importálja újra a terméket."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "A hibajelentés űrlapját nem sikerült megnyitni böngészőben."

@@ -182,7 +182,7 @@ def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
     for options in ({"writes": True}, {}):
         assert service.run_dali(device, Mock(), **options) is None
         assert connector.users == 0
-        assert "only reads this DALI gateway" in (service.take_refusal() or "")
+        assert service.take_refusal() == S.REFUSED_READ_ONLY
     # A scan goes ahead and opens the connection.
     assert service.run_dali(device, Mock(spec=[]), writes=False) is not None
     assert connector.users == 1
