@@ -19,15 +19,17 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import itertools
 import math
 import time
-from collections.abc import Callable, Collection, Sequence
-from concurrent.futures import Future
+from collections.abc import Callable, Collection, Mapping, Sequence
+from concurrent.futures import Future, InvalidStateError
 from dataclasses import dataclass, field
 from enum import Enum
 from threading import Lock
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.connection.service import (
     ConnectionService,
@@ -38,6 +40,7 @@ from editor_gui.plugins.connection.service import (
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import (
     PartialDownloadError,
+    ProgrammingModeLeftOn,
     SerialNumberDeclined,
     SerialNumberTakenOver,
 )
@@ -134,6 +137,19 @@ class BusAction:
     erase_code: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class TestView:
+    """The project as a test was started with it: what tells the classes of the differences
+    found (``runtime_managed_addresses``, ``parameter_driven_bits``), and its state's key."""
+
+    # Not a test case, whatever pytest makes of the name.
+    __test__: ClassVar[bool] = False
+
+    runtime: set[int]
+    driven: Mapping[int, int]
+    state_key: str
+
+
 class OperationState(Enum):
     WAITING = "waiting"
     RUNNING = "running"
@@ -142,7 +158,13 @@ class OperationState(Enum):
     FAILED = "failed"
 
 
-@dataclass
+# Counts on while the editor runs, also over a change of the project: no id is given twice.
+_operation_ids = itertools.count(1)
+
+
+# Compared by identity: two operations can have the same fields, and canceling one must not take
+# the other out of the queue.
+@dataclass(eq=False)
 class QueueItem:
     node_id: int
     address: str
@@ -181,6 +203,8 @@ class QueueItem:
     # Only an explicitly confirmed retry may take over a running request's reservation.
     reservation: object = field(default_factory=object, repr=False, compare=False)
     generation: int = field(default=0, init=False)
+    # Names it for an MCP client from waiting to the history.
+    operation_id: int = field(default_factory=lambda: next(_operation_ids), init=False)
     # An address download waits for the programming button.
     waiting_for_button: bool = False
     # Answered by the user: overwrite the application a download found in the device.
@@ -197,6 +221,9 @@ class QueueItem:
     future: Future[Any] | None = field(default=None, repr=False)
     # The user canceled it; a running operation shows Canceling until it has ended.
     canceled_by_user: bool = False
+    # It had ended already when the user canceled it, only the queue did not know yet: it ends
+    # the way it did, but starts nothing further.
+    ended_before_cancel: bool = False
     # Who started it when not the editor's own UI: ORIGIN_MCP for an MCP client.
     origin: str | None = None
     # Resolved with the item once it has ended (finished, failed or canceled), for a caller that
@@ -217,6 +244,13 @@ class QueueItem:
     # device's latest one.
     background: bool = False
     download_target: DownloadTarget | None = None
+    # Called once the operation has ended in any way, also when it never started. Unlike
+    # ``ended`` it does not keep a second request for the same operation separate.
+    on_ended: Callable[[QueueItem], None] | None = field(
+        default=None, repr=False, compare=False
+    )
+    # What a test was started with; None until it runs.
+    test_view: TestView | None = field(default=None, repr=False)
     # Project I/O prevented reading the serial at enqueue. Resolve it under the start lock.
     read_serial: Literal["required", "preferred"] | None = None
     finish_download: Callable[[Future[Any]], None] | None = field(
@@ -249,6 +283,24 @@ class QueueItem:
         )
 
     @property
+    def open_overwrite_question(self) -> Future[bool] | None:
+        """``full_download_question`` while it waits for an answer."""
+        return self._open(self.full_download_question)
+
+    @property
+    def open_serial_number_question(self) -> Future[bool] | None:
+        """``serial_number_question`` while it waits for an answer."""
+        if self.serial_number_asked is None:
+            return None
+        return self._open(self.serial_number_question)
+
+    def _open(self, question: Future[bool] | None) -> Future[bool] | None:
+        # A canceled operation asks nothing any more, also while it still unwinds.
+        if question is None or question.done() or self.cancel_requested:
+            return None
+        return question
+
+    @property
     def can_force_stop(self) -> bool:
         return (
             self.script is not None
@@ -268,6 +320,16 @@ class QueueItem:
                 f"{FORCE_STOP_AFTER:.0f} s; it has for {run.ignored_cancel_for():.0f} s"
             )
         run.abort.request()
+
+
+def answer_question(question: Future[bool], answer: bool) -> bool:
+    """Answer a question of a running operation; False when the operation has ended meanwhile
+    (on the bus loop, so also between drawing the question and the click)."""
+    try:
+        question.set_result(answer)
+    except InvalidStateError:
+        return False
+    return True
 
 
 @dataclass(frozen=True, slots=True)
@@ -444,6 +506,14 @@ class ProgramQueue:
         """The running operation followed by the waiting ones."""
         current = [self._current] if self._current is not None else []
         return current + self._queued
+
+    def find(self, operation_id: int) -> QueueItem | None:
+        """The running, waiting or ended operation with this id; None when there is none, or none
+        any more (Clear History)."""
+        for item in (*self.active, *self._history):
+            if item.operation_id == operation_id:
+                return item
+        return None
 
     def programming(self, node_id: int | None) -> str | None:
         """Why a project edit must wait. A cancel request does not yet free the device."""
@@ -636,6 +706,8 @@ class ProgramQueue:
                 if not (h.background and h.node_id == item.node_id)
             ]
         self._history.insert(0, item)
+        if item.on_ended is not None:
+            item.on_ended(item)
         if item.ended is not None and not item.ended.done():
             item.ended.set_result(item)
 
@@ -678,12 +750,17 @@ class ProgramQueue:
         the next one does not start on a bus still in use. A device whose download was canceled
         needs a new download."""
         current = self._current
-        if current is None:
+        if current is None or current.cancel_requested:
             return
+        current.ended_before_cancel = (
+            current.future is not None and current.future.done()
+        )
         if current.script is not None:
             current.script.cancel()
-        elif current.future is not None and not current.canceled_by_user:
+        elif current.future is not None:
             current.canceled_by_user = True
+            if current.ended_before_cancel:
+                return
             if self._cancel is not None:
                 self._cancel(current.future)
             else:
@@ -764,7 +841,8 @@ class ProgramQueue:
         if message is not None:
             item.message = message
         if (
-            item.canceled_by_user
+            state is OperationState.FINISHED
+            and item.canceled_by_user
             and item.action is not None
             and item.action.finish is not None
         ):
@@ -801,15 +879,27 @@ def _outcome(
     if future.cancelled():
         return OperationState.CANCELED, None
     error = future.exception()
+    # What had ended before the user canceled it was not stopped: its error is its own.
+    stopped = item.canceled_by_user and not item.ended_before_cancel
     if isinstance(error, PartialDownloadError) and (
-        item.canceled_by_user or isinstance(error.__cause__, asyncio.CancelledError)
+        stopped or isinstance(error.__cause__, asyncio.CancelledError)
     ):
         if error.unload:
             return OperationState.CANCELED, S.UNLOAD_CANCELED_PARTIALLY_UNLOADED
         return OperationState.CANCELED, S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
-    if item.canceled_by_user and error is not None:
+    if isinstance(error, CanceledWithHint) and not stopped:
+        return OperationState.CANCELED, str(error)
+    if stopped and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
-        return OperationState.CANCELED, None
+        hint = ""
+        if isinstance(error, CanceledWithHint | ProgrammingModeLeftOn):
+            hint = str(error)
+        elif item.action is not None and item.action.kind == "gira_dali":
+            hint = gira_lock_hint(error)
+        return (
+            OperationState.CANCELED,
+            f"{S.OPERATION_CANCELED_BY_USER} {hint}" if hint else None,
+        )
     if isinstance(
         error,
         ScriptAborted
@@ -829,6 +919,10 @@ def _outcome(
         )
         extra = describe(item, error) if describe is not None else None
         return OperationState.FAILED, f"{text} {extra}" if extra else text
-    if item.script is not None and item.script.canceled:
+    if (
+        item.script is not None
+        and item.script.canceled
+        and not item.ended_before_cancel
+    ):
         return OperationState.CANCELED, None
     return OperationState.FINISHED, None

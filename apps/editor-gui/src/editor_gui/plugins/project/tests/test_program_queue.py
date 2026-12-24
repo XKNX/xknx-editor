@@ -8,6 +8,7 @@ from concurrent.futures import Future
 from typing import Any
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import (
@@ -16,11 +17,12 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    answer_question,
     operation_progress,
     operations_pending,
 )
 from editor_gui.plugins.project.strings import S
-from xknxeditor.download.errors import PartialDownloadError
+from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.prod.script import ScriptAborted, ScriptError
@@ -322,6 +324,21 @@ def test_cancel_current_cancels_an_address_download() -> None:
     assert current.state is OperationState.CANCELED
     assert current.future is None
     assert h.queue.current is None
+
+
+def test_a_canceled_address_download_tells_of_the_device_left_in_programming_mode() -> (
+    None
+):
+    h = _Harness()
+    h.queue.enqueue(QueueItem(1, "1.1.1", "D1", scope=DownloadScope.INDIVIDUAL_ADDRESS))
+    current = h.queue.current
+    assert current is not None and current.future is not None
+    h.queue.cancel_current()
+    error = ProgrammingModeLeftOn("Canceled", IndividualAddress("1.1.9"))
+    current.future.set_exception(error)
+    assert current.state is OperationState.CANCELED
+    assert current.message == f"{S.OPERATION_CANCELED_BY_USER} {error}"
+    assert "1.1.9" in str(error)
 
 
 def test_a_canceled_download_ends_only_once_it_stopped() -> None:
@@ -806,3 +823,120 @@ def test_progress_belongs_to_the_running_item() -> None:
         progress = operation_progress(connection, script)
         assert progress.script_percent == expected
         assert progress.download is None
+
+
+def _queue_with_delayed_ends(
+    starts: list[QueueItem],
+) -> tuple[ProgramQueue, list[Any], list[Future[Any]]]:
+    """A queue that learns of an end only when the UI thread runs what was submitted."""
+    submitted: list[Any] = []
+    stopped: list[Future[Any]] = []
+
+    def start(item: QueueItem) -> Future[Any]:
+        starts.append(item)
+        return Future()
+
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=start,
+        submit=submitted.append,
+        cancel=stopped.append,
+    )
+    return queue, submitted, stopped
+
+
+@pytest.mark.parametrize("script", [False, True])
+@pytest.mark.parametrize("failed", [False, True])
+def test_a_cancel_in_the_frame_an_operation_ends_does_not_change_how_it_ended(
+    failed: bool, script: bool
+) -> None:
+    starts: list[QueueItem] = []
+    queue, submitted, stopped = _queue_with_delayed_ends(starts)
+    item = _script_item(1) if script else _item(1)
+    waiting = _item(2)
+    queue.enqueue(item)
+    queue.enqueue(waiting)
+    future = item.future
+    assert future is not None
+    if failed:
+        future.set_exception(RuntimeError("no answer"))
+    else:
+        future.set_result(None)
+    # The panel still shows it as running.
+    queue.cancel_item(item)
+    assert stopped == []
+    submitted.pop()()
+    if failed:
+        assert (item.state, item.message) == (OperationState.FAILED, "no answer")
+    else:
+        assert (item.state, item.message) == (OperationState.FINISHED, None)
+    # Only the one was canceled.
+    assert starts == [item, waiting]
+
+
+def test_a_partial_download_that_had_failed_before_the_cancel_keeps_its_reason() -> (
+    None
+):
+    queue, submitted, _ = _queue_with_delayed_ends([])
+    item = _item(1)
+    queue.enqueue(item)
+    assert item.future is not None
+    item.future.set_exception(PartialDownloadError("failed after writing"))
+    queue.cancel_all()
+    submitted.pop()()
+    assert item.state is OperationState.FAILED
+    assert item.message == "failed after writing"
+
+
+def test_canceling_an_entry_that_has_just_started_stops_it() -> None:
+    """The click was meant for the waiting entry; between the frames it began to run."""
+    h = _Harness()
+    h.queue.enqueue(_item(1))
+    second = _item(2)
+    h.queue.enqueue(second)
+    h.finish(1)
+    assert h.queue.current is second
+    h.queue.cancel_item(second)
+    assert h.cancel_requests == [second.future]
+    # One that has ended is not canceled, and nothing else is in its place.
+    third = _item(3)
+    h.queue.enqueue(third)
+    h.finish(2)
+    h.queue.cancel_item(second)
+    assert h.queue.current is third and not third.canceled_by_user
+
+
+def test_canceling_one_of_two_alike_operations_leaves_the_other() -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(1))
+    first, second = (
+        QueueItem(2, "1.1.2", "D2", None, device_info=False) for _ in range(2)
+    )
+    h.queue.enqueue(first)
+    h.queue.enqueue(second)
+    h.queue.cancel_item(second)
+    assert [i is first for i in h.queue.queued] == [True]
+    assert [i is second for i in h.queue.history] == [True]
+
+
+def test_a_repeated_download_waits_behind_the_others() -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(1))
+    h.queue.enqueue(_item(2))
+    h.finish(1, error=True)
+    again = _item(1)
+    h.queue.enqueue(again)
+    assert h.started == [1, 2]
+    h.finish(2)
+    assert h.started == [1, 2, 1] and h.queue.current is again
+    # The failed one stays as it was.
+    assert [i.message for i in h.queue.history] == [None, "boom"]
+
+
+def test_an_answer_after_the_operation_ended_is_dropped() -> None:
+    question: Future[bool] = Future()
+    question.cancel()  # the bus loop ended the operation between the frame and the click
+    assert not answer_question(question, True)
+    question = Future()
+    assert answer_question(question, True) and question.result() is True
+    assert not answer_question(question, False) and question.result() is True

@@ -115,6 +115,7 @@ def test_the_other_device_with_the_number_is_named_once_the_project_can_be_read(
                 SimpleNamespace(node_id=7, individual_address="1.0.58", name="This"),
                 SimpleNamespace(node_id=8, individual_address="1.0.59", name="Other"),
             ],
+            unloaded_devices=[],
         )
     )
     with lock:
@@ -251,7 +252,7 @@ def _secured(project: Any) -> Any:
     project.set_project_password("test")
     project.set_secure_commissioning(device, True)
     project.record_download(device.node_id, "full", _STORED)
-    project.set_tool_key_loaded(device)
+    project.set_tool_key_loaded(device, project.device_keys(device).tool_key)
     return device
 
 
@@ -324,6 +325,19 @@ def test_the_device_before_is_still_installed(project: Any) -> None:
     assert project.device_keys(device).loaded_tool_key == key
 
 
+def test_a_device_reached_with_a_key_it_may_have_taken_has_that_one(
+    project: Any,
+) -> None:
+    device = _secured(project)
+    project.set_secure_commissioning(device, False)
+    project.set_secure_commissioning(device, True)
+    sent = project.device_keys(device).tool_key
+    project.set_tool_key_unconfirmed(device, sent)
+    project.set_secure_commissioning(device, False)
+    assert len(_taken_over(project, device, key=sent)) == 1
+    assert project.device_keys(device).held == (sent,)
+
+
 @pytest.mark.parametrize("reached", [False, True])
 @pytest.mark.parametrize("other_secured", [False, True])
 def test_another_secured_device_of_the_project_is_not_taken_over(
@@ -339,7 +353,7 @@ def test_another_secured_device_of_the_project_is_not_taken_over(
     project.record_download(node, "full", _FOUND)
     if other_secured:
         project.set_secure_commissioning(second, True)
-        project.set_tool_key_loaded(second)
+        project.set_tool_key_loaded(second, project.device_keys(second).tool_key)
     plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(project=project)
     item = _item()

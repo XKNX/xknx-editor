@@ -3,11 +3,20 @@ from __future__ import annotations
 import asyncio
 import datetime
 import functools
+import inspect
 import threading
 import time
 import traceback
-from collections.abc import Awaitable, Callable, Collection, Coroutine, Sequence
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Collection,
+    Coroutine,
+    Generator,
+    Sequence,
+)
 from concurrent.futures import Future
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
@@ -26,6 +35,8 @@ from xknx.management.procedures.network.nm_individual_address_serial_number_writ
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from editor_gui.canceled_operation import CanceledWithHint
+from editor_gui.identifying import Gateway, Identifying, RunnerKind
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
 
@@ -256,9 +267,20 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                     prepared.check_scope(scope or DownloadScope.FULL, writing=True)
                 del prepared
             if connects:
-                return self.connect_for_operation(
-                    op, lambda: self.start_operation(method, args, kwargs)
-                )
+                closings = self.identifying.closings
+                run_op = args[1] if len(args) > 1 else kwargs.get("op")
+
+                def start() -> Any:
+                    if (
+                        getattr(run_op, "identifies", None) is not None
+                        and closings != self.identifying.closings
+                    ):
+                        # Nobody would stop what it starts.
+                        self.refuse(op, f"{op} refused: the project was closed")
+                        return None
+                    return self.start_operation(method, args, kwargs)
+
+                return self.connect_for_operation(op, start)
             return self.start_operation(method, args, kwargs)
 
         return cast(F, run)
@@ -418,6 +440,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._busy_lock = threading.Lock()
         self._busy: tuple[str, str] | None = None
         self._resume_queue: Callable[[], None] | None = None
+        self._queue_holds = 0
         self._busy_progress: tuple[int, int] | None = None
         # (done, total) octets the running load control wrote of its memory.
         self._busy_memory_progress: tuple[int, int] | None = None
@@ -454,10 +477,27 @@ class ConnectionService(ConnectionStateMonitor):
         slot in between. Repeated checks while waiting share one wake-up.
         """
         with self._busy_lock:
-            if self._busy is None:
+            if self._busy is None and not self._queue_holds:
                 return False
             self._resume_queue = resume
             return True
+
+    @contextmanager
+    def queue_held(self) -> Generator[None]:
+        """Keep the programming queue from starting its next operation on a connection that is
+        about to close. It goes on afterwards."""
+        with self._busy_lock:
+            self._queue_holds += 1
+        try:
+            yield
+        finally:
+            resume: Callable[[], None] | None = None
+            with self._busy_lock:
+                self._queue_holds -= 1
+                if not self._queue_holds and self._busy is None:
+                    resume, self._resume_queue = self._resume_queue, None
+            if resume is not None:
+                resume()
 
     def busy_progress_detail_for(self, address: str) -> DownloadProgress | None:
         """Load controls and optional octets of the current control, each (done, total).
@@ -483,6 +523,34 @@ class ConnectionService(ConnectionStateMonitor):
         from editor_gui.programming_siemens_dali2 import IdentificationControl
 
         return IdentificationControl()
+
+    @functools.cached_property
+    def identifying(self) -> Identifying:
+        """What the editor's DALI operations left blinking, to stop it when the project or the
+        connection closes."""
+        return Identifying()
+
+    def run_dali_while_closing(
+        self,
+        kind: RunnerKind,
+        device: Device,
+        op: Callable[[Any], Coroutine[Any, Any, Any]],
+        *,
+        channel: int = 0,
+    ) -> Future[Any] | None:
+        """Run ``op`` at a DALI gateway on the open connection before that or the project closes;
+        the caller may wait for it on the main thread. So it never opens a connection for the operation, nor waits for one
+        opened for others, which both need that thread."""
+        options: dict[str, Any] = {"op": op, "writes": True}
+        match kind:
+            case "dali":
+                method: Callable[..., Any] = ConnectionService.run_dali
+                options["channel"] = channel
+            case "gira_dali":
+                method = ConnectionService.run_gira_dali
+            case "siemens_dali":
+                method = ConnectionService.run_siemens_dali
+        return self.start_operation(inspect.unwrap(method), (device,), options)
 
     def _set_busy(self, kind: str, address: str) -> None:
         with self._busy_lock:
@@ -612,6 +680,13 @@ class ConnectionService(ConnectionStateMonitor):
             "The editor only reads this DALI gateway so far, nothing is written to it",
         )
         return True
+
+    def no_connection_reason(self) -> str | None:
+        """Why nothing reaches the bus while no connection is open, when that is not just a
+        missing connection: the bus monitor holds the interface."""
+        from editor_gui.plugins.connection.strings import S
+
+        return S.STATUS_BUSMONITOR_BLOCKED if self.busmonitor_active else None
 
     def not_connected(self, op: str) -> bool:
         """Guard for every connection-requiring call: log + a status-bar notice if no KNX link.
@@ -1280,21 +1355,22 @@ class ConnectionService(ConnectionStateMonitor):
         return self.run_async(program_individual_address(self._connected_xknx, address))
 
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
-        """Whether a device on the bus answers at ``address`` (NM_IndividualAddress_Check: a
-        connection and a device descriptor read), over the open connection; the future's result
-        is a bool. ``None`` when no connection is open."""
+        """Whether a device on the bus is at ``address`` (NM_IndividualAddress_Check: a
+        connection and a device descriptor read), also one that only acknowledges, over the open
+        connection; the future's result is a bool. ``None`` when no connection is open."""
         if self.not_connected(
             "individual_address_occupied"
         ) or self.local_device_refused("individual_address_occupied", address):
             return None
-        from xknx.management.procedures.network.nm_individual_address_check import (
-            nm_individual_address_check,
-        )
+        from xknxeditor.download.commissioning import address_in_use
+
+        xknx = self._connected_xknx
+
+        async def occupied() -> bool:
+            return await address_in_use(xknx, IndividualAddress(address)) is not None
 
         self._log.debug("Checking individual address", address=address)
-        return self.run_async(
-            nm_individual_address_check(self._connected_xknx, address)
-        )
+        return self.run_async(occupied())
 
     def assign_individual_address_for_device(
         self, device: Device
@@ -2039,14 +2115,15 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> DeviceSecurity | None:
         """The security of a download that gives the device its Tool Key ``tool_key``: the
         session starts with the key the device uses (its loaded Tool Key, else its FDSK, else a
-        loaded keyring's key for it) and falls back to the others. Raises
+        loaded keyring's key for it) and falls back to the others, first to those it may have
+        taken. Raises
         :class:`DeviceCertificateRequired` when none is known."""
         if tool_key is None:
             return self._security_for(device)
         if not device.individual_address:
             return None
         keys = self.project_keys(device) if self.project_keys is not None else None
-        loaded = keys.loaded_tool_key if keys is not None else None
+        held = keys.held if keys is not None else ()
         fdsk = keys.fdsk if keys is not None else None
         ring = (
             self.keyring.device_security(device.individual_address)
@@ -2054,7 +2131,7 @@ class ConnectionService(ConnectionStateMonitor):
             else None
         )
         keyring_key = ring.tool_key if ring is not None else None
-        current = loaded or fdsk or keyring_key
+        current = held[0] if held else fdsk or keyring_key
         if current is None:
             raise DeviceCertificateRequired(device.individual_address)
         from xknx.telegram import IndividualAddress
@@ -2062,7 +2139,7 @@ class ConnectionService(ConnectionStateMonitor):
         from xknxeditor.download.data_secure import DeviceSecurity
 
         alternatives = [
-            key for key in (tool_key, fdsk, loaded, keyring_key) if key is not None
+            key for key in (*held, tool_key, fdsk, keyring_key) if key is not None
         ]
         return DeviceSecurity(
             IndividualAddress(device.individual_address), current, alternatives
@@ -2072,17 +2149,26 @@ class ConnectionService(ConnectionStateMonitor):
         self, device: Device, address: str, keys: DeviceKeys
     ) -> DeviceSecurity | None:
         """The project's tool key of ``device`` for a connection to ``address``: the key the
-        device holds (``LoadedToolKey``), with its FDSK as the alternative (after a master reset).
+        device holds (``LoadedToolKey``), with those it may have taken instead, its FDSK (after a
+        master reset) and a loaded keyring's key for it as the alternatives.
         A device that never got a Tool Key is reached in the clear."""
-        key = keys.loaded_tool_key
-        if key is None or not address:
+        if not keys.held or not address:
             return None
         from xknx.exceptions import CouldNotParseAddress
         from xknx.telegram import IndividualAddress
 
         from xknxeditor.download.data_secure import DeviceSecurity
 
-        alternatives = [keys.fdsk] if keys.fdsk is not None else []
+        key, *alternatives = keys.held
+        if keys.fdsk is not None:
+            alternatives.append(keys.fdsk)
+        ring = (
+            self.keyring.device_security(device.individual_address)
+            if self.keyring is not None
+            else None
+        )
+        if ring is not None:
+            alternatives.append(ring.tool_key)
         try:
             return DeviceSecurity(IndividualAddress(address), key, alternatives)
         except CouldNotParseAddress:
@@ -2118,7 +2204,10 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            from xknxeditor.download.errors import PartialDownloadError
+            from xknxeditor.download.errors import (
+                PartialDownloadError,
+                ProgrammingModeLeftOn,
+            )
             from xknxeditor.download.timeouts import confirmation_timed_out
 
             # The operations history shows the failure (with what to do), so these records
@@ -2130,6 +2219,15 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.warning(
                     "Programming canceled after it had begun to write the device, which may "
                     "now be partially loaded. Program it again to restore a working state.",
+                    shown=SHOWN_IN_OPERATIONS,
+                )
+                return
+            if isinstance(exc, ProgrammingModeLeftOn) and isinstance(
+                exc.__cause__, asyncio.CancelledError
+            ):
+                self._log.warning(
+                    "Programming canceled",
+                    error=str(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
                 return
@@ -2601,7 +2699,7 @@ class ConnectionService(ConnectionStateMonitor):
                 device.individual_address,
                 security,
                 channel,
-                op,
+                self.identifying.tracked(op, Gateway.of("dali", device, channel)),
                 object_index_base=object_index_base,
                 app_id=app_id,
                 interface_max_apdu_length=self.interface_max_apdu_length,
@@ -2627,6 +2725,14 @@ class ConnectionService(ConnectionStateMonitor):
         if future.cancelled():
             return
         exc = future.exception()
+        if isinstance(exc, CanceledWithHint):
+            self._log.warning(
+                f"{what} canceled",
+                address=address,
+                error=str(exc),
+                shown=SHOWN_IN_OPERATIONS,
+            )
+            return
         if exc is not None:
             self._log.error(
                 f"{what} failed",
@@ -2687,7 +2793,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._connected_xknx,
                 device.individual_address,
                 security,
-                op,
+                self.identifying.tracked(op, Gateway.of("siemens_dali", device)),
                 interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )
@@ -2777,7 +2883,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._connected_xknx,
                 device.individual_address,
                 security,
-                op,
+                self.identifying.tracked(op, Gateway.of("gira_dali", device)),
                 interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )

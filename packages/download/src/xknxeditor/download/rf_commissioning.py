@@ -363,6 +363,7 @@ async def ip_addresses_by_serial_number(
     individual_address: IndividualAddress,
     domain_address: bytes,
     *,
+    in_use: Callable[[], Awaitable[AddressInUseError | None]] | None = None,
     system_broadcast: bool,
     close_system_broadcast: Callable[[], Awaitable[None]] | None = None,
 ) -> None:
@@ -371,8 +372,9 @@ async def ip_addresses_by_serial_number(
     system broadcast (without ``system_broadcast`` as broadcast); a second later
     ``close_system_broadcast`` ends the system broadcast routing on the way, the device is
     waited for by serial number (:func:`wait_by_serial_number`), then it gets the individual
-    address by serial number unless it has it already. The secured form with the backbone key
-    goes through :func:`secure_addresses_by_serial_number`."""
+    address by serial number unless it has it already; with ``in_use`` (which returns the error
+    for it) one another device uses is refused (``AddressInUseError``). The secured form with
+    the backbone key goes through :func:`secure_addresses_by_serial_number`."""
     await _send(
         xknx, domain_address_apdu(serial_number, domain_address), system_broadcast
     )
@@ -393,6 +395,9 @@ async def ip_addresses_by_serial_number(
     if current == individual_address:
         logger.debug("The device has the individual address %s already.", current)
         return
+    occupied = await in_use() if in_use is not None else None
+    if occupied is not None:
+        raise occupied
     await xknx.management.broadcast.send(
         apci.IndividualAddressSerialWrite(
             address=individual_address, serial=serial_number
@@ -477,7 +482,7 @@ async def secure_addresses_by_serial_number(
     security: DeviceSecurity,
     *,
     domain_address: bytes | None = None,
-    address_in_use: Callable[[], Awaitable[bool]] | None = None,
+    in_use: Callable[[], Awaitable[AddressInUseError | None]] | None = None,
     system_broadcast: bool = True,
     close_system_broadcast: Callable[[], Awaitable[None]] | None = None,
 ) -> None:
@@ -488,10 +493,10 @@ async def secure_addresses_by_serial_number(
     FDSK, then A_DomainAddressSerialNumber_Write and A_IndividualAddressSerialNumber_Write go
     as S-A_Data with the SBC flag set (NM_DomainAddressSerialNumber_Secure_Write, §2.13). Each
     is verified by serial number; an individual address the device has already is not written
-    again, and with ``address_in_use`` one another device uses is refused
-    (``AddressInUseError``). Raises ``SecureProgrammingError`` when the device answers the
-    synchronisation with none of the keys, ``SerialNumberNotFoundError`` when it is not found
-    with its new domain address, ``ManagementConnectionError`` when it does not take the
+    again, and with ``in_use`` (which returns the error for it) one another device uses is
+    refused (``AddressInUseError``). Raises ``SecureProgrammingError`` when the device answers
+    the synchronisation with none of the keys, ``SerialNumberNotFoundError`` when it is not
+    found with its new domain address, ``ManagementConnectionError`` when it does not take the
     individual address. Without ``system_broadcast`` the services go as broadcasts, for a
     coupler that routes them on.
 
@@ -537,11 +542,9 @@ async def secure_addresses_by_serial_number(
                 )
         if current == individual_address:
             return
-        if address_in_use is not None and await address_in_use():
-            raise AddressInUseError(
-                f"The individual address {individual_address} is already in use by "
-                "another device."
-            )
+        occupied = await in_use() if in_use is not None else None
+        if occupied is not None:
+            raise occupied
         await _send_frame(
             xknx,
             management.wrap_cemi(

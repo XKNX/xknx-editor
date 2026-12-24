@@ -366,3 +366,12 @@ msgstr "Шире поля: дисплей обрезает текст с обе�
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Больше символов, чем дисплей показывает в этом поле: остальное обрезается."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Максимальная длина: {limit}. Текст был сокращён."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Слишком длинный: {length}/{limit}. Сократите текст, чтобы сохранить его."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Не изменено, текст всё ещё был слишком длинным: {length}/{limit}."

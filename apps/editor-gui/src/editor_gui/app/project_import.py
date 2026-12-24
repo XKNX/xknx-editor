@@ -1,10 +1,11 @@
+import atexit
 import threading
 from pathlib import Path
 
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import file_dialogs
+from editor_gui import file_dialogs, running_tasks
 from editor_gui.app._declared import Declared
 from editor_gui.import_note_texts import note_text, notes_intro, notes_title
 from editor_gui.strings import S
@@ -20,6 +21,9 @@ from xknxeditor.proj import ProjectPasswordRequired, ProjectStorageError
 
 
 class ProjectImportMixin(Declared):
+    # Cancels the import that runs.
+    _import_cancel: threading.Event | None = None
+
     def _do_import_knxproj(self, source: str, dest: str) -> None:
         self._log.info("knxproj import requested", source=source, dest=dest)
         self._import_knxproj_source = source
@@ -58,14 +62,22 @@ class ProjectImportMixin(Declared):
         self._begin_progress(S.IMPORT_PROGRESS_TEXT)
         cancel = threading.Event()
         self._offer_cancel(cancel)
-        self._import_thread = threading.Thread(
-            target=self._run_import,
-            args=(source, dest, password, project_password, cancel),
-            daemon=True,
+        self._import_cancel = cancel
+        self._import_thread = running_tasks.start(
+            S.IMPORT_PROGRESS_TEXT,
+            lambda: self._run_import(source, dest, password, project_password, cancel),
             name="knxproj-import",
         )
-        self._import_thread.start()
+        atexit.register(self._end_import_at_exit)
         self._log.debug("knxproj import dispatched", thread=self._import_thread.name)
+
+    def _end_import_at_exit(self) -> None:
+        """The editor ends while an import runs: cancel it and wait, else the thread is cut off
+        and leaves its unfinished file beside the destination."""
+        thread, cancel = self._import_thread, self._import_cancel
+        if thread is not None and cancel is not None:
+            cancel.set()
+            thread.join(60.0)
 
     def _run_import(
         self,
@@ -87,6 +99,7 @@ class ProjectImportMixin(Declared):
             return
         self._log.debug("knxproj import worker finished", thread=thread.name)
         self._import_thread = None
+        atexit.unregister(self._end_import_at_exit)
         self._progress_running = False
         if self._import_needs_project_password:
             # An archive with KNX Secure data but no password: the new project needs one.
@@ -209,6 +222,8 @@ class ProjectImportMixin(Declared):
         self._import_knxproj_dest = None
         self._import_password = ""
         self._import_password_error = None
+        # Not kept longer than the import needs them.
+        self._import_pw = None
         self._import_project_password = None
 
     def _prompt_import_dest(self, source: str) -> None:

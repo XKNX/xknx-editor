@@ -79,10 +79,8 @@ msgstr "{address} {name}: ingen datapunkttype"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: ingen kjent verdikilde i prosjektet"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} enhet hoppet over: applikasjonen er ikke i katalogen"
-msgstr[1] "{count} enheter hoppet over: applikasjonen er ikke i katalogen"
+msgid "{device}: product data missing"
+msgstr "{device}: produktdata mangler"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Ruter uten sikker ruting"
 msgid "Group Object Size Mismatch"
 msgstr "Størrelsen på gruppeobjektet passer ikke"
 
-msgid "Application Not in Catalog"
-msgstr "Applikasjonen er ikke i katalogen"
+msgid "Product Data Missing"
+msgstr "Produktdata mangler"
 
 msgid "Programming Pending"
 msgstr "Venter på programmering"
@@ -163,7 +161,8 @@ msgstr "Ingen kjent verdikilde"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Flere gruppeobjekter som kan sende"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Gruppeadresser som ingen enhet i prosjektet sender til.\nTelles også som kilde:\n- Home Assistant\n- merkingen «Skrevet av et annet program»\n- telegrammer fra gruppemonitoren utenfor prosjektet"
 
 msgid "Shown Checks"

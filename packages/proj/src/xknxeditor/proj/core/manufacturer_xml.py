@@ -5,6 +5,7 @@ project's own product data, each ``.knxprod``); :func:`merge_manufacturer_xml` a
 source's file has to a base file. :func:`combine_product_members` builds an export's product data
 from the project's own (kept exactly) plus what its devices need from other sources;
 :func:`add_product_members` the same for what the project stores itself.
+:func:`sort_manufacturer_xml` gives a merged file an order that does not depend on its sources.
 """
 
 from __future__ import annotations
@@ -13,12 +14,27 @@ import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
+from xknxeditor.proj.core.packed_members import PackedMembers, held
 from xknxeditor.proj.core.product_prune import prune_product_members
 
 _KNX_PROJECT_NS = "http://knx.org/xml/project/"
 
 # Attributes that identify an element among its siblings in manufacturer data, in order.
 _KEY_ATTRIBUTES = ("Id", "RefId", "Identifier", "AttributeName")
+
+# The elements :func:`sort_manufacturer_xml` sorts among their siblings, in the order of the schema
+# where two of them are siblings. Not here: the applications of a hardware program, of which the
+# first one counts.
+_SORTED_ELEMENTS = {
+    name: position
+    for position, name in enumerate(
+        (
+            *("Hardware", "Product", "Hardware2Program"),
+            *("CatalogSection", "CatalogItem", "Baggage"),
+            *("Language", "TranslationUnit", "TranslationElement", "Translation"),
+        )
+    )
+}
 
 
 def _localname(tag: str) -> str:
@@ -95,12 +111,36 @@ def merge_manufacturer_xml(base: bytes, extra: bytes) -> bytes:
                 element.tag = f"{{{base_ns}}}{_localname(element.tag)}"
     if base_root.tag != extra_root.tag or not _merge_elements(base_root, extra_root):
         return base
-    # Keep the default namespace unprefixed so the merged file parses like the originals.
-    if base_root.tag.startswith("{"):
-        ET.register_namespace("", base_root.tag[1:].split("}", 1)[0])
+    return _serialize(base_root)
+
+
+def _serialize(root: ET.Element) -> bytes:
+    # Keep the default namespace unprefixed so the file parses like the originals.
+    if root.tag.startswith("{"):
+        ET.register_namespace("", _namespace(root.tag))
     return b'<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(
-        base_root, encoding="unicode"
+        root, encoding="unicode"
     ).encode("utf-8")
+
+
+def sort_manufacturer_xml(data: bytes) -> bytes:
+    """A merged manufacturer file (``Hardware.xml``, ``Catalog.xml``, ``Baggages.xml``) with its
+    entries sorted by their ids and evenly indented, so that it does not show which entry came
+    from which source, nor in which order they were merged. Not for application programs, where
+    the order has a meaning."""
+    root = ET.fromstring(data)
+    for parent in root.iter():
+        keyed: list[tuple[tuple[int, tuple[str, str]], ET.Element]] = []
+        for child in parent:
+            position = _SORTED_ELEMENTS.get(_localname(child.tag))
+            key = _element_key(child)
+            if position is None or key is None:
+                break
+            keyed.append(((position, key), child))
+        else:
+            parent[:] = [child for _, child in sorted(keyed, key=lambda item: item[0])]
+    ET.indent(root)
+    return _serialize(root)
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,7 +154,7 @@ class DeviceProduct:
     imported: bool
 
 
-def _is_manufacturer_file(name: str) -> bool:
+def is_manufacturer_file(name: str) -> bool:
     """A file directly in an ``M-XXXX/`` folder that :func:`merge_manufacturer_xml` can merge
     (``Hardware.xml``, ``Catalog.xml``, ``Baggages.xml``), not an application program."""
     folder, _, file = name.partition("/")
@@ -128,27 +168,35 @@ def _is_manufacturer_file(name: str) -> bool:
 
 def merge_members(
     base: Mapping[str, bytes], extra: Mapping[str, bytes]
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """``base`` plus the members of ``extra`` it lacks; a manufacturer file both have gets what
     ``extra``'s adds (:func:`merge_manufacturer_xml`), other files of the same name are the same data
     and stay as in ``base``."""
-    result = dict(base)
-    for name, data in extra.items():
-        if name not in result:
-            result[name] = data
-        elif _is_manufacturer_file(name):
-            result[name] = merge_manufacturer_xml(result[name], data)
+    result = PackedMembers(base)
+    for name in extra:
+        if name in result and is_manufacturer_file(name):
+            _merge_into(result, name, extra[name])
+    result.add_missing(extra)
     return result
+
+
+def _merge_into(members: PackedMembers, name: str, extra: bytes) -> None:
+    """Merge ``extra`` into the manufacturer file ``name`` of ``members``, which stays as it is
+    held when that adds nothing."""
+    data = members[name]
+    merged = merge_manufacturer_xml(data, extra)
+    if merged is not data:
+        members[name] = merged
 
 
 def defined_programs(members: Mapping[str, bytes]) -> set[str]:
     """Every ``Hardware2Program`` id the members' ``Hardware.xml`` files declare."""
     programs: set[str] = set()
-    for name, data in members.items():
+    for name in members:
         if not name.endswith("/Hardware.xml"):
             continue
         try:
-            root = ET.fromstring(data)
+            root = ET.fromstring(members[name])
         except ET.ParseError:
             continue
         programs |= {
@@ -172,11 +220,11 @@ def missing_product_devices(
     programs: dict[str, set[str]] = {}
     names = {name for source in sources for name in source}
     for source in sources:
-        for name, data in source.items():
+        for name in source:
             if not name.endswith("/Hardware.xml"):
                 continue
             try:
-                root = ET.fromstring(data)
+                root = ET.fromstring(source[name])
             except ET.ParseError:
                 continue
             for element in root.iter():
@@ -209,7 +257,7 @@ def missing_product_devices(
 
 def _subset(
     members: Mapping[str, bytes], devices: Iterable[DeviceProduct]
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """``members`` reduced to the product data of ``devices``."""
     devices = list(devices)
     subset, _ = prune_product_members(
@@ -225,7 +273,7 @@ def combine_product_members(
     own: Mapping[str, bytes],
     sources: Mapping[str, bytes],
     devices: Iterable[DeviceProduct],
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """The product data an export writes: the project's ``own`` members exactly, plus, from
     ``sources`` (the product files the devices were added from), the data of each device whose
     product, hardware program or application the own data lacks.
@@ -241,7 +289,7 @@ def combine_product_members(
     if not own:
         devices = list(devices)
         if not devices or any(not (d.product or d.hardware2program) for d in devices):
-            return dict(sources)
+            return PackedMembers(sources)
         return _subset(sources, devices)
     return add_product_members(own, sources, devices)
 
@@ -250,9 +298,9 @@ def add_product_members(
     own: Mapping[str, bytes],
     sources: Mapping[str, bytes],
     devices: Iterable[DeviceProduct],
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """Add the devices' product data that ``own`` lacks (see :func:`combine_product_members`)."""
-    result = dict(own)
+    result = PackedMembers(own)
     if not sources:
         return result
     missing = missing_product_devices(devices, own)
@@ -268,16 +316,18 @@ def add_product_members(
         or manufacturer_id(d.hardware2program or d.product) not in own_catalogs
     ]
     data_subset = _subset(sources, missing)
-    catalog_subset = _subset(sources, listed) if listed else {}
-    for name, data in data_subset.items():
+    if len(listed) == len(missing):
+        catalog_subset = data_subset
+    else:
+        catalog_subset = _subset(sources, listed) if listed else PackedMembers()
+    for name in data_subset:
+        subset = data_subset
         if name.endswith("/Catalog.xml"):
-            catalog = catalog_subset.get(name)
-            if catalog is None:
+            if name not in catalog_subset:
                 continue
-            data = catalog
-        if name in result:
-            if _is_manufacturer_file(name):
-                result[name] = merge_manufacturer_xml(result[name], data)
-            continue
-        result[name] = data
+            subset = catalog_subset
+        if name not in result:
+            result.put(name, held(subset, name))
+        elif is_manufacturer_file(name):
+            _merge_into(result, name, subset[name])
     return result

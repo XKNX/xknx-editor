@@ -3,8 +3,8 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable, Collection
-from dataclasses import replace
+from collections.abc import Callable, Collection, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
 
@@ -15,6 +15,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import (
     ComObject,
     address_order,
+    com_object_display_name,
     device_label,
 )
 from editor_gui.device_info import (
@@ -50,6 +51,7 @@ from editor_gui.plugins.project.paste import (
 )
 from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
+    OperationState,
     ProgramQueue,
     QueueItem,
     operation_progress,
@@ -67,6 +69,7 @@ from editor_gui.plugins.project.service import (
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
+    object_history_target,
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
@@ -84,7 +87,10 @@ from editor_gui.plugins.project.ui import (
     name_focus,
 )
 from editor_gui.plugins.project.ui.comment import CommentPanel
-from editor_gui.plugins.project.ui.configure import edit_being_stored
+from editor_gui.plugins.project.ui.configure import (
+    edit_being_stored,
+    leave_text_field,
+)
 from editor_gui.plugins.project.ui.device_certificate import (
     CertificateState,
     DeviceCertificateDialog,
@@ -129,6 +135,8 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
+from xknxeditor.proj.core.text_limits import MAX_NAME
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.siemens_generic import (
     GenericView,
     Sources,
@@ -169,11 +177,28 @@ if TYPE_CHECKING:
 _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many removed links the notice after a parameter edit lists.
 _REMOVED_LINKS_SHOWN = 5
+# How many refused group objects the notice of Create Group Addresses lists.
+_REFUSED_OBJECTS_SHOWN = 5
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
 # The key in ``app.json`` of the Extended Copy options used last.
 _EXTENDED_COPY_SETTING = "extended_copy"
+
+
+class _NotLinked(Exception):
+    """Abort creating and linking a group address, with the reason to tell the user."""
+
+
+@dataclass
+class CreatedGroupAddresses:
+    """What became of the group objects group addresses were to be created for."""
+
+    linked: int = 0
+    # Those that got no group address, with the reason.
+    refused: list[tuple[ComObject, str]] = field(
+        default_factory=list[tuple[ComObject, str]]
+    )
 
 
 class _BulkEditFailed(Exception):
@@ -298,6 +323,7 @@ class ProjectPlugin:
             on_select_devices=self._on_select_devices,
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_delete_device=self._on_delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             on_copy_config=self._on_copy_config,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
@@ -330,6 +356,7 @@ class ProjectPlugin:
             is_coupler=api.project.is_coupler,
             get_filter_table=api.project.coupler_filter_table,
             why_no_pasted_links=self._why_no_pasted_links,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
         )
         self._compare_panel = DeviceComparePanel(
@@ -349,6 +376,8 @@ class ProjectPlugin:
         self._focus_tools = False
         # Whose details the Device tab showed last (see _render_device).
         self._details_shown: tuple[str, object] | None = None
+        # The project session (``ProjectService.download_generation``) it was shown in.
+        self._details_session = 0
 
         group_bus = GroupValueBus(
             connected=api.connection.can_reach_bus,
@@ -533,6 +562,7 @@ class ProjectPlugin:
             paste_dialog=self._paste_dialog("group_addresses"),
             get_project_generation=lambda: api.project.generation,
             get_revision=lambda: api.project.revision,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
             is_open=lambda: api.project.is_open,
         )
@@ -573,6 +603,7 @@ class ProjectPlugin:
                 trade_id, "number", number
             ),
             get_bus_load=api.project.bus_load_texts,
+            get_session=lambda: api.project.download_generation,
             dpt_names=lambda: cached_master_names(api.connection.master),
         )
         self._space_details = SpaceDetailsPanel(
@@ -589,6 +620,7 @@ class ProjectPlugin:
             line_choices=api.project.line_choices,
             get_current_line=api.project.current_line,
             on_set_current_line=api.project.set_space_default_line,
+            get_session=lambda: api.project.download_generation,
         )
         self._spaces_panel = SpacesPanel(
             get_buildings_view=api.project.buildings_view,
@@ -607,10 +639,10 @@ class ProjectPlugin:
             on_remove_space=api.project.remove_space,
             on_set_device_space=api.project.set_device_space,
             on_copy_config=self._on_copy_config,
-            on_paste_config=self._on_paste_config,
+            # This tree marks one device: only that one gets it.
+            on_paste_config=self._on_paste_config_alone,
             on_duplicate_config=self._on_duplicate_config,
             can_paste_config=self._can_paste_config,
-            count_paste_targets=self._count_paste_targets,
             on_device_info=self._open_read_dialog,
             on_compare=self._open_compare,
             on_show_links=api.project.show_in_bus_diagram,
@@ -630,11 +662,13 @@ class ProjectPlugin:
             one_undo_step=api.project.one_undo_step,
             paste_dialog=self._paste_dialog("buildings"),
             on_delete_device=self._delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             group_style=lambda: api.project.group_address_style,
             on_create_ga_in=api.project.create_group_address_in,
             get_selected_element=lambda: api.project.selected_element,
             on_add_devices=api.project.add_devices_into,
             why_no_pasted_links=self._why_no_pasted_links,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
         )
 
@@ -675,6 +709,7 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             get_links_for_co=api.project.get_links_for_com_object,
             get_session=lambda: api.project.download_generation,
+            is_loading=lambda: api.project.loading,
         )
 
         self._tools_panel = ToolsPanel(
@@ -693,11 +728,12 @@ class ProjectPlugin:
             on_diff_projects=self.start_project_diff,
             compare=self._compare_panel,
             get_project_generation=lambda: api.project.generation,
-            on_extended_copy_preview=self.tools_extended_copy_preview,
+            on_extended_copy_preview=self._on_extended_copy_preview,
             get_segment_choices=api.project.segment_choices,
             get_copy_sources=api.project.extended_copy_sources,
             get_copy_targets=api.project.extended_copy_targets,
             get_copy_level=api.project.extended_copy_level,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             load_copy_options=self.extended_copy_options,
             save_copy_options=self.remember_extended_copy_options,
         )
@@ -859,18 +895,15 @@ class ProjectPlugin:
         return device is not None and getattr(device.app, "id", None) == clip.app_id
 
     def _paste_config_targets(self, node_id: int) -> list[int]:
-        """Devices a paste onto ``node_id`` should reach: the whole multi-selection when the clicked
-        device is part of it, otherwise just that device. Filtered to devices whose application
-        matches the clipboard (paste_device_config is a no-op for a mismatched app)."""
+        """Devices a paste onto ``node_id`` in the Topology tree should reach: all devices marked
+        there when the clicked one is one of them, otherwise just that device. Filtered to
+        devices whose application matches the clipboard (paste_device_config is a no-op for a
+        mismatched app)."""
         clip = self._device_config_clipboard
         if clip is None:
             return []
-        selected = self._api.project.selected_node_ids
-        candidates = (
-            selected if node_id in selected and len(selected) > 1 else {node_id}
-        )
         targets: list[int] = []
-        for nid in candidates:
+        for nid in self._topology_panel.marked_with(node_id):
             device = self._api.project.find_device_by_node_id(nid)
             if device is not None and getattr(device.app, "id", None) == clip.app_id:
                 targets.append(nid)
@@ -894,15 +927,42 @@ class ProjectPlugin:
         include_links: bool,
         include_objects: bool = True,
     ) -> None:
-        """Paste the copied configuration to the devices :meth:`_paste_config_targets` names, as
-        one undo step; one that refuses it is told and the others get it."""
+        """Paste the copied configuration to the devices :meth:`_paste_config_targets` names."""
+        self._paste_config_into(
+            self._paste_config_targets(node_id),
+            include_params,
+            include_links,
+            include_objects,
+        )
+
+    def _on_paste_config_alone(
+        self,
+        node_id: int,
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool = True,
+    ) -> None:
+        """Paste the copied configuration to the device ``node_id`` only."""
+        self._paste_config_into(
+            [node_id], include_params, include_links, include_objects
+        )
+
+    def _paste_config_into(
+        self,
+        node_ids: list[int],
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool,
+    ) -> None:
+        """Paste the copied configuration to the devices ``node_ids``, as one undo step; one that
+        refuses it is told and the others get it."""
         clip = self._device_config_clipboard
         if clip is None:
             return
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
         with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
-            for nid in self._paste_config_targets(node_id):
+            for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
                 target = device_label(device) if device is not None else ""
                 missing: list[str] = []
@@ -1123,7 +1183,8 @@ class ProjectPlugin:
         default template reproduces "Flur-Taster-TW 1-Switch"."""
         address = self._api.project.next_free_group_address() or ""
         values = self._ga_name_values(device, com_object)
-        return address, render_name_template(self.ga_name_template(), values)
+        name = render_name_template(self.ga_name_template(), values)
+        return address, name[:MAX_NAME]
 
     def _ga_name_values(self, device: "Device", com_object: Any) -> dict[str, object]:
         """Placeholder values for the group-address name template (see :mod:`ga_name_template`),
@@ -1231,28 +1292,51 @@ class ProjectPlugin:
         self, device: "Device", com_object: Any, address: str, name: str
     ) -> str | None:
         """Create a single group address (given address or auto) with the object's DPT and link it
-        to ``com_object`` (sending when the object has no sending link yet). The reason the
-        address was refused, which the user was told, or None."""
+        to ``com_object`` (sending when the object has no sending link yet), as one undo step.
+        The reason the address or the link was refused, which the user was told, or None; when
+        refused, nothing is created."""
         if com_object.db_id is None:
             return None
-        try:
-            ga_id = self._api.project.create_group_address(
-                address.strip() or None, name.strip() or com_object.name
+        project = self._api.project
+        ga_id: int | None = None
+
+        def label() -> str:
+            ga = project.get_group_address(ga_id) if ga_id is not None else None
+            return S.HISTORY_EV_CREATE_AND_LINK_GA.format(
+                address=ga.address if ga is not None else address,
+                target=object_history_target(device, com_object),
             )
+
+        # A device being programmed refuses the link: told below, like the other reasons.
+        token = raise_on_refusal.set(True)
+        try:
+            with project.one_undo_step(label, atomic=True, structural=False):
+                ga_id = project.create_group_address(
+                    address.strip() or None,
+                    (name.strip() or com_object.name)[:MAX_NAME],
+                )
+                if ga_id is None:
+                    raise _NotLinked(S.GA_RENUMBER_FAILED)
+                dpt = self._dpt_token(com_object.dpt)
+                if dpt is not None:
+                    project.set_group_address_dpt(ga_id, dpt)
+                existing = project.get_links_for_com_object(com_object.db_id)
+                reasons: list[str] = []
+                link_id = project.link_com_object_to_ga(
+                    com_object.db_id,
+                    ga_id,
+                    is_sending=not any(link.is_sending for link in existing),
+                    on_refused=reasons.append,
+                )
+                if link_id is None:
+                    raise _NotLinked(*reasons)
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
-        if ga_id is None:
-            self._api.tell_refused(S.GA_RENUMBER_FAILED)
-            return S.GA_RENUMBER_FAILED
-        token = self._dpt_token(com_object.dpt)
-        if token is not None:
-            self._api.project.set_group_address_dpt(ga_id, token)
-        existing = self._api.project.get_links_for_com_object(com_object.db_id)
-        self._api.project.link_com_object_to_ga(
-            com_object.db_id,
-            ga_id,
-            is_sending=not any(link.is_sending for link in existing),
-        )
+        except (_NotLinked, ValueError) as error:
+            self._api.tell_refused(str(error))
+            return str(error)
+        finally:
+            raise_on_refusal.reset(token)
         self._api.log.info(
             "group address created and linked",
             plugin="project",
@@ -1358,8 +1442,8 @@ class ProjectPlugin:
             functools.partial(
                 self.handle_param_change, raise_on_error=True, tell_removed_links=True
             ),
-            self.add_plugin_collection_item,
-            self.remove_plugin_collection_item,
+            functools.partial(self.add_plugin_collection_item, raise_on_error=True),
+            functools.partial(self.remove_plugin_collection_item, raise_on_error=True),
             self._handle_program_dca,
             _on_setup_display=self._handle_setup_display,
             _on_import_prj=self._handle_import_prj,
@@ -1370,6 +1454,7 @@ class ProjectPlugin:
             ),
             _generation=lambda: api.project.generation,
             _revision=lambda: api.project.revision,
+            _refuse_links=api.project.refuse_removed_links,
             _mapping_for=api.project.plugin_mapping,
             _sections_for=api.project.plugin_sections,
             _e64_write=api.project.edit_e64pro,
@@ -1390,10 +1475,11 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = True,
-    ) -> None:
+    ) -> "QueueItem | None":
         """Queue a DALI commissioning coroutine named ``text``; ``ended`` once it has ended.
-        ``writes``: whether it changes something (all but a scan)."""
-        self.operations.enqueue_action(
+        ``writes``: whether it changes something (all but a scan). Returns its entry in the
+        queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "dali",
             op=op,
@@ -1402,6 +1488,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _persist_dali_backup(
         self,
@@ -1440,9 +1529,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Gira DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Gira DALI operation; call ``ended`` once it has ended. Returns its entry in
+        the queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "gira_dali",
             op=op,
@@ -1450,6 +1540,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
         """Render the commissioning panel matching the Siemens application."""
@@ -1501,22 +1594,22 @@ class ProjectPlugin:
         ended: Callable[[], None],
         writes: bool = False,
         background: bool = False,
-    ) -> None:
+    ) -> "QueueItem | None":
         """Queue an operation of an ABB i-bus Tool device; call ``ended`` once it has ended, or now when
-        the device is gone. A ``background`` one is a periodic refresh."""
-        if (
-            self.operations.enqueue_action(
-                device.node_id,
-                "abb_ibus",
-                op=op,
-                text=text,
-                ended=ended,
-                writes=writes,
-                background=background,
-            )
-            is None
-        ):
+        the device is gone. A ``background`` one is a periodic refresh. Returns its entry in the
+        queue, ``None`` when the device is gone."""
+        item = self.operations.enqueue_action(
+            device.node_id,
+            "abb_ibus",
+            op=op,
+            text=text,
+            ended=ended,
+            writes=writes,
+            background=background,
+        )
+        if item is None:
             ended()
+        return item
 
     def _run_siemens_dali(
         self,
@@ -1525,9 +1618,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Siemens DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Siemens DALI operation; call ``ended`` once it has ended, or now when the device
+        is gone. Returns its entry in the queue, ``None`` when the device is gone."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "siemens_dali",
             op=op,
@@ -1535,6 +1629,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_plugin_params_tab(self, device: "Device") -> None:
         """Render configuration actions, optional comparison and editable parameters."""
@@ -1848,7 +1945,7 @@ class ProjectPlugin:
         if not dest or data is None:
             return
         try:
-            Path(dest).write_bytes(data)
+            write_whole(dest, data)
         except OSError as exc:
             self._api.log.warning(
                 "triton .prj export failed", plugin="project", error=str(exc)
@@ -1867,9 +1964,12 @@ class ProjectPlugin:
         binding: "CollectionBinding",
         type_id: str,
         name: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         """Generic Add dispatcher. Picks the vendor-specific writer based on the active
-        row's ref_id prefix (``siemens_blob:`` for N141/03 today)."""
+        row's ref_id prefix (``siemens_blob:`` for N141/03 today). ``raise_on_error``: raise
+        ``ValueError`` with the reason when it is refused."""
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
             add_item,
@@ -1893,6 +1993,8 @@ class ProjectPlugin:
         try:
             data = add_item(entry.data, binding, type_id, name)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "add collection item rejected",
                 plugin="project",
@@ -1916,6 +2018,8 @@ class ProjectPlugin:
         device: "Device",
         binding: "CollectionBinding",
         item_id: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
@@ -1940,6 +2044,8 @@ class ProjectPlugin:
         try:
             data = remove_item(entry.data, binding, item_id)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "remove collection item rejected",
                 plugin="project",
@@ -2132,22 +2238,26 @@ class ProjectPlugin:
         com_objects: list[Any],
         start_address: str = "",
         name_template: str = "{object}",
-    ) -> None:
+    ) -> CreatedGroupAddresses:
         """Create a group address for each selected com-object and link it as the sending address —
         the bulk 'create group addresses' flow. ``name_template`` supports every placeholder of the
         single-link name template (see :mod:`ga_name_template`) plus ``{n}`` (batch index, 1-based;
         ``{n:02}`` zero-pads); ``start_address`` (optional) seeds sequential addressing, else each
-        gets the next free address. One undo step; an address in use raises
-        ``GroupAddressInUseError`` and none is created."""
-        created = 0
+        gets the next free address. An object that cannot be linked gets no group address and takes
+        no number; the result names it with the reason. One undo step, none when all are refused;
+        an address in use raises ``GroupAddressInUseError`` and none is created."""
+        result = CreatedGroupAddresses()
 
         def label() -> str:
-            return S.ML_LINK_GA_CO_DONE(created).format(count=created)
+            return S.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
 
-        with self._api.project.one_undo_step(label, atomic=True, structural=False):
-            created = self._create_gas(
-                device, com_objects, start_address, name_template
-            )
+        project = self._api.project
+        with (
+            project.one_undo_step(label, atomic=True, structural=False),
+            project.noticing_unsecured(),
+        ):
+            self._create_gas(device, com_objects, start_address, name_template, result)
+        return result
 
     def _create_gas_or_tell(
         self,
@@ -2156,23 +2266,42 @@ class ProjectPlugin:
         start_address: str,
         name_template: str,
     ) -> str | None:
-        """:meth:`auto_create_gas` for the Group Objects tab: the reason it was refused, which
-        the user was told, or None."""
+        """:meth:`auto_create_gas` for the Group Objects tab, telling the user which objects were
+        not linked and why. The text when nothing was created, else None."""
         try:
-            self.auto_create_gas(device, com_objects, start_address, name_template)
+            result = self.auto_create_gas(
+                device, com_objects, start_address, name_template
+            )
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
-        return None
+        if not result.refused:
+            return None
+        count = len(result.refused)
+        lines = [S.GA_CREATE_NOT_LINKED(count).format(count=count)]
+        if result.linked:
+            done = S.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
+            lines.insert(0, done)
+        lines += [
+            f"#{co.number} {com_object_display_name(co)}: {reason}"
+            for co, reason in result.refused[:_REFUSED_OBJECTS_SHOWN]
+        ]
+        if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        text = "\n".join(lines)
+        self._api.tell_refused(text)
+        return None if result.linked else text
 
     def _create_gas(
         self,
         device: "Device",
         com_objects: list[Any],
-        start_address: str = "",
-        name_template: str = "{object}",
-    ) -> int:
-        """:meth:`auto_create_gas` within the caller's undo step; how many it created."""
-        from xknxeditor.proj.core.addressing import format_ga, parse_ga
+        start_address: str,
+        name_template: str,
+        result: CreatedGroupAddresses,
+    ) -> None:
+        """:meth:`auto_create_gas` within the caller's undo step, noting in ``result`` what became
+        of each object."""
+        from xknxeditor.proj.core.addressing import parse_ga
 
         style = self._api.project.group_address_style
         base: int | None = None
@@ -2185,34 +2314,78 @@ class ProjectPlugin:
                     plugin="project",
                     address=start_address,
                 )
-        created = 0
-        for i, co in enumerate(com_objects):
-            if co.db_id is None:
-                continue
+        cut = False
+        for co in com_objects:
             values = self._ga_name_values(device, co)
-            values["n"] = i + 1
+            values["n"] = result.linked + 1
             name = render_name_template(name_template or "{object}", values) or (
                 co.name or f"{device.name} {co.number}"
             )
-            address = format_ga(base + i, style) if base is not None else None
-            ga_id = self._api.project.create_group_address(address, name)
-            if ga_id is None:
+            address = base + result.linked if base is not None else None
+            try:
+                self._create_linked_ga(co, address, name[:MAX_NAME])
+            except _NotLinked as error:
+                result.refused.append((co, str(error)))
                 continue
-            token = self._dpt_token(co.dpt)
-            if token is not None:
-                self._api.project.set_group_address_dpt(ga_id, token)
-            existing = self._api.project.get_links_for_com_object(co.db_id)
-            self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not existing
-            )
-            created += 1
+            result.linked += 1
+            cut = cut or len(name) > MAX_NAME
+        if cut:
+            self._api.tell_refused(WIDGET_S.TEXT_CUT.format(limit=MAX_NAME))
         self._api.log.info(
             "auto-created group addresses",
             plugin="project",
             device=device.name,
-            count=created,
+            count=result.linked,
+            refused=[f"#{co.number}: {reason}" for co, reason in result.refused],
         )
-        return created
+
+    def _create_linked_ga(self, co: Any, address: int | None, name: str) -> None:
+        """Create the group address ``address`` (None: the next free one) with the object's data
+        point type and link the object to it. When that is refused, nothing is created and
+        ``_NotLinked`` has the reason; an address in use raises ``GroupAddressInUseError``."""
+        from xknxeditor.proj.core.addressing import format_ga, is_group_address
+
+        if co.db_id is None:
+            raise _NotLinked(S.GA_CREATE_NOT_IN_PROJECT)
+        if address is not None and not is_group_address(address):
+            raise _NotLinked(S.GA_CREATE_NONE_FREE)
+        project = self._api.project
+        text = (
+            format_ga(address, project.group_address_style)
+            if address is not None
+            else None
+        )
+        # A device being programmed refuses the link with an exception, so that its reason is
+        # told with the others.
+        token = raise_on_refusal.set(True)
+        try:
+            with project.rollback_on_error(group=True):
+                try:
+                    ga_id = project.create_group_address(text, name)
+                except GroupAddressInUseError:
+                    raise
+                except ValueError as error:
+                    raise _NotLinked(S.GA_CREATE_NONE_FREE) from error
+                if ga_id is None:
+                    raise _NotLinked(S.GA_RENUMBER_FAILED)
+                dpt = self._dpt_token(co.dpt)
+                if dpt is not None:
+                    project.set_group_address_dpt(ga_id, dpt)
+                reasons: list[str] = []
+                link_id = project.link_com_object_to_ga(
+                    co.db_id,
+                    ga_id,
+                    is_sending=not project.get_links_for_com_object(co.db_id),
+                    on_refused=reasons.append,
+                )
+                if link_id is None:
+                    raise _NotLinked(*reasons)
+        except GroupAddressInUseError:
+            raise
+        except ValueError as error:
+            raise _NotLinked(str(error)) from error
+        finally:
+            raise_on_refusal.reset(token)
 
     @staticmethod
     def _dpt_token(dpt: Any) -> str | None:
@@ -2233,31 +2406,37 @@ class ProjectPlugin:
         count = 0
         errors: list[str] = []
         link_state: dict[int, tuple[set[int], bool]] = {}
-        for co, ga_id in pairs:
-            if co.db_id is None:
-                errors.append(f"{co.name}: no persistent id")
-                continue
-            if co.db_id not in link_state:
-                existing = self._api.project.get_links_for_com_object(co.db_id)
-                link_state[co.db_id] = (
-                    {link.group_address_id for link in existing},
-                    any(link.is_sending for link in existing),
+        # Asked once for all links, as it evaluates the whole project.
+        with self._api.project.noticing_unsecured():
+            for co, ga_id in pairs:
+                if co.db_id is None:
+                    errors.append(f"{co.name}: no persistent id")
+                    continue
+                if co.db_id not in link_state:
+                    existing = self._api.project.get_links_for_com_object(co.db_id)
+                    link_state[co.db_id] = (
+                        {link.group_address_id for link in existing},
+                        any(link.is_sending for link in existing),
+                    )
+                linked_addresses, has_sender = link_state[co.db_id]
+                if ga_id in linked_addresses:
+                    errors.append(f"{co.name}: already linked")
+                    continue
+                # First *sending* link only: keep an existing sender rather than adding a second.
+                reasons: list[str] = []
+                link_id = self._api.project.link_com_object_to_ga(
+                    co.db_id,
+                    ga_id,
+                    is_sending=not has_sender,
+                    on_refused=reasons.append,
                 )
-            linked_addresses, has_sender = link_state[co.db_id]
-            if ga_id in linked_addresses:
-                errors.append(f"{co.name}: already linked")
-                continue
-            # First *sending* link only: keep an existing sender rather than adding a second.
-            link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not has_sender
-            )
-            if link_id is None:
-                errors.append(f"{co.name}: link failed")
-                continue
-            linked_addresses.add(ga_id)
-            if not has_sender:
-                link_state[co.db_id] = (linked_addresses, True)
-            count += 1
+                if link_id is None:
+                    errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
+                    continue
+                linked_addresses.add(ga_id)
+                if not has_sender:
+                    link_state[co.db_id] = (linked_addresses, True)
+                count += 1
         self._api.log.info(
             "mass link object->GA", plugin="project", linked=count, errors=len(errors)
         )
@@ -2269,12 +2448,15 @@ class ProjectPlugin:
     def mass_link_objects(
         self,
         specs: list[tuple[ComObject, ComObject, str, str]],
+        on_refused: Callable[[int, str], None] | None = None,
     ) -> tuple[int, list[str]]:
         """Mass Linker: for each (source, target, address, name) spec, create the group address and
         link both objects to it (source sending, target receiving). ``address`` (a group-address
         string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
-        suggestion + editable override), matching the bulk linker's object<->object tab."""
-        count, errors = link_object_pairs(self._api.project, specs)
+        suggestion + editable override), matching the bulk linker's object<->object tab.
+        ``on_refused`` gets the index of each pair that was left out and the reason."""
+        with self._api.project.noticing_unsecured():
+            count, errors = link_object_pairs(self._api.project, specs, on_refused)
         self._api.log.info(
             "mass link object<->object",
             plugin="project",
@@ -2322,6 +2504,18 @@ class ProjectPlugin:
         text = self._new_ip_text(before) if count else ""
         return count, [*notes, text] if text else notes
 
+    def _on_extended_copy_preview(
+        self, ids: list[int], options: ExtendedCopyOptions
+    ) -> tuple[dict[str, Any] | None, list[str]]:
+        """:meth:`tools_extended_copy_preview` for the window, which shows it only as long as
+        the project stays as it is."""
+        project = self._api.project
+        revision = project.revision
+        preview, errors = self.tools_extended_copy_preview(ids, options)
+        if preview is not None:
+            preview["is_current"] = lambda: project.revision == revision
+        return preview, errors
+
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions
     ) -> tuple[dict[str, Any] | None, list[str]]:
@@ -2329,6 +2523,8 @@ class ProjectPlugin:
         :func:`.extended_copy.plan_summary`), or None and why it cannot be made."""
         try:
             return self._api.project.extended_copy_preview(ids, options), []
+        except MediumError as exc:
+            return None, [medium_error_text(exc)]
         except (CopyOptionsError, KeyError) as exc:
             return None, [copy_options_error_text(exc)]
 
@@ -2893,7 +3089,9 @@ class ProjectPlugin:
                 )
             return
         if param_id.startswith("siemens_blob:"):
-            self._apply_siemens_blob_edit(device, param_id, new_value)
+            self._apply_siemens_blob_edit(
+                device, param_id, new_value, raise_on_error=raise_on_error
+            )
             return
         if param_id.startswith("dali_backup:"):
             try:
@@ -2961,7 +3159,12 @@ class ProjectPlugin:
         show("\n".join(lines))
 
     def _apply_siemens_blob_edit(
-        self, device: "Device", ref_id: str, new_value: str
+        self,
+        device: "Device",
+        ref_id: str,
+        new_value: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         from editor_gui.plugin_blob_readers.siemens_dali.writer import (
             EditError,
@@ -2984,6 +3187,8 @@ class ProjectPlugin:
         try:
             new_blob = apply_edit(entry.data, ref_id, new_value)
         except EditError as exc:
+            if raise_on_error:
+                raise ValueError(str(exc)) from exc
             self._api.log.warning(
                 "siemens blob edit rejected",
                 plugin="project",
@@ -3109,12 +3314,23 @@ class ProjectPlugin:
     def _handle_param_change_all(
         self, device: "Device", param_id: str, new_value: str
     ) -> None:
+        left_out: list[int] = []
         with self._api.project.collect_removed_links() as removed:
-            n = self._api.project.set_param_on_matching(device, param_id, new_value)
+            n = self._api.project.set_param_on_matching(
+                device, param_id, new_value, left_out=left_out
+            )
         self._tell_removed_links(removed)
+        self._tell_left_out(left_out)
         self._api.log.info(
             "multi-fill parameter", plugin="project", param=param_id, devices=n
         )
+
+    def _tell_left_out(self, node_ids: list[int]) -> None:
+        """Tell which of several devices did not take the value of a parameter edit."""
+        devices = [self._api.project.find_device_by_node_id(n) for n in node_ids]
+        names = [device_label(d) for d in devices if d is not None]
+        if names:
+            self._api.tell_refused(S.DEVICES_LEFT_OUT(names))
 
     def _handle_param_change_channels(
         self, device: "Device", param_id: str, new_value: str
@@ -3156,9 +3372,13 @@ class ProjectPlugin:
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str
     ) -> None:
+        left_out: list[int] = []
         with self._api.project.collect_removed_links() as removed:
-            n = self._api.project.set_param_on_selected(node_ids, param_id, new_value)
+            n = self._api.project.set_param_on_selected(
+                node_ids, param_id, new_value, left_out=left_out
+            )
         self._tell_removed_links(removed)
+        self._tell_left_out(left_out)
         self._api.log.info(
             "multi-edit parameter", plugin="project", param=param_id, devices=n
         )
@@ -3209,6 +3429,7 @@ class ProjectPlugin:
             notify=self._report,
             on_move=project.move_pasted,
             get_session=lambda: project.download_generation,
+            exists=lambda kind, ids: project.paste_exists(kind, tuple(ids)),
         )
 
     def _paste(
@@ -3233,6 +3454,9 @@ class ProjectPlugin:
             return paste_error_text(exc)
         except SecurityTablesFull as exc:
             return str(exc)
+        except KeyError:
+            # What is copied, or the place it goes to.
+            return S.ELEMENT_DELETED
         if created:
             self._report_copies(lost, before)
         return None
@@ -3603,14 +3827,20 @@ class ProjectPlugin:
             return S.DEVICE_CERTIFICATE_OTHER_DEVICE.format(
                 serial=serial_text(fdsk.serial_number) or ""
             )
+        # A serial number is that of one device: the code is from another label.
+        if serial is None and (owner := self._serial_owner(device, fdsk.serial_number)):
+            return S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
         try:
-            self._api.project.add_device_certificate(code)
+            with self._api.project.one_undo_step(
+                S.HISTORY_EV_SET_CERTIFICATES, structural=False
+            ):
+                self._api.project.add_device_certificate(code)
+                if serial is None:
+                    self.operations.set_serial_number(device, fdsk.serial_number)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
         except ValueError as exc:
             return str(exc)
-        if serial is None:
-            self.operations.set_serial_number(device, fdsk.serial_number)
         self._certificate_device = None
         return None
 
@@ -3658,7 +3888,8 @@ class ProjectPlugin:
             self._preflight_result.submit_error(
                 label,
                 scope_label(scope),
-                S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
+                self._api.connection.no_connection_reason()
+                or S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
             )
             return
         # The test validates our image generation against the device's programmed state, which
@@ -3680,17 +3911,29 @@ class ProjectPlugin:
                 medium_config=parts.medium_config,
                 download_target=DownloadTarget.capture(self._api.project, device),
                 test=True,
+                on_ended=functools.partial(self._on_test_ended, label),
             )
         )
+
+    def _on_test_ended(self, label: str, item: QueueItem) -> None:
+        """A test canceled, or refused before it started, has no result: the window must not go
+        on showing an earlier one as if it were this one's."""
+        if item.canceled_by_user or item.state is OperationState.CANCELED:
+            self._preflight_result.submit_canceled(label, scope_label(item.scope))
+        elif item.state is OperationState.FAILED and item.test_view is None:
+            self._preflight_result.submit_error(
+                label, scope_label(item.scope), item.message or S.OPERATION_FAILED
+            )
 
     def _on_eval_done(
         self,
         label: str,
         scope_name: str,
         runtime: set[int],
-        driven: dict[int, int],
+        driven: Mapping[int, int],
         future: "Future[Any]",
         powertool: bool = False,
+        changed: Callable[[], bool] | None = None,
     ) -> None:
         """Runs on the async loop thread; only hands the result to the (thread-safe) window."""
         if future.cancelled():
@@ -3706,7 +3949,7 @@ class ProjectPlugin:
             self._preflight_result.submit_error(label, scope_name, text)
             return
         self._preflight_result.submit_result(
-            label, scope_name, future.result(), runtime, driven, powertool
+            label, scope_name, future.result(), runtime, driven, powertool, changed
         )
 
     def _get_history_entries(self):
@@ -3724,14 +3967,19 @@ class ProjectPlugin:
 
     def _render_device(self) -> None:
         target = self._details_target()
-        shown = self._details_shown
+        session = self._api.project.download_generation
+        # In another project the ids are those of other elements: what was typed is dropped.
+        shown = self._details_shown if self._details_session == session else None
+        self._details_session = session
         # A field of the details stores its edit when it loses the focus, which it learns a
         # frame later. When that happens by selecting another element, the details shown so far
-        # stay for that frame, so the edit goes to their element, not the one selected now.
+        # stay for that frame, so the edit goes to their element, not the one selected now. When
+        # it was selected without a click (MCP, a link in another window), the field still has the
+        # focus and is left here.
         if (
             shown is not None
             and shown != target
-            and edit_being_stored()
+            and (edit_being_stored() or leave_text_field())
             and self._render_details(shown)
         ):
             return
@@ -3831,9 +4079,16 @@ class ProjectPlugin:
         """Ask for a group address file and import it into the open project."""
         self._group_addresses_panel.start_import()
 
+    def show_group_address_project_result(
+        self, added: int, invalid: Sequence[str], repeated: Sequence[str]
+    ) -> None:
+        """Tell what a group address file opened as a new project gave."""
+        self._group_addresses_panel.show_new_project_result(added, invalid, repeated)
+
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
         self._group_addresses_panel.render_import()

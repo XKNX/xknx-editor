@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, cast
 
 import pytest
@@ -114,9 +115,11 @@ def _fake_bus(
 ) -> list[tuple[str, object]]:
     calls: list[tuple[str, object]] = []
 
-    async def fake_check(xknx: XKNX, address: IndividualAddress) -> bool:
+    async def fake_check(
+        xknx: XKNX, address: IndividualAddress
+    ) -> AddressInUseError | None:
         calls.append(("check", address))
-        return occupied
+        return AddressInUseError(str(address)) if occupied else None
 
     async def fake_read(
         xknx: XKNX, timeout: float | None = 3, raise_if_multiple: bool = False
@@ -125,21 +128,31 @@ def _fake_bus(
         return reads.pop(0)
 
     async def fake_switch(
-        xknx: XKNX, address: IndividualAddress, enable: bool, **kwargs: object
+        xknx: XKNX,
+        address: IndividualAddress,
+        enable: bool,
+        *,
+        switching: Callable[[], None] | None = None,
+        **kwargs: object,
     ) -> None:
+        if switching is not None:
+            switching()
         calls.append(("switch", (address, enable)))
 
     async def fake_verify(
-        xknx: XKNX, address: IndividualAddress, security: object
+        xknx: XKNX,
+        address: IndividualAddress,
+        security: object,
+        restarting: object = None,
     ) -> None:
         calls.append(("verify", address))
 
     async def fake_sleep(delay: float) -> None:
         calls.append(("sleep", delay))
 
-    monkeypatch.setattr(commissioning, "nm_individual_address_check", fake_check)
+    monkeypatch.setattr(commissioning, "address_in_use", fake_check)
     monkeypatch.setattr(commissioning, "nm_individual_address_read", fake_read)
-    monkeypatch.setattr(commissioning, "switch_programming_mode", fake_switch)
+    monkeypatch.setattr(commissioning, "_switch_programming_mode", fake_switch)
     monkeypatch.setattr(commissioning, "_verify_and_restart", fake_verify)
     monkeypatch.setattr(commissioning.asyncio, "sleep", fake_sleep)
     return calls
@@ -310,9 +323,11 @@ def _fake_serial_bus(
     ) -> None:
         calls.append(("serial_write", (serial, individual_address)))
 
-    async def fake_check(xknx: XKNX, address: IndividualAddress) -> bool:
+    async def fake_check(
+        xknx: XKNX, address: IndividualAddress
+    ) -> AddressInUseError | None:
         calls.append(("check", address))
-        return occupied
+        return AddressInUseError(str(address)) if occupied else None
 
     async def fake_read(*args: object, **kwargs: object) -> list[IndividualAddress]:
         # looked for first; no device is in programming mode
@@ -325,7 +340,7 @@ def _fake_serial_bus(
     monkeypatch.setattr(
         commissioning, "nm_individual_address_serial_number_write", fake_serial_write
     )
-    monkeypatch.setattr(commissioning, "nm_individual_address_check", fake_check)
+    monkeypatch.setattr(commissioning, "address_in_use", fake_check)
     monkeypatch.setattr(commissioning, "nm_individual_address_read", fake_read)
     return calls
 

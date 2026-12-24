@@ -7,9 +7,10 @@ writes it as a new project whose group-address tree mirrors the export; the rest
 project is the default skeleton (:func:`seed_new_project`). :func:`write_ga_export` is
 the inverse: it reads a project and emits its group-address tree as such an .xml.
 
-The export's own ``<GroupRange>`` nesting is reproduced verbatim (folder names and
-address windows), so the imported tree looks like it did in ETS. Group addresses are
-placed into the leaf range that contains their address.
+The export's own ``<GroupRange>`` nesting is kept (folder names and address windows), so
+the imported tree looks like it did in ETS. Group addresses are placed into the leaf range
+that contains their address; the groups the file does not have are made, as the import into
+an open project does.
 
 :func:`read_group_address_file` also reads the CSV exports (tab, semicolon or comma
 separated; the 9-column form with central, unfiltered, description, datapoint type and
@@ -21,6 +22,7 @@ import io
 import logging
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
@@ -28,9 +30,17 @@ from uuid import uuid4
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
-from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga, parse_ga
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+    RangeNames,
+    format_ga,
+    parse_ga,
+)
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch
+from xknxeditor.proj.core.import_folders import ImportFolders
 from xknxeditor.proj.core.skeleton import DEFAULT_INSTALLATION, seed_new_project
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import GroupAddress, GroupRange, Installation, Project
 
@@ -59,7 +69,8 @@ class GroupAddressStyleMismatch(ValueError):
 class GaRange:
     """A ``<GroupRange>`` folder: its name, address window and nested child ranges, its
     Security (``On``/``Off``; ``None`` for the default ``Auto`` or when not given) and its
-    description."""
+    description. ``in_file`` is ``False`` for a main group a CSV has no row for, only for a
+    middle group of it."""
 
     name: str
     range_start: int
@@ -67,6 +78,7 @@ class GaRange:
     children: tuple["GaRange", ...] = ()
     security: str | None = None
     description: str = ""
+    in_file: bool = True
 
 
 @dataclass
@@ -94,6 +106,24 @@ class GaExport:
     ranges: tuple[GaRange, ...] = ()
     addresses: tuple[GaAddress, ...] = field(default=())
     invalid: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class NewGaProject:
+    """What :func:`import_ga_export` made: the project's id and its number of group addresses,
+    the addresses as written in the file that were left out because they are not valid, and those
+    that are in the file more than once."""
+
+    project_id: str
+    added: int
+    invalid: tuple[str, ...] = ()
+    repeated: tuple[str, ...] = ()
+
+
+def repeated_addresses(export: GaExport) -> list[str]:
+    """The addresses that are in the file more than once."""
+    rows = Counter(addr.address for addr in export.addresses)
+    return [format_ga(address, export.style) for address, n in rows.items() if n > 1]
 
 
 def is_ga_export(path: Path | str) -> bool:
@@ -157,21 +187,25 @@ def read_ga_csv(path: Path | str) -> GaExport:
     )
 
     # Main group -> its row (name, security, description) and its middle groups' rows.
-    mains: dict[int, tuple[_CsvGroup, dict[int, _CsvGroup]]] = {}
+    mains: dict[int, tuple[_CsvGroup | None, dict[int, _CsvGroup]]] = {}
     addresses: list[GaAddress] = []
     for cells in rows:
         text = cells[3]
         parts = text.split("/")
         if parts[-1] == "-":
             main = int(parts[0])
-            own, middles = mains.setdefault(main, (_CsvGroup(""), {}))
+            own, middles = mains.setdefault(main, (None, {}))
             if len(parts) == 3 and parts[1] != "-":
                 middles[int(parts[1])] = _CsvGroup(
                     cells[1] or cells[0], _security(cells[8]), cells[6]
                 )
             else:
                 mains[main] = (
-                    _CsvGroup(cells[0] or own.name, _security(cells[8]), cells[6]),
+                    _CsvGroup(
+                        cells[0] or (own.name if own else ""),
+                        _security(cells[8]),
+                        cells[6],
+                    ),
                     middles,
                 )
             continue
@@ -195,7 +229,8 @@ def read_ga_csv(path: Path | str) -> GaExport:
     ranges: list[GaRange] = []
     if style is not GroupAddressStyle.FREE:
         for main in sorted(mains):
-            own, middles = mains[main]
+            row, middles = mains[main]
+            own = row or _CsvGroup("")
             base = main << 11
             children: tuple[GaRange, ...] = ()
             if style is GroupAddressStyle.THREE_LEVEL:
@@ -217,6 +252,7 @@ def read_ga_csv(path: Path | str) -> GaExport:
                     children=children,
                     security=own.security,
                     description=own.description,
+                    in_file=row is not None,
                 )
             )
     return GaExport(
@@ -392,21 +428,30 @@ def import_ga_export(
     *,
     project_id: str | None = None,
     project_name: str | None = None,
-) -> str:
+    range_names: RangeNames | None = None,
+) -> NewGaProject:
     """Parse ``source`` (a GA export) and write it as a new project at ``dest``.
 
-    Returns the project id. An existing ``dest`` is overwritten (an import is a fresh
-    project). The project has no devices - a GA export does not carry any. ``project_name``
-    sets the project/building name; the caller passes the user-chosen name because ``dest``
-    may be a temp file whose stem is not meaningful (see the GUI facade's atomic swap).
+    An existing ``dest`` is overwritten (an import is a fresh project). The project has no
+    devices - a GA export does not carry any. ``project_name`` sets the project/building name;
+    the caller passes the user-chosen name because ``dest`` may be a temp file whose stem is not
+    meaningful (see the GUI facade's atomic swap).
+
+    The groups are the ones the import into an open project makes: an address the file has no
+    group for gets the default ones, named by ``range_names``. Of an address that is in the file
+    more than once, later entries overwrite the values of earlier ones.
     """
     export = read_group_address_file(source)
-    for text in export.invalid:
-        logger.warning("ga-export: skipping unparsable address %r", text)
     pid = project_id or f"P-{uuid4().hex[:4].upper()}"
     dest_path = Path(dest)
     dest_path.unlink(missing_ok=True)
     name = project_name or dest_path.stem or "GA export"
+
+    folders = ImportFolders([], export.style, range_names or RangeNames())
+    for file_range in export.ranges:
+        folders.add_file_range(file_range, None)
+    for address in {addr.address: None for addr in export.addresses}:
+        folders.add_missing(address)
 
     engine = make_engine(url_for(dest_path))
     try:
@@ -415,37 +460,66 @@ def import_ga_export(
             installation = (
                 session.query(Installation).filter_by(index=DEFAULT_INSTALLATION).one()
             )
-            collected: list[GroupRange] = []
-            _graft_ranges(installation, export.ranges, None, collected)
-            placed = 0
+            ranges = _new_ranges(installation, folders)
+            # A folder with the same start and end as its parent takes the addresses.
+            search = GroupRangeSearch(ranges, last_of_equal=True)
+            added: dict[int, GroupAddress] = {}
             for addr in export.addresses:
-                group_range = _range_for(collected, addr.address)
-                if group_range is None:
-                    continue  # a GA outside every range would violate the schema; skip it
-                group_range.group_addresses.append(
-                    GroupAddress(
-                        address=addr.address,
-                        name=addr.name,
-                        datapoint_type=addr.datapoint_type,
-                        description=addr.description,
-                        security_mode=addr.security,
-                        central=bool(addr.central),
-                        unfiltered=bool(addr.unfiltered),
-                    )
-                )
-                placed += 1
+                group_address = added.get(addr.address)
+                if group_address is None:
+                    group_range = search.find(addr.address)
+                    assert group_range is not None  # add_missing made one
+                    group_address = GroupAddress(address=addr.address)
+                    group_range.group_addresses.append(group_address)
+                    added[addr.address] = group_address
+                _set_values(group_address, addr)
             session.commit()
     finally:
         engine.dispose()
     logger.info(
-        "ga-export import done: pid=%s ranges=%d addresses=%d placed=%d -> %s",
+        "ga-export import done: pid=%s ranges=%d addresses=%d added=%d -> %s",
         pid,
-        len(export.ranges),
+        len(ranges),
         len(export.addresses),
-        placed,
+        len(added),
         dest,
     )
-    return pid
+    return NewGaProject(
+        pid, len(added), export.invalid, tuple(repeated_addresses(export))
+    )
+
+
+def _set_values(group_address: GroupAddress, addr: GaAddress) -> None:
+    """Give ``group_address`` what the file has for it; what is empty there stays as it is."""
+    values = {
+        "name": addr.name or None,
+        "datapoint_type": addr.datapoint_type,
+        "description": addr.description or None,
+        "security_mode": addr.security,
+        "central": addr.central,
+        "unfiltered": addr.unfiltered,
+    }
+    for key, value in values.items():
+        if value is not None:
+            setattr(group_address, key, value)
+
+
+def _new_ranges(installation: Installation, folders: ImportFolders) -> list[GroupRange]:
+    """The ``folders`` as new ones of ``installation``, each after its parent."""
+    ranges: list[GroupRange] = []
+    for position, entry in enumerate(folders.entries):
+        start, end, name, _, security, parent, _ = entry
+        group_range = GroupRange(
+            range_start=start,
+            range_end=end,
+            name=name,
+            description=folders.descriptions.get(position, ""),
+            security_mode=security,
+            parent=None if parent is None else ranges[parent],
+        )
+        installation.group_ranges.append(group_range)
+        ranges.append(group_range)
+    return ranges
 
 
 def _open_source(source: Path) -> Engine:
@@ -492,7 +566,7 @@ def write_ga_export(source: Path | str, dest: Path | str) -> int:
     body = ET.tostring(root_el, encoding="unicode")
     declaration = '<?xml version="1.0" encoding="utf-8" standalone="yes"?>'
     text = f"{declaration}\n{body}".replace("\n", "\r\n")
-    Path(dest).write_bytes(b"\xef\xbb\xbf" + text.encode())
+    write_whole(dest, b"\xef\xbb\xbf" + text.encode())
     logger.info("ga-export write done: addresses=%d -> %s", count, dest)
     return count
 
@@ -579,7 +653,7 @@ def write_ga_csv(
         for row in out
     ]
     text = "".join(line + "\r\n" for line in lines)
-    Path(dest).write_bytes(text.encode(_CSV_ENCODING, errors="replace"))
+    write_whole(dest, text.encode(_CSV_ENCODING, errors="replace"))
     logger.info(
         "ga csv write done: addresses=%d lossy=%d -> %s", count, len(lossy), dest
     )
@@ -757,39 +831,3 @@ def _normalize_dpt(token: str | None) -> str | None:
     except ValueError:
         logger.warning("ga-export: dropping unrecognized datapoint type %r", token)
         return None
-
-
-def _graft_ranges(
-    installation: Installation,
-    ranges: tuple[GaRange, ...],
-    parent: GroupRange | None,
-    collected: list[GroupRange],
-) -> None:
-    for r in ranges:
-        gr = GroupRange(
-            range_start=r.range_start,
-            range_end=r.range_end,
-            name=r.name,
-            description=r.description,
-            security_mode=r.security,
-            parent=parent,
-        )
-        installation.group_ranges.append(gr)
-        collected.append(gr)
-        _graft_ranges(installation, r.children, gr, collected)
-
-
-def _range_for(ranges: list[GroupRange], address: int) -> GroupRange | None:
-    """The smallest (leaf) range that contains ``address``.
-
-    ``ranges`` is in pre-order (parent before its children), so on an equal-width tie the
-    later entry is the deeper one; ``<=`` keeps it, placing the address in the leaf.
-    """
-    best: GroupRange | None = None
-    for gr in ranges:
-        if gr.range_start <= address <= gr.range_end and (
-            best is None
-            or (gr.range_end - gr.range_start) <= (best.range_end - best.range_start)
-        ):
-            best = gr
-    return best

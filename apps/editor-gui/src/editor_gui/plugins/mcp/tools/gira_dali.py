@@ -8,14 +8,18 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
 
+from editor_gui.canceled_operation import gira_lock_hint
 from editor_gui.gira_dali import (
     MAX_ECGS_HIGH_GROUP,
     GiraConfiguredSingleDevice,
+    GiraIdentification,
+    GiraIdentified,
     GiraLineConfig,
     assign_single_device_sa,
     device_type_label,
     edit_ecg_groups,
     edit_group_members,
+    gira_identifies,
     group_scope_label,
     instance_type_label,
     move_or_swap_project_ecg,
@@ -30,8 +34,10 @@ from editor_gui.gira_dali import (
     single_device_type_label,
     sync_bus_to_project,
 )
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.identifying import Identifies, IdentifyingOperation
+from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 from editor_gui.plugins.mcp.tools.connection import (
+    GIRA_UNWIND_TIMEOUT,
     await_operation,
     not_started,
     run_queued_action,
@@ -92,6 +98,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import Device
+    from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.project.service import ProjectService
 
 
@@ -318,7 +325,7 @@ def _run_bus_op[T](
 ) -> T:
     service = ctx.api.connection
     if not service.can_reach_bus():
-        raise ToolError("No KNX connection")
+        raise no_connection(service, "No KNX connection")
     ended = run_queued_action(
         ctx,
         device.node_id,
@@ -335,7 +342,17 @@ def _run_bus_op[T](
     )
     if future is None:
         raise not_started(service, text)
-    return cast(T, await_operation(service, future, timeout, text))
+    try:
+        return cast(
+            T,
+            await_operation(service, future, timeout, text, unwind=GIRA_UNWIND_TIMEOUT),
+        )
+    except ToolError:
+        raise
+    except Exception as exc:
+        if hint := gira_lock_hint(exc):
+            raise ToolError(f"{str(exc) or type(exc).__name__} {hint}") from exc
+        raise
 
 
 def _resolve_target(
@@ -743,7 +760,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply_edit)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_gira_dali_scan(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -834,7 +851,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["diff"] = diff
         return payload
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def connection_gira_dali_sync(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -894,7 +911,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         payload["updated_parameters"] = updated
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_identify(
         action: Literal[
             "blink",
@@ -986,13 +1003,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             return None
 
+        identifies: Identifies | None = None
+        if action not in ("on", "off"):
+            kind: GiraIdentification = (
+                "sensor"
+                if sensors
+                else "ecg"
+                if action in ("blink", "stop")
+                else "emergency"
+            )
+            what: list[GiraIdentified] = [(kind, line, sa) for sa in targets]
+            identifies = (
+                gira_identifies(start=what)
+                if action in ("blink", "emergency_ident")
+                else gira_identifies(stop=what)
+            )
+
         res = _run_bus_op(
             ctx,
             device,
             text=S.GIRA_DALI_IDENTIFY,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=IdentifyingOperation(_execute, identifies),
         )
         payload: dict[str, Any] = {
             "node_id": device.node_id,
@@ -1007,7 +1040,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["active"] = res.active
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_brightness(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1074,7 +1107,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["error"] = result.error
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_color_temperature(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1141,7 +1174,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["channel_no"] = result.channel_no
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_rgbw(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1243,7 +1276,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_scene(
         scene: int,
         action: Literal["activate", "learn"] = "activate",
@@ -1287,7 +1320,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "action": action,
         }
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_search(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1302,6 +1335,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Discover DALI ECGs (or DALI-2 control devices when sensors=True) on a live gateway.
         Triggers PID 209 search (partial=True for new devices only, partial=False for full
         re-discovery), rescans the line, and optionally syncs ``IBN.*`` back to the project.
+        Returns the scanned line and search: {sensors, partial, total_found, new_found, state}.
+        total_found, new_found and state are null when the gateway did not tell them: the search
+        has ended all the same, and the scan (ecgs, control_devices) shows what is there.
         Select by node_id OR device_address; line is zero-based (0 or 1).
         """
         if timeout <= 0:
@@ -1353,7 +1389,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=ctx.api.project.dali_lamps.renumbering(
+                device.node_id, line, _execute
+            ),
         )
 
         def _after_search() -> tuple[
@@ -1391,13 +1429,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "partial": partial,
             "total_found": search_res.total_found,
             "new_found": search_res.new_found,
-            "state": int(search_res.state),
+            "state": None if search_res.state is None else int(search_res.state),
         }
         if updated_params is not None:
             payload["updated_parameters"] = updated_params
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_program(
         mode: Literal["groups", "short_addresses", "all"] = "groups",
         node_id: int | None = None,
@@ -1438,6 +1476,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         device, sensors_supported, project_line = ctx.run_locked(prepare)
         project_id = generate_project_id() if update_project_id else None
+        lamps = ctx.api.project.dali_lamps
+        planned = lamps.version(device.node_id, line)
 
         async def _execute(programmer: Any) -> GiraDaliBusLine:
             if mode == "groups":
@@ -1473,7 +1513,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            # The groups are written by short address.
+            execute=lamps.expecting(device.node_id, line, planned, _execute)
+            if mode == "groups"
+            else lamps.renumbering(device.node_id, line, _execute),
         )
 
         def _after_program() -> tuple[
@@ -1521,7 +1564,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["diff"] = diff
         return payload
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_dali_reset(
         target: Literal["groups", "evgs", "control_devices"],
         node_id: int | None = None,
@@ -1569,7 +1612,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             text=text,
             timeout=timeout,
             writes=True,
-            execute=_execute,
+            execute=_execute
+            if target == "groups"
+            else ctx.api.project.dali_lamps.renumbering(device.node_id, line, _execute),
         )
 
         def _names() -> tuple[dict[int, str], dict[int, str], dict[int, str]]:
@@ -1761,6 +1806,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         1..255 cycles), 3 identifies emergency gear (data 0/1; unavailable on C00C-13/14).
         Returns immediately;
         read test_session in project_gira_gateway_read for active/finished/error state.
+        start also returns operation_id, the session's entry in connection_operations (left out
+        when nothing was queued).
         The session keeps its watchdog alive and occupies the bus operation queue
         until stop, cancellation or disconnect. connection_gira_gateway_control sends
         commands through the running session. Effects are polled every second.
@@ -1772,9 +1819,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def change() -> dict[str, Any]:
             device = require_device(ctx.api.project, node_id, device_address)
             session = selection_test(ctx.api.project, device)
+            queued: QueueItem | None = None
             if action == "start":
                 if not ctx.api.connection.can_reach_bus():
-                    raise ValueError("No KNX connection")
+                    raise no_connection(ctx.api.connection, "No KNX connection")
                 session, operation = start_selection_test(
                     ctx.api.project, device, numbers or [], function=function, data=data
                 )
@@ -1809,6 +1857,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "node_id": device.node_id,
                 "active": session.active,
                 "finished": session.finished,
+                **({} if queued is None else {"operation_id": queued.operation_id}),
             }
 
         return ctx.run_locked(change)
@@ -1960,7 +2009,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(edit)
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def connection_gira_gateway_scan(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1974,7 +2023,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """
         return run_gateway_bus("scan", node_id, device_address)
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def connection_gira_gateway_control(
         action: str,
         node_id: int | None = None,
@@ -2055,6 +2104,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from dataclasses import asdict
 
         from editor_gui.gira_gateway import (
+            RENUMBERING,
             configuration,
             discovery_callback,
             finish_commissioning,
@@ -2066,6 +2116,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         from xknxeditor.dali.gira_gateway import GiraGatewayBusState
         from xknxeditor.dali.gira_gateway_model import GiraGatewaySceneValue
+
+        lamps = ctx.api.project.dali_lamps
 
         def prepare() -> tuple[Device, int, dict[int, str], Any]:
             device = require_device(ctx.api.project, node_id, device_address)
@@ -2092,8 +2144,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-        async def execute(programmer: Any) -> object:
-            return await operation(programmer)
+        execute = operation
+        if action in RENUMBERING:
+            execute = lamps.renumbering(device.node_id, 0, operation)
+        elif action == "program_groups":  # they are written by ECG number
+            execute = lamps.expecting(
+                device.node_id, 0, lamps.version(device.node_id, 0), operation
+            )
 
         session = ctx.run_locked(lambda: selection_test(ctx.api.project, device))
         if session is not None and not session.finished:
@@ -2122,7 +2179,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 text=S.GIRA_DALI_COMMISSIONING,
                 timeout=660,
                 writes=action != "scan",
-                execute=execute,
+                execute=IdentifyingOperation(execute, operation.identifies),
             )
         if isinstance(result, GiraGatewayBusState):
             changes = 0

@@ -9,12 +9,13 @@ Special…" then), and the clipboard is empty again. The keyboard does the same 
 selected in a tree: Ctrl+C, Ctrl+X and Ctrl+V (Cmd on a Mac).
 
 The clipboard holds database ids, which only mean something in the project they come from: in
-another project nothing of it is pasted, and the menu and the keyboard tell why.
+another project nothing of it is pasted, and the menu and the keyboard tell why. The same goes for
+an element deleted since: its id may be that of a new element.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -62,6 +63,8 @@ class _Clipboard:
     copied: Dragged | None = None
     cut = False
     session = 0
+    # Whether some of it was deleted since.
+    deleted = False
 
 
 def render_delete_item(label: str | None = None) -> bool:
@@ -142,14 +145,16 @@ def is_cut() -> bool:
 class ShortcutRow:
     """The element selected in a tree, as the keyboard copies and pastes it: what Ctrl+C and
     Ctrl+X take (None: nothing), where Ctrl+V pastes (as its "Paste" item), whether it can
-    be moved (Ctrl+X), what the Delete key does (as its "Delete" item; None: nothing) and
-    whether F2 goes to its name in the details."""
+    be moved (Ctrl+X), what the Delete key does (as its "Delete" item; None: nothing),
+    whether F2 goes to its name in the details, and what F2 does before (``on_rename``: show the
+    details of this element, as one of another tree may have been selected after it)."""
 
     copied: Dragged | None
     target_for: Callable[[Dragged], PasteTarget | None]
     movable: bool = True
     on_delete: Callable[[], None] | None = None
     named: bool = True
+    on_rename: Callable[[], None] | None = None
 
 
 def no_paste(_copied: Dragged) -> PasteTarget | None:
@@ -174,6 +179,8 @@ def handle_row_keys(row: ShortcutRow | None) -> None:
     ):
         row.on_delete()
     if row.named and imgui.shortcut(int(imgui.Key.f2)):
+        if row.on_rename is not None:
+            row.on_rename()
         name_focus.request()
 
 
@@ -209,9 +216,12 @@ class PasteSpecialDialog:
         on_move: Callable[[PasteKind, list[int], PasteTarget], str | None]
         | None = None,
         get_session: GetSession = one_session,
+        exists: Callable[[PasteKind, Sequence[int]], bool] = lambda _k, _i: True,
     ) -> None:
         """``on_move`` moves what was cut to where it is pasted, giving the reason it cannot
-        (no "Cut" without it). What was copied in another ``get_session`` is not pasted."""
+        (no "Cut" without it). What was copied in another ``get_session`` is not pasted, nor what
+        no longer ``exists`` (asked in every frame)."""
+        self._exists = exists
         self._get_session = get_session
         self._title = f"{S.PASTE_TITLE}###paste_{dialog_id}"
         self._group_style = group_style
@@ -255,12 +265,31 @@ class PasteSpecialDialog:
         _Clipboard.copied = copied
         _Clipboard.cut = cut
         _Clipboard.session = self._get_session()
+        _Clipboard.deleted = False
 
     def _other_project(self) -> bool:
         """Whether what is on the clipboard comes from another project."""
         return (
             _Clipboard.copied is not None and _Clipboard.session != self._get_session()
         )
+
+    def _why_not_pasted(self) -> str:
+        """Why nothing of the clipboard is pasted anywhere here ("": it is, where it may go)."""
+        if self._other_project():
+            return S.PASTE_OTHER_PROJECT
+        self._notice_deleted()
+        return S.ELEMENT_DELETED if _Clipboard.deleted else ""
+
+    def _notice_deleted(self) -> None:
+        """Note when an element on the clipboard is gone, before its id is given to another."""
+        clip = _Clipboard.copied
+        if (
+            clip is not None
+            and not _Clipboard.deleted
+            and not self._other_project()
+            and not self._exists(clip.kind, clip.ids)
+        ):
+            _Clipboard.deleted = True
 
     def render_copy_item(self, copied: Dragged, *, movable: bool = True) -> None:
         """The "Copy" and "Cut" items of a tree row's context menu; ``copied`` is what they
@@ -275,18 +304,18 @@ class PasteSpecialDialog:
     ) -> None:
         """The "Paste" and "Paste Special…" items of a tree row's context menu: what "Copy"
         copied goes where ``target_for`` says (None: not here, the items are disabled); what
-        "Cut" took moves there. What comes from another project is not pasted; hovering the
-        disabled items tells so."""
-        other_project = self._other_project()
-        clip = None if other_project else _Clipboard.copied
+        "Cut" took moves there. What comes from another project or was deleted is not pasted;
+        hovering the disabled items tells so."""
+        why_not = self._why_not_pasted()
+        clip = None if why_not else _Clipboard.copied
         target = target_for(clip) if clip is not None else None
         enabled = clip is not None and target is not None
 
         def tell_why() -> None:
-            if other_project and imgui.is_item_hovered(
+            if why_not and imgui.is_item_hovered(
                 imgui.HoveredFlags_.allow_when_disabled
             ):
-                imgui.set_tooltip(S.PASTE_OTHER_PROJECT)
+                imgui.set_tooltip(why_not)
 
         paste = imgui.menu_item(S.CONTEXT_PASTE, shortcut("V"), False, enabled)[0]
         tell_why()
@@ -302,9 +331,10 @@ class PasteSpecialDialog:
     def paste(self, target_for: Callable[[Dragged], PasteTarget | None]) -> None:
         """Paste what is on the clipboard where ``target_for`` says: a copy of what was copied,
         what was cut moved there (and taken off the clipboard). Nothing when it does not go
-        there; what comes from another project is refused, telling why."""
-        if self._other_project():
-            self._notify(S.PASTE_OTHER_PROJECT)
+        there; what comes from another project or was deleted is refused, telling why."""
+        why_not = self._why_not_pasted()
+        if why_not:
+            self._notify(why_not)
             return
         clip = _Clipboard.copied
         target = target_for(clip) if clip is not None else None
@@ -367,6 +397,11 @@ class PasteSpecialDialog:
         return parse_target_range(self._range_text, style) is not None
 
     def render(self) -> None:
+        self._notice_deleted()
+        pending = self._pending
+        if pending is not None and not self._exists(pending[0], pending[1]):
+            self.cancel()
+            self._notify(S.ELEMENT_DELETED)
         if self._open:
             imgui.open_popup(self._title)
             self._open = False

@@ -371,3 +371,12 @@ msgstr "Breiðari en reiturinn: skjárinn sker textann af báðum megin."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Fleiri stafir en skjárinn sýnir í þessum reit: hann sker afganginn af."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Hámarkslengd: {limit}. Textinn var styttur."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Of langt: {length}/{limit}. Styttu textann til að vista hann."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Óbreytt, textinn var enn of langur: {length}/{limit}."

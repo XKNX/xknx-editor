@@ -2,7 +2,7 @@
 
 from contextlib import nullcontext
 from types import SimpleNamespace
-from unittest.mock import Mock, call
+from unittest.mock import ANY, Mock, call
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 
@@ -18,6 +18,7 @@ def test_bulk_link_reads_each_objects_links_once_and_tracks_successes() -> None:
     link = Mock(side_effect=[None, 1, 2, 3])
     project = SimpleNamespace(
         one_undo_step=lambda _label, **_kwargs: nullcontext(),
+        noticing_unsecured=nullcontext,
         get_links_for_com_object=read,
         link_com_object_to_ga=link,
     )
@@ -43,10 +44,10 @@ def test_bulk_link_reads_each_objects_links_once_and_tracks_successes() -> None:
     ]
     assert read.call_args_list == [call(1), call(2)]
     assert link.call_args_list == [
-        call(1, 11, is_sending=True),
-        call(2, 21, is_sending=False),
-        call(1, 11, is_sending=True),
-        call(1, 12, is_sending=False),
+        call(1, 11, is_sending=True, on_refused=ANY),
+        call(2, 21, is_sending=False, on_refused=ANY),
+        call(1, 11, is_sending=True, on_refused=ANY),
+        call(1, 12, is_sending=False, on_refused=ANY),
     ]
     assert plugin._ml_link_ga_co([(first, 10)]) == (0, ["First: already linked"])
     assert read.call_args_list == [call(1), call(2), call(1)]

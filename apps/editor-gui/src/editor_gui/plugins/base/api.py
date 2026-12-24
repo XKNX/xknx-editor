@@ -63,6 +63,24 @@ class PluginAPI:
     # Cancels a queued or running operation. Set by the operations service.
     cancel_operation: Callable[["QueueItem"], None] | None = None
 
+    def open_device(self, node_id: int) -> None:
+        """Show the device in the editor. One without product data has nothing to show there: say
+        so, and what to do about it. One that is gone meanwhile is left alone."""
+        project = self.project
+        device = project.find_device_by_node_id(node_id)
+        if device is not None:
+            project.selected_device = device
+            project.focus_editor()
+            return
+        for missing in project.unloaded_devices:
+            if missing.node_id == node_id:
+                from editor_gui.device import device_label
+                from editor_gui.plugins.project.strings import S
+
+                self.tell_refused(
+                    f"{device_label(missing)}: {S.DEVICE_PRODUCT_DATA_MISSING}"
+                )
+
     def tell_refused(self, reason: str | None) -> None:
         """Tell the user why something was refused or failed (``reason``; None or "": it was
         not), through ``warn`` (else ``notify``)."""

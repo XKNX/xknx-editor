@@ -21,6 +21,7 @@ from editor_gui.device import (
     flag_letter,
     priority_text,
 )
+from editor_gui.device_info import application_version_text
 
 if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiParameter
@@ -41,7 +42,7 @@ class ParamCell:
 class CoCell:
     name: str
     dpt: str
-    flags: str  # letters, e.g. "C R - T -"
+    flags: str  # letters, e.g. "C R - T - -"
     priority: str
     links: tuple[tuple[str, bool], ...]  # (group address, is_sending), sending first
 
@@ -118,11 +119,19 @@ def _rows[T](
 
 
 def _co_text(cell: CoCell) -> str:
-    """One-line summary of a com-object cell for the diff column."""
+    """One-line summary of a com-object cell for the diff column; the group addresses it sends
+    on carry the letter of the Transmit flag."""
     priority = priority_text(cell.priority) if cell.priority else ""
     parts = [p for p in (cell.dpt, cell.flags, priority) if p]
     if cell.links:
-        parts.append("-> " + " ".join(addr for addr, _ in cell.links))
+        letter = flag_letter("transmit")
+        parts.append(
+            "-> "
+            + " ".join(
+                f"{addr} ({letter})" if sending else addr
+                for addr, sending in cell.links
+            )
+        )
     return "  ·  ".join(parts)
 
 
@@ -172,9 +181,10 @@ def snapshot_device(
 
 def _app_label(device: Device) -> str:
     app = device.app
-    name = getattr(app, "name", "") or ""
-    version = getattr(app, "version", "") or ""
-    return f"{name} ({version})" if name and version else name or version
+    if app is None:
+        return ""
+    version = application_version_text(app.facts.application_version)
+    return f"{app.name} ({version})" if app.name else version
 
 
 def _strip_prefix(ref_id: str, prefix: str) -> str:
@@ -205,11 +215,12 @@ _FLAG_LETTERS = (
     ("write", "W"),
     ("transmit", "T"),
     ("update", "U"),
+    ("read_on_init", "I"),
 )
 
 
 def _flag_letters(flags: ComObjectFlags) -> str:
-    """``C R - T -`` style flag summary; an unset flag shows ``-``."""
+    """``C R - T - -`` style flag summary; an unset flag shows ``-``."""
     return " ".join(
         flag_letter(attr) if getattr(flags, attr, False) else "-"
         for attr, _letter in _FLAG_LETTERS
@@ -219,10 +230,18 @@ def _flag_letters(flags: ComObjectFlags) -> str:
 def _device_links(
     co: ComObject, get_links: LinksResolver, get_address: AddressResolver
 ) -> tuple[tuple[str, bool], ...]:
-    """Linked group addresses as ``(address, is_sending)``, sending first; empty when unlinked."""
+    """Linked group addresses as ``(address, is_sending)``, sending first, else by address (the
+    order they were linked in is no difference); empty when unlinked."""
     if co.db_id is None:
         return ()
-    links = sorted(get_links(co.db_id), key=lambda link: not link[1])  # sending first
+    links = [
+        (addr, sending)
+        for ga_id, sending in get_links(co.db_id)
+        if (addr := get_address(ga_id))
+    ]
     return tuple(
-        (addr, sending) for ga_id, sending in links if (addr := get_address(ga_id))
+        sorted(
+            links,
+            key=lambda link: (not link[1], [int(part) for part in link[0].split("/")]),
+        )
     )

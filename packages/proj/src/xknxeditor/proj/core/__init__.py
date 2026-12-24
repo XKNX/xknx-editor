@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from xknxeditor.proj.core.knxproj_import import import_knxproj
 
-from xknxeditor.proj.core.compact import CompactCancelled, CompactResult
+from xknxeditor.proj.core.compact import CompactCancelled, CompactChanged, CompactResult
 from xknxeditor.proj.core.ets_export import (
     EtsDetection,
     EtsExportError,
@@ -100,6 +100,7 @@ __all__ = [
     "AdditionalAddressError",
     "AdditionalAddressInfo",
     "CompactCancelled",
+    "CompactChanged",
     "CompactResult",
     "EtsDetection",
     "EtsExportError",

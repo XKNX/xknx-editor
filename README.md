@@ -105,7 +105,7 @@ XKNX-Editor.exe --password-file=C:\Users\Me\xknx-password.txt C:\Projekte\Haus.x
 | `--new-instance` | Start another editor without offering to switch to one that runs already |
 | `--no-bus-writes` | Read from the bus only: Settings > Connection > Block Bus Writes stays on until the editor ends (downloads, address changes, restarts and group writes are refused, also for MCP clients) |
 | `--no-connect` | Connect to no KNX interface at start, whatever Settings > Connection > Connect at Startup says |
-| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports) |
+| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports). The log can then contain keys and passwords, so do not post it publicly |
 | `--profile` | Print where the time went when the editor ends (for developers) |
 | `-h`, `--help` | List all options and end |
 
@@ -269,7 +269,8 @@ range and reading each device back read-only, then adding it to the project.
 Missing applications are also searched for in the alternative catalog. Uncertain values are
 marked, and a read-only verify diffs the result against the device. Settings
 a device keeps no copy of are searched for; a device whose result still differs from what was read
-is marked incomplete and can be searched again with more effort, without the bus. Still maturing —
+is marked incomplete and can be searched again with more effort, without the bus. A new scan
+replaces the results of the last one (export a snapshot to keep them). Still maturing —
 review a recovered project before relying on it.
 
 <img src="docs/images/recover.png" alt="Recover from the bus" width="696">

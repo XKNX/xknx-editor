@@ -79,10 +79,8 @@ msgstr "{address} {name}: engin gagnapunktsgerð"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: engin þekkt uppspretta gilda í verkefninu"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} tæki sleppt (verkforrit ekki í vörulista)"
-msgstr[1] "{count} tækjum sleppt (verkforrit ekki í vörulista)"
+msgid "{device}: product data missing"
+msgstr "{device}: vörugögn vantar"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Beinir án öruggrar beiningar"
 msgid "Group Object Size Mismatch"
 msgstr "Stærð samskiptahlutar passar ekki"
 
-msgid "Application Not in Catalog"
-msgstr "Verkforrit ekki í vörulista"
+msgid "Product Data Missing"
+msgstr "Vörugögn vantar"
 
 msgid "Programming Pending"
 msgstr "Forritun í bið"
@@ -163,7 +161,8 @@ msgstr "Engin þekkt uppspretta gilda"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Margir samskiptahlutir sem geta sent"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Hópvistföng sem ekkert tæki verkefnisins sendir á.\nEinnig talið sem uppspretta:\n- Home Assistant\n- merkingin „Skrifað af öðru forriti“\n- skeyti hópvöktunar utan verkefnisins"
 
 msgid "Shown Checks"

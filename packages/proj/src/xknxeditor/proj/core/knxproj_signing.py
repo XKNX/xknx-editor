@@ -33,6 +33,7 @@ from dataclasses import dataclass, field
 from functools import cmp_to_key
 
 from xknxeditor.proj.core._nls_sortkeys import CHAR_SORTKEYS
+from xknxeditor.proj.core.packed_members import PackedMembers, held, sha1_of
 
 # Throwaway 1024-bit RSA key so folders get a well-formed .signature (all an import needs). Stored as
 # lowercase hex — the same format the Signing window shows/edits. Replaced at runtime via
@@ -205,10 +206,10 @@ def uncovered_paths(paths: Iterable[str]) -> list[str]:
 def nls_directory_digest(files: Mapping[str, bytes]) -> bytes | None:
     """Like :func:`directory_digest` but returns ``None`` when the NLS order is unknown."""
     entries = {
-        path.replace("/", "\\"): base64.b64encode(
-            hashlib.sha1(content).digest()
-        ).decode("ascii")
-        for path, content in files.items()
+        path.replace("/", "\\"): base64.b64encode(sha1_of(held(files, path))).decode(
+            "ascii"
+        )
+        for path in files
     }
     ordered = _nls_order(entries)
     if ordered is None:
@@ -270,13 +271,24 @@ def verify_directory_signature(files: Mapping[str, bytes], signature: bytes) -> 
 def _best_effort_digest(files: Mapping[str, bytes]) -> bytes:
     """Ordinal digest (backslash separators) used only when the NLS order is unknown."""
     entries = {
-        path.replace("/", "\\"): base64.b64encode(hashlib.sha1(c).digest()).decode(
+        path.replace("/", "\\"): base64.b64encode(sha1_of(held(files, path))).decode(
             "ascii"
         )
-        for path, c in files.items()
+        for path in files
     }
     joined = ",".join(f"{p}:{h}" for p, h in sorted(entries.items()))
     return hashlib.sha1(joined.encode("utf-8")).digest()
+
+
+def folder_map(members: Mapping[str, bytes]) -> dict[str, PackedMembers]:
+    """Group a member map into ``{folder: {relpath: bytes}}`` (mirrors the export's layout)."""
+    folders: dict[str, PackedMembers] = {}
+    for path in members:
+        if "/" not in path:
+            continue  # root-level file (knx_master.xml, <folder>.signature/.certificate/.info)
+        top, rel = path.split("/", 1)
+        folders.setdefault(top, PackedMembers()).put(rel, held(members, path))
+    return folders
 
 
 @dataclass
@@ -308,15 +320,8 @@ def audit_and_sign_folders(members: MutableMapping[str, bytes]) -> SignatureAudi
       signature and is reported in ``unverifiable`` (the caller should surface it; regenerate the
       NLS table via ``nls_sortkeys.ps1`` to extend coverage).
     """
-    folders: dict[str, dict[str, bytes]] = {}
-    for path, data in members.items():
-        if "/" not in path:
-            continue  # root-level file (knx_master.xml, <folder>.signature/.certificate/.info)
-        top, rel = path.split("/", 1)
-        folders.setdefault(top, {})[rel] = data
-
     audit = SignatureAudit()
-    for folder, files in folders.items():
+    for folder, files in folder_map(members).items():
         sig_key = f"{folder}.signature"
         existing = members.get(sig_key)
         if existing is not None and verify_directory_signature(files, existing):

@@ -248,9 +248,9 @@ def _ip_bus(
         **kwargs: Any,
     ) -> None:
         calls.append(("secured", (serial, address, kwargs["domain_address"])))
-        in_use = kwargs.get("address_in_use")
+        in_use = kwargs.get("in_use")
         if in_use is not None:
-            calls.append(("in use", await in_use()))
+            calls.append(("in use", await in_use() is not None))
         if secure_fails:
             raise SecureProgrammingError("none of the keys")
 
@@ -264,14 +264,14 @@ def _ip_bus(
         calls.append(("verify", address))
         return SERIAL
 
-    async def check(xknx: XKNX, address: IndividualAddress) -> bool:
-        return False
+    async def check(xknx: XKNX, address: IndividualAddress) -> None:
+        return None
 
     monkeypatch.setattr(commissioning, "ip_addresses_by_serial_number", plain)
     monkeypatch.setattr(commissioning, "secure_addresses_by_serial_number", secured)
     monkeypatch.setattr(commissioning, "_read_serial_number", read_serial)
     monkeypatch.setattr(commissioning, "_verify_and_restart", verify)
-    monkeypatch.setattr(commissioning, "nm_individual_address_check", check)
+    monkeypatch.setattr(commissioning, "address_in_use", check)
 
 
 @pytest.mark.usefixtures("no_programming_mode")
@@ -339,7 +339,12 @@ async def test_an_ip_device_through_programming_mode(
     written: list[IndividualAddress] = []
 
     async def via_programming_mode(
-        xknx: XKNX, address: IndividualAddress, mask_check: object
+        xknx: XKNX,
+        address: IndividualAddress,
+        mask_check: object,
+        *,
+        restart: bool,
+        security: object,
     ) -> None:
         written.append(address)
 

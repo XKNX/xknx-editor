@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Callable
+from collections.abc import Callable, Coroutine
 from concurrent.futures import Future
 from typing import TYPE_CHECKING, Any
 
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import SHOWN_IN_OPERATIONS
+from editor_gui.plugins.connection.write_guard import BusWritesBlocked
+from editor_gui.plugins.project.key_filter import KeyFilter
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import DownloadError
 from xknxeditor.download.procedure import memory_services
@@ -26,7 +28,9 @@ if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.program_queue import QueueItem, ScriptRun
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.download.data_secure import DeviceSecurity
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
+    from xknxeditor.prod.parser_v2.dynamic import DynamicUI
     from xknxeditor.prod.script.sandbox import HostFunction
 
 # Wait for the bus session to close after the handler returned or failed.
@@ -45,6 +49,14 @@ def _object_types(conn: ConnectionService, device: Device) -> dict[int, int]:
         return mask_object_types(conn.master.raw, device.app.facts.mask_version)
     except DownloadError:
         return {}
+
+
+def _error_text(error: BaseException) -> str:
+    if isinstance(error, ScriptAborted):
+        return S.SCRIPT_ABORTED
+    if isinstance(error, ScriptError):
+        return error.message
+    return str(error) or type(error).__name__
 
 
 class OnlineButtonRunner:
@@ -79,11 +91,21 @@ class OnlineButtonRunner:
     def _start(self, item: QueueItem) -> Future[Any] | None:
         run = item.script
         device = self._project.find_device_by_node_id(item.node_id)
-        if run is None or device is None:
+        if run is None:
+            return None
+        if run.canceled:
+            # While a connection was opened for it.
+            canceled: Future[Any] = Future()
+            canceled.set_exception(ScriptAborted())
+            return canceled
+        target = item.download_target
+        if device is None or (target is not None and not target.matches(self._project)):
+            # Another project may have been opened, or the device changed, meanwhile.
+            item.message = S.DEVICE_CHANGED
             return None
         conn = self._connection
         if conn.not_connected(S.SCRIPT_OPERATION) or conn.xknx is None:
-            item.message = S.SCRIPT_NOT_CONNECTED
+            item.message = conn.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
             return None
         if not device.individual_address:
             item.message = S.BUTTON_NO_VALID_ADDRESS
@@ -94,17 +116,33 @@ class OnlineButtonRunner:
         ):
             return None
         item.address = device.individual_address
-        old_active = self._project.parameter_driven_com_objects(device)
-        ui = device.begin_script()
-        if ui is None:
+        try:
+            old_active = self._project.parameter_driven_com_objects(device)
+            ui = device.begin_script()
+            if ui is not None:
+                return self._run(device, run, ui, old_active)
+        except Exception:
+            # Told by the queue. The bus and the device are free for the next operation.
             device.end_script()
             conn.end_operation()
-            return None
+            raise
+        device.end_script()
+        conn.end_operation()
+        return None
+
+    def _run(
+        self, device: Device, run: ScriptRun, ui: DynamicUI, old_active: set[str]
+    ) -> Future[Any]:
+        """Start the handler; the future ends once its changes are stored and the bus is free."""
+        conn = self._connection
+        assert conn.xknx is not None
         mask = _mask_version(device)
+        security = conn.security_for(device)
+        hide_keys = KeyFilter(self._keys(device, security))
         session = OnlineSession(
             conn.xknx,
             IndividualAddress(device.individual_address),
-            security=conn.security_for(device),
+            security=security,
             connectionless=run.button.online == "ConnectionLess",
             mask_version=mask,
             interface_max_apdu_length=conn.interface_max_apdu_length,
@@ -114,26 +152,55 @@ class OnlineButtonRunner:
             if device.app is not None
             else None,
         )
-        online = OnlineHost(session, self._run_coroutine, run.abort)
+        # The writes Block Bus Writes refused: a script may catch the error and go on.
+        blocked: list[str] = []
+
+        def run_coroutine(coro: Coroutine[Any, Any, Any]) -> Future[Any]:
+            async def noting_blocked_writes() -> Any:
+                try:
+                    return await coro
+                except BusWritesBlocked as exc:
+                    blocked.append(str(exc))
+                    raise
+
+            try:
+                return self._run_coroutine(noting_blocked_writes())
+            except BaseException:
+                coro.close()
+                raise
+
+        online = OnlineHost(session, run_coroutine, run.abort)
         node_id = device.node_id
+        app_id = device.app.id if device.app is not None else None
         # The project this operation belongs to. Its persistence runs later on the GUI thread, by
         # which point the user may have opened a different project; the token lets those writes be
-        # dropped instead of landing in the wrong project.
-        generation = self._project.generation
+        # dropped instead of landing in the wrong project. Save As goes on with the same project.
+        generation = self._project.download_generation
+        # Why changes of the script were not stored.
+        not_stored: list[Exception] = []
 
         def commit(changes: ChangeSet, description: str | None) -> None:
             def persist() -> None:
-                self._project.persist_script_changes(
-                    node_id,
-                    changes,
-                    description or S.BUTTON_EXECUTED.format(run.button.text),
-                    generation=generation,
-                )
-                run.record(changes)
+                try:
+                    stored = self._project.persist_script_changes(
+                        node_id,
+                        changes,
+                        description or S.BUTTON_EXECUTED.format(run.button.text),
+                        generation=generation,
+                        app_id=app_id,
+                    )
+                except Exception as exc:
+                    not_stored.append(exc)
+                    return
+                if stored:
+                    run.record(changes)
+                else:
+                    not_stored.append(ScriptError(S.DEVICE_CHANGED))
 
             self._submit(persist)
 
         def script_log(level: str, message: str) -> None:
+            message = hide_keys(message)
             run.log.append((level, message))
             self._script_log(level, message)
 
@@ -147,23 +214,63 @@ class OnlineButtonRunner:
                     button,
                     access,
                     online=online.functions(),
-                    progress=self._progress(run),
+                    progress=self._progress(run, hide_keys),
                     abort=run.abort,
                     on_log=script_log,
                 )
+            except ScriptAborted:
+                raise
+            except ScriptError as exc:
+                message = hide_keys(exc.message)
+                if blocked and blocked[0] not in message:
+                    message = f"{message} ({blocked[0]})"
+                raise ScriptError(message, name=exc.name, number=exc.number) from None
             finally:
                 access.rollback()
                 with contextlib.suppress(Exception):
-                    self._run_coroutine(session.disconnect()).result(_DISPOSE_TIMEOUT)
+                    run_coroutine(session.disconnect()).result(_DISPOSE_TIMEOUT)
+            if blocked:
+                raise ScriptError(blocked[0])
 
         device.param_errors.pop(button.id, None)
-        future = default_worker().submit(job)
-        future.add_done_callback(
-            lambda f: self._submit(
-                lambda: self._finish(device, run, f, old_active, generation)
-            )
+        ended: Future[Any] = Future()
+
+        def finish(done: Future[None]) -> None:
+            error = done.exception()
+            try:
+                self._finish(device, old_active, generation)
+            except Exception as exc:
+                error = error or exc
+            error = error or (not_stored[0] if not_stored else None)
+            if error is None:
+                ended.set_result(None)
+                return
+            shown = device
+            if self._project.download_generation == generation:
+                shown = self._project.find_device_by_node_id(node_id) or device
+            self._fail(shown, run, _error_text(error))
+            ended.set_exception(error)
+
+        default_worker().submit(job).add_done_callback(
+            lambda done: self._submit(lambda: finish(done))
         )
-        return future
+        return ended
+
+    def _keys(self, device: Device, security: DeviceSecurity | None) -> set[bytes]:
+        """The keys of the project the device may hold, so that a script could read them."""
+        keys = set(self._connection.secure_group_keys().values())
+        if security is not None:
+            keys.update(security.keys)
+        stored = self._project.device_keys(device)
+        if stored is not None:
+            keys.update(
+                key
+                for key in (stored.tool_key, stored.fdsk, *stored.held)
+                if key is not None
+            )
+        if (backbone := self._project.secure_backbone()) is not None:
+            keys.add(backbone[0])
+        return keys
 
     def _run_coroutine(self, coro: Any) -> Future[Any]:
         future = self._connection.run_async(coro)
@@ -171,13 +278,15 @@ class OnlineButtonRunner:
             raise ScriptError(S.SCRIPT_NOT_CONNECTED)
         return future
 
-    def _progress(self, run: ScriptRun) -> dict[str, HostFunction]:
+    def _progress(
+        self, run: ScriptRun, hide_keys: KeyFilter
+    ) -> dict[str, HostFunction]:
         def set_progress(value: float) -> None:
             run.progress = value
             self._connection.wake_for_progress()
 
         def set_text(text: str) -> None:
-            run.text = text
+            run.text = hide_keys(text)
             self._connection.wake_for_progress()
 
         def canceled() -> bool:
@@ -198,24 +307,9 @@ class OnlineButtonRunner:
             shown=SHOWN_IN_OPERATIONS,
         )
 
-    def _finish(
-        self,
-        device: Device,
-        run: ScriptRun,
-        future: Future[None],
-        old_active: set[str],
-        generation: int,
-    ) -> None:
+    def _finish(self, device: Device, old_active: set[str], generation: int) -> None:
         self._connection.end_operation()
         device.end_script()
         self._project.finish_script_changes(
             device.node_id, old_active, generation=generation
         )
-        device = self._project.find_device_by_node_id(device.node_id) or device
-        error = future.exception()
-        if isinstance(error, ScriptAborted):
-            self._fail(device, run, S.SCRIPT_ABORTED)
-        elif isinstance(error, ScriptError):
-            self._fail(device, run, error.message)
-        elif error is not None:
-            self._fail(device, run, str(error) or type(error).__name__)

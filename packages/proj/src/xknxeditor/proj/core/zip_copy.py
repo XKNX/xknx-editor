@@ -24,36 +24,46 @@ _MEMBERS = 0xFFFF
 
 
 def copy_members(source: zipfile.ZipFile, names: Iterable[str]) -> bytes | None:
-    """A ZIP of the members ``names`` of ``source`` (read from a file) with their compressed data
-    copied as they are stored; None when one cannot be copied so (encrypted, or one the copy
-    would need ZIP64 for): the caller packs them again then."""
+    """A ZIP of the members ``names`` of ``source`` with their compressed data copied as they are
+    stored; None when one cannot be copied so (see :func:`join_members`)."""
+    return join_members((source, name) for name in names)
+
+
+def stored_data(source: zipfile.ZipFile, info: zipfile.ZipInfo) -> bytes | None:
+    """The data of the member ``info`` as it is stored in ``source``; None when it is encrypted or
+    not where the ZIP's directory says."""
     fp = source.fp
-    if fp is None:
+    if fp is None or info.flag_bits & _ENCRYPTED:
         return None
+    fp.seek(info.header_offset)
+    header = fp.read(_LOCAL.size)
+    if len(header) != _LOCAL.size:
+        return None
+    signature, *_rest, name_length, extra_length = _LOCAL.unpack(header)
+    if signature != _LOCAL_SIGNATURE:
+        return None
+    fp.seek(info.header_offset + _LOCAL.size + name_length + extra_length)
+    data = fp.read(info.compress_size)
+    return data if len(data) == info.compress_size else None
+
+
+def join_members(members: Iterable[tuple[zipfile.ZipFile, str]]) -> bytes | None:
+    """A ZIP of ``members``, each a name in an open ZIP, with their compressed data copied as they
+    are stored; None when one cannot be copied so (encrypted, or one the copy would need ZIP64
+    for): the caller packs them again then."""
     out = io.BytesIO()
     central: list[bytes] = []
-    for name in names:
+    for source, name in members:
         info = source.getinfo(name)
         flags = info.flag_bits & ~_DATA_DESCRIPTOR
-        if (
-            info.flag_bits & _ENCRYPTED
-            or max(info.file_size, info.compress_size, info.header_offset) >= _LIMIT
-        ):
+        if max(info.file_size, info.compress_size, info.header_offset) >= _LIMIT:
             return None
         try:
             encoded = name.encode("utf-8" if flags & _UTF8_NAME else "cp437")
         except UnicodeEncodeError:
             return None
-        fp.seek(info.header_offset)
-        header = fp.read(_LOCAL.size)
-        if len(header) != _LOCAL.size:
-            return None
-        signature, *_rest, name_length, extra_length = _LOCAL.unpack(header)
-        if signature != _LOCAL_SIGNATURE:
-            return None
-        fp.seek(info.header_offset + _LOCAL.size + name_length + extra_length)
-        data = fp.read(info.compress_size)
-        if len(data) != info.compress_size:
+        data = stored_data(source, info)
+        if data is None:
             return None
         year, month, day, hour, minute, second = info.date_time
         dos_date = (year - 1980) << 9 | month << 5 | day

@@ -193,7 +193,10 @@ class TransportLayerMapping:
         None for any other message, and for a T_Data_Connected while none of xknx's
         connections is open.
         """
-        if not raw or raw[0] not in (T_DATA_CONNECTED_IND, T_DATA_INDIVIDUAL_IND):
+        if len(raw) < 2 or raw[0] not in (
+            T_DATA_CONNECTED_IND,
+            T_DATA_INDIVIDUAL_IND,
+        ):
             return None
         offset = 2 + raw[1]
         if len(raw) < offset + len(_RESERVED) + 2:

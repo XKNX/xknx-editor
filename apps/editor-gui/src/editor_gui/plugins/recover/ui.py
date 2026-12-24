@@ -28,6 +28,7 @@ from editor_gui.widgets.tables import (
     table_header_menu,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.proj.core.whole_file import write_whole_text
 from xknxeditor.recover import RecoveryEffort
 from xknxeditor.recover.recover import STAGE_GROUP_COMMUNICATION, STAGE_PARAMETERS
 
@@ -191,6 +192,8 @@ class RecoverPanel:
             imgui.text_wrapped(service.fetch_error)
         if service.apply_status:
             imgui.text_colored(status_color("success"), service.apply_status)
+        if warning := service.apply_warning():
+            imgui.text_colored(status_color("warning"), warning)
         if service.apply_error:
             imgui.text_colored(status_color("error"), service.apply_error)
 
@@ -247,15 +250,19 @@ class RecoverPanel:
                     ),
                     0,
                 )
+                # A device read already takes the products of the program it was read with.
+                possible = [service.can_choose(entry, item) for item in candidates]
                 imgui.begin_disabled(
-                    busy or entry.recovered is not None or entry.applied
+                    busy or service.is_applied(entry) or sum(possible) < 2
                 )
                 if begin_combo(f"##product{index}", candidates[current].label):
                     for candidate_index, candidate in enumerate(candidates):
+                        imgui.begin_disabled(not possible[candidate_index])
                         clicked, _ = imgui.selectable(
                             f"{candidate.label}##{candidate_index}",
                             current == candidate_index,
                         )
+                        imgui.end_disabled()
                         if clicked:
                             service.choose_candidate(entry.address, candidate_index)
                     end_combo()
@@ -427,7 +434,7 @@ class RecoverPanel:
                 self._service.apply_status = ""
                 self._service.apply_error = ""
                 try:
-                    target.write_text(self._service.snapshot_text(), encoding="utf-8")
+                    write_whole_text(target, self._service.snapshot_text())
                 except OSError as exc:
                     self._service.apply_error = str(exc)
         if self._import_dialog is not None and self._import_dialog.ready():

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -23,11 +23,18 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.programming import (
     PREFLIGHT_CONFIG,
     PREFLIGHT_DEFAULT,
+    PREFLIGHT_NOT_READ,
     PREFLIGHT_RUNTIME,
+    VERDICT_BENIGN,
+    VERDICT_DIFFERENT,
+    VERDICT_INCOMPLETE,
+    VERDICT_MATCH,
+    VERDICT_NOTHING_COMPARED,
     PreflightClassification,
     classify_preflight,
     preflight_property_category,
     preflight_segment_category,
+    preflight_verdict,
 )
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import begin_tool_window
@@ -35,18 +42,42 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_COPY, icon_button
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.download.preflight import LoadablePart
+from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+
     from editor_gui.file_dialogs import SaveFileDialog
     from xknxeditor.download.load_state import LoadState
-    from xknxeditor.download.preflight import PreflightReport, PropertyDiff, SegmentDiff
+    from xknxeditor.download.preflight import (
+        FunctionCall,
+        PreflightReport,
+        PropertyDiff,
+        SegmentDiff,
+    )
 
 # Classification of a changed location. The config/default/runtime categories come from
 # editor_gui.programming (shared with the MCP evaluate tool); _CAT_MATCH is view-only.
 _CAT_CONFIG = PREFLIGHT_CONFIG
 _CAT_DEFAULT = PREFLIGHT_DEFAULT
 _CAT_RUNTIME = PREFLIGHT_RUNTIME
+_CAT_NOT_READ = PREFLIGHT_NOT_READ
 _CAT_MATCH = "match"
+
+
+@dataclass(frozen=True, slots=True)
+class _Submitted:
+    """A result, an error (``report`` is None) or a cancellation handed in for the window."""
+
+    label: str
+    scope: str
+    report: PreflightReport | None = None
+    error: str | None = None
+    runtime: frozenset[int] = frozenset()
+    driven: Mapping[int, int] = field(default_factory=dict[int, int])
+    powertool: bool = False
+    changed: Callable[[], bool] | None = None
+    canceled: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,9 +86,11 @@ class _Contents:
     the window is open. Each location with its number of changed bytes and its category."""
 
     classes: PreflightClassification
+    verdict: str
     matched: int
     segments: tuple[tuple[SegmentDiff, int, str], ...]
     properties: tuple[tuple[PropertyDiff, int, str], ...]
+    function_calls: tuple[FunctionCall, ...]
 
 
 def _part_text(part: LoadablePart, state: LoadState | None) -> str:
@@ -78,24 +111,18 @@ class PreflightResultWindow:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         # Set from the worker thread, consumed on the UI thread.
-        self._pending: (
-            tuple[
-                str,
-                str,
-                PreflightReport | None,
-                str | None,
-                frozenset[int],
-                dict[int, int],
-                bool,
-            ]
-            | None
-        ) = None
+        self._pending: _Submitted | None = None
         self._label = ""
         self._scope = ""
         self._report: PreflightReport | None = None
         # Worked out once per report: it compares all its bytes, too slow for every frame.
         self._contents: _Contents | None = None
         self._error: str | None = None
+        self._canceled = False
+        # Tells whether the project or the device was changed since the test, and what it said
+        # in this frame.
+        self._changed: Callable[[], bool] | None = None
+        self._outdated = False
         # Absolute addresses of device-managed (runtime) bytes, e.g. a download
         # detection byte the firmware resets after a download; a difference there
         # is benign, so those locations are annotated instead of flagged.
@@ -103,12 +130,13 @@ class PreflightResultWindow:
         # Absolute address -> bitmask of bits an active parameter actually writes.
         # A changed bit outside this mask is only reset to the application default
         # (the device holds an older value), which is benign, not a configured change.
-        self._driven: dict[int, int] = {}
+        self._driven: Mapping[int, int] = {}
         self._powertool = False
         self._show = False
-        # The export's file dialog while it is open, and the report it saves.
+        # The export's file dialog while it is open, and the text it saves: another result can
+        # come in meanwhile.
         self._save_dialog: SaveFileDialog | None = None
-        self._save_report: PreflightReport | None = None
+        self._save_text = ""
         self._export_error: str | None = None
 
     # -- worker thread: no imgui here -------------------------------------
@@ -118,25 +146,34 @@ class PreflightResultWindow:
         scope: str,
         report: PreflightReport,
         runtime_addresses: set[int] | frozenset[int] = frozenset(),
-        driven_bits: dict[int, int] | None = None,
+        driven_bits: Mapping[int, int] | None = None,
         powertool: bool = False,
+        changed: Callable[[], bool] | None = None,
     ) -> None:
+        """Show ``report``. ``changed`` is asked in every frame whether the project or the
+        device was changed since, so that the result may be outdated."""
         with self._lock:
-            self._pending = (
+            self._pending = _Submitted(
                 label,
                 scope,
                 report,
-                None,
                 # Addresses observed rewritten by the device count as device-managed too,
                 # so the per-row view agrees with the classified totals.
-                frozenset(runtime_addresses) | report.device_written,
-                dict(driven_bits or {}),
-                powertool,
+                runtime=frozenset(runtime_addresses) | report.device_written,
+                driven=driven_bits if driven_bits is not None else {},
+                powertool=powertool,
+                changed=changed,
             )
 
     def submit_error(self, label: str, scope: str, error: str) -> None:
         with self._lock:
-            self._pending = (label, scope, None, error, frozenset(), {}, False)
+            self._pending = _Submitted(label, scope, error=error)
+
+    def submit_canceled(self, label: str, scope: str) -> None:
+        """The user canceled the test: told in an open window, in place of an earlier result;
+        a closed one stays closed."""
+        with self._lock:
+            self._pending = _Submitted(label, scope, canceled=True)
 
     # -- UI thread --------------------------------------------------------
     def render(self) -> None:
@@ -159,16 +196,14 @@ class PreflightResultWindow:
             pending, self._pending = self._pending, None
         if pending is None:
             return
-        (
-            self._label,
-            self._scope,
-            self._report,
-            self._error,
-            self._runtime,
-            self._driven,
-            self._powertool,
-        ) = pending
-        self._show = True
+        self._label, self._scope = pending.label, pending.scope
+        self._report, self._error = pending.report, pending.error
+        self._runtime, self._driven = pending.runtime, pending.driven
+        self._powertool = pending.powertool
+        self._changed, self._outdated = pending.changed, False
+        self._canceled = pending.canceled
+        if not pending.canceled:
+            self._show = True
         self._contents = None
         if self._report is not None:
             self._contents = self._contents_of(self._report)
@@ -180,14 +215,18 @@ class PreflightResultWindow:
         properties = tuple(
             (p, p.changed_bytes, self._property_category(p)) for p in report.properties
         )
+        classes = classify_preflight(report, self._runtime, self._driven)
         return _Contents(
-            classify_preflight(report, self._runtime, self._driven),
-            sum(not changed for _, changed, _ in (*segments, *properties)),
+            classes,
+            preflight_verdict(report, classes),
+            sum(c == _CAT_MATCH for _, _, c in (*segments, *properties)),
             segments,
             properties,
+            report.function_calls,
         )
 
     def _render_body(self) -> None:
+        self._outdated = self._changed is not None and self._changed()
         # The device as the device lists show it, then the scope: its label dimmed, its value not.
         # On the line of the copy button at the end.
         imgui.align_text_to_frame_padding()
@@ -214,6 +253,9 @@ class PreflightResultWindow:
         imgui.text_wrapped(S.PREFLIGHT_NO_CHANGES_MADE)
         imgui.pop_style_color()
 
+        if self._canceled:
+            imgui.text_wrapped(S.OPERATION_CANCELED_BY_USER)
+            return
         if self._error is not None:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             imgui.text_wrapped(f"{S.PREFLIGHT_FAILED}: {self._error}")
@@ -241,6 +283,11 @@ class PreflightResultWindow:
         runtime_bytes = classes.runtime_bytes
         config_locations = classes.config_locations
 
+        if self._outdated:
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(S.PREFLIGHT_OUTDATED)
+            imgui.pop_style_color()
+
         not_loaded = report.not_loaded
         if not_loaded:
             # First: the bytes can match all the same, after an unload or a download that
@@ -253,7 +300,8 @@ class PreflightResultWindow:
             imgui.unindent()
             imgui.pop_style_color()
 
-        if config_locations:
+        verdict = contents.verdict
+        if verdict == VERDICT_DIFFERENT:
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
             imgui.text(
                 S.PREFLIGHT_WOULD_CHANGE.format(
@@ -272,16 +320,24 @@ class PreflightResultWindow:
             if not self._powertool:
                 imgui.text_wrapped(S.PREFLIGHT_ETS5_HINT)
             imgui.pop_style_color()
-        elif not_loaded:
-            pass  # No match, whatever the bytes say.
-        elif default_bytes or runtime_bytes:
+        elif verdict in (VERDICT_NOTHING_COMPARED, VERDICT_INCOMPLETE):
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(
+                S.PREFLIGHT_NOTHING_COMPARED
+                if verdict == VERDICT_NOTHING_COMPARED
+                else S.PREFLIGHT_INCOMPLETE
+            )
+            imgui.pop_style_color()
+        elif self._outdated:
+            pass  # It may have matched then; that says nothing now.
+        elif verdict == VERDICT_BENIGN:
             # No configured differences: the device carries the configuration. The
             # remaining diffs are the benign buckets explained below, so say so
             # plainly instead of claiming a byte-identical match.
             imgui.push_style_color(imgui.Col_.text, status_color("success"))
             imgui.text_wrapped(S.PREFLIGHT_ONLY_BENIGN)
             imgui.pop_style_color()
-        else:
+        elif verdict == VERDICT_MATCH:
             imgui.push_style_color(imgui.Col_.text, status_color("success"))
             imgui.text(S.PREFLIGHT_MATCH)
             imgui.pop_style_color()
@@ -359,7 +415,29 @@ class PreflightResultWindow:
                 category=category,
                 default_tooltip=S.PREFLIGHT_FIXED_TOOLTIP,
             )
+        for call in contents.function_calls:
+            self._render_function_call(call)
         imgui.end_table()
+
+    def _render_function_call(self, call: FunctionCall) -> None:
+        """The row of a function property the test did not call."""
+        imgui.table_next_row()
+        imgui.table_set_column_index(0)
+        imgui.text(
+            S.PREFLIGHT_FUNCTION_LABEL.format(
+                object=call.object_label, property=call.property_id
+            )
+        )
+        imgui.table_set_column_index(1)
+        imgui.text_disabled("-")
+        imgui.table_set_column_index(2)
+        self._status_cell(
+            status_color("warning"),
+            S.PREFLIGHT_STATUS_NOT_COMPARED,
+            S.PREFLIGHT_FUNCTION_TOOLTIP,
+        )
+        imgui.table_set_column_index(3)
+        imgui.text_disabled("-")
 
     @staticmethod
     def _segment_location(segment: SegmentDiff) -> str:
@@ -377,13 +455,14 @@ class PreflightResultWindow:
     def _property_category(prop: PropertyDiff) -> str:
         """A property write is a configured value, unless it is a step of the procedure or the
         procedure's own fixed value."""
-        return preflight_property_category(prop) or _CAT_MATCH
+        return preflight_property_category(prop) or (
+            _CAT_NOT_READ if prop.unread_bytes else _CAT_MATCH
+        )
 
     def _segment_category(self, segment: SegmentDiff) -> str:
         """The segment's overall category, taking the most actionable of its bytes."""
-        return (
-            preflight_segment_category(segment, self._runtime, self._driven)
-            or _CAT_MATCH
+        return preflight_segment_category(segment, self._runtime, self._driven) or (
+            _CAT_NOT_READ if segment.unread_bytes else _CAT_MATCH
         )
 
     def _render_row(
@@ -416,6 +495,10 @@ class PreflightResultWindow:
             )
         elif category == _CAT_CONFIG:
             self._status_cell(status_color("warning"), S.PREFLIGHT_STATUS_CHANGE, None)
+        elif category == _CAT_NOT_READ:
+            self._status_cell(
+                status_color("warning"), S.PREFLIGHT_STATUS_NOT_READ, None
+            )
         else:
             self._status_cell(status_color("success"), S.PREFLIGHT_STATUS_MATCH, None)
         imgui.table_set_column_index(3)
@@ -434,7 +517,7 @@ class PreflightResultWindow:
         a file of the server, downloaded to the browser if wanted)."""
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         name = re.sub(r'[<>:"/\\|?*\s]+', "_", self._label).strip("_") or "device"
-        self._save_report = report
+        self._save_text = self._export_text(report)
         self._export_error = None
         self._save_dialog = file_dialogs.save_file(
             S.PREFLIGHT_EXPORT_TITLE,
@@ -443,23 +526,25 @@ class PreflightResultWindow:
         )
 
     def _poll_export(self) -> None:
-        dialog, report = self._save_dialog, self._save_report
+        dialog, text = self._save_dialog, self._save_text
         if dialog is None or not dialog.ready():
             return
-        self._save_dialog = self._save_report = None
+        self._save_dialog, self._save_text = None, ""
         result = dialog.result()
-        if not result or report is None:
+        if not result:
             return
         path = Path(result)
         if not path.suffix:
             path = Path(file_dialogs.with_extension(result, ".txt"))
         try:
-            path.write_text(self._export_text(report), encoding="utf-8")
+            write_whole_text(path, text)
         except OSError as exc:
             self._export_error = S.MEMORY_FILE_FAILED.format(error=exc)
 
     def _clipboard_text(self) -> str:
         header = f"{self._label}  {S.PREFLIGHT_SCOPE.format(scope=self._scope)}"
+        if self._canceled:
+            return f"{header}\n{S.OPERATION_CANCELED_BY_USER}"
         if self._error is not None:
             return f"{header}\n{S.PREFLIGHT_FAILED}: {self._error}"
         if self._report is not None:
@@ -467,9 +552,18 @@ class PreflightResultWindow:
         return header
 
     def _export_text(self, report: PreflightReport) -> str:
+        classes = classify_preflight(report, self._runtime, self._driven)
+        verdict = preflight_verdict(report, classes).replace("_", " ")
         lines = [
             f"# Pre-flight {self._label} scope={self._scope} "
             f"generated={datetime.now().isoformat(timespec='seconds')}",
+            f"result: {verdict} (configured={classes.config_bytes} "
+            f"default={classes.default_bytes} device-managed={classes.runtime_bytes})",
+            *(
+                ["outdated: the project or the device was changed since this test"]
+                if self._outdated
+                else []
+            ),
             report.summary(),
             "",
         ]
@@ -477,6 +571,7 @@ class PreflightResultWindow:
             lines.append(
                 f"## {segment.space} {segment.address:#06x} ({len(segment.planned)}B) "
                 f"changed={segment.changed_bytes}"
+                + (f" unread={segment.unread_bytes}" if segment.unread_bytes else "")
             )
             lines.append(f"device   : {segment.current.hex()}")
             lines.append(f"generated: {segment.planned.hex()}")
@@ -484,6 +579,7 @@ class PreflightResultWindow:
             lines.append(
                 f"## object {prop.object_label} property {prop.property_id} "
                 f"changed={prop.changed_bytes}"
+                + (f" unread={prop.unread_bytes}" if prop.unread_bytes else "")
             )
             lines.append(f"device   : {prop.current.hex()}")
             lines.append(f"generated: {prop.planned.hex()}")

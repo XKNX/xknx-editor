@@ -717,6 +717,7 @@ class MdtMixin(Declared):
 
         from editor_gui.languages import product_language
         from xknxeditor.download import build_image
+        from xknxeditor.download.errors import ImageError
         from xknxeditor.vendor.mdt.visucontrol import Configuration
 
         config = Configuration.read(data)
@@ -761,7 +762,11 @@ class MdtMixin(Declared):
         probe = self._initial_device(device.name, device.app, list(parameters.items()))
         probe.individual_address = device.individual_address
         assert probe.dynamic_ui is not None
-        image = build_image(device.app, ui=probe.dynamic_ui)
+        try:
+            image = build_image(device.app, ui=probe.dynamic_ui)
+        except ImageError as exc:
+            # Its text quotes the whole part.
+            raise ValueError("Configuration does not fit the product image") from exc
         static = device.app.program.static
         assert static is not None and static.code is not None
         memory = {

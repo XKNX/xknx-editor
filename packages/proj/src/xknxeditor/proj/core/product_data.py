@@ -10,6 +10,7 @@ can run in the background; the rest reads or writes a project's session.
 
 from __future__ import annotations
 
+import contextlib
 import io
 import zipfile
 from collections.abc import Collection, Iterable, Mapping
@@ -20,13 +21,24 @@ from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
     add_product_members,
     defined_programs,
+    is_manufacturer_file,
+    merge_manufacturer_xml,
     merge_members,
 )
-from xknxeditor.proj.core.product_prune import ProductPruneReport
+from xknxeditor.proj.core.packed_members import PackedMembers
+from xknxeditor.proj.core.product_prune import (
+    ProductPruneReport,
+    combine_reports,
+    describe_product_blob,
+    product_blob_ids,
+)
+from xknxeditor.proj.core.zip_copy import join_members
 from xknxeditor.proj.models import ProductData
 
 # A row: the products of the program's hardware it has, and its members as a ZIP.
 Row = tuple[list[str], bytes]
+
+MASTER_XML = "knx_master.xml"
 
 
 def zip_members(members: Mapping[str, bytes]) -> bytes:
@@ -41,14 +53,9 @@ def zip_members(members: Mapping[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def unzip_members(blob: bytes | None) -> dict[str, bytes]:
-    """The members of a ZIP (empty for none)."""
-    if not blob:
-        return {}
-    with zipfile.ZipFile(io.BytesIO(blob)) as zf:
-        return {
-            i.filename: zf.read(i.filename) for i in zf.infolist() if not i.is_dir()
-        }
+def unzip_members(blob: bytes | None) -> PackedMembers:
+    """The members of a ZIP (empty for none), held packed."""
+    return PackedMembers.of_blob(blob)
 
 
 def stored_products(session: Session) -> dict[str, frozenset[str]]:
@@ -61,14 +68,65 @@ def stored_products(session: Session) -> dict[str, frozenset[str]]:
     }
 
 
-def stored_members(session: Session) -> dict[str, bytes]:
+def stored_members(session: Session) -> PackedMembers:
     """The members of all rows as one product data map (manufacturer files merged)."""
-    members: dict[str, bytes] = {}
+    members = PackedMembers()
     for (data,) in session.query(ProductData.data).order_by(
         ProductData.hardware2program_ref_id
     ):
         members = merge_members(members, unzip_members(data))
     return members
+
+
+def stored_archive(session: Session, master_xml: bytes) -> bytes | None:
+    """The members of all rows (see :func:`stored_members`) with ``master_xml`` as their
+    ``knx_master.xml``, as :func:`zip_members` packs them; None without rows.
+
+    The rows are packed already, so what only one of them has, or all have alike (the application
+    programs, which are nearly all of the data), is copied as it is stored. Only the manufacturer
+    files that are merged from several rows, and the master, are packed here."""
+    blobs = [
+        data
+        for (data,) in session.query(ProductData.data).order_by(
+            ProductData.hardware2program_ref_id
+        )
+    ]
+    with contextlib.ExitStack() as stack:
+        rows = [
+            stack.enter_context(zipfile.ZipFile(io.BytesIO(data)))
+            for data in blobs
+            if data
+        ]
+        holders: dict[str, list[zipfile.ZipFile]] = {}
+        for row in rows:
+            for info in row.infolist():
+                if not info.is_dir():
+                    holders.setdefault(info.filename, []).append(row)
+        if not holders:
+            return None
+        packed: dict[str, bytes] = {}
+        if MASTER_XML not in holders:
+            packed[MASTER_XML] = master_xml
+        for name, having in holders.items():
+            if len(having) == 1 or not is_manufacturer_file(name):
+                continue
+            first = having[0].read(name)
+            merged = first
+            for row in having[1:]:
+                merged = merge_manufacturer_xml(merged, row.read(name))
+            if merged != first:
+                packed[name] = merged
+        new = stack.enter_context(zipfile.ZipFile(io.BytesIO(zip_members(packed))))
+        archive = join_members(
+            (new if name in packed else holders[name][0], name)
+            for name in sorted(holders.keys() | packed.keys())
+        )
+    if archive is not None:
+        return archive
+    members = stored_members(session)
+    if MASTER_XML not in members:
+        members[MASTER_XML] = master_xml
+    return zip_members(members)
 
 
 def missing_programs(
@@ -121,21 +179,22 @@ def store_rows(session: Session, rows: Mapping[str, Row]) -> None:
 
 def prune_rows(
     session: Session, used_programs: Collection[str], *, apply: bool
-) -> ProductPruneReport:
-    """Report what the rows of programs no device uses hold (their application programs and
-    members), and delete those rows with ``apply`` (the caller commits)."""
+) -> tuple[ProductPruneReport, set[str]]:
+    """Report what the rows of programs no device uses hold, and delete those rows with ``apply``
+    (the caller commits). Also returns what the other rows hold (see :func:`product_blob_ids`):
+    two rows can have the same product or application program."""
     report = ProductPruneReport()
+    kept: set[str] = set()
     for row in session.query(ProductData):
         size = len(row.data)
-        report.size_before += size
         if row.hardware2program_ref_id in used_programs:
+            report.size_before += size
             report.size_after += size
+            kept |= product_blob_ids(row.data)
             continue
-        for name in unzip_members(row.data):
-            report.removed_members.append(name)
-            file = name.rsplit("/", 1)[-1]
-            if "_A-" in file and file.endswith(".xml"):
-                report.application_programs.append(file.removesuffix(".xml"))
+        removed = describe_product_blob(row.data)
+        removed.size_before = size
+        report = combine_reports(report, removed)
         if apply:
             session.delete(row)
-    return report
+    return report, kept

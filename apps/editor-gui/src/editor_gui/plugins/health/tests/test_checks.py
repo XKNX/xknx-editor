@@ -50,14 +50,9 @@ from editor_gui.plugins.project.service_mixins.group_links import (
 from .test_service import _ComObject, _Device, _Ga, _link, _Project
 
 
-class _MissingApps(_Project):
-    def missing_program_refs(self) -> list[str]:
-        return ["M-1_A-1"]
-
-
 def _every_kind() -> _Project:
     """A project with a finding of every check."""
-    return _MissingApps(
+    return _Project(
         devices=[
             _Device(
                 1,
@@ -80,6 +75,12 @@ def _every_kind() -> _Project:
             _link(10, 1, sending=False),
             _link(20, 2, sending=True, transmit=True),
             _link(21, 2, sending=True, transmit=True),
+        ],
+        # Two devices of the missing product, and one whose product data is damaged.
+        unloaded_devices=[
+            _Device(5, "Missing", [], "1.1.5", program_ref="M-1_A-1"),
+            _Device(6, "Missing too", [], "1.1.6", program_ref="M-1_A-1"),
+            _Device(7, "Damaged", [], "1.1.7", program_ref="M-1_A-2"),
         ],
         pending={1: ("parameters",)},
         fixed_ips={
@@ -114,7 +115,13 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_ROUTER_WITHOUT_SECURED_ROUTING].device_node_id == 2
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
-    assert by_check[CHECK_MISSING_APPLICATION].category == "catalog"
+    # Each device, also several of one product, and one whose product data is damaged.
+    missing = [f for f in findings if f.check == CHECK_MISSING_APPLICATION]
+    assert [(f.device_node_id, f.message, f.category) for f in missing] == [
+        (5, "1.1.5  Missing: product data missing", "catalog"),
+        (6, "1.1.6  Missing too: product data missing", "catalog"),
+        (7, "1.1.7  Damaged: product data missing", "catalog"),
+    ]
     assert by_check[CHECK_UNLINKED_OBJECTS].device_node_id == 1
     assert by_check[CHECK_NO_DATAPOINT_TYPE].ga_id == 2
     assert by_check[CHECK_NO_VALUE_SOURCE].ga_id == 1

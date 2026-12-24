@@ -22,10 +22,8 @@ import datetime
 import re
 import shutil
 import xml.etree.ElementTree as ET
-import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from io import BytesIO
 from pathlib import Path, PurePosixPath
 from uuid import uuid4
 
@@ -44,6 +42,7 @@ from xknxeditor.proj.core.knxproj_export import (
     relidref,
     tree_covers,
 )
+from xknxeditor.proj.core.product_data import unzip_members as unzip_members
 from xknxeditor.proj.core.project_store import (
     StoreFormat,
     project_mask,
@@ -843,6 +842,7 @@ def write_project_store(
     write_store_descriptor(staging, built.pid, installer_guid)
 
     manufacturer_folders: set[str] = set()
+    # One after the other: together they can be hundreds of MB.
     for member, data in (product_members or {}).items():
         if not _is_safe_member(member):
             continue  # drop traversal/absolute members from an untrusted archive
@@ -925,15 +925,3 @@ def _merge_tree(src: Path, dst: Path) -> None:
             _merge_tree(item, target)
         else:
             shutil.copy2(item, target)
-
-
-def unzip_members(blob: bytes | None) -> dict[str, bytes]:
-    """Unpack a stored ZIP blob (e.g. ``Project.imported_product_members``) into a member map."""
-    if not blob:
-        return {}
-    with zipfile.ZipFile(BytesIO(blob)) as zf:
-        return {
-            info.filename: zf.read(info.filename)
-            for info in zf.infolist()
-            if not info.is_dir()
-        }

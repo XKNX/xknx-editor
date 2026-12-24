@@ -20,6 +20,7 @@ from xknxeditor.download.tables_systemb import (
 )
 from xknxeditor.recover.tables_decode import (
     TableDecodeError,
+    association_width_certain,
     decode_association_table,
     decode_association_table_b,
     decode_com_object_table,
@@ -306,3 +307,10 @@ def test_bcu_association_slots_round_trip() -> None:
         (0x0B02, 2, False),
         (0x0B03, 2, False),
     }
+
+
+def test_an_association_width_neither_fits_is_not_certain() -> None:
+    # The first entry refers to address 5 or to none, the second one to none of the 600.
+    data = bytes.fromhex("0002 0005 0206 ffff ffff")
+    assert not association_width_certain(data, 600, wide=True)
+    assert association_width_certain(data, 0xFFFF, wide=True)

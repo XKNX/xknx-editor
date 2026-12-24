@@ -12,6 +12,7 @@ from fastmcp import Client
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
     make_duplicate,
+    make_group_address,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -244,7 +245,7 @@ async def test_a_shift_onto_an_additional_address_changes_nothing(
         assert addresses == ["1.1.10", "1.1.11"]
 
 
-async def test_group_addresses_for_objects_need_room_from_the_start_address(
+async def test_objects_after_the_last_group_address_are_named(
     tmp_path: Path,
 ) -> None:
     mcp, project = _server(tmp_path)
@@ -252,23 +253,17 @@ async def test_group_addresses_for_objects_need_room_from_the_start_address(
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.5")
         objects = await _objects(client, node_id)
-        await _error(
-            client,
-            "project_create_group_addresses_for_com_objects",
-            "no room for 3 group addresses from '31/7/254'",
-            node_id=node_id,
-            com_object_ref_ids=objects[:3],
-            start_address="31/7/254",
-        )
-        assert project.group_addresses == []
         created = await _data(
             client,
             "project_create_group_addresses_for_com_objects",
             node_id=node_id,
-            com_object_ref_ids=objects[:2],
+            com_object_ref_ids=objects[:3],
             start_address="31/7/254",
         )
-        assert created["created"] == 2
+        assert created["created"] == len(created["group_address_ids"]) == 2
+        (refused,) = created["refused"]
+        assert refused["com_object_ref_id"] in objects[:3]
+        assert refused["reason"] == S.GA_CREATE_NONE_FREE
         assert {ga.address for ga in project.group_addresses} == {
             "31/7/254",
             "31/7/255",
@@ -305,7 +300,7 @@ async def test_health_names_duplicates_invalid_addresses_and_wrong_sizes(
             )
             ids[name] = created["group_address_id"]
         # What an earlier version of the editor, or another program, may have written.
-        ids["Beyond"] = project.create_group_address_value(65537, "Beyond")
+        ids["Beyond"] = make_group_address(project, 65537, "Beyond")
         make_duplicate(project, ids["Second"], ids["First"])
         for name in ("Switch", "Dim"):
             await _data(
@@ -327,3 +322,54 @@ async def test_health_names_duplicates_invalid_addresses_and_wrong_sizes(
         (invalid,) = await _items("invalid_group_address")
         assert invalid["ga_id"] == ids["Beyond"]
         assert await _items("invalid_address") == []
+
+
+async def test_objects_that_cannot_be_linked_are_named_with_the_reason(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.5")
+        listed = await _data(client, "project_list_com_objects", node_id=node_id)
+        objects = [co for co in listed["items"] if co["linkable"]][:3]
+
+        async def create() -> dict[str, Any]:
+            return await _data(
+                client,
+                "project_create_group_addresses_for_com_objects",
+                node_id=node_id,
+                com_object_ref_ids=[co["ref_id"] for co in objects],
+                start_address="1/1/1",
+            )
+
+        def refused(*left_out: dict[str, Any], reason: str) -> list[dict[str, Any]]:
+            return [
+                {
+                    "com_object_ref_id": co["ref_id"],
+                    "number": co["number"],
+                    "name": co["name"],
+                    "reason": reason,
+                }
+                for co in left_out
+            ]
+
+        cursor = project.cursor
+        # All are refused: nothing changed, and there is nothing to undo.
+        project.set_programming_guard(lambda _node: "busy")
+        assert await create() == {
+            "created": 0,
+            "group_address_ids": [],
+            "refused": refused(*objects, reason="busy"),
+        }
+        assert (project.cursor, project.group_addresses) == (cursor, [])
+
+        project.set_programming_guard(lambda _node: None)
+        project.com_object_requires_security = lambda db_id: db_id == first["db_id"]
+        first = objects[0]
+        created = await create()
+        assert created["created"] == 2
+        assert created["refused"] == refused(first, reason=S.GA_SECURE_REQUIRED)
+        assert [ga.address for ga in project.group_addresses] == ["1/1/1", "1/1/2"]
+        assert project.undo()
+        assert (project.cursor, project.group_addresses) == (cursor, [])

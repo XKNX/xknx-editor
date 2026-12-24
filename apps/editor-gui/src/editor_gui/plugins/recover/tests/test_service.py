@@ -15,8 +15,20 @@ from typing import Any
 import pytest
 
 from editor_gui.device import ComObjectFlags
-from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+from editor_gui.plugins.recover.service import (
+    RecoverEntry,
+    RecoverService,
+    Verification,
+)
 from editor_gui.plugins.recover.strings import S
+from editor_gui.programming import VERDICT_BENIGN, VERDICT_NOT_LOADED
+from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.preflight import (
+    LoadablePart,
+    PartLoadState,
+    PreflightReport,
+    SegmentDiff,
+)
 from xknxeditor.prod import load
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.recover import (
@@ -87,6 +99,9 @@ class _FakeProject:
         # The product of the device added last.
         self.product: tuple[str, str | None] = ("", None)
 
+    def loaded_key_ids(self) -> frozenset[int]:
+        return frozenset()
+
     @property
     def cursor(self) -> int:
         return len(self.history)
@@ -114,6 +129,10 @@ class _FakeProject:
     def one_undo_step(self, label: str | None = None) -> Iterator[None]:
         yield
         self.undo_steps.append(len(self.links) + len(self.flags))
+
+    @contextlib.contextmanager
+    def noticing_unsecured(self) -> Iterator[None]:
+        yield
 
     def find_or_create_segment_for_address(
         self, address: str, hardware2program_ref_id: str | None = None
@@ -505,7 +524,8 @@ def test_a_device_not_read_yet_says_so(application) -> None:  # type: ignore[no-
 
 def test_what_was_read_is_summed_up(application) -> None:  # type: ignore[no-untyped-def]
     entry = _rf_entry(application)
-    entry.verify_changed = 0
+    same = SegmentDiff(0x4400, b"\x01", b"\x01")
+    entry.verification = Verification.of(PreflightReport((same,), ()))
     detail = RecoverService.entry_detail(entry)
     assert detail.startswith(
         ", ".join(
@@ -517,7 +537,8 @@ def test_what_was_read_is_summed_up(application) -> None:  # type: ignore[no-unt
         )
     )
     assert S.DETAIL_VERIFIED in detail
-    entry.verify_changed = 4
+    other = SegmentDiff(0x4400, bytes(4), b"\x01" * 4, table_bytes=frozenset(range(4)))
+    entry.verification = Verification.of(PreflightReport((other,), ()))
     assert S.DETAIL_VERIFY_DIFFERS(4) % {"count": 4} in RecoverService.entry_detail(
         entry
     )
@@ -757,13 +778,6 @@ def test_verify_counts_bytes_as_the_download_preview_does(
     import asyncio
 
     from editor_gui.plugins.recover import service as recover_service
-    from xknxeditor.download.load_state import LoadState
-    from xknxeditor.download.preflight import (
-        LoadablePart,
-        PartLoadState,
-        PreflightReport,
-        SegmentDiff,
-    )
 
     report = PreflightReport(
         segments=(
@@ -783,20 +797,21 @@ def test_verify_counts_bytes_as_the_download_preview_does(
     service = RecoverService(api)  # type: ignore[arg-type]
     entry = _rf_entry(SimpleNamespace(id="M-00FA_A-0001-01-0000"))
     asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
-    assert (entry.verify_changed, entry.verify_default, entry.verify_runtime) == (
+    assert entry.verification is not None
+    classes = entry.verification.classes
+    assert (classes.config_bytes, classes.default_bytes, classes.runtime_bytes) == (
         1,
         0,
         1,
     )
     report = PreflightReport(segments=report.segments[:1], properties=())
     asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
-    assert entry.verify_changed == 0
-    assert S.DETAIL_VERIFIED in RecoverService.entry_detail(entry)
-    assert entry.verify_not_loaded == ()
+    assert entry.verification.result == VERDICT_BENIGN
+    assert S.DETAIL_VERIFIED_BENIGN in RecoverService.entry_detail(entry)
     # The same bytes, but the device does not run them.
     state = PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED)
     report = PreflightReport(report.segments, (), load_states=(state,))
     asyncio.run(service._verify([entry]))  # pyright: ignore[reportPrivateUsage]
-    assert (entry.verify_changed, entry.verify_not_loaded) == (0, ("address_table",))
+    assert entry.verification.result == VERDICT_NOT_LOADED
     assert S.DETAIL_VERIFIED not in RecoverService.entry_detail(entry)
     assert S.DETAIL_VERIFY_NOT_LOADED in RecoverService.entry_detail(entry)

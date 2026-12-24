@@ -25,9 +25,14 @@ import functools
 import logging
 from typing import TYPE_CHECKING, NoReturn
 
-from xknx.exceptions import ManagementConnectionError
+from xknx.exceptions import (
+    CommunicationError,
+    ManagementConnectionError,
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+    XKNXException,
+)
 from xknx.management.procedures.network.nm_individual_address_check import (
-    nm_individual_address_check,
     nm_individual_address_check_conn,
 )
 from xknx.management.procedures.network.nm_individual_address_read import (
@@ -52,7 +57,11 @@ from .communication_path import (
 )
 from .errors import (
     AddressInUseError,
+    AddressNotAnswering,
+    DownloadError,
+    ManagementAckTimeout,
     ProgrammingModeError,
+    ProgrammingModeLeftOn,
     SerialNumberDeclined,
     SerialNumberMismatchError,
     SerialNumberNotFoundError,
@@ -95,13 +104,24 @@ DEFAULT_INDIVIDUAL_ADDRESS = IndividualAddress("15.15.255")
 # Wait after writing the address before verifying it, so the device has adopted it.
 _ADDRESS_ADOPTION_DELAY_S = 1.0
 
+# After its address a device is restarted: seconds until it is asked for again, and how long it
+# may take to answer (a KNX IP device boots longer, and may take the tunnel with it).
+_RESTART_COOLDOWN_S = 3.0
+_RESTART_WAIT_S = 60.0
+_RESTART_POLL_S = 1.0
+
 # Seconds each A_IndividualAddress_Read collects responses while waiting for programming mode.
 _PROGRAMMING_MODE_POLL_S = 1.0
+
+# How often a device that may have a new address is asked for before it counts as not answering.
+_PROGRAMMING_MODE_QUESTIONS = 2
 
 # Device Object PID_SERIAL_NUMBER, read after an address download to record the device.
 _PID_SERIAL_NUMBER = 11
 # BCU 1 masks (001xh) have no interface objects to read the serial number from.
 _BCU1_MASK = 0x0010
+# The descriptor a device in Security Mode answers in the clear.
+_NO_MASK = 0xFFFF
 # The masks of System B, on each medium (MV-07B0, MV-17B0, …).
 _SYSTEM_B_SUFFIX = "7B0"
 
@@ -122,6 +142,7 @@ async def program_individual_address(
     confirm_serial_number: ConfirmSerialNumber | None = None,
     project_serial_number: bytes | None = None,
     mask_check: DeviceMaskCheck | None = None,
+    restart: bool = False,
 ) -> bytes | None:
     """Program ``individual_address`` into a device. Returns the serial number read from the
     device in programming mode (to record it, also over another one stored for the device),
@@ -142,6 +163,9 @@ async def program_individual_address(
     ``mask_check`` refuses a device of another type than the application's before its address
     is written, where the device can be asked (see :func:`_refuse_other_type`); a KNX RF or
     KNX IP device is only reached once it has its domain address.
+
+    With ``restart`` a device that got the address through programming mode is restarted, which
+    ends that mode, and answers again when this returns; a KNX RF device is left running.
     """
     address = IndividualAddress(individual_address)
     serial_number = distinct_serial_number(serial_number)
@@ -196,8 +220,33 @@ async def program_individual_address(
                 xknx, serial_number, address
             )
         else:
-            return await _write_address_via_programming_mode(xknx, address, mask_check)
+            return await _write_address_via_programming_mode(
+                xknx, address, mask_check, restart=restart, security=security
+            )
     return None
+
+
+async def address_in_use(
+    xknx: XKNX, address: IndividualAddress
+) -> AddressInUseError | None:
+    """The error that refuses ``address`` because a device is there, else ``None``.
+
+    Sends what xknx's ``nm_individual_address_check`` does (a connection and a device descriptor
+    read), but only a device that acknowledges nothing is not there: that procedure takes one that
+    acknowledges and does not answer in time for nobody as well."""
+    try:
+        async with xknx.management.connection(address) as connection:
+            await connection.request(apci.DeviceDescriptorRead(descriptor=0))
+    except ManagementAckTimeout:
+        return None
+    except ManagementConnectionTimeout:
+        return AddressNotAnswering(address)
+    except ManagementConnectionRefused:
+        # It is there, but busy or without connections.
+        pass
+    return AddressInUseError(
+        f"The individual address {address} is already in use by another device."
+    )
 
 
 def _same_line(first: IndividualAddress, second: IndividualAddress) -> bool:
@@ -251,7 +300,6 @@ async def _refuse_other_type(
 async def _plain_descriptor(xknx: XKNX, address: IndividualAddress) -> int | None:
     """The device descriptor of the device at ``address``, read in the clear; None when it
     cannot be read."""
-    from .errors import DownloadError
     from .programmer import DeviceProgrammer
     from .session import management_session
 
@@ -458,7 +506,6 @@ async def _plain_serial_number(
 ) -> bytes | None:
     """The KNX Serial Number of the device at ``address``, read in the clear; None when it
     cannot be read."""
-    from .errors import DownloadError
     from .programmer import DeviceProgrammer
     from .session import management_session
 
@@ -594,11 +641,12 @@ async def _ip_addresses(
     serial_number: bytes,
     security: DeviceSecurity | None,
     path: BroadcastPath,
-    address_in_use: Callable[[], Awaitable[bool]] | None = None,
+    in_use: Callable[[], Awaitable[AddressInUseError | None]] | None = None,
 ) -> None:
     """The domain and individual address of a KNX IP device by serial number: secured with
     ``security`` when given (the domain address with the backbone key is never written in the
-    clear), else in the clear."""
+    clear), else in the clear. With ``in_use`` an address another device uses is refused, once
+    the device has its domain address."""
     from .data_secure import SecureProgrammingError
 
     async def plain() -> None:
@@ -607,6 +655,7 @@ async def _ip_addresses(
             serial_number,
             address,
             domain_address[:4],
+            in_use=in_use,
             system_broadcast=path.system_broadcast,
             close_system_broadcast=path.close_system_broadcast,
         )
@@ -627,7 +676,7 @@ async def _ip_addresses(
             address,
             security,
             domain_address=domain_address,
-            address_in_use=address_in_use,
+            in_use=in_use,
             system_broadcast=path.system_broadcast,
             close_system_broadcast=path.close_system_broadcast,
         ),
@@ -636,17 +685,21 @@ async def _ip_addresses(
 
 
 async def _write_address_via_programming_mode(
-    xknx: XKNX, address: IndividualAddress, mask_check: DeviceMaskCheck | None = None
+    xknx: XKNX,
+    address: IndividualAddress,
+    mask_check: DeviceMaskCheck | None = None,
+    *,
+    restart: bool = False,
+    security: DeviceSecurity | None = None,
 ) -> bytes | None:
-    """Write ``address`` to the single device in programming mode, without restarting it, and
-    return its serial number (None when it cannot be read).
+    """Write ``address`` to the single device in programming mode and return its serial number
+    (None when it cannot be read).
 
-    The device keeps its new address and stays reachable, so a following
-    application download can connect immediately. xknx's
-    :func:`nm_individual_address_write` restarts the device at this point (via
-    ``dm_restart_r_co``), which leaves it briefly unreachable and races the
-    download's first point-to-point connect ("No ACK received"). The address is
-    therefore written directly and the device is left running. Occupancy is not
+    Without ``restart`` the device is left running, in programming mode. With it the device is
+    restarted as ETS does before it loads the application, and waited for: right after the
+    restart it is briefly unreachable, which raced the download's first point-to-point connect
+    ("No ACK received") with xknx's :func:`nm_individual_address_write`. A device in Security Mode
+    is restarted with ``security``. Occupancy is not
     re-checked here: commissioning only runs when no device already answers at
     ``address``. ``mask_check`` refuses a device of another type before.
     """
@@ -670,7 +723,103 @@ async def _write_address_via_programming_mode(
             raise ManagementConnectionError(
                 f"No device answered at {address} after the address write."
             )
-    return await _plain_serial_number(xknx, address)
+    if not restart:
+        return await _plain_serial_number(xknx, address)
+    serial_number, restarted = await _send_restart(xknx, address, None)
+    if not restarted and security is not None:
+        restarted = await _restarted(xknx, address, security)
+    if restarted:
+        await _wait_after_restart(xknx, address, security)
+    return serial_number
+
+
+async def restart_in_programming_mode(
+    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+) -> None:
+    """Restart the device at ``address`` when it is in programming mode, to end that, and wait
+    for it: one that has its address already, although its button was pressed. Other devices in
+    programming mode are left alone. Not for a KNX RF device."""
+    async with broadcast_path(
+        xknx, address, system_broadcast=False, medium=KnxMedium.TP
+    ):
+        if address in await devices_in_programming_mode(xknx) and await _restarted(
+            xknx, address, security
+        ):
+            await _wait_after_restart(xknx, address, security)
+
+
+async def _restarted(
+    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+) -> bool:
+    """:func:`_send_restart`. A device that cannot be restarted stays in programming mode: the
+    download can go on, and tells what is wrong with the connection itself."""
+    try:
+        return (await _send_restart(xknx, address, security))[1]
+    except ManagementConnectionError as exc:
+        logger.warning("%s could not be restarted: %s", address, exc)
+        return False
+
+
+async def _send_restart(
+    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+) -> tuple[bytes | None, bool]:
+    """Read the device descriptor at ``address``, then its serial number, and restart it.
+    Returns the serial number and whether it was restarted: not one in Security Mode without
+    ``security``, which tells no mask in the clear and ignores the restart. Once the restart is
+    on its way an error counts as the restart: the device, or the interface it is, went away."""
+    from .errors import DownloadError
+    from .programmer import DeviceProgrammer
+    from .session import apdu_overhead, management_session
+
+    manager = management_session(xknx, address, security)
+    serial: bytes | None = None
+    restarted = False
+    try:
+        connection = await manager.open()
+        programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
+        mask = await programmer.read_device_descriptor()
+        if mask & 0xFFF0 != _BCU1_MASK:
+            with contextlib.suppress(ManagementConnectionError, DownloadError):
+                serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+        if mask != _NO_MASK:
+            restarted = True
+            await programmer.restart()
+    except (CommunicationError, ManagementConnectionError, DownloadError) as exc:
+        if not restarted:
+            raise ManagementConnectionError(
+                f"No device answered at {address} after the address write."
+            ) from exc
+        logger.debug("%s: the restart was not confirmed: %s", address, exc)
+    finally:
+        with contextlib.suppress(CommunicationError, ManagementConnectionError):
+            await manager.close()
+    return serial, restarted
+
+
+async def _wait_after_restart(
+    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+) -> None:
+    """Wait until the device at ``address`` answers again after its restart. A lost connection
+    is waited for as well: the device may be the interface it goes through. One with
+    ``security`` may answer nothing in the clear, so it only has to acknowledge."""
+    loop = asyncio.get_running_loop()
+    until = loop.time() + _RESTART_WAIT_S
+    await asyncio.sleep(_RESTART_COOLDOWN_S)
+    while True:
+        found: AddressInUseError | None = None
+        with contextlib.suppress(CommunicationError, ManagementConnectionError):
+            found = await address_in_use(xknx, address)
+        starting = isinstance(found, AddressNotAnswering) and security is None
+        if found is not None and not starting:
+            return
+        if loop.time() >= until:
+            if found is not None:
+                return
+            raise ManagementConnectionError(
+                f"The device at {address} did not answer any more after its restart. Nothing of "
+                "its application was written."
+            )
+        await asyncio.sleep(_RESTART_POLL_S)
 
 
 async def switch_programming_mode(
@@ -686,16 +835,39 @@ async def switch_programming_mode(
     The mask's ``ProgrammingMode`` resource selects the Device Object property
     PID_PROGMODE or the memory octet at 60h (read, modify, write).
     """
+    await _switch_programming_mode(
+        xknx, individual_address, enable, security=security, master=master
+    )
+
+
+async def _switch_programming_mode(
+    xknx: XKNX,
+    individual_address: IndividualAddressableType,
+    enable: bool,
+    *,
+    security: DeviceSecurity | None,
+    master: MasterData | None,
+    switching: Callable[[], None] | None = None,
+) -> None:
+    """:func:`switch_programming_mode`. ``switching`` is called once the device was reached,
+    right before it is switched: when that ends early, it may have been switched all the same."""
     from .merge import mask_authorize_levels
-    from .programmer import DeviceProgrammer
+    from .programmer import DEFAULT_MAX_APDU_LENGTH, DeviceProgrammer
     from .resources import mask_resources
     from .session import apdu_overhead, management_session
 
     address = IndividualAddress(individual_address)
     manager = management_session(xknx, address, security)
     connection = await manager.open()
+    overhead = apdu_overhead(security)
     try:
-        programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
+        # The services fit a standard frame in the clear. Secured they are longer, as every
+        # secured frame, which a device with KNX Data Secure takes.
+        programmer = DeviceProgrammer(
+            connection,
+            max_apdu_length=DEFAULT_MAX_APDU_LENGTH + overhead,
+            apdu_overhead=overhead,
+        )
         mask_id = f"MV-{await programmer.read_device_descriptor():04X}"
         resources = mask_resources(master, mask_id)
         if resources is None:
@@ -704,6 +876,8 @@ async def switch_programming_mode(
             master.raw if master is not None else None, mask_id
         ):
             await programmer.authorize()
+        if switching is not None:
+            switching()
         await set_programming_mode(programmer, resources, enable)
         logger.debug(
             "Switched programming mode of %s %s.", address, "on" if enable else "off"
@@ -776,6 +950,9 @@ async def download_individual_address(
     key) by serial number, also when it is overwritten secured, by system broadcast when it
     takes them (``ip_system_broadcast``). The couplers on the way pass the broadcasts meanwhile
     (see :func:`.communication_path.broadcast_path`).
+
+    When an overwrite ends early, a device that is not a KNX RF one is switched off again;
+    ``ProgrammingModeLeftOn`` when it cannot be, also instead of a cancellation.
 
     Returns the device's serial number when it could be read, else ``None``.
     """
@@ -876,37 +1053,131 @@ async def _download_tp(
     if serial_number is not None:
         await _write_by_serial_number(xknx, address, serial_number)
         return serial_number
-    occupied = await nm_individual_address_check(xknx, address)
-    if occupied and current is not None:
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    occupied = await address_in_use(xknx, address)
     if current is not None:
-        await switch_programming_mode(
-            xknx, current, True, security=current_security, master=master
+        if occupied is not None:
+            raise occupied
+        return await _overwrite_tp(
+            xknx,
+            address,
+            current,
+            security=security,
+            current_security=current_security,
+            master=master,
         )
-    devices = await wait_for_programming_mode(
-        xknx, waiting if current is None else None
-    )
-    if current is not None and devices[0] != current:
-        with contextlib.suppress(ManagementConnectionError, asyncio.TimeoutError):
-            await switch_programming_mode(
-                xknx, current, False, security=current_security, master=master
-            )
-        raise ProgrammingModeError(
-            f"Device {devices[0]} is in programming mode instead of {current}."
-        )
-    if occupied and devices[0] != address:
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    devices = await wait_for_programming_mode(xknx, waiting)
+    if occupied is not None and devices[0] != address:
+        raise occupied
     if devices[0] != address:
-        await xknx.management.broadcast.send(
-            payload=apci.IndividualAddressWrite(address=address),
-        )
-        logger.debug("Wrote address %s to device %s.", address, devices[0])
-        await asyncio.sleep(_ADDRESS_ADOPTION_DELAY_S)
+        await _write_address(xknx, address, devices[0])
     return await _verify_and_restart(xknx, address, security)
+
+
+async def _write_address(
+    xknx: XKNX, address: IndividualAddress, found: IndividualAddress
+) -> None:
+    """Write ``address`` to the device in programming mode, ``found``."""
+    await xknx.management.broadcast.send(
+        payload=apci.IndividualAddressWrite(address=address),
+    )
+    logger.debug("Wrote address %s to device %s.", address, found)
+    await asyncio.sleep(_ADDRESS_ADOPTION_DELAY_S)
+
+
+async def _overwrite_tp(
+    xknx: XKNX,
+    address: IndividualAddress,
+    current: IndividualAddress,
+    *,
+    security: DeviceSecurity | None,
+    current_security: DeviceSecurity | None,
+    master: MasterData | None,
+) -> bytes | None:
+    """Switch the device at ``current`` to programming mode and give it ``address``. When that
+    ends early (an error, a cancellation), the device is switched off again: left in programming
+    mode, it would take the next address that is downloaded. When it cannot be, or that is
+    canceled, ``ProgrammingModeLeftOn`` says so."""
+    from .data_secure import DeviceSecurity
+
+    if current_security is not None:
+        # It keeps the key it is switched with, whatever is known for the new address.
+        security = DeviceSecurity(
+            address,
+            current_security.tool_key,
+            [
+                *current_security.alternative_keys,
+                *(security.keys if security is not None else ()),
+            ],
+        )
+    # Where the device can be in programming mode because of this, with its security.
+    switched: dict[IndividualAddress, DeviceSecurity | None] = {}
+    restarted = False
+
+    def switching() -> None:
+        switched[current] = current_security
+
+    def restarting() -> None:
+        nonlocal restarted
+        restarted = True
+
+    try:
+        await _switch_programming_mode(
+            xknx,
+            current,
+            True,
+            security=current_security,
+            master=master,
+            switching=switching,
+        )
+        (found,) = await wait_for_programming_mode(xknx, None)
+        if found != current:
+            raise ProgrammingModeError(
+                f"Device {found} is in programming mode instead of {current}."
+            )
+        switched[address] = security
+        await _write_address(xknx, address, found)
+        return await _verify_and_restart(xknx, address, security, restarting)
+    except (Exception, asyncio.CancelledError) as exc:
+        canceled = isinstance(exc, asyncio.CancelledError)
+        # After an error the restart was not confirmed as sent.
+        off = restarted and canceled
+        if switched and not await _switched_off(xknx, switched, off, master):
+            raise ProgrammingModeLeftOn(
+                "The address download was canceled" if canceled else str(exc),
+                *switched,
+            ) from exc
+        raise
+
+
+async def _switched_off(
+    xknx: XKNX,
+    switched: dict[IndividualAddress, DeviceSecurity | None],
+    restarted: bool,
+    master: MasterData | None,
+) -> bool:
+    """End the programming mode of the device at one of the addresses ``switched``. Whether it
+    is off, as far as known: False also when this is canceled."""
+    try:
+        addresses = list(switched)
+        if len(addresses) > 1:
+            # Whether it took its new address is not known, but in programming mode it answers
+            # with the one it has. It may miss the question while it stores the address.
+            for _ in range(_PROGRAMMING_MODE_QUESTIONS):
+                found = await devices_in_programming_mode(xknx)
+                addresses = [address for address in switched if address in found]
+                if addresses or restarted:
+                    break
+            if not addresses:
+                # The restart ends the programming mode. Without it, it may still be on.
+                return restarted
+        for address in addresses:
+            await _switch_programming_mode(
+                xknx, address, False, security=switched[address], master=master
+            )
+    except (XKNXException, DownloadError, TimeoutError, asyncio.CancelledError) as exc:
+        logger.warning("Could not switch the programming mode off again: %r", exc)
+        return False
+    return True
 
 
 async def _download_rf(
@@ -929,8 +1200,7 @@ async def _download_rf(
     says."""
     system_broadcast = path.system_broadcast
 
-    async def address_in_use() -> bool:
-        return await nm_individual_address_check(xknx, address)
+    in_use = functools.partial(address_in_use, xknx, address)
 
     def plain(serial: bytes) -> Callable[[], Awaitable[None]]:
         async def write() -> None:
@@ -954,7 +1224,7 @@ async def _download_rf(
                 address,
                 security,
                 domain_address=domain_address,
-                address_in_use=address_in_use,
+                in_use=in_use,
                 system_broadcast=system_broadcast,
             ),
             plain(serial_number),
@@ -971,17 +1241,15 @@ async def _download_rf(
                 address,
                 current_security,
                 domain_address=domain_address,
-                address_in_use=address_in_use,
+                in_use=in_use,
                 system_broadcast=system_broadcast,
             ),
             plain(serial),
         )
         return await _verify_and_restart(xknx, address, security or current_security)
-    occupied = await address_in_use()
-    if occupied and current is not None:
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    occupied = await in_use()
+    if occupied is not None and current is not None:
+        raise occupied
     if current is not None:
         await switch_programming_mode(
             xknx, current, True, security=current_security, master=master
@@ -1015,18 +1283,17 @@ async def _download_ip(
     overwrite of a device that uses ``current_security`` the one read from it; it is then
     verified at its new address and restarted."""
 
-    async def address_in_use() -> bool:
-        return await nm_individual_address_check(xknx, address)
+    in_use = functools.partial(address_in_use, xknx, address)
 
     if serial_number is not None:
         await _ip_addresses(
-            xknx, address, domain_address, serial_number, security, path, address_in_use
+            xknx, address, domain_address, serial_number, security, path, in_use
         )
         return serial_number
     assert current is not None and current_security is not None
     serial = await _read_serial_number(xknx, current, current_security)
     await _ip_addresses(
-        xknx, address, domain_address, serial, current_security, path, address_in_use
+        xknx, address, domain_address, serial, current_security, path, in_use
     )
     return await _verify_and_restart(xknx, address, security or current_security)
 
@@ -1035,7 +1302,6 @@ async def _read_serial_number(
     xknx: XKNX, address: IndividualAddress, security: DeviceSecurity
 ) -> bytes:
     """The KNX Serial Number of the device at ``address``, read secured."""
-    from .errors import DownloadError
     from .programmer import DeviceProgrammer
     from .session import apdu_overhead, management_session
 
@@ -1063,7 +1329,7 @@ async def _download_rf_addresses(
     address: IndividualAddress,
     *,
     current: IndividualAddress | None,
-    occupied: bool,
+    occupied: AddressInUseError | None,
     waiting: Callable[[], None] | None,
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
@@ -1079,10 +1345,8 @@ async def _download_rf_addresses(
             raise ProgrammingModeError(
                 f"Device {found} is in programming mode instead of {current}."
             )
-        if occupied and found != address:
-            raise AddressInUseError(
-                f"The individual address {address} is already in use by another device."
-            )
+        if occupied is not None and found != address:
+            raise occupied
 
     try:
         _, serial = await domain_and_individual_address_write2(
@@ -1120,10 +1384,9 @@ async def _write_by_serial_number(
             "Device %s already has the address %s.", serial_number.hex(), address
         )
         return
-    if await nm_individual_address_check(xknx, address):
-        raise AddressInUseError(
-            f"The individual address {address} is already in use by another device."
-        )
+    occupied = await address_in_use(xknx, address)
+    if occupied is not None:
+        raise occupied
     await nm_individual_address_serial_number_write(xknx, serial_number, address)
 
 
@@ -1148,10 +1411,13 @@ async def wait_for_programming_mode(
 
 
 async def _verify_and_restart(
-    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+    xknx: XKNX,
+    address: IndividualAddress,
+    security: DeviceSecurity | None,
+    restarting: Callable[[], None] | None = None,
 ) -> bytes | None:
-    """Read the device descriptor at ``address``, then its serial number, and restart it."""
-    from .errors import DownloadError
+    """Read the device descriptor at ``address``, then its serial number, and restart it.
+    ``restarting`` is called right before the restart is sent."""
     from .programmer import DeviceProgrammer
     from .session import apdu_overhead, management_session
 
@@ -1164,6 +1430,8 @@ async def _verify_and_restart(
         if mask & 0xFFF0 != _BCU1_MASK:
             with contextlib.suppress(ManagementConnectionError, DownloadError):
                 serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+        if restarting is not None:
+            restarting()
         await programmer.restart()
         return serial
     except (ManagementConnectionError, DownloadError) as exc:
