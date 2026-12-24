@@ -3335,7 +3335,16 @@ class LoadProcedureRunner:
                 verify=control.verify and not tool_key,
             )
         if tool_key:
-            self.tool_key_loaded = True
+            self._check_tool_key_taken(data)
+
+    def _check_tool_key_taken(self, key: bytes) -> None:
+        """The device secures its answer to the write with the key it uses from then on (3/5/1
+        6.3.10.4). Only its answer with the new one shows that it gave up the one before."""
+        if getattr(self._manager, "active_key", None) != key:
+            raise DownloadError(
+                "The device did not take its new Tool Key. It still uses the one before."
+            )
+        self.tool_key_loaded = True
 
     async def _announce_tool_key(self, key: bytes) -> bool:
         """Prepare the secured connection for a Tool Key write; ``False`` when the device already
