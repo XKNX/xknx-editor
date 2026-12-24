@@ -362,3 +362,12 @@ msgstr "Πλατύτερο από το πεδίο: η οθόνη κόβει το
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Περισσότεροι χαρακτήρες από όσους δείχνει η οθόνη σε αυτό το πεδίο: κόβει τους υπόλοιπους."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Μέγιστο μήκος: {limit}. Το κείμενο συντομεύτηκε."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Πολύ μεγάλο: {length}/{limit}. Συντομεύστε το κείμενο για να αποθηκευτεί."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Δεν άλλαξε, το κείμενο ήταν ακόμη πολύ μεγάλο: {length}/{limit}."

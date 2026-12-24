@@ -572,6 +572,24 @@ msgstr "NAT modunu kullan"
 msgid "No configured connections yet."
 msgstr "Henüz yapılandırılmış bağlantı yok."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Bu bir multicast adresidir. Hiçbir arayüz bu adrese sahip olamaz."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Düzenleyici bir IPv6 adresine bağlanamaz. Bir IPv4 adresi veya ana bilgisayar adı girin."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} başka bir yerde de değiştirildi, yeni hâli: {theirs}. Tamam, girdiyi buradaki hâliyle tutar."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} başka bir yerde silindi. Tamam, onu yeniden ekler."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} burada silindi ancak başka bir yerde değiştirildi, bu yüzden yeniden listede. Tamam, onu tutar."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Proje artık açık değil. Bağlantı, projenin bağlantısı olarak ayarlanmadı."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adres ne bir IP adresi ne de geçerli bir ana bilgisayar adı."
 

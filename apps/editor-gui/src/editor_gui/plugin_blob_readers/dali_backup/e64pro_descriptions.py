@@ -90,4 +90,6 @@ def parse_descriptions(
             changes[index] = "" if value == "''" or not value.strip() else value
     else:
         raise ValueError(S.E64_INVALID_VALUE)
+    if not changes:
+        raise ValueError(S.E64_NO_ENTRIES)
     return {str(index): value for index, value in changes.items()}

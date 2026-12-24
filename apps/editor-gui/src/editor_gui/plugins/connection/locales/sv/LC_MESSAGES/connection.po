@@ -572,6 +572,24 @@ msgstr "Använd NAT-läge"
 msgid "No configured connections yet."
 msgstr "Inga konfigurerade anslutningar ännu."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Detta är en multicast-adress. Inget gränssnitt kan ha den."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Editorn kan inte ansluta till en IPv6-adress. Ange en IPv4-adress eller ett värdnamn."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} ändrades även på ett annat ställe, till {theirs}. OK behåller posten som den är här."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} togs bort på ett annat ställe. OK lägger till den igen."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} togs bort här men ändrades på ett annat ställe och finns därför i listan igen. OK behåller den."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projektet är inte längre öppet. Anslutningen angavs inte som dess anslutning."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adressen är varken en IP-adress eller ett giltigt värdnamn."
 

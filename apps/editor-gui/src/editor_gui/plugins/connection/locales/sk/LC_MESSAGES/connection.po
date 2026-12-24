@@ -574,6 +574,24 @@ msgstr "Použiť režim NAT"
 msgid "No configured connections yet."
 msgstr "Zatiaľ žiadne nakonfigurované pripojenia."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Toto je multicastová adresa. Žiadne rozhranie ju nemôže mať."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Editor sa nemôže pripojiť k adrese IPv6. Zadajte adresu IPv4 alebo názov hostiteľa."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} bolo zmenené aj inde, na {theirs}. OK ponechá položku tak, ako je tu."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} bolo inde odstránené. OK položku znova pridá."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} bolo tu odstránené, ale inde zmenené, preto je znova v zozname. OK položku ponechá."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekt už nie je otvorený. Pripojenie nebolo nastavené ako jeho pripojenie."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adresa nie je IP adresa ani platný názov hostiteľa."
 

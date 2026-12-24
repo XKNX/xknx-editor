@@ -13,12 +13,13 @@ import re
 from collections.abc import Awaitable, Callable
 from copy import deepcopy
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 from xml.etree import ElementTree as ET
 
 from xknx import XKNX
 from xknx.telegram import IndividualAddress
 
+from editor_gui.identifying import Identifies
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
 from xknxeditor.dali.gira_model import is_gira_dali
@@ -403,6 +404,7 @@ class PreparedDaliOperation:
     expected: bytes
     execute: Callable[[MdtDaliCommissioner], Awaitable[dict[str, Any]]]
     writes: bool
+    identifies: Identifies | None = None
 
 
 @dataclass(frozen=True)
@@ -413,6 +415,7 @@ class GuardedDaliOperation:
     generation: int
     execute: Callable[[MdtDaliCommissioner], Awaitable[Any]]
     channel: int = 0
+    identifies: Identifies | None = None
 
     def validate_device(self, current: Device) -> None:
         """Reject a queued plan whose project, target or saved configuration changed."""
@@ -824,7 +827,29 @@ def prepare_workspace_operation(
         expected,
         execute,
         action not in ("read", "read_calibration", "read_names", "read_motion"),
+        _input_identifies(index, action),
     )
+
+
+def _input_identifies(index: int, action: str) -> Identifies | None:
+    """What the e64 Pro workspace's ``action`` on the input device ``index`` leaves blinking."""
+    what = ("input", index)
+    if action == "identify":
+        return Identifies(starts={what: lambda c: c.identify_input(index, False)})
+    return Identifies(stops=(what,)) if action == "stop_identify" else None
+
+
+def blink_identifies(
+    what: Literal["ecg", "group"], index: int, start: bool
+) -> Identifies:
+    """What blinking the ECG (its slot) or the group ``index`` of an MDT or Theben gateway starts
+    or stops."""
+    name = (what, index)
+    if not start:
+        return Identifies(stops=(name,))
+    if what == "ecg":
+        return Identifies(starts={name: lambda c: c.blink_ecg(index, False)})
+    return Identifies(starts={name: lambda c: c.blink_group(index, False)})
 
 
 def finish_workspace_operation(

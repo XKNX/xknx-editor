@@ -49,6 +49,7 @@ from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.fonts import heading, italic
 from editor_gui.widgets.icon_button import ICON_COPY, copy_button, icon_button_width
+from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, tree_node
@@ -68,6 +69,7 @@ from xknxeditor.proj.core.ip_settings import (
     NONE_ADDRESS,
     known_address,
 )
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.application_update import ApplicationChangeLoss
@@ -1059,8 +1061,8 @@ class ConfigurePanel:
         imgui.set_next_item_width(-1)
         name_focus.focus_name_field()
         with italic() if placeholder else nullcontext():
-            _, self._name_buffer = imgui.input_text_with_hint(
-                "##name", default if placeholder else "", self._name_buffer
+            _, self._name_buffer = limited_input(
+                "##name", self._name_buffer, MAX_NAME, default if placeholder else ""
             )
         if imgui.is_item_activated():
             # MCP can change the live device while the field is active.
@@ -2199,7 +2201,10 @@ class ConfigurePanel:
         key = f"{field}:{index}"
         buffer = self._additional_buffers.get(key, value)
         imgui.set_next_item_width(-1)
-        _, buffer = imgui.input_text(f"##additional_{key}", buffer)
+        if field == "name":
+            _, buffer = limited_input(f"##additional_{key}", buffer, MAX_NAME)
+        else:
+            _, buffer = imgui.input_text(f"##additional_{key}", buffer)
         self._additional_buffers[key] = buffer
         if (
             imgui.is_item_deactivated_after_edit()
