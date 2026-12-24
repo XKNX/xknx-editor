@@ -24,7 +24,17 @@ from editor_gui.plugins.recover.matching import (
     OnlineVersion,
     catalog_candidates,
 )
-from editor_gui.programming import classify_preflight
+from editor_gui.plugins.recover.unread import unread_text
+from editor_gui.programming import (
+    VERDICT_BENIGN,
+    VERDICT_DIFFERENT,
+    VERDICT_INCOMPLETE,
+    VERDICT_NOT_LOADED,
+    VERDICT_NOTHING_COMPARED,
+    PreflightClassification,
+    classify_preflight,
+    preflight_verdict,
+)
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.recover import (
     AppId,
@@ -50,6 +60,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger, PluginAPI
     from editor_gui.plugins.project.service import DeviceProduct
     from xknxeditor.download.factory_image import FactoryImage
+    from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.prod import Application
     from xknxeditor.recover import LinkWarning, RecoveredDevice
     from xknxeditor.recover.parameters import ParameterDecoder
@@ -57,6 +68,21 @@ if TYPE_CHECKING:
 
 # Pause between devices so the KNXnet/IP tunnel settles before the next connect.
 _SETTLE_SECONDS = 0.15
+
+
+@dataclass(frozen=True, slots=True)
+class Verification:
+    """What Verify found of a device: ``result`` in the words of a programming test
+    (``preflight_verdict``), its changed bytes classified as there, and the report."""
+
+    result: str
+    classes: PreflightClassification
+    report: PreflightReport
+
+    @classmethod
+    def of(cls, report: PreflightReport) -> Verification:
+        classes = classify_preflight(report, frozenset(), {})
+        return cls(preflight_verdict(report, classes), classes, report)
 
 
 @dataclass
@@ -85,15 +111,9 @@ class RecoverEntry:
     product_mask_version: str | None = None
     compatibility_checked: bool = False
     online_versions: tuple[OnlineVersion, ...] = ()
-    # Read-only round-trip result, classified as a download preview classifies it: the
-    # configured bytes that would still change (0 == verified), and the bytes only reset to
-    # a default or managed by the device itself (an object count the product data leaves).
-    verify_changed: int | None = None
-    verify_default: int | None = None
-    verify_runtime: int | None = None
-    # The parts (``LoadablePart`` values) the device tells are not loaded: it does not run
-    # them, even with every byte verified.
-    verify_not_loaded: tuple[str, ...] = ()
+    # What the last Verify found, or why it failed; both None before.
+    verification: Verification | None = None
+    verify_error: str | None = None
     # True once this device has been written into a project, or was found in it (live
     # auto-apply does not add it again). Whether that is the project open now:
     # ``RecoverService.is_applied``.
@@ -181,17 +201,22 @@ def _incomplete(entry: RecoverEntry) -> bool:
     )
 
 
+def _less_complete(recovered: RecoveredDevice, earlier: RecoveredDevice) -> bool:
+    """Whether ``earlier`` is to be kept: its parameters fit what was read, and those of
+    ``recovered`` do not, or ``recovered`` lacks further parts of the device. A device with a
+    protected part is never read whole, so its parameters count on their own."""
+    return earlier.parameters.complete and (
+        not recovered.parameters.complete or set(earlier.unread) < set(recovered.unread)
+    )
+
+
 def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
-    """Give ``entry`` what was read off its device. A complete earlier result is not replaced by
-    one that is not."""
+    """Give ``entry`` what was read off its device. An earlier result is not replaced
+    by a less complete one."""
     from editor_gui.plugins.recover.strings import S
 
     earlier = entry.recovered
-    if (
-        earlier is not None
-        and earlier.parameters.complete
-        and not recovered.parameters.complete
-    ):
+    if earlier is not None and _less_complete(recovered, earlier):
         entry.kept_reason = S.KEPT_COMPLETE
         return
     entry.recovered = recovered
@@ -199,14 +224,36 @@ def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
     entry.error = None
     entry.kept_reason = None
     # What Verify found was about the earlier result.
-    entry.verify_changed = entry.verify_default = entry.verify_runtime = None
-    entry.verify_not_loaded = ()
+    entry.verification = entry.verify_error = None
+
+
+def _verify_text(entry: RecoverEntry) -> str:
+    """What Verify found, or why it failed; empty before."""
+    from editor_gui.plugins.recover.strings import S
+
+    if entry.verify_error is not None:
+        return S.DETAIL_VERIFY_FAILED % {"error": entry.verify_error}
+    if entry.verification is None:
+        return ""
+    result = entry.verification.result
+    if result == VERDICT_DIFFERENT:
+        count = entry.verification.classes.config_bytes
+        return S.DETAIL_VERIFY_DIFFERS(count) % {"count": count}
+    return {
+        VERDICT_NOT_LOADED: S.DETAIL_VERIFY_NOT_LOADED,
+        VERDICT_NOTHING_COMPARED: S.DETAIL_VERIFY_NOTHING_COMPARED,
+        VERDICT_INCOMPLETE: S.DETAIL_VERIFY_INCOMPLETE,
+        VERDICT_BENIGN: S.DETAIL_VERIFIED_BENIGN,
+    }.get(result, S.DETAIL_VERIFIED)
 
 
 def _recovered_state(recovered: RecoveredDevice) -> str:
-    """The state of a device read back: whether its parameters fit what was read off it."""
+    """The state of a device read back: whether everything was read off it, and whether its
+    parameters fit what was."""
     from editor_gui.plugins.recover.strings import S
 
+    if recovered.unread:
+        return S.STATE_UNREAD
     if recovered.parameters.complete:
         return S.STATE_RECOVERED
     return S.STATE_INCOMPLETE
@@ -640,6 +687,7 @@ class RecoverService:
                         links=len(recovered.links),
                         parameters=len(recovered.parameters.values),
                         unknown=len(recovered.parameters.unknown),
+                        not_read=list(recovered.unread),
                         earlier_result_kept=entry.kept_reason is not None,
                     )
             except Exception as exc:  # bus/read failure for one device: keep going
@@ -738,6 +786,9 @@ class RecoverService:
                 ),
             ]
         )
+        # First, so that a narrow column shows it: the counts say nothing of these parts.
+        if recovered.unread:
+            detail = f"{unread_text(recovered.unread)} | {detail}"
         if not parameters.complete:
             differs = (
                 (S.BYTES, parameters.differing_bytes),
@@ -753,15 +804,8 @@ class RecoverService:
         order = recovered.dossier.order_info
         if order:
             detail += f" | {order}"
-        if entry.verify_changed is not None:
-            detail += " | " + (
-                S.DETAIL_VERIFY_NOT_LOADED
-                if entry.verify_changed == 0 and entry.verify_not_loaded
-                else S.DETAIL_VERIFIED
-                if entry.verify_changed == 0
-                else S.DETAIL_VERIFY_DIFFERS(entry.verify_changed)
-                % {"count": entry.verify_changed}
-            )
+        if verify := _verify_text(entry):
+            detail += f" | {verify}"
         if entry.kept_reason:
             detail += f" | {entry.kept_reason}"
         if entry.error:
@@ -939,8 +983,7 @@ class RecoverService:
                 continue
             else:
                 self._change_product(entry, chosen, recovered)
-            entry.verify_changed = entry.verify_default = entry.verify_runtime = None
-            entry.verify_not_loaded = ()
+            entry.verification = entry.verify_error = None
             if self._log is not None:
                 self._log.info(
                     "device searched again",
@@ -1042,16 +1085,11 @@ class RecoverService:
                     entry.application,
                     master=self._api.connection.master,
                 )
-                classes = classify_preflight(report, frozenset(), {})
-                entry.verify_changed = classes.config_bytes
-                entry.verify_default = classes.default_bytes
-                entry.verify_runtime = classes.runtime_bytes
-                entry.verify_not_loaded = tuple(p.part.value for p in report.not_loaded)
+                entry.verification = Verification.of(report)
+                entry.verify_error = None
             except Exception as exc:  # one device's verify failing must not abort
-                entry.verify_changed = entry.verify_default = entry.verify_runtime = (
-                    None
-                )
-                entry.verify_not_loaded = ()
+                entry.verification = None
+                entry.verify_error = str(exc) or type(exc).__name__
                 if self._log is not None:
                     self._log.warning(
                         "verify failed", address=entry.address, error=str(exc)
@@ -1503,6 +1541,25 @@ class RecoverService:
         ):
             return _recovered_state(entry.recovered)
         return entry.state
+
+    def added_unread(self) -> list[RecoverEntry]:
+        """The devices this recovery added to the project open now, by itself too, although
+        parts of them could not be read."""
+        return [
+            entry
+            for entry in self.entries
+            if entry.recovered is not None
+            and entry.recovered.unread
+            and entry.device_id is not None
+            and self.is_applied(entry)
+        ]
+
+    def apply_warning(self) -> str:
+        """What the user has to know of the devices added, "" when there is nothing."""
+        from editor_gui.plugins.recover.strings import S
+
+        count = len(self.added_unread())
+        return S.ADDED_UNREAD(count) % {"count": count} if count else ""
 
     def apply_to_project(self) -> int:
         """Write every selected recovered device not yet added into the open project, retrying

@@ -2989,9 +2989,6 @@ msgstr "Lagre scene"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Lagre den gjeldende posisjonen til utgangen som den valgte posisjonen?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Lagre den gjeldende posisjonen til utgangen i scenen?"
-
 msgid "Subline"
 msgstr "Underlinje"
 
@@ -3127,6 +3124,12 @@ msgstr "Test senderposisjon"
 msgid "Text (*.txt)"
 msgstr "Tekst (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "DALI-enhetene kan ha andre adresser nå. Les siden på nytt."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Forkoblingen får den valgte adressen. En forkobling som allerede har denne adressen, får den gamle adressen til den valgte forkoblingen. Bytte adressene?"
+
 msgid "The ECG is not on the output"
 msgstr "Forkoblingen er ikke på utgangen"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanalen er ikke i bruk"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanalene er slått sammen for en dobbeltpumpe: kanal A viser begge pumpene"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Den gjeldende tilstanden erstatter det som er lagret for scenen. Lagre scenen?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Enheten ble endret i prosjektet mens operasjonen ventet. Prøv igjen."
@@ -3198,6 +3204,12 @@ msgstr "Gruppen overvåker ingen energi"
 
 msgid "The input is not used"
 msgstr "Inngangen er ikke i bruk"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Utgangen kalibreres for kunstlys, og det erstatter den lagrede kalibreringen. Fortsette?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Utgangen kalibreres for dagslys, og det erstatter den lagrede kalibreringen. Fortsette?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Utgangen er ingen persienne- eller rulleskoddeutgang"

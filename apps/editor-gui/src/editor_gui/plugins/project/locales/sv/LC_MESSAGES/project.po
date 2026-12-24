@@ -1200,6 +1200,15 @@ msgstr "Filtertabell {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
 
+msgid "Not compared"
+msgstr "Inte jämförd"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funktionsegenskap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programmeringen anropar den här funktionen i enheten. Testet anropar den inte, eftersom det kan ändra enheten."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrera apparater (namn, adress)…"
 
@@ -2901,6 +2910,17 @@ msgstr "Flytta mellangrupp"
 
 msgid "The group has no free group address."
 msgstr "Gruppen har ingen ledig gruppadress."
+
+msgid "There is no free group address left."
+msgstr "Det finns ingen ledig gruppadress kvar."
+
+msgid "The project has no such group object."
+msgstr "Projektet har inte detta gruppobjekt."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt fick ingen gruppadress:"
+msgstr[1] "{count} objekt fick ingen gruppadress:"
 
 msgid "The main group has no free middle group."
 msgstr "Huvudgruppen har ingen ledig mellangrupp."

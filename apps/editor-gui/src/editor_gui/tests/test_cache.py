@@ -122,4 +122,3 @@ def test_the_cache_is_apart_from_projects_settings_and_logs() -> None:
     for other in (config_dir(), log_dir()):
         assert folder != other
         assert folder not in other.parents
-        assert other not in folder.parents

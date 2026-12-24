@@ -181,6 +181,12 @@ msgstr "Operácie nie sú dokončené"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Na zbernici ešte prebiehajú alebo čakajú operácie. Ak teraz program ukončíte, prebiehajúce sťahovanie sa preruší uprostred a zariadenie môže zostať načítané len čiastočne. Čakajúce operácie sa zahodia."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ešte prebiehajú úlohy. Ak teraz program ukončíte, zrušia sa, alebo sa najprv dokončia, ak ich nemožno zrušiť:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editor sa ukončí, hneď ako sa tieto úlohy skončia. Úloha, ktorá sa neskončí, sa po chvíli preruší."
+
 msgid "Exit Anyway"
 msgstr "Napriek tomu ukončiť"
 
@@ -439,8 +445,14 @@ msgstr "Napríklad: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Produktový katalóg importovaný z {name} – nové verzie produktov: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} už bol v katalógu, nič nové sa neimportovalo"
+msgid "No products found in {name}, nothing was imported"
+msgstr "V {name} sa nenašli žiadne produkty, nič sa neimportovalo"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import {name} zlyhal: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Neimportované súbory ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import produktového katalógu"
@@ -1399,6 +1411,15 @@ msgstr "Spustiť ďalší"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Tento XKNX Editor bol medzitým ukončený."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Tento XKNX Editor neodpovedá."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} sa otvorí, keď sa skončia operácie na zbernici."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Neotvorené, pretože naraz môže byť otvorený len jeden projekt: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekt už je otvorený"
 
@@ -1635,6 +1656,24 @@ msgstr "Hľadať v nastaveniach"
 
 msgid "No setting matches the search."
 msgstr "Vyhľadávaniu nezodpovedá žiadne nastavenie."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Túto hodnotu nemožno použiť a neuloží sa."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Súbor nastavení {file} je poškodený. Jeho nastavenia majú opäť predvolené hodnoty."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Poškodený súbor bol zachovaný ako {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Súbor nastavení {file} nemožno prečítať. Jeho nastavenia majú opäť predvolené hodnoty."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Nastavenia nemožno uložiť do {folder}. Zmeny sa po ukončení editora stratia."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Nastavenia, ktoré chránia zbernicu, nemožno prečítať, preto je „Blokovať zápisy na zbernicu“ zapnuté. Skontrolujte ich aj „Chránené skupinové adresy“ v Nastavenia > Pripojenie."
 
 msgid "General"
 msgstr "Všeobecné"

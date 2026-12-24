@@ -130,9 +130,11 @@ from .factory_image import FactoryLocation, FactorySegment, FactoryStamp, Proper
 from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
+from .log_text import data_text
 from .master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
 from .preflight import (
+    FunctionCall,
     LoadablePart,
     PartLoadState,
     PreflightReport,
@@ -764,6 +766,8 @@ class LoadProcedureRunner:
         # device's reaction to the write, which a preview cannot see.
         self._preview_properties: set[tuple[int, int]] = set()
         self._preview_memory: list[tuple[bool, int, int]] = []
+        # The function properties the preview left uncalled, each once and in their order.
+        self._preview_calls: dict[FunctionCall, None] = {}
         # What the preview's first compare of each property element range expected (see
         # _expects_a_change).
         self._preview_compares: dict[
@@ -801,6 +805,7 @@ class LoadProcedureRunner:
         self._unloaded.clear()
         self._executed.clear()
         await self._check_property_capacities(in_scope)
+        await self._check_tool_key_fits(in_scope)
         total = len(in_scope)
         logger.info(
             "download run start: %s, %d of %d load controls in scope",
@@ -864,6 +869,28 @@ class LoadProcedureRunner:
                     f"{self._target()} holds at most {capacity} elements in "
                     f"object {key[0]} property {key[1]}, the download writes {last}"
                 )
+
+    async def _check_tool_key_fits(self, controls: Sequence[object]) -> None:
+        """Refuse, before the run writes anything, to give a device a Tool Key that does not fit a
+        frame of the connection. The Security Mode is switched on before the key is written, and a
+        device that got the one without the other takes no plain access any more, but still has
+        its factory key."""
+        key = next(
+            (
+                control.inline_data
+                for control in controls
+                if isinstance(control, LdCtrlWriteProp)
+                and control.obj_type == SECURITY_OBJECT
+                and control.prop_id == PID_TOOL_KEY
+            ),
+            None,
+        )
+        if key is None:
+            return
+        programmer = await self._bus()
+        # One that has the key already does not get it again.
+        if getattr(self._manager, "active_key", None) != key:
+            programmer.check_property_fits(SECURITY_PROPERTY_WIDTHS[PID_TOOL_KEY])
 
     def _handle_control_error(
         self, control: object, error: CompareMismatch | PropertyAccessRejected
@@ -973,6 +1000,7 @@ class LoadProcedureRunner:
         self._preview_properties = set()
         self._preview_memory = []
         self._preview_compares = {}
+        self._preview_calls = {}
         self._enable_segment_write = True
         self._enable_verify_on_write_direct = True
         self._enable_optimistic_write = True
@@ -1004,6 +1032,7 @@ class LoadProcedureRunner:
             device_written=frozenset(self._device_written)
             | self._load_status_addresses(),
             load_states=load_states,
+            function_calls=tuple(self._preview_calls),
         )
 
     async def _read_load_states(self) -> tuple[PartLoadState, ...]:
@@ -3335,7 +3364,16 @@ class LoadProcedureRunner:
                 verify=control.verify and not tool_key,
             )
         if tool_key:
-            self.tool_key_loaded = True
+            self._check_tool_key_taken(data)
+
+    def _check_tool_key_taken(self, key: bytes) -> None:
+        """The device secures its answer to the write with the key it uses from then on (3/5/1
+        6.3.10.4). Only its answer with the new one shows that it gave up the one before."""
+        if getattr(self._manager, "active_key", None) != key:
+            raise DownloadError(
+                "The device did not take its new Tool Key. It still uses the one before."
+            )
+        self.tool_key_loaded = True
 
     async def _announce_tool_key(self, key: bytes) -> bool:
         """Prepare the secured connection for a Tool Key write; ``False`` when the device already
@@ -3411,7 +3449,7 @@ class LoadProcedureRunner:
             control.count,
             control.start_element,
             len(data),
-            data.hex(),
+            data_text(control.prop_id, data),
         )
         if not data or len(data) % control.count:
             raise VerificationError(
@@ -3589,9 +3627,9 @@ class LoadProcedureRunner:
             control.start_element,
             source,
             captured_width,
-            (control.inline_data or b"").hex(),
-            expected.hex(),
-            read_back.hex(),
+            data_text(control.prop_id, control.inline_data or b""),
+            data_text(control.prop_id, expected),
+            data_text(control.prop_id, read_back),
             control.mask.hex() if control.mask is not None else "none",
         )
         # A device that returns no data (absent property / rejected read) must
@@ -3609,8 +3647,9 @@ class LoadProcedureRunner:
             raise VerificationError(
                 f"property compare for object {self._object_label(index)} property {control.prop_id}: "
                 f"device returned {len(read_back)} octet(s), captured range requires "
-                f"{captured_width * control.count}; expected {expected.hex()} "
-                f"read {read_back.hex()}"
+                f"{captured_width * control.count}; expected "
+                f"{data_text(control.prop_id, expected)} "
+                f"read {data_text(control.prop_id, read_back)}"
             )
 
         if control.prop_id == PID_TABLE_REFERENCE and control.start_element > 0:
@@ -3662,7 +3701,8 @@ class LoadProcedureRunner:
                 f"property compare for object {self._object_label(index)} property {control.prop_id}: "
                 f"device returned {len(read_back)} octet(s) but {len(expected)} were expected "
                 f"and {uncovered} octet(s) beyond the response still carry data to check. "
-                f"Expected {expected.hex()}, read {read_back.hex()}"
+                f"Expected {data_text(control.prop_id, expected)}, "
+                f"read {data_text(control.prop_id, read_back)}"
             )
         length = min(len(read_back), len(expected))
         matched = _bytes_match(read_back, expected, mask, length)
@@ -3676,8 +3716,8 @@ class LoadProcedureRunner:
         if not matched:
             raise CompareMismatch(
                 f"property compare failed for object {self._object_label(index)} property "
-                f"{control.prop_id}: expected {expected.hex()} "
-                f"read {read_back.hex()}",
+                f"{control.prop_id}: expected {data_text(control.prop_id, expected)} "
+                f"read {data_text(control.prop_id, read_back)}",
                 object_index=index,
                 property_id=control.prop_id,
                 expected=expected,
@@ -4142,6 +4182,18 @@ class LoadProcedureRunner:
             # Without a segment there is nothing loaded to read.
             if base is not None:
                 await self._load_image_rel_mem(control, index, base)
+            return
+        if isinstance(control, LdCtrlInvokeFunctionProp):
+            # Not called, as a call can change the device, and the object is named as the
+            # procedure has it: looking for its index would only cost telegrams.
+            by_index = control.obj_idx is not None
+            call = FunctionCall(
+                control.prop_id,
+                object_index=control.obj_idx,
+                object_type=None if by_index else control.obj_type,
+                occurrence=0 if by_index else control.occurrence,
+            )
+            self._preview_calls[call] = None
             return
         # Anything left is either a control with no write to preview (fine) or a
         # step this engine does not implement. Do not fail the read-only preview,

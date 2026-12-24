@@ -8,7 +8,8 @@ from editor_gui.app._declared import Declared
 from editor_gui.dock_proportions import SectionProportions
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from editor_gui.settings import load_settings, save_settings
+from editor_gui.settings import config_dir, load_settings, save_settings
+from editor_gui.stored_layout import drop_damaged_layout
 from editor_gui.widgets.tables import reset_all_tables
 
 # Bumped whenever the default docking layout changes, so a stored layout is replaced once.
@@ -115,20 +116,36 @@ def compact_docking_splits(form: str) -> list[hello_imgui.DockingSplit]:
     return [_split("MainDockSpace", "LeftSpace", imgui.Dir.up, 0.42)]
 
 
+def _items(value: object) -> dict[str, Any]:
+    """``value`` if it is a dict, else an empty one."""
+    return cast("dict[str, Any]", value) if isinstance(value, dict) else {}
+
+
 def _restore_wide_layout(
     params: hello_imgui.DockingParams, layout: dict[str, Any]
 ) -> None:
-    """Rebuild the usual layout as remembered when a smaller one replaced it."""
-    docks: dict[str, str] = layout.get("docks", {})
-    selected: set[str] = set(layout.get("selected") or [])
+    """Rebuild the usual layout as remembered when a smaller one replaced it. What cannot be used
+    of it (it comes from the settings file) is left out, as the app would end otherwise."""
+    docks = {
+        name: section
+        for name, section in _items(layout.get("docks")).items()
+        if section in _SECTION_ORDER
+    }
+    selected = layout.get("selected")
+    selected = cast("list[object]", selected) if isinstance(selected, list) else []
+    ratios = {
+        name: float(ratio)
+        for name, ratio in _items(layout.get("ratios")).items()
+        if name in _DEFAULT_RATIOS and isinstance(ratio, int | float) and 0 < ratio < 1
+    }
     for w in params.dockable_windows:
         name = _dock_window_name(w)
         w.dock_space_name = docks.get(name, w.dock_space_name)
-        if name in selected:
+        if name in selected and w.is_visible:
             w.focus_window_at_next_frame = True
     _forget_tab_order(params)
     params.docking_splits = create_docking_splits(
-        bool(layout.get("expanded", False)), layout.get("ratios") or {}
+        bool(layout.get("expanded", False)), ratios
     )
     params.layout_reset = True
 
@@ -329,6 +346,10 @@ def _dock_window_name(window: hello_imgui.DockableWindow) -> str:
 
 
 class LayoutMixin(Declared):
+    # The stored layout was damaged: the default one is built after the first frame.
+    _stored_layout_damaged = False
+    _hidden_tabs_restored = False
+
     def _save_layout_state(self) -> None:
         """Save which layout hello_imgui has just stored. It does so only at the end of the app:
         saved any earlier, this would not fit the stored layout after a crash."""
@@ -339,7 +360,33 @@ class LayoutMixin(Declared):
             data.pop("wide_layout", None)
         else:
             data["wide_layout"] = self._wide_layout
+        if self._hidden_tabs_restored:  # else the app ended before its first frame
+            docking = hello_imgui.get_runner_params().docking_params
+            data["hidden_tabs"] = [
+                name
+                for window in docking.dockable_windows
+                if not window.is_visible
+                and (name := _dock_window_name(window)) != "project_log"
+                and not (name == "manufacturer" and self._manufacturer_hidden)
+            ]
         save_settings("app", data)
+
+    def _restore_hidden_tabs(self) -> None:
+        """In the first frame: hide the tabs that were hidden at the end of the last run.
+        hello_imgui stores them by their titles, which change (the Device tab's with what it
+        shows), and shows the first tab of a section, as it gets the focus at the start. The
+        Project Log is left alone (see _sync_project_log)."""
+        if self._hidden_tabs_restored:
+            return
+        self._hidden_tabs_restored = True
+        hidden = load_settings("app").get("hidden_tabs")
+        if not isinstance(hidden, list):
+            return
+        for window in hello_imgui.get_runner_params().docking_params.dockable_windows:
+            name = _dock_window_name(window)
+            if name != "project_log":
+                window.is_visible = name not in hidden
+                window.focus_window_at_next_frame &= window.is_visible
 
     def _sync_device_section(self) -> None:
         """While a space is selected in the Buildings tree, an area or a line in the Topology tree,
@@ -535,7 +582,13 @@ class LayoutMixin(Declared):
 
     def start_with_stored_sections(self, size: tuple[float, float] | None) -> None:
         """Before the first frame: the stored section sizes belong to a dock space of ``size``, or
-        the layout is built anew (None)."""
+        the layout is built anew (None), as it is when the stored one is damaged."""
+        if drop_damaged_layout(config_dir() / "XKNX_Editor.ini"):
+            self._log.warning(
+                "the stored layout is damaged: starting with the default one"
+            )
+            self._stored_layout_damaged = True
+            size = None
         self._section_proportions = SectionProportions(size)
         self._stored_layout_replaced = size is None
 
@@ -543,6 +596,9 @@ class LayoutMixin(Declared):
         if self._stored_layout_replaced:
             # The first frame still has the stored sections, the next one those of the new layout.
             self._stored_layout_replaced = False
+            if self._stored_layout_damaged:
+                self._stored_layout_damaged = False
+                self._rebuild_layout(self.bottom_expanded, {})
             return
         params = hello_imgui.get_runner_params().docking_params
 

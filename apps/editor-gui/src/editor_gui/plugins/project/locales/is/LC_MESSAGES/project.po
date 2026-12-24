@@ -308,6 +308,15 @@ msgstr "Síutafla {address}"
 msgid "Object {object} property {property}"
 msgstr "Hlutur {object} eiginleiki {property}"
 
+msgid "Not compared"
+msgstr "Ekki borið saman"
+
+msgid "Object {object} function property {property}"
+msgstr "Hlutur {object} fallseiginleiki {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Niðurhleðslan kallar á þetta fall tækisins. Prófunin kallar ekki á það, því það getur breytt tækinu."
+
 msgid "Filter devices (name, address)…"
 msgstr "Sía tæki (heiti, vistfang)…"
 
@@ -2927,6 +2936,17 @@ msgstr "Færa miðhóp"
 
 msgid "The group has no free group address."
 msgstr "Hópurinn hefur ekkert laust hópvistfang."
+
+msgid "There is no free group address left."
+msgstr "Ekkert laust hópvistfang er eftir."
+
+msgid "The project has no such group object."
+msgstr "Verkefnið hefur ekki þennan samskiptahlut."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} hlutur fékk ekkert hópvistfang:"
+msgstr[1] "{count} hlutir fengu ekkert hópvistfang:"
 
 msgid "The main group has no free middle group."
 msgstr "Aðalhópurinn hefur engan lausan miðhóp."

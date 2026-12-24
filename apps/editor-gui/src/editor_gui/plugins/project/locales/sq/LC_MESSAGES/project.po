@@ -1200,6 +1200,15 @@ msgstr "Tabela e filtrit {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} vetia {property}"
 
+msgid "Not compared"
+msgstr "Nuk u krahasua"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekti {object} vetia e funksionit {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programimi thërret këtë funksion të pajisjes. Testi nuk e thërret, sepse kjo mund ta ndryshojë pajisjen."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtro pajisjet (emri, adresa)…"
 
@@ -2901,6 +2910,17 @@ msgstr "Zhvendos grupin e mesëm"
 
 msgid "The group has no free group address."
 msgstr "Grupi nuk ka asnjë adresë grupi të lirë."
+
+msgid "There is no free group address left."
+msgstr "Nuk ka mbetur asnjë adresë grupi e lirë."
+
+msgid "The project has no such group object."
+msgstr "Projekti nuk e ka këtë objekt grupi."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nuk mori adresë grupi:"
+msgstr[1] "{count} objekte nuk morën adresë grupi:"
 
 msgid "The main group has no free middle group."
 msgstr "Grupi kryesor nuk ka asnjë grup të mesëm të lirë."

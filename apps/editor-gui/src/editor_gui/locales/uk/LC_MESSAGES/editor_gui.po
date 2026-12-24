@@ -655,6 +655,12 @@ msgstr "Операції не завершено"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "На шині ще виконуються або очікують операції. Якщо вийти зараз, поточне завантаження перерветься посередині й пристрій може залишитися завантаженим лише частково, а операції в черзі буде відкинуто."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ще виконуються завдання. Якщо вийти зараз, їх буде скасовано або, якщо скасувати не можна, спершу завершено:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Редактор закриється, щойно ці завдання закінчаться. Завдання, яке не закінчується, за деякий час переривається."
+
 msgid "Exit Anyway"
 msgstr "Усе одно вийти"
 
@@ -967,8 +973,14 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Зареєстровано"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} уже є в каталозі, нічого нового не імпортовано"
+msgid "No products found in {name}, nothing was imported"
+msgstr "У {name} не знайдено продуктів, нічого не імпортовано"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Помилка імпорту {name}: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Неімпортовані файли ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Імпорт каталогу продуктів"
@@ -1327,6 +1339,15 @@ msgstr "Запустити ще один"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Цей XKNX Editor тим часом завершив роботу."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Цей XKNX Editor не відповідає."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} відкриється, щойно операції на шині завершаться."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Не відкрито, оскільки одночасно може бути відкритий лише один проєкт: {names}"
+
 msgid "Project Already Open"
 msgstr "Проєкт уже відкрито"
 
@@ -1563,6 +1584,24 @@ msgstr "Пошук у налаштуваннях"
 
 msgid "No setting matches the search."
 msgstr "Жодне налаштування не відповідає пошуку."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Це значення не можна використати, воно не зберігається."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Файл налаштувань {file} пошкоджено. Його налаштування знову мають типові значення."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Пошкоджений файл збережено як {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Не вдається прочитати файл налаштувань {file}. Його налаштування знову мають типові значення."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Не вдається зберегти налаштування в {folder}. Зміни буде втрачено після закриття редактора."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Не вдається прочитати налаштування, що захищають шину, тому «Блокувати запис на шину» увімкнено. Перевірте цей параметр і «Захищені Групові Адреси» в розділі Налаштування > Підключення."
 
 msgid "General"
 msgstr "Загальне"

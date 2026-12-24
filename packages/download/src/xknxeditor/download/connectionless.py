@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.management import management
 
+from .log_text import payload_text
 from .response_matching import answers
 
 if TYPE_CHECKING:
@@ -44,7 +45,7 @@ class ConnectionlessConnection:
                 if answers(payload, telegram.payload):
                     return telegram
         raise ManagementConnectionTimeout(
-            f"No response from {self._connectionless.address} for {payload}"
+            f"No response from {self._connectionless.address} for {payload_text(payload)}"
         )
 
 

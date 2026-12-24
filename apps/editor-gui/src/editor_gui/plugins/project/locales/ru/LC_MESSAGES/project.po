@@ -1203,6 +1203,15 @@ msgstr "Таблица фильтрации {address}"
 msgid "Object {object} property {property}"
 msgstr "Объект {object} свойство {property}"
 
+msgid "Not compared"
+msgstr "Не сравнивалось"
+
+msgid "Object {object} function property {property}"
+msgstr "Объект {object} функциональное свойство {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Загрузка вызывает эту функцию устройства. Тест её не вызывает, так как это может изменить устройство."
+
 msgid "Filter devices (name, address)…"
 msgstr "Фильтр устройств (имя, адрес)…"
 
@@ -2905,6 +2914,18 @@ msgstr "Переместить среднюю группу"
 
 msgid "The group has no free group address."
 msgstr "В группе нет свободного группового адреса."
+
+msgid "There is no free group address left."
+msgstr "Свободных групповых адресов больше нет."
+
+msgid "The project has no such group object."
+msgstr "В проекте нет этого группового объекта."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} объект не получил групповой адрес:"
+msgstr[1] "{count} объекта не получили групповой адрес:"
+msgstr[2] "{count} объектов не получили групповой адрес:"
 
 msgid "The main group has no free middle group."
 msgstr "В главной группе нет свободной средней группы."

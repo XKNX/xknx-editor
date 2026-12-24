@@ -5,7 +5,6 @@ it got."""
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import Protocol
 
@@ -28,20 +27,19 @@ class SaveFileDialog(Protocol):
 
 SelectFolderDialog = SaveFileDialog
 
-# The system's dialogs that may still be shown, on macOS only (see ``any_open``).
+# The system's dialogs that may still be shown (see ``any_open``).
 _shown: list[OpenFileDialog | SaveFileDialog] = []
 
 
 def _track[D: OpenFileDialog | SaveFileDialog](dialog: D) -> D:
-    if sys.platform == "darwin":
-        any_open()  # drops the closed ones
-        _shown.append(dialog)
+    any_open()  # drops the closed ones
+    _shown.append(dialog)
     return dialog
 
 
 def any_open() -> bool:
-    """Whether a dialog of the system is shown. macOS only, where the Finder can open a project
-    meanwhile (see ``mac_open``); always False elsewhere."""
+    """Whether a dialog of the system is shown. The Finder (see ``mac_open``) and another editor
+    can send a project meanwhile, which waits for its answer."""
     _shown[:] = [dialog for dialog in _shown if not dialog.ready(0)]
     return bool(_shown)
 

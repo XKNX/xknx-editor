@@ -10,6 +10,7 @@ from imgui_bundle import imgui
 
 from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 from editor_gui.strings import S
+from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
@@ -204,6 +205,34 @@ def _render_text_applied_when_done(setting: Setting, value: str, flags: int) -> 
         _drafts.pop(setting.key, None)
 
 
+# The setting whose field holds a text the setting refuses (e.g. no port number), while it is typed.
+_refused: list[str] = []
+
+
+def _set_text(setting: Setting, text: str) -> None:
+    """Set a text setting; a text it refuses is named below the field, and the setting stays."""
+    _refused.clear()
+    if setting.set is None:
+        return
+    try:
+        setting.set(text)
+    except ValueError:
+        _refused.append(setting.key)
+
+
+def _render_refused(setting: Setting) -> None:
+    """Below a text field: its text is not taken. Gone once the field is left, which shows the
+    setting's value again."""
+    if setting.key not in _refused:
+        return
+    if not imgui.is_item_active():
+        _refused.clear()
+        return
+    imgui.push_text_wrap_pos(0.0)
+    imgui.text_colored(status_color("error"), S.SETTING_VALUE_REFUSED)
+    imgui.pop_text_wrap_pos()
+
+
 def _render_control(setting: Setting, label: str) -> None:
     if setting.render is not None:
         setting.render()
@@ -233,8 +262,9 @@ def _render_control(setting: Setting, label: str) -> None:
             _render_text_applied_when_done(setting, str(value or ""), flags)
             return
         changed, text = imgui.input_text("##value", str(value or ""), flags)
-        if changed and change is not None:
-            change(text)
+        if changed:
+            _set_text(setting, text)
+        _render_refused(setting)
     elif setting.kind == "int":
         changed, number = imgui.input_int("##value", int(value or 0))
         if changed and change is not None:

@@ -2,7 +2,7 @@ import threading
 from collections.abc import (
     Callable,
 )
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, cast
 
 from editor_gui.concurrency import (
@@ -186,7 +186,7 @@ class ProductDataMixin(Declared):
                 self._svc.store_device_export_input_snapshots(pid, cache.updates())
             except Exception as exc:
                 self._log.debug("export inputs not cached", error=str(exc))
-            return inputs
+            return replace(inputs, outdated_couplers=self.couplers_needing_download())
 
     @io_guarded(list)
     def missing_program_refs(self) -> list[str]:

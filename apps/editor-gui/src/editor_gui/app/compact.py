@@ -106,7 +106,7 @@ class CompactMixin(Declared):
                 self._compact_analysis = result
                 self._compact_confirm_requested = True
 
-        self._run_bg(S.PROGRESS_COMPACT_ANALYSE, worker)
+        self._run_bg(S.PROGRESS_COMPACT_ANALYSE, worker, ask_on_exit=False)
 
     def _start_compact(self, expected: ProductPruneReport) -> None:
         """Compact the project that was analysed in the background; cancellable until it starts

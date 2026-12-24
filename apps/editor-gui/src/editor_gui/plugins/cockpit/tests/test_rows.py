@@ -47,6 +47,13 @@ class _Project:
         # While a background task holds the project, its reads are empty placeholders.
         return [] if self.loading else self._devices
 
+    @property
+    def unloaded_devices(self) -> list[Any]:
+        return []
+
+    def parked_address(self, _node_id: int) -> str:
+        return ""
+
     def get_device_infos(self) -> dict[int, Any]:
         return {}
 
@@ -99,6 +106,17 @@ def test_the_status_shows_the_finding_without_the_device() -> None:
     # A device without an address is named alone; a space before the colon (French).
     row = _finding_row("", "Sensor", "Sensor : pas d'adresse individuelle")
     assert row.issue_summary == "pas d'adresse individuelle"
+
+
+def test_missing_product_data_is_named_before_a_more_severe_finding() -> None:
+    row = _finding_row("1.1.2", "Actuator", "1.1.2  Actuator: product data missing")
+    row.issues.append((Severity.ERROR, "Duplicate individual address 1.1.2"))
+    assert row.issue_summary == "Duplicate individual address 1.1.2  (+1)"
+    row.product_data_missing = True
+    assert row.issue_summary == "product data missing  (+1)"
+    # The color is still that of the most severe one, and the tooltip names all.
+    assert row.top_severity is Severity.ERROR
+    assert "Duplicate" in row.issue_tooltip
 
 
 def test_a_finding_about_something_else_keeps_its_text() -> None:

@@ -1200,6 +1200,15 @@ msgstr "Filtre tablosu {address}"
 msgid "Object {object} property {property}"
 msgstr "Nesne {object} özellik {property}"
 
+msgid "Not compared"
+msgstr "Karşılaştırılmadı"
+
+msgid "Object {object} function property {property}"
+msgstr "Nesne {object} işlev özelliği {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Yükleme, cihazın bu işlevini çağırır. Test bunu çağırmaz, çünkü bu cihazı değiştirebilir."
+
 msgid "Filter devices (name, address)…"
 msgstr "Cihazları filtrele (ad, adres)…"
 
@@ -2901,6 +2910,17 @@ msgstr "Orta grubu taşı"
 
 msgid "The group has no free group address."
 msgstr "Grupta boş grup adresi yok."
+
+msgid "There is no free group address left."
+msgstr "Boş grup adresi kalmadı."
+
+msgid "The project has no such group object."
+msgstr "Projede bu grup nesnesi yok."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} nesne grup adresi almadı:"
+msgstr[1] "{count} nesne grup adresi almadı:"
 
 msgid "The main group has no free middle group."
 msgstr "Ana grupta boş orta grup yok."

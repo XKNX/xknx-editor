@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
+import sys
 import threading
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -37,10 +39,10 @@ def _registry(folder: Path, received: list[dict[str, Any]]) -> Registry:
     return registry
 
 
-def _as_other(folder: Path, registry: Registry) -> Instance:
-    """The registry's entry as another running process's (an editor only lists the others): the
-    one that started the tests."""
-    other = replace(registry.entry, pid=os.getppid())
+def _as_other(folder: Path, registry: Registry, pid: int | None = None) -> Instance:
+    """The registry's entry as another process's (an editor only lists the others): ``pid``, or
+    the running one that started the tests."""
+    other = replace(registry.entry, pid=os.getppid() if pid is None else pid)
     (folder / f"{other.pid}.json").write_text(
         json.dumps(asdict(other)), encoding="utf-8"
     )
@@ -81,7 +83,9 @@ def test_a_request_without_the_token_is_refused(tmp_path: Path) -> None:
 def test_an_editor_that_ended_is_dropped(tmp_path: Path) -> None:
     received: list[dict[str, Any]] = []
     registry = _registry(tmp_path, received)
-    other = _as_other(tmp_path, registry)
+    ended = subprocess.Popen([sys.executable, "-c", ""])
+    ended.wait()
+    other = _as_other(tmp_path, registry, ended.pid)
     registry.close()
     assert others(tmp_path) == []
     assert not (tmp_path / f"{other.pid}.json").exists()
@@ -116,7 +120,7 @@ def test_the_entry_of_an_editor_no_longer_running_is_dropped_without_asking(
         def ask(*_: object) -> None:
             raise AssertionError("asked an editor that no longer runs")
 
-        monkeypatch.setattr("editor_gui.instances.request", ask)
+        monkeypatch.setattr("editor_gui.instances._exchange", ask)
         assert others(tmp_path) == []
         assert not (tmp_path / f"{other.pid}.json").exists()
     finally:

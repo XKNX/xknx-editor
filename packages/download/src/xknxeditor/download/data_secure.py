@@ -56,6 +56,7 @@ from xknx.telegram.address import IndividualAddress
 from xknx.telegram.apci import APCI, SecureAPDU
 
 from .errors import DownloadError
+from .log_text import payload_text
 
 logger = logging.getLogger(__name__)
 
@@ -552,7 +553,7 @@ class SecureManagement:
         payload = cemi.payload
         if not isinstance(payload, SecureAPDU):
             raise SecureProgrammingError(
-                f"expected a secure APDU in the response, got {payload!r} - the "
+                f"expected a secure APDU in the response, got {payload_text(payload)} - the "
                 "device is not using KNX Data Secure (Tool Key access)"
             )
         if not _is_tool_scheme(payload.scf, SecurityALService.S_A_DATA):

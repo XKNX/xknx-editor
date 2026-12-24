@@ -79,10 +79,8 @@ msgstr "{address} {name}: χωρίς τύπο datapoint"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: δεν υπάρχει γνωστή πηγή τιμών στο έργο"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} συσκευή παραλείφθηκε: η εφαρμογή δεν υπάρχει στον κατάλογο"
-msgstr[1] "{count} συσκευές παραλείφθηκαν: η εφαρμογή δεν υπάρχει στον κατάλογο"
+msgid "{device}: product data missing"
+msgstr "{device}: λείπουν τα δεδομένα προϊόντος"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Δρομολογητής χωρίς ασφαλή δρομολόγηση"
 msgid "Group Object Size Mismatch"
 msgstr "Ασυμφωνία Μεγέθους Αντικειμένου Επικοινωνίας"
 
-msgid "Application Not in Catalog"
-msgstr "Η Εφαρμογή δεν Υπάρχει στον Κατάλογο"
+msgid "Product Data Missing"
+msgstr "Λείπουν τα Δεδομένα Προϊόντος"
 
 msgid "Programming Pending"
 msgstr "Εκκρεμεί Προγραμματισμός"
@@ -163,7 +161,8 @@ msgstr "Καμία Γνωστή Πηγή Τιμών"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Πολλά Αντικείμενα Επικοινωνίας με Δυνατότητα Μετάδοσης"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Διευθύνσεις ομάδας στις οποίες δεν στέλνει καμία συσκευή του έργου.\nΩς πηγή μετρούν επίσης:\n- Home Assistant\n- η σήμανση «Γραμμένη από Άλλο Πρόγραμμα»\n- τηλεγραφήματα της Παρακολούθησης Ομάδων από έξω από το έργο"
 
 msgid "Shown Checks"

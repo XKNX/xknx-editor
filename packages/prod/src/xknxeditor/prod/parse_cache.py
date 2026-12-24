@@ -17,6 +17,7 @@ that built it (see :func:`set_tree_code`), and built and stored again by other c
 
 from __future__ import annotations
 
+import contextlib
 import copyreg
 import hashlib
 import logging
@@ -266,17 +267,22 @@ def _write_entry(path: Path, entry: object) -> None:
     never sees a partly written entry, and to the file as it goes, so the pickled bytes are
     never in memory beside the parse."""
     partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    with partial.open("wb") as file:
-        try:
-            _CompactPickler(file).dump(entry)
-        except RecursionError:
-            # A reference cycle through objects written compactly: each object is made from its
-            # values, so one in a cycle would need itself first (the IR and the trees have
-            # none). Written as pickle does, which makes an object before its values.
-            file.seek(0)
-            file.truncate()
-            pickle.dump(entry, file, protocol=pickle.HIGHEST_PROTOCOL)
-    partial.replace(path)
+    try:
+        with partial.open("wb") as file:
+            try:
+                _CompactPickler(file).dump(entry)
+            except RecursionError:
+                # A reference cycle through objects written compactly: each object is made from
+                # its values, so one in a cycle would need itself first (the IR and the trees
+                # have none). Written as pickle does, which makes an object before its values.
+                file.seek(0)
+                file.truncate()
+                pickle.dump(entry, file, protocol=pickle.HIGHEST_PROTOCOL)
+        partial.replace(path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            partial.unlink()
+        raise
 
 
 @dataclass(frozen=True, slots=True)
