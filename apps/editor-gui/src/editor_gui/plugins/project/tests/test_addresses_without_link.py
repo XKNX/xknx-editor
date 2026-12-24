@@ -96,6 +96,27 @@ def test_it_follows_the_links(user: TreeUser) -> None:
     assert S.GA_ALL_LINKED in user.texts
 
 
+def test_it_says_that_other_programs_may_use_them(user: TreeUser) -> None:
+    hint = S.GA_WITHOUT_LINK_HINT
+    user.frames(2)
+    assert hint not in user.texts
+    user.press(_SWITCH)
+    # Also when the text filter hides all of them, and without pointing at anything.
+    for text in ("", "nothing"):
+        user.filter("group addresses", text)
+        assert hint in user.texts
+    user.filter("group addresses", "")
+    for index, name in enumerate(("One", "Three", "Four")):
+        _link(user, name, index + 1)
+    user.frames(2)
+    assert hint not in user.texts
+    user.project.undo()
+    user.frames(2)
+    assert hint in user.texts
+    user.press(_SWITCH)
+    assert hint not in user.texts
+
+
 def test_it_works_together_with_the_text(user: TreeUser) -> None:
     user.press(_SWITCH)
     for name in ("Two", "Four"):

@@ -496,3 +496,27 @@ msgstr "Ei lähetetty: joukossa on suojattu ryhmäosoite (Asetukset > Yhteys)"
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Suojattu ryhmäosoite: siihen ei lähetetä mitään (Asetukset > Yhteys)"
+
+msgid "Only Group Address {address}"
+msgstr "Vain ryhmäosoite {address}"
+
+msgid "Only Device {address}"
+msgstr "Vain laite {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Piilota ryhmäosoite {address}"
+
+msgid "Hide Device {address}"
+msgstr "Piilota laite {address}"
+
+msgid "Only: {address}"
+msgstr "Vain: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Piilotettu: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Poista tämä suodatin napsauttamalla"
+
+msgid "Remove Address Filters"
+msgstr "Poista osoitesuodattimet"

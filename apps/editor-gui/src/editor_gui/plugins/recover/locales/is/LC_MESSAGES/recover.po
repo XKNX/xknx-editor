@@ -332,3 +332,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "%(count)d tæki var bætt við án þeirra hluta sem ekki tókst að lesa; þeir eru taldir upp í dálkinum „Niðurstaða“."
 msgstr[1] "%(count)d tækjum var bætt við án þeirra hluta sem ekki tókst að lesa; þeir eru taldir upp í dálkinum „Niðurstaða“."
+
+msgid "Name"
+msgstr "Heiti"
+
+msgid "Note"
+msgstr "Athugasemd"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Tæki sem svöruðu ekki (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Þessi tæki eru í verkefninu en ekkert svaraði á vistföngum þeirra. Mögulegar ástæður: ekkert rafmagn, ekki tengt við brautina, annað vistfang en í verkefninu eða tengi á milli sem sendir skeytin ekki áfram."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Samkvæmt verkefninu aldrei forritað með þessu vistfangi: það getur ekki svarað þar enn"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Tæki sem ekki tókst að lesa (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Tæki brást við á þessum vistföngum en ekki tókst að lesa gögn þess."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Aðeins var leitað á hluta sviðsins. Ekkert er vitað um hin vistföngin."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Tengingin við viðmótið rofnaði meðan á leitinni stóð. Vistföng sem svöruðu ekki eftir það eru ekki sýnd."

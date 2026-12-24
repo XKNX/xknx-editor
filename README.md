@@ -172,7 +172,8 @@ project whose group-address tree mirrors the export.
 <img src="docs/images/import-export.png" alt="Import and export" width="700">
 
 **Product catalog** — import product files into a searchable catalog of manufacturers, hardware, and
-applications, independent of any project, and drag entries in as new devices. You can also browse the
+applications, independent of any project, and add entries to the project as new devices, several of one
+kind at once if needed. The products of imported projects are in it too. You can also browse the
 online catalog, cached locally for offline use.
 
 The **Alternative** tab searches [KNX Product Search Database](https://reko.x3muha.de)
@@ -189,7 +190,7 @@ address, also behind a TP/RF media coupler, with KNX RF Multi and with KNX Data 
 KNX IP device's routing multicast address and backbone key), also through couplers that block
 traffic as Security Proxy, which it opens for that time. A read-only **preflight**
 and **Test Programming** read the device back and show the exact changes, by setting, link and byte, before anything is
-written. **Switch Programming LED On** shows which of several devices in the distribution board is the one selected. Longer timeouts in Settings > Connection let it work over slow connections such as a remote tunnel or a VPN. Configured Connections keep interfaces entered by their address, also in other networks, to connect through and to set as a project's Bus Connection; with Use the Project's Bus Connection, each project connects through the Bus Connection of its backbone line. Vendor-independent by design. On its first start, the editor asks before it connects to the bus. The USB Interface dialog can also run a KNXnet/IP server so other tools use the USB interface as a KNXnet/IP interface (USB to IP bridge, off unless turned on).
+written. **Programming Mode** lights the programming LED of the selected device, which shows which one it is in the distribution board. Longer timeouts in Settings > Connection let it work over slow connections such as a remote tunnel or a VPN. Configured Connections keep interfaces entered by their address, also in other networks, to connect through and to set as a project's Bus Connection; with Use the Project's Bus Connection, each project connects through the Bus Connection of its backbone line. Vendor-independent by design. On its first start, the editor asks before it connects to the bus. The USB Interface dialog can also run a KNXnet/IP server so other tools use the USB interface as a KNXnet/IP interface (USB to IP bridge, off unless turned on).
 
 <img src="docs/images/programming.png" alt="Programming and preflight" width="384">
 
@@ -250,7 +251,8 @@ false missing-source finding.
 ![Cockpit and health checks](docs/images/cockpit.png)
 
 **Bus monitors and logs** — record and inspect bus traffic in the Group Monitor, Bus Monitor and Bus
-Activity alongside a filterable application log;
+Activity alongside a filterable application log; a right click on a telegram shows only its group
+address or device, or hides it;
 with a project open, values are shown with the group address' name and decoded type, KNX Data Secure
 telegrams are decrypted, and a value written to or read from a secured group address is sent by a
 securely commissioned device that sends on it.
@@ -271,6 +273,7 @@ arrow of a device lists its group objects under their channels.
 
 **Recover from the bus** — reconstruct an installation without a project file by scanning an address
 range and reading each device back read-only, then adding it to the project.
+With a project open, the scan also names its devices that did not answer.
 Missing applications are also searched for in the alternative catalog. Uncertain values are
 marked, and a read-only verify diffs the result against the device. Settings
 a device keeps no copy of are searched for; a device whose result still differs from what was read

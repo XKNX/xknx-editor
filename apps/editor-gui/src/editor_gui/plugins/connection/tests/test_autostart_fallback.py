@@ -238,6 +238,7 @@ def _choose_gateway(plugin: Any, source: str) -> None:
         plugin._api.connection.busy_operation = None
         plugin._api.project = SimpleNamespace(
             is_open=True,
+            loading=False,
             generation=1,
             revision=1,
             backbone_bus_connection=lambda: (

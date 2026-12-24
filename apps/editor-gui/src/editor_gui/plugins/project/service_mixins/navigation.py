@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.concurrency import io_guarded
 from editor_gui.device import (
     Device,
 )
@@ -49,6 +50,8 @@ class _NavigationState:
     requested_object: "ObjectRequest | None" = None
     focus_editor_requested: bool = False
     focus_group_addresses_requested: bool = False
+    requested_building_element: tuple[str, int] | None = None
+    focus_buildings_requested: bool = False
     focus_bus_diagram_requested: bool = False
     bus_diagram_request: tuple[int, str] | None = None
     focus_catalog_requested: bool = False
@@ -102,26 +105,39 @@ class NavigationMixin(Declared):
         del self._dynui_lru[self._dynui_keep :]
 
     def _note_dynamic_ui_use(self, device: Device) -> None:
-        self._dynui_used[device.node_id] = device
+        # By the object: a device built again may be used after the one it replaced.
+        self._dynui_used[id(device)] = device
+
+    def _forget_replaced(self, device: Device) -> None:
+        """Keep nothing of a device that was built again: many edits in one frame (an MCP batch)
+        would else keep an evaluation each until the next one."""
+        device.dynamic_ui_used = None
+        self._dynui_used.pop(id(device), None)
+        self._dynui_idle.pop(id(device), None)
+        device.release_dynamic_ui()
 
     def release_unused_dynamic_ui(self) -> None:
         """Release the evaluated parameters of the devices outside the selection and its last
         viewed devices that nothing used in a whole frame (call once per frame, on the UI thread).
         Whatever reads a device's parameters outside the selection (MCP, a check, another panel)
         keeps them as long as it uses them every frame, like a panel showing the device; after
-        that the next use evaluates them again (see Device.release_dynamic_ui)."""
+        that the next use evaluates them again (see Device.release_dynamic_ui). A device nobody
+        asks to show any more is not loaded in the background any more either."""
+        self._device_loader.end_frame()
         used, self._dynui_used = self._dynui_used, {}
         # A background job (a download evaluating a device) may still note a use in the dict
         # just taken: work on a copy, so it never changes size while it is iterated.
-        used_items = list(used.items())
-        used_ids = {node_id for node_id, _device in used_items}
+        idle = dict(list(used.items()))
         keep = {*self._dynui_lru, *self._selected_node_ids}
-        for node_id, device in self._dynui_idle.items():
-            if node_id not in used_ids and node_id not in keep:
+        unused = [d for key, d in list(self._dynui_idle.items()) if key not in idle]
+        current = {id(d) for d in self._devices_cache or ()} if unused else set[int]()
+        for device in unused:
+            if device.node_id in keep and id(device) in current:
+                # Selected: released once it is not any more.
+                idle[id(device)] = device
+            else:
                 device.release_dynamic_ui()
-        self._dynui_idle = {
-            node_id: device for node_id, device in used_items if node_id not in keep
-        }
+        self._dynui_idle = idle
 
     @property
     def selected_node_ids(self) -> set[int]:
@@ -192,6 +208,28 @@ class NavigationMixin(Declared):
         """One-shot: whether the Group Addresses tab was asked to focus, then cleared."""
         requested = self._navigation.focus_group_addresses_requested
         self._navigation.focus_group_addresses_requested = False
+        return requested
+
+    def request_building_element(self, kind: str, element_id: int) -> None:
+        """Ask the Buildings panel to show and select a building part (``kind`` "space") or a
+        function ("function")."""
+        self._navigation.requested_building_element = (kind, element_id)
+
+    def take_requested_building_element(self) -> tuple[str, int] | None:
+        """One-shot: the kind and id of the element the Buildings panel was asked to select, then
+        cleared."""
+        requested = self._navigation.requested_building_element
+        self._navigation.requested_building_element = None
+        return requested
+
+    def focus_buildings(self) -> None:
+        """Ask the Buildings tab to come to the front."""
+        self._navigation.focus_buildings_requested = True
+
+    def take_focus_buildings(self) -> bool:
+        """One-shot: whether the Buildings tab was asked to focus, then cleared."""
+        requested = self._navigation.focus_buildings_requested
+        self._navigation.focus_buildings_requested = False
         return requested
 
     def show_in_bus_diagram(self, node_id: int, channel: str = "") -> None:
@@ -367,9 +405,11 @@ class NavigationMixin(Declared):
         function) was selected: the Comment panel shows its comment."""
         self._comment_target = (kind, element_id)
 
+    @io_guarded(lambda: None)
     def comment(self, kind: str, element_id: int, field: str = "comment") -> str | None:
         """An element's comment (RTF as stored) or a device's installation hints (``field``
-        "installation_hints"); None when the element does not exist (any more)."""
+        "installation_hints"); None when the element does not exist (any more), and while another
+        thread holds the project."""
         if self._pid is None:
             return None
         key = (kind, element_id, field)

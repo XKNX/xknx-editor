@@ -488,3 +488,27 @@ msgstr "送信されませんでした: 保護されたグループアドレス�
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "保護されたグループアドレス: 何も送信されません (設定 > 接続)"
+
+msgid "Only Group Address {address}"
+msgstr "グループ・アドレス {address} のみ"
+
+msgid "Only Device {address}"
+msgstr "デバイス {address} のみ"
+
+msgid "Hide Group Address {address}"
+msgstr "グループ・アドレス {address} を非表示"
+
+msgid "Hide Device {address}"
+msgstr "デバイス {address} を非表示"
+
+msgid "Only: {address}"
+msgstr "のみ: {address}"
+
+msgid "Hidden: {address}"
+msgstr "非表示: {address}"
+
+msgid "Click to remove this filter"
+msgstr "クリックするとこのフィルターを解除します"
+
+msgid "Remove Address Filters"
+msgstr "アドレスフィルターを解除"

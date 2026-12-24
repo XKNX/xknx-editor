@@ -348,3 +348,30 @@ msgstr "(nenabízeno ke stažení)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Online katalog tento produkt nenabízí ke stažení na žádném trhu. Místo toho načtěte soubor .knxprod výrobce pomocí {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Počet"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Přidává se {count} zařízení…"
+msgstr[1] "Přidávají se {count} zařízení…"
+msgstr[2] "Přidává se {count} zařízení…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "Přidáno {count} zařízení: {name}"
+msgstr[1] "Přidána {count} zařízení: {name}"
+msgstr[2] "Přidáno {count} zařízení: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "Přidáno {added} z {count} zařízení: {name}."
+msgstr[1] "Přidáno {added} z {count} zařízení: {name}."
+msgstr[2] "Přidáno {added} z {count} zařízení: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "Linie už nemá žádnou volnou individuální adresu."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Certifikát každého zařízení bude vyžádán při jeho nahrávání."

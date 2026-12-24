@@ -65,6 +65,7 @@ from editor_gui.widgets.description import (
     description_icon,
     description_icon_width,
     render_description,
+    row_details_wanted,
     secure_icon,
     secure_icon_width,
     shows_description_icon,
@@ -567,7 +568,8 @@ class GroupAddressesPanel:
 
     def _render_filter(self) -> None:
         """The filter, and beside it (below it in a narrow panel) the switch that leaves only the
-        group addresses without a link, with their number while it is on."""
+        group addresses without a link, with their number while it is on. What the editor cannot
+        know about these is said below."""
         label = S.GA_ONLY_WITHOUT_LINK
         if self._only_without_link:
             label += f" ({len(self._without_link)})"
@@ -587,6 +589,8 @@ class GroupAddressesPanel:
         )
         if changed and self._only_without_link:
             self._read_tree()
+        if self._only_without_link and self._without_link:
+            imgui.text_wrapped(S.GA_WITHOUT_LINK_HINT)
 
     def _read_tree(self) -> "tuple[list[GroupRangeInfo], bool]":
         """The tree, and whether it is the project's: another thread may hold that. What is gone
@@ -962,7 +966,7 @@ class GroupAddressesPanel:
             clicked = row_selectable(
                 f"{name}##ga{ga.id}", selected, imgui.SelectableFlags_.allow_overlap
             )[0]
-            hovered = imgui.is_item_hovered()
+            hovered = row_details_wanted()
             if imgui.is_item_active():
                 self._held_ga_id = ga.id
             if clicked or keyboard_moved_here():

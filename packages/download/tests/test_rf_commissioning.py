@@ -24,6 +24,7 @@ from xknxeditor.download.errors import (
     AddressInUseError,
     OtherDeviceInProgrammingMode,
     ProgrammingModeError,
+    RestartUnconfirmed,
     SerialNumberNotFoundError,
     SerialNumberNotReadable,
 )
@@ -333,9 +334,9 @@ def _commissioning_bus(
 
     async def fake_verify(
         xknx: XKNX, address: IndividualAddress, security: object
-    ) -> bytes:
+    ) -> tuple[bytes, RestartUnconfirmed]:
         calls.append(("verify", (address, security)))
-        return _SERIAL
+        return _SERIAL, RestartUnconfirmed(address)
 
     @contextlib.asynccontextmanager
     async def fake_routing(
@@ -485,6 +486,7 @@ async def test_a_secured_rf_overwrite(monkeypatch: pytest.MonkeyPatch) -> None:
     current = IndividualAddress("1.2.9")
     calls = _commissioning_bus(monkeypatch)
     security, current_security = _Security(), _Security()
+    doubts: list[object] = []
     serial = await commissioning.download_individual_address(
         cast("XKNX", None),
         _NEW,
@@ -492,8 +494,10 @@ async def test_a_secured_rf_overwrite(monkeypatch: pytest.MonkeyPatch) -> None:
         security=cast(Any, security),
         current_security=cast(Any, current_security),
         domain_address=DOMAIN_ADDRESS,
+        restart_doubt=doubts.append,
     )
     assert serial == _SERIAL
+    assert [type(doubt) for doubt in doubts] == [RestartUnconfirmed]
     # a device in Security Mode takes its new addresses only secured, by serial number
     assert _without_routing(calls) == [
         ("read serial", (current, current_security)),

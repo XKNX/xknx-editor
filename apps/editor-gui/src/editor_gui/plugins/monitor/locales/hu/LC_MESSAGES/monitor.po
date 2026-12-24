@@ -499,3 +499,27 @@ msgstr "Nincs elküldve: védett csoportcím van köztük (Beállítások > Kapc
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Védett csoportcím: semmit nem küld rá (Beállítások > Kapcsolat)"
+
+msgid "Only Group Address {address}"
+msgstr "Csak a(z) {address} csoportcím"
+
+msgid "Only Device {address}"
+msgstr "Csak a(z) {address} készülék"
+
+msgid "Hide Group Address {address}"
+msgstr "A(z) {address} csoportcím elrejtése"
+
+msgid "Hide Device {address}"
+msgstr "A(z) {address} készülék elrejtése"
+
+msgid "Only: {address}"
+msgstr "Csak: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Rejtett: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Kattintson a szűrő eltávolításához"
+
+msgid "Remove Address Filters"
+msgstr "Címszűrők eltávolítása"

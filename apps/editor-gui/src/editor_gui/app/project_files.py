@@ -149,15 +149,30 @@ class ProjectFilesMixin(Declared):
         )
         self._log.debug("project file dialog opened")
 
-    def _maybe_consent_then(self, home: str, action: Callable[[], None]) -> None:
-        """Run ``action`` now, or — if ``home`` is a location SQLite can't use (network share) —
-        ask the user first and run it only on consent. The mirroring itself happens in the facade."""
-        if self._project_service.location_needs_local_copy(Path(home)):
-            self._network_consent_home = home
-            self._network_consent_action = action
-            self._network_consent_requested = True
-        else:
+    def _maybe_consent_then(
+        self,
+        home: str,
+        action: Callable[[], None],
+        choose_again: Callable[[], None] | None = None,
+    ) -> None:
+        """Run ``action`` now, or, if ``home`` is a location SQLite can't use (network share), ask
+        the user first and run it only on consent. The mirroring itself happens in the facade.
+        ``choose_again`` asks where to put a new project: offered instead of ``action`` when the
+        folder cannot be written."""
+        service, path = self._project_service, Path(home)
+        if not service.location_needs_local_copy(path):
             action()
+            return
+        title = S.NETWORK_CONSENT_TITLE
+        text = S.NETWORK_CONSENT_PROMPT.format(home=home)
+        button = S.NETWORK_CONSENT_USE_LOCAL
+        if notice := service.unwritable_notice(path):
+            title, text = S.FOLDER_NOT_WRITABLE_TITLE, notice
+            if choose_again is not None:
+                text = S.FOLDER_NOT_WRITABLE.format(folder=path.parent)
+                button, action = S.URL_PROMPT_BROWSE_FOLDER, choose_again
+        self._network_consent = (title, text, button, action)
+        self._network_consent_requested = True
 
     def _maybe_overwrite_then(
         self,
@@ -222,26 +237,24 @@ class ProjectFilesMixin(Declared):
         end_dialog()
 
     def _render_network_consent_modal(self) -> None:
-        if self._network_consent_requested:
-            imgui.open_popup(S.NETWORK_CONSENT_TITLE)
-            self._network_consent_requested = False
-        if not begin_dialog(S.NETWORK_CONSENT_TITLE, width=460.0):
+        if self._network_consent is None:
             return
-        imgui.text_wrapped(
-            S.NETWORK_CONSENT_PROMPT.format(home=self._network_consent_home or "")
-        )
-        clicked = dialog_buttons(S.NETWORK_CONSENT_USE_LOCAL, S.BTN_CANCEL)
-        use_local, cancel = clicked == 0, clicked == 1
-        if use_local:
-            action = self._network_consent_action
-            self._network_consent_action = None
+        title, text, button, action = self._network_consent
+        title = f"{title}###network-consent"
+        if self._network_consent_requested:
+            imgui.open_popup(title)
+            self._network_consent_requested = False
+        if not begin_dialog(title, width=460.0):
+            return
+        imgui.text_wrapped(text)
+        clicked = dialog_buttons(button, S.BTN_CANCEL)
+        if clicked is not None:
+            self._network_consent = None
             imgui.close_current_popup()
-            if action is not None:
-                action()
-        elif cancel:
-            self._network_consent_action = None
+        if clicked == 0:
+            action()
+        elif clicked == 1:
             self._clear_import_prompt()  # harmless when opening (import fields are None)
-            imgui.close_current_popup()
         end_dialog()
 
     def _render_new_project_modal(self) -> None:
@@ -280,15 +293,19 @@ class ProjectFilesMixin(Declared):
         end_dialog()
 
     def _do_new_project(self, path: str) -> None:
-        name = self._new_project_name.strip() or None
-        self._project_service.new(
-            Path(path),
-            name=name,
-            group_address_style=self._new_project_style,
-            building_name=name,
-        )
-        self._add_recent(path)
-        self._log.info("project created", path=path)
+        def create() -> None:
+            name = self._new_project_name.strip() or None
+            self._project_service.new(
+                Path(path),
+                name=name,
+                group_address_style=self._new_project_style,
+                building_name=name,
+            )
+            self._add_recent(path)
+            self._log.info("project created", path=path)
+
+        # A network location asks for consent (work on a local copy) before it is created.
+        self._maybe_consent_then(path, create, self._open_new_project_save_dialog)
 
     def _do_save_as(self, path: str, session: int) -> None:
         """Save the project of ``session`` to ``path``, not one opened since the file was asked
@@ -503,8 +520,11 @@ class ProjectFilesMixin(Declared):
                     )
                 self._prepare_views()
                 self._add_recent(path)
-                if self._project_service.mirroring_active:
-                    self._mirror_notice = str(self._project_service.mirror_home)
+                service = self._project_service
+                if service.mirroring_active and not service.unwritable_notice(
+                    Path(path)
+                ):
+                    self._mirror_notice = str(service.mirror_home)
                 self._read_only_notice = self._project_service.read_only_notice
                 self._require_password_if_secure()
             except ProjectPasswordRequired:
@@ -750,10 +770,32 @@ class ProjectFilesMixin(Declared):
         end_dialog()
 
     def _undo(self) -> None:
-        self._project_service.undo()
+        self._after_tasks(self._project_service.undo)
 
     def _redo(self) -> None:
-        self._project_service.redo()
+        self._after_tasks(self._project_service.redo)
+
+    def _after_tasks(self, step: "Callable[[], object]") -> None:
+        """Run ``step`` of the history after the tasks that run or wait, in the order the user
+        asked for them. In the middle of a paste on the worker it would write to the project from
+        two threads, and take back a part of the paste."""
+        session = self._project_service.download_generation
+
+        def run() -> None:
+            # Not in a project opened meanwhile.
+            if self._project_service.download_generation == session:
+                step()
+
+        if self._short_tasks:
+            self._short_tasks.append((self._short_tasks[-1][0], run))
+        elif (
+            self._bg_thread is not None
+            or self._import_thread is not None
+            or self._bg_followups
+        ):
+            self._after_bg(run)
+        else:
+            step()
 
     def _can_undo(self) -> bool:
         return self._project_service.is_open and self._project_service.can_undo()

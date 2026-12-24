@@ -496,3 +496,27 @@ msgstr "Gönderilmedi: aralarında korumalı bir grup adresi var (Ayarlar > Bağ
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Korumalı grup adresi: ona hiçbir şey gönderilmez (Ayarlar > Bağlantı)"
+
+msgid "Only Group Address {address}"
+msgstr "Yalnızca {address} Grup Adresi"
+
+msgid "Only Device {address}"
+msgstr "Yalnızca {address} Cihazı"
+
+msgid "Hide Group Address {address}"
+msgstr "{address} Grup Adresini Gizle"
+
+msgid "Hide Device {address}"
+msgstr "{address} Cihazını Gizle"
+
+msgid "Only: {address}"
+msgstr "Yalnızca: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Gizli: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Bu filtreyi kaldırmak için tıklayın"
+
+msgid "Remove Address Filters"
+msgstr "Adres Filtrelerini Kaldır"

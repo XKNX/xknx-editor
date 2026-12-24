@@ -1086,6 +1086,9 @@ msgstr "Producătorul configurează acest dispozitiv cu propriul dialog de plugi
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Producătorul programează acest dispozitiv cu propriul plugin; aici se folosește programarea standard."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Producătorul programează acest dispozitiv cu propriul plugin, care poate scrie în el mai mult decât programarea standard. Programarea standard este suficientă numai dacă dispozitivul a fost deja programat cu plugin-ul și nu a mai fost dezinstalat de atunci."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Producătorul gestionează o parte din datele acestui dispozitiv cu propriul plugin, care nu este disponibil aici."
 
@@ -1202,6 +1205,12 @@ msgstr "Numele canalelor ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Actualizarea programului de aplicație a eșuat"
+
+msgid "Pasting…"
+msgstr "Se lipește…"
+
+msgid "Duplicating the device…"
+msgstr "Se duplică dispozitivul…"
 
 msgid "Updating the application program…"
 msgstr "Se actualizează programul de aplicație…"
@@ -6081,6 +6090,15 @@ msgstr "Resetarea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele disp
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Repornirea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul. Dacă dispozitivul nu a repornit, folosiți „{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Repornirea a fost trimisă, dar conexiunea a fost perturbată. Verificați dacă dispozitivul a repornit și, dacă nu, reporniți-l din nou."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operația este finalizată, dar conexiunea a fost perturbată la repornirea dispozitivului. Verificați dacă dispozitivul a repornit. Dacă nu, folosiți „{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operația este finalizată, dar dispozitivul nu a executat repornirea și funcționează în continuare ca înainte. Folosiți „{button}”. Dacă nu ajută, deconectați dispozitivul de la magistrală pentru un moment."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Dispozitivul a refuzat resetarea (cod de eroare {code})."
 
@@ -6105,6 +6123,9 @@ msgstr "Copia locală a editorului pentru {home} este deteriorată, așa că a f
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nu poate fi accesat. În schimb a fost deschisă copia locală a editorului."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editorul nu poate scrie în folderul {path}, deci poate lucra doar pe o copie locală a proiectului. Modificările dumneavoastră rămân în această copie până când se va putea scrie în folder. Pentru a salva proiectul în altă parte, folosiți {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Proiectul nu a putut fi scris în {home}: {error}\nModificările dumneavoastră sunt păstrate în copia locală a editorului. Pentru a încerca din nou, deschideți proiectul și închideți-l."
 
@@ -6117,20 +6138,14 @@ msgstr "Legate: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Perechile care au deja o adresă de grup comună sunt omise, dacă nu introduceți una nouă."
 
-msgid "Switch Programming LED On"
-msgstr "Aprinde LED-ul de programare"
+msgid "Switch Programming Mode On"
+msgstr "Activează modul de programare"
 
-msgid "Switch Programming LED Off"
-msgstr "Stinge LED-ul de programare"
+msgid "Switch Programming Mode Off"
+msgstr "Dezactivează modul de programare"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Arată care dintre mai multe dispozitive este acesta. Cât timp LED-ul de programare este aprins, dispozitivul este în modul de programare. LED-ul se stinge singur după 10 minute, înaintea unei descărcări și când vă deconectați, închideți proiectul sau ieșiți."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Mai întâi se stinge LED-ul de programare al dispozitivului {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "LED-ul de programare este aprins și se stinge în {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Dispozitivul este în modul de programare, iar LED-ul său de programare este aprins. Se încheie în {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă este încă aprins, dispozitivul poate prelua următoarea adresă fizică atribuită. Verificați LED-ul de pe dispozitiv."
@@ -6140,12 +6155,6 @@ msgstr "LED-ul de programare al dispozitivului {device} este aprins și nu a put
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED-ul de programare al dispozitivului {address} nu poate fi comutat de aici: editorul nu știe cum se face la acest tip de dispozitiv ({mask}). Apăsați în schimb butonul de programare de pe dispozitiv."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nu este posibil cât timp o operație pe magistrală rulează sau așteaptă"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "„Blocare scrieri pe magistrală” este activată (Setări > Conexiune)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nu a confirmat că LED-ul său de programare este stins și poate prelua adresa destinată altui dispozitiv. Verificați LED-ul de pe dispozitiv, apoi încercați din nou."
@@ -6354,6 +6363,9 @@ msgstr "Adresa {address} a fost scrisă, dar acolo nu este accesibil niciun disp
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Dispozitivul a primit adresa {address}, dar nu a mai răspuns după repornire. Nimic din aplicația sa nu a fost scris. Porniți din nou programarea când dispozitivul funcționează."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Dispozitivul cu adresa {address} nu a executat repornirea și funcționează în continuare ca înainte. Porniți din nou operația. Dacă eșuează iar, deconectați dispozitivul de la magistrală pentru un moment."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Dispozitivul cu adresa {address} nu mai răspunde. Porniți din nou operația."
 
@@ -6455,6 +6467,9 @@ msgstr[2] "{count} dintre ele sunt folosite în altă parte, de exemplu de Home 
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Conexiunea cu interfața s-a întrerupt. Restabiliți-o și încercați din nou."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Editorul cunoaște doar ce se află în proiect. Un alt program, de exemplu o vizualizare, poate folosi în continuare una dintre aceste adrese."
 
 msgid "Turn on flag {flag} of {count} group object"
 msgid_plural "Turn on flag {flag} of {count} group objects"

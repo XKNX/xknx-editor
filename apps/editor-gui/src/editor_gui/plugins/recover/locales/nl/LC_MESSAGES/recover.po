@@ -332,3 +332,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "%(count)d apparaat is toegevoegd zonder de delen die niet konden worden gelezen; ze staan in de kolom 'Resultaat'."
 msgstr[1] "%(count)d apparaten zijn toegevoegd zonder de delen die niet konden worden gelezen; ze staan in de kolom 'Resultaat'."
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Note"
+msgstr "Opmerking"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Apparaten die niet hebben geantwoord (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Het project bevat deze apparaten, maar op hun adressen antwoordde niets. Mogelijke redenen: geen spanning, niet op de bus aangesloten, een ander adres dan in het project of een tussenliggende koppelaar die de telegrammen niet doorgeeft."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Volgens het project nooit met dit adres geprogrammeerd: het kan daar nog niet antwoorden"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Apparaten die niet konden worden gelezen (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Op deze adressen reageerde een apparaat, maar de gegevens ervan konden niet worden gelezen."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Slechts een deel van het bereik is doorzocht. Over de andere adressen is niets bekend."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "De verbinding met de interface werd tijdens het zoeken onderbroken. Adressen die vanaf dat moment niet antwoordden, worden niet vermeld."

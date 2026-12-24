@@ -1003,6 +1003,12 @@ msgstr "更新应用程序版本"
 msgid "Update"
 msgstr "更新"
 
+msgid "Pasting…"
+msgstr "正在粘贴…"
+
+msgid "Duplicating the device…"
+msgstr "正在创建设备副本…"
+
 msgid "Updating the application program…"
 msgstr "正在更新应用程序…"
 
@@ -1601,6 +1607,9 @@ msgstr "厂家使用其自有的插件对话框配置此设备；在该对话框
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "厂家使用其自有的插件对此设备编程；此处使用标准下载。"
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "厂家使用其自有的插件对此设备编程，该插件写入设备的内容可能多于标准下载。仅当设备已用该插件编程过且此后未被卸载时，标准下载才足够。"
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "厂家使用其自有的插件管理此设备的部分数据，而此处没有该插件。"
@@ -5919,6 +5928,15 @@ msgstr "复位已发送，但设备未确认。有些设备会忽略此命令，
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "重启已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。如果设备没有重启，请使用“{button}”。"
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "重新启动命令已发送，但连接受到干扰。请检查设备是否已重新启动，如果没有，请再次重新启动。"
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "操作已完成，但在重新启动设备时连接受到干扰。请检查设备是否已重新启动。如果没有，请使用“{button}”。"
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "操作已完成，但设备未执行重新启动，仍像之前一样运行。请使用“{button}”。如果没有帮助，请将设备短暂地从总线上断开。"
+
 msgid "The device refused the reset (error code {code})."
 msgstr "设备拒绝了复位（错误代码 {code}）。"
 
@@ -5943,6 +5961,9 @@ msgstr "编辑器的 {home} 本地副本已损坏，因此打开了网络驱动�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "无法访问 {home}。已改为打开编辑器的本地副本。"
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "编辑器无法写入文件夹 {path}，因此只能在项目的本地副本上工作。在该文件夹可以写入之前，您的更改会保留在此副本中。要将项目保存到其他位置，请使用 {save_as}。"
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器的本地副本中。要重试，请打开项目然后关闭。"
 
@@ -5955,20 +5976,14 @@ msgstr "已链接：{addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"
 
-msgid "Switch Programming LED On"
-msgstr "打开编程 LED"
+msgid "Switch Programming Mode On"
+msgstr "开启编程模式"
 
-msgid "Switch Programming LED Off"
-msgstr "关闭编程 LED"
+msgid "Switch Programming Mode Off"
+msgstr "关闭编程模式"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "显示多个设备中哪一个是此设备。编程 LED 亮起时，设备处于编程模式。LED 会在 10 分钟后、下载之前，以及断开连接、关闭项目或退出时自动熄灭。"
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "将先关闭 {device} 的编程 LED。"
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "编程 LED 已亮起，将在 {time} 后熄灭。"
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "设备处于编程模式，其编程 LED 已亮起。将在 {time} 后结束。"
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} 未确认其编程 LED 已熄灭。如果它仍然亮着，该设备可能会接收下一个分配的物理地址。请检查设备上的 LED。"
@@ -5978,12 +5993,6 @@ msgstr "{device} 的编程 LED 亮着，无法关闭。该设备会接收本应�
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "无法从此处切换 {address} 的编程 LED：编辑器不知道如何对此类设备 ({mask}) 执行该操作。请改为按下设备上的编程按钮。"
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "总线操作正在运行或等待时无法执行"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "“阻止写入总线”已开启（设置 > 连接）"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} 未确认其编程 LED 已熄灭，可能会接收本应分配给其他设备的地址。请检查设备上的 LED，然后重试。"
@@ -6176,6 +6185,9 @@ msgstr "地址 {address} 已写入，但在该地址无法访问任何设备。�
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "设备已获得地址 {address}，但重新启动后不再应答。其应用程序未写入任何内容。请在设备运行后重新开始下载。"
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "地址为 {address} 的设备未执行重新启动，仍像之前一样运行。请重新开始该操作。如果再次失败，请将设备短暂地从总线上断开。"
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "地址为 {address} 的设备不再应答。请重新开始操作。"
 
@@ -6269,6 +6281,9 @@ msgstr[0] "其中 {count} 个在别处使用，例如被 Home Assistant、隧道
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "与接口的连接已中断。请恢复连接后重试。"
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "编辑器只了解项目中的内容。其他程序（例如可视化软件）可能仍在使用其中某个地址。"
 
 msgid "Turn on flag {flag} of {count} group object"
 msgid_plural "Turn on flag {flag} of {count} group objects"

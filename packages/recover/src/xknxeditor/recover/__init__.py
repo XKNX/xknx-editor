@@ -36,6 +36,8 @@ from .recover import (
 )
 from .scan import (
     DiscoveredDevice,
+    Probe,
+    ProbeOutcome,
     iter_addresses,
     probe_and_identify,
     probe_device,
@@ -66,6 +68,8 @@ __all__ = [
     "DeviceDossier",
     "DiscoveredDevice",
     "LinkWarning",
+    "Probe",
+    "ProbeOutcome",
     "ProductLookup",
     "RawConfiguration",
     "RawGroupCommunication",

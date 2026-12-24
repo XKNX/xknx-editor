@@ -326,3 +326,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "%(count)d enhet ble lagt til uten delene som ikke kunne leses; de står i kolonnen «Resultat»."
 msgstr[1] "%(count)d enheter ble lagt til uten delene som ikke kunne leses; de står i kolonnen «Resultat»."
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Note"
+msgstr "Merknad"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Enheter som ikke svarte (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Prosjektet har disse enhetene, men ingenting svarte på adressene deres. Mulige årsaker: ingen strøm, ikke koblet til bussen, en annen adresse enn i prosjektet eller en kobler imellom som ikke sender telegrammene videre."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Ifølge prosjektet aldri programmert med denne adressen: den kan ikke svare der ennå"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Enheter som ikke kunne leses (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "En enhet reagerte på disse adressene, men dataene kunne ikke leses."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Bare en del av området ble skannet. Ingenting er kjent om de andre adressene."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Forbindelsen til grensesnittet ble brutt under skanningen. Adresser som ikke svarte fra da av, vises ikke."

@@ -1082,6 +1082,9 @@ msgstr "Framleiðandinn stillir þetta tæki með eigin viðbótarglugga; stilli
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Framleiðandinn forritar þetta tæki með eigin viðbót; hér er notuð hefðbundin niðurhleðsla."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Framleiðandinn forritar þetta tæki með eigin viðbót, sem getur skrifað meira í það en hefðbundin niðurhleðsla. Hefðbundin niðurhleðsla nægir aðeins ef tækið hefur þegar verið forritað með viðbótinni og hefur ekki verið afhlaðið síðan."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Framleiðandinn geymir hluta af gögnum þessa tækis með eigin viðbót, sem er ekki tiltæk hér."
 
@@ -1198,6 +1201,12 @@ msgstr "Heiti rása ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Ekki tókst að uppfæra verkforritið"
+
+msgid "Pasting…"
+msgstr "Lími…"
+
+msgid "Duplicating the device…"
+msgstr "Tvöfalda tækið…"
 
 msgid "Updating the application program…"
 msgstr "Uppfærir verkforritið…"
@@ -6015,6 +6024,15 @@ msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki huns
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Endurræsingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið. Ef tækið endurræsti sig ekki skaltu nota „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Endurræsingin var send en tengingin truflaðist. Athugaðu hvort tækið endurræsti sig og endurræstu það aftur ef svo er ekki."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Aðgerðinni er lokið en tengingin truflaðist þegar tækið var endurræst. Athugaðu hvort tækið endurræsti sig. Ef ekki skaltu nota „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Aðgerðinni er lokið en tækið endurræsti sig ekki og keyrir áfram eins og áður. Notaðu „{button}“. Ef það hjálpar ekki skaltu aftengja tækið frá bussinum í smástund."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Tækið hafnaði endurstillingunni (villukóði {code})."
 
@@ -6039,6 +6057,9 @@ msgstr "Staðbundið afrit ritilsins af {home} er skemmt og því var skráin á
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Ekki næst í {home}. Staðbundið afrit ritilsins var opnað í staðinn."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Ritillinn getur ekki skrifað í möppuna {path} og getur því aðeins unnið með staðbundið afrit af verkefninu. Breytingarnar þínar verða áfram í þessu afriti þar til hægt er að skrifa í möppuna. Notaðu {save_as} til að vista verkefnið annars staðar."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Ekki tókst að skrifa verkefnið í {home}: {error}\nBreytingarnar þínar eru geymdar í staðbundnu afriti ritilsins. Opnaðu verkefnið og lokaðu því til að reyna aftur."
 
@@ -6051,20 +6072,14 @@ msgstr "Tengt: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pörum sem deila þegar hópvistfangi er sleppt nema þú sláir inn nýtt."
 
-msgid "Switch Programming LED On"
-msgstr "Kveikja á forritunarljósi"
+msgid "Switch Programming Mode On"
+msgstr "Kveikja á forritunarham"
 
-msgid "Switch Programming LED Off"
-msgstr "Slökkva á forritunarljósi"
+msgid "Switch Programming Mode Off"
+msgstr "Slökkva á forritunarham"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Sýnir hvert af nokkrum tækjum þetta er. Meðan kveikt er á forritunarljósinu er tækið í forritunarham. Ljósið slokknar af sjálfu sér eftir 10 mínútur, á undan niðurhali og þegar þú aftengist, lokar verkefninu eða hættir."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Fyrst er slökkt á forritunarljósi tækisins {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Kveikt er á forritunarljósinu og það slokknar eftir {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Tækið er í forritunarham og kveikt er á forritunarljósi þess. Þessu lýkur eftir {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef enn er kveikt á því gæti tækið tekið næsta einstaklingsvistfang sem er úthlutað. Athugaðu ljósið á tækinu."
@@ -6074,12 +6089,6 @@ msgstr "Kveikt er á forritunarljósi tækisins {device} og ekki tókst að slö
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Ekki er hægt að stjórna forritunarljósi {address} héðan: ritillinn veit ekki hvernig það er gert fyrir þessa gerð tækis ({mask}). Ýttu í staðinn á forritunarhnappinn á tækinu."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Ekki hægt meðan aðgerð er í gangi eða í bið á tengibrautinni"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Kveikt er á „Loka á skrif á bus“ (Stillingar > Tenging)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu og gæti tekið vistfangið sem ætlað er öðru tæki. Athugaðu ljósið á tækinu og reyndu aftur."
@@ -6280,6 +6289,9 @@ msgstr "Vistfangið {address} var skrifað en ekkert tæki næst þar. Athugaðu
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Tækið fékk vistfangið {address} en svaraði ekki lengur eftir endurræsinguna. Ekkert af forriti þess var skrifað. Byrjaðu forritunina aftur þegar tækið er komið í gang."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Tækið með vistfangið {address} endurræsti sig ekki og keyrir áfram eins og áður. Byrjaðu aðgerðina aftur. Ef hún mistekst aftur skaltu aftengja tækið frá bussinum í smástund."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Tækið með vistfangið {address} svarar ekki lengur. Byrjaðu aðgerðina aftur."
 
@@ -6377,6 +6389,9 @@ msgstr[1] "{count} þeirra eru notuð annars staðar, til dæmis af Home Assista
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Tengingin við viðmótið rofnaði. Komdu henni aftur á og reyndu aftur."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Ritillinn þekkir aðeins það sem er í verkefninu. Annað forrit, til dæmis skjámyndakerfi, gæti enn notað eitthvert þessara vistfanga."
 
 msgid "Turn on flag {flag} of {count} group object"
 msgid_plural "Turn on flag {flag} of {count} group objects"

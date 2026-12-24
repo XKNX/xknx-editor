@@ -37,6 +37,7 @@ from editor_gui.plugins.connection.write_guard import (
     protected_allows,
     protected_reason,
 )
+from editor_gui.plugins.monitor.address_filter import AddressFilters
 from editor_gui.plugins.monitor.frames import (
     L_DATA_CON,
     L_DATA_IND,
@@ -125,6 +126,8 @@ class Channel:
         self.connection_name = ""
         # The session records another program's telegrams (see MonitorService.on_foreign_cemi).
         self.foreign = False
+        # Which telegrams its table shows; the log has all of them.
+        self.address_filters = AddressFilters()
 
 
 class MonitorService:
@@ -567,8 +570,16 @@ class MonitorService:
         loaded), so a caller can keep what it derives from :meth:`telegrams`."""
         return self.channels[MonitorKind.GROUP].log.state
 
-    def telegrams(self, limit: int = 0) -> list[TelegramRecord]:
-        """The group telegrams of the Group Monitor, oldest first; only the newest ``limit``
+    def clear_address_filters(self) -> None:
+        """Show the telegrams of every address again in all monitors."""
+        for channel in self.channels.values():
+            channel.address_filters = AddressFilters()
+
+    def telegrams(
+        self, limit: int = 0, addresses: AddressFilters | None = None
+    ) -> list[TelegramRecord]:
+        """The group telegrams of the Group Monitor, oldest first; only those that ``addresses``
+        lets pass (not the filters set in the window), and of these only the newest ``limit``
         when ``limit`` is positive."""
         result: list[TelegramRecord] = []
         for record in reversed(self.channels[MonitorKind.GROUP].log.snapshot()):
@@ -576,6 +587,8 @@ class MonitorService:
                 break
             frame = record.frame if record.is_telegram else None
             if frame is None or not frame.group_value or frame.destination is None:
+                continue
+            if addresses is not None and not addresses.passes(frame):
                 continue
             apci = frame.apci
             if isinstance(apci, GroupValueWrite):

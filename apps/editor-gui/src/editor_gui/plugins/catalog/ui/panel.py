@@ -45,6 +45,7 @@ from editor_gui.widgets.flow import (
     checkbox_width,
     fits_beside,
     same_line_if_fits,
+    text_width,
 )
 from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.spinner import loading
@@ -269,9 +270,13 @@ def _same(a: ProductSummary | None, b: ProductSummary) -> bool:
 
 
 def _picker_label_width() -> float:
-    """Where the line and room pickers start, after their labels, one below the other."""
+    """Where the line and room pickers and the number of devices start, after their labels, one
+    below the other."""
     return label_column_width(
-        S.CATALOG_ADD_LINE_LABEL, S.CATALOG_ADD_SPACE_LABEL, minimum=0.0
+        S.CATALOG_ADD_LINE_LABEL,
+        S.CATALOG_ADD_SPACE_LABEL,
+        S.CATALOG_ADD_COUNT_LABEL,
+        minimum=0.0,
     )
 
 
@@ -307,6 +312,10 @@ def _download_failure(error: Exception) -> str:
     return S.ONLINE_FAILED if isinstance(error, OnlineCatalogError) else ""
 
 
+# The most devices "Add Device" adds at once.
+MAX_ADD_COUNT = 100
+
+
 class _Add(NamedTuple):
     """An online product to add to the project once it is downloaded, and where: as chosen at the
     click, whatever is chosen for other products meanwhile."""
@@ -318,6 +327,8 @@ class _Add(NamedTuple):
     space: int | None
     # The project session: only added to that project.
     session: int
+    # How many devices.
+    number: int = 1
 
 
 class CatalogPanel:
@@ -353,6 +364,8 @@ class CatalogPanel:
         set_line: Callable[[int | None], None] = lambda _s: None,
         on_add_to_line: Callable[[ProductSummary, int | None, int | None], None]
         | None = None,
+        on_add_several: Callable[[ProductSummary, int | None, int | None, int], None]
+        | None = None,
         tell_refused: Callable[[str], None] = lambda _text: None,
         get_space: Callable[[], int | None] | None = None,
         set_space: Callable[[int | None], None] | None = None,
@@ -364,7 +377,9 @@ class CatalogPanel:
         id, text); ``get_line`` is the one chosen (None: automatic), ``set_line`` chooses
         one; ``get_space`` and ``set_space`` the same of the room (None: no room; kept by the
         panel when not given). ``on_add_to_line`` adds a product on a line (segment id, None:
-        automatic) into a room (space id or None) right away. ``find_local_product`` gives
+        automatic) into a room (space id or None) right away, ``on_add_several`` several devices
+        of it (their number last; without it there is no field for the number).
+        ``find_local_product`` gives
         the local product an online one (by item id) was imported as, None while it is not in
         the local catalog. A product still downloading is only added in the ``get_session`` it
         was chosen in. Once downloaded, it waits while ``can_add_now`` says that adding would be
@@ -372,6 +387,9 @@ class CatalogPanel:
         self._get_session = get_session
         self._get_lines = get_lines
         self._on_add_to_line = on_add_to_line
+        self._on_add_several = on_add_several
+        # How many devices "Add Device" adds, in both tabs; 1 again after each click on it.
+        self._count = 1
         self._tell_refused = tell_refused
         self._get_line = get_line
         self._set_line = set_line
@@ -629,7 +647,11 @@ class CatalogPanel:
         product selected (grayed out while none is), as a double-click on it does; ``online``:
         of the Online tab, whose product is downloaded first when it is not local yet."""
         line_shown = self._render_line_picker()
-        if self._render_space_picker() or line_shown:
+        pickers_shown = self._render_space_picker() or line_shown
+        if self._on_add_several is not None:
+            self._render_count(pickers_shown)
+            pickers_shown = True
+        if pickers_shown:
             same_line_if_fits(button_width(S.CATALOG_DETAIL_ADD))
         ready = (
             self._selected_online is not None and self._online_selection_shown
@@ -641,10 +663,29 @@ class CatalogPanel:
         imgui.end_disabled()
         if not clicked:
             return
+        count, self._count = self._count, 1
         if online and self._selected_online is not None:
-            self._add_online(self._selected_online)
+            self._add_online(self._selected_online, count=count)
         elif self._selected_product is not None:
-            self._request_add(self._selected_product)
+            self._request_add(self._selected_product, count)
+
+    def _render_count(self, beside: bool) -> None:
+        """How many devices "Add Device" adds, with its label: ``beside`` the pickers when it fits
+        there together with the button, else below them, in their column."""
+        label, width = S.CATALOG_ADD_COUNT_LABEL, px(110.0)
+        gap = imgui.get_style().item_spacing.x
+        together = (
+            text_width(label) + width + button_width(S.CATALOG_DETAIL_ADD) + 2 * gap
+        )
+        in_row = beside and fits_beside(together)
+        if in_row:
+            imgui.same_line()
+        imgui.align_text_to_frame_padding()
+        imgui.text(label)
+        imgui.same_line(0.0 if in_row else _picker_label_width())
+        imgui.set_next_item_width(width)
+        _, count = imgui.input_int("##catalog_add_count", self._count)
+        self._count = max(1, min(count, MAX_ADD_COUNT))
 
     def _render_products(self, listed: _ProductRows) -> None:
         """The rows of ``listed`` that show. The others only take their room, but for the selected
@@ -691,9 +732,13 @@ class CatalogPanel:
             if imgui.is_mouse_double_clicked(0):
                 self._request_add(product)  # double click adds to the project
 
-    def _request_add(self, product: ProductSummary) -> None:
-        """Add ``product`` to the project: on the line and into the room chosen at the top."""
-        self._on_select(product, self._add_space_id)
+    def _request_add(self, product: ProductSummary, count: int = 1) -> None:
+        """Add ``product`` to the project, ``count`` devices: on the line and into the room chosen
+        at the top."""
+        if count > 1 and self._on_add_several is not None:
+            self._on_add_several(product, self._get_line(), self._add_space_id, count)
+        else:
+            self._on_select(product, self._add_space_id)
 
     def _add_to_line(self, product: ProductSummary, segment: int) -> None:
         """Add ``product`` on the line (segment) ``segment``, into the room chosen at the top."""
@@ -1217,10 +1262,12 @@ class CatalogPanel:
                 self._start_download(item.id)
             imgui.end_popup()
 
-    def _add_online(self, item_id: str, segment: int | None = None) -> None:
-        """Add the online product ``item_id`` to the project (on ``segment``, else on the line
-        chosen, into the room chosen): right away when it is in the local catalog, else once it
-        is downloaded."""
+    def _add_online(
+        self, item_id: str, segment: int | None = None, count: int = 1
+    ) -> None:
+        """Add the online product ``item_id`` to the project (on ``segment``, else ``count``
+        devices on the line chosen, into the room chosen): right away when it is in the local
+        catalog, else once it is downloaded."""
         local = (
             self._find_local_product(item_id)
             if self._find_local_product is not None
@@ -1231,10 +1278,10 @@ class CatalogPanel:
                 segment = self._get_line()
             self._start_download(
                 item_id,
-                _Add(item_id, segment, self._add_space_id, self._get_session()),
+                _Add(item_id, segment, self._add_space_id, self._get_session(), count),
             )
         elif segment is None:
-            self._request_add(local)
+            self._request_add(local, count)
         else:
             self._add_to_line(local, segment)
 
@@ -1335,7 +1382,9 @@ class CatalogPanel:
         if local is None:
             self._tell_refused(S.CATALOG_ADD_NO_APP)
             return
-        if self._on_add_to_line is not None:
+        if add.number > 1 and self._on_add_several is not None:
+            self._on_add_several(local, add.segment, add.space, add.number)
+        elif self._on_add_to_line is not None:
             self._on_add_to_line(local, add.segment, add.space)
         else:
             self._on_select(local, add.space)

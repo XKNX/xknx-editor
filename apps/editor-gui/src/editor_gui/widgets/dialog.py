@@ -27,6 +27,9 @@ from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.tree import title_gap
 
 _MIN_BUTTON_WIDTH = 90.0
+# The width of a dialog that asks a question (unscaled pixels): one or two sentences take about two
+# lines. Without a width, wrapped text gets only as wide as the buttons.
+QUESTION_WIDTH = 420.0
 # The frame in which Escape last dismissed a dialog, and Enter last accepted one.
 _escape_frame = [-1]
 _enter_frame = [-1]

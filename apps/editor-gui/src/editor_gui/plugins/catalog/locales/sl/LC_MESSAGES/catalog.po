@@ -360,3 +360,33 @@ msgstr "(ni na voljo za prenos)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Spletni katalog tega izdelka ne ponuja za prenos na nobenem trgu. Namesto tega naložite datoteko .knxprod proizvajalca z {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Število"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Dodajanje {count} naprave…"
+msgstr[1] "Dodajanje {count} naprav…"
+msgstr[2] "Dodajanje {count} naprav…"
+msgstr[3] "Dodajanje {count} naprav…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "{count} naprava dodana: {name}"
+msgstr[1] "{count} napravi dodani: {name}"
+msgstr[2] "{count} naprave dodane: {name}"
+msgstr[3] "{count} naprav dodanih: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "Dodano {added} od {count} naprave: {name}."
+msgstr[1] "Dodano {added} od {count} naprav: {name}."
+msgstr[2] "Dodano {added} od {count} naprav: {name}."
+msgstr[3] "Dodano {added} od {count} naprav: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "Linija nima več prostega fizičnega naslova."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Potrdilo vsake naprave se zahteva ob njenem programiranju."
