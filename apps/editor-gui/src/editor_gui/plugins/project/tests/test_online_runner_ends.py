@@ -36,6 +36,7 @@ from editor_gui.plugins.connection.write_guard import is_bus_write_telegram
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import program_queue
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
@@ -221,6 +222,7 @@ class _Editor:
             start=self.runner.start,
             generation=lambda: self.project.download_generation,
             submit=self.pending.append,
+            error_text=OperationsService.program_error_text,
         )
 
     def add(self, script: str, address: int = 5) -> int:
@@ -405,10 +407,55 @@ def test_a_device_that_does_not_answer_ends_the_operation(
     editor.connection.device.silent = (PropertyValueRead,)
     item = editor.press(node_id)
     editor.finish(item)
-    assert item.state is OperationState.FAILED
-    assert item.message
+    assert (item.state, item.message) == (
+        OperationState.FAILED,
+        S.DEVICE_NOT_RESPONDING,
+    )
+    device = editor.project.find_device_by_node_id(node_id)
+    assert device is not None
+    assert device.param_errors[f"{APP}_B-2"] == S.DEVICE_NOT_RESPONDING
+    # What exactly was not answered is for the log.
+    assert "Timeout while waiting for" in editor.logged()
     editor.connection.device.silent = ()
     _assert_next_runs(editor)
+
+
+def test_a_value_the_device_does_not_take_is_told_as_the_script_gets_it(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The editor's text would tell to download the device, which does not repeat the write.
+    model = editor.connection.device.model
+    monkeypatch.setattr(model, "_store_memory", lambda _address, _data: None)
+    item = editor.run(
+        _handler("online.connect(); online.writeMemory(256, [1, 2], true);")
+    )
+    assert item.state is OperationState.FAILED
+    assert item.message is not None
+    assert item.message.startswith("memory verification failed at 0x0100")
+
+
+def test_a_script_words_a_missing_answer_itself(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 0.05)
+    device = editor.connection.device
+
+    def fall_silent(payload: APCI) -> None:
+        if isinstance(payload, PropertyValueRead) and payload.property_id == 60:
+            device.silent = (PropertyValueRead,)
+
+    device.on_request = fall_silent
+    item = editor.run(
+        _handler(
+            "online.connect();"
+            "try { online.readProperty(1, 60, 0, 1, 1); }"
+            'catch (e) { throw new Error("Not read: " + e.message); }'
+        )
+    )
+    assert item.state is OperationState.FAILED
+    # The script gets the technical text, as before.
+    assert item.message is not None
+    assert item.message.startswith("Not read: Timeout while waiting for")
 
 
 def test_a_lost_connection_ends_the_operation(editor: _Editor) -> None:

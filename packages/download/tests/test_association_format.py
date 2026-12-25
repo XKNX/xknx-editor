@@ -6,14 +6,20 @@ import importlib
 from typing import Any
 
 import pytest
+from xknx.exceptions import ManagementConnectionError
 from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import (
     APCI,
     PropertyDescriptionRead,
     PropertyDescriptionResponse,
+    PropertyValueRead,
 )
 
-from xknxeditor.download.errors import ImageError, VerificationError
+from xknxeditor.download.errors import (
+    ImageError,
+    ManagementAckTimeout,
+    VerificationError,
+)
 from xknxeditor.download.image import DownloadImage, RelativeSegment
 from xknxeditor.download.programmer import PID_TABLE, DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
@@ -262,4 +268,93 @@ async def test_preview_keeps_the_image_format_when_the_device_does_not_tell(
         is image
     )
     assert "cannot tell which association table format 1.1.5 uses" in caplog.text
+    assert manager.closed
+
+
+class _Silent(FakeDevice):
+    """Does not answer any more from a request of the kind ``unanswered`` on."""
+
+    def __init__(self, unanswered: type[APCI]) -> None:
+        super().__init__(object_types={0: 0, 1: 1, 2: 2}, descriptor=0x07B0)
+        self.unanswered = unanswered
+
+    async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+        if isinstance(payload, self.unanswered):
+            raise ManagementAckTimeout("no ACK received")
+        return await super().request(payload, expected)
+
+
+_unanswered = pytest.mark.parametrize(
+    "unanswered", [PropertyValueRead, PropertyDescriptionRead]
+)
+
+
+@_unanswered
+async def test_a_device_that_does_not_answer_is_no_unknown_format(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    unanswered: type[APCI],
+) -> None:
+    manager = _Manager(_Silent(unanswered))
+    monkeypatch.setattr(download_module, "_connection_manager", lambda *_a: manager)
+    with pytest.raises(ManagementAckTimeout, match="no ACK received"):
+        await download_module._device_association_format(  # pyright: ignore[reportPrivateUsage]
+            None,  # type: ignore[arg-type]
+            IndividualAddress("1.1.5"),
+            None,
+            _image(),
+            DownloadScope.APPLICATION,
+        )
+    assert manager.closed
+    # What was being read is in the log.
+    assert "association table format" in caplog.text
+
+
+@_unanswered
+async def test_reading_goes_on_when_the_device_does_not_answer_for_the_format(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    unanswered: type[APCI],
+) -> None:
+    # Reading a device back takes the format from the tables then.
+    programmer = DeviceProgrammer(_Silent(unanswered))
+    assert await programmer.read_association_table_wide() is None
+
+    # A preview keeps the image's.
+    manager = _Manager(_Silent(unanswered))
+    monkeypatch.setattr(download_module, "_connection_manager", lambda *_a: manager)
+    image = _image()
+    assert (
+        await download_module._device_association_format(  # pyright: ignore[reportPrivateUsage]
+            None,  # type: ignore[arg-type]
+            IndividualAddress("1.1.5"),
+            None,
+            image,
+            DownloadScope.GROUP_COMMUNICATION,
+            strict=False,
+        )
+        is image
+    )
+    assert "cannot tell which association table format 1.1.5 uses" in caplog.text
+    assert manager.closed
+
+
+async def test_a_preview_without_a_connection_ends(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Unreachable(_Manager):
+        async def open(self) -> FakeDevice:
+            raise ManagementConnectionError("Error while sending Telegram")
+
+    manager = Unreachable(_device(2))
+    monkeypatch.setattr(download_module, "_connection_manager", lambda *_a: manager)
+    with pytest.raises(ManagementConnectionError, match="Error while sending"):
+        await download_module._device_association_format(  # pyright: ignore[reportPrivateUsage]
+            None,  # type: ignore[arg-type]
+            IndividualAddress("1.1.5"),
+            None,
+            _image(),
+            DownloadScope.GROUP_COMMUNICATION,
+            strict=False,
+        )
     assert manager.closed

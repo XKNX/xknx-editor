@@ -14,11 +14,17 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from xknx.exceptions import ManagementConnectionError
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+)
 
 from editor_gui.device import ComObjectFlags
+from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.recover.service import (
     RecoverEntry,
@@ -27,6 +33,15 @@ from editor_gui.plugins.recover.service import (
 )
 from editor_gui.plugins.recover.strings import S
 from editor_gui.programming import VERDICT_BENIGN, VERDICT_NOT_LOADED
+from xknxeditor.download.errors import (
+    CompareMismatch,
+    DownloadError,
+    LoadStateError,
+    MemoryReadNotAnswered,
+    SegmentNotAllocated,
+    TooManyEntries,
+    UnexpectedAnswer,
+)
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
     LoadablePart,
@@ -427,6 +442,76 @@ def test_a_scan_that_loses_the_connection_says_so() -> None:
     assert service.error == PROJECT_S.CONNECTION_LOST
     (ended,) = connection.take_ended_operations()
     assert (ended.outcome, ended.message) == ("failed", PROJECT_S.CONNECTION_LOST)
+
+
+_DETAIL = "technical detail"
+
+
+@pytest.mark.parametrize(
+    ("error", "text"),
+    [
+        (ManagementConnectionTimeout(_DETAIL), PROJECT_S.DEVICE_NOT_RESPONDING),
+        (ManagementConnectionRefused(_DETAIL), PROJECT_S.CONNECTION_ENDED),
+        (MemoryReadNotAnswered(_DETAIL), PROJECT_S.MEMORY_NOT_ANSWERED),
+        (UnexpectedAnswer(_DETAIL), PROJECT_S.UNEXPECTED_ANSWER),
+        # Their texts tell what to do after a download.
+        (LoadStateError(_DETAIL), _DETAIL),
+        (SegmentNotAllocated(_DETAIL), _DETAIL),
+        (CompareMismatch(_DETAIL), _DETAIL),
+        (TooManyEntries(_DETAIL), _DETAIL),
+        # One without a text of its own.
+        (DownloadError(_DETAIL), _DETAIL),
+    ],
+    ids=lambda value: type(value).__name__ if isinstance(value, Exception) else "",
+)
+async def test_a_device_that_cannot_be_read_or_verified_says_why(
+    application,  # type: ignore[no-untyped-def]
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception,
+    text: str,
+) -> None:
+    from editor_gui.plugins.recover import service as service_module
+
+    async def fail(*_args: Any, **_kwargs: Any) -> None:
+        raise error
+
+    monkeypatch.setattr(service_module, "recover_device_at", fail)
+    monkeypatch.setattr(service_module, "verify_recovered", fail)
+    monkeypatch.setattr(service_module, "_SETTLE_SECONDS", 0)
+    api = _FakeAPI(_FakeProject(refs=[]))
+    api.connection = SimpleNamespace(
+        master=None, xknx=object(), interface_max_apdu_length=None
+    )
+    api.catalog = SimpleNamespace(factory_image=lambda _ref: None)  # type: ignore[attr-defined]
+    service = RecoverService(api)  # type: ignore[arg-type]
+    logs = LogService()
+    service.set_logger(Logger(logs, "recover"))
+    unread, read = _rf_entry(application), _rf_entry(application)
+    unread.recovered = None
+    await service._recover([unread])
+    await service._verify([read])
+    assert (unread.error, read.verify_error) == (text, text)
+    # The technical text is in the log.
+    assert [r.payload["error"] for r in logs.get_records()] == [_DETAIL, _DETAIL]
+
+
+def test_a_failed_scan_says_why_and_logs_the_details() -> None:
+    connection = ConnectionService()
+    api = _FakeAPI(_FakeProject(refs=[]))
+    api.connection = connection  # type: ignore[assignment]
+    service = RecoverService(api)  # type: ignore[arg-type]
+    logs = LogService()
+    service.set_logger(Logger(logs, "recover"))
+    assert connection.begin_operation("recover", "1.1.0")
+    service._pending = Future()
+    service._pending.set_exception(ManagementConnectionTimeout(_DETAIL))
+    service.phase = "scanning"
+    service.poll()
+    assert service.error == PROJECT_S.DEVICE_NOT_RESPONDING
+    (ended,) = connection.take_ended_operations()
+    assert ended.message == PROJECT_S.DEVICE_NOT_RESPONDING
+    (record,) = logs.get_records()
+    assert record.payload["error"] == _DETAIL
 
 
 def test_auto_apply_tries_a_device_once(application) -> None:  # type: ignore[no-untyped-def]
