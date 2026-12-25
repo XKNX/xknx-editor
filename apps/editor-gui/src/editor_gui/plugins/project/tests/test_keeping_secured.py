@@ -27,7 +27,6 @@ from editor_gui.plugins.project.ui.secure_commissioning import (
 from xknxeditor.download.errors import SerialNumberTakenOver
 from xknxeditor.proj import ProjectPasswordRequired
 from xknxeditor.proj.core.fdsk import Fdsk
-from xknxeditor.proj.core.ga_security import ProjectSecurity
 from xknxeditor.proj.models import Project
 
 from .test_application_change_tunnels import _PASSWORD, _Interface, interface
@@ -335,25 +334,21 @@ def _unlink_all(proj: ProjectService) -> None:
             proj.unlink_com_object_from_ga(link.id)
 
 
-def _evaluations(monkeypatch: pytest.MonkeyPatch) -> list[None]:
-    """One entry per evaluation of the whole project's security from now on, without the smaller
-    ones for the security tables."""
+def _looks(proj: ProjectService, monkeypatch: pytest.MonkeyPatch) -> list[None]:
+    """One entry each time it is worked out from now on which group addresses are secured."""
     made: list[None] = []
-    evaluate = ProjectSecurity.__init__
+    look = proj._svc.secured_group_addresses  # pyright: ignore[reportPrivateUsage]
 
-    def counted(
-        self: ProjectSecurity, session: Any, *, for_tables: bool = False
-    ) -> None:
-        if not for_tables:
-            made.append(None)
-        evaluate(self, session, for_tables=for_tables)
+    def counted(project_id: str) -> set[int]:
+        made.append(None)
+        return look(project_id)
 
-    monkeypatch.setattr(ProjectSecurity, "__init__", counted)
+    monkeypatch.setattr(proj._svc, "secured_group_addresses", counted)  # pyright: ignore[reportPrivateUsage]
     return made
 
 
 @pytest.mark.parametrize("secured", [True, False])
-def test_many_links_in_one_step_evaluate_the_project_once_before_and_once_after(
+def test_many_links_in_one_step_look_once_before_and_once_after(
     proj: ProjectService,
     plain: tuple[int, int, int],
     monkeypatch: pytest.MonkeyPatch,
@@ -365,7 +360,7 @@ def test_many_links_in_one_step_evaluate_the_project_once_before_and_once_after(
         assert _secured(proj) == set()
     free = _addresses(proj, *(f"Free{n}" for n in range(8)))
     target = _output(proj, node).db_id
-    made = _evaluations(monkeypatch)
+    made = _looks(proj, monkeypatch)
     with proj.one_undo_step(atomic=True, structural=False):
         for ga in [*free, shared]:
             # A step within the step does not end it.
@@ -385,7 +380,7 @@ def test_many_links_in_one_step_evaluate_the_project_once_before_and_once_after(
 
 
 @pytest.mark.parametrize("secured", [True, False])
-def test_links_noticed_together_evaluate_the_project_once_without_an_undo_step(
+def test_links_noticed_together_look_once_without_an_undo_step(
     proj: ProjectService,
     plain: tuple[int, int, int],
     monkeypatch: pytest.MonkeyPatch,
@@ -397,7 +392,7 @@ def test_links_noticed_together_evaluate_the_project_once_without_an_undo_step(
         _unlink_all(proj)
     free = _addresses(proj, "First", "Second", "Third")
     target = _output(proj, node).db_id
-    made = _evaluations(monkeypatch)
+    made = _looks(proj, monkeypatch)
     with proj.noticing_unsecured() as unsecured:
         for ga in [*free, shared]:
             assert proj.link_com_object_to_ga(target, ga) is not None

@@ -523,3 +523,26 @@ def test_a_write_taken_back_counts(project: _Project) -> None:
     assert {ga.name for ga in project.svc.group_addresses(project.pid)} == {"Lost"}
     session.rollback()
     assert project.svc.address_writes(project.pid) > during
+
+
+def test_the_flags_of_a_group_object_count_for_a_connection(project: _Project) -> None:
+    """They say whether a device sends at all, which the list does not tell."""
+    svc, pid = project.svc, project.pid
+    com_object = project.objects[project.secure][0]
+
+    def counts() -> tuple[int, int]:
+        return svc.address_writes(pid), svc.data_secure_writes(pid)
+
+    listed, known = counts()
+    svc.set_com_object_flag(pid, com_object, "transmit_flag", False)
+    assert counts()[0] == listed and counts()[1] > known
+    for step in (svc.undo, svc.redo):
+        known = counts()[1]
+        assert step(pid)
+        assert counts()[0] == listed and counts()[1] > known
+    # A name counts for neither, a new group address for both.
+    before = counts()
+    svc.set_device_name(pid, project.secure, "Other")
+    assert counts() == before
+    svc.create_group_address(pid, 0, 0x4001, "New")
+    assert all(now > then for now, then in zip(counts(), before, strict=True))

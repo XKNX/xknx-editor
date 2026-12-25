@@ -4261,8 +4261,11 @@ class ProjectService:
         sent in the clear), or of its RF segment through an RF interface with
         ``rf_domain_address`` (see :meth:`.ga_security.ProjectSecurity.local_domain`)."""
         keys = self.group_keys(project_id)
+        if not keys:
+            return {}, set()
         state = self._state(project_id)
-        security = project_security(state.session)
+        security = project_security(state.session, for_tables=True)
+        always = security.always_secured(state.session)
         local_domain = (
             security.local_domain(local_address, rf_domain_address)
             if local_address is not None
@@ -4272,8 +4275,8 @@ class ProjectService:
             address
             for ga_id, address in state.session.query(
                 GroupAddress.id, GroupAddress.address
-            )
-            if security.sent_secured(ga_id, local_domain)
+            ).filter(GroupAddress.security_key.is_not(None))
+            if ga_id in always or security.sent_secured(ga_id, local_domain)
         }
         return keys, secured & set(keys)
 
@@ -7668,6 +7671,14 @@ class ProjectService:
         as far as the project data goes. The security context (:meth:`set_security_context`)
         counts for them as well."""
         return self._state(project_id).address_writes.count
+
+    def data_secure_writes(self, project_id: str) -> int:
+        """A count that rises with every write that can change what a connection to the bus has
+        to know of KNX Data Secure (:meth:`connection_group_security` and
+        :meth:`secure_senders`): those of :meth:`address_writes` and the ones to group objects,
+        whose flags say whether a device sends. The security context counts as well."""
+        writes = self._state(project_id).address_writes
+        return writes.count + writes.objects
 
     def model_source(self, project_id: str) -> ModelSource:
         """The rows of the whole project, each kind in its stored order (see

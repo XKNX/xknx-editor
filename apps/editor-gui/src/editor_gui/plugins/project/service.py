@@ -1493,6 +1493,9 @@ class ProjectService(
         self.wake_ui: Callable[[], None] = lambda: None
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
+        # The products it was last decided with what is secured (see _products_for_security).
+        self._security_products: tuple[int, int] | None = None
+        self._sender_changes = 0  # see _note_senders
         # All group addresses with what they were read at (see _grouped_addresses), and the list
         # and the tree made of them, each with the read it was made of.
         self._grouped: (
@@ -3115,6 +3118,7 @@ class ProjectService(
         self._areas_cache = None
         self._lines_cache = None
         self._grouped = None
+        self._security_products = None
         self._ga_cache = None
         self._ga_tree_cache = None
         self._revision_cache.clear()
@@ -3224,6 +3228,7 @@ class ProjectService(
                     rebuilt.dynamic_ui  # noqa: B018 - evaluates it
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
+                self._note_senders(d, rebuilt)
                 self._forget_replaced(d)
                 return
 
@@ -3769,6 +3774,20 @@ class ProjectService(
                     self._rechecked.append((job, device))
 
     @io_guarded(lambda: None)
+    def _note_senders(self, before: Device, after: Device) -> None:
+        """``after`` takes the place of ``before``: other group objects of it may be able to send
+        (see ``data_secure_stamp``) without a write to the project's group objects."""
+        silent = [
+            {
+                co.db_id
+                for co in device.com_objects
+                if co.db_id is not None and not flags_let_send(co.flags)
+            }
+            for device in (before, after)
+        ]
+        if silent[0] != silent[1]:
+            self._sender_changes += 1
+
     def take_rechecked_devices(self) -> None:
         """Take over the devices evaluated again in the background (main thread, every frame): a
         device whose group objects came out different replaces the one opened from its snapshot,
@@ -3817,6 +3836,7 @@ class ProjectService(
                 self._prepare_calculation(device)
                 cache[index] = device
                 self._object_index = None
+                self._note_senders(job.device, device)
                 replaced = True
         self._store_snapshots()
         if replaced:
@@ -4149,6 +4169,16 @@ class ProjectService(
     def find_device_by_address(self, address: str) -> Device | None:
         return next((d for d in self.devices if d.individual_address == address), None)
 
+    def _products_for_security(self, pid: str) -> tuple[int, int]:
+        """What stands for the products that count for what is secured. Once they are others than
+        at the last call, it is decided anew: the core does so only after a write."""
+        products = (self._structure, self._catalog.generation)
+        if self._security_products != products:
+            if self._security_products is not None:
+                self._svc.set_security_context(pid, _ProductSecurity(self))
+            self._security_products = products
+        return products
+
     @io_guarded(list)
     def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
         """The one read of all group addresses for their list and their tree: the same list until
@@ -4156,12 +4186,11 @@ class ProjectService(
         or a change of the catalog, whose products count for what is secured."""
         if self._pid is None:
             return []
-        products = (self._structure, self._catalog.generation)
-        stamp = (*products, self._svc.address_writes(self._pid))
+        stamp = (
+            *self._products_for_security(self._pid),
+            self._svc.address_writes(self._pid),
+        )
         if self._grouped is None or self._grouped[0] != stamp:
-            if self._grouped is not None and self._grouped[0][:2] != products:
-                # What is secured is only decided again after a write, not for other products.
-                self._svc.set_security_context(self._pid, _ProductSecurity(self))
             self._grouped = (stamp, self._svc.grouped_addresses(self._pid))
         return self._grouped[1]
 
