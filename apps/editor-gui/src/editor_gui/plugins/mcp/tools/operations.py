@@ -243,6 +243,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         compares each linked object's group addresses with the project. It runs in the
         editor's operations queue, labelled MCP: it waits behind the operations already queued
         (the wait counts toward ``timeout`` seconds) and the user can cancel it. Writes nothing.
+        It fails when the device keeps ending the connection before everything is read.
 
         Returns the ended operation as connection_operations lists it; its ``details`` are the
         readout's sections ("General", "Application Program", "Group Communication"), each

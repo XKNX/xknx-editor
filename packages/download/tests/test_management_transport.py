@@ -515,6 +515,59 @@ async def test_individual_address_check(answers: bool) -> None:
     )
 
 
+async def test_the_address_of_a_device_that_ends_the_connection_is_occupied() -> None:
+    """NM_IndividualAddress_Check takes the refusal, also the one on closing, for an answer."""
+    from xknx.management.procedures.network.nm_individual_address_check import (
+        nm_individual_address_check,
+    )
+
+    peer = _Peer()
+    peer.on_data = lambda _: peer.receive(tpci.TDisconnect())
+    assert await nm_individual_address_check(peer.xknx, _ADDRESS) is True
+    assert not peer.xknx.management._connections
+
+
+async def test_closing_a_connection_the_device_ended_is_no_error(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    peer = _Peer()
+    manager = XknxConnectionManager(peer.xknx, _ADDRESS)
+    with caplog.at_level(logging.INFO, "xknx.management"):
+        await manager.open()
+        peer.receive(tpci.TDisconnect())
+        await manager.close()
+    # That the device ended it is told once.
+    assert [(r.levelname, r.message) for r in caplog.records] == [
+        ("INFO", "1.3.39 disconnected management session.")
+    ]
+    assert not peer.xknx.management._connections
+    # The device has no connection any more.
+    assert not any(isinstance(t.tpci, tpci.TDisconnect) for t in peer.sent)
+
+
+async def test_closing_a_connection_that_does_not_exist_is_still_told(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    await _Peer().xknx.management.disconnect(_ADDRESS)
+    assert "connection does not exist" in caplog.text
+
+
+@pytest.mark.parametrize("control", [tpci.TAck, tpci.TNak])
+async def test_an_ack_after_the_exchange_is_ignored(
+    control: type[tpci.TAck | tpci.TNak], caplog: pytest.LogCaptureFixture
+) -> None:
+    peer = _Peer()
+    connection = await peer.connect()
+    peer.on_data = peer.ack
+    await connection.send_data(_WRITE)
+    with caplog.at_level(logging.DEBUG, "xknx.management"):
+        peer.receive(control(0))
+    assert [r.levelname for r in caplog.records] == ["DEBUG"]
+    await connection.send_data(_WRITE)
+    assert peer.sequences == [0, 1]
+    await connection.disconnect()
+
+
 async def test_duplicate_ack_does_not_break_the_request() -> None:
     peer = _Peer()
     connection = await peer.connect()
