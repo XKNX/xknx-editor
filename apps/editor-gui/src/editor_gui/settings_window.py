@@ -31,20 +31,20 @@ _PAGE_LIST = 170.0
 _LABEL_SHARE = 0.42
 
 
-class SettingsWindow(SettingsModel):
+class SettingsWindow:
     """The window (a dialog). Opened with :meth:`open`, drawn by :meth:`render` every frame."""
 
     TITLE_ID = "###settings_window"
 
     def __init__(
         self,
-        pages: Callable[[], Sequence[SettingsPage]],
+        model: SettingsModel,
         *,
         nested: Callable[[], None] | None = None,
     ) -> None:
-        """``pages`` gives the pages; ``nested`` draws the dialogs a setting opens (e.g. a
+        """``model`` gives the pages; ``nested`` draws the dialogs a setting opens (e.g. a
         confirmation), on top of the window."""
-        super().__init__(pages)
+        self.model = model
         self._nested = nested
         self._page = ""
         self._query = ""
@@ -75,7 +75,7 @@ class SettingsWindow(SettingsModel):
         if not begin_dialog(self.title, width=820.0, height=680.0):
             return
         self._shown_frame = imgui.get_frame_count()
-        pages = self.pages()
+        pages = self.model.pages()
         if pages and self._page not in {p.key for p in pages}:
             self._page = pages[0].key
         self._query = filter_box("##settings_search", S.SETTINGS_SEARCH, self._query)
@@ -109,7 +109,7 @@ class SettingsWindow(SettingsModel):
         end_dialog()
 
     def _render_page_list(self, pages: Sequence[SettingsPage]) -> None:
-        found = {page.key for page, _ in self.search(self._query)}
+        found = {page.key for page, _ in self.model.search(self._query)}
         for index, page in enumerate(pages):
             # A divider sets the default General page apart from the alphabetical rest.
             if index == 1:
@@ -137,7 +137,7 @@ class SettingsWindow(SettingsModel):
 
     def _render_content(self, pages: Sequence[SettingsPage], narrow: bool) -> None:
         if self._query:
-            found = self.search(self._query)
+            found = self.model.search(self._query)
             if not found:
                 imgui.text_disabled(S.SETTINGS_NOTHING_FOUND)
             for index, (page, settings) in enumerate(found):
@@ -269,9 +269,7 @@ def _render_control(setting: Setting, label: str) -> None:
     elif setting.kind == "int":
         changed, number = imgui.input_int("##value", int(value or 0))
         if changed and change is not None:
-            if setting.bounds is not None:
-                number = min(max(number, setting.bounds[0]), setting.bounds[1])
-            change(number)
+            change(setting.bounded(number))
     elif setting.kind == "info":
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(str(value or ""))

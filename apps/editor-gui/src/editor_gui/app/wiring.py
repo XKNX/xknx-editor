@@ -25,7 +25,7 @@ from editor_gui.app.layout import (
 )
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
-from editor_gui.app.settings_pages import (
+from editor_gui.app.settings_values import (
     _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
     _MCP_TOOLS_SETTINGS,  # pyright: ignore[reportPrivateUsage]
 )
@@ -65,7 +65,7 @@ from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.runtime.wiring import use_health_senders
 from editor_gui.settings import export_schema, load_settings
-from editor_gui.settings_model import SettingsPage
+from editor_gui.settings_model import SettingsModel, SettingsPage
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S
 from editor_gui.theme import (
@@ -641,8 +641,9 @@ class WiringMixin(Declared):
         self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
+        settings = SettingsModel(self._settings_pages)
         self._settings_window = SettingsWindow(
-            self._settings_pages, nested=self._render_settings_dialogs
+            settings, nested=self._render_settings_dialogs
         )
         # A new interface language chosen in the settings, while asked whether the product
         # texts change with it.
@@ -660,7 +661,7 @@ class WiringMixin(Declared):
             rt.keyring,
             self._project_plugin,
             rt.backups,
-            self._settings_window,
+            settings,
             rt.recover,
             home_assistant=self._home_assistant_plugin.service,
             tool_discovery=lambda: self._mcp_discovery,

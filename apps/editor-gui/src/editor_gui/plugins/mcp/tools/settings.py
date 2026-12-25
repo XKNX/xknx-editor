@@ -126,10 +126,7 @@ def _coerce(setting: Setting, value: Any) -> Any:
             raise ToolError(f"{setting.key} takes a number")
         if isinstance(value, float) and not math.isfinite(value):
             raise ToolError(f"{setting.key} takes a number")
-        number = int(value)
-        if setting.bounds is not None:
-            number = min(max(number, setting.bounds[0]), setting.bounds[1])
-        return number
+        return setting.bounded(int(value))
     if setting.choices is not None:
         allowed = [key for key, _ in setting.choices()]
         if str(value) not in allowed:

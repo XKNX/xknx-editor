@@ -26,7 +26,7 @@ from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
     _add,  # pyright: ignore[reportPrivateUsage]
     _fixture,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.settings_model import Setting, SettingsPage, matches
+from editor_gui.settings_model import Setting, SettingsModel, SettingsPage, matches
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, set_locale
 from editor_gui.widgets.tests._tree_input import input_context
@@ -452,7 +452,7 @@ def test_each_setting_opens_its_page() -> None:
         lambda: "Connection",
         [Setting("serial", lambda: "Use Serial Number", "bool", get=lambda: True)],
     )
-    window = SettingsWindow(lambda: [page])
+    window = SettingsWindow(SettingsModel(lambda: [page]))
     opened: list[str] = []
     window.open = lambda key="": opened.append(key)  # type: ignore[method-assign]
     app = SimpleNamespace(_settings_window=window)

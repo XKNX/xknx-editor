@@ -80,7 +80,6 @@ from editor_gui.app.instances import InstancesMixin
 from editor_gui.app.instances import writes_note as writes_note
 from editor_gui.app.knxproj_export import KnxprojExportMixin
 from editor_gui.app.language import LanguageMixin
-from editor_gui.app.language import _product_language_items as _product_language_items  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.layout import _DOCK_LABELS as _DOCK_LABELS  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.layout import _DOCK_TAB_ORDER as _DOCK_TAB_ORDER  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.layout import _LAYOUT_VERSION as _LAYOUT_VERSION  # pyright: ignore[reportPrivateUsage]
@@ -117,8 +116,6 @@ from editor_gui.app.product_import import pfd as pfd
 from editor_gui.app.project_files import ProjectFilesMixin
 from editor_gui.app.project_files import read_password_file as read_password_file
 from editor_gui.app.project_import import ProjectImportMixin
-from editor_gui.app.settings_pages import _MCP_DISCOVERY as _MCP_DISCOVERY  # pyright: ignore[reportPrivateUsage]
-from editor_gui.app.settings_pages import _MCP_TOOLS_SETTINGS as _MCP_TOOLS_SETTINGS  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.settings_pages import BACKUPS_SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
 from editor_gui.app.settings_pages import (
     CONNECTION_SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
@@ -128,6 +125,8 @@ from editor_gui.app.settings_pages import (
 )
 from editor_gui.app.settings_pages import SettingsPagesMixin
 from editor_gui.app.settings_pages import _language_items as _language_items  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.settings_values import _MCP_DISCOVERY as _MCP_DISCOVERY  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.settings_values import _MCP_TOOLS_SETTINGS as _MCP_TOOLS_SETTINGS  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import _REPO_URL as _REPO_URL  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import COMPACT_MARKDOWN as COMPACT_MARKDOWN
 from editor_gui.app.updates import UpdatesMixin

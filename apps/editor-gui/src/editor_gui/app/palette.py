@@ -5,7 +5,7 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import feedback, host
 from editor_gui.app._declared import Declared
-from editor_gui.app.language import _product_language_items  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.language import product_language_items
 from editor_gui.app.menus import _view_menu_windows  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.palette_project import PATH_SEPARATOR, project_items
 from editor_gui.app.palette_search import PaletteItem as PaletteItem
@@ -204,7 +204,7 @@ class PaletteMixin(Declared):
                 f"{S.SETTINGS_TITLE} > {page.title()}",
                 lambda p=page.key: self._settings_window.open(p),
             )
-            for page in self._settings_window.pages()
+            for page in self._settings_window.model.pages()
             for setting in page.settings
         ]
 
@@ -225,7 +225,7 @@ class PaletteMixin(Declared):
                     S.SETTING_PRODUCT_LANGUAGE,
                     lambda c=code: self._switch_product_language(c),
                 )
-                for code, label in _product_language_items()
+                for code, label in product_language_items()
                 if code != product
             ),
         ]
