@@ -391,6 +391,7 @@ def test_a_download_canceled_after_it_began_to_write_says_so(
         if unload
         else S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
     )
+    assert canceled.canceled_while_writing
     assert h.started == [1, 2]
 
 
@@ -429,6 +430,7 @@ def test_canceling_a_writing_download_reaches_the_history_from_the_bus_loop() ->
         loop.close()
     assert ended.state is OperationState.CANCELED
     assert ended.message == S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
+    assert ended.canceled_while_writing
 
 
 def test_a_partial_download_canceled_elsewhere_is_no_failure() -> None:
@@ -442,6 +444,24 @@ def test_a_partial_download_canceled_elsewhere_is_no_failure() -> None:
         OperationState.CANCELED,
         S.DOWNLOAD_CANCELED_PARTIALLY_LOADED,
     )
+    assert canceled.canceled_while_writing
+
+
+@pytest.mark.parametrize("end", [{"cancelled": True}, {"error": True}])
+def test_a_download_canceled_before_it_wrote_left_the_device_as_it_was(
+    end: dict[str, bool],
+) -> None:
+    h = _Harness()
+    h.queue.enqueue(_item(1))
+    h.queue.enqueue(_item(2))
+    waiting = h.queue.queued[0]
+    h.queue.cancel_item(waiting)
+    h.queue.cancel_current()
+    h.finish(1, **end)
+    running, _ = h.queue.history
+    for canceled in (running, waiting):
+        assert canceled.state is OperationState.CANCELED
+        assert not canceled.canceled_while_writing
 
 
 def test_operations_are_pending_while_one_runs_or_waits() -> None:
@@ -886,6 +906,7 @@ def test_a_partial_download_that_had_failed_before_the_cancel_keeps_its_reason()
     submitted.pop()()
     assert item.state is OperationState.FAILED
     assert item.message == "failed after writing"
+    assert not item.canceled_while_writing
 
 
 def test_canceling_an_entry_that_has_just_started_stops_it() -> None:

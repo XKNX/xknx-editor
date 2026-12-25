@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 from imgui_bundle import imgui
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import (
@@ -20,6 +21,7 @@ from editor_gui.plugins.project.program_queue import (
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.program_queue import ProgramQueuePanel
 from editor_gui.widgets.tabs import forget_shown_tab_bars
+from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
 from xknxeditor.download.scope import DownloadScope
 
 Spot = tuple[float, float]
@@ -265,6 +267,52 @@ def test_a_failed_operation_shows_and_reports_its_own_reason(
     assert window.reported == [first]
     window.click(None, S.OPERATIONS_CLEAR_HISTORY)
     assert window.queue.history == [] and window.drawn == []
+
+
+@pytest.mark.parametrize(
+    ("error", "marked", "color"),
+    [
+        (PartialDownloadError("canceled after writing"), True, "warning"),
+        (PartialDownloadError("canceled after writing", unload=True), True, "warning"),
+        # Canceled before the first write: the device is as it was.
+        (None, False, None),
+        # What the user still has to do keeps its color.
+        (ProgrammingModeLeftOn("left on", IndividualAddress("1.1.9")), False, "error"),
+    ],
+)
+def test_a_canceled_download_is_marked_once_it_had_begun_to_write(
+    window: _Window,
+    monkeypatch: pytest.MonkeyPatch,
+    error: Exception | None,
+    marked: bool,
+    color: str | None,
+) -> None:
+    from editor_gui.plugins.project.ui import program_queue as ui
+
+    icons: list[int] = []
+    colors: list[str] = []
+    status_color = ui.status_color
+    monkeypatch.setattr(ui, "_warning_icon", lambda: icons.append(1))
+    monkeypatch.setattr(
+        ui, "status_color", lambda name: colors.append(name) or status_color(name)
+    )
+    item = window.add(1)
+    window.frame(2)
+    window.click(item, _CANCEL)
+    if error is None:
+        window.futures[item].cancel()
+    else:
+        window.futures[item].set_exception(error)
+    window.frame(3)
+    assert item.state is OperationState.CANCELED
+    assert bool(icons) is marked
+    assert set(colors) == ({color} if marked else set())
+    colors.clear()
+    window.click(item, "status")
+    window.frame()
+    assert set(colors) == ({color} if color else set())
+    # Canceled, not failed: nothing to report.
+    assert (item, f"{S.PROBLEM_REPORT}##report_problem") not in window.spots
 
 
 @pytest.mark.parametrize("active", [True, False])
