@@ -51,6 +51,27 @@ def test_the_group_address_type_already_set_is_no_edit(tmp_path: Path) -> None:
     proj.close()
 
 
+def test_a_new_group_address_with_its_type_leaves_the_devices_alone(
+    tmp_path: Path,
+) -> None:
+    """Many are created in a row: the devices are not read again after each."""
+    proj = _opened(tmp_path)
+    devices, steps = proj.devices, len(proj.history())
+    ga = proj.create_group_address("1/2/3", "x", dpt="1.001")
+    assert ga is not None
+    assert proj.devices is devices
+    assert len(proj.history()) == steps + 1
+    info = proj.get_group_address(ga)
+    assert info is not None and info.datapoint_type == "DPST-1-1"
+    assert proj.group_address_dpt(ga) == "DPST-1-1"
+    plain = proj.create_group_address("1/2/4", "y")
+    assert plain is not None and proj.group_address_dpt(plain) is None
+    assert proj.undo()
+    assert proj.undo()
+    assert proj.group_address_dpt(ga) is None and proj.get_group_address(ga) is None
+    proj.close()
+
+
 def test_a_plugin_object_keeps_its_value_without_an_edit(tmp_path, monkeypatch) -> None:
     from editor_gui.plugins.project.tests.test_powertool import current, native_project
 
