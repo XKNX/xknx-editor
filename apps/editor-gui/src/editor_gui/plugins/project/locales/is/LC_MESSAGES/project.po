@@ -1034,6 +1034,9 @@ msgstr "Hleðslustaða tengitöflu"
 msgid "Group Object Table Load State"
 msgstr "Hleðslustaða töflu samskiptahluta"
 
+msgid "Filter Table Load State"
+msgstr "Hleðslustaða síutöflu"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Lestur taflnanna mistókst: {error}"
 
@@ -2040,8 +2043,11 @@ msgstr "Afhlaða verkforrit"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Þetta afhleður verkforrit tækisins á {address}. Tækið hættir að virka þar til verkforrit þess hefur verið hlaðið niður aftur."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Þetta afhleður verkforrit tækisins á {address} og endurstillir síðan einstaklingsvistfang þess á 15.15.255; til þess þarf að ýta á forritunarhnapp þess. Tækið hættir að virka þar til það hefur verið gangsett aftur."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Þetta afhleður verkforrit tækisins á {address} og endurstillir síðan einstaklingsvistfang þess á {unloaded}; til þess þarf að ýta á forritunarhnapp þess. Tækið hættir að virka þar til það hefur verið gangsett aftur."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Þetta tæki er tengi: hugsanlega berast hópskeyti ekki lengur á milli línanna fyrr en það hefur verið forritað aftur."
 
 msgid "Overwrite Address"
 msgstr "Skrifa yfir vistfang"

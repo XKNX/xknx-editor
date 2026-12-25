@@ -146,6 +146,7 @@ def device_info_sections(
         (S.DEVICE_INFO_ADDRESS_TABLE, _state(info.address_table_load_state)),
         (S.DEVICE_INFO_ASSOCIATION_TABLE, _state(info.association_table_load_state)),
         (S.DEVICE_INFO_GROUP_OBJECT_TABLE, _state(info.group_object_table_load_state)),
+        (S.DEVICE_INFO_FILTER_TABLE, _state(info.filter_table_load_state)),
     )
     read = {group_object.number: group_object for group_object in info.group_objects}
     # The project's linked objects the device has no group address for are listed too.

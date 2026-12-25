@@ -44,6 +44,19 @@ _FILTER_TABLE_MASKS = frozenset(
 )
 
 
+# The couplers that tell the load state of their filter table, and which of their router objects
+# does (the ``GroupFilterTableLoadStatus`` resource of the KNX master data).
+_LOAD_STATE_OCCURRENCE = {0x0912: 0, 0x091A: 0, 0x2920: 1}
+
+
+def filter_table_load_state_occurrence(mask_version: int | None) -> int | None:
+    """Which router object of a coupler of ``mask_version`` tells the load state of its filter
+    table, counted from zero; ``None`` for a mask that keeps none in a property."""
+    if mask_version is None:
+        return None
+    return _LOAD_STATE_OCCURRENCE.get(mask_version)
+
+
 def needs_filter_table(application: Application) -> bool:
     """Whether a full download of ``application`` writes a filter table computed from the project,
     and so stops for a device that has none: by its own load procedure, else by its mask's. The
@@ -52,22 +65,21 @@ def needs_filter_table(application: Application) -> bool:
         return application.program.mask_version in _FILTER_TABLE_MASKS
     procedures = application.load_procedures
     return any(
-        _writes_filter_table(control)
+        # With data of its own a control needs no table from the project.
+        writes_filter_table(control) and getattr(control, "inline_data", None) is None
         for procedure in (procedures.load_procedure if procedures is not None else ())
         for control in iter_load_controls(procedure.choice)
     )
 
 
-def _writes_filter_table(control: object) -> bool:
+def writes_filter_table(control: object) -> bool:
+    """Whether a load control writes a coupler's filter table."""
     if isinstance(control, LdCtrlWriteMem):
-        filter_table = control.address_space is LdCtrlMemAddrSpace.LC_FILTER
-    else:
-        filter_table = (
-            isinstance(control, LdCtrlWriteRelMem)
-            and control.obj_type == ResourceObjectType.OBJECT_ROUTER
-        )
-    # With data of its own a control needs no table from the project.
-    return filter_table and getattr(control, "inline_data", None) is None
+        return control.address_space is LdCtrlMemAddrSpace.LC_FILTER
+    return (
+        isinstance(control, LdCtrlWriteRelMem)
+        and control.obj_type == ResourceObjectType.OBJECT_ROUTER
+    )
 
 
 def build_filter_table(

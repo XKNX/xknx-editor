@@ -769,8 +769,11 @@ msgstr "Ripulire programma applicativo"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Questa operazione ripulisce il programma applicativo del dispositivo all'indirizzo {address}. Il dispositivo non funziona finché il suo programma applicativo non viene scaricato di nuovo."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Questa operazione ripulisce il programma applicativo del dispositivo all'indirizzo {address} e poi reimposta il suo indirizzo individuale a 15.15.255; per farlo occorre premere il suo tasto di programmazione. Il dispositivo non funziona finché non viene rimesso in servizio."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Questa operazione ripulisce il programma applicativo del dispositivo all'indirizzo {address} e poi reimposta il suo indirizzo individuale a {unloaded}; per farlo occorre premere il suo tasto di programmazione. Il dispositivo non funziona finché non viene rimesso in servizio."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Questo dispositivo è un accoppiatore: è possibile che i telegrammi di gruppo non passino più tra le linee finché non viene programmato di nuovo."
 
 msgid "Overwrite Address"
 msgstr "Sovrascrivi indirizzo"
@@ -1563,6 +1566,9 @@ msgstr "Stato Tabella Associazioni caricata"
 
 msgid "Group Object Table Load State"
 msgstr "Stato di caricamento Tabella Oggetti"
+
+msgid "Filter Table Load State"
+msgstr "Stato di caricamento Tabella di Filtro"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Lettura delle tabelle non riuscita: {error}"

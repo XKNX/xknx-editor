@@ -454,6 +454,8 @@ class ConfigurePanel:
         on_ip_settings_change: Callable[..., str | None] | None = None,
         use_serial_number_default: Callable[[], bool] | None = None,
         find_serial_owner: Callable[[Device, bytes], str | None] | None = None,
+        is_coupler: Callable[[int], bool] = lambda _n: False,
+        get_unloaded_address: Callable[[Device], str] = lambda _d: "15.15.255",
         find_product: "Callable[[str], ProductSummary | None] | None" = None,
         application_ready: Callable[[Device], bool] | None = None,
         get_parked_address: Callable[[int], str] = lambda _n: "",
@@ -659,6 +661,9 @@ class ConfigurePanel:
         self._ip_error: tuple[str, str] | None = None
         self._use_serial_number_default = use_serial_number_default
         self._find_serial_owner = find_serial_owner
+        self._is_coupler = is_coupler
+        # The individual address an unload of everything gives a device.
+        self._get_unloaded_address = get_unloaded_address
         self._render_dali = (
             render_dali  # DALI commissioning tab body (MDT DALI devices only)
         )
@@ -2628,7 +2633,11 @@ class ConfigurePanel:
         if scope is DownloadScope.UNLOAD:
             imgui.text_wrapped(S.PROGRAM_UNLOAD_TEXT.format(address=address))
         elif scope is DownloadScope.UNLOAD_ALL:
-            imgui.text_wrapped(S.PROGRAM_UNLOAD_ALL_TEXT.format(address=address))
+            imgui.text_wrapped(
+                S.PROGRAM_UNLOAD_ALL_TEXT.format(
+                    address=address, unloaded=self._get_unloaded_address(device)
+                )
+            )
         elif scope is DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS:
             imgui.text_wrapped(S.PROGRAM_OVERWRITE_TEXT.format(address=address))
         elif use_serial and serial is not None:
@@ -2639,6 +2648,12 @@ class ConfigurePanel:
             )
         elif scope is DownloadScope.INDIVIDUAL_ADDRESS:
             imgui.text_wrapped(S.PROGRAM_ADDRESS_TEXT.format(address=address))
+        if scope in (
+            DownloadScope.UNLOAD,
+            DownloadScope.UNLOAD_ALL,
+        ) and self._is_coupler(device.node_id):
+            imgui.spacing()
+            imgui.text_wrapped(S.PROGRAM_UNLOAD_COUPLER_TEXT)
         imgui.pop_text_wrap_pos()
         imgui.spacing()
         if serial is not None:

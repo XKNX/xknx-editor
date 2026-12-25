@@ -507,6 +507,8 @@ class ProjectPlugin:
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
             find_serial_owner=self._serial_owner,
+            is_coupler=api.project.is_coupler,
+            get_unloaded_address=self._unloaded_address,
             find_product=api.catalog.find_product,
             get_session=lambda: api.project.download_generation,
             object_jump=ObjectJump(
@@ -3808,6 +3810,11 @@ class ProjectPlugin:
             return str(exc)
         self._certificate_device = None
         return None
+
+    def _unloaded_address(self, device: "Device") -> str:
+        from editor_gui.programming import unloaded_individual_address
+
+        return unloaded_individual_address(device, self._api.connection.master)
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
         """Another project device that already has ``serial``, as ``address name``."""
