@@ -155,7 +155,7 @@ class McpContext:
     monitor: MonitorService
     keyring: KeyringService
     log: Logger
-    # The project plugin, for the actions it composes (the Tools window, bulk group addresses);
+    # The project plugin, for project comparison, plug-in controls and buttons;
     # None where no GUI runs them (tests).
     project_plugin: ProjectPlugin | None = None
     # The backups of the open project; None where no GUI runs them (tests).

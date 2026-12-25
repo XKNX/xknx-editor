@@ -29,6 +29,7 @@ from editor_gui import file_dialogs
 from editor_gui.csv_file import csv_text, write_csv
 from editor_gui.device import device_label
 from editor_gui.os_open import open_path
+from editor_gui.plugins.project.bulk_edits import LinkResult, shifted_ia
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.project_diff import (
@@ -57,8 +58,6 @@ if TYPE_CHECKING:
     from editor_gui.device import ComObject, Device
     from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
     from xknxeditor.proj.core.service import DeviceInfo
-
-LinkResult = tuple[int, list[str]]  # (changed count, error messages)
 
 
 class GroupAddressRow(Protocol):
@@ -166,26 +165,6 @@ def shifted_ga(raw: int, offset: int, style: GroupAddressStyle) -> str | None:
     if not 1 <= new <= 0xFFFF:
         return None
     return format_ga(new, style)
-
-
-def shifted_ia(ia: str, offset: int) -> str | None:
-    """Shift the device octet of an ``"area.line.device"`` address by ``offset``.
-
-    Returns the new address, or ``None`` if ``ia`` is malformed or the result leaves the valid
-    device-octet range (1-255; 0 is reserved for the line coupler)."""
-    parts = ia.split(".")
-    if len(parts) != 3:
-        return None
-    try:
-        area, line, device = (int(p) for p in parts)
-    except ValueError:
-        return None
-    if not (0 <= area <= 15 and 0 <= line <= 15 and 0 <= device <= 255):
-        return None  # malformed source address
-    new_device = device + offset
-    if not 1 <= new_device <= 255:
-        return None
-    return f"{area}.{line}.{new_device}"
 
 
 def match_by_number(

@@ -1,10 +1,11 @@
-"""Tests for the project Tools: pure helpers + the shift/copy orchestration on ProjectPlugin."""
+"""Tests for the project Tools: pure helpers + the shift/copy orchestration on BulkEdits."""
 
 from __future__ import annotations
 
 import contextlib
 from types import SimpleNamespace
 
+from editor_gui.plugins.project.bulk_edits import shifted_ia
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
 from editor_gui.plugins.project.paste import PasteError, paste_error_text
 from editor_gui.plugins.project.service_mixins.carry_over import ObjectSettings
@@ -13,7 +14,6 @@ from editor_gui.plugins.project.tests._undo import recording_plugin as _plugin
 from editor_gui.plugins.project.ui.tools import (
     match_by_number,
     shifted_ga,
-    shifted_ia,
     topology_findings,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga

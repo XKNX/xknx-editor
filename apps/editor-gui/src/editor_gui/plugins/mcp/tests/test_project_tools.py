@@ -50,7 +50,7 @@ async def _device(client: Client, address: str | None = None) -> int:
 
 
 async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.10")
@@ -119,7 +119,7 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
 
 
 async def test_replace_says_why_nothing_was_changed(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.10")
@@ -146,7 +146,7 @@ async def test_replace_says_why_nothing_was_changed(tmp_path: Path) -> None:
 
 
 async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         template = await _device(client, "1.1.20")
@@ -219,7 +219,7 @@ async def test_change_application_returns_what_was_removed(tmp_path: Path) -> No
 
 
 async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         source = await _device(client, "1.1.10")
@@ -327,7 +327,7 @@ async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
 async def test_extended_copy_of_building_parts_lines_and_group_addresses(
     tmp_path: Path,
 ) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.10")
@@ -400,7 +400,7 @@ async def test_extended_copy_of_building_parts_lines_and_group_addresses(
 
 
 async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         ga = (await _data(client, "project_create_group_address", address="1/1/1"))[
@@ -473,7 +473,7 @@ async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> Non
 
 
 async def test_mass_link_reports_pairs_linked_already(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         nodes = [await _device(client) for _ in range(3)]
@@ -509,7 +509,7 @@ async def test_mass_link_reports_pairs_linked_already(tmp_path: Path) -> None:
 
 
 async def test_mass_link_rolls_back_on_locked_target(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         source = await _device(client)
@@ -1312,16 +1312,12 @@ async def test_setup_triton_display_rejects_unknown_type(tmp_path: Path) -> None
         )
 
 
-async def test_the_actions_need_the_project_plugin(tmp_path: Path) -> None:
+async def test_project_comparison_needs_the_project_plugin(tmp_path: Path) -> None:
     mcp, _project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         await _error(
-            client,
-            "project_shift_group_addresses",
-            "not available",
-            group_address_ids=[],
-            offset=1,
+            client, "project_compare_projects", "not available", path="other.xknx"
         )
 
 
@@ -1623,7 +1619,7 @@ async def test_triton_import_skips_ambiguous_project_address(
 async def test_shift_refuses_the_whole_selection_while_programming(
     tmp_path: Path,
 ) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         first = await _device(client, "1.1.10")

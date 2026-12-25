@@ -2,7 +2,7 @@
 # pyright: reportUnusedFunction=false
 """MCP tools for the actions of the Tools window (extended copy, replace device, shifting
 individual and group addresses, comparing projects), the bulk creation of group addresses for a
-device's group objects and the Mass Linker. They run the project plugin's own implementations,
+device's group objects and the Mass Linker. They share the editor's implementations,
 so they behave exactly as in the GUI."""
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from editor_gui.plugins.mcp.tools.project import (
     unsecured_ids,
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
+from editor_gui.plugins.project.bulk_edits import BulkEdits
 from editor_gui.plugins.project.extended_copy import (
     CopyOptionsError,
     ExtendedCopyOptions,
@@ -887,7 +888,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         addresses too, as project_copy_device tells; when they lack some of it, errors names it
         although the copies were made."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = BulkEdits(ctx.api)
         if target_line_address is not None:
             target_line_id = _line_id(target_line_address)
         targets = [
@@ -961,13 +962,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"that target does not fit {kind.value}")
             chosen = replace(options, source=kind)
             if preview:
-                summary, errors = plugin.tools_extended_copy_preview(ids, chosen)
+                summary, errors = edits.tools_extended_copy_preview(ids, chosen)
                 if summary is None:
                     raise ToolError("; ".join(errors))
                 return {"preview": summary}
             before = {d.node_id for d in project.devices}
-            copied, errors = plugin.tools_extended_copy(ids, chosen, accept_losses)
-            new_ids = list(plugin.extended_copy_ids)
+            copied, errors = edits.tools_extended_copy(ids, chosen, accept_losses)
+            new_ids = list(edits.extended_copy_ids)
             new_devices = sorted(
                 d.node_id for d in project.devices if d.node_id not in before
             )
@@ -989,14 +990,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         of that kind made there in the window, else the defaults), in the form
         project_extended_copy takes them, with "pages": the pages that kind of copy has."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = BulkEdits(ctx.api)
         try:
             kind = SourceKind(source)
         except ValueError as exc:
             raise ToolError(f"unknown source {source!r}") from exc
 
         def read() -> dict[str, Any]:
-            options = plugin.extended_copy_options(kind)
+            options = edits.extended_copy_options(kind)
             return {
                 **options.remembered(),
                 "pages": copy_pages(
@@ -1042,7 +1043,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         when it was downloaded with KNX Secure: its key was deleted with it, and without the key
         it can only be used again after a reset by hand (see project_remove_device)."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = BulkEdits(ctx.api)
         if (template_node_id is None) == (template_device_address is None):
             raise ToolError(
                 "pass exactly one of template_node_id or template_device_address"
@@ -1059,7 +1060,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
             def run() -> None:
                 result.update(
-                    _result(*plugin.tools_replace_device(nid, template), key="mapped")
+                    _result(*edits.tools_replace_device(nid, template), key="mapped")
                 )
 
             keys = removed_loaded_keys(project, run)
@@ -1084,7 +1085,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its line or collide with another device, nothing changes and errors says why. Undoable
         with project_undo. Returns {changed, errors}."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = BulkEdits(ctx.api)
         if not node_ids and not device_addresses:
             raise ToolError("pass node_ids or device_addresses")
 
@@ -1096,7 +1097,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     for a in device_addresses or ()
                 ),
             ]
-            return _result(*plugin.tools_shift_addresses(nids, offset), key="changed")
+            return _result(*edits.tools_shift_addresses(nids, offset), key="changed")
 
         return ctx.run_locked(_shift)
 
@@ -1113,7 +1114,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address or come below a group whose forced Security does not allow its links, nothing
         changes and errors says why. Undoable with project_undo. Returns {changed, errors}."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = BulkEdits(ctx.api)
         if not group_address_ids and not group_addresses:
             raise ToolError("pass group_address_ids or group_addresses")
 
@@ -1129,7 +1130,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ),
             ]
             return _result(
-                *plugin.tools_shift_group_addresses(ids, offset), key="changed"
+                *edits.tools_shift_group_addresses(ids, offset), key="changed"
             )
 
         return ctx.run_locked(_shift)
@@ -1237,7 +1238,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         all are refused. Returns {created, group_address_ids, refused}; refused lists the
         objects without a group address: {com_object_ref_id, number, name, reason}."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = BulkEdits(ctx.api)
 
         def _create() -> dict[str, Any]:
             device = require_device(project, node_id, device_address)
@@ -1254,13 +1255,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if start_address.strip():
                 _group_address_value(start_address)
             before = {g.id for g in project.group_addresses}
-            result = plugin.auto_create_gas(
+            result = edits.auto_create_gas(
                 device,
                 objects,
                 start_address.strip(),
                 name_template
                 if name_template is not None
-                else plugin.ga_name_template(),
+                else edits.ga_name_template(),
             )
             created = sorted(
                 g.id for g in project.group_addresses if g.id not in before
@@ -1299,7 +1300,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         unsecured_group_address_ids when links put group addresses in the clear that were
         secured automatically."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = BulkEdits(ctx.api)
 
         def _link() -> dict[str, Any]:
             specs: list[tuple[Any, Any, str, str]] = []
@@ -1350,7 +1351,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             ]
             with project.noticing_unsecured() as unsecured:
-                result = _result(*plugin.mass_link_objects(specs), key="linked")
+                result = _result(*edits.mass_link_objects(specs), key="linked")
             return {
                 **result,
                 "already_linked": already_linked,
