@@ -123,7 +123,7 @@ def _through_mcp(editor: _Online) -> None:
     context = McpContext(
         api=editor.api,
         run_on_ui=lambda fn, **_: editor.main.run(fn, timeout=_WAIT),
-        connection_plugin=editor.plugin,
+        live_connection=editor.plugin.controller,
         monitor=cast(Any, None),
         keyring=cast(Any, None),
         log=Logger(editor.log, "mcp"),

@@ -27,7 +27,7 @@ async def _reported(client: Client[Any]) -> tuple[bool, bool, bool]:
 async def test_every_status_tool_reports_it(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     conn: Any = _UsbConnection()
-    ctx.connection_plugin = conn
+    ctx.live_connection = conn
     ctx.api.connection = conn.service
     assert ctx.recover is not None
     async with Client(build_server(ctx)) as client:
@@ -49,7 +49,7 @@ async def test_reusing_a_lost_connection_tells(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     conn: Any = _UsbConnection()
     conn.matches_settings = lambda: True
-    ctx.connection_plugin = conn
+    ctx.live_connection = conn
     ctx.api.connection = conn.service
     conn.service.state = ConnectionState.CONNECTED
     conn.service.dispatch_link_state(False)

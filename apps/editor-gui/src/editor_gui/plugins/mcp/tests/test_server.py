@@ -85,7 +85,7 @@ def _build_ctx(tmp_path: Path) -> McpContext:
     return McpContext(
         api=rt.api,
         run_on_ui=run_on_ui,
-        connection_plugin=None,
+        live_connection=None,
         monitor=rt.monitor,
         keyring=rt.keyring,
         backups=rt.backups,

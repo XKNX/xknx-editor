@@ -39,7 +39,7 @@ def _server(tmp_path: Path, editor: DownloadingEditor) -> Any:
         supports_tunnelling=True, supports_tunnelling_tcp=True, supports_routing=False
     )
     ctx = _build_ctx(tmp_path)
-    ctx.connection_plugin = editor.plugin
+    ctx.live_connection = editor.plugin.controller
     ctx.api.connection = editor.service
     return build_server(ctx)
 

@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
     from editor_gui.plugins.backups.service import BackupService
     from editor_gui.plugins.base import PluginAPI
-    from editor_gui.plugins.connection.plugin import ConnectionPlugin
+    from editor_gui.plugins.connection.controller import ConnectionController
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.mcp.context import McpContext
@@ -145,7 +145,7 @@ class McpServerPlugin:
         self,
         api: PluginAPI,
         run_on_ui: Callable[..., Any],
-        connection_plugin: ConnectionPlugin | None,
+        live_connection: ConnectionController | None,
         monitor: MonitorService,
         keyring: KeyringService,
         project_plugin: ProjectPlugin | None = None,
@@ -160,7 +160,7 @@ class McpServerPlugin:
         self._context_args: dict[str, Any] = {
             "api": api,
             "run_on_ui": run_on_ui,
-            "connection_plugin": connection_plugin,
+            "live_connection": live_connection,
             "monitor": monitor,
             "keyring": keyring,
             "log": self._log,
