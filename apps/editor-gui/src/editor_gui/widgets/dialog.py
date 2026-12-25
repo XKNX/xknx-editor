@@ -27,9 +27,9 @@ from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.tree import title_gap
 
 _MIN_BUTTON_WIDTH = 90.0
-# The width of a dialog that asks a question (unscaled pixels): one or two sentences take about two
-# lines. Without a width, wrapped text gets only as wide as the buttons.
-QUESTION_WIDTH = 420.0
+# The width of a dialog that asks a question or tells something (unscaled pixels): one or two
+# sentences take about two lines.
+QUESTION_WIDTH = 480.0
 # The frame in which Escape last dismissed a dialog, and Enter last accepted one.
 _escape_frame = [-1]
 _enter_frame = [-1]
@@ -220,7 +220,9 @@ def begin_dialog(
     the user moves it. ``width`` (unscaled pixels) fixes the
     width and the height follows the content; with ``height`` as well the dialog starts at that
     size and can be resized. Without either it fits its content, at least ``min_width`` (unscaled
-    pixels) wide. On a screen narrower than ``width`` or ``min_width`` (a phone) the dialog gets the
+    pixels) wide; wrapped text has no width of its own and gets only as wide as the buttons then.
+    :data:`QUESTION_WIDTH` is the width of a question or message, so all of them look the same.
+    On a screen narrower than ``width`` or ``min_width`` (a phone) the dialog gets the
     width there is, so its wrapped text reflows. It is at least as wide as its row of
     :func:`dialog_buttons` (as measured in the last frame).
     """

@@ -17,7 +17,12 @@ from editor_gui.programming_dali import (
     prepare_workspace_operation,
 )
 from editor_gui.widgets.checkbox import checkbox
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 
 if TYPE_CHECKING:
@@ -227,7 +232,9 @@ class BusView:
                 else:
                     self.start(device, project, run, action)
         imgui.end_disabled()
-        if self.confirmation and begin_dialog(S.E64_BUS_ACTIONS[self.confirmation]):
+        if self.confirmation and begin_dialog(
+            S.E64_BUS_ACTIONS[self.confirmation], width=QUESTION_WIDTH
+        ):
             imgui.text_wrapped(
                 S.E64_RESTORE_CONFIRM
                 if self.confirmation == "restore"

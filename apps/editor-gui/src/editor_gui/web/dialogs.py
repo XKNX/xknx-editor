@@ -28,6 +28,7 @@ from editor_gui.web.files import Entry, FileInUseError, matches, safe_name
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     dialog_buttons,
     end_dialog,
@@ -51,8 +52,6 @@ if TYPE_CHECKING:
 _ids = itertools.count(1)
 _WIDTH = 620.0
 _LIST_HEIGHT = 220.0
-# The width of the question before a file is deleted or replaced.
-_QUESTION_WIDTH = 420.0
 # How often an open dialog reads the file folder again (seconds).
 _REFRESH_SECONDS = 2.0
 
@@ -407,7 +406,7 @@ class WebDialog(_Item):
             imgui.open_popup(title)
             self._ask = False
         # Ended with end_popup, not end_dialog: the file dialogs are not drawn inside it again.
-        if not begin_dialog(title, width=_QUESTION_WIDTH):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             self._deleting = None
             return
         imgui.text_wrapped(S.WEB_DELETE_QUESTION.format(name=self._deleting))
@@ -584,7 +583,7 @@ class WebSaveFile(WebDialog):
         if event is None:
             return
         # Ended with end_popup, as in _delete_confirmation.
-        if not begin_dialog(self._replace_title(), width=_QUESTION_WIDTH):
+        if not begin_dialog(self._replace_title(), width=QUESTION_WIDTH):
             self._replacing = None
             return
         replace = replace_file_question(self._target(event))

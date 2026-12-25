@@ -123,6 +123,7 @@ from editor_gui.widgets.animation import animation_time
 from editor_gui.widgets.checkbox import checkbox, radio_button, wrapped_checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     begin_tool_window,
     dialog_buttons,
@@ -2662,7 +2663,7 @@ class ConnectionPlugin:
             "", imgui.PopupFlags_.any_popup
         ):
             imgui.open_popup(title)
-        if not begin_dialog(title, width=480.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         if operation is None:
             imgui.close_current_popup()
@@ -3134,7 +3135,7 @@ class ConnectionPlugin:
             "", imgui.PopupFlags_.any_popup_id
         ):
             imgui.open_popup(title)
-        if not begin_dialog(title, width=460.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         if not self._startup_question_due:
             # Answered by an MCP client, with the setting.
