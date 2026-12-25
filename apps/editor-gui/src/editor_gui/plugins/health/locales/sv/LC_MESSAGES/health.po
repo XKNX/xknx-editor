@@ -143,6 +143,9 @@ msgstr "Standardgateway utanför subnätet"
 msgid "Router Without Secured Routing"
 msgstr "Router utan säker routing"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "För små KNX Secure-tabeller"
+
 msgid "Group Object Size Mismatch"
 msgstr "Gruppobjektets storlek passar inte"
 
@@ -167,6 +170,17 @@ msgstr "Flera gruppobjekt som kan sända"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Gruppadresser som ingen apparat i projektet sänder till.\nRäknas också som källa:\n- Home Assistant\n- markeringen ”Skriven av ett annat program”\n- telegram från gruppövervakaren utanför projektet"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Apparater som behöver fler platser i sina KNX Secure-tabeller än deras applikation tillåter. Deras nästa programmering avvisas.\n"
+"Det här hjälper:\n"
+"- gruppnycklar: färre säkrade gruppadresser på apparaten\n"
+"- avsändare: färre apparater som sänder till dess säkrade gruppadresser"
 
 msgid "Shown Checks"
 msgstr "Visade kontroller"

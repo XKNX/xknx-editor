@@ -90,7 +90,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         duplicate_group_address, invalid_group_address, incomplete_ip_settings,
         duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
-        size_mismatch, no_address,
+        secure_tables_too_small, size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders; Health groups its list by it. A duplicate has a finding
         for each device or group address that shares it. duplicate_address counts the additional
@@ -107,6 +107,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a warning, a default gateway its subnet does not contain. router_without_secured_routing (a warning)
         is on each IP router at x.y.0 that is cut off because a download secures the routing on
         the IP backbone for another device but not for it; its message says what can be done.
+        secure_tables_too_small (an error) is on each device commissioned securely that needs more
+        places in its KNX Secure tables than its application allows, so that its next download is
+        refused: one finding for the group keys (its secured group addresses) and one for the
+        senders (the devices and tunnels that send on them), each naming the places the table has
+        and how many are needed. Fewer secured group addresses on the device, or fewer senders on
+        them, solve it.
         size_mismatch is an active
         group object linked to a group address whose datapoint type has another size (4 Bit to
         1.001), with both device_node_id and ga_id; a group address without a datapoint type has
@@ -117,8 +123,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         its findings, ``description`` what the check counts where its name does not tell it all
         (the tooltip of its group; empty for the others). ``hidden_checks`` are the checks hidden
         for this project (project_health_set_checks_hidden).
-        Optional filters, combined: ``category`` (address, ip-settings, catalog, com-object,
-        group-address or download-pending), ``severities`` (any of error, warning and info —
+        Optional filters, combined: ``category`` (address, ip-settings, security, catalog,
+        com-object, group-address or download-pending), ``severities`` (any of error, warning and info —
         Health's "Hints"), ``checks`` (any of the checks above); ``include_hidden`` false
         leaves out the findings of hidden checks, as Health's list does. Download findings have one
         entry per device, naming its missing parts;
@@ -178,7 +184,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         duplicate_group_address,
         invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
         invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
-        size_mismatch, no_address,
+        secure_tables_too_small, size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders. Returns {hidden_checks, names}: the checks hidden now
         and the name of each check as Health shows it."""

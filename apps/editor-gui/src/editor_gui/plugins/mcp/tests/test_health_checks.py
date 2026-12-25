@@ -16,12 +16,15 @@ from xknx.dpt import DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueWrite
 
+from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.health.service import CHECKS
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.project.tests._couplers import add, segment_of, write_products
+from editor_gui.plugins.project.tests.test_outgrown_tables import make_site
 
+from .test_security_tables_full import _server
 from .test_server import _FIXTURE, _build_ctx, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
@@ -295,3 +298,34 @@ async def test_a_router_cut_off_from_the_secured_routing(
         await _data(client, "project_health_set_checks_hidden", checks=[check])
         shown = await _data(client, "project_health", include_hidden=False)
         assert check not in {i["check"] for i in shown["items"]}
+
+
+async def test_a_device_whose_secure_tables_are_too_small(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, project, _ = _project_with_device(tmp_path)
+    site = make_site(project, monkeypatch)
+    check = "secure_tables_too_small"
+    async with Client(_server(tmp_path, project)) as client:
+        assert (await _data(client, "project_health", checks=[check]))["count"] == 0
+        await _data(client, "project_remove_device", node_id=site.plain)
+        health = await _data(client, "project_health", category="security")
+        assert health["items"] == [
+            {
+                "severity": "error",
+                "category": "security",
+                "message": site.line(needed=2, places=1),
+                "device_node_id": site.receiver,
+                "ga_id": None,
+                "check": check,
+            }
+        ]
+        (group,) = health["groups"]
+        assert (group["check"], group["name"]) == (
+            check,
+            S.CHECK_SECURE_TABLES_TOO_SMALL,
+        )
+        assert group["description"] == S.CHECK_SECURE_TABLES_TOO_SMALL_HINT
+        await _data(client, "project_undo")
+        assert (await _data(client, "project_health", checks=[check]))["count"] == 0
+    project.close()
