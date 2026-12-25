@@ -114,6 +114,8 @@ class Runtime:
     def close(self) -> None:
         """Close the current project, if any, and stop filling a new catalog."""
         self.api.catalog.stop_filling()
+        if self.monitor.project_log is not None:
+            self.monitor.project_log.close()
         self.project.close()
 
 

@@ -102,4 +102,5 @@ def test_every_frame_tells_whether_the_mac_stays_awake(
 def test_closing_the_runtime_stops_filling_the_catalog(app: MagicMock) -> None:
     app._runtime.close()
     app.services.api.catalog.stop_filling.assert_called_once_with()
+    app.services.monitor.project_log.close.assert_called_once_with()
     app.services.project.close.assert_called_once_with()
