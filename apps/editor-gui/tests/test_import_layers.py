@@ -208,6 +208,8 @@ import sys
 from pathlib import Path
 
 sys.modules["imgui_bundle"] = None
+from editor_gui import host
+host.set_current(host.HostOptions(home_assistant=True))
 from editor_gui.plugins.monitor import persistence
 from editor_gui.settings import save_settings
 from editor_gui.runtime import RuntimeHooks, build_runtime

@@ -63,7 +63,6 @@ from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.runtime import RuntimeHooks, build_runtime
-from editor_gui.runtime.wiring import use_health_senders
 from editor_gui.settings import export_schema, load_settings
 from editor_gui.settings_model import SettingsModel, SettingsPage
 from editor_gui.settings_window import SettingsWindow
@@ -547,14 +546,9 @@ class WiringMixin(Declared):
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
         self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, self._project_service, rt.monitor
+            self._plugin_api, rt.home_assistant
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
-        use_health_senders(rt.health, rt.monitor, self._home_assistant_plugin.service)
-        # Mark addresses used by Home Assistant in the tree even without a link.
-        self._project_service.home_assistant_uses = (
-            self._home_assistant_plugin.service.uses
-        )
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
         self._bus_diagram_plugin = BusDiagramPlugin(self._plugin_api)
         self._timeline_plugin = TimelinePlugin(
@@ -664,7 +658,7 @@ class WiringMixin(Declared):
             rt.backups,
             settings,
             rt.recover,
-            home_assistant=self._home_assistant_plugin.service,
+            home_assistant=rt.home_assistant,
             tool_discovery=lambda: self._mcp_discovery,
         )
 

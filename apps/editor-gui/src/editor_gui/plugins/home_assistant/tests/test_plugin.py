@@ -41,9 +41,10 @@ def standalone() -> Iterator[None]:
 
 
 def _plugin() -> HomeAssistantPlugin:
-    api = SimpleNamespace(log=None)
-    project = SimpleNamespace(subscribe=lambda *_args: None)
-    return HomeAssistantPlugin(cast("Any", api), cast("Any", project))
+    api = SimpleNamespace(
+        log=None, project=SimpleNamespace(subscribe=lambda *_args: None)
+    )
+    return HomeAssistantPlugin(cast("Any", api))
 
 
 def test_automatic_updates_are_a_setting(stored: dict[str, dict[str, Any]]) -> None:
