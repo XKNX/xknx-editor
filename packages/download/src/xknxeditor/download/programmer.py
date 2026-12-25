@@ -360,6 +360,9 @@ class DeviceProgrammer:
         # A failed extended memory service switches to the standard ones for the rest of the
         # connection and is repeated with them (applications that ask for it).
         self.extended_memory_fallback = False
+        # The device is to verify what the standard services write (its verify mode): a
+        # fallback to them switches it on first.
+        self.verify_mode_after_fallback = False
 
     def skip_property_verify_probe(self) -> None:
         """Treat memory auto-verify as off without reading PID 14.
@@ -726,7 +729,8 @@ class DeviceProgrammer:
         standard: Callable[[], Awaitable[_T]],
     ) -> _T:
         """Run ``extended``; when it fails and the device asks for it, switch to the standard
-        services for the rest of the connection and run ``standard`` instead."""
+        services for the rest of the connection, with the verify mode on where the device is
+        to use it (``verify_mode_after_fallback``), and run ``standard`` instead."""
         try:
             return await extended()
         except (DownloadError, ManagementConnectionError) as exc:
@@ -739,6 +743,8 @@ class DeviceProgrammer:
                 exc,
             )
             self.extended_memory = False
+            if self.verify_mode_after_fallback:
+                await self.enable_memory_auto_verify()
             return await standard()
 
     async def read_memory(
@@ -925,7 +931,7 @@ class DeviceProgrammer:
             return
         if self.extended_memory:
             await self._with_fallback(
-                lambda: self._write_extended(address, data, verify=verify),
+                lambda: self._write_extended(address, data),
                 lambda: self._write_standard(address, data, verify=verify),
             )
             return
@@ -998,33 +1004,21 @@ class DeviceProgrammer:
                 return False
         return True
 
-    async def _write_extended(
-        self, address: int, data: bytes, *, verify: bool = False
-    ) -> None:
+    async def _write_extended(self, address: int, data: bytes) -> None:
         """Write with A_MemoryExtended_Write. Each block is confirmed by the device: a return
-        code from 0x80 on is an error; with ``verify`` (or memory auto-verify), a
-        confirmation with a CRC must match the CRC over the block's count, address and
-        data. Nothing is read back."""
+        code from 0x80 on is an error, and a confirmation with a CRC must match the CRC over
+        the block's count, address and data. Nothing is read back."""
         self._validate_memory_range(address, len(data), _EXTENDED_MEMORY_END)
         offset = 0
-        logger.debug(
-            "write_memory (extended): addr=%#08x len=%d verify=%s",
-            address,
-            len(data),
-            verify,
-        )
+        logger.debug("write_memory (extended): addr=%#08x len=%d", address, len(data))
         while offset < len(data):
             block = data[offset : offset + self._extended_chunk_size]
-            await self._write_extended_block(
-                address + offset, block, verify=verify or self.memory_auto_verify
-            )
+            await self._write_extended_block(address + offset, block)
             offset += len(block)
             if self.memory_written is not None:
                 self.memory_written(len(block))
 
-    async def _write_extended_block(
-        self, address: int, block: bytes, *, verify: bool
-    ) -> None:
+    async def _write_extended_block(self, address: int, block: bytes) -> None:
         """Write one block with A_MemoryExtended_Write and check its confirmation."""
         request = MemoryExtendedWrite(address=address, data=block)
         try:
@@ -1048,7 +1042,7 @@ class DeviceProgrammer:
             raise UnexpectedAnswer(
                 f"memory write response address mismatch at {address:#08x}"
             )
-        if verify and response.return_code == _RETURN_CODE_SUCCESS_WITH_CRC:
+        if response.return_code == _RETURN_CODE_SUCCESS_WITH_CRC:
             expected = segment_crc(
                 bytes([len(block)]) + address.to_bytes(3, "big") + block
             )
@@ -1779,8 +1773,21 @@ class DeviceProgrammer:
     async def write_filter_table(
         self, address: int, data: bytes, *, verify: bool = False
     ) -> None:
-        """Write ``data`` to a coupler's filter table at ``address`` with A_FilterTable_Open
-        and then A_FilterTable_Write (see :meth:`read_filter_table`).
+        """Write ``data`` to a coupler's filter table at ``address``: with
+        A_MemoryExtended_Write when the coupler takes it, as ETS does, else with
+        A_FilterTable_Open and then A_FilterTable_Write (see :meth:`read_filter_table`)."""
+        if self.extended_memory:
+            await self._with_fallback(
+                lambda: self._write_extended(address, data),
+                lambda: self._write_filter_table(address, data, verify=verify),
+            )
+            return
+        await self._write_filter_table(address, data, verify=verify)
+
+    async def _write_filter_table(
+        self, address: int, data: bytes, *, verify: bool
+    ) -> None:
+        """Write ``data`` to a coupler's filter table with the A_FilterTable services.
 
         In verify mode (PID14 bit 2) the coupler answers each write with an
         A_FilterTable_Response echoing it, which is consumed and compared. Otherwise

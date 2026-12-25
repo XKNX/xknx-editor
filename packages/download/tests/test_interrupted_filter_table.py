@@ -6,7 +6,10 @@ Router object is unloaded and loaded, the coupler verifies what is written to it
 with function property 56 and echoes each A_FilterTable_Write. Not recorded, so assumed: how the
 coupler refuses a telegram (no elements, no octets, a return code, as in the other tests), that it
 ignores a refused A_FilterTable_Open, that the table is shut again on a new connection, and that it
-takes the table in any load state."""
+takes the table in any load state.
+
+A coupler with the extended memory services gets the table with those instead, as ETS writes it to
+a Schneider MTN6500-0101 (MV-0912)."""
 
 from __future__ import annotations
 
@@ -32,6 +35,8 @@ from xknx.telegram.apci import (
     FilterTableWrite,
     FunctionPropertyCommand,
     FunctionPropertyStateResponse,
+    MemoryExtendedWrite,
+    MemoryExtendedWriteResponse,
     MemoryRead,
     MemoryResponse,
     MemoryWrite,
@@ -40,6 +45,7 @@ from xknx.telegram.apci import (
     PropertyValueRead,
     PropertyValueResponse,
     PropertyValueWrite,
+    ReturnCode,
 )
 
 from xknxeditor.download.download import download
@@ -134,6 +140,7 @@ class _Coupler(_Disturbed):
             payload,
             PropertyValueWrite
             | MemoryWrite
+            | MemoryExtendedWrite
             | FilterTableWrite
             | FunctionPropertyCommand,
         ) and not (
@@ -149,6 +156,10 @@ class _Coupler(_Disturbed):
                 return cast(Telegram, self.refusal(payload))
             assert (payload.object_index, payload.property_id, payload.data) == _CLEAR
             self.filter_table = dict.fromkeys(self.filter_table, 0)
+        if isinstance(payload, MemoryExtendedWrite) and payload.address >= _START:
+            for n, octet in enumerate(payload.data):
+                self.filter_table[payload.address + n] = octet
+            return self._telegram(MemoryExtendedWriteResponse(0, payload.address))
         if isinstance(payload, FilterTableWrite):
             assert self._echoes
             # The echo in verify mode, with no octets while the table is shut. (The one of
@@ -183,6 +194,10 @@ class _Coupler(_Disturbed):
                     max_count=0,
                 )
             )
+        if isinstance(payload, MemoryExtendedWrite):
+            return self._telegram(
+                MemoryExtendedWriteResponse(ReturnCode.E_ERROR.value, payload.address)
+            )
         if isinstance(payload, MemoryRead) or (
             isinstance(payload, MemoryWrite) and self._echoes
         ):
@@ -215,7 +230,7 @@ class _Coupler(_Disturbed):
 
 
 @functools.cache
-def _coupler_application() -> Application:
+def _coupler_application(extended: bool) -> Application:
     """The load controls recorded in #430, with made-up data."""
     controls: list[LdCtrlBase] = [
         LdCtrlConnect(),
@@ -254,13 +269,14 @@ def _coupler_application() -> Application:
     program.mask_version = _MASK
     program.static = SimpleNamespace(
         options=ApplicationProgramStaticOptions(
-            line_coupler0912_new_programming_style=True
+            line_coupler0912_new_programming_style=True,
+            supports_extended_memory_services=extended,
         )
     )
     return application
 
 
-async def _run(coupler: _Coupler) -> None:
+async def _run(coupler: _Coupler, extended: bool) -> None:
     mask = SimpleNamespace(
         id=_MASK,
         management_model=MaskVersionManagementModel.BCU1,
@@ -287,7 +303,7 @@ async def _run(coupler: _Coupler) -> None:
         download(
             cast(XKNX, coupler),
             "1.1.0",
-            _coupler_application(),
+            _coupler_application(extended),
             image=DownloadImage((), (), filter_table=_NEW),
             master=cast(MasterData, SimpleNamespace(raw=raw)),
             scope=DownloadScope.FULL,
@@ -300,24 +316,30 @@ async def _run(coupler: _Coupler) -> None:
 
 
 @pytest.mark.parametrize("disturbance", _Disturbance)
-@pytest.mark.parametrize("verifies", [True, False], ids=["echo", "read back"])
+@pytest.mark.parametrize(
+    ("verifies", "extended"),
+    [(True, False), (False, False), (True, True)],
+    ids=["echo", "read back", "extended"],
+)
 @pytest.mark.parametrize("clears", [True, False], ids=["cleared", "written whole"])
 async def test_a_disturbed_filter_table_download_is_told_and_can_be_repeated(
-    clears: bool, verifies: bool, disturbance: _Disturbance
+    clears: bool, verifies: bool, extended: bool, disturbance: _Disturbance
 ) -> None:
     undisturbed = _Coupler(clears=clears, verifies=verifies)
     before = undisturbed.state()
-    await _run(undisturbed)
+    await _run(undisturbed, extended)
     loaded = undisturbed.state()
     assert undisturbed.table == _NEW != _OLD
     assert undisturbed.load_states == {_ROUTER: LoadState.LOADED}
+    if extended:
+        assert undisturbed.properties[_VERIFY_MODE] == b"\x00"
     wrong: list[str] = []
     for step in range(1, undisturbed.count + 1):
         coupler = _Coupler(clears=clears, verifies=verifies)
         coupler.disturb(step, disturbance)
         said = ""
         try:
-            await _run(coupler)
+            await _run(coupler, extended)
         except PartialDownloadError as error:
             # Not a mistake of the simulated coupler.
             assert isinstance(error.__cause__, _EXPECTED), error
@@ -333,7 +355,7 @@ async def test_a_disturbed_filter_table_download_is_told_and_can_be_repeated(
         if said:
             wrong.append(f"step {step} ({coupler.disturbed}): {said}")
         coupler.recover()
-        await _run(coupler)
+        await _run(coupler, extended)
         if coupler.state() != loaded:
             wrong.append(f"step {step} ({coupler.disturbed}): not restored afterwards")
     assert wrong == []
