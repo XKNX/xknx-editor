@@ -13,7 +13,7 @@ from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 
 from editor_gui.plugins.connection import controller
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
 from editor_gui.plugins.connection.ip_server import IpServerSettings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
@@ -257,7 +257,7 @@ def _choose_gateway(plugin: Any, source: str) -> None:
 async def test_gateway_changes_leave_reopen_running_during_an_outage(
     plugin: Any, monkeypatch: pytest.MonkeyPatch, source: str
 ) -> None:
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0)
     plugin._scanning = False
     plugin._controller_ip = "10.0.0.5"
     plugin._multicast_group = "224.0.23.12"
@@ -340,7 +340,7 @@ async def test_manual_search_during_fallback_leaves_the_connect_running(
         if not succeeds:
             raise ConnectionError("gateway unavailable")
 
-    interface = plugin_module.ObservableKNXIPInterfaceThreaded
+    interface = session_module.ObservableKNXIPInterfaceThreaded
     monkeypatch.setattr(interface, "start", AsyncMock(side_effect=start))
     monkeypatch.setattr(interface, "read_max_apdu_length", AsyncMock(return_value=15))
     search = AsyncMock(return_value=[])

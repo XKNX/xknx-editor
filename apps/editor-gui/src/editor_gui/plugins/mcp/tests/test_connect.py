@@ -14,6 +14,7 @@ from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.configured import ConfiguredConnection
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionState, LinkInfo
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.mcp.server import build_server
 
@@ -355,6 +356,33 @@ async def test_connect_opens_the_configured_transport(
     assert opened == [connection_type]
 
 
+async def test_retry_and_disconnect_configured_connection(editor: Any) -> None:
+    conn = editor.connection_plugin
+    conn._state = ConnectionState.DISCONNECTED
+    editor.api.connection.link_info = None
+    attempts: list[str] = []
+
+    def finish(coro: Any) -> None:
+        coro.close()
+        if conn.state == ConnectionState.DISCONNECTING:
+            conn._state = ConnectionState.DISCONNECTED
+            return
+        conn._attempt = conn._current_attempt()
+        attempts.append(conn.controller_ip)
+        conn._state = (
+            ConnectionState.ERROR if len(attempts) == 1 else ConnectionState.CONNECTED
+        )
+
+    conn._run_async = finish
+    async with Client(build_server(editor)) as client:
+        with pytest.raises(ToolError, match="connect failed"):
+            await client.call_tool("connection_connect_configured", {"name": "Other"})
+        assert await _data(client, "connection_retry") == _CONNECTED
+        result = await _data(client, "connection_disconnect")
+    assert result["state"] == "disconnected"
+    assert attempts == [f"{_IP}:3700"] * 2
+
+
 def test_connection_follows_the_plugin(editor: Any) -> None:
     plugin = editor.connection_plugin
     assert editor.connection is plugin.controller
@@ -366,9 +394,25 @@ def test_connection_follows_the_plugin(editor: Any) -> None:
     assert editor.connection is plugin.controller
 
 
-async def test_scan_requires_a_loop_before_marking_it_busy(tmp_path: Path) -> None:
-    from editor_gui.plugins.connection.controller import ConnectionSession
+def test_connect_without_a_window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = ConnectionSession(_build_ctx(tmp_path).api)
+    monkeypatch.setattr(session, "_run_async", lambda coro: coro.close())
+    configured = ConfiguredConnection("Gateway", _IP)
+    session.controller.configure(_IP, "", False)
+    session.controller.connect(
+        connection_type=ConnectionType.TUNNELING_TCP,
+        startup=True,
+        configured=configured,
+    )
+    assert session.controller.state == ConnectionState.CONNECTING
+    assert session.transport == ConnectionType.TUNNELING_TCP
+    assert session._startup_connect
+    assert session._current_attempt().configured == configured
 
+
+async def test_scan_requires_a_loop_before_marking_it_busy(tmp_path: Path) -> None:
     # The session was created without a loop, even though its caller now has one.
     session = ConnectionSession(_build_ctx(tmp_path).api)
     controller = session.controller

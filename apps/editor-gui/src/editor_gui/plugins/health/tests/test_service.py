@@ -18,6 +18,7 @@ from editor_gui.plugins.project.service_mixins.downloads import (
 from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerWithoutFilterTable,
 )
+from editor_gui.plugins.project.service_mixins.security import OutgrownTables
 from xknxeditor.proj.core.addressing import GroupAddressStyle, parse_ga
 from xknxeditor.proj.core.service import DeviceLinkInfo
 
@@ -80,6 +81,7 @@ class _Project:
     fixed_ips: dict[int, dict[str, str]] = field(default_factory=dict)
     couplers: list[CouplerWithoutFilterTable] = field(default_factory=list)
     routers: list[RouterWithoutSecuredRouting] = field(default_factory=list)
+    outgrown: list[OutgrownTables] = field(default_factory=list)
     additional: dict[int, dict[int, str]] = field(default_factory=dict)
 
     @property
@@ -100,6 +102,9 @@ class _Project:
 
     def routers_without_secured_routing(self) -> list[RouterWithoutSecuredRouting]:
         return self.routers
+
+    def outgrown_security_tables(self) -> list[OutgrownTables]:
+        return self.outgrown
 
     def pending_downloads(self) -> dict[int, tuple[str, ...]]:
         return self.pending

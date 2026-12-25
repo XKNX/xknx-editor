@@ -22,7 +22,7 @@ from xknx.telegram.apci import MemoryWrite
 from editor_gui import programming
 from editor_gui import settings as app_settings
 from editor_gui.device import Device
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import ProgramQueue
@@ -182,7 +182,7 @@ def downloading_editor(
     """The editor for a fixture, its bus loop stopped afterwards."""
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     monkeypatch.setattr(programming, "download_device", _write_blocks)
-    monkeypatch.setattr(plugin_module, "BusmonitorConnection", _Monitor)
+    monkeypatch.setattr(session_module, "BusmonitorConnection", _Monitor)
     made = DownloadingEditor()
     yield made
     made.go_on()

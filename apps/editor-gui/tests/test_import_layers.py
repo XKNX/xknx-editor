@@ -211,7 +211,9 @@ sys.modules["imgui_bundle"] = None
 from editor_gui.plugins.monitor import persistence
 from editor_gui.settings import save_settings
 from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 master = MasterData(None)
 save_settings("monitor", {"persist": True})
@@ -221,8 +223,13 @@ try:
     assert runtime.connection.load_master is None
     assert runtime.api.operations is runtime.operations
     assert runtime.api.main_thread is runtime.executor
-    runtime.project.new(Path("home.xknx"))
+    files = ProjectFiles(runtime.project)
+    files.new(Path("home.xknx"), GroupAddressStyle.THREE_LEVEL)
     assert runtime.project.create_group_address("1/1/1", "Kitchen") is not None
+    files.close()
+    assert not runtime.project.is_open
+    files.open(Path("home.xknx"))
+    assert [ga.name for ga in runtime.project.group_addresses] == ["Kitchen"]
     assert runtime.connection.project_device("1.1.1") is None
     runtime.executor.submit(lambda: runtime.api.notify("Saved"))
     runtime.tick()

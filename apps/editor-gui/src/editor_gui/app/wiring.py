@@ -653,15 +653,15 @@ class WiringMixin(Declared):
 
         # Embedded MCP server: drives these same live services (no panels, so not in _plugins).
         self._mcp_plugin = McpServerPlugin(
-            self._plugin_api,
-            self._ui_executor.run,
+            rt.api,
+            rt.executor.run,
             self._connection_plugin,
             rt.monitor,
-            self._keyring_plugin.service,
+            rt.keyring,
             self._project_plugin,
-            self._backups_plugin.service,
+            rt.backups,
             self._settings_window,
-            self._recover_plugin.service,
+            rt.recover,
             home_assistant=self._home_assistant_plugin.service,
             tool_discovery=lambda: self._mcp_discovery,
         )
