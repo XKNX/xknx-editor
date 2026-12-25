@@ -4,6 +4,7 @@ import json
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from xknx.io.connection import ConnectionType
@@ -12,6 +13,8 @@ from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.configured import ConfiguredConnection
 from editor_gui.plugins.connection.ip_server import IpServerSettings
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.settings_store import ConnectionSettings
 from editor_gui.plugins.connection.usb import UsbTarget
 from xknxeditor.download.timeouts import BusTimeouts
@@ -116,3 +119,35 @@ def test_a_change_keeps_what_another_editor_changed(
     assert stored.protected_group_addresses == "1/2/3"
     assert stored.timeouts == BusTimeouts(9, 9, 9)
     assert json.loads(path.read_bytes())["new"] == 1
+
+
+def test_session_loads_and_saves_without_a_window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    saved = ConnectionSettings(controller_ip="192.0.2.1", block_bus_writes=True)
+    settings_store.save(saved)
+    api = MagicMock()
+    api.connection = ConnectionService()
+    session = ConnectionSession(api, persist_settings=True)
+    assert session.target_ip == saved.controller_ip
+    assert api.connection.block_bus_writes
+
+    session.controller.configure("192.0.2.2", "", routing=False)
+    assert settings_store.load() == replace(saved, controller_ip="192.0.2.2")
+
+
+def test_offline_session_keeps_changes_in_memory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    saved = ConnectionSettings(controller_ip="192.0.2.1")
+    settings_store.save(saved)
+    api = MagicMock()
+    api.connection = ConnectionService()
+    session = ConnectionSession(api)
+    assert session.target_ip != saved.controller_ip
+
+    session.controller.configure("192.0.2.2", "", routing=False)
+    assert session.target_ip == "192.0.2.2"
+    assert settings_store.load() == saved
