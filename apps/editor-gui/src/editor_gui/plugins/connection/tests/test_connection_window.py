@@ -29,6 +29,7 @@ from xknx.telegram import IndividualAddress
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.configured import ConfiguredConnection
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import SecureTunnel
@@ -281,19 +282,19 @@ def clicks(monkeypatch: pytest.MonkeyPatch) -> Iterator[Clicks]:
 async def network(monkeypatch: pytest.MonkeyPatch) -> _Network:
     network = _Network()
     monkeypatch.setattr(controller, "search_usb_interfaces", network.search_usb)
-    monkeypatch.setattr(plugin_module, "search_usb_interfaces", network.search_usb)
+    monkeypatch.setattr(session_module, "search_usb_interfaces", network.search_usb)
     monkeypatch.setattr(controller, "search_gateways", network.search)
     monkeypatch.setattr(controller, "scan_addresses", lambda: [])
-    monkeypatch.setattr(plugin_module, "request_description", network.describe)
+    monkeypatch.setattr(session_module, "request_description", network.describe)
     monkeypatch.setattr(controller, "request_description", network.describe)
-    monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", network.ip)
+    monkeypatch.setattr(session_module, "ObservableKNXIPInterfaceThreaded", network.ip)
 
     class UsbLink(_Link):
         def __init__(self, xknx: XKNX, target: Any, **_kwargs: Any) -> None:
             super().__init__(network, xknx, target.name, None)
             network.links.append(self)
 
-    monkeypatch.setattr(plugin_module, "ObservableUSBInterfaceThreaded", UsbLink)
+    monkeypatch.setattr(session_module, "ObservableUSBInterfaceThreaded", UsbLink)
     return network
 
 
@@ -305,7 +306,7 @@ async def window(
     clicks: Clicks,
 ) -> AsyncIterator[_Window]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0.01)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0.01)
     patterns, timeouts = protected_patterns(), bus_timeouts()
     window = _Window(_build_ctx(tmp_path), network, clicks)
     real_radio = plugin_module.radio_button
@@ -525,7 +526,7 @@ async def test_without_the_password_it_connects_once_a_keyring_has_it(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     caplog.set_level(logging.DEBUG)
-    monkeypatch.setattr(plugin_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
     _check_password(window)
     await window.open_menu()
     await window.connect(_A)
@@ -547,7 +548,7 @@ async def test_without_the_password_it_connects_once_a_keyring_has_it(
 async def test_another_choice_ends_the_wait_for_the_password(
     window: _Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(plugin_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
     _check_password(window)
     await window.open_menu()
     await window.connect(_A)
@@ -642,7 +643,7 @@ async def test_a_lost_connection_is_shown_until_it_is_back(
 async def test_a_connection_lost_for_good_says_why_until_it_is_canceled(
     window: _Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(plugin_module, "_RECONNECT_GRACE_SECONDS", 0)
+    monkeypatch.setattr(session_module, "_RECONNECT_GRACE_SECONDS", 0)
     window.network.gateways = [_gateway(_A)]
     await window.open_menu()
     await window.connect(_A)
@@ -726,7 +727,7 @@ async def test_retry_names_and_connects_what_failed(
     assert window.conn.state is ConnectionState.CONNECTED
     assert window.conn.is_usb == (kind == "usb")
     if kind != "usb":
-        assert plugin_module._config_key(link.config) == plugin_module._config_key(
+        assert session_module._config_key(link.config) == session_module._config_key(
             failed
         )
         assert link.config.route_back == (kind in ("configured", "typed"))
@@ -918,7 +919,7 @@ async def test_retry_connects_when_the_usb_interfaces_cannot_be_listed(
         on_error(CommunicationError("no access"))
         return []
 
-    monkeypatch.setattr(plugin_module, "search_usb_interfaces", search)
+    monkeypatch.setattr(session_module, "search_usb_interfaces", search)
     window.retry()
     await window.settled()
     # The reason of the connect, not that the interface is gone.
@@ -936,7 +937,7 @@ async def test_retry_canceled_while_it_looks_for_the_usb_interface(
         ended.set()
         return [_DEVICE]
 
-    monkeypatch.setattr(plugin_module, "search_usb_interfaces", search)
+    monkeypatch.setattr(session_module, "search_usb_interfaces", search)
     window.retry()
     window.click(S.SELECT_CONNECTION_CANCEL)
     await window.settled()
@@ -1003,7 +1004,7 @@ async def _fail_with_the_projects_connection(window: _Window, tmp_path: Path) ->
 async def test_retry_with_the_projects_connection_keeps_it_the_projects(
     window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 3600)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 3600)
     project = await _fail_with_the_projects_connection(window, tmp_path)
     window.click(f"Retry: Site ({_A}:3700 TCP)")
     await window.settled()
@@ -1019,7 +1020,7 @@ async def test_retry_with_the_projects_connection_keeps_it_the_projects(
 async def test_retry_says_when_the_projects_connection_is_gone(
     window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
 ) -> None:
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 3600)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 3600)
     project = await _fail_with_the_projects_connection(window, tmp_path)
     if change == "address":
         window.conn.set_project_connection(ConfiguredConnection("Site", _B, 3700))
@@ -1068,7 +1069,7 @@ async def test_retry_replaces_the_editors_own_attempts(
     window: _Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """While a lost connection is opened again and again, Retry ends that: one connection."""
-    monkeypatch.setattr(plugin_module, "_RECONNECT_GRACE_SECONDS", 0)
+    monkeypatch.setattr(session_module, "_RECONNECT_GRACE_SECONDS", 0)
     window.network.gateways = [_gateway(_A)]
     await window.open_menu()
     await window.connect(_A)
@@ -1286,7 +1287,7 @@ def real_interface(network: _Network, monkeypatch: pytest.MonkeyPatch) -> None:
     from editor_gui.plugins.connection import interface
 
     monkeypatch.setattr(
-        plugin_module,
+        session_module,
         "ObservableKNXIPInterfaceThreaded",
         interface.ObservableKNXIPInterfaceThreaded,
     )

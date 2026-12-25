@@ -26,7 +26,7 @@ from editor_gui.gira_dali import gira_identifies, set_identifying
 from editor_gui.identifying import Identifies, IdentifyingOperation
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import BusmonitorState
 from editor_gui.plugins.connection.usb import UsbTarget
@@ -112,7 +112,7 @@ class _Online(_Editor):
 @pytest.fixture(name="editor")
 def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Online]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(plugin_module, "BusmonitorConnection", _Monitor)
+    monkeypatch.setattr(session_module, "BusmonitorConnection", _Monitor)
     editor = _Online(tmp_path, monkeypatch)
     yield editor
     editor.end()

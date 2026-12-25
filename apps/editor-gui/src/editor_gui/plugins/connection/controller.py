@@ -1,21 +1,18 @@
-"""Connection state, settings and interface discovery shared by the Gateway menu and MCP."""
+"""KNX connection controls shared by the Gateway menu and MCP."""
 
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Coroutine, Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import replace
-from functools import cached_property
-from typing import Any
+from typing import TYPE_CHECKING
 
 from xknx.io.connection import ConnectionType
-from xknx.io.const import DEFAULT_MCAST_GRP
 from xknx.io.gateway_scanner import GatewayDescriptor
 from xknx.io.self_description import request_description
 from xknx.knxip.knxip_enum import KNXMedium
 
 from editor_gui.error_text import without_credentials
-from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.connection.attempt import ConnectAttempt
 from editor_gui.plugins.connection.busmonitor import (
     DEFAULT_GATEWAY_PORT,
@@ -27,23 +24,16 @@ from editor_gui.plugins.connection.configured import (
     unique_name,
 )
 from editor_gui.plugins.connection.discovery import (
-    DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
-)
-from editor_gui.plugins.connection.discovery import (
     fallback_ip,
     scan_addresses,
     search_gateways,
     startup_gateway,
 )
-from editor_gui.plugins.connection.interface import (
-    ObservableKNXIPInterfaceThreaded,
-)
-from editor_gui.plugins.connection.service import (
-    TOLD,
-    LinkInfo,
-)
 from editor_gui.plugins.connection.service import (
     ConnectionState as ConnectionState,
+)
+from editor_gui.plugins.connection.service import (
+    LinkInfo,
 )
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
@@ -56,6 +46,9 @@ from editor_gui.plugins.connection.xknx_usb import (
     USBDeviceInfo,
     USBInterfaceInfo,
 )
+
+if TYPE_CHECKING:
+    from editor_gui.plugins.connection.session import ConnectionSession
 
 
 def connection_label(connection: ConfiguredConnection) -> str:
@@ -152,295 +145,52 @@ _TYPE_LABELS: dict[ConnectionType, Callable[[], str]] = {
 }
 
 
-class ConnectionSession:
-    """Live fields shared with the code opening and closing connections.
-
-    An in-memory session needs a running loop supplied at construction for discovery.
-    The editor supplies its own settings store, KNX scheduler and startup callbacks.
-    """
-
-    _discovery_session = 0
-    _use_project_bus = False
-    _configured: tuple[ConfiguredConnection, ...] = ()
-    _ip_after_usb = False
-    _attempt: ConnectAttempt | None = None
-
-    def __init__(
-        self, api: PluginAPI, *, loop: asyncio.AbstractEventLoop | None = None
-    ) -> None:
-        self._loop = loop
-        self._api = api
-        self._log = Logger(api.log, "connection")
-        self._error_message: str | None = None
-        self._controller_ip: str = _DEFAULT_CONTROLLER_IP
-        self._connection_type: ConnectionType = ConnectionType.TUNNELING
-        self._multicast_group: str = DEFAULT_MCAST_GRP
-        # The gateway the user last connected to; preferred on startup auto-connect.
-        self._preferred_gateway_ip: str | None = None
-        # The KNX USB interface connected through instead of a gateway (None: a gateway).
-        self._usb_target: UsbTarget | None = None
-        self._usb_local_device = False
-        self._usb_local_busy = False
-        self._usb_domain_busy = False
-        self._usb_address_busy = False
-        # Whether the editor looks for interfaces at start and connects to one (Settings >
-        # Connection); off, it connects only when the user asks. None until the user answered the
-        # question of the first start.
-        self._connect_at_startup: bool | None = True
-        self._startup_question_due = False
-        # This start only (``--no-connect``): no connection at start, whatever the setting says.
-        self.skip_startup_connect = False
-        # "Use the Project's Bus Connection" (Settings > Connection): the open project's backbone
-        # Bus Connection (a KNXnet/IP tunnel) replaces the gateway set here while the project is
-        # open. Set before the saved settings are read, which restore it.
-        self._use_project_bus = False
-        # Configured Connections: the interfaces entered by their address (see configured.py),
-        # also set before the saved settings are read.
-        self._configured: tuple[ConfiguredConnection, ...] = ()
-        self._interface: ObservableKNXIPInterfaceThreaded | None = None
-        # What the connected USB interface reported about itself.
-        self._usb_info: USBInterfaceInfo | None = None
-        # The KNX USB interfaces plugged in, as the last scan found them.
-        self._usb_devices: list[USBDeviceInfo] = []
-        self._gateway_info: GatewayDescriptor | None = None
-        self._retry_on_credentials = False
-        # Counts the connects and disconnects the user asked for; a reopen of an older one stops.
-        self._session: int = 0
-        # A search or gateway change cancels startup discovery without ending a reopen
-        # between attempts, when the connection also reports ERROR.
-        self._discovery_session = 0
-        self._gateways: list[GatewayDescriptor] = []
-        # A manually entered interface's TCP support, from a one-shot description probe: the endpoint
-        # probed and its result (True/False, or None while unknown / still checking).
-        self._manual_probe_ip = ""
-        self._manual_tcp: bool | None = None
-        self._scanning = False
-        # One-shot re-scan after autostart found nothing: on macOS the first discovery triggers the
-        # "Local Network" permission prompt and returns no gateways; a delayed retry picks them up
-        # once the user has allowed it. Guarded so it fires at most once per autostart.
-        self._autostart_retry_done = False
-
-    @cached_property
-    def controller(self) -> ConnectionController:
-        return ConnectionController(self)
-
-    def scan(self, auto_connect: bool = False) -> None:
-        """Discover USB interfaces and gateways, optionally connecting at startup."""
-        self.controller.scan(auto_connect)
-
-    def save_settings(self) -> None:
-        """Persist the session's settings when backed by a store."""
-
-    def discovery_runner(self) -> Callable[[Coroutine[Any, Any, None]], None]:
-        """Get the scheduler before marking a scan or probe as started."""
-        loop = self._loop
-        if loop is None or not loop.is_running():
-            raise RuntimeError("Connection discovery requires a running event loop")
-
-        def submit(coro: Coroutine[Any, Any, None]) -> None:
-            asyncio.run_coroutine_threadsafe(coro, loop)
-
-        return submit
-
-    def start_gateway(self, gateway: GatewayDescriptor) -> None:
-        """Connect to the discovered gateway at startup when a connector is available."""
-
-    def start_ip(self) -> None:
-        """Connect to the fallback IP at startup when a connector is available."""
-
-    def start_usb(self, device: USBDeviceInfo) -> None:
-        """Connect to the saved USB interface at startup when a connector is available."""
-
-    def tell(
-        self, log: Callable[..., None], event: str, text: str, **fields: Any
-    ) -> None:
-        """Log ``event`` and tell the user ``text`` instead of the technical entry."""
-        if self._api.connection.tell_user(text):
-            fields["shown"] = TOLD
-        log(event, **fields)
-
-    @property
-    def api(self) -> PluginAPI:
-        return self._api
-
-    @property
-    def log(self) -> Logger:
-        return self._log
-
-    @property
-    def error_message(self) -> str | None:
-        return self._error_message
-
-    @property
-    def target_ip(self) -> str:
-        return self._controller_ip
-
-    @target_ip.setter
-    def target_ip(self, value: str) -> None:
-        self._controller_ip = value
-
-    @property
-    def transport(self) -> ConnectionType:
-        return self._connection_type
-
-    @transport.setter
-    def transport(self, value: ConnectionType) -> None:
-        self._connection_type = value
-
-    @property
-    def routing_group(self) -> str:
-        return self._multicast_group
-
-    @routing_group.setter
-    def routing_group(self, value: str) -> None:
-        self._multicast_group = value
-
-    @property
-    def preferred_gateway_ip(self) -> str | None:
-        return self._preferred_gateway_ip
-
-    @property
-    def selected_usb(self) -> UsbTarget | None:
-        return self._usb_target
-
-    @selected_usb.setter
-    def selected_usb(self, value: UsbTarget | None) -> None:
-        self._usb_target = value
-
-    @property
-    def local_device_requested(self) -> bool:
-        return self._usb_local_device
-
-    @property
-    def switching_local_device(self) -> bool:
-        return self._usb_local_busy
-
-    @property
-    def writing_usb_domain(self) -> bool:
-        return self._usb_domain_busy
-
-    @property
-    def writing_usb_address(self) -> bool:
-        return self._usb_address_busy
-
-    @property
-    def connect_at_startup(self) -> bool | None:
-        return self._connect_at_startup
-
-    @property
-    def startup_question_due(self) -> bool:
-        return self._startup_question_due
-
-    @startup_question_due.setter
-    def startup_question_due(self, value: bool) -> None:
-        self._startup_question_due = value
-
-    @property
-    def use_project_bus(self) -> bool:
-        return self._use_project_bus
-
-    @property
-    def configured(self) -> tuple[ConfiguredConnection, ...]:
-        return self._configured
-
-    @configured.setter
-    def configured(self, value: tuple[ConfiguredConnection, ...]) -> None:
-        self._configured = value
-
-    @property
-    def interface(self) -> ObservableKNXIPInterfaceThreaded | None:
-        return self._interface
-
-    @property
-    def last_usb_info(self) -> USBInterfaceInfo | None:
-        return self._usb_info
-
-    @property
-    def found_usb(self) -> list[USBDeviceInfo]:
-        return self._usb_devices
-
-    @found_usb.setter
-    def found_usb(self, value: list[USBDeviceInfo]) -> None:
-        self._usb_devices = value
-
-    @property
-    def gateway_description(self) -> GatewayDescriptor | None:
-        return self._gateway_info
-
-    @property
-    def retry_on_credentials(self) -> bool:
-        return self._retry_on_credentials
-
-    @property
-    def session(self) -> int:
-        return self._session
-
-    @property
-    def discovery_session(self) -> int:
-        return self._discovery_session
-
-    @discovery_session.setter
-    def discovery_session(self, value: int) -> None:
-        self._discovery_session = value
-
-    @property
-    def found_gateways(self) -> list[GatewayDescriptor]:
-        return self._gateways
-
-    @found_gateways.setter
-    def found_gateways(self, value: list[GatewayDescriptor]) -> None:
-        self._gateways = value
-
-    @property
-    def manual_probe_ip(self) -> str:
-        return self._manual_probe_ip
-
-    @manual_probe_ip.setter
-    def manual_probe_ip(self, value: str) -> None:
-        self._manual_probe_ip = value
-
-    @property
-    def manual_tcp(self) -> bool | None:
-        return self._manual_tcp
-
-    @manual_tcp.setter
-    def manual_tcp(self, value: bool | None) -> None:
-        self._manual_tcp = value
-
-    @property
-    def scan_running(self) -> bool:
-        return self._scanning
-
-    @scan_running.setter
-    def scan_running(self, value: bool) -> None:
-        self._scanning = value
-
-    @property
-    def autostart_retry_done(self) -> bool:
-        return self._autostart_retry_done
-
-    @autostart_retry_done.setter
-    def autostart_retry_done(self, value: bool) -> None:
-        self._autostart_retry_done = value
-
-    @property
-    def ip_after_usb(self) -> bool:
-        return self._ip_after_usb
-
-    @ip_after_usb.setter
-    def ip_after_usb(self, value: bool) -> None:
-        self._ip_after_usb = value
-
-    @property
-    def attempt(self) -> ConnectAttempt | None:
-        return self._attempt
-
-
 class ConnectionController:
-    """Read and edit a connection, and discover interfaces without rendering a panel."""
+    """Discover interfaces, configure and control the live connection."""
 
     def __init__(self, session: ConnectionSession) -> None:
         self._live = session
+
+    def connect(
+        self,
+        *,
+        connection_type: ConnectionType | None = None,
+        startup: bool = False,
+        configured: ConfiguredConnection | None = None,
+    ) -> None:
+        self._live.connect(
+            connection_type=connection_type, startup=startup, configured=configured
+        )
+
+    def connect_to_gateway_by_ip(
+        self, ip: str, connection_type: ConnectionType | None = None
+    ) -> bool:
+        return self._live.connect_to_gateway_by_ip(ip, connection_type)
+
+    def connect_to_configured(self, connection: ConfiguredConnection) -> None:
+        self._live.connect_to_configured(connection)
+
+    def connect_to_usb_by_serial(
+        self, serial_number: str, *, local_device: bool | None = None
+    ) -> bool:
+        return self._live.connect_to_usb_by_serial(
+            serial_number, local_device=local_device
+        )
+
+    def retry(self) -> None:
+        self._live.retry()
+
+    @property
+    def operation_on_connection(self) -> str | None:
+        return self._live.operation_on_connection
+
+    def switch_connection_type(
+        self, connection_type: ConnectionType, *, interrupt: bool = False
+    ) -> None:
+        self._live.switch_connection_type(connection_type, interrupt=interrupt)
+
+    def disconnect(self, *, interrupt: bool = False) -> None:
+        self._live.disconnect(interrupt=interrupt)
 
     @property
     def state(self) -> ConnectionState:

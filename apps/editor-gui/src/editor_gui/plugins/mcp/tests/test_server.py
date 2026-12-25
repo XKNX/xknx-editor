@@ -121,6 +121,7 @@ async def _schemas(client: Client) -> dict[str, Any]:
 
 
 async def _headless_server() -> None:
+    from fastmcp.exceptions import ToolError
     from xknx.io.gateway_scanner import GatewayDescriptor
 
     from editor_gui.log_file import set_session_log
@@ -142,6 +143,9 @@ async def _headless_server() -> None:
         ip = "192.0.2.10"
         await _data(client, "connection_configure", controller_ip=ip)
         assert (await _data(client, "connection_status"))["controller_ip"] == ip
+        for tool in ("connection_connect", "connection_disconnect"):
+            with pytest.raises(ToolError, match="requires the editor"):
+                await client.call_tool(tool, {})
         assert (await _data(client, "status"))["connection"]["controller_ip"] == ip
         await _data(client, "connection_add_configured", host=ip)
         configured = await _data(client, "connection_list_configured")

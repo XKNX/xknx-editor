@@ -17,6 +17,7 @@ from xknx.io.gateway_scanner import GatewayDescriptor
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
 from editor_gui.plugins.connection.strings import S
@@ -123,8 +124,8 @@ def network(monkeypatch: pytest.MonkeyPatch) -> list[str]:
         hosts.append(str(connection_config.gateway_ip))
         raise OSError("no network in tests")
 
-    monkeypatch.setattr(plugin_module, "request_description", describe)
-    monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", interface)
+    monkeypatch.setattr(session_module, "request_description", describe)
+    monkeypatch.setattr(session_module, "ObservableKNXIPInterfaceThreaded", interface)
     return hosts
 
 

@@ -21,7 +21,7 @@ from xknx.knxip.error_code import ErrorCode
 
 from editor_gui import settings as app_settings
 from editor_gui.device import Device
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.busmonitor import (
     BusmonitorConnection,
     build_busmon_ind,
@@ -188,10 +188,12 @@ class _Editor:
 @pytest.fixture
 def interface(monkeypatch: pytest.MonkeyPatch) -> _Interface:
     interface = _Interface()
-    monkeypatch.setattr(plugin_module, "request_description", interface.describe)
-    monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", interface.ip)
-    monkeypatch.setattr(plugin_module, "BusmonitorConnection", interface.monitor)
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0.01)
+    monkeypatch.setattr(session_module, "request_description", interface.describe)
+    monkeypatch.setattr(
+        session_module, "ObservableKNXIPInterfaceThreaded", interface.ip
+    )
+    monkeypatch.setattr(session_module, "BusmonitorConnection", interface.monitor)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0.01)
     return interface
 
 
@@ -520,7 +522,7 @@ def test_closing_the_editor_leaves_no_connection_open(
 def test_an_interface_that_does_not_answer_does_not_keep_the_editor_open(
     editor: _Editor, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(plugin_module, "_SHUTDOWN_SECONDS", 0.05)
+    monkeypatch.setattr(session_module, "_SHUTDOWN_SECONDS", 0.05)
     editor.run()
     editor.call(editor.interface.answer_stop.clear)
     closing = threading.Thread(target=editor.conn.shutdown, daemon=True)
