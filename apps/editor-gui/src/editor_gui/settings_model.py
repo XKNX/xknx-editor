@@ -56,6 +56,8 @@ class Setting:
     # A text set once its field is done (Enter, or leaving it), not with every key: setting it
     # does something (e.g. connects again). MCP sets it at once.
     applied_when_done: bool = False
+    # A choice in the window may ask a question before applying the value.
+    on_select: Callable[[str], None] | None = None
 
 
 @dataclass(frozen=True, slots=True)
