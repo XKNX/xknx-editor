@@ -129,11 +129,6 @@ class _Editor:
         self.conn = cast(Any, ConnectionPlugin(self.ctx.api))
         self.ctx.connection_plugin = self.conn
         self.conn._controller_ip = _IP
-        self.service.add_connected_listener(self.monitor.on_connected)
-        self.service.add_disconnected_listener(self.monitor.on_disconnected)
-        self.service.add_link_state_listener(self.monitor.on_link_state)
-        self.service.add_busmonitor_listener(self.monitor.on_busmonitor_cemi)
-        self.service.add_busmonitor_state_listener(self.monitor.on_busmonitor_state)
         self.loop = self.conn._ensure_async_loop()
 
     def on_bus(self, coro: Any) -> Any:
