@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 from xknx.core.connection_state import XknxConnectionState
-from xknx.exceptions import CommunicationError
+from xknx.exceptions import CommunicationError, ConfirmationError
 
 if TYPE_CHECKING:
     from xknx import XKNX
@@ -17,6 +17,12 @@ if TYPE_CHECKING:
 class InterfaceConnectionLost(CommunicationError):
     """A telegram was not sent, or not confirmed, because the connection to the interface was
     lost or closed."""
+
+
+class UnconfirmedConnectionLost(InterfaceConnectionLost, ConfirmationError):
+    """The interface got the telegram, or may have, but the connection was lost before its
+    confirmation. Still a ``ConfirmationError``: whoever repeats a telegram that was not confirmed
+    does so here as well, since the connection may come back."""
 
 
 @contextmanager
@@ -28,7 +34,12 @@ def tells_lost_connection(xknx: XKNX) -> Generator[None]:
     except CommunicationError as exc:
         if xknx.connection_manager.state is XknxConnectionState.CONNECTED:
             raise
-        raise InterfaceConnectionLost(str(exc), exc.should_log) from exc
+        lost = (
+            UnconfirmedConnectionLost
+            if isinstance(exc, ConfirmationError)
+            else InterfaceConnectionLost
+        )
+        raise lost(str(exc), exc.should_log) from exc
 
 
 def connection_lost(error: BaseException) -> bool:
