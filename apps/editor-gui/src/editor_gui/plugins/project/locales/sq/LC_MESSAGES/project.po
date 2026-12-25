@@ -6397,3 +6397,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} objekt grupi u la jashtë, sepse flamuri i tij është i kyçur."
 msgstr[1] "{count} objekte grupi u lanë jashtë, sepse flamuri i tyre është i kyçur."
+
+msgid "Light from Group Objects…"
+msgstr "Dritë nga objektet e grupit…"
+
+msgid "Light from Group Objects"
+msgstr "Dritë nga objektet e grupit"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Zgjidhni objektet e grupit të aktuatorit dhe të butonave shtypës. Më poshtë shfaqet çfarë do të krijohet."
+
+msgid "Add a group for the group addresses first."
+msgstr "Shtoni së pari një grup për adresat e grupeve."
+
+msgid "Group for New Addresses"
+msgstr "Grupi për adresat e reja"
+
+msgid "Name of the State Address"
+msgstr "Emri i adresës së gjendjes"
+
+msgid "Filter group objects…"
+msgstr "Filtro objektet e grupit…"
+
+msgid "Chosen Group Objects"
+msgstr "Objektet e zgjedhura të grupit"
+
+msgid "No group object is chosen yet."
+msgstr "Ende nuk është zgjedhur asnjë objekt grupi."
+
+msgid "Used For"
+msgstr "Përdoret për"
+
+msgid "Reason"
+msgstr "Arsyeja"
+
+msgid "(choose)"
+msgstr "(zgjidhni)"
+
+msgid "New"
+msgstr "E re"
+
+msgid "Already there"
+msgstr "Ekziston tashmë"
+
+msgid "{address} (new link)"
+msgstr "{address} (lidhje e re)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (tashmë e lidhur)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (tani e tutje dërgon në të)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Projekti ka ndryshuar. Para se të vazhdoni, kontrolloni çfarë do të krijohet."
+
+msgid "Switching"
+msgstr "Ndezje/fikje"
+
+msgid "State"
+msgstr "Gjendja"
+
+msgid "Chosen by you"
+msgstr "Zgjedhur nga ju"
+
+msgid "Data type of a state"
+msgstr "Lloj të dhënash për gjendje"
+
+msgid "Receives the command, on an actuator"
+msgstr "Merr komandën (aktuator)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Raporton gjendjen (aktuator)"
+
+msgid "Sends the command, on a push button"
+msgstr "Dërgon komandën (buton shtypës)"
+
+msgid "Shows the state, on a push button"
+msgstr "Shfaq gjendjen (buton shtypës)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Zgjidhni për çfarë përdoret: flamujt dhe lloji i tij i të dhënave nuk tregojnë nëse është për ndezje/fikje apo për gjendjen."
+
+msgid "Not a group object of one bit."
+msgstr "Nuk është objekt grupi 1-bit."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Flamujt e tij nuk e lejojnë as të dërgojë, as të marrë."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Përshtaten disa adresa grupi: zgjidhni njërën."
+
+msgid "The group address is in a function already."
+msgstr "Adresa e grupit është tashmë në një funksion."
+
+msgid "The project has a group address of this name already."
+msgstr "Projekti ka tashmë një adresë grupi me këtë emër."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Tani dërgon në një adresë tjetër grupi; atë më pas vetëm do ta dëgjonte."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Mbetet i lidhur edhe me adresa të tjera grupi."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Adresë grupi qendrore ose që ndez/fik shumë pajisje: nuk përdoret për këtë dritë."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Lloji i të dhënave i adresës së grupit nuk përshtatet: adresa nuk përdoret për këtë dritë."
+
+msgid "Switching and state have the same group address."
+msgstr "Ndezja/fikja dhe gjendja kanë të njëjtën adresë grupi."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Më shumë se një objekt grupi do ta raportonte gjendjen në të njëjtën adresë grupi."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Me këtë adresë grupi janë të lidhura edhe objekte të tjera grupi: kontrolloni nëse është adresa e duhur për gjendjen."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Lloji i tij i të dhënave ndryshon nga ai i adresës së grupit."
+
+msgid "No group object for switching is chosen."
+msgstr "Nuk është zgjedhur asnjë objekt grupi për ndezjen/fikjen."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Nuk është zgjedhur asnjë objekt grupi që merr komandën, p.sh. ai i një aktuatori."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Nuk është zgjedhur asnjë objekt grupi që dërgon komandën, p.sh. ai i një butoni shtypës."
+
+msgid "No group object for the state is chosen."
+msgstr "Nuk është zgjedhur asnjë objekt grupi për gjendjen."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Nuk është zgjedhur asnjë objekt grupi që raporton gjendjen, p.sh. ai i një aktuatori."
+
+msgid "{name} Status"
+msgstr "{name} gjendja"
