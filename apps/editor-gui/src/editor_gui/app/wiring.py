@@ -380,6 +380,9 @@ class WiringMixin(Declared):
         self._mcp_error: str | None = None
         # Transient toasts, auto-raised from warning/error log records (visible failure feedback).
         self._toasts = Toasts()
+        # That the project file cannot be reached was last told, or would have been: the text and
+        # imgui's time.
+        self._unreachable_told: tuple[str, float] | None = None
         self._toast_seen_ts = time.time()
         # Set by the export worker on success; the render loop opens a summary window with the
         # archive's details (size, counts, signing). Worker->render handoff via the request flag.

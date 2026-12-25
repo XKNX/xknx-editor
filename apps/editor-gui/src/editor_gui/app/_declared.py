@@ -259,6 +259,7 @@ class Declared:
         _title_name: str
         _toast_seen_ts: float
         _toasts: Toasts
+        _unreachable_told: tuple[str, float] | None
         _ui_executor: MainThreadExecutor
         _update_check_error: str
         _update_check_open_requested: bool

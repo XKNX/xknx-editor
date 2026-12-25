@@ -36,6 +36,7 @@ from xknxeditor.proj import (
     InvalidProjectPassword,
     ProjectPasswordRequired,
     ProjectStorageError,
+    ProjectUnreachableError,
     ProjectWriteError,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -51,6 +52,13 @@ def read_password_file(path: str) -> str | None:
     out); None when it is empty. Raises OSError when it cannot be read."""
     lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
     return lines[0] if lines and lines[0] else None
+
+
+def _last_input() -> float:
+    """When the user last pressed a mouse button (or touched the screen) or a key, in imgui's
+    time."""
+    key = imgui.get_current_context().last_keyboard_key_press_time
+    return max(key, *imgui.get_io().mouse_clicked_time)
 
 
 class ProjectFilesMixin(Declared):
@@ -537,10 +545,12 @@ class ProjectFilesMixin(Declared):
                 self._request_open_password(path, S.IMPORT_PASSWORD_WRONG, on_conflict)
             except LocalCopyConflict as e:
                 self._copy_conflict = (e, open_version)
-            except ProjectStorageError as e:
-                # The file lives somewhere SQLite can't operate (network share, read-only dir).
-                self._log.error("Cannot open the project here", path=path, error=str(e))
-            except (ValueError, SQLAlchemyError, OSError) as e:
+            except (
+                ProjectUnreachableError,
+                ValueError,
+                SQLAlchemyError,
+                OSError,
+            ) as e:
                 # A missing/stale/corrupt file must not take down the app (e.g. the demo project
                 # opened at startup, or a bad file picked via "Open Project"). A dialog says so and
                 # offers its newest backup. The full error is in the log.
@@ -554,6 +564,9 @@ class ProjectFilesMixin(Declared):
                     # Damage further inside the file is found only after it was opened. A damaged
                     # local copy must not replace the file on the drive.
                     service.close(write_back=False)
+            except ProjectStorageError as e:
+                # The file lives somewhere SQLite can't operate (network share, read-only dir).
+                self._log.error("Cannot open the project here", path=path, error=str(e))
             finally:
                 self._project_service.build_progress = None
 
@@ -810,11 +823,22 @@ class ProjectFilesMixin(Declared):
     def _show_not_saved(self, error: ProjectWriteError) -> None:
         """Say why a change was not written to the project file, in a toast that stays long enough
         to read what helps. Not again while it shows: the same edit may be tried in every
-        frame."""
+        frame. When the file cannot be reached at all, whatever is drawn fails: told again only
+        after the user has done something else."""
         text = str(error)
-        if any(toast.text == text for toast in self._toasts.items):
+        shown = any(toast.text == text for toast in self._toasts.items)
+        unreachable = isinstance(error, ProjectUnreachableError)
+        if unreachable:
+            told = self._unreachable_told
+            self._unreachable_told = (text, imgui.get_time())
+            if not shown and told is not None and told[0] == text:
+                shown = _last_input() <= told[1]
+        if shown:
             return
         self._log.error(
-            "change not saved", error=text, cause=str(error.__cause__), shown=True
+            "project file not reachable" if unreachable else "change not saved",
+            error=text,
+            cause=str(error.__cause__),
+            shown=True,
         )
         self._toasts.add(text, "error", 15.0)

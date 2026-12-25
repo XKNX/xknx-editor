@@ -6020,6 +6020,9 @@ msgstr "De wijziging is niet opgeslagen: een ander programma gebruikt het projec
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {path} worden geschreven. Controleer de schijf en probeer het opnieuw, of sla het project ergens anders op met {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Het projectbestand {path} is niet bereikbaar. Sluit het station ervan weer aan en open het project daarna opnieuw."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "De wijziging is niet opgeslagen: een andere editor heeft het project {path} gewijzigd sinds het hier is geopend. Open het project opnieuw om met de huidige stand verder te gaan."
 

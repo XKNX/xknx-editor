@@ -5986,6 +5986,9 @@ msgstr "Değişiklik kaydedilmedi: {path} proje dosyasını başka bir program k
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Değişiklik kaydedilmedi: {path} proje dosyasına yazılamadı. Diski kontrol edip yeniden deneyin ya da projeyi {save_as} ile başka bir yere kaydedin."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "{path} proje dosyasına erişilemiyor. Sürücüsünü yeniden bağlayın, ardından projeyi yeniden açın."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Değişiklik kaydedilmedi: {path} projesi burada açıldığından beri başka bir düzenleyici tarafından değiştirildi. Güncel durumuyla devam etmek için projeyi yeniden açın."
 

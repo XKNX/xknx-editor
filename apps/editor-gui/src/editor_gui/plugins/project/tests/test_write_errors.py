@@ -6,7 +6,7 @@ from __future__ import annotations
 import os
 import shutil
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -18,8 +18,15 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._damage import damaged_page
+from editor_gui.plugins.project.tests._missing_drive import CODES, drive_gone
+from editor_gui.plugins.project.tests._tree_user import build_project
 from editor_gui.strings import set_locale
-from xknxeditor.proj import ProjectStorageError, ProjectWriteError, WriteProblem
+from xknxeditor.proj import (
+    ProjectStorageError,
+    ProjectUnreachableError,
+    ProjectWriteError,
+    WriteProblem,
+)
 
 _not_on_windows = pytest.mark.skipif(
     os.name == "nt", reason="Windows does not rename or delete an open project file"
@@ -406,3 +413,37 @@ def test_a_project_that_fails_to_open_does_not_tell_where_its_changes_stay(
     with pytest.raises(DatabaseError):
         project.open(locked)
     assert project.notices == []
+
+
+@pytest.mark.parametrize("code", CODES)
+def test_a_missing_drive_is_told_whatever_needs_the_file(
+    tmp_path: Path, code: int
+) -> None:
+    build_project(tmp_path)
+    path = tmp_path / "p.xknx"
+    project = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    project.set_logger(Logger(LogService(), "project"))
+    project.open(path)
+    device = project.devices[0]
+
+    def select() -> None:
+        project.selected_device = device
+        project.get_device_info(device.node_id)
+
+    actions: list[Callable[[], object]] = [
+        lambda: project.create_group_address(address="5/1/1", name="new"),
+        select,
+        project.undo,
+    ]
+    with drive_gone(project, code):
+        for action in actions:
+            with pytest.raises(ProjectUnreachableError) as caught:
+                action()
+            assert str(caught.value) == (
+                f"The project file {path} cannot be reached. Connect its drive again, then "
+                "open the project again."
+            )
+        # As the message says; the dead file does not keep the project open.
+        project.open(path)
+        assert project.create_group_address(address="5/1/1", name="new")
+    project.close()

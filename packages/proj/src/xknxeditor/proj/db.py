@@ -51,6 +51,8 @@ class WriteProblem(Enum):
     FULL = auto()  # no space left on the disk
     IN_USE = auto()  # another program holds the file
     FAILED = auto()  # the disk or the connection to it fails
+    # The file cannot even be read, as its drive is gone (see ProjectUnreachableError).
+    UNREACHABLE = auto()
     CHANGED = auto()  # another editor has changed the project since it was opened
     # The Tool Key a download gave a device has no place any more: another editor has removed the
     # device, or changed its key and the project password.
@@ -66,8 +68,22 @@ class ProjectWriteError(ProjectStorageError):
         self.problem = problem
 
 
+class ProjectUnreachableError(ProjectWriteError):
+    """The open project's file cannot be reached: the drive it is on is gone. Raised by whatever
+    needs the file, also by what only reads it. Connecting the drive again is not enough, as the
+    open file stays dead: the project has to be opened again."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(WriteProblem.UNREACHABLE, message)
+
+
 def write_error_text(problem: WriteProblem, path: Path) -> str:
     """The English message of a :class:`ProjectWriteError`."""
+    if problem is WriteProblem.UNREACHABLE:
+        return (
+            f"The project file {path} cannot be reached. Connect its drive again, then open the "
+            "project again."
+        )
     if problem is WriteProblem.KEY_NOT_STORED:
         return (
             f"The Tool Key the device has now could not be stored in the project file {path}: "
@@ -87,13 +103,29 @@ def write_error_text(problem: WriteProblem, path: Path) -> str:
     return f"The change was not saved to the project file {path}: {reason}."
 
 
-def _write_problem(error: BaseException, statement: str | None) -> WriteProblem | None:
-    """Why the database refused to write, or None for any other error."""
+# What an edit does before it writes; the other statements but these write.
+_READS = ("SELECT", "PRAGMA", "BEGIN")
+# SQLite's codes for a file that cannot be read or opened. Which one a missing drive gives depends
+# on the system.
+_NO_FILE = (sqlite3.SQLITE_IOERR, sqlite3.SQLITE_CANTOPEN)
+
+
+def _write_problem(
+    error: BaseException, statement: str | None, path: Path, *, connecting: bool
+) -> WriteProblem | None:
+    """Why the database refused to write to its file ``path``, or could not even read it; None for
+    any other error. ``connecting``: it failed while the file was opened, for no statement yet."""
     if not isinstance(error, sqlite3.OperationalError):
         return None
     # Missing on an error of Python's sqlite3 module itself.
     code: int = getattr(error, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
-    # Only a locked file also stops reading, which an edit does first.
+    reads = connecting or (
+        statement is not None and statement.lstrip().upper().startswith(_READS)
+    )
+    # A write can be the first to notice that the drive is gone.
+    if code & 0xFF in _NO_FILE and (reads or not path.exists()):
+        return WriteProblem.UNREACHABLE
+    # Else only a locked file also stops reading, which an edit does first.
     if (
         code & 0xFF != sqlite3.SQLITE_BUSY
         and statement is not None
@@ -116,13 +148,21 @@ def explain_write_errors(
     engine: Engine, path: Path, text: Callable[[WriteProblem, Path], str]
 ) -> None:
     """Raise a :class:`ProjectWriteError` with the message ``text`` gives, instead of
-    SQLAlchemy's error, when a change cannot be written to the project file ``path``."""
+    SQLAlchemy's error, when a change cannot be written to the project file ``path``, and a
+    :class:`ProjectUnreachableError` when the file cannot be reached at all."""
 
     @event.listens_for(engine, "handle_error")
     def explain(context: ExceptionContext) -> ProjectWriteError | None:  # pyright: ignore[reportUnusedFunction]
-        problem = _write_problem(context.original_exception, context.statement)
+        problem = _write_problem(
+            context.original_exception,
+            context.statement,
+            path,
+            connecting=context.connection is None,
+        )
         if problem is None:
             return None
+        if problem is WriteProblem.UNREACHABLE:
+            return ProjectUnreachableError(text(problem, path))
         return ProjectWriteError(problem, text(problem, path))
 
 
