@@ -42,6 +42,10 @@
   #pastebox .close { align-self: flex-end; }
   #copybox textarea { height: min(40vh, 16em); }
   #copybox .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  /* Shown while the browser draws nothing: covers the page, so that no click goes through. */
+  #lost { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: var(--bg); }
+  #lost .box { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px;
+               max-width: min(90vw, 420px); box-sizing: border-box; text-align: center; }
   [hidden] { display: none !important; }
   body.dragging::after { content: ""; position: fixed; inset: 6px; border: 2px dashed var(--muted);
                          pointer-events: none; }
@@ -57,6 +61,7 @@
 <div id="textmenu" class="box" hidden><button data-op="cut"></button><button data-op="copy"></button><button data-op="paste"></button><button data-op="all"></button></div>
 <div id="pastebox" class="box" hidden><span></span><textarea autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><button class="close"></button></div>
 <div id="copybox" class="box" role="dialog" aria-labelledby="copy-title" hidden><span id="copy-title"></span><textarea readonly aria-labelledby="copy-title" spellcheck="false"></textarea><div class="actions"><button class="copy"></button><button class="close"></button></div></div>
+<div id="lost" role="alert" hidden><div class="box"><span></span><button></button></div></div>
 <script src="client.js"></script>
 </body>
 </html>

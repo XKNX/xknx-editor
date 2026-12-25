@@ -155,7 +155,10 @@ async def test_a_new_project_that_cannot_take_its_place_is_told(
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "before.xknx"))
         with monkeypatch.context() as patch:
-            patch.setattr("editor_gui.plugins.project.service.os.replace", refuse)
+            patch.setattr(
+                "editor_gui.plugins.project.service_mixins.project_file.os.replace",
+                refuse,
+            )
             with pytest.raises(ToolError) as caught:
                 await client.call_tool(
                     "project_new", {"path": str(tmp_path / "Haus 2.0")}

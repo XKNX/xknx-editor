@@ -2,7 +2,7 @@
 
 import pytest
 
-from editor_gui.plugins.project.service import _history_label
+from editor_gui.plugins.project.service_mixins.history_labels import _history_label
 from editor_gui.strings import get_locale, set_locale
 from xknxeditor.proj.core.events import EVENT_TYPES
 

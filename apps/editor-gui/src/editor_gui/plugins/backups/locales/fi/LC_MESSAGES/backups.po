@@ -252,3 +252,9 @@ msgstr "Automaattinen varmuuskopio luodaan vain, jos projekti on muuttunut uusim
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Itse luomiasi varmuuskopioita ei koskaan poisteta automaattisesti"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Projektista {project} ei luotu varmuuskopiota kansioon {folder}: {error}\nVarmista, että kansioon saa yhteyden, tai valitse asetuksissa toinen kansio."
+
+msgid "Writing the backup took too long"
+msgstr "Varmuuskopion kirjoittaminen kesti liian kauan"

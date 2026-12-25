@@ -1162,6 +1162,12 @@ msgstr "Deconectat. Se reconectează…"
 msgid "Access denied. Please sign in again."
 msgstr "Acces refuzat. Autentificați-vă din nou."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Browserul nu mai afișează editorul. Reîncărcați pagina dacă acesta nu reapare de la sine."
+
+msgid "Reload Page"
+msgstr "Reîncărcare pagină"
+
 msgid "Upload from This Computer…"
 msgstr "Încărcare de pe acest computer…"
 
@@ -2027,3 +2033,6 @@ msgstr "Nu a fost exportat în {path}: între timp proiectul a fost închis sau 
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă ieșiți acum, poate rămâne aprins, iar dispozitivul poate prelua următoarea adresă fizică atribuită."
+
+msgid "Problems at the Last Exit"
+msgstr "Probleme la ultima închidere"

@@ -1158,6 +1158,12 @@ msgstr "A kapcsolat megszakadt. Újracsatlakozás…"
 msgid "Access denied. Please sign in again."
 msgstr "Hozzáférés megtagadva. Jelentkezzen be újra."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "A böngésző már nem jeleníti meg a szerkesztőt. Töltse be újra az oldalt, ha magától nem jelenik meg ismét."
+
+msgid "Reload Page"
+msgstr "Oldal újratöltése"
+
 msgid "Upload from This Computer…"
 msgstr "Feltöltés erről a számítógépről…"
 
@@ -2004,3 +2010,6 @@ msgstr "Nem lett exportálva a(z) {path} helyre: a projektet időközben bezárt
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {device}. Ha most kilép, a LED világítva maradhat, és a készülék átveheti a következő kiosztott fizikai címet."
+
+msgid "Problems at the Last Exit"
+msgstr "Problémák a legutóbbi kilépéskor"

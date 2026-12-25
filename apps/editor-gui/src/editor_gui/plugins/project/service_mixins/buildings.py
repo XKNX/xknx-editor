@@ -1,5 +1,4 @@
 import functools
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from editor_gui.concurrency import (
@@ -28,6 +27,7 @@ from editor_gui.plugins.project.service_mixins.topology import (
     _Segment,
     line_display_name,
 )
+from editor_gui.plugins.project.service_mixins.views import ElementDetails
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import (
@@ -43,12 +43,10 @@ from xknxeditor.proj.core.space_rules import SpaceRuleError
 
 if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
-        ForcedSecurity,
         FunctionInfo,
         SpaceDeviceInfo,
         SpaceInfo,
         TradeInfo,
-        WrittenByAnotherProgramFrom,
     )
 
 __all__ = [
@@ -57,54 +55,6 @@ __all__ = [
     "format_bus_access",
     "interface_bus_access",
 ]
-
-
-@dataclass(frozen=True)
-class ElementDetails:
-    """What the details of a selected area, line, segment, group range, group address or
-    building function show. ``title_kind`` names it in the tab ("area", "line", "segment",
-    "main_group", "middle_group", "group_range", "group_address", "function"); a line's address
-    shows after its area's (``prefix`` "1."), a middle group's after its main group's ("1/").
-    ``status`` is the element's "Status" for the kinds that have one, else None; a segment and a
-    function have no address (``has_address``). A line and a segment have a ``medium``, an RF or
-    PL one its ``domain_address`` as shown ("" for none). A group address and a main or middle
-    group have their own ``security`` ("Auto", "On" or "Off"), with the group above them that
-    forces one (``forced_by``); a group address is ``central`` or not."""
-
-    kind: str
-    element_id: int
-    title_kind: str
-    name: str
-    description: str
-    prefix: str
-    address: str
-    editable: bool = True
-    status: str | None = None
-    has_address: bool = True
-    medium: str | None = None
-    # The media its "Medium" offers but the rules refuse for it, with the reason (a segment on a
-    # line that is not IP cannot be IoT).
-    refused_media: dict[str, str] = field(default_factory=dict[str, str])
-    domain_address: str = ""
-    security: str | None = None
-    forced_by: "ForcedSecurity | None" = None
-    central: bool | None = None
-    # A group address's or a main or middle group's own "Written by Another Program" mark (None
-    # for other elements), and the group above it that marks it so (None for none).
-    written_by_another_program: bool | None = None
-    written_by_another_program_from: "WrittenByAnotherProgramFrom | None" = None
-    # A group address's data point type ("DPST-16-1", "" for none); None for other elements.
-    datapoint_type: str | None = None
-    # A trade's number (a free text); None for other elements.
-    number: str | None = None
-    # The backbone's IP routing: network latency (ms), multicast address, its security ("Auto",
-    # "On" or "Off"), and its bus connection: the ``Parameter`` of its ``<BusAccess>`` ("" for
-    # "Automatic") and as shown.
-    latency: int | None = None
-    multicast_address: str = ""
-    backbone_security: str | None = None
-    bus_access: str = ""
-    bus_connection: str = ""
 
 
 def format_bus_access(bus_access: dict[str, str] | None) -> str:

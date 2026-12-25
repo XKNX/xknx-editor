@@ -125,6 +125,8 @@ _PAGE_TEXTS = (
     "WEB_PASTE",
     "WEB_SELECT_ALL",
     "WEB_PASTE_HINT",
+    "WEB_DRAWING_LOST",
+    "WEB_RELOAD",
 )
 
 

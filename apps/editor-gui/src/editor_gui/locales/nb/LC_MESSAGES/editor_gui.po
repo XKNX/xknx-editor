@@ -1212,6 +1212,12 @@ msgstr "Frakoblet. Kobler til på nytt…"
 msgid "Access denied. Please sign in again."
 msgstr "Tilgang nektet. Logg på igjen."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Nettleseren sluttet å vise editoren. Last inn siden på nytt hvis den ikke kommer tilbake av seg selv."
+
+msgid "Reload Page"
+msgstr "Last inn siden på nytt"
+
 msgid "Upload from This Computer…"
 msgstr "Last opp fra denne datamaskinen…"
 
@@ -1932,3 +1938,6 @@ msgstr "Ikke eksportert til {path}: Prosjektet ble lukket, eller et annet ble å
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} bekreftet ikke at programmerings-LED-en er av. Hvis du avslutter nå, kan den fortsette å lyse, og enheten kan ta den neste individuelle adressen som tildeles."
+
+msgid "Problems at the Last Exit"
+msgstr "Problemer ved forrige avslutning"

@@ -27,6 +27,7 @@ from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
     focus_when_appearing,
@@ -209,6 +210,8 @@ class ProjectFilesMixin(Declared):
             action()
 
     def _render_overwrite_modal(self) -> None:
+        if closed_by_error(S.OVERWRITE_TITLE):
+            del self._overwrite_queue[:1]
         if not self._overwrite_queue:
             return
         # Don't steal the stage from another modal — the action of a prior confirmation may have
@@ -585,6 +588,8 @@ class ProjectFilesMixin(Declared):
         """Ask which version of a project to open when the file on the network drive and the
         local copy both changed."""
         title = f"{S.COPY_CONFLICT_TITLE}###copy-conflict"
+        if closed_by_error(title):
+            self._copy_conflict = None
         # Opened once the open's worker (and its progress modal) is gone.
         if (
             self._copy_conflict is not None

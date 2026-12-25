@@ -252,3 +252,9 @@ msgstr "Sjálfvirkt öryggisafrit er aðeins búið til þegar verkefnið hefur 
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Handvirkum öryggisafritum er aldrei eytt sjálfkrafa"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Ekkert öryggisafrit af {project} var búið til í möppunni {folder}: {error}\nGakktu úr skugga um að hægt sé að ná sambandi við möppuna eða veldu aðra í stillingunum."
+
+msgid "Writing the backup took too long"
+msgstr "Of langan tíma tók að skrifa öryggisafritið"

@@ -18,8 +18,8 @@ from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import project_file
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import Toasts
@@ -105,7 +105,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_App]:
     data = tmp_path / "data"
     data.mkdir()
     monkeypatch.setattr(settings, "config_dir", lambda: data)
-    monkeypatch.setattr(service_module, "config_dir", lambda: data)
+    monkeypatch.setattr(project_file, "config_dir", lambda: data)
     patch_app_global(monkeypatch, "others", list)
     monkeypatch.setattr(lifecycle, "PortalSaveDialog", _PortalAnswer)
     log = LogService()
@@ -334,7 +334,7 @@ def test_a_new_project_that_cannot_take_its_place_is_told(
 
     _new(app, folder / name)
     with monkeypatch.context() as patch:
-        patch.setattr(service_module.os, "replace", refuse)
+        patch.setattr(project_file.os, "replace", refuse)
         app._poll_dialogs()
         for _path, replace in app._overwrite_queue:
             replace()
