@@ -541,21 +541,15 @@ class WiringMixin(Declared):
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
-        self._monitor_plugin = MonitorPlugin(self._plugin_api)
-        # The addresses filtered by are those of the project.
-        self._project_service.subscribe(
-            "closing", self._monitor_plugin.service.clear_address_filters
-        )
+        self._monitor_plugin = MonitorPlugin(self._plugin_api, rt.monitor)
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
         self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, self._project_service, self._monitor_plugin.service
+            self._plugin_api, self._project_service, rt.monitor
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
-        use_health_senders(
-            rt.health, self._monitor_plugin.service, self._home_assistant_plugin.service
-        )
+        use_health_senders(rt.health, rt.monitor, self._home_assistant_plugin.service)
         # Mark addresses used by Home Assistant in the tree even without a link.
         self._project_service.home_assistant_uses = (
             self._home_assistant_plugin.service.uses
@@ -564,14 +558,14 @@ class WiringMixin(Declared):
         self._bus_diagram_plugin = BusDiagramPlugin(self._plugin_api)
         self._timeline_plugin = TimelinePlugin(
             self._plugin_api,
-            get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
-            get_log_state=self._monitor_plugin.service.group_log_state,
+            get_telegrams=lambda: rt.monitor.telegrams(limit=4000),
+            get_log_state=rt.monitor.group_log_state,
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
             get_selected_node_ids=lambda: [],
             export_group_addresses=self._export_ga_export,
-            get_latest_value=self._monitor_plugin.service.latest_text,
+            get_latest_value=rt.monitor.latest_text,
             get_interfaces=lambda: [
                 (
                     g.name,
@@ -662,7 +656,7 @@ class WiringMixin(Declared):
             rt.api,
             rt.executor.run,
             self._connection_plugin,
-            self._monitor_plugin.service,
+            rt.monitor,
             rt.keyring,
             self._project_plugin,
             rt.backups,

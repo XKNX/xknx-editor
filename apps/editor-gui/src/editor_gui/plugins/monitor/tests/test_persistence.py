@@ -270,76 +270,71 @@ def test_group_file_is_per_project(tmp_path: Path, monkeypatch) -> None:
     assert "Haus A" in str(one.parent)  # readable name as the prefix
 
 
-def _fake_plugin(tmp_path, monkeypatch, *, guid: str, name: str):
+def _project_log(tmp_path, monkeypatch, *, guid: str, name: str):
     from types import SimpleNamespace
     from typing import Any, cast
-
-    from editor_gui.plugins.monitor.plugin import MonitorPlugin
-    from editor_gui.plugins.monitor.service import MonitorKind
+    from unittest.mock import MagicMock
 
     monkeypatch.setattr(persistence, "config_dir", lambda: tmp_path)
-    plugin = cast(Any, object.__new__(MonitorPlugin))
-    plugin._persist = True
-    plugin._max_file_mb = 0
-    plugin._owner_guid = ""
-    plugin._owner_name = ""
-    plugin._last_autosave = 0.0
-    channel = SimpleNamespace(log=TelegramLog(0))
-    plugin._saver = LogSaver(channel.log)
-    plugin._kept_files = []
-    plugin._service = SimpleNamespace(channels={MonitorKind.GROUP: channel})
-    plugin._api = SimpleNamespace(
+    log = TelegramLog(0)
+    api = SimpleNamespace(
         project=SimpleNamespace(
             is_open=True,
             loading=False,
             get_project_metadata=lambda: SimpleNamespace(name=name),
             ensure_guid=lambda: guid,
+            subscribe=lambda *_: lambda: None,
         )
     )
-    return plugin, channel.log
+    return cast(
+        Any,
+        persistence.ProjectLog(
+            cast(Any, api), log, MagicMock(), {"persist": True, "max_file_mb": 0}
+        ),
+    ), log
 
 
 def test_autosave_tick_loads_the_open_projects_file(tmp_path, monkeypatch) -> None:
-    plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
+    recording, log = _project_log(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
     # Seed a persisted file for this project.
     LogSaver(_log(7)).save(persistence.group_file("guid-a", "Haus A"), 0)
 
-    plugin.autosave_tick()  # first tick sees the project and loads its file
+    recording.autosave_tick()  # first tick sees the project and loads its file
     assert len(log) == 7
-    assert plugin._owner_guid == "guid-a"
+    assert recording._owner_guid == "guid-a"
 
 
 def test_autosave_tick_skips_while_loading(tmp_path, monkeypatch) -> None:
     # A transient load (e.g. a catalog import) must not reset tracking or reload over the live log.
-    plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
-    plugin._owner_guid, plugin._owner_name = "guid-a", "Haus A"
+    recording, log = _project_log(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
+    recording._owner_guid, recording._owner_name = "guid-a", "Haus A"
     for record in _telegrams(5):
         log.append(record)
-    plugin._api.project.loading = True
-    plugin.autosave_tick()
+    recording._api.project.loading = True
+    recording.autosave_tick()
     assert len(log) == 5  # not reloaded/cleared
-    assert plugin._owner_guid == "guid-a"  # tracking preserved
+    assert recording._owner_guid == "guid-a"  # tracking preserved
 
 
 def test_set_persist_off_flushes_once(tmp_path, monkeypatch) -> None:
-    plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-b", name="Haus B")
-    monkeypatch.setattr(plugin, "_save_setting", lambda *_: None)
+    recording, log = _project_log(tmp_path, monkeypatch, guid="guid-b", name="Haus B")
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
     for record in _telegrams(5):
         log.append(record)
-    plugin.set_persist(False)
-    assert not plugin._persist
+    recording.set_persist(False)
+    assert not recording._persist
     assert len(persistence.load(persistence.group_file("guid-b", "Haus B"))) == 5
 
 
 def test_enabling_persist_keeps_current_recording(tmp_path, monkeypatch) -> None:
     # Switching persistence on mid-session must persist the live telegrams, not wipe them.
-    plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-c", name="Haus C")
-    monkeypatch.setattr(plugin, "_save_setting", lambda *_: None)
-    plugin._persist = False  # start disabled
+    recording, log = _project_log(tmp_path, monkeypatch, guid="guid-c", name="Haus C")
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording._persist = False  # start disabled
     for record in _telegrams(4):
         log.append(record)
-    plugin.set_persist(True)
-    assert plugin._persist and len(log) == 4  # kept
+    recording.set_persist(True)
+    assert recording._persist and len(log) == 4  # kept
     # ...and written to this project's file.
     assert len(persistence.load(persistence.group_file("guid-c", "Haus C"))) == 4
 
@@ -369,18 +364,18 @@ def gate(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Gate]:
     gate.opened.set()
 
 
-def _autosave(plugin) -> None:
+def _autosave(recording) -> None:
     """A frame in which the next autosave is due."""
-    plugin._last_autosave = -math.inf
-    plugin.autosave_tick()
+    recording._last_autosave = -math.inf
+    recording.autosave_tick()
 
 
-def _written(plugin) -> None:
+def _written(recording) -> None:
     """Wait for the write in the background."""
-    thread = plugin._saver._thread
+    thread = recording._saver._thread
     assert thread is not None
     thread.join(30)
-    assert not plugin._saver.writing
+    assert not recording._saver.writing
 
 
 def _while_writing(gate: _Gate, action: Callable[[], None]) -> None:
@@ -392,83 +387,85 @@ def _while_writing(gate: _Gate, action: Callable[[], None]) -> None:
     assert not thread.is_alive()
 
 
-def _open(plugin, guid: str, name: str) -> None:
+def _open(recording, guid: str, name: str) -> None:
     """Another project is open now, as after its load."""
-    plugin._api.project.ensure_guid = lambda: guid
-    plugin._api.project.get_project_metadata = lambda: type("Info", (), {"name": name})
+    recording._api.project.ensure_guid = lambda: guid
+    recording._api.project.get_project_metadata = lambda: type(
+        "Info", (), {"name": name}
+    )
 
 
 def _recording(tmp_path, monkeypatch, count: int):
-    """A plugin with project A open and ``count`` telegrams recorded."""
-    plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
-    plugin.autosave_tick()
+    """A recording with project A open and ``count`` telegrams recorded."""
+    recording, log = _project_log(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
+    recording.autosave_tick()
     for record in _telegrams(count):
         log.append(record)
-    return plugin, log, persistence.group_file("guid-a", "Haus A")
+    return recording, log, persistence.group_file("guid-a", "Haus A")
 
 
 def test_autosave_writes_in_the_background(tmp_path, monkeypatch, gate) -> None:
-    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
-    plugin.autosave_tick()
-    assert not plugin._saver.writing  # not due yet
-    _autosave(plugin)
+    recording, log, file = _recording(tmp_path, monkeypatch, 5)
+    recording.autosave_tick()
+    assert not recording._saver.writing  # not due yet
+    _autosave(recording)
     assert gate.reached.wait(30)  # another thread writes, and the frame is over
-    assert plugin._saver.writing and not file.exists()
+    assert recording._saver.writing and not file.exists()
     # Telegrams go on arriving, and the frames start no second write meanwhile.
-    writer = plugin._saver._thread
+    writer = recording._saver._thread
     log.append(_telegrams(1)[0])
-    _autosave(plugin)
-    assert plugin._saver._thread is writer
+    _autosave(recording)
+    assert recording._saver._thread is writer
     gate.opened.set()
-    _written(plugin)
+    _written(recording)
     assert len(persistence.load(file)) == 5
     assert log.has_unsaved  # the sixth is not in the file
-    _autosave(plugin)
-    _written(plugin)
+    _autosave(recording)
+    _written(recording)
     assert len(persistence.load(file)) == 6
     assert not log.has_unsaved
     # Nothing new: no write.
-    writer = plugin._saver._thread
-    _autosave(plugin)
-    assert plugin._saver._thread is writer
+    writer = recording._saver._thread
+    _autosave(recording)
+    assert recording._saver._thread is writer
 
 
 def test_closing_during_a_write_saves_everything(tmp_path, monkeypatch, gate) -> None:
     """At the exit and when a project closes, also the telegrams since the write began."""
-    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
-    _autosave(plugin)
+    recording, log, file = _recording(tmp_path, monkeypatch, 5)
+    _autosave(recording)
     assert gate.reached.wait(30)
     log.append(_telegrams(1)[0])
-    _while_writing(gate, plugin._on_project_closing)
+    _while_writing(gate, recording.flush_current)
     assert len(persistence.load(file)) == 6
-    assert not plugin._saver.writing and not log.has_unsaved
+    assert not recording._saver.writing and not log.has_unsaved
 
 
 def test_clearing_during_a_write_empties_the_file(tmp_path, monkeypatch, gate) -> None:
-    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
-    _autosave(plugin)
+    recording, log, file = _recording(tmp_path, monkeypatch, 5)
+    _autosave(recording)
     assert gate.reached.wait(30)
     log.clear()
     log.append(_telegrams(1)[0])
-    _while_writing(gate, plugin.flush_current)
+    _while_writing(gate, recording.flush_current)
     assert len(persistence.load(file)) == 1
 
 
 def test_a_project_switch_during_a_write_keeps_the_recordings_apart(
     tmp_path, monkeypatch, gate
 ) -> None:
-    plugin, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
     file_b = persistence.group_file("guid-b", "Haus B")
     LogSaver(_log(2)).save(file_b, 0)
-    _autosave(plugin)
+    _autosave(recording)
     assert gate.reached.wait(30)
-    _open(plugin, "guid-b", "Haus B")
-    _while_writing(gate, plugin.autosave_tick)
+    _open(recording, "guid-b", "Haus B")
+    _while_writing(gate, recording.autosave_tick)
     assert len(log) == 2
     assert len(persistence.load(file_a)) == 5
     log.append(_telegrams(1)[0])
-    _autosave(plugin)
-    _written(plugin)
+    _autosave(recording)
+    _written(recording)
     assert len(persistence.load(file_a)) == 5
     assert len(persistence.load(file_b)) == 3
 
@@ -477,14 +474,14 @@ def test_telegrams_after_closing_stay_with_the_project_they_were_shown_for(
     tmp_path, monkeypatch
 ) -> None:
     """While the next project loads, the log still is the last one's."""
-    plugin, log, file_a = _recording(tmp_path, monkeypatch, 5)
-    plugin._on_project_closing()
-    plugin._api.project.loading = True
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    recording.flush_current()
+    recording._api.project.loading = True
     log.append(_telegrams(1)[0])
-    _autosave(plugin)
-    plugin._api.project.loading = False
-    _open(plugin, "guid-b", "Haus B")
-    plugin.autosave_tick()
+    _autosave(recording)
+    recording._api.project.loading = False
+    _open(recording, "guid-b", "Haus B")
+    recording.autosave_tick()
     assert len(persistence.load(file_a)) == 6
     assert len(log) == 0
     assert not persistence.group_file("guid-b", "Haus B").exists()
@@ -493,36 +490,36 @@ def test_telegrams_after_closing_stay_with_the_project_they_were_shown_for(
 def test_a_recording_loaded_without_a_project_replaces_no_saved_one(
     tmp_path, monkeypatch
 ) -> None:
-    plugin, log, file_a = _recording(tmp_path, monkeypatch, 5)
-    plugin._on_project_closing()
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    recording.flush_current()
     log.replace(_telegrams(1))  # a file loaded into the monitor
-    _open(plugin, "guid-b", "Haus B")
-    plugin.autosave_tick()
+    _open(recording, "guid-b", "Haus B")
+    recording.autosave_tick()
     assert len(persistence.load(file_a)) == 5
 
 
 def test_save_as_goes_on_with_the_same_recording(tmp_path, monkeypatch) -> None:
     """It closes the project and opens the copy, which has the same GUID."""
-    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
-    plugin._on_project_closing()
+    recording, log, file = _recording(tmp_path, monkeypatch, 5)
+    recording.flush_current()
     log.append(_telegrams(1)[0])
-    _open(plugin, "guid-a", "Copy")
-    _autosave(plugin)
-    _written(plugin)
+    _open(recording, "guid-a", "Copy")
+    _autosave(recording)
+    _written(recording)
     assert len(log) == 6
     assert len(persistence.load(file)) == 6
 
 
 def test_a_failed_autosave_is_tried_again(tmp_path, monkeypatch) -> None:
-    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
-    plugin.flush_current()
+    recording, log, file = _recording(tmp_path, monkeypatch, 5)
+    recording.flush_current()
     log.append(_telegrams(1)[0])
     blocked = file.with_name("group.xml.tmp")
     blocked.mkdir()
-    _autosave(plugin)
-    _written(plugin)
+    _autosave(recording)
+    _written(recording)
     assert len(persistence.load(file)) == 5
     blocked.rmdir()
-    _autosave(plugin)
-    _written(plugin)
+    _autosave(recording)
+    _written(recording)
     assert len(persistence.load(file)) == 6

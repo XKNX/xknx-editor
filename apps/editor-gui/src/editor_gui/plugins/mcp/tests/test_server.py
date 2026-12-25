@@ -40,7 +40,7 @@ from editor_gui.plugins.monitor.address_filter import (
     AddressKind,
 )
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
+from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.runtime import RuntimeHooks, build_runtime
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
@@ -78,8 +78,6 @@ def _build_ctx(tmp_path: Path) -> McpContext:
     )
     # Bus tests run their stubs directly unless they build the Operations panel.
     rt.api.queue_action = rt.api.queue_program = None
-    monitor = MonitorService(rt.connection)
-    monitor.set_logger(Logger(rt.log, "monitor"))
 
     def run_on_ui(fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         return fn()
@@ -88,7 +86,7 @@ def _build_ctx(tmp_path: Path) -> McpContext:
         api=rt.api,
         run_on_ui=run_on_ui,
         connection_plugin=None,
-        monitor=monitor,
+        monitor=rt.monitor,
         keyring=rt.keyring,
         backups=rt.backups,
         recover=rt.recover,

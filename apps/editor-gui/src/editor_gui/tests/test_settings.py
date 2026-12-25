@@ -18,7 +18,7 @@ from editor_gui.app.lifecycle import LifecycleMixin
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.catalog.filters import OnlineFilters
-from editor_gui.plugins.monitor.plugin import MonitorPlugin
+from editor_gui.plugins.monitor.persistence import ProjectLog
 from editor_gui.settings import SettingsProblem
 from editor_gui.strings import S
 
@@ -316,11 +316,9 @@ def test_two_editors_change_the_monitor_and_the_catalog_filters(
     filters.set_market("FR")
     assert _stored(tmp_path, "catalog")["market"] == "FR"
 
-    monitor = SimpleNamespace(
-        _max_file_mb=10, _save_setting=MonitorPlugin._save_setting
-    )  # pyright: ignore[reportPrivateUsage]
+    monitor = SimpleNamespace(_max_file_mb=10, _save_setting=ProjectLog._save_setting)  # pyright: ignore[reportPrivateUsage]
     _elsewhere(tmp_path, "monitor", persist=True)
-    MonitorPlugin.set_max_file_mb(cast(Any, monitor), 5)
+    ProjectLog.set_max_file_mb(cast(Any, monitor), 5)
     assert _stored(tmp_path, "monitor") == {"persist": True, "max_file_mb": 5}
 
 

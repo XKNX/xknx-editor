@@ -23,14 +23,13 @@ class _Service:
 
 def _settings() -> tuple[dict[str, Any], _Service, SimpleNamespace]:
     service = _Service()
-    plugin = SimpleNamespace(
-        _service=service, _persist=False, _max_file_mb=0, persisted=[]
-    )
-    plugin.set_persist = plugin.persisted.append
-    plugin.set_max_file_mb = lambda _value: None
+    recording = SimpleNamespace(persisted=[])
+    plugin = SimpleNamespace(_service=service, _project_log=recording)
+    recording.set_persist = recording.persisted.append
+    recording.set_max_file_mb = lambda _value: None
     plugin._render_open_folder = MonitorPlugin._render_open_folder  # pyright: ignore[reportPrivateUsage]
     settings = MonitorPlugin.settings(cast("Any", plugin), lambda _folder: None)
-    return {s.key: s for s in settings}, service, plugin
+    return {s.key: s for s in settings}, service, recording
 
 
 def test_every_monitor_has_its_limit() -> None:
@@ -52,6 +51,6 @@ def test_every_monitor_has_its_limit() -> None:
 
 
 def test_persisting_the_group_monitor_is_a_setting() -> None:
-    settings, _service, plugin = _settings()
+    settings, _service, recording = _settings()
     settings["persist_telegrams"].set(True)
-    assert plugin.persisted == [True]
+    assert recording.persisted == [True]

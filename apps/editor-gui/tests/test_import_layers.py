@@ -208,12 +208,15 @@ import sys
 from pathlib import Path
 
 sys.modules["imgui_bundle"] = None
+from editor_gui.plugins.monitor import persistence
+from editor_gui.settings import save_settings
 from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 master = MasterData(None)
+save_settings("monitor", {"persist": True})
 runtime = build_runtime(Path("catalog.xknxcatalog"), RuntimeHooks(), master=master)
 try:
     assert runtime.connection.master is master
@@ -230,11 +233,16 @@ try:
     assert runtime.connection.project_device("1.1.1") is None
     runtime.executor.submit(lambda: runtime.api.notify("Saved"))
     runtime.tick()
+    raw = bytes.fromhex("2900BCE0102F1820010081")
+    runtime.connection.dispatch_raw_cemi(raw)
+    guid = runtime.project.ensure_guid()
     runtime.api.tell_refused("Busy")
     assert [r.event for r in runtime.log.get_records()][-2:] == ["Saved", "Busy"]
 finally:
     runtime.close()
 assert not runtime.project.is_open
+records = persistence.load(persistence.group_file(guid, "home"))
+assert [r.raw for r in records if r.raw] == [raw]
 assert not [m for m in sys.modules if m.startswith("editor_gui.") and
             (m.startswith("editor_gui.widgets") or "ui" in m.split("."))]
 """
