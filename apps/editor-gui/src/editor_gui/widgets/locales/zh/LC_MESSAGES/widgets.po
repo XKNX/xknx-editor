@@ -416,3 +416,6 @@ msgstr "组对象：{count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "设备的参数目前隐藏了此组对象。"
+
+msgid "“{task}” failed: {error}"
+msgstr "“{task}”时出错：{error}"

@@ -88,6 +88,7 @@ from xknxeditor.catalog.db import (
     create_schema,
     knxprod_dir_for,
     open_engine,
+    url_for,
 )
 from xknxeditor.catalog.models import (
     CatalogMarker,
@@ -171,7 +172,7 @@ class CatalogService:
     ) -> None:
         db_path = Path(db_path)
         self._db_path = db_path.absolute()
-        self._engine = open_engine(f"sqlite:///{db_path}")
+        self._engine = open_engine(url_for(db_path))
         # The text of a CatalogUnusableError for the user, None for the error's own.
         self.unusable_text: Callable[[CatalogUnusableError], str] | None = None
         with _mending:

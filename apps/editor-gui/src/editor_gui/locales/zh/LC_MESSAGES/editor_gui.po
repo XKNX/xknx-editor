@@ -1208,6 +1208,12 @@ msgstr "连接已断开。正在重新连接…"
 msgid "Access denied. Please sign in again."
 msgstr "访问被拒绝。请重新登录。"
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "浏览器已停止显示编辑器。如果没有自动恢复，请重新加载页面。"
+
+msgid "Reload Page"
+msgstr "重新加载页面"
+
 msgid "Upload from This Computer…"
 msgstr "从此计算机上传…"
 
@@ -1932,3 +1938,6 @@ msgstr "未导出到 {path}：在此期间项目已关闭，或打开了另一�
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可能会一直亮着，该设备可能会接收下一个分配的物理地址。"
+
+msgid "Problems at the Last Exit"
+msgstr "上次退出时的问题"

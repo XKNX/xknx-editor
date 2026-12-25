@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from sqlalchemy import create_engine, event, insert
-from sqlalchemy.engine import Connection, Engine
+from sqlalchemy.engine import URL, Connection, Engine
 from sqlalchemy.exc import OperationalError
 
 from xknxeditor.catalog.models import Base, CatalogMarker
@@ -16,10 +16,16 @@ _PACKAGE_DIR = Path(__file__).parents[3]
 STORE_NOT_TAKEN_IN = "store-not-taken-in"
 
 
+def url_for(path: Path) -> URL:
+    """SQLAlchemy URL for a catalog file at ``path``. Not made as text, where ``%20`` means a
+    space and ``?`` ends the path."""
+    return URL.create("sqlite", database=str(path))
+
+
 def default_db_url() -> str:
     """Return the DB URL from ``DATABASE_URL`` or fall back to ``data/catalog.db``."""
     fallback = _PACKAGE_DIR / "data" / "catalog.db"
-    return os.getenv("DATABASE_URL", f"sqlite:///{fallback}")
+    return os.getenv("DATABASE_URL", str(url_for(fallback)))
 
 
 def knxprod_dir_path(db_path: Path) -> Path:
@@ -34,7 +40,7 @@ def knxprod_dir_for(db_path: Path) -> Path:
     return dest
 
 
-def open_engine(url: str) -> Engine:
+def open_engine(url: str | URL) -> Engine:
     """Build a SQLAlchemy engine with SQLite pragmas, without looking at the database yet."""
     engine = create_engine(url, connect_args={"check_same_thread": False})
 
@@ -53,7 +59,7 @@ def open_engine(url: str) -> Engine:
     return engine
 
 
-def make_engine(url: str) -> Engine:
+def make_engine(url: str | URL) -> Engine:
     """Build a SQLAlchemy engine with SQLite pragmas and auto-schema. Caller owns the engine."""
     engine = open_engine(url)
     create_schema(engine)

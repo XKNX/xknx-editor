@@ -53,13 +53,18 @@ _PACKAGE_LABELS: dict[str, str] = {
 # unexpected sequence number, a disconnect by the device), the connection's steps (e.g. how a KNX USB
 # interface takes reports, the individual address it turned out to have), and the rest of xknx from
 # warnings on (a frame the interface did not confirm, a lost tunnel) - its debug output has every bus
-# frame. Then the errors the app went on after while drawing.
+# frame. Then the errors the app went on after: while drawing, in an edit on a worker, in work
+# another thread handed over, and while storing what came from the bus. Not all of ``editor_gui``:
+# some of its warnings are for developers only.
 _BRIDGED_LOGGERS: tuple[tuple[str, int], ...] = (
     ("xknxeditor", logging.DEBUG),
     ("xknx.management", logging.DEBUG),
     ("xknx.log", logging.INFO),
     ("xknx", logging.WARNING),
     ("editor_gui.draw_guard", logging.ERROR),
+    ("editor_gui.app.background", logging.ERROR),
+    ("editor_gui.concurrency", logging.ERROR),
+    ("editor_gui.plugins.project.operations_service", logging.ERROR),
 )
 # Every frame sent to and received from the KNX interface, raw (``--log-frames``).
 _FRAME_LOGGER = "xknx.raw_socket"

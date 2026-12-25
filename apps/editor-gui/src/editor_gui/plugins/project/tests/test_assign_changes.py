@@ -14,10 +14,8 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.paste import PasteOptions, PasteTarget
-from editor_gui.plugins.project.service import (
-    ProjectService,
-    _parameter_devices,  # pyright: ignore[reportPrivateUsage]
-)
+from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins.history_labels import _parameter_devices
 from xknxeditor.catalog.core.hardware import ProgramSummary
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml

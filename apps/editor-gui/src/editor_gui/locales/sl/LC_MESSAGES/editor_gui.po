@@ -1166,6 +1166,12 @@ msgstr "Povezava je prekinjena. Vnovično povezovanje…"
 msgid "Access denied. Please sign in again."
 msgstr "Dostop je zavrnjen. Znova se prijavite."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Brskalnik ne prikazuje več urejevalnika. Če se ne prikaže sam, znova naložite stran."
+
+msgid "Reload Page"
+msgstr "Znova naloži stran"
+
 msgid "Upload from This Computer…"
 msgstr "Naloži iz tega računalnika…"
 
@@ -2079,3 +2085,6 @@ msgstr "Ni izvoženo v {path}: projekt je bil medtem zaprt ali pa je bil odprt d
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zdaj zaprete program, lahko ostane prižgana, naprava pa lahko prevzame naslednji dodeljeni fizični naslov."
+
+msgid "Problems at the Last Exit"
+msgstr "Težave ob zadnjem izhodu"

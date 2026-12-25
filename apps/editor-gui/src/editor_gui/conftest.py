@@ -4,6 +4,7 @@ or drew: CI deals the tests out to several runners, so any test can follow any o
 never follows another one."""
 
 import os
+import shutil
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, cast
@@ -76,6 +77,12 @@ def _no_settings_problem_before(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "_problems", [])
     monkeypatch.setattr(settings, "_told", set[tuple[str, Path]]())
     take_damaged()
+
+
+@pytest.fixture(autouse=True)
+def _no_exit_failed_before() -> None:
+    """What failed at the exit of an earlier test would be told at the next start of the app."""
+    shutil.rmtree(settings.settings_file("exit_notes/any").parent, ignore_errors=True)
 
 
 @pytest.fixture(autouse=True)

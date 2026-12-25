@@ -1212,6 +1212,12 @@ msgstr "Frånkopplad. Ansluter igen…"
 msgid "Access denied. Please sign in again."
 msgstr "Åtkomst nekad. Logga in igen."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Webbläsaren slutade visa redigeraren. Läs in sidan igen om den inte kommer tillbaka av sig själv."
+
+msgid "Reload Page"
+msgstr "Läs in sidan igen"
+
 msgid "Upload from This Computer…"
 msgstr "Ladda upp från den här datorn…"
 
@@ -1957,3 +1963,6 @@ msgstr "Inte exporterat till {path}: projektet stängdes eller ett annat öppnad
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} bekräftade inte att dess programmerings-LED är släckt. Om du avslutar nu kan den fortsätta lysa och apparaten kan ta nästa individuella adress som tilldelas."
+
+msgid "Problems at the Last Exit"
+msgstr "Problem vid senaste avslutningen"

@@ -252,3 +252,9 @@ msgstr "Samodejna varnostna kopija se ustvari le, če se je projekt od zadnje va
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Varnostne kopije, ki jih ustvarite sami, se nikoli ne izbrišejo samodejno"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Varnostna kopija projekta {project} v mapi varnostnih kopij {folder} ni bila ustvarjena: {error}\nPreverite, ali je mapa dosegljiva, ali v nastavitvah izberite drugo."
+
+msgid "Writing the backup took too long"
+msgstr "Pisanje varnostne kopije je trajalo predolgo"

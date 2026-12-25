@@ -8,6 +8,8 @@ devices inside a project (`xknxeditor.proj`). Both are standalone packages, not 
 `apps/editor-gui` only holds the GUI-facing facades (`plugins/catalog/service.py`,
 `plugins/project/service.py` and its [feature mixins](project.md#gui-facade-pluginsprojectservicepy) in
 `plugins/project/service_mixins/`) plus the GUI-only runtime view (`editor_gui.device.Device`).
+`ProjectService` owns shared state, edit guards, events and revision tracking. Its mixins
+declare shared dependencies in `service_mixins/_declared.py` under `TYPE_CHECKING`.
 
 ## Data Flow
 
