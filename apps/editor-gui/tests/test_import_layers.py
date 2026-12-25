@@ -41,7 +41,6 @@ _UI_MODULES = {
     "editor_gui.plugins.connection.configured_ui",
     "editor_gui.plugins.monitor.statistics_view",
     "editor_gui.plugins.monitor.table",
-    "editor_gui.plugins.project.button_runner",
 }
 
 
