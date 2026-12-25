@@ -769,8 +769,11 @@ msgstr "Çngarko programin aplikativ"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address}. Pajisja ndalon së punuari derisa programi i saj aplikativ të programohet sërish."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address} dhe pastaj e rivendos adresën e saj individuale në 15.15.255; për këtë duhet shtypur butoni i saj i programimit. Pajisja ndalon së punuari derisa të vihet sërish në punë."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address} dhe pastaj e rivendos adresën e saj individuale në {unloaded}; për këtë duhet shtypur butoni i saj i programimit. Pajisja ndalon së punuari derisa të vihet sërish në punë."
+
+msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
+msgstr "Kjo pajisje është një çiftues: asnjë telegram grupi nuk kalon midis linjave derisa të programohet sërish."
 
 msgid "Overwrite Address"
 msgstr "Mbishkruaj adresën"
@@ -1559,6 +1562,9 @@ msgstr "Gjendja e ngarkimit të tabelës së asociimeve"
 
 msgid "Group Object Table Load State"
 msgstr "Gjendja e ngarkimit të tabelës së objekteve të grupit"
+
+msgid "Filter Table Load State"
+msgstr "Gjendja e ngarkimit të tabelës së filtrit"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Leximi i tabelave dështoi: {error}"

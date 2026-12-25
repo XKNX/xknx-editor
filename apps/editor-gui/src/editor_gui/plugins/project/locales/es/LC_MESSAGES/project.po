@@ -769,8 +769,11 @@ msgstr "Desprogramar Programa de Aplicación"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Esto desprograma el programa de aplicación del dispositivo en {address}. El dispositivo deja de funcionar hasta que se vuelva a programar su programa de aplicación."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Esto desprograma el programa de aplicación del dispositivo en {address} y luego restablece su dirección individual a 15.15.255; para ello hay que pulsar su botón de programación. El dispositivo deja de funcionar hasta que se vuelva a poner en marcha."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Esto desprograma el programa de aplicación del dispositivo en {address} y luego restablece su dirección individual a {unloaded}; para ello hay que pulsar su botón de programación. El dispositivo deja de funcionar hasta que se vuelva a poner en marcha."
+
+msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
+msgstr "Este dispositivo es un acoplador: no pasa ningún telegrama de grupo entre las líneas hasta que se vuelva a programar."
 
 msgid "Overwrite Address"
 msgstr "Sobrescribir Dirección"
@@ -1562,6 +1565,9 @@ msgstr "Estado de Programación de la Tabla de Asociaciones"
 
 msgid "Group Object Table Load State"
 msgstr "Estado de Programación de la Tabla de Objetos de Grupo"
+
+msgid "Filter Table Load State"
+msgstr "Estado de Programación de la Tabla de Filtros"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Error al leer las tablas: {error}"

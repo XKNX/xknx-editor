@@ -943,6 +943,7 @@ class OperationsService:
             device,
             group_communication=bool(item.device_info),
             resolve_application=functools.partial(self._resolve_application, device),
+            coupler=self._api.project.is_coupler(device.node_id),
         )
         if future is not None:
             item.address = device.individual_address or ""

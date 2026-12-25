@@ -255,6 +255,8 @@ class LoadablePart(Enum):
     ADDRESS_TABLE = "address_table"
     ASSOCIATION_TABLE = "association_table"
     GROUP_OBJECT_TABLE = "group_object_table"
+    # Of a coupler: which group addresses it passes on.
+    FILTER_TABLE = "filter_table"
 
     @property
     def label(self) -> str:

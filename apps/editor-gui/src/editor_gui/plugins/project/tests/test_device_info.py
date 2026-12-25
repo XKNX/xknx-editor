@@ -142,6 +142,22 @@ def test_sections_leave_out_unread_values() -> None:
     ]
 
 
+def test_the_load_state_of_a_filter_table_is_shown() -> None:
+    def rows(state: LoadState | None) -> list[tuple[str, str]]:
+        info = DeviceInfo(
+            individual_address="1.1.0",
+            mask_version=0x0912,
+            filter_table_load_state=state,
+        )
+        sections = device_info_sections(
+            info, manufacturers={}, application_name=None, group_address=str
+        )
+        return [row for _title, rows in sections for row in rows]
+
+    assert ("Filter Table Load State", "Loading") in rows(LoadState.LOADING)
+    assert not any(label.startswith("Filter Table") for label, _ in rows(None))
+
+
 def test_device_info_items_are_not_merged_with_downloads() -> None:
     started: list[QueueItem] = []
     futures: list[Future[Any]] = []

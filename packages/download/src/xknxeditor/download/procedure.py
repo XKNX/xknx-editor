@@ -136,6 +136,7 @@ from .errors import (
     product_message,
 )
 from .factory_image import FactoryLocation, FactorySegment, FactoryStamp, PropertyStamp
+from .filter_table import writes_filter_table
 from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
@@ -236,6 +237,7 @@ _LOADABLE_PARTS: dict[int, LoadablePart] = {
     ResourceObjectType.OBJECT_ADDRESS_TABLE: LoadablePart.ADDRESS_TABLE,
     ResourceObjectType.OBJECT_ASSOCIATION_TABLE: LoadablePart.ASSOCIATION_TABLE,
     ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE: LoadablePart.GROUP_OBJECT_TABLE,
+    _ROUTER_OBJECT_TYPE: LoadablePart.FILTER_TABLE,
 }
 # The Router object's function property that clears the filter table (data 00 01).
 _PID_FILTER_TABLE_CLEAR = 56
@@ -1098,13 +1100,17 @@ class LoadProcedureRunner:
             self._controls if self._full_controls is None else self._full_controls
         )
         asking = property_mapped_lsms(device_mask_version(self.application))
+        parts = dict(_LOADABLE_PARTS)
+        if not any(writes_filter_table(control) for control in controls):
+            # An interface with the mask of a coupler, or a repeater.
+            del parts[_ROUTER_OBJECT_TYPE]
         states: dict[LoadablePart, load_state.LoadState | None] = {}
         for control in controls:
             if not isinstance(control, LdCtrlLoadCompleted):
                 continue
             object_type = target_object_type(control, self._object_types)
             state: load_state.LoadState | None = None
-            if asking and (object_type is None or object_type in _LOADABLE_PARTS):
+            if asking and (object_type is None or object_type in parts):
                 try:
                     index = await self._resolve_index(control)
                     programmer = await self._bus()
@@ -1112,7 +1118,7 @@ class LoadProcedureRunner:
                         # No master data: the device tells what the object is.
                         data = await programmer.read_property(index, PID_OBJECT_TYPE)
                         object_type = int.from_bytes(data[:2], "big")
-                    if object_type in _LOADABLE_PARTS:
+                    if object_type in parts:
                         state = await programmer.read_load_state(index)
                 except DownloadError as exc:
                     logger.debug("preflight: load state not told: %s", exc)
@@ -1120,8 +1126,8 @@ class LoadProcedureRunner:
                     # A device that stopped answering is not waited for once per part.
                     asking = False
                     logger.debug("preflight: load states not answered: %s", exc)
-            if object_type in _LOADABLE_PARTS:
-                states.setdefault(_LOADABLE_PARTS[object_type], state)
+            if object_type in parts:
+                states.setdefault(parts[object_type], state)
         return tuple(
             PartLoadState(part, states[part]) for part in LoadablePart if part in states
         )

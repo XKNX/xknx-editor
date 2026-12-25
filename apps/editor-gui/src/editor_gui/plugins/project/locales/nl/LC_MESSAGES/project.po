@@ -697,6 +697,9 @@ msgstr "Laadstatus associatietabel"
 msgid "Group Object Table Load State"
 msgstr "Laadstatus groepsobjecttabel"
 
+msgid "Filter Table Load State"
+msgstr "Laadstatus filtertabel"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Lezen van de tabellen mislukt: {error}"
 
@@ -2043,8 +2046,11 @@ msgstr "Applicatieprogramma ontladen"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen. Het apparaat werkt pas weer als het applicatieprogramma opnieuw is gedownload."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar 15.15.255; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar {unloaded}; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+
+msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
+msgstr "Dit apparaat is een koppelaar: er gaan geen groepstelegrammen tussen de lijnen door totdat het opnieuw is geprogrammeerd."
 
 msgid "Overwrite Address"
 msgstr "Adres overschrijven"

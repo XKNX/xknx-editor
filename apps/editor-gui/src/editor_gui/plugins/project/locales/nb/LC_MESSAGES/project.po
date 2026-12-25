@@ -769,8 +769,11 @@ msgstr "Avinstaller applikasjonsprogram"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address}. Enheten slutter å fungere til applikasjonsprogrammet er lastet ned på nytt."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address} og tilbakestiller deretter den individuelle adressen til 15.15.255; for det må programmeringsknappen trykkes. Enheten slutter å fungere til den er satt i drift på nytt."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address} og tilbakestiller deretter den individuelle adressen til {unloaded}; for det må programmeringsknappen trykkes. Enheten slutter å fungere til den er satt i drift på nytt."
+
+msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
+msgstr "Denne enheten er en kobling: Ingen gruppetelegrammer slipper gjennom mellom linjene før den er programmert på nytt."
 
 msgid "Overwrite Address"
 msgstr "Overskriv adresse"
@@ -1559,6 +1562,9 @@ msgstr "Nedlastningsstatus assosiasjonstabell"
 
 msgid "Group Object Table Load State"
 msgstr "Gruppeobjekttabell nedlastningsstatus"
+
+msgid "Filter Table Load State"
+msgstr "Filtertabell nedlastningsstatus"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Lesing av tabellene mislyktes: {error}"

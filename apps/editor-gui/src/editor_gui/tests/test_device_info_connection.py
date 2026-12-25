@@ -98,6 +98,8 @@ class _Device:
         self.leaves_unanswered: set[tuple[int, int]] = set()
         self.has_properties = True
         self.mask = 0x07B0
+        self.object_types = _OBJECT_TYPES
+        self.properties = _PROPERTIES
         self.memory: dict[int, bytes] = {}
         self.connects = 0
         self.asked: list[apci.APCI] = []
@@ -108,7 +110,11 @@ class _Device:
         self.xknx.knxip_interface = cast(Any, SimpleNamespace(send_cemi=self._take))
 
     async def read(
-        self, *, group_communication: bool = False, application: object = None
+        self,
+        *,
+        group_communication: bool = False,
+        application: object = None,
+        coupler: bool = False,
     ) -> DeviceInfo:
         try:
             return await read_device_info(
@@ -116,6 +122,7 @@ class _Device:
                 str(_ADDRESS),
                 lambda _application: cast(Any, application),
                 group_communication=group_communication,
+                coupler=coupler,
             )
         finally:
             assert not self.xknx.management._connections  # pyright: ignore[reportPrivateUsage]
@@ -182,9 +189,11 @@ class _Device:
                 # Nothing more is heard on the connection for 6 s.
                 self._end(6.05)
                 return
-            value = _PROPERTIES.get(key, b"")
-            if request.property_id == 1 and request.object_index < len(_OBJECT_TYPES):
-                value = _OBJECT_TYPES[request.object_index].to_bytes(2, "big")
+            value = self.properties.get(key, b"")
+            if request.property_id == 1 and request.object_index < len(
+                self.object_types
+            ):
+                value = self.object_types[request.object_index].to_bytes(2, "big")
             answer = apci.PropertyValueResponse(
                 object_index=request.object_index,
                 property_id=request.property_id,
@@ -232,6 +241,56 @@ async def test_a_property_that_ends_the_connection_is_the_only_one_missing(
     assert device.connects <= 3
     assert clock() < 2 * 2.5 + 3
     assert not caplog.records
+
+
+@pytest.mark.parametrize(
+    ("mask", "object_types", "router"),
+    [
+        (0x0912, (0, 6), 1),
+        (0x091A, (0, 6, 11), 1),
+        # A media coupler has a router object for each side: the table is in the second.
+        (0x2920, (0, 6, 19, 6), 3),
+    ],
+)
+async def test_the_filter_table_of_a_coupler_tells_its_load_state(
+    clock: Callable[[], float],
+    mask: int,
+    object_types: tuple[int, ...],
+    router: int,
+) -> None:
+    async def read(value: bytes, *, coupler: bool = True) -> tuple[_Device, DeviceInfo]:
+        device = _Device()
+        device.mask, device.object_types = mask, object_types
+        device.properties = {(0, 12): b"\x00\xfa", (0, 28): b"\x00", (router, 5): value}
+        return device, await device.read(coupler=coupler)
+
+    device, info = await read(b"\x02")
+    assert info.filter_table_load_state is LoadState.LOADING
+    # Nothing is written.
+    assert {type(request) for request in device.asked} == {
+        apci.DeviceDescriptorRead,
+        apci.PropertyValueRead,
+    }
+    assert (await read(b"\x01"))[1].filter_table_load_state is LoadState.LOADED
+    # It does not tell it.
+    assert (await read(b""))[1].filter_table_load_state is None
+
+    # An interface with the same mask is asked for nothing more.
+    interface, info = await read(b"\x02", coupler=False)
+    assert info.filter_table_load_state is None
+    assert (router, 5) not in {
+        (request.object_index, request.property_id)
+        for request in interface.asked
+        if isinstance(request, apci.PropertyValueRead)
+    }
+
+
+async def test_a_coupler_whose_mask_keeps_no_load_state_is_not_asked_for_it(
+    clock: Callable[[], float],
+) -> None:
+    device, coupler = _Device(), _Device()
+    assert await coupler.read(coupler=True) == await device.read() == _COMPLETE
+    assert coupler.asked == device.asked
 
 
 async def test_a_device_that_ends_no_connection_is_read_over_one(

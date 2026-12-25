@@ -1023,6 +1023,7 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
     project.group_address_style = "ThreeLevel"
     project.group_address_names = dict
     project.expected_group_addresses = lambda d: None
+    project.is_coupler = lambda n: False
     plugin.operations._manufacturer_names = dict
     plugin.operations._application_name = lambda d, r: None
     plugin._api.log = SimpleNamespace(info=lambda *a, **k: None)
