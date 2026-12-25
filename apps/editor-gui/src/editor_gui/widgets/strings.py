@@ -229,6 +229,34 @@ class WidgetStrings(BaseStrings):
     def GA_LINK_FITTING_ONLY(self) -> str:
         return _("Only fitting group addresses")
 
+    # A checkbox: the window stays open after a link, for more of them with the same object.
+    @property
+    def GA_LINK_KEEP_OPEN(self) -> str:
+        return _("Keep open after linking")
+
+    # What was linked since the window opened, the newest first.
+    @property
+    def GA_LINK_JUST_LINKED(self) -> str:
+        return _("Linked just now: {addresses}")
+
+    @property
+    def GA_LINK_NONE_FOUND(self) -> str:
+        return _("No group address matches the search.")
+
+    # As above, while only the fitting ones are listed.
+    @property
+    def GA_LINK_NONE_FITTING(self) -> str:
+        return _("No fitting group address matches the search.")
+
+    # A button below "No group address matches the search.": the text searched becomes the name.
+    @property
+    def GA_LINK_CREATE_SEARCHED(self) -> str:
+        return _("Create & Link with This Name")
+
+    @property
+    def GA_LINK_CLOSE(self) -> str:
+        return _("Close")
+
     # Why a group address does not fit; both are sizes as product data spells them ("1 Bit").
     @property
     def GA_LINK_OTHER_SIZE(self) -> str:

@@ -359,7 +359,9 @@ def test_parameter_filter_has_a_hint_and_can_be_cleared(
     search = "LED"
     clear = False
 
-    def type_search(widget_id: str, hint: str, text: str) -> tuple[bool, str]:
+    def type_search(
+        widget_id: str, hint: str, text: str, *_flags: int
+    ) -> tuple[bool, str]:
         hints.append(hint)
         input_text(widget_id, hint, text)
         return True, search

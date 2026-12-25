@@ -115,6 +115,24 @@ msgstr "Prepojiť skupinovú adresu"
 msgid "Only fitting group addresses"
 msgstr "Iba zodpovedajúce skupinové adresy"
 
+msgid "Keep open after linking"
+msgstr "Po prepojení nechať otvorené"
+
+msgid "Linked just now: {addresses}"
+msgstr "Práve prepojené: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Hľadaniu nezodpovedá žiadna skupinová adresa."
+
+msgid "No fitting group address matches the search."
+msgstr "Hľadaniu nezodpovedá žiadna vhodná skupinová adresa."
+
+msgid "Create & Link with This Name"
+msgstr "Vytvoriť a prepojiť s týmto názvom"
+
+msgid "Close"
+msgstr "Zavrieť"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objekt má {object_size}"
 

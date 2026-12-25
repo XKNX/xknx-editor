@@ -124,6 +124,14 @@ def _links(phone: Phone) -> list[str]:
     ]
 
 
+def _swipe_to_add(phone: Phone, row: float, dx: float, dy: float) -> Steps:
+    """Swipe the table until the plus of the group object shows."""
+    for _ in range(6):
+        if phone.find("##add2") is not None:
+            break
+        yield from phone.swipe((250, row), dx, dy)
+
+
 def _link_and_undo(phone: Phone) -> Steps:
     yield from _open_project(phone)
     yield from _find_kitchen(phone)
@@ -131,10 +139,7 @@ def _link_and_undo(phone: Phone) -> Steps:
     yield from phone.wait("Lamp  ·  Switch")
     # The column of the group addresses is right of what a phone shows.
     row = phone.middle("Lamp  ·  Switch")[1]
-    for _ in range(6):
-        if phone.find("##add2") is not None:
-            break
-        yield from phone.swipe((250, row), -80, 0)
+    yield from _swipe_to_add(phone, row, -80, 0)
     assert _links(phone) == []
     yield from phone.tap("##add2")
     # One the project has, chosen in the list of all of them.
@@ -145,7 +150,9 @@ def _link_and_undo(phone: Phone) -> Steps:
     (light,) = phone.project.group_addresses
     yield from phone.tap(f"##pick{com_object.db_id}_{light.id}")
     assert _links(phone) == ["1/1/1"]
-    # And a new one.
+    # And a new one. The window closed with the link. The plus is below the link now.
+    yield from _swipe_to_add(phone, row, 0, -40)
+    yield from phone.tap("##add2")
     yield from phone.tap("Create & Link")
     assert _links(phone) == ["1/1/1", "0/0/1"]
     yield from _undo(phone)

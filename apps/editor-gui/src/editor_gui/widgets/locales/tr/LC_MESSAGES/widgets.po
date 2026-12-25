@@ -106,6 +106,24 @@ msgstr "Grup Adresi Bağla"
 msgid "Only fitting group addresses"
 msgstr "Yalnızca uyan grup adresleri"
 
+msgid "Keep open after linking"
+msgstr "Bağladıktan sonra açık tut"
+
+msgid "Linked just now: {addresses}"
+msgstr "Az önce bağlandı: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Aramayla eşleşen grup adresi yok."
+
+msgid "No fitting group address matches the search."
+msgstr "Aramayla eşleşen uygun grup adresi yok."
+
+msgid "Create & Link with This Name"
+msgstr "Bu Adla Oluştur ve Bağla"
+
+msgid "Close"
+msgstr "Kapat"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, nesnenin boyutu {object_size}"
 

@@ -406,6 +406,8 @@ class ConfigurePanel:
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         object_drop: RowDrop | None = None,
+        get_keep_link_window: Callable[[], bool] = lambda: False,
+        set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
         checked_object_edits: CheckedEdits | None = None,
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
@@ -577,6 +579,8 @@ class ConfigurePanel:
             row_drop=object_drop,
             checked_edits=checked_object_edits,
             jump=object_jump,
+            get_keep_link_window=get_keep_link_window,
+            set_keep_link_window=set_keep_link_window,
         )
         self._object_jump = object_jump
         self._name_buffer: str = ""

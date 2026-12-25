@@ -106,6 +106,24 @@ msgstr "Koble gruppeadresse"
 msgid "Only fitting group addresses"
 msgstr "Bare gruppeadresser som passer"
 
+msgid "Keep open after linking"
+msgstr "Hold åpent etter kobling"
+
+msgid "Linked just now: {addresses}"
+msgstr "Nettopp koblet: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Ingen gruppeadresse samsvarer med søket."
+
+msgid "No fitting group address matches the search."
+msgstr "Ingen passende gruppeadresse samsvarer med søket."
+
+msgid "Create & Link with This Name"
+msgstr "Opprett og koble med dette navnet"
+
+msgid "Close"
+msgstr "Lukk"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objektet har {object_size}"
 

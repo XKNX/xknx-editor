@@ -106,6 +106,24 @@ msgstr "Linkitä ryhmäosoite"
 msgid "Only fitting group addresses"
 msgstr "Vain sopivat ryhmäosoitteet"
 
+msgid "Keep open after linking"
+msgstr "Pidä auki linkityksen jälkeen"
+
+msgid "Linked just now: {addresses}"
+msgstr "Juuri linkitetty: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Mikään ryhmäosoite ei vastaa hakua."
+
+msgid "No fitting group address matches the search."
+msgstr "Mikään sopiva ryhmäosoite ei vastaa hakua."
+
+msgid "Create & Link with This Name"
+msgstr "Luo ja linkitä tällä nimellä"
+
+msgid "Close"
+msgstr "Sulje"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objektin koko on {object_size}"
 

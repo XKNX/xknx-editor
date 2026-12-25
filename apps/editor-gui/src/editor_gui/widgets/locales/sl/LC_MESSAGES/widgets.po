@@ -115,6 +115,24 @@ msgstr "Povezava skupinskega naslova"
 msgid "Only fitting group addresses"
 msgstr "Samo ustrezni skupinski naslovi"
 
+msgid "Keep open after linking"
+msgstr "Po povezavi pusti odprto"
+
+msgid "Linked just now: {addresses}"
+msgstr "Pravkar povezano: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Iskanju ne ustreza noben skupinski naslov."
+
+msgid "No fitting group address matches the search."
+msgstr "Iskanju ne ustreza noben primeren skupinski naslov."
+
+msgid "Create & Link with This Name"
+msgstr "Ustvari in poveži s tem imenom"
+
+msgid "Close"
+msgstr "Zapri"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objekt ima {object_size}"
 

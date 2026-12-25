@@ -125,6 +125,24 @@ msgstr "Gruppenadresse verbinden"
 msgid "Only fitting group addresses"
 msgstr "Nur passende Gruppenadressen"
 
+msgid "Keep open after linking"
+msgstr "Nach dem Verbinden offen lassen"
+
+msgid "Linked just now: {addresses}"
+msgstr "Gerade verbunden: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Keine Gruppenadresse entspricht der Suche."
+
+msgid "No fitting group address matches the search."
+msgstr "Keine passende Gruppenadresse entspricht der Suche."
+
+msgid "Create & Link with This Name"
+msgstr "Mit diesem Namen erstellen & verbinden"
+
+msgid "Close"
+msgstr "Schließen"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, das Objekt hat {object_size}"
 

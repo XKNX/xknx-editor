@@ -106,6 +106,24 @@ msgstr "Propojit skupinovou adresu"
 msgid "Only fitting group addresses"
 msgstr "Jen odpovídající skupinové adresy"
 
+msgid "Keep open after linking"
+msgstr "Po propojení nechat otevřené"
+
+msgid "Linked just now: {addresses}"
+msgstr "Právě propojeno: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Hledání neodpovídá žádná skupinová adresa."
+
+msgid "No fitting group address matches the search."
+msgstr "Hledání neodpovídá žádná vhodná skupinová adresa."
+
+msgid "Create & Link with This Name"
+msgstr "Vytvořit a propojit s tímto názvem"
+
+msgid "Close"
+msgstr "Zavřít"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objekt má {object_size}"
 

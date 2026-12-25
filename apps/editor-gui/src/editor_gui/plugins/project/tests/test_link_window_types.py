@@ -54,9 +54,9 @@ def test_the_types_of_a_projects_addresses_are_shown(
     first = ["1/1/1  A address 1", label[fitting]]
     assert shown() == [*first, "1/1/2  A address 2", label[other]]
 
-    def tick(text: str, _value: bool) -> tuple[bool, bool]:
-        assert text == S.GA_LINK_FITTING_ONLY
-        return True, True
+    def tick(text: str, value: bool) -> tuple[bool, bool]:
+        ticked = text == S.GA_LINK_FITTING_ONLY
+        return ticked, ticked or value
 
     monkeypatch.setattr(widgets, "checkbox", tick)
     assert shown() == first

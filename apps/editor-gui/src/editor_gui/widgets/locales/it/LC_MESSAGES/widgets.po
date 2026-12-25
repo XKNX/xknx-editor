@@ -106,6 +106,24 @@ msgstr "Collega Indirizzo di Gruppo"
 msgid "Only fitting group addresses"
 msgstr "Solo indirizzi di gruppo compatibili"
 
+msgid "Keep open after linking"
+msgstr "Mantieni aperto dopo il collegamento"
+
+msgid "Linked just now: {addresses}"
+msgstr "Appena collegati: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Nessun indirizzo di gruppo corrisponde alla ricerca."
+
+msgid "No fitting group address matches the search."
+msgstr "Nessun indirizzo di gruppo compatibile corrisponde alla ricerca."
+
+msgid "Create & Link with This Name"
+msgstr "Crea & Collega con questo nome"
+
+msgid "Close"
+msgstr "Chiudi"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, l'oggetto ha {object_size}"
 

@@ -106,6 +106,24 @@ msgstr "Lidh adresë grupi"
 msgid "Only fitting group addresses"
 msgstr "Vetëm adresat e grupit që përputhen"
 
+msgid "Keep open after linking"
+msgstr "Mbaje hapur pas lidhjes"
+
+msgid "Linked just now: {addresses}"
+msgstr "Sapo u lidhën: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Asnjë adresë grupi nuk përputhet me kërkimin."
+
+msgid "No fitting group address matches the search."
+msgstr "Asnjë adresë e përshtatshme grupi nuk përputhet me kërkimin."
+
+msgid "Create & Link with This Name"
+msgstr "Krijo adresën me këtë emër dhe lidhe"
+
+msgid "Close"
+msgstr "Mbyll"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objekti ka {object_size}"
 

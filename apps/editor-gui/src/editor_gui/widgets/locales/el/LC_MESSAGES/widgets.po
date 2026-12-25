@@ -106,6 +106,24 @@ msgstr "Σύνδεση Διεύθυνσης Ομάδας"
 msgid "Only fitting group addresses"
 msgstr "Μόνο διευθύνσεις ομάδων που ταιριάζουν"
 
+msgid "Keep open after linking"
+msgstr "Να μένει ανοιχτό μετά τη σύνδεση"
+
+msgid "Linked just now: {addresses}"
+msgstr "Μόλις συνδέθηκαν: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Καμία διεύθυνση ομάδας δεν ταιριάζει με την αναζήτηση."
+
+msgid "No fitting group address matches the search."
+msgstr "Καμία κατάλληλη διεύθυνση ομάδας δεν ταιριάζει με την αναζήτηση."
+
+msgid "Create & Link with This Name"
+msgstr "Δημιουργία & Σύνδεση με Αυτό το Όνομα"
+
+msgid "Close"
+msgstr "Κλείσιμο"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, το αντικείμενο έχει {object_size}"
 

@@ -106,6 +106,24 @@ msgstr "Förbind gruppadress"
 msgid "Only fitting group addresses"
 msgstr "Endast passande gruppadresser"
 
+msgid "Keep open after linking"
+msgstr "Håll öppet efter förbindning"
+
+msgid "Linked just now: {addresses}"
+msgstr "Nyss förbundna: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Ingen gruppadress matchar sökningen."
+
+msgid "No fitting group address matches the search."
+msgstr "Ingen passande gruppadress matchar sökningen."
+
+msgid "Create & Link with This Name"
+msgstr "Skapa och förbind med detta namn"
+
+msgid "Close"
+msgstr "Stäng"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, objektet har {object_size}"
 

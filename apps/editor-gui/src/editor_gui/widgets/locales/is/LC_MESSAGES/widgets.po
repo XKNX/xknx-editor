@@ -115,6 +115,24 @@ msgstr "Tengja hópvistfang"
 msgid "Only fitting group addresses"
 msgstr "Aðeins hópvistföng sem passa"
 
+msgid "Keep open after linking"
+msgstr "Halda opnu eftir tengingu"
+
+msgid "Linked just now: {addresses}"
+msgstr "Nýtengt: {addresses}"
+
+msgid "No group address matches the search."
+msgstr "Ekkert hópvistfang passar við leitina."
+
+msgid "No fitting group address matches the search."
+msgstr "Ekkert hópvistfang sem passar fannst við leitina."
+
+msgid "Create & Link with This Name"
+msgstr "Búa til og tengja með þessu nafni"
+
+msgid "Close"
+msgstr "Loka"
+
 msgid "{size}, the object has {object_size}"
 msgstr "{size}, hluturinn er {object_size}"
 
