@@ -30,7 +30,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import ProjectStorageError
-from xknxeditor.proj.core.event_store import history_origin
+from xknxeditor.proj.core.event_store import history_from
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
@@ -237,17 +237,16 @@ class McpContext:
                     "shortly"
                 )
             token = raise_on_refusal.set(True)
-            origin = history_origin.set("mcp")
             try:
                 if guard is not None:
                     guard.check(self.api.project.project_revision)
-                result = fn()
+                with history_from("mcp"):
+                    result = fn()
                 return (
                     result,
                     self.api.project.project_revision if guard is not None else None,
                 )
             finally:
-                history_origin.reset(origin)
                 raise_on_refusal.reset(token)
                 lock.release()
 

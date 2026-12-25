@@ -6045,7 +6045,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def project_history(since: str | None = None) -> dict[str, Any]:
         """Project edit history, newest first. Returns {items, count}; each item has {id, label,
-        reverted, origin, timestamp}. ``origin`` is "mcp" for steps made inside an MCP tool call or
+        reverted, origin, timestamp}. ``origin`` is "mcp" for edits started by an MCP tool,
+        including queued operations and automatic recovery edits, or
         "user" for other edits, including older steps without a recorded origin.
         ``timestamp`` is when the step was made (ISO 8601 UTC, e.g. "2026-10-27T09:12:03Z").
         ``since`` (ISO 8601; without a time zone it is UTC) keeps only

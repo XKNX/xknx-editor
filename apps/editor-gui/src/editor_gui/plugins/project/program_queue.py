@@ -47,6 +47,7 @@ from xknxeditor.download.errors import (
 )
 from xknxeditor.download.partial import FullDownloadDeclined
 from xknxeditor.prod.script import AbortToken, ScriptAborted
+from xknxeditor.proj.core.event_store import history_from
 
 if TYPE_CHECKING:
     import threading
@@ -785,11 +786,12 @@ class ProgramQueue:
             return
         try:
             if self._completed is not None:
-                completed, self._completed = self._completed, None
-                self._advance(*completed)
-            else:
-                while self._current is None and self._queued and not self._is_busy():
-                    self._start_next()
+                item, future = self._completed
+                self._completed = None
+                with history_from("mcp" if item.origin == ORIGIN_MCP else "user"):
+                    self._advance(item, future)
+            while self._current is None and self._queued and not self._is_busy():
+                self._start_next()
         finally:
             if self._io_lock is not None:
                 self._io_lock.release()
@@ -876,7 +878,6 @@ class ProgramQueue:
                     state = OperationState.FAILED
         self._end(item, state)
         self._current = None
-        self.tick()
 
 
 def _outcome(
