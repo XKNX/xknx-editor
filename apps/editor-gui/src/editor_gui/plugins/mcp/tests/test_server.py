@@ -1087,6 +1087,7 @@ async def test_applied_batch_keeps_separate_undo_steps(
             client, "project_batch", operations=operations, atomic=atomic, dry_run=True
         )
         # The dry run reports the invalid address, as the apply does.
+        assert dry_run["project_revision"] == project.project_revision
         assert dry_run["valid"] is atomic
         assert [r["valid"] for r in dry_run["results"]] == [
             op["params"]["address"] != "invalid" for op in operations
@@ -1097,6 +1098,11 @@ async def test_applied_batch_keeps_separate_undo_steps(
             client, "project_batch", operations=operations, atomic=atomic
         )
         assert result["applied"] and not result["rolled_back"]
+        assert (
+            result["project_revision"]
+            == project.project_revision
+            != dry_run["project_revision"]
+        )
         assert result["ok"] == 2 and result["failed"] == (0 if atomic else 1)
         assert {ga.address for ga in project.group_addresses} == {"1/1/1", "1/1/2"}
         assert (await _data(client, "project_undo"))["undone"]
@@ -2940,3 +2946,42 @@ async def test_project_revision_tracks_gui_edits_and_undo(tmp_path: Path) -> Non
         project.new(tmp_path / "second.xknx")
         switched = (await _data(client, "project_status"))["project_revision"]
         assert len({before, edited, undone, switched}) == 4
+
+
+async def test_project_revision_guards_history_and_batch(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        project.new(tmp_path / "p.xknx")
+        before = (await _data(client, "project_status"))["project_revision"]
+        project.set_project_name("GUI edit")
+        edited = project.project_revision
+        history = await _data(client, "project_history")
+        operations = [
+            {"op": "create_group_address", "params": {"address": "1/1/1"}},
+            {"op": "create_group_address", "params": {"address": "1/1/2"}},
+        ]
+
+        async def refused(tool: str, expected: str, **args: Any) -> None:
+            result = await client.call_tool(
+                tool,
+                {"expected_project_revision": expected, **args},
+                raise_on_error=False,
+            )
+            assert result.is_error
+            assert "The project changed" in str(result.content[0])
+
+        await refused("project_undo", before)
+        await refused("project_jump_to", before, event_id=0)
+        await refused("project_batch", before, operations=operations, atomic=False)
+        assert not project.group_addresses
+        assert project.project_revision == edited
+        assert await _data(client, "project_history") == history
+
+        undo = await _data(client, "project_undo", expected_project_revision=edited)
+        assert undo["undone"] and undo["project_revision"] == project.project_revision
+        assert undo["project_revision"] != edited
+        await refused("project_redo", edited)
+        redo = await _data(
+            client, "project_redo", expected_project_revision=undo["project_revision"]
+        )
+        assert redo["redone"] and redo["project_revision"] == project.project_revision
