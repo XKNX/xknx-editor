@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict
 
+from editor_gui.device import com_object_display_name
 from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.full_tables import outgrown_tables
@@ -21,6 +22,7 @@ from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
     Name,
     NumberAllocation,
+    com_object_hidden,
     require_device,
     require_group_address_id,
     unsecured_ids,
@@ -36,6 +38,7 @@ from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
 from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
+from xknxeditor.proj.core.function_preview import ChosenObject
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import (
     AddressPool,
@@ -73,6 +76,17 @@ class AcceptedSuggestion(BaseModel):
     space_id: int | None = None
 
 
+class FunctionObject(BaseModel):
+    """A group object for a building function, and what it is for when the user says it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    com_object_ref_id: str
+    node_id: int | None = None
+    device_address: str | None = None
+    role: Literal["SwitchOnOff", "InfoOnOff"] | None = None
+
+
 def _suggestion_id(candidate: FunctionCandidate) -> str:
     """The device and channel of a suggested function: the same as long as it is suggested."""
     return f"{candidate.device_id}:{candidate.channel_id}"
@@ -87,15 +101,15 @@ class _FoundGroup:
     parent_id: int | None
 
 
-def _group_range(project: ProjectService, range_id: int) -> _FoundGroup | None:
-    """The group ``range_id`` of the group address tree (nested at any depth), None for
-    none."""
+def _group_range(project: ProjectService, range_id: int | str) -> _FoundGroup | None:
+    """The group with the id or the printed address ``range_id`` in the group address tree
+    (nested at any depth), None for none."""
     stack: list[tuple[GroupRangeInfo, int | None]] = [
         (node, None) for node in project.get_group_range_tree()
     ]
     while stack:
         node, parent_id = stack.pop()
-        if node.id == range_id:
+        if range_id in (node.id, node.address):
             return _FoundGroup(node, parent_id)
         stack.extend((child, node.id) for child in node.children)
     return None
@@ -776,6 +790,179 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return _with_suggestions(_accept)
+
+    @tool("read")
+    def project_preview_function(
+        name: Name,
+        space_id: int,
+        objects: list[FunctionObject],
+        group_range_id: int | None = None,
+        group_range: str | None = None,
+        state_name: Name = "",
+        function_type: Literal["FT-1"] = "FT-1",
+    ) -> dict[str, Any]:
+        """Show what a switchable light (FT-1) made from chosen group objects would be: its group
+        addresses, new or reused, the links and what stands in the way. Changes nothing and
+        reserves no address. There is no tool that applies it yet.
+
+        ``space_id`` is the room (id from project_spaces), ``name`` that of the light and of its
+        new switching address, ``state_name`` that of a new state address (without it "<name>
+        Status"). New addresses get the first free numbers of the middle group ``group_range_id``
+        (from project_list_group_ranges) OR ``group_range`` (printed, like "1/2"; the main group in
+        a two-level project). ``objects`` are those of the actuator and the push buttons, each with
+        ``com_object_ref_id`` (from project_list_com_objects) and ``node_id`` OR ``device_address``.
+        Flags, datapoint type and channel tell whether an object is for the command (SwitchOnOff)
+        or the state (InfoOnOff). Where they fit both (push buttons that can be read or
+        also listen, objects without a datapoint type), its role is null: ask the user and pass ``role`` with it. The
+        state is optional. A role reuses the group address its objects are linked with.
+
+        Returns {function_type, name, space_id, space_name, group_range_id, can_apply, objects,
+        group_addresses, links, points}:
+        objects: {node_id, com_object_ref_id, name, role, reason (why it has the role or none)},
+        plus ``hidden: true`` when the parameters of the device hide it now.
+        group_addresses: {role, origin, group_address_id (null for a new one), address, name,
+        datapoint_type, sets_datapoint_type (a reused one has none yet)}; origin is new, reused or
+        open (several fit: ``candidates`` lists them, and there are no links for it).
+        links: {node_id, com_object_ref_id, role, group_address_id, group_address, action,
+        is_sending}; action is keep (there already), add or make_sending (there, but not the one
+        the object sends on), plus ``replaces_sending_group_address_id``, the group address the
+        object would no longer send on.
+        points: {code, message, blocking, objects, group_addresses}. can_apply is false when one
+        is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
+        several_addresses, several_states, same_address, sends_elsewhere, in_function,
+        no_free_address, state_not_sent (for a new address). To know only: central_address, other_type, linked_elsewhere,
+        shared_state (check that the reused address is one for a state),
+        different_types, name_in_use, nothing_switched, no_command_sent, no_state.
+        KNX Secure is not checked."""
+        require_project(ctx)
+
+        def _preview() -> dict[str, Any]:
+            if (group_range_id is None) == (group_range is None):
+                raise ToolError(
+                    "pass exactly one of group_range_id or group_range (e.g. '1/2')"
+                )
+            wanted = (
+                group_range_id
+                if group_range is None
+                else group_range.strip().removesuffix("/*")
+            )
+            if project.find_space(space_id) is None:
+                raise ToolError(f"no space with id {space_id}")
+            group = _group_range(project, wanted) if wanted else None
+            if group is None:
+                raise ToolError(
+                    f"no group range {wanted!r}; call project_list_group_ranges for the "
+                    "project's groups"
+                )
+            chosen: list[ChosenObject] = []
+            # What names each object in the result, by its id.
+            refs: dict[int, dict[str, Any]] = {}
+            shown: dict[int, dict[str, Any]] = {}
+            for item in objects:
+                device = require_device(project, item.node_id, item.device_address)
+                ref_id = item.com_object_ref_id
+                co = device.find_com_object(ref_id)
+                if co is None or co.db_id is None:
+                    raise ToolError(
+                        f"no com-object {ref_id!r} that can be linked on device "
+                        f"{device.node_id}; call project_list_com_objects for valid ref_ids"
+                    )
+                chosen.append(ChosenObject(co.db_id, item.role))
+                refs[co.db_id] = {
+                    "node_id": device.node_id,
+                    "com_object_ref_id": ref_id,
+                }
+                # This reads the device's parameters, which the name may depend on.
+                hidden = com_object_hidden(device, ref_id)
+                shown[co.db_id] = {"name": com_object_display_name(co)}
+                if hidden:
+                    shown[co.db_id]["hidden"] = True
+            found = project.preview_function(
+                function_type,
+                chosen,
+                space_id=space_id,
+                group_range_id=group.node.id,
+                name=name,
+                state_name=state_name,
+            )
+            if found is None:
+                raise ToolError("the project is still loading or has closed")
+
+            def address_ref(ga_id: int) -> dict[str, Any]:
+                ga = project.get_group_address(ga_id)
+                return {
+                    "group_address_id": ga_id,
+                    "address": ga.address if ga else None,
+                    "name": ga.name if ga else None,
+                }
+
+            by_role = {a.role: a for a in found.addresses}
+            return {
+                "function_type": found.function_type,
+                "name": found.name,
+                "space_id": found.space_id,
+                "space_name": found.space_name,
+                "group_range_id": found.group_range_id,
+                "can_apply": found.can_apply,
+                "objects": [
+                    {
+                        **refs[o.com_object_id],
+                        **shown[o.com_object_id],
+                        "role": o.role,
+                        "reason": o.reason,
+                    }
+                    for o in found.objects
+                ],
+                "group_addresses": [
+                    {
+                        "role": a.role,
+                        "origin": a.origin,
+                        "group_address_id": a.group_address_id,
+                        "address": a.text or None,
+                        "name": a.name,
+                        "datapoint_type": a.datapoint_type,
+                        "sets_datapoint_type": a.sets_datapoint_type,
+                        **(
+                            {"candidates": [address_ref(i) for i in a.candidates]}
+                            if a.candidates
+                            else {}
+                        ),
+                    }
+                    for a in found.addresses
+                ],
+                "links": [
+                    {
+                        **refs[link.com_object_id],
+                        "role": link.role,
+                        "group_address_id": by_role[link.role].group_address_id,
+                        "group_address": by_role[link.role].text,
+                        "action": link.action,
+                        "is_sending": link.is_sending,
+                        **(
+                            {
+                                "replaces_sending_group_address_id": link.replaces_sending_group_address_id
+                            }
+                            if link.replaces_sending_group_address_id is not None
+                            else {}
+                        ),
+                    }
+                    for link in found.links
+                ],
+                "points": [
+                    {
+                        "code": p.code,
+                        "message": p.message,
+                        "blocking": p.blocking,
+                        "objects": [refs[i] for i in p.com_object_ids],
+                        "group_addresses": [
+                            address_ref(i) for i in p.group_address_ids
+                        ],
+                    }
+                    for p in found.points
+                ],
+            }
+
+        return ctx.run_locked(_preview)
 
     # --- group ranges ---------------------------------------------------------
 

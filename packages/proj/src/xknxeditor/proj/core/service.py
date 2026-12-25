@@ -182,7 +182,20 @@ from xknxeditor.proj.core.events import (
     stored_completion_status,
 )
 from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
-from xknxeditor.proj.core.function_detect import LinkedObject, detect_loads, may_be_load
+from xknxeditor.proj.core.function_detect import (
+    LinkedObject,
+    detect_loads,
+    is_switch,
+    may_be_load,
+    parse_dpt,
+)
+from xknxeditor.proj.core.function_preview import (
+    ChosenObject,
+    FunctionPreview,
+    KnownAddress,
+    default_state_name,
+    preview_function,
+)
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.ga_export import (
     GaExport,
@@ -533,6 +546,8 @@ class GroupObjectFacts:
     read: bool
     write: bool
     transmit: bool
+    # Its size as the application names it ("1 Bit"), "" when not given.
+    object_size: str = ""
 
 
 @dataclass(frozen=True)
@@ -3230,6 +3245,193 @@ class ProjectService:
         state.store.append(event)
         assert event.function_id is not None
         return event.function_id
+
+    def preview_function(
+        self,
+        project_id: str,
+        installation: int,
+        function_type: str,
+        chosen: Sequence[ChosenObject],
+        *,
+        space_id: int,
+        group_range_id: int,
+        name: str,
+        state_name: str = "",
+        read_facts: Callable[[int], Mapping[int, GroupObjectFacts]] | None = None,
+        read_channels: Callable[[int], Mapping[int, str]] | None = None,
+    ) -> FunctionPreview:
+        """What the building function ``name`` in the space ``space_id`` for the ``chosen`` group
+        objects would be: its group addresses, new ones in the group ``group_range_id``, the links
+        and what stands in the way (see :mod:`.function_preview`). Changes nothing.
+
+        ``read_facts`` and ``read_channels`` give what the application of a device (by id) says
+        about its group objects, by their id, for what the project does not store. Raises
+        ``KeyError`` for an unknown space, group or group object, ``ValueError`` for a group that
+        takes no group addresses in the style of the project, and for what
+        :func:`.function_preview.preview_function` does not accept."""
+        state = self._state(project_id)
+        session = state.session
+        inst = self._installation(state, installation)
+        style = self._style(state)
+        space = session.get(Space, space_id)
+        if space is None or space.installation_id != inst.id:
+            raise KeyError(f"No space with id {space_id}")
+        group = session.get(GroupRange, group_range_id)
+        if group is None or group.installation_id != inst.id:
+            raise KeyError(f"No group range with id {group_range_id}")
+        if style is not GroupAddressStyle.FREE:
+            start, end, _name = ranges_for(group.range_end, style)[-1]
+            # An imported first group may start at 0 instead of 1.
+            if group.range_end != end or group.range_start < start - 1:
+                raise ValueError(
+                    "New group addresses go into a middle group"
+                    if style is GroupAddressStyle.THREE_LEVEL
+                    else "New group addresses go into a main group"
+                )
+
+        facts: dict[int, Mapping[int, GroupObjectFacts]] = {}
+
+        def facts_of(device_id: int) -> Mapping[int, GroupObjectFacts]:
+            if device_id not in facts:
+                facts[device_id] = read_facts(device_id) if read_facts else {}
+            return facts[device_id]
+
+        def linked_object(row: ComObject, channel_id: str | None) -> LinkedObject:
+            return _linked_object(
+                row,
+                channel_id,
+                tuple(
+                    (
+                        link.group_address_id,
+                        link.group_address.datapoint_type,
+                        link.is_sending,
+                    )
+                    for link in sorted(row.links, key=lambda link: link.id)
+                ),
+                facts_of(row.device_id),
+            )
+
+        devices: dict[int, Device] = {}
+        linked: dict[int, GroupAddress] = {}
+        for wanted in chosen:
+            row = session.get(ComObject, wanted.com_object_id)
+            if row is None:
+                raise KeyError(f"No group object with id {wanted.com_object_id}")
+            devices[row.device_id] = row.device
+            linked.update(
+                (link.group_address_id, link.group_address) for link in row.links
+            )
+        objects: dict[int, LinkedObject] = {}
+        for device in devices.values():
+            channels: dict[int, str | None] = {}
+            tree = group_object_channels(device.group_object_tree)
+            unknown = False
+            for row in device.com_objects:
+                instance = row.instance_ref_id or relidref(row.ref_id)
+                channels[row.id] = row.channel_id or tree.get(instance)
+                unknown |= not row.channel_id and instance not in tree
+            if unknown and read_channels is not None:
+                channels.update(read_channels(device.id))
+            for row in device.com_objects:
+                objects[row.id] = linked_object(row, channels[row.id])
+
+        # The first one when a group address is in several.
+        functions = {
+            ga_id: function_id
+            for ga_id, function_id in session.query(
+                FunctionGroupAddress.group_address_id, FunctionGroupAddress.function_id
+            )
+            .filter(FunctionGroupAddress.group_address_id.in_(linked))
+            .order_by(FunctionGroupAddress.id.desc())
+        }
+
+        chosen_ids = {wanted.com_object_id for wanted in chosen}
+
+        def known_address(ga: GroupAddress) -> KnownAddress:
+            found = [
+                (link.com_object_id, linked_object(link.com_object, None))
+                for link in ga.links
+            ]
+            senders = {
+                object_id: obj.device_id
+                for object_id, obj in found
+                if obj.sends and obj.sending_address == ga.id
+            }
+            # What only listens, also without an exact type: many old actuators have none.
+            listeners = {
+                object_id
+                for object_id, obj in found
+                if obj.only_receives
+                and obj.device_id not in senders.values()
+                and (
+                    is_switch(obj) or parse_dpt(obj.datapoint_type) in (None, (1, None))
+                )
+            }
+            return KnownAddress(
+                ga.address,
+                ga.name,
+                ga.datapoint_type,
+                ga.central,
+                1 if listeners <= chosen_ids else len(listeners),
+                functions.get(ga.id),
+                other_sender=any(
+                    object_id in senders and not obj.write
+                    for object_id, obj in found
+                    if object_id not in chosen_ids
+                ),
+                others=any(object_id not in chosen_ids for object_id, _obj in found),
+            )
+
+        name = name.strip()
+        state_name = state_name.strip() or default_state_name(name)
+        used = state.used_addresses.get(
+            inst.id, lambda: self.used_group_addresses(project_id, installation)
+        )
+        names: dict[str, tuple[int, ...]] = {}
+        for ga_id, ga_name in (
+            session.query(GroupAddress.id, GroupAddress.name)
+            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
+            .filter(
+                GroupRange.installation_id == inst.id,
+                GroupAddress.name.in_((name, state_name)),
+            )
+            .order_by(GroupAddress.address)
+        ):
+            names[ga_name] = (*names.get(ga_name, ()), ga_id)
+        preview = preview_function(
+            function_type,
+            name,
+            state_name,
+            chosen,
+            objects,
+            {ga.id: known_address(ga) for ga in linked.values()},
+            itertools.islice(
+                (
+                    address
+                    for address in range(max(1, group.range_start), group.range_end + 1)
+                    if address not in used
+                ),
+                len(FUNCTION_POINTS.get(function_type, ())),
+            ),
+            sizes={
+                object_id: known.object_size
+                for device_id in devices
+                for object_id, known in facts_of(device_id).items()
+            },
+            taken_names=names,
+        )
+        return replace(
+            preview,
+            addresses=tuple(
+                replace(a, text=format_ga(a.address, style))
+                if a.address is not None
+                else a
+                for a in preview.addresses
+            ),
+            space_id=space_id,
+            space_name=space.name,
+            group_range_id=group_range_id,
+        )
 
     # --- building spaces (location tree) ----------------------------------
 
