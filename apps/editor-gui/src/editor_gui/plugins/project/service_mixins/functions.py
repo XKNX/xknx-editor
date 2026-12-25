@@ -21,9 +21,27 @@ from xknxeditor.proj.core.knxproj_export import relidref
 from xknxeditor.proj.core.service import GroupObjectFacts
 
 if TYPE_CHECKING:
+    from editor_gui.device import Device
+    from xknxeditor.proj.core.function_preview import ChosenObject, FunctionPreview
     from xknxeditor.proj.core.service import FunctionCandidate
 
 __all__ = ["FunctionsMixin"]
+
+
+def _facts(device: Device) -> dict[int, GroupObjectFacts]:
+    """What the application says about the group objects of a device, by their id."""
+    return {
+        co.db_id: GroupObjectFacts(
+            datapoint_type=co.dpt.token,
+            communication=co.flags.communication,
+            read=co.flags.read,
+            write=co.flags.write,
+            transmit=co.flags.transmit,
+            object_size=co.object_size,
+        )
+        for co in device.com_objects
+        if co.db_id is not None
+    }
 
 
 class FunctionsMixin(Declared):
@@ -47,15 +65,7 @@ class FunctionsMixin(Declared):
             )
             if product is not None and product.is_rail_mounted is False:
                 not_rail_mounted.add(device.node_id)
-            for co in device.com_objects:
-                if co.db_id is not None:
-                    facts[co.db_id] = GroupObjectFacts(
-                        datapoint_type=co.dpt.token,
-                        communication=co.flags.communication,
-                        read=co.flags.read,
-                        write=co.flags.write,
-                        transmit=co.flags.transmit,
-                    )
+            facts.update(_facts(device))
         return self._svc.function_candidates(
             self._pid, _INSTALLATION, facts, not_rail_mounted, self._read_channels
         )
@@ -120,6 +130,41 @@ class FunctionsMixin(Declared):
             for co in device.com_objects
             if co.db_id is not None and co.id in found
         }
+
+    @io_guarded(lambda: None)
+    def preview_function(
+        self,
+        function_type: str,
+        chosen: Sequence[ChosenObject],
+        *,
+        space_id: int,
+        group_range_id: int,
+        name: str,
+        state_name: str = "",
+    ) -> FunctionPreview | None:
+        """What a building function made from the ``chosen`` group objects would be, with its new
+        group addresses in the group ``group_range_id``. Changes nothing. None without a project
+        or while another thread holds it. Raises ``KeyError`` and ``ValueError`` as the core's
+        ``ProjectService.preview_function`` does."""
+        if self._pid is None:
+            return None
+
+        def read_facts(node_id: int) -> dict[int, GroupObjectFacts]:
+            device = self.find_device_by_node_id(node_id)
+            return {} if device is None else _facts(device)
+
+        return self._svc.preview_function(
+            self._pid,
+            _INSTALLATION,
+            function_type,
+            chosen,
+            space_id=space_id,
+            group_range_id=group_range_id,
+            name=name,
+            state_name=state_name,
+            read_facts=read_facts,
+            read_channels=self._read_channels,
+        )
 
     def accept_function_candidates(
         self, candidates: Sequence[FunctionCandidate]

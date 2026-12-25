@@ -11,6 +11,7 @@ import pytest
 from editor_gui import host, main
 from editor_gui.host import HostOptions, host_options
 from editor_gui.main import KnxGuiApp
+from editor_gui.plugins.mcp.plugin import DISCOVERY_TOKENS
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.markdown import COMPACT, Layout
@@ -258,10 +259,11 @@ def test_tool_discovery_is_stored_on_its_own(
     assert setting.get is not None and setting.set is not None
     assert setting.choices is not None
     assert setting.get() == "all"
+    size = DISCOVERY_TOKENS
     assert setting.choices() == [
-        ("all", f"{S.MCP_DISCOVERY_ALL} (~63k tokens)"),
-        ("search", f"{S.MCP_DISCOVERY_SEARCH} (~3k tokens)"),
-        ("catalog", f"{S.MCP_DISCOVERY_CATALOG} (~12k tokens)"),
+        ("all", f"{S.MCP_DISCOVERY_ALL} (~{size['all']}k tokens)"),
+        ("search", f"{S.MCP_DISCOVERY_SEARCH} (~{size['search']}k tokens)"),
+        ("catalog", f"{S.MCP_DISCOVERY_CATALOG} (~{size['catalog']}k tokens)"),
     ]
     setting.set(mode)
     # Kept also where the launcher sets up the server, whose other fields are not stored.
