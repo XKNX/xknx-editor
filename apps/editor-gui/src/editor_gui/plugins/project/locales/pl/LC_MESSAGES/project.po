@@ -772,8 +772,8 @@ msgstr "Spowoduje to rozprogramowanie programu aplikacyjnego urządzenia o adres
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Spowoduje to rozprogramowanie programu aplikacyjnego urządzenia o adresie {address}, a następnie zresetowanie jego adresu indywidualnego do {unloaded}; w tym celu należy nacisnąć przycisk programowania urządzenia. Urządzenie przestanie działać do czasu ponownego uruchomienia."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "To urządzenie jest sprzęgłem: do czasu ponownego zaprogramowania między liniami nie przechodzą żadne telegramy grupowe."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "To urządzenie jest sprzęgłem: do czasu ponownego zaprogramowania telegramy grupowe mogą nie przechodzić między liniami."
 
 msgid "Overwrite Address"
 msgstr "Zastąp adres"

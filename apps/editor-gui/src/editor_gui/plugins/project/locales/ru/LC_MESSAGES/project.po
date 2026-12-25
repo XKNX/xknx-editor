@@ -772,8 +772,8 @@ msgstr "Прикладная программа устройства с адре
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Прикладная программа устройства с адресом {address} будет выгружена, а затем его индивидуальный адрес будет сброшен на {unloaded}; для этого нужно нажать его кнопку программирования. Устройство перестанет работать, пока не будет снова введено в эксплуатацию."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Это устройство — ответвитель: пока оно не будет запрограммировано снова, групповые телеграммы между линиями не проходят."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Это устройство — ответвитель: пока оно не будет запрограммировано снова, групповые телеграммы между линиями могут не проходить."
 
 msgid "Overwrite Address"
 msgstr "Перезаписать адрес"

@@ -2049,8 +2049,8 @@ msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontl
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar {unloaded}; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Dit apparaat is een koppelaar: er gaan geen groepstelegrammen tussen de lijnen door totdat het opnieuw is geprogrammeerd."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Dit apparaat is een koppelaar: mogelijk gaan er geen groepstelegrammen meer tussen de lijnen door totdat het opnieuw is geprogrammeerd."
 
 msgid "Overwrite Address"
 msgstr "Adres overschrijven"

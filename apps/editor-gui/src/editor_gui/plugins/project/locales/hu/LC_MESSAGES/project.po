@@ -2047,8 +2047,8 @@ msgstr "Ez a művelet kiüríti a készülék alkalmazási programját ({address
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Ez a művelet kiüríti a készülék alkalmazási programját ({address}), majd a fizikai címét visszaállítja {unloaded}-re; ehhez meg kell nyomni a programozó gombját. A készülék addig nem működik, amíg újra üzembe nem helyezik."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Ez a készülék egy csatoló: amíg újra nem programozzák, a vonalak között nem jutnak át csoporttáviratok."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Ez a készülék egy csatoló: amíg újra nem programozzák, előfordulhat, hogy a vonalak között nem jutnak át a csoporttáviratok."
 
 msgid "Overwrite Address"
 msgstr "Cím felülírása"

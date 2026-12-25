@@ -772,8 +772,8 @@ msgstr "Tím se uvolní aplikační program zařízení s adresou {address}. Za�
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Tím se uvolní aplikační program zařízení s adresou {address} a poté se jeho individuální adresa vrátí na {unloaded}; k tomu je třeba stisknout jeho programovací tlačítko. Zařízení přestane fungovat, dokud nebude znovu uvedeno do provozu."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Toto zařízení je spojka: dokud nebude znovu naprogramováno, neprocházejí mezi liniemi žádné skupinové telegramy."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Toto zařízení je spojka: dokud nebude znovu naprogramováno, nemusí mezi liniemi procházet skupinové telegramy."
 
 msgid "Overwrite Address"
 msgstr "Přepsat adresu"

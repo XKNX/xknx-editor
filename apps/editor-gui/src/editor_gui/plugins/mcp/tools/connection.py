@@ -1440,8 +1440,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           group-address link tables (like FULL, without the standalone address-assignment step).
         - FULL: the full application load; for a device not yet answering it can also assign the
           project address first (optionally via ``use_serial_number``).
-        - UNLOAD: remove the application. After unloading a coupler, no group telegrams pass between
-          the lines until it is programmed again. UNLOAD_ALL also resets the device's individual
+        - UNLOAD: remove the application. After unloading a coupler, group telegrams may no longer
+          pass between the lines until it is programmed again. UNLOAD_ALL also resets the device's individual
           address to the unloaded address of its mask (15.15.255, for a TP, RF or IP coupler
           15.15.0): by the serial number it reads from the device, else it switches the device's programming mode on and writes the address to it
           (no button press needed). A device with KNX Data Secure is reset to its factory state

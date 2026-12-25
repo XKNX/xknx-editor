@@ -772,8 +772,8 @@ msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address}. Pajisja 
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address} dhe pastaj e rivendos adresën e saj individuale në {unloaded}; për këtë duhet shtypur butoni i saj i programimit. Pajisja ndalon së punuari derisa të vihet sërish në punë."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Kjo pajisje është një çiftues: asnjë telegram grupi nuk kalon midis linjave derisa të programohet sërish."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Kjo pajisje është një çiftues: telegramet e grupit mund të mos kalojnë më midis linjave derisa të programohet sërish."
 
 msgid "Overwrite Address"
 msgstr "Mbishkruaj adresën"

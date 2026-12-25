@@ -2144,8 +2144,8 @@ msgstr "Dies entlädt das Applikationsprogramm des Geräts unter {address}. Das 
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Dies entlädt das Applikationsprogramm des Geräts unter {address} und setzt danach seine physikalische Adresse auf {unloaded} zurück; dafür muss seine Programmiertaste gedrückt werden. Das Gerät funktioniert erst wieder, wenn es neu in Betrieb genommen wurde."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Dieses Gerät ist ein Koppler: Zwischen den Linien werden keine Gruppentelegramme weitergeleitet, bis er erneut programmiert wurde."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Dieses Gerät ist ein Koppler: Zwischen den Linien werden Gruppentelegramme möglicherweise nicht mehr weitergeleitet, bis er erneut programmiert wurde."
 
 msgid "Overwrite Address"
 msgstr "Adresse überschreiben"

@@ -772,8 +772,8 @@ msgstr "Esto desprograma el programa de aplicación del dispositivo en {address}
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Esto desprograma el programa de aplicación del dispositivo en {address} y luego restablece su dirección individual a {unloaded}; para ello hay que pulsar su botón de programación. El dispositivo deja de funcionar hasta que se vuelva a poner en marcha."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Este dispositivo es un acoplador: no pasa ningún telegrama de grupo entre las líneas hasta que se vuelva a programar."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Este dispositivo es un acoplador: es posible que los telegramas de grupo ya no pasen entre las líneas hasta que se vuelva a programar."
 
 msgid "Overwrite Address"
 msgstr "Sobrescribir Dirección"

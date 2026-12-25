@@ -2051,8 +2051,8 @@ msgstr "Această acțiune dezinstalează programul de aplicație al dispozitivul
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Această acțiune dezinstalează programul de aplicație al dispozitivului de la adresa {address} și apoi îi resetează adresa fizică la {unloaded}; pentru aceasta trebuie apăsat butonul lui de programare. Dispozitivul nu mai funcționează până când nu este pus din nou în funcțiune."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Acest dispozitiv este un cuplor: între linii nu trece nicio telegramă de grup până când nu este programat din nou."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Acest dispozitiv este un cuplor: este posibil ca telegramele de grup să nu mai treacă între linii până când nu este programat din nou."
 
 msgid "Overwrite Address"
 msgstr "Suprascriere adresă"

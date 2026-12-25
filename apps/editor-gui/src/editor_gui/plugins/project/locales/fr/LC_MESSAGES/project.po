@@ -772,8 +772,8 @@ msgstr "Cette opération décharge le programme d'application du participant à 
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "Cette opération décharge le programme d'application du participant à l'adresse {address}, puis réinitialise son adresse individuelle à {unloaded} ; pour cela, son bouton de programmation doit être appuyé. Le participant cesse de fonctionner jusqu'à sa nouvelle mise en service."
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "Ce participant est un coupleur : aucun télégramme de groupe ne passe entre les lignes jusqu'à ce qu'il soit de nouveau programmé."
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Ce participant est un coupleur : il est possible que les télégrammes de groupe ne passent plus entre les lignes jusqu'à ce qu'il soit de nouveau programmé."
 
 msgid "Overwrite Address"
 msgstr "Écraser l'adresse"

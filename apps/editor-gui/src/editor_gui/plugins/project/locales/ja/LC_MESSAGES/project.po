@@ -772,8 +772,8 @@ msgstr "{address} のデバイスのアプリケーションプログラムを�
 msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
 msgstr "{address} のデバイスのアプリケーションプログラムをアンロードし、その後個別アドレスを {unloaded} にリセットします。そのためには、デバイスのプログラミング・ボタンを押す必要があります。再度コミッショニングされるまで、デバイスは動作しません。"
 
-msgid "This device is a coupler: no group telegrams pass between the lines until it is programmed again."
-msgstr "このデバイスはカプラです。再度プログラミングされるまで、ライン間でグループ電文は転送されません。"
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "このデバイスはカプラです。再度プログラミングされるまで、ライン間でグループ電文が転送されなくなる可能性があります。"
 
 msgid "Overwrite Address"
 msgstr "アドレスを上書き"

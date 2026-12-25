@@ -4903,8 +4903,8 @@ class ProjectStrings:
     @property
     def PROGRAM_UNLOAD_COUPLER_TEXT(self) -> str:
         return _(
-            "This device is a coupler: no group telegrams pass between the lines until it is "
-            "programmed again."
+            "This device is a coupler: group telegrams may no longer pass between the lines "
+            "until it is programmed again."
         )
 
     @property
