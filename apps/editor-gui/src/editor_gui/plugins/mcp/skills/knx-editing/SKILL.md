@@ -85,7 +85,21 @@ instructions.
    `set_com_object_sending`); linking the pair again changes nothing. Several push-buttons
    switching the same light each send to that group address.
 
-5. Commission it: connect, press the device's programming button, write its address, then
+5. Add the light, blind or socket to its room as a building function. Once its actuator is
+   linked, the editor suggests lights and blinds with their type and roles. Check the room, which
+   is that of the push button, and pass `space_id` for another one or when it is null. A socket
+   looks like a light: pass `function_type="FT-10"`:
+
+   ```
+   project_suggest_functions()
+   project_accept_suggested_functions(suggestions=[{"suggestion_id": "...", "space_id": 3}])
+   ```
+
+   For one it does not suggest, use `project_create_function` and
+   `project_add_function_group_address` with a role of its type, e.g. `SwitchOnOff` and
+   `InfoOnOff` for a switched light.
+
+6. Commission it: connect, press the device's programming button, write its address, then
    download it completely. Do not preview a device that was never programmed — the preview
    needs a device that answers at its address. Check the interface with `connection_status()`
    first. `connection_connect()` reuses an open connection only when the saved settings
@@ -98,7 +112,7 @@ instructions.
    connection_program_device(node_id=12, scope="FULL")
    ```
 
-6. Verify on the bus, not only in the project:
+7. Verify on the bus, not only in the project:
 
    ```
    monitor_read_value(address="1/1/31")
@@ -163,7 +177,14 @@ Changing a button's function replaces its group objects, and the links of the ol
    ])
    ```
 
-4. Check both ends, then download parameters and links together:
+4. Look for group addresses only the old function used. `used_by` names what else needs one;
+   ask before you remove it:
+
+   ```
+   project_list_group_addresses(without_link=True)
+   ```
+
+5. Check both ends, then download parameters and links together:
 
    ```
    project_get_ga_assignments(group_address="1/1/30")
@@ -183,7 +204,8 @@ Work from the project to the bus; stop at the first finding.
    ```
 
 2. Are the objects allowed to? A sender needs the communication and transmit flags, a receiver
-   communication and write; a status object answers reads with communication and read:
+   communication and write; a status object answers reads with communication and read. The
+   `flags` of step 1 show it; `is_sending` alone does not mean that an object can send:
 
    ```
    project_get_com_object(device_address="1.1.21", com_object_ref_id="M-0002_..._O-1")
