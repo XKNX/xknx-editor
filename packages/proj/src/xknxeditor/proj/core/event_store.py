@@ -224,6 +224,16 @@ class StepRefused(Exception):
 history_origin: ContextVar[HistoryOrigin] = ContextVar("history_origin", default="user")
 
 
+@contextmanager
+def history_from(origin: HistoryOrigin) -> Generator[None]:
+    """Attribute edits to the operation that requested them, even on a later frame."""
+    token = history_origin.set(origin)
+    try:
+        yield
+    finally:
+        history_origin.reset(token)
+
+
 @dataclass(frozen=True)
 class HistoryEntry:
     id: int

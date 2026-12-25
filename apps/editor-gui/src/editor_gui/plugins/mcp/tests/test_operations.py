@@ -17,6 +17,7 @@ from fastmcp.exceptions import ToolError
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
+    DownloadTarget,
     OperationState,
     ProgramQueue,
     QueueItem,
@@ -632,3 +633,92 @@ async def test_feedback_links_report_a_failed_operation(tmp_path: Path) -> None:
             await client.call_tool(
                 "feedback_links", {"failed_operation_ended_at": "2026-01-01T00:00:00"}
             )
+
+
+@pytest.mark.parametrize("origin", ["mcp", "user"])
+@pytest.mark.parametrize(
+    "operation", ["program_device", "device_info", "read_mdt_symbols"]
+)
+async def test_queued_edit_origin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation: str, origin: str
+) -> None:
+    from editor_gui.device_info import DeviceInfo, application_of_id
+    from editor_gui.plugins.mcp.tools import connection
+    from editor_gui.programming_mdt import SymbolReadTarget
+    from xknxeditor.download.errors import SerialNumberTakenOver
+    from xknxeditor.download.scope import DownloadScope
+    from xknxeditor.vendor.mdt import profile_for_application
+    from xknxeditor.vendor.mdt.symbols import encode_symbol
+
+    ctx = _build_ctx(tmp_path)
+    plugin = ctx.project_plugin = _build_project_plugin(ctx.api)
+    project = ctx.api.project
+    bus: Future[Any] = Future()
+
+    monkeypatch.setattr(
+        type(ctx.api.connection), "xknx", property(lambda self: object())
+    )
+    monkeypatch.setattr(
+        ctx.api.connection, operation, lambda *a, **kw: None if bus.done() else bus
+    )
+    async with Client(build_server(ctx)) as client:
+        (node,) = await _devices(client, tmp_path, "1.1.5")
+        before = project.cursor
+        serial = b"654321"
+        if operation == "read_mdt_symbols":
+            target = SymbolReadTarget(0, node, "1.1.5", "M-0083_A-008A-11-1234", ())
+            monkeypatch.setattr(project, "prepare_mdt_symbol_read", lambda node: target)
+            monkeypatch.setattr(project, "mdt_symbols", lambda node: {})
+            profile = profile_for_application(target.application_id)
+            assert profile is not None
+            result = dict.fromkeys(range(profile.slots), encode_symbol(bytes(4096)))
+        else:
+            (device,) = project.devices
+            assert device.app is not None
+            result = DeviceInfo(
+                "1.1.5",
+                serial_number=serial,
+                application=application_of_id(device.app.id),
+            )
+
+        def complete() -> None:
+            if operation == "program_device":
+                bus.set_exception(SerialNumberTakenOver(serial))
+            else:
+                bus.set_result(result)
+
+        def wait(ended: Future[QueueItem], *_args: Any) -> QueueItem:
+            complete()
+            return ended.result(timeout=0)
+
+        monkeypatch.setattr(connection, "_await_result", wait)
+        if origin == "mcp":
+            if operation == "program_device":
+                with pytest.raises(ToolError, match="taken over"):
+                    await client.call_tool(
+                        "connection_program_device", {"node_id": node, "scope": "FULL"}
+                    )
+            elif operation == "device_info":
+                await _data(client, "connection_read_device_info", node_id=node)
+            else:
+                await _data(client, "project_read_mdt_symbols", node_id=node)
+        else:
+            if operation == "program_device":
+                plugin.program_queue.enqueue(
+                    QueueItem(
+                        node,
+                        "1.1.5",
+                        "Button",
+                        DownloadScope.FULL,
+                        download_target=DownloadTarget.capture(
+                            project, project.devices[0]
+                        ),
+                    )
+                )
+            elif operation == "device_info":
+                plugin.operations.queue_device_info(node, True)
+            else:
+                plugin.operations.enqueue_action(node, "read_mdt_symbols")
+            complete()
+        assert project.cursor == before + 1
+        assert project.history()[0].origin == origin
