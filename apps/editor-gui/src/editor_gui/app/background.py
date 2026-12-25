@@ -252,7 +252,8 @@ class BackgroundMixin(Declared):
         The next frames still show the window as it is, with ``text`` as a toast. Then the task
         starts, once the one running now is over, and the window stands still for ``_SHORT_TASK``:
         drawn while the worker holds the project, its views would be empty for a moment. Only a
-        task that takes longer shows the progress modal."""
+        task that takes longer shows the progress modal. An unexpected error is logged, and its
+        toast names the task."""
         toast = self._toasts.add(text, "working", 60.0)
         # Exiting asks about it already.
         started = running_tasks.expect(text)
@@ -267,7 +268,8 @@ class BackgroundMixin(Declared):
                 self._after_bg(lambda: self._show_not_saved(error))
             except Exception as e:
                 logger.exception(
-                    "background task failed", extra={"error": error_text(e)}
+                    "background task failed",
+                    extra={"failed_task": text, "error": error_text(e)},
                 )
 
         def start() -> None:

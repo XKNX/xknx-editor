@@ -252,3 +252,9 @@ msgstr "自動バックアップは、最新のバックアップ以降にプロ
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "自分で作成したバックアップは自動的に削除されません"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "{project} のバックアップをバックアップフォルダー {folder} に作成できませんでした：{error}\nフォルダーにアクセスできることを確認するか、設定で別のフォルダーを選択してください。"
+
+msgid "Writing the backup took too long"
+msgstr "バックアップの書き込みに時間がかかりすぎました"

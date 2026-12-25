@@ -154,7 +154,7 @@ async def _house(tmp_path: Path) -> AsyncIterator[_House]:
                 "project_add_function_group_address",
                 function_id=ids["function"],
                 group_address_id=ids["group_address"],
-                role="Switch",
+                role="SwitchOnOff",
             )
         )["link_id"]
         try:
@@ -260,7 +260,7 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
                     "group_range_id": ids["group_range"],
                     "count": 3,
                     "function_id": ids["function"],
-                    "role": "Switch",
+                    "role": "MoveUpDown",
                 },
                 {"group_address_ids", "addresses"},
             ),
@@ -349,6 +349,8 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
         edits.remove("project_set_com_object_acknowledgement")
         # It needs an actuator that is linked: test_function_suggestions.py.
         edits.remove("project_accept_suggested_functions")
+        # It needs a preview: test_function_preview.py.
+        edits.remove("project_apply_function_preview")
         assert {tool for tool, _args, _fields in cases} == edits
 
 
@@ -898,7 +900,14 @@ async def test_reading_changes_nothing(tmp_path: Path) -> None:
         for tool, args, fields in reads:
             assert set(await house.call(tool, **args)) >= fields, (tool, args)
         (link,) = (await house.call("project_list_links"))["items"]
-        assert set(link) == {"node_id", "group_address_id", "is_sending", "flags"}
+        assert set(link) == {
+            "node_id",
+            "com_object_ref_id",
+            "com_object_number",
+            "group_address_id",
+            "is_sending",
+            "flags",
+        }
         await house.refused("coupler_filter_table", "no coupler", node_id=ids["device"])
         assert house.project.revision == revision
         assert await house.state() == before

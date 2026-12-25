@@ -729,6 +729,103 @@ async def test_locate_object_trusts_the_objects_over_the_io_list() -> None:
     assert not any(getattr(p, "property_id", None) == PID_IO_LIST for p in device.sent)
 
 
+# A System B device without a second application program: nothing at index 5, its own objects from
+# index 6 on (``FirstAppObjectIdx`` of the mask).
+_WITHOUT_SECOND_PROGRAM = {0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 6: 11, 7: 17}
+
+
+def _type_reads(device: FakeDevice) -> list[int]:
+    return [
+        p.object_index
+        for p in device.sent
+        if getattr(p, "property_id", None) == PID_OBJECT_TYPE
+    ]
+
+
+@pytest.mark.parametrize("descriptor", [0x07B0, 0x57B0])
+async def test_locate_object_past_a_missing_second_application_program(
+    descriptor: int,
+) -> None:
+    device = FakeDevice(object_types=_WITHOUT_SECOND_PROGRAM, descriptor=descriptor)
+    programmer = DeviceProgrammer(device)
+    assert await programmer.locate_object(11) == 6
+    assert await programmer.locate_object(17) == 7
+    assert _type_reads(device) == [0, 1, 2, 3, 4, 5, 6, 7]
+    # the missing one is not found, and nothing is read a second time
+    with pytest.raises(LoadStateError, match="not found"):
+        await programmer.locate_object(4)
+    assert _type_reads(device) == [0, 1, 2, 3, 4, 5, 6, 7, 8]
+
+
+async def test_an_io_list_without_the_missing_second_program_names_no_wrong_object() -> (
+    None
+):
+    # The list leaves the missing object out, so its entries are one short from there on.
+    types = {**_WITHOUT_SECOND_PROGRAM, 9: 8}
+    device = _IoListDevice(object_types=types, descriptor=0x57B0)
+    device.io_list = (0, 1, 2, 9, 3, 11, 17, 19, 8)
+    programmer = DeviceProgrammer(device)
+    assert await programmer.locate_object(11) == 6
+    # object 8 does not tell its type, the list does
+    assert await programmer.locate_object(19) == 8
+    assert await programmer.locate_object(8) == 9
+
+
+async def test_an_io_list_names_an_unreadable_object_at_the_second_programs_index() -> (
+    None
+):
+    device = _IoListDevice(object_types=_WITHOUT_SECOND_PROGRAM, descriptor=0x07B0)
+    device.io_list = (0, 1, 2, 9, 3, 4, 11, 17)
+    programmer = DeviceProgrammer(device)
+    assert await programmer.locate_object(4) == 5
+    assert await programmer.locate_object(11) == 6
+
+
+async def test_an_io_list_with_a_placeholder_for_the_missing_second_program() -> None:
+    types = {index: t for index, t in _WITHOUT_SECOND_PROGRAM.items() if index != 7}
+    device = _IoListDevice(object_types=types, descriptor=0x07B0)
+    device.io_list = (0, 1, 2, 9, 3, 0xFFFF, 11, 17)
+    programmer = DeviceProgrammer(device)
+    assert await programmer.locate_object(11) == 6
+    assert await programmer.locate_object(17) == 7
+
+
+async def test_an_io_list_without_the_gap_before_two_objects_of_one_type() -> None:
+    types = {0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 6: 6, 7: 6, 9: 8}
+    device = _IoListDevice(object_types=types, descriptor=0x07B0)
+    device.io_list = (0, 1, 2, 9, 3, 6, 6, 19, 8)
+    programmer = DeviceProgrammer(device)
+    assert [await programmer.locate_object(6, n) for n in (0, 1)] == [6, 7]
+    assert await programmer.locate_object(19) == 8
+
+
+@pytest.mark.parametrize("held", [True, False])
+async def test_a_second_program_that_hides_its_type_is_not_reported_as_missing(
+    held: bool,
+) -> None:
+    device = FakeDevice(object_types=_WITHOUT_SECOND_PROGRAM, descriptor=0x07B0)
+    programmer = DeviceProgrammer(device)
+    # Its description tells whether there is an object at its index.
+    described: list[int] = []
+
+    async def lacks_property(object_index: int, property_id: int) -> bool:
+        assert property_id == PID_OBJECT_TYPE
+        described.append(object_index)
+        return object_index != 5 or not held
+
+    programmer.lacks_property = lacks_property  # type: ignore[method-assign]
+    assert await programmer.lacks_object(4) is not held
+    assert 5 in described
+    assert not await programmer.lacks_object(11)
+
+
+async def test_a_gap_ends_the_objects_of_another_mask() -> None:
+    device = FakeDevice(object_types=_WITHOUT_SECOND_PROGRAM, descriptor=0x0705)
+    with pytest.raises(LoadStateError, match="not found"):
+        await DeviceProgrammer(device).locate_object(11)
+    assert _type_reads(device) == [0, 1, 2, 3, 4, 5]
+
+
 async def test_locate_object_reads_each_object_type_once() -> None:
     device = FakeDevice(object_types={0: 0x0000, 1: 0x0001, 2: 0x0002, 3: 0x0009})
     programmer = DeviceProgrammer(device)

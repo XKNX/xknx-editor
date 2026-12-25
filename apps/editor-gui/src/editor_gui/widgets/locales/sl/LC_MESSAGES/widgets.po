@@ -440,3 +440,6 @@ msgstr "Komunikacijski objekti: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Parametri naprave trenutno skrivajo ta komunikacijski objekt."
+
+msgid "“{task}” failed: {error}"
+msgstr "Napaka pri dejanju »{task}«: {error}"

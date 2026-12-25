@@ -252,3 +252,9 @@ msgstr "Një kopje rezervë automatike bëhet vetëm kur projekti ka ndryshuar q
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Kopjet rezervë që krijoni vetë nuk fshihen kurrë automatikisht"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Nuk u krijua asnjë kopje rezervë e {project} në dosjen {folder}: {error}\nSigurohuni që dosja të jetë e arritshme ose zgjidhni një tjetër te cilësimet."
+
+msgid "Writing the backup took too long"
+msgstr "Shkrimi i kopjes rezervë zgjati shumë"

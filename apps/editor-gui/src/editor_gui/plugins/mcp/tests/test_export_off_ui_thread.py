@@ -94,15 +94,15 @@ class _Editor:
     async def asks(self, call: Callable[[], asyncio.Task[Any]]) -> asyncio.Task[Any]:
         """Start ``call``; it has had its first answer from the UI thread then."""
         answered = threading.Event()
-        submit = self.executor.submit
+        request = self.executor.request
 
         def first(fn: Callable[[], Any]) -> Any:
-            self.executor.submit = submit
-            future = submit(fn)
+            self.executor.request = request
+            future = request(fn)
             future.add_done_callback(lambda _: answered.set())
             return future
 
-        self.executor.submit = first
+        self.executor.request = first
         task = call()
         assert await asyncio.to_thread(answered.wait, 20)
         return task

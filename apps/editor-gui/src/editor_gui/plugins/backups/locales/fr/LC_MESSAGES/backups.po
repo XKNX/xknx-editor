@@ -252,3 +252,9 @@ msgstr "Une sauvegarde automatique n'est créée que si le projet a changé depu
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Les sauvegardes que vous créez vous-même ne sont jamais supprimées automatiquement"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Aucune sauvegarde de {project} n'a été créée dans le dossier de sauvegarde {folder} : {error}\nAssurez-vous que le dossier est accessible ou choisissez-en un autre dans les paramètres."
+
+msgid "Writing the backup took too long"
+msgstr "L'écriture de la sauvegarde a pris trop de temps"

@@ -252,3 +252,9 @@ msgstr "Een automatische back-up wordt alleen gemaakt als het project sinds de n
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Back-ups die u zelf maakt, worden nooit automatisch verwijderd"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Er is geen back-up van {project} gemaakt in de back-upmap {folder}: {error}\nControleer of de map bereikbaar is of kies een andere in de instellingen."
+
+msgid "Writing the backup took too long"
+msgstr "Het schrijven van de back-up duurde te lang"

@@ -252,3 +252,9 @@ msgstr "Otomatik yedek yalnızca proje en yeni yedeğinden bu yana değiştiyse 
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Kendi oluşturduğunuz yedekler hiçbir zaman otomatik olarak silinmez"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "{project} için {folder} yedek klasöründe yedek oluşturulamadı: {error}\nKlasöre erişilebildiğinden emin olun veya ayarlardan başka bir klasör seçin."
+
+msgid "Writing the backup took too long"
+msgstr "Yedeğin yazılması çok uzun sürdü"

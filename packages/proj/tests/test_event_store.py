@@ -251,3 +251,36 @@ def test_failed_history_move_can_be_retried(session: Session, failure: str) -> N
     assert move()
     assert session.get_one(Project, "P").name == ("After" if redo else "Before")
     assert store.can_redo() != redo
+
+
+@pytest.mark.parametrize("written", [True, False])
+def test_what_waits_for_a_commit_stays_when_a_try_is_taken_back(
+    session: Session, written: bool
+) -> None:
+    project = Project(id="P", name="Before")
+    session.add(project)
+    session.commit()
+    store = EventStore(session)
+    project.name = "After"
+    if written:
+        session.flush()
+    with store.taken_back():
+        project.name = "Tried"
+        session.flush()
+    assert project.name == "After"
+    session.commit()
+    assert project.name == "After"
+
+
+def test_a_try_inside_a_trial_leaves_the_trial_running(session: Session) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    with store.trial():
+        store.append(SetProjectName(project_id="P", name="Trial"))
+        with store.taken_back():
+            session.get_one(Project, "P").name = "Tried"
+            session.flush()
+        assert session.get_one(Project, "P").name == "Trial"
+    assert session.get_one(Project, "P").name == "Before"
+    assert store.history() == []
