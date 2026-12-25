@@ -246,6 +246,7 @@ def _render_control(setting: Setting, label: str) -> None:
         if changed and change is not None:
             change(checked)
     elif setting.kind == "choice":
+        change = setting.on_select or change
         choices = list(setting.choices() if setting.choices is not None else [])
         preview = next(
             (text for key, text in choices if key == value), str(value or "")

@@ -5986,6 +5986,9 @@ msgstr "Ändringen sparades inte: ett annat program använder projektfilen {path
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ändringen sparades inte: det gick inte att skriva till projektfilen {path}. Kontrollera disken och försök igen, eller spara projektet på en annan plats med {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Projektfilen {path} kan inte nås. Anslut dess enhet igen och öppna sedan projektet igen."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ändringen sparades inte: en annan redigerare har ändrat projektet {path} sedan det öppnades här. Öppna projektet igen för att fortsätta med dess aktuella tillstånd."
 

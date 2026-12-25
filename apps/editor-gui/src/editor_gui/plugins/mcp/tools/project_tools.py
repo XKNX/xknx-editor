@@ -37,6 +37,7 @@ from editor_gui.plugins.project.extended_copy import (
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
 from editor_gui.plugins.project.object_linking import shared_group_addresses
+from editor_gui.plugins.project.project_file_diff import start_project_diff
 from xknxeditor.proj.core.addressing import parse_ga
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import (
@@ -1170,8 +1171,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         It runs in the background like in the Tools window; ``timeout`` in seconds, after which
         it is stopped."""
         require_project(ctx)
-        plugin = _plugin()
-        job = ctx.run_locked(lambda: plugin.start_project_diff(path, password))
+        job = ctx.run_locked(lambda: start_project_diff(ctx.api, path, password))
         try:
             outcome = job.future.result(timeout=timeout)
         except TimeoutError as exc:
@@ -1519,13 +1519,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device read instead of the stored image; memory_source identifies "device" or
         "stored". Read only: nothing can be changed or downloaded."""
         require_project(ctx)
-        plugin = _plugin()
 
         def _read() -> dict[str, Any]:
             from xknxeditor.vendor.siemens_generic import MemoryCheck
 
             device = require_device(project, node_id, device_address)
-            view = plugin.generic_plugin_view(device, show_unfitted=show_unfitted)
+            view = ctx.api.generic_views.view(device, show_unfitted=show_unfitted)
             if view is None:
                 raise ToolError(
                     f"device {device.node_id} has no Generic Plug-in settings the editor "
@@ -1585,7 +1584,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "application_matches": view.application_matches,
                 "last_download": view.last_download,
                 "memory_source": "device"
-                if plugin.generic_plugin_memory_result(device) is not None
+                if ctx.api.generic_views.memory_result(device) is not None
                 else "stored",
                 "has_image": view.has_image,
                 "image_layout_known": view.image_layout_known,
@@ -1616,7 +1615,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         second}, where first/second are {value, value_text, scaled, clock, stored, memory} or null when
         that device does not show the setting (another branch is active there). Read only."""
         require_project(ctx)
-        plugin = _plugin()
 
         def _read() -> dict[str, Any]:
             from xknxeditor.vendor.siemens_generic import (
@@ -1635,7 +1633,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("the two devices are the same device")
             views: list[GenericView] = []
             for device in (first, second):
-                view = plugin.generic_plugin_view(device, show_unfitted=show_unfitted)
+                view = ctx.api.generic_views.view(device, show_unfitted=show_unfitted)
                 if view is None:
                     raise ToolError(
                         f"device {device.node_id} has no Generic Plug-in settings the editor "

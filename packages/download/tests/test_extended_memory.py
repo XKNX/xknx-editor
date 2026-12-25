@@ -96,8 +96,9 @@ async def test_a_confirmation_with_a_crc_is_verified() -> None:
     device.extended_crc = 0x1234
     with pytest.raises(CompareMismatch, match="CRC"):
         await programmer.write_memory(0x10000, b"\x01\x02\x03", verify=True)
-    # Without verification the CRC is not checked.
-    await programmer.write_memory(0x10000, b"\x01\x02\x03")
+    # Without verification too: the confirmation carries it anyway.
+    with pytest.raises(CompareMismatch, match="CRC"):
+        await programmer.write_memory(0x10000, b"\x01\x02\x03")
 
 
 async def test_an_error_return_code_fails() -> None:

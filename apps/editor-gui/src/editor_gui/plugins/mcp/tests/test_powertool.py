@@ -141,7 +141,8 @@ async def test_preview_enabled_and_corrupt_configuration_refusal(tmp_path, monke
     proj, nid = native_project(tmp_path, monkeypatch, ctx.api.project)
     proj.setup_plugin(current(proj, nid))
     connector = Mock(side_effect=AssertionError("bus access"))
-    ctx.api.connection = SimpleNamespace(master=master, program_device=connector)
+    ctx.api.connection.master = master
+    monkeypatch.setattr(ctx.api.connection, "program_device", connector)
     async with Client(build_server(ctx)) as client:
         result = await _data(client, "project_preview_plugin", device_address="1.1.1")
         assert result["programming_allowed"] is True

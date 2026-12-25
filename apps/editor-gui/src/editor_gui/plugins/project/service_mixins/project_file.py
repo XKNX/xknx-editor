@@ -20,6 +20,7 @@ from editor_gui.concurrency import (
     io_guarded,
 )
 from editor_gui.dali_lamps import LampNumbers
+from editor_gui.file_names import with_ending
 from editor_gui.plugins.project.local_copy import (
     Choice,
     LocalCopy,
@@ -120,6 +121,7 @@ def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
         WriteProblem.FULL: S.WRITE_ERROR_FULL,
         WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
         WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+        WriteProblem.UNREACHABLE: S.PROJECT_UNREACHABLE,
         WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
         WriteProblem.KEY_NOT_STORED: S.WRITE_ERROR_KEY_NOT_STORED,
     }[problem]
@@ -168,22 +170,35 @@ class ProjectFileMixin(Declared):
 
         The GUI calls this before open/import to ask the user for consent; the mirroring itself
         happens inside open/import."""
-        return self._needs_mirror(path if path.suffix else path.with_suffix(".xknx"))
+        return self._needs_mirror(self.opened_file(path))
 
     def is_on_network_drive(self, path: Path) -> bool:
         """Whether ``path`` is on a network drive, as far as the system tells."""
         return self._is_network_fs(path)
 
+    def opened_file(self, path: Path) -> Path:
+        """The project file :meth:`open` takes for ``path``: the file itself, also without the
+        extension, as earlier versions saved a name with a dot. Else the one with ``.xknx`` added,
+        if there is one (or a local copy of it)."""
+        named = with_ending(path, ".xknx")
+        for file in (path, named):
+            if file.is_file():
+                return file
+        for file in (path, named):
+            if self._mirror_path(file).is_file():
+                return file
+        return path if path.suffix else named
+
     def can_open(self, path: Path) -> bool:
         """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
-        home = path if path.suffix else path.with_suffix(".xknx")
+        home = self.opened_file(path)
         return home.is_file() or self._mirror_path(home).exists()
 
     def why_not_opened(self, path: Path) -> OpenProblem:
         """Why opening ``path`` failed, looked up afterwards. For a project on a network drive it
         is the local copy that was opened, so SQLite never reads the file on the drive here."""
-        home = path if path.suffix else path.with_suffix(".xknx")
+        home = self.opened_file(path)
         opened = self._working_for(home)
         if opened != home and opened.is_file():
             return "damaged copy" if is_damaged(opened) else "other"
@@ -505,11 +520,10 @@ class ProjectFileMixin(Declared):
     ) -> None:
         """Create a new project at ``path`` and open it; without ``name`` it is called "New
         project" in the UI language, without ``building_name`` its building is named after the
-        file. A file at ``path`` is replaced, but stays as it was when the new one cannot be
-        written."""
+        file. A file at ``path`` is replaced. When the new one cannot be written or put in its
+        place, that file stays as it was and the project open before is open again."""
         name = name or S.PROJECT_DEFAULT_NAME
-        if not path.suffix:
-            path = path.with_suffix(".xknx")
+        path = self._as_opened(with_ending(path, ".xknx"))
         with self._io_lock:
             working = self._mirror_path(path) if self._needs_mirror(path) else path
             # Written beside the destination first, as an import: a failure leaves the file there
@@ -530,29 +544,9 @@ class ProjectFileMixin(Declared):
                         else building_name,
                     )
                 )
-                self._teardown_current()  # close + write back any previous project first
-                self._make_room(path)
-                os.replace(tmp, working)
-                # A journal left by the replaced project must not be replayed into the new file.
-                Path(f"{working}-journal").unlink(missing_ok=True)
+                self._place_import(tmp, working, path, None)
             finally:
                 self._remove_project_file(tmp)
-            self._pid = self._svc.open(working)
-            self._generation += 1
-            self._download_generation = self._generation
-            self._path = path
-            self._working_path = working
-            self._reset()
-            self._svc.set_security_context(self._pid, _ProductSecurity(self))
-        if self.mirroring_active:
-            self._log.info(
-                "network location: working on a local copy",
-                home=str(path),
-                working=str(working),
-            )
-            if notice := self.unwritable_notice(path):
-                self._notices.append(("warning", notice))
-                self._told_unwritable = True
         self._log.info("project created", path=str(path))
 
     @staticmethod
@@ -599,8 +593,7 @@ class ProjectFileMixin(Declared):
         open where it is."""
         if self._pid is None or self._working_path is None:
             return None
-        if not new_path.suffix:
-            new_path = new_path.with_suffix(".xknx")
+        new_path = with_ending(new_path, ".xknx")
         password = self.project_password
         home = self._path
         if home is not None and _same_file(new_path, home) and self.file_in_place:
@@ -689,8 +682,7 @@ class ProjectFileMixin(Declared):
         # Hold the shared lock for the whole open (incl. the device-view build) so per-frame UI reads
         # on other threads bail to empty placeholders instead of racing it — lets a background open
         # run behind a progress spinner. Re-entrant, so our own nested reads still work.
-        if not path.suffix:
-            path = path.with_suffix(".xknx")
+        path = self.opened_file(path)
         self._log.debug("project open requested", path=str(path))
         with self._io_lock:
             self._log.debug("opening project", path=str(path))
@@ -872,8 +864,7 @@ class ProjectFileMixin(Declared):
         engine on ``dest``, atomically ``os.replace`` the temp into place, and open it. This is what
         keeps a re-import safe: we never rewrite the file under an open SQLite connection, and the UI
         keeps reading the previous project (stable, no schema mutation) until the swap."""
-        if not dest.suffix:
-            dest = dest.with_suffix(".xknx")
+        dest = with_ending(dest, ".xknx")
         dest = self._as_opened(dest)
         _keep_source(source, dest)
         self._log.debug(
@@ -964,9 +955,9 @@ class ProjectFileMixin(Declared):
     def _place_import(
         self, tmp: Path, working: Path, dest: Path, password: str | None
     ) -> None:
-        """Put the finished import ``tmp`` in the place of ``working``, the file (or local copy) of
-        ``dest``, and open it. When that fails, the file there before is put back and the project
-        open before is opened again."""
+        """Put the finished import (or new project) ``tmp`` in the place of ``working``, the file
+        (or local copy) of ``dest``, and open it. When that fails, the file there before is put
+        back and the project open before is opened again."""
         before, before_password = self._path, self.project_password
         journal = Path(f"{working}-journal")
         kept = tmp.with_suffix(".old")
@@ -1061,8 +1052,7 @@ class ProjectFileMixin(Declared):
         build goes into a sibling temp file and is atomically swapped into place, so the
         currently-open project keeps reading until the import is complete. ``cancel`` and
         ``committing`` work as in :meth:`import_knxproj`."""
-        if not dest.suffix:
-            dest = dest.with_suffix(".xknx")
+        dest = with_ending(dest, ".xknx")
         dest = self._as_opened(dest)
         _keep_source(source, dest)
         working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
@@ -1103,8 +1093,7 @@ class ProjectFileMixin(Declared):
 
         Reads the working copy (current on disk thanks to the per-change commits), so no
         save step is needed first. Returns the number of addresses written."""
-        if not dest.suffix:
-            dest = dest.with_suffix(".xml")
+        dest = with_ending(dest, ".xml")
         source = self._working_path
         if source is None:
             raise RuntimeError("no project open")
@@ -1119,8 +1108,7 @@ class ProjectFileMixin(Declared):
         """Write the open project's group-address tree to ``dest`` as CSV (see
         :func:`write_ga_csv`). Returns the number of addresses written, and of the addresses and
         groups that lost characters."""
-        if not dest.suffix:
-            dest = dest.with_suffix(".csv")
+        dest = with_ending(dest, ".csv")
         source = self._working_path
         if source is None:
             raise RuntimeError("no project open")

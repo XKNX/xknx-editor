@@ -16,6 +16,7 @@ from editor_gui import file_dialogs, running_tasks, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.export_snapshot import OtherProjectOpen, capture_export
+from editor_gui.file_names import file_name
 from editor_gui.import_note_texts import notes_intro
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -64,12 +65,6 @@ from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import Installation, Project
 
 
-def _file_name(name: str) -> str:
-    """``name`` usable as a file name on every operating system."""
-    cleaned = "".join("_" if ch in '<>:"/\\|?*' or ord(ch) < 32 else ch for ch in name)
-    return cleaned.strip().rstrip(". ")
-
-
 def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
     """A list in a dialog. Only the list scrolls when it is long: the dialog with its buttons stays
     on screen."""
@@ -91,7 +86,7 @@ class KnxprojExportMixin(Declared):
             return
         # The project's name, as a file name.
         info = self._project_service.get_project_metadata()
-        name = _file_name(info.name) if info is not None else ""
+        name = file_name(info.name) if info is not None else ""
         default = f"{name or 'project'}.knxproj"
         self._export_knxproj_default = default
         self._export_knxproj_session = self._project_service.download_generation

@@ -74,9 +74,10 @@ def test_import_leaves_no_temp_file(tmp_path: Path) -> None:
     if fx is None:
         pytest.skip("knxproj fixture not available")
     proj = _project(tmp_path)
-    dest = tmp_path / "fresh.xknx"
-    proj.import_knxproj(fx, dest)
-    assert dest.exists()
+    proj.import_knxproj(fx, tmp_path / "Haus 2.0")
+    # A dot in the name is no extension.
+    assert proj.path == tmp_path / "Haus 2.0.xknx"
+    assert proj.path.exists()
     assert not list(tmp_path.glob("*.import-*.tmp"))
 
 
