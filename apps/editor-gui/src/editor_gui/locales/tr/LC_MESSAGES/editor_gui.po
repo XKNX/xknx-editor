@@ -1212,6 +1212,12 @@ msgstr "Bağlantı kesildi. Yeniden bağlanılıyor…"
 msgid "Access denied. Please sign in again."
 msgstr "Erişim reddedildi. Lütfen yeniden oturum açın."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Tarayıcı artık düzenleyiciyi göstermiyor. Kendiliğinden geri gelmezse sayfayı yeniden yükleyin."
+
+msgid "Reload Page"
+msgstr "Sayfayı Yeniden Yükle"
+
 msgid "Upload from This Computer…"
 msgstr "Bu Bilgisayardan Karşıya Yükle…"
 

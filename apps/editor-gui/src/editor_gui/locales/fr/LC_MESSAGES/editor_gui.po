@@ -1216,6 +1216,12 @@ msgstr "Déconnecté. Reconnexion…"
 msgid "Access denied. Please sign in again."
 msgstr "Accès refusé. Veuillez vous reconnecter."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Le navigateur n'affiche plus l'éditeur. Rechargez la page s'il ne réapparaît pas de lui-même."
+
+msgid "Reload Page"
+msgstr "Recharger la page"
+
 msgid "Upload from This Computer…"
 msgstr "Téléverser depuis cet ordinateur…"
 
