@@ -16,6 +16,7 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
+import re
 import threading
 from collections.abc import Callable, Collection, Generator
 from contextlib import contextmanager
@@ -139,8 +140,9 @@ def com_object_dict(co: ComObject) -> dict[str, Any]:
         "linkable": co.db_id is not None,
         "name": com_object_display_name(co) or co.name,
         "number": co.number,
-        "dpt": co.dpt.code,
-        "dpt_name": co.dpt.name,
+        # None where the product data does not say it.
+        "dpt": co.dpt.code if co.dpt.token else None,
+        "dpt_name": co.dpt.name if co.dpt.token else None,
         # As the group object lists show it: the variable-length size as "Variable".
         "object_size": object_size_text(co.object_size),
         "flags": _flags_dict(co),
@@ -777,6 +779,7 @@ def _ui_node(
     instances, so it is kept only as ``ref``. ``subtree_id`` takes the ``id`` path."""
     from xknxeditor.prod.parser_v2.ui import (
         UiButton,
+        UiComObject,
         UiParameter,
         UiParameterBlock,
         UiTab,
@@ -810,6 +813,13 @@ def _ui_node(
         if node.id:
             out["ref"] = node.id
         return out
+    if isinstance(node, UiComObject):
+        return {
+            "kind": "comobject",
+            "ref_id": node.ref_id,
+            "number": node.number,
+            "name": node.name,
+        }
     return {"kind": type(node).__name__.removeprefix("Ui").lower()}
 
 
@@ -1126,6 +1136,25 @@ def perform_set_sending(
     }
 
 
+def no_com_object(device: Device, com_object_ref_id: str) -> str:
+    """The error for a com-object ``device`` does not have, or only with other parameters."""
+    ui = device.dynamic_ui
+    # Without its module instance, as the application declares it.
+    declared = re.sub(r"_M-\d+_MI-\d+(-\d+)*", "", com_object_ref_id)
+    if ui is not None and any(
+        co["ref_id"] == declared for co in ui.declared_com_objects()
+    ):
+        return (
+            f"com-object {com_object_ref_id!r} of device {device.node_id} is hidden by the "
+            "device's parameters, e.g. by the function of its channel (or its module instance "
+            "does not exist); project_list_com_objects lists the ones it has now"
+        )
+    return (
+        f"no com-object {com_object_ref_id!r} on device {device.node_id}; "
+        "call project_list_com_objects for valid ref_ids"
+    )
+
+
 def com_object_hidden(device: Device, com_object_ref_id: str) -> bool:
     """Whether the device's parameters currently hide its com-object ``com_object_ref_id``: the
     project keeps a link to it, but the device's application does not use the object until a
@@ -1143,10 +1172,7 @@ def link_id_between(
     address ``group_address_id``; raises ValueError when there is none."""
     co = device.find_com_object(com_object_ref_id)
     if co is None:
-        raise ValueError(
-            f"no com-object {com_object_ref_id!r} on device {device.node_id}; "
-            "call project_list_com_objects for valid ref_ids"
-        )
+        raise ValueError(no_com_object(device, com_object_ref_id))
     links = project.get_links_for_com_object(co.db_id) if co.db_id is not None else []
     for link in links:
         if link.group_address_id == group_address_id:
@@ -1846,8 +1872,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Create a new empty KNX project (.xknx) at ``path`` (on the editor host; the extension is
         added when it is missing) and open it, with its group addresses in ``group_address_style``
-        (as the New Project dialog asks). An existing file at ``path`` is replaced and the current
-        project closed; file replacement is NOT undoable with project_undo. Returns {open, path, notices}
+        (as the New Project dialog asks).
+        It has a building named after the file, and the areas 0 and 1 with the line 1.1, already
+        (project_spaces, project_topology): rename and use those.
+        An existing file at ``path`` is replaced and the current project closed; file
+        replacement is NOT undoable with project_undo. Returns {open, path, notices}
         (``notices`` as in project_close)."""
         from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -2858,6 +2887,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         search: str | None = None,
         linked_only: bool = False,
+        unlinked_only: bool = False,
         compact: bool = False,
         module_ids: list[str] | None = None,
     ) -> dict[str, Any]:
@@ -2866,7 +2896,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         individual address like "1.0.30"); pass exactly one.
         Returns {items, count}; each item has {ref_id, db_id, linkable, name, number, dpt, dpt_name,
         object_size, flags, description, priority, links}. object_size is the text the tab shows
-        ("1 Bit", "2 Bytes", "Variable" for a variable-length object). flags contains
+        ("1 Bit", "2 Bytes", "Variable" for a variable-length object). dpt and dpt_name are null
+        when the product data gives no datapoint type: choose one for its group address by the
+        object's name and size. flags contains
         communication, read, write, transmit, update, read_on_init. links are the object's
         group-address links as project_get_com_object_links returns them ({assignment_id,
         group_address_id, address, name, is_sending}); empty when it has none: one call shows which group address is on which
@@ -2874,7 +2906,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``search`` keeps the objects with it in a text the tab shows, like the tab's search field
         (case-insensitive): number, name (with its function), description, data type (code or
         name), length, priority, or a linked group address (its address or name). ``linked_only`` keeps
-        the objects with at least one link: all of a device's links in one call. ``compact`` gives
+        the objects with at least one link: all of a device's links in one call; ``unlinked_only`` those
+        without one. ``compact`` gives
         each item only ref_id, number, name, dpt and links.
         ``module_ids`` selects the union of groups from project_list_com_object_modules,
         including their descendants.
@@ -2897,7 +2930,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             rows: list[dict[str, Any]] = []
             for co in device.get_filtered_com_objects(module_ids):
                 links = com_object_links(project, co)
-                if linked_only and not links:
+                if (links and unlinked_only) or (linked_only and not links):
                     continue
                 if not needle or _matches(co, links):
                     rows.append({**com_object_dict(co), "links": links})
@@ -2953,10 +2986,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             device = _require_device(node_id, device_address)
             co = device.find_com_object(com_object_ref_id)
             if co is None:
-                raise ToolError(
-                    f"no com-object {com_object_ref_id!r} on device {device.node_id}; "
-                    "call project_list_com_objects for valid ref_ids"
-                )
+                raise ToolError(no_com_object(device, com_object_ref_id))
             return com_object_dict(co)
 
         return ctx.run_locked(_read)
@@ -2980,10 +3010,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             device = _require_device(node_id, device_address)
             co = device.find_com_object(com_object_ref_id)
             if co is None:
-                raise ToolError(
-                    f"no com-object {com_object_ref_id!r} on device {device.node_id}; "
-                    "call project_list_com_objects for valid ref_ids"
-                )
+                raise ToolError(no_com_object(device, com_object_ref_id))
             return com_object_links(project, co)
 
         return _items(ctx.run_locked(_read))
@@ -3108,7 +3135,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           suffix?} (see project_list_parameters).
         - "button": {kind, id, text, online, read_only}; press one with project_press_button
           (``online`` null: its handler only edits parameters, else it also talks to the device
-          on the bus). Other nodes contain only kind.
+          on the bus).
+        - "comobject": {kind, ref_id, number, name}, a group object at its place in the tree.
+        Other nodes contain only kind.
         To stay compact, an enum ``widget`` here carries only ``choice_count`` (plus ``value_label``
         for the current value), NOT the full choice list — call project_get_parameter for one
         parameter's complete ``choices``.
@@ -3200,7 +3229,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         behind it ``suffix``, as in project_list_parameters.
         ``choice_search`` keeps only the choices whose label contains it (case-insensitive), e.g.
         "garage" in a list of several hundred icons; widget then also carries ``choice_count``,
-        the number of all choices. A function name text of an MDT Glass Push Button II Smart or
+        the number of all choices. A parameter the current configuration hides comes as
+        project_list_parameters(include_hidden=True) lists it, with ``visible`` false, its
+        ``section`` and no choices; project_plan_parameter tells how to show it. A function name text of an MDT Glass Push Button II Smart or
         Push Button Smart 55 has ``display`` too, as in project_list_parameters."""
 
         def _read() -> dict[str, Any]:
@@ -3223,6 +3254,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             if needle in str(c["label"]).casefold()
                         ]
                     return data
+            for row in hidden_parameter_rows(device, compact=False):
+                if row["ref_id"] == parameter_ref_id:
+                    return row
             raise ToolError(
                 f"no parameter {parameter_ref_id!r} on device {device.node_id}; "
                 "call project_list_parameters for valid ref_ids"
@@ -3516,8 +3550,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Returns {items, count}; each item has
         {id, com_object_db_id, group_address_id, is_sending, node_id, individual_address,
-        com_object_ref_id, com_object_number, com_object_name}. Device/object details are null when
-        unresolved.
+        com_object_ref_id, com_object_number, com_object_name, flags}. Device/object details are
+        null when unresolved. is_sending marks the group address an object would send on: it only
+        sends with the communication and transmit flags, and only takes a value with
+        communication and write or update.
         Pass id as assignment_id to project_unlink_com_object, or use node_id with com_object_ref_id
         for object tools. This reads project links without checking the bus."""
 
@@ -3544,6 +3580,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "com_object_ref_id": co.id if co else None,
                         "com_object_number": co.number if co else None,
                         "com_object_name": com_object_display_name(co) if co else None,
+                        "flags": _flags_dict(co) if co else None,
                     }
                 )
             return result
@@ -5757,10 +5794,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ga_id = _require_group_address_id(group_address_id, group_address)
             co = device.find_com_object(com_object_ref_id)
             if co is None:
-                raise ToolError(
-                    f"no com-object {com_object_ref_id!r} on device {device.node_id}; "
-                    "call project_list_com_objects for valid ref_ids"
-                )
+                raise ToolError(no_com_object(device, com_object_ref_id))
             if co.db_id is None:
                 raise ToolError(
                     f"com-object {com_object_ref_id!r} is not instantiated in the project and "
@@ -5928,7 +5962,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_undo() -> dict[str, bool]:
-        """Undo the last undoable project edit. Returns {undone: bool}. Bus programming, address
+        """Undo the last undoable project edit. Returns {undone: bool}. Steps go back in
+        order, the newest first (project_jump_to goes back several at once): to take back an older
+        one and keep what came after it, set its old values again. Bus programming, address
         assignment, and file replacements are outside project history and are not reverted."""
         return {"undone": ctx.run_locked(project.undo)}
 

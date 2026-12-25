@@ -25,6 +25,7 @@ from editor_gui.plugins.home_assistant.plugin import (
     SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
 )
 from editor_gui.plugins.home_assistant.strings import S as _home_assistant_strings
+from editor_gui.plugins.mcp.plugin import DISCOVERY_TOKENS
 from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
 from editor_gui.settings import (
     config_dir,
@@ -577,11 +578,13 @@ class SettingsPagesMixin(Declared):
                 "choice",
                 get=lambda: self._mcp_discovery,
                 set=set_discovery,
-                # Approximate initial-context sizes for each discovery mode.
                 choices=lambda: [
-                    ("all", f"{S.MCP_DISCOVERY_ALL} (~63k tokens)"),
-                    ("search", f"{S.MCP_DISCOVERY_SEARCH} (~3k tokens)"),
-                    ("catalog", f"{S.MCP_DISCOVERY_CATALOG} (~12k tokens)"),
+                    (mode, f"{label} (~{DISCOVERY_TOKENS[mode]}k tokens)")
+                    for mode, label in (
+                        ("all", S.MCP_DISCOVERY_ALL),
+                        ("search", S.MCP_DISCOVERY_SEARCH),
+                        ("catalog", S.MCP_DISCOVERY_CATALOG),
+                    )
                 ],
                 hint=lambda: S.SETTING_MCP_TOOL_DISCOVERY_HINT,
             ),

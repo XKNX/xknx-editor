@@ -128,7 +128,7 @@ async def _named(client: Client) -> dict[str, dict[str, Any]]:
         "function_id",
         space_id=room,
         name="F",
-        function_type="FT-1",
+        function_type="FT-0",
     )
     trade = await made("project_create_trade", "id", name="T")
     return {
