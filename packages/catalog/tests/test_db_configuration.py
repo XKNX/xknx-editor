@@ -19,11 +19,12 @@ import os
 from pathlib import Path
 
 before = dict(os.environ)
+from sqlalchemy.engine import make_url
 from xknxeditor.catalog import default_db_url
 
 url = default_db_url()
 assert url.startswith("sqlite:///")
-assert Path(url.removeprefix("sqlite:///")).parts[-2:] == ("data", "catalog.db")
+assert Path(make_url(url).database).parts[-2:] == ("data", "catalog.db")
 assert dict(os.environ) == before
 
 os.environ["DATABASE_URL"] = "sqlite:///env.db"
