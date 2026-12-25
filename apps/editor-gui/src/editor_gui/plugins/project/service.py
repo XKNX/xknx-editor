@@ -276,6 +276,9 @@ class ProjectService(
         # Bumped on every new/open/close so a long-running bus operation can tell its originating
         # project from whatever is open when its deferred writes finally run (see persist_script_changes).
         self._generation = 0
+        self._change_lock = threading.Lock()
+        self._switching_project = False
+        self._change_listeners: list[Callable[[], None]] = []
         self._download_generation = 0
         # The session Save As is going on with: it closes and opens the project meanwhile, which
         # the window sees while Save As runs on a worker.
@@ -973,6 +976,8 @@ class ProjectService(
             return self._svc.ensure_guid(self._pid)
 
     def _reset(self) -> None:
+        if self._pid is not None:
+            self._svc.set_history_listener(self._pid, self._history_changed)
         self._navigation = _NavigationState()
         self._devices_cache = None
         self._object_index = None
@@ -1066,6 +1071,57 @@ class ProjectService(
             self._structure += 1
             # A device may have been added or given another application program.
             self._sync_product_data()
+
+    def subscribe_changes(self, changed: Callable[[], None]) -> Callable[[], None]:
+        """Wake a consumer when project_revision changes. Subscribe from any thread.
+        The callback must only signal its consumer, never block or call back here."""
+        with self._change_lock:
+            self._change_listeners.append(changed)
+
+        def unsubscribe() -> None:
+            with self._change_lock:
+                if changed in self._change_listeners:
+                    self._change_listeners.remove(changed)
+
+        return unsubscribe
+
+    @contextlib.contextmanager
+    def switching_project(self) -> Generator[None]:
+        """Hold the I/O lock across a switch and signal once after the outermost
+        operation releases it. Creating or importing a project also calls open()."""
+        changed = False
+        try:
+            with self._io_lock:
+                if self._switching_project:
+                    yield
+                    return
+                before = self.project_revision
+                self._switching_project = True
+                try:
+                    yield
+                finally:
+                    self._switching_project = False
+                    changed = self.project_revision != before
+        finally:
+            if changed:
+                self._project_changed()
+
+    def _history_changed(self) -> None:
+        if not self._switching_project:
+            self._project_changed()
+
+    def _project_changed(self) -> None:
+        # Unsubscribe waits for pending wake-ups before the receiver closes its loop.
+        with self._change_lock:
+            for changed in self._change_listeners:
+                try:
+                    changed()
+                except Exception as exc:
+                    self._log.warning("project change listener failed", error=str(exc))
+
+    @property
+    def project_name(self) -> str | None:
+        return self._svc.project(self._pid).name if self._pid is not None else None
 
     @property
     def project_revision(self) -> str:

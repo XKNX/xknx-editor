@@ -291,7 +291,8 @@ it in an AI tool are under **Settings → AI/MCP**), or with the editor through 
 [Started by another program](#started-by-another-program)). For AI models with a small context,
 **Tool Discovery: Search** lists only a search for its tools; **Tool catalog** adds a compact
 inventory of every tool. Clients with `subscriptions/listen` can subscribe to
-`xknx://editor/operations` for queue and progress updates. The server can edit the
+`xknx://editor/operations` for queue and progress updates and `xknx://editor/project`
+for edits, undo, redo and project switches. The server can edit the
 project and program hardware, so only expose it to clients you trust.
 
 <img src="docs/images/mcp.png" alt="MCP server" width="560">

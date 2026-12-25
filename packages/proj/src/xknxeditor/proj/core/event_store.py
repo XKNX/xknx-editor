@@ -285,6 +285,7 @@ class EventStore:
         # While a trial runs: the devices its steps affect (see trial).
         self._trial: set[int] | None = None
         self._history_steps = 0
+        self.on_history_change: Callable[[], None] | None = None
         # The security tables as the last step left them, and how many
         # ``keep_security_tables`` run.
         self._tables: dict[int, frozenset[Any]] | None = None
@@ -488,6 +489,8 @@ class EventStore:
         self._left = left
         if self._trial is None:
             self._history_steps += 1
+            if self.on_history_change is not None:
+                self.on_history_change()
 
     def _known_state(self) -> _HistoryState:
         """The state in the file, read so that a locked file raises a ``ProjectWriteError``."""

@@ -290,6 +290,8 @@ def test_history_steps(session: Session) -> None:
     session.add(Project(id="P", name="Before"))
     session.commit()
     store = EventStore(session)
+    changes: list[int] = []
+    store.on_history_change = lambda: changes.append(store.history_steps)
     assert store.history_steps == 0
     store.append(SetProjectName(project_id="P", name="After"))
     assert store.history_steps == 1
@@ -303,3 +305,4 @@ def test_history_steps(session: Session) -> None:
         store.append(SetProjectName(project_id="P", name="Trial"))
         assert store.history_steps == 4
     assert store.history_steps == 4
+    assert changes == [1, 2, 3, 4]

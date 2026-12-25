@@ -68,26 +68,35 @@ class ProjectFiles:
     def new(
         self, path: Path, style: GroupAddressStyle, name: str | None = None
     ) -> None:
-        self.project.new(path, name=name, group_address_style=style, building_name=name)
-        self._opened()
+        with self.project.switching_project():
+            self.project.new(
+                path, name=name, group_address_style=style, building_name=name
+            )
+            self._opened()
 
     def open(
         self, path: Path, password: str | None = None, on_conflict: Choice | None = None
     ) -> None:
         project = self.project
-        previous, generation = project.path, project.generation
-        try:
-            project.open(path, password, on_conflict=on_conflict)
-            self._opened()
-        except (ProjectPasswordRequired, InvalidProjectPassword, LocalCopyConflict):
-            # The caller can ask for the missing answer and retry.
-            raise
-        except (ProjectUnreachableError, ValueError, SQLAlchemyError, OSError) as exc:
-            switched = project.generation != generation
-            if switched:
-                # Damage can surface during the build. Never write a damaged copy back.
-                project.close(write_back=False)
-            raise OpenFailed(exc, previous, switched) from exc
+        with project.switching_project():
+            previous, generation = project.path, project.generation
+            try:
+                project.open(path, password, on_conflict=on_conflict)
+                self._opened()
+            except (ProjectPasswordRequired, InvalidProjectPassword, LocalCopyConflict):
+                # The caller can ask for the missing answer and retry.
+                raise
+            except (
+                ProjectUnreachableError,
+                ValueError,
+                SQLAlchemyError,
+                OSError,
+            ) as exc:
+                switched = project.generation != generation
+                if switched:
+                    # Damage can surface during the build. Never write a damaged copy back.
+                    project.close(write_back=False)
+                raise OpenFailed(exc, previous, switched) from exc
 
     def import_knxproj(
         self,
@@ -100,7 +109,7 @@ class ProjectFiles:
         committing: Callable[[], None] | None = None,
     ) -> list[ImportLoss]:
         # Keep the database open through the last read, even when the editor exits.
-        with self.project.io_lock:
+        with self.project.switching_project():
             self.project.import_knxproj(
                 source,
                 dest,
