@@ -1212,6 +1212,12 @@ msgstr "Afbrudt. Opretter forbindelse igen…"
 msgid "Access denied. Please sign in again."
 msgstr "Adgang nægtet. Log ind igen."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Browseren holdt op med at vise editoren. Indlæs siden igen, hvis den ikke kommer tilbage af sig selv."
+
+msgid "Reload Page"
+msgstr "Genindlæs siden"
+
 msgid "Upload from This Computer…"
 msgstr "Upload fra denne computer…"
 

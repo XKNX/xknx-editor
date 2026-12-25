@@ -340,21 +340,45 @@ def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
             time.sleep(0.1)
 
 
-def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
-    # Optional browser test: uv run --with playwright==1.64.0 playwright install chromium
+@contextlib.contextmanager
+def _chromium(*args: str) -> Iterator[Any]:
+    """A Chromium without a window, or an installed Chrome. These tests are optional:
+    uv run --with playwright==1.64.0 playwright install chromium"""
     playwright = pytest.importorskip("playwright.sync_api")
     with playwright.sync_playwright() as pw:
-        if not Path(pw.chromium.executable_path).is_file():
-            pytest.skip("Playwright Chromium is not installed")
-        sock = web.server_socket(web.WebOptions(port=0, port_given=True))
-        assert sock is not None
-        port = sock.getsockname()[1]
-        hub.start(sock)
-        url = f"http://127.0.0.1:{port}"
-        browser = pw.chromium.launch(
-            channel="chromium",
-            args=["--force-device-scale-factor=1.25", "--enable-unsafe-swiftshader"],
-        )
+        installed = Path(pw.chromium.executable_path).is_file()
+        try:
+            browser = pw.chromium.launch(
+                channel="chromium" if installed else "chrome",
+                args=["--enable-unsafe-swiftshader", *args],
+            )
+        except playwright.Error:
+            if installed:
+                raise
+            pytest.skip("Neither Playwright's Chromium nor Chrome is installed")
+        with browser:
+            yield browser
+
+
+def _serve(hub: WebHub) -> str:
+    """The address of the page, served by ``hub``."""
+    sock = web.server_socket(web.WebOptions(port=0, port_given=True))
+    assert sock is not None
+    hub.start(sock)
+    return f"http://127.0.0.1:{sock.getsockname()[1]}"
+
+
+def _wait_until(done: Callable[[], object], seconds: float = 10.0) -> None:
+    deadline = time.monotonic() + seconds
+    while not done():
+        assert time.monotonic() < deadline, "not reached in time"
+        time.sleep(0.01)
+
+
+def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
+    playwright = pytest.importorskip("playwright.sync_api")
+    with _chromium("--force-device-scale-factor=1.25") as browser:
+        url = _serve(hub)
         page = browser.new_page(no_viewport=True)
         page.route(
             f"{url}/panel",
@@ -383,6 +407,191 @@ def test_fractional_iframe_uses_its_device_pixel_size(hub: WebHub) -> None:
         assert hub.scale == dpr
         playwright.expect(canvas).to_have_attribute("width", str(width))
         playwright.expect(canvas).to_have_attribute("height", str(height))
+
+
+# Loses the page's drawing context, as a browser may at any time, and keeps the means to restore it.
+_LOSE_CONTEXT = """() => {
+  window.lose = document.getElementById("ui").getContext("webgl2").getExtension("WEBGL_lose_context");
+  window.lose.loseContext();
+}"""
+_RESTORE_CONTEXT = "() => window.lose.restoreContext()"
+
+
+_DROP_FILE = """() => {
+  const dataTransfer = new DataTransfer();
+  dataTransfer.items.add(new File(["project"], "Haus.xknx"));
+  window.dispatchEvent(new DragEvent("drop", { dataTransfer, cancelable: true }));
+}"""
+
+
+def _framed_page(hub: WebHub, browser: Any) -> tuple[Any, Any]:
+    """The page in a frame, as in Home Assistant's panel, once it controls the app."""
+    url = _serve(hub)
+    page = browser.new_page()
+    page.set_default_timeout(10_000)
+    page.route(
+        f"{url}/panel",
+        lambda route: route.fulfill(
+            content_type="text/html",
+            body='<iframe name="editor" src="/" style="position:fixed;inset:0;'
+            'width:100%;height:100%;border:0"></iframe>',
+        ),
+    )
+    page.goto(f"{url}/panel")
+    _wait_until(lambda: hub.size is not None)
+    return page, page.frame(name="editor")
+
+
+def _publish_picture(hub: WebHub) -> None:
+    """A frame that fills the window with one colour (white where it is drawn)."""
+    mirror = frames.TextureMirror()
+    imgui.get_io().delta_time = 1 / 60
+    imgui.new_frame()
+    imgui.get_foreground_draw_list().add_rect_filled(
+        imgui.ImVec2(0, 0), imgui.ImVec2(640, 480), 0xFFFFFFFF
+    )
+    imgui.render()
+    ordered = mirror.process(imgui.get_platform_io().textures)
+    hub.textures = mirror
+    hub.publish(ordered, frames.encode_frame(imgui.get_draw_data(), 0))
+
+
+_MIDDLE_PIXEL = """() => {
+  const canvas = document.getElementById("ui"), gl = canvas.getContext("webgl2");
+  const pixel = new Uint8Array(4);
+  gl.readPixels(canvas.width / 2, canvas.height / 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+  return [...pixel];
+}"""
+
+
+def test_page_comes_back_after_losing_its_drawing_context(
+    context: imgui.IO, hub: WebHub
+) -> None:
+    with _chromium() as browser:
+        _, frame = _framed_page(hub, browser)
+        _publish_picture(hub)
+        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+
+        frame.evaluate("window.before = true")
+        frame.evaluate(_LOSE_CONTEXT)
+        frame.locator("#lost").wait_for(state="visible")
+        assert S.WEB_DRAWING_LOST in frame.locator("#lost").inner_text()
+        frame.evaluate(_RESTORE_CONTEXT)
+
+        frame.wait_for_function("() => !window.before && window.xknxWebStats?.frames")
+        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        assert not frame.locator("#lost").is_visible()
+
+
+def test_no_input_passes_while_nothing_is_drawn(hub: WebHub) -> None:
+    with _chromium() as browser:
+        page, frame = _framed_page(hub, browser)
+        hub.open_dialog(WebOpenFile(hub, "Open", "", ["All", "*"]))
+        page.mouse.move(200, 200)
+        page.mouse.down()
+        page.keyboard.down("a")
+        taken: list[dict[str, Any]] = []
+
+        def got(kind: str) -> bool:
+            taken.extend(hub.take_input())
+            return any(event["t"] == kind for event in taken)
+
+        _wait_until(lambda: got("button") and got("key"))
+        taken.clear()
+
+        frame.evaluate(_LOSE_CONTEXT)
+        frame.locator("#lost").wait_for(state="visible")
+        # What was held down is released ...
+        _wait_until(lambda: got("focus"))
+        assert taken[-1] == {"t": "focus", "f": False}
+        taken.clear()
+        # ... and nothing done now arrives.
+        page.keyboard.up("a")
+        page.keyboard.press("Enter")
+        page.keyboard.press("ControlOrMeta+Equal")
+        page.keyboard.insert_text("text")
+        page.mouse.up()
+        page.mouse.click(300, 300)
+        page.mouse.wheel(0, 100)
+        frame.evaluate(_DROP_FILE)
+        page.wait_for_timeout(300)
+        assert hub.take_input() == []
+        assert frame.evaluate("localStorage.getItem('xknx-zoom')") is None
+
+
+def test_a_context_lost_again_and_again_ends_the_reloads(hub: WebHub) -> None:
+    with _chromium() as browser:
+        _, frame = _framed_page(hub, browser)
+        for _ in range(3):
+            frame.evaluate("window.before = true")
+            frame.evaluate(_LOSE_CONTEXT)
+            frame.locator("#lost").wait_for(state="visible")
+            frame.evaluate(_RESTORE_CONTEXT)
+            frame.wait_for_function(
+                "() => !window.before && window.xknxWebStats?.events"
+            )
+        frame.evaluate("window.before = true")
+        frame.evaluate(_LOSE_CONTEXT)
+        frame.locator("#lost").wait_for(state="visible")
+        frame.evaluate(_RESTORE_CONTEXT)
+        frame.page.wait_for_timeout(1500)
+        assert frame.evaluate("window.before")
+        assert frame.locator("#lost").is_visible()
+
+        # The user decides then.
+        frame.get_by_role("button", name=S.WEB_RELOAD).click()
+        frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
+        assert not frame.locator("#lost").is_visible()
+
+
+def test_the_page_reloads_only_once_the_server_answers(hub: WebHub) -> None:
+    with _chromium() as browser:
+        page, frame = _framed_page(hub, browser)
+        frame.evaluate("window.before = true")
+        page.route("**/favicon.png", lambda route: route.fulfill(status=502))
+        frame.evaluate(_LOSE_CONTEXT)
+        frame.locator("#lost").wait_for(state="visible")
+        with page.expect_response("**/favicon.png"):
+            frame.evaluate(_RESTORE_CONTEXT)
+        page.wait_for_timeout(300)
+        assert frame.evaluate("window.before")
+        page.unroute("**/favicon.png")
+        frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
+
+
+def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> None:
+    chosen = tmp_path / "Haus.xknx"
+    chosen.write_bytes(b"project")
+    with _chromium() as browser:
+        page, frame = _framed_page(hub, browser)
+        dialog = WebOpenFile(hub, "Open", "", ["All", "*"])
+        hub.open_dialog(dialog)
+        hub.request_pick(dialog)
+        frame.locator("#chooser .choose").wait_for(state="visible")
+        with page.expect_file_chooser() as chooser:
+            frame.locator("#chooser .choose").click()
+        frame.evaluate("window.before = true")
+        held: list[Any] = []
+        page.route("**/upload?*", lambda route: held.append(route))
+        chooser.value.set_files(chosen)
+        page.wait_for_timeout(200)
+        assert held
+        frame.evaluate(_LOSE_CONTEXT)
+        frame.locator("#lost").wait_for(state="visible")
+        frame.evaluate(_RESTORE_CONTEXT)
+        page.wait_for_timeout(300)
+        assert frame.evaluate("window.before")
+        hub.take_input()
+        held[0].continue_()
+        done: list[dict[str, Any]] = []
+
+        def uploaded() -> bool:
+            done.extend(e for e in hub.take_input() if e["t"] == "upload")
+            return bool(done)
+
+        _wait_until(uploaded)
+        assert done[-1]["state"] == "done"
+        frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
 
 
 def test_the_browser_opens_once_the_server_listens(
