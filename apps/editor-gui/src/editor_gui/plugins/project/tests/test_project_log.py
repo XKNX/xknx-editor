@@ -4,16 +4,20 @@ the sorting changes, not every frame."""
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.service import ProjectTrace
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.test_application_change import _setup
 from editor_gui.plugins.project.ui import project_log
 from editor_gui.plugins.project.ui.project_log import ProjectLogPanel, _trace_assembly
-from xknxeditor.proj import KeyExtractionError
+from xknxeditor.proj import KeyExtractionError, reset_trace_key, set_trace_key
+from xknxeditor.proj.models import ProjectTrace as StoredTrace
 
 
 def _trace(date: str, user: str, comment: str) -> ProjectTrace:
@@ -53,6 +57,49 @@ def test_rows_worked_out_again_only_on_a_change() -> None:
     # Another log (read again after a change in the project) is shown.
     again = [*traces, _trace("2026-01-04", "carl", "Renamed")]
     assert len(panel._rows(again, "")) == 4
+
+
+def test_the_log_is_read_once_while_a_project_is_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Edits do not touch the log, which can have many thousands of entries."""
+    _cat, proj, _db = _setup(tmp_path)
+    assert proj._pid is not None
+    session = proj._svc._state(proj._pid).session
+    session.add(
+        StoredTrace(project_id=proj._pid, date="2026-01-01", user_name="u", comment="c")
+    )
+    session.commit()
+    reads: list[str] = []
+    read = proj._svc.project_traces
+
+    def counted(project_id: str) -> Any:
+        reads.append(project_id)
+        return read(project_id)
+
+    monkeypatch.setattr(proj._svc, "project_traces", counted)
+    traces = proj.get_project_traces()
+    assert [t.comment for t in traces] == ["c"]
+    revision = proj.revision
+    proj.set_project_name("Renamed")
+    proj.undo()
+    assert proj.revision != revision
+    assert proj.get_project_traces() is traces
+    assert proj.has_project_log() is True
+    assert len(reads) == 1
+    # A key installed meanwhile decrypts the comments: they are read again.
+    set_trace_key(bytes(32), bytes(16), "marker")
+    try:
+        assert proj.get_project_traces() is not traces
+    finally:
+        reset_trace_key()
+    assert len(reads) == 2
+    # A project opened later shows its own log.
+    proj.close()
+    assert proj.get_project_traces() == []
+    proj.new(tmp_path / "other.xknx")
+    assert proj.has_project_log() is False
+    proj.close()
 
 
 def test_the_assembly_among_the_files_chosen() -> None:
