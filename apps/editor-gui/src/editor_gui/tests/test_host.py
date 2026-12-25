@@ -108,7 +108,7 @@ def test_mcp_token_of_another_launcher(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_managed_mcp_settings_are_not_stored(monkeypatch: pytest.MonkeyPatch) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
     monkeypatch.setattr(
-        "editor_gui.app.settings_pages.save_changed_settings",
+        "editor_gui.app.settings_values.save_changed_settings",
         lambda name, value, _defaults: saved.append((name, value)),
     )
     stub = _app()
@@ -240,22 +240,11 @@ def test_tool_discovery_is_stored_on_its_own(
     if managed:
         host.set_current(HostOptions(mcp_host="127.0.0.1", mcp_port=41000))
 
-    def nothing(*_args: Any, **_kwargs: Any) -> Any:
-        return None
+    from editor_gui.app.settings_pages import SettingsPagesMixin
 
-    stub = _app(
-        _mcp_discovery="all",
-        _mcp_plugin=SimpleNamespace(is_running=False),
-        _render_mcp_status_setting=nothing,
-        _render_mcp_host_setting=nothing,
-        _render_mcp_clients=nothing,
-        _copy_row=nothing,
-        _persist_mcp_fields=nothing,
-        _set_mcp_host=nothing,
-        _mcp_managed_text=lambda: "",
-        _mcp_client_commands=lambda placeholder=False: [],
-    )
-    settings = {s.key: s for s in KnxGuiApp._mcp_settings(stub)}  # type: ignore[arg-type]
+    stub = SettingsPagesMixin()
+    stub._mcp_discovery = "all"  # pyright: ignore[reportPrivateUsage]
+    settings = {s.key: s for s in stub._mcp_settings()}  # pyright: ignore[reportPrivateUsage]
     setting = settings["mcp_tool_discovery"]
     assert setting.get is not None and setting.set is not None
     assert setting.choices is not None

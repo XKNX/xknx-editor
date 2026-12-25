@@ -1201,8 +1201,8 @@ async def test_the_saved_guards_are_in_place_when_the_start_connects(
     settings = {s.key: s for s in window.conn.settings()}
     settings["connect_at_startup"].set(True)
     settings["block_bus_writes"].set(True)
-    window.conn._set_protected("7/ 1/2/3")
-    window.conn._set_timeout("response", 9)
+    settings["protected_group_addresses"].set("7/ 1/2/3")
+    settings["response_timeout"].set(9)
     window.conn.configure(_A, "", False, connection_type=ConnectionType.TUNNELING)
     # The next start begins without them.
     window.service.block_bus_writes = False

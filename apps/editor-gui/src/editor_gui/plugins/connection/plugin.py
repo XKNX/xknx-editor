@@ -30,7 +30,7 @@ from editor_gui.color import color_u32
 from editor_gui.device_info import application_version_text
 from editor_gui.error_text import without_credentials
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
-from editor_gui.plugins.connection import settings_store
+from editor_gui.plugins.connection import bus_settings, settings_store
 from editor_gui.plugins.connection.attempt import ConnectAttempt
 from editor_gui.plugins.connection.busmonitor import (
     BusmonitorConnection,
@@ -3852,11 +3852,13 @@ class ConnectionPlugin(ConnectionSession):
                 lambda: S.SETTING_PROTECTED_GAS,
                 "custom",
                 get=lambda: " ".join(protected_patterns()),
-                set=self._set_protected,
+                set=lambda value: bus_settings.apply_protected(
+                    value, self._log, self._save_current_settings
+                ),
                 hint=lambda: S.SETTING_PROTECTED_GAS_HINT,
                 render=self._render_protected,
                 # An MCP client may add to the list, never take anything out of it.
-                mcp_may_set=_only_adds_protected,
+                mcp_may_set=bus_settings.only_adds_protected,
             ),
             Setting(
                 "use_serial_number",
@@ -3866,17 +3868,20 @@ class ConnectionPlugin(ConnectionSession):
                 set=self._set_use_serial_number,
                 hint=lambda: S.SETTING_USE_SERIAL_NUMBER_HINT,
             ),
-            self._timeout_setting(
+            bus_settings.timeout_setting(
+                self._save_current_settings,
                 "confirmation",
                 lambda: S.SETTING_CONFIRMATION_TIMEOUT,
                 lambda: S.SETTING_CONFIRMATION_TIMEOUT_HINT,
             ),
-            self._timeout_setting(
+            bus_settings.timeout_setting(
+                self._save_current_settings,
                 "acknowledgement",
                 lambda: S.SETTING_ACKNOWLEDGEMENT_TIMEOUT,
                 lambda: S.SETTING_ACKNOWLEDGEMENT_TIMEOUT_HINT,
             ),
-            self._timeout_setting(
+            bus_settings.timeout_setting(
+                self._save_current_settings,
                 "response",
                 lambda: S.SETTING_RESPONSE_TIMEOUT,
                 lambda: S.SETTING_RESPONSE_TIMEOUT_HINT,
@@ -3899,25 +3904,6 @@ class ConnectionPlugin(ConnectionSession):
             self.open_configured_connections(in_settings=True)
         if self._configured_in_settings:
             self._render_configured_dialog()
-
-    def _timeout_setting(
-        self, name: str, label: Callable[[], str], hint: Callable[[], str]
-    ) -> Setting:
-        """A wait of the bus exchanges (``BusTimeouts``) in whole seconds."""
-        return Setting(
-            f"{name}_timeout",
-            label,
-            "int",
-            get=lambda: round(getattr(bus_timeouts(), name)),
-            set=lambda value: self._set_timeout(name, value),
-            bounds=settings_store.TIMEOUT_BOUNDS,
-            hint=hint,
-        )
-
-    def _set_timeout(self, name: str, value: object) -> None:
-        seconds = settings_store.timeout_seconds(value, getattr(bus_timeouts(), name))
-        set_bus_timeouts(replace(bus_timeouts(), **{name: seconds}))
-        self._save_current_settings()
 
     @property
     def _connection_open(self) -> bool:
@@ -4203,19 +4189,11 @@ class ConnectionPlugin(ConnectionSession):
         same_line_if_fits(button_width(S.SETTING_PROTECTED_GAS_APPLY))
         imgui.begin_disabled(bool(error) or patterns == protected_patterns())
         if imgui.button(f"{S.SETTING_PROTECTED_GAS_APPLY}##protected_gas_apply"):
-            self._set_protected(" ".join(patterns))
+            bus_settings.apply_protected(draft, self._log, self._save_current_settings)
             self._protected_draft = None
         imgui.end_disabled()
         if error:
             imgui.text_colored(status_color("error"), error)
-
-    def _set_protected(self, value: object) -> None:
-        """Raises :class:`ValueError` naming the entries that are no group address or group."""
-        patterns = parse_protected(str(value))
-        if patterns != protected_patterns():
-            self._log.info("protected group addresses", patterns=" ".join(patterns))
-        set_protected(patterns)
-        self._save_current_settings()
 
     def _set_block_bus_writes(self, value: object) -> None:
         self._block_bus_writes_setting = bool(value)
@@ -4415,14 +4393,3 @@ def _parses(item: str) -> bool:
     except ValueError:
         return False
     return True
-
-
-def _only_adds_protected(value: object) -> bool:
-    """Whether an MCP client may set Protected Group Addresses to ``value``: only when it keeps
-    every entry (it may add, never take out). A list with an entry that is no group address
-    passes here, so the setting refuses it with the entries named."""
-    try:
-        new = set(parse_protected(str(value)))
-    except ValueError:
-        return True
-    return new >= set(protected_patterns())
