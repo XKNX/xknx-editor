@@ -236,6 +236,27 @@ def test_the_whole_row_takes_the_drop_and_lights_up(user: _User, place: float) -
     assert user.links(*user.objects[:3]) == [[], ["One*"], []]
 
 
+def test_the_second_line_of_a_name_takes_the_drop(
+    user: _User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    long = "Buttons 1/2 beside the door to the garden, " * 4
+    monkeypatch.setattr(
+        group_objects_widgets,
+        "com_object_display_name",
+        lambda co: f"{long}{co.number}",  # pyright: ignore[reportUnknownLambdaType]
+    )
+    user.frames(3)
+    first, second = user.objects[:2]
+    x, top = user.box(first)
+    _, below = user.box(second)
+    assert below - top > 3 * imgui.get_text_line_height()
+    user.carry("One")
+    user.point(x + 80, below - 1.5 * imgui.get_text_line_height())
+    assert user.lit
+    user.let_go()
+    assert user.links(first, second) == [["One*"], []]
+
+
 def test_nothing_is_linked_beside_the_rows(user: _User) -> None:
     user.carry("One")
     area = user.table_window.inner_rect
