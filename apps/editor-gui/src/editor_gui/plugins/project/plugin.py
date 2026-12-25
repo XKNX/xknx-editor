@@ -1,8 +1,4 @@
 import functools
-import secrets
-import tempfile
-import threading
-import zipfile
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -14,7 +10,6 @@ from editor_gui import file_dialogs
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import (
     ComObject,
-    address_order,
     com_object_display_name,
     device_label,
 )
@@ -23,8 +18,6 @@ from editor_gui.device_info import (
     serial_text,
 )
 from editor_gui.dpt_formats import cached_master_formats, cached_master_names
-from editor_gui.languages import product_language
-from editor_gui.memory_read import MemoryReadResult
 from editor_gui.os_open import open_url
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
@@ -40,7 +33,6 @@ from editor_gui.plugins.project.ga_name_template import (
     DEFAULT_GA_NAME_TEMPLATE,
     render_name_template,
 )
-from editor_gui.plugins.project.local_copy import copy_to_read
 from editor_gui.plugins.project.medium_text import medium_error_text
 from editor_gui.plugins.project.object_linking import link_object_pairs, sending_first
 from editor_gui.plugins.project.operation_text import scope_label
@@ -57,12 +49,7 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
     operation_progress,
 )
-from editor_gui.plugins.project.project_diff import (
-    DiffCanceled,
-    DiffJob,
-    DiffOutcome,
-    DiffResult,
-)
+from editor_gui.plugins.project.project_file_diff import start_project_diff
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
@@ -137,8 +124,6 @@ from editor_gui.widgets.icons import (
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
-from xknxeditor.prod.baggage import Baggages
-from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
@@ -149,17 +134,6 @@ from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.core.whole_file import write_whole
-from xknxeditor.vendor.siemens_generic import (
-    GenericView,
-    Sources,
-    is_xml_baggage,
-)
-from xknxeditor.vendor.siemens_generic import (
-    find_sources as find_generic_sources,
-)
-from xknxeditor.vendor.siemens_generic import (
-    read_view as read_generic_view,
-)
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -181,7 +155,6 @@ if TYPE_CHECKING:
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
-    from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.ui import UiButton
     from xknxeditor.proj.core.service import SpaceInfo
 
@@ -279,14 +252,13 @@ class ProjectPlugin:
         self._button_runner = ButtonRunner(api.project, Logger(api.log, "project"))
         # The unqueued bus operation the Operations panel was last brought to the front for.
         self._shown_bus_operation: tuple[str, str] | None = None
-        self._baggages: dict[tuple[str, str], Baggages] = {}
 
         assert api.operations is not None
         self.operations = api.operations
         self.operations.running_script = self._button_runner.running_on
         self.operations.ask_certificate = self._ask_certificate
         self.operations.on_eval_done = self._on_eval_done
-        self.operations.comparison_view = self.generic_plugin_view
+        self.operations.comparison_view = api.generic_views.view
         self.generic_plugin_memory_result = self.operations.generic_plugin_memory_result
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self.operations.program_queue.active,
@@ -553,23 +525,15 @@ class ProjectPlugin:
         )
         self._smarttouch_panel = SmartTouchPanel()
         self._generic_plugin_panel = GenericPluginPanel(
-            self.generic_plugin_view,
-            self.generic_plugin_compare_candidates,
+            api.generic_views.view,
+            api.generic_views.candidates,
             _read_memory=lambda device: self.operations.queue_plugin_memory_read(
                 device.node_id
             ),
             _memory_operation=self.operations.generic_plugin_memory_operation,
             _generation=lambda: self._api.project.generation,
         )
-        # Generic Plug-in sources per application id and views per device, see
-        # generic_plugin_view.
-        self._generic_sources: dict[tuple[int, str, tuple[str, ...]], Sources] = {}
-        self._generic_views: dict[
-            tuple[int, bool], tuple[Device, MemoryReadResult | None, GenericView | None]
-        ] = {}
-        self._generic_candidates: dict[int, list[Device]] = {}
-        self._generic_cache_stamp: tuple[int, int, int, str, int] | None = None
-        api.project.subscribe("closing", self._release_project)
+        api.project.subscribe("closing", self._memory_preview.release)
         # Pending triton LCD ".prj" import: the open dialog and the device it was started for.
         self._triton_prj_dialog: file_dialogs.OpenFileDialog | None = None
         self._triton_prj_device: Device | None = None
@@ -791,7 +755,7 @@ class ProjectPlugin:
             get_group_addresses=lambda: api.project.group_addresses,
             get_group_address_style=lambda: api.project.group_address_style,
             on_shift_group_addresses=self.tools_shift_group_addresses,
-            on_diff_projects=self.start_project_diff,
+            on_diff_projects=functools.partial(start_project_diff, api),
             compare=self._compare_panel,
             get_project_generation=lambda: api.project.generation,
             on_extended_copy_preview=self._on_extended_copy_preview,
@@ -1796,188 +1760,7 @@ class ProjectPlugin:
         )
 
     def _has_plugin_comparison(self, device: "Device") -> bool:
-        return self.generic_plugin_view(device) is not None
-
-    def generic_plugin_view(
-        self, device: "Device", show_unfitted: bool = False
-    ) -> GenericView | None:
-        """Cached settings and memory comparison, including unrecognised configurations."""
-        language = self._sync_generic_cache()
-        memory = self.operations.generic_plugin_memory_result(device)
-        key = (device.node_id, show_unfitted)
-        cached = self._generic_views.get(key)
-        if cached is not None and cached[0] is device and cached[1] is memory:
-            return cached[2]
-        view = self._build_generic_plugin_view(device, show_unfitted, language, memory)
-        self._generic_views[key] = (device, memory, view)
-        return view
-
-    def _release_project(self) -> None:
-        """Free what was kept of the project that closes: its devices, with their applications,
-        and the help and pictures of its products."""
-        self._generic_sources.clear()
-        self._generic_views.clear()
-        self._generic_candidates.clear()
-        self._baggages.clear()
-        self._memory_preview.release()
-
-    def _sync_generic_cache(self) -> str:
-        language = product_language()
-        stamp = (
-            self._api.project.generation,
-            self._api.project.revision,
-            self._api.catalog.generation,
-            language,
-            self.operations.generic_memory_revision,
-        )
-        if stamp != self._generic_cache_stamp:
-            previous = self._generic_cache_stamp
-            if previous is None or (stamp[0], stamp[2]) != (previous[0], previous[2]):
-                self._generic_sources.clear()
-            self._generic_cache_stamp = stamp
-            self._generic_views.clear()
-            self._generic_candidates.clear()
-        return language
-
-    def _build_generic_plugin_view(
-        self,
-        device: "Device",
-        show_unfitted: bool,
-        language: str,
-        memory: MemoryReadResult | None,
-    ) -> GenericView | None:
-        if device.app is None:
-            return None
-        static = getattr(device.app.program, "static", None)
-        extension = getattr(static, "extension", None)
-        # Every baggage: the XML ones hold the description, the plug-in's setup names its
-        # version.
-        baggage_ids: list[str] = []
-        for b in cast("list[Any]", getattr(extension, "baggage", None) or []):
-            ref_id = str(getattr(b, "ref_id", None) or "")
-            if ref_id:
-                baggage_ids.append(ref_id)
-        blobs: list[bytes] = []
-        for entry in cast("list[Any]", getattr(device, "binary_data", None) or []):
-            data = getattr(entry, "data", None)
-            if data:
-                blobs.append(bytes(cast("bytes", data)))
-        if not any(is_xml_baggage(i) for i in baggage_ids) or not blobs:
-            return None
-        if memory is not None:
-            blobs = [
-                bytes(entry.data)
-                for entry in device.binary_data
-                if entry.name == "BLOB_STRING"
-            ]
-            if len(blobs) != 1:
-                return None
-        sources = self._generic_plugin_sources(device, baggage_ids)
-        view: GenericView | None = None
-        if sources is not None:
-            info = self._api.project.get_device_info(device.node_id)
-            order = str(getattr(info, "order_number", "") or "") if info else ""
-            globals_ = {"DeviceOrderNumber": order} if order else {}
-            for blob in blobs:
-                try:
-                    view = read_generic_view(
-                        sources, blob, language, globals_, show_unfitted
-                    )
-                    if view is not None and memory is not None:
-                        from xknxeditor.vendor.siemens_generic import (
-                            build_view,
-                            parse_settings,
-                            pick_language,
-                        )
-                        from xknxeditor.vendor.siemens_generic.recover import (
-                            memory_location,
-                            stored_image,
-                        )
-
-                        settings = parse_settings(blob)
-                        assert settings is not None
-                        location = memory_location(sources.description)
-                        if (
-                            memory.request.address,
-                            memory.request.object_index is not None,
-                        ) != (location.address, location.relative):
-                            raise ValueError(
-                                "Device memory no longer matches this layout"
-                            )
-                        view = build_view(
-                            sources.description,
-                            replace(
-                                settings,
-                                memory_image=stored_image(
-                                    sources.description, memory.data
-                                ),
-                                memory_mask=None,
-                                last_download="",
-                            ),
-                            pick_language(sources.translations, language),
-                            globals_,
-                            show_unfitted,
-                        )
-                except Exception as exc:  # a damaged blob must not break the tab bar
-                    self._tell(
-                        "generic plug-in settings unreadable",
-                        S.PLUGIN_SETTINGS_UNREADABLE.format(
-                            device=device_label(device)
-                        ),
-                        error=str(exc),
-                    )
-                    view = None
-                if view is not None:
-                    break
-        return view
-
-    def generic_plugin_compare_candidates(self, device: "Device") -> list["Device"]:
-        """The other devices of the project with the same application as ``device`` whose
-        Generic Plug-in settings can be shown, in address order: the devices its settings can be
-        compared with."""
-        self._sync_generic_cache()
-        cached = self._generic_candidates.get(device.node_id)
-        if cached is not None:
-            return cached
-        if device.app is None:
-            self._generic_candidates[device.node_id] = []
-            return []
-        app_id = device.app.id
-        out = [
-            other
-            for other in self._api.project.devices
-            if other.node_id != device.node_id
-            and other.app is not None
-            and other.app.id == app_id
-            and self.generic_plugin_view(other) is not None
-        ]
-        candidates = sorted(out, key=lambda d: address_order(d.individual_address))
-        self._generic_candidates[device.node_id] = candidates
-        return candidates
-
-    def _generic_plugin_sources(
-        self, device: "Device", baggage_ids: list[str]
-    ) -> Sources | None:
-        if device.plugin_baggage is not None:
-            key = (
-                id(device.plugin_baggage),
-                device.app.id if device.app else "",
-                tuple(baggage_ids),
-            )
-            if key not in self._generic_sources:
-                found = find_generic_sources(baggage_ids, device.plugin_baggage)
-                if found is not None:
-                    self._generic_sources[key] = found
-            return self._generic_sources.get(key)
-        baggages = self._device_baggages(device)
-        app_id = device.app.id if device.app is not None else ""
-        key = (id(baggages), app_id, tuple(baggage_ids))
-        if key in self._generic_sources and baggages is not None:
-            return self._generic_sources[key]
-        sources = find_generic_sources(baggage_ids, baggages.file) if baggages else None
-        if sources is not None:
-            self._generic_sources[key] = sources
-        return sources
+        return self._api.generic_views.view(device) is not None
 
     def _detect_triton_type(self, device: "Device") -> str | None:
         """The auto-detected triton LCD display type as its enum value string, or None."""
@@ -3123,153 +2906,6 @@ class ProjectPlugin:
         )
         return changed, errors
 
-    def start_project_diff(
-        self, other_path: str, password: str | None = None
-    ) -> DiffJob:
-        """Start comparing the open project with the project at ``other_path`` on a worker
-        thread (see ``tools_diff_projects``). Called on the UI thread; the job tells how far it
-        is, can be canceled and ends with the outcome."""
-        job = DiffJob()
-        current = (self._api.project.working_path, self._api.project.project_password)
-
-        def run() -> None:
-            try:
-                outcome = self.tools_diff_projects(other_path, password, job, current)
-            except BaseException as e:
-                outcome = DiffOutcome(None, f"{type(e).__name__}: {e}")
-            job.future.set_result(outcome)
-
-        threading.Thread(target=run, name="project-diff", daemon=True).start()
-        return job
-
-    def tools_diff_projects(
-        self,
-        other_path: str,
-        password: str | None = None,
-        job: DiffJob | None = None,
-        current: tuple[Path | None, str | None] | None = None,
-    ) -> DiffOutcome:
-        """Compare the open project against the project at ``other_path`` (.xknx or .knxproj),
-        opened with ``password`` when it is protected; ``job`` follows its progress and can
-        cancel it. ``current`` is the open project's file and password, read on the UI thread for
-        a comparison on another one.
-
-        On failure the outcome has no result but the message to show, and ``needs_password`` when
-        the other project needs a (different) password. The other project is read from
-        a copy and the open one on an engine of its own, so both stay as they are."""
-        from xknxproject.exceptions import InvalidPasswordException
-
-        from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
-
-        if current is None:
-            current = (
-                self._api.project.working_path,
-                self._api.project.project_password,
-            )
-        try:
-            result = self._compare_with_file(other_path, password, job, current)
-        except DiffCanceled:
-            return DiffOutcome(None, canceled=True)
-        except (
-            InvalidPasswordException,
-            InvalidProjectPassword,
-            ProjectPasswordRequired,
-        ):
-            error = S.TOOLS_DIFF_WRONG_PASSWORD if password else ""
-            return DiffOutcome(None, error, needs_password=True)
-        except Exception as e:
-            self._api.log.warning(
-                "project diff failed",
-                plugin="project",
-                shown=True,  # in the window of the comparison
-                error=f"{type(e).__name__}: {e}",
-            )
-            return DiffOutcome(None, str(e))
-        return DiffOutcome(result)
-
-    def _compare_with_file(
-        self,
-        path: str,
-        password: str | None,
-        job: DiffJob | None,
-        current: tuple[Path | None, str | None],
-    ) -> DiffResult:
-        """Open a project file and compare the open project (its file ``current[0]``, opened
-        with ``current[1]``) with it (a .xknx is copied first, a .knxproj converted, the project of
-        a backup .zip read out). ``password`` opens a password-protected project or archive."""
-        from editor_gui.plugins.backups.store import extract_project
-        from xknxeditor.proj import ProjectService as CoreProjectService
-        from xknxeditor.proj import import_knxproj
-
-        working, own_password = current
-        if working is None:
-            raise ValueError("no project is open")
-        src = Path(path)
-
-        def check_canceled() -> None:
-            if job is not None and job.cancel_requested:
-                raise DiffCanceled
-
-        tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
-        try:
-            xknx_path = Path(tmpdir.name) / "other.xknx"
-            if src.suffix.lower() == ".xknx":
-                # Named like the file, as messages about it name its path.
-                xknx_path = Path(tmpdir.name) / src.name
-                copy_to_read(
-                    src,
-                    xknx_path,
-                    network=self._api.project.is_on_network_drive(src),
-                    check=check_canceled,
-                )
-            elif src.suffix.lower() == ".zip":
-                extract_project(src, xknx_path)
-            else:
-                # The temporary conversion is protected like any project: with the archive's
-                # password, else (KNX Secure data in an unprotected archive) a throwaway one.
-                password = password or secrets.token_urlsafe(16)
-                import_knxproj(
-                    src, xknx_path, password=password, project_password=password
-                )
-            svc = CoreProjectService()
-            pid = svc.open(xknx_path, password)
-            try:
-                mine = CoreProjectService()
-                mine_pid = mine.open(working, own_password)
-                try:
-                    return self._api.project.compare_projects(
-                        mine,
-                        mine_pid,
-                        svc,
-                        pid,
-                        src.stem,
-                        resolve_app=self._resolve_on_ui,
-                        progress=job.progress if job is not None else None,
-                        canceled=(lambda: job.cancel_requested)
-                        if job is not None
-                        else (lambda: False),
-                    )
-                finally:
-                    mine.close(mine_pid)
-            finally:
-                svc.close(pid)
-        finally:
-            tmpdir.cleanup()
-
-    def _resolve_on_ui(
-        self, program_ref: str | None, application_ref: str | None
-    ) -> "Application | None":
-        """A device's application, looked up on the UI thread (the catalog serves another
-        thread only while the UI does not use it) and waited for."""
-        main_thread = self._api.main_thread
-
-        def resolve() -> "Application | None":
-            return self._api.project.resolve_application(program_ref, application_ref)
-
-        if main_thread is None:
-            return resolve()
-        return main_thread.submit(resolve).result()
-
     def _help_text(self, device: "Device", context: str) -> str | None:
         """A help page from the ContextHelpFile baggage of the device's source .knxprod."""
         if device.app is None or (facts := device.app.available_facts()) is None:
@@ -3277,7 +2913,7 @@ class ProjectPlugin:
         help_file = facts.context_help_file
         if not help_file:
             return None
-        baggages = self._device_baggages(device)
+        baggages = self._api.generic_views.device_baggages(device)
         return baggages.help_text(help_file, context) if baggages else None
 
     def _icon(self, device: "Device", name: str) -> Icon | None:
@@ -3288,7 +2924,11 @@ class ProjectPlugin:
         if not icon_file:
             return None
         key = f"{device.app.id}|{name}"
-        baggages = self._device_baggages(device) if not has_icon(key) else None
+        baggages = (
+            self._api.generic_views.device_baggages(device)
+            if not has_icon(key)
+            else None
+        )
         return load_icon(key, baggages.icon(icon_file, name) if baggages else None)
 
     def _picture(self, device: "Device", ref_id: str) -> Picture | None:
@@ -3296,30 +2936,12 @@ class ProjectPlugin:
         if device.app is None:
             return None
         key = f"{device.app.id}|{ref_id}"
-        baggages = self._device_baggages(device) if not has_picture(key) else None
+        baggages = (
+            self._api.generic_views.device_baggages(device)
+            if not has_picture(key)
+            else None
+        )
         return load_picture(key, baggages.file(ref_id) if baggages else None)
-
-    def _device_baggages(self, device: "Device") -> Baggages | None:
-        info = self._api.project.get_device_info(device.node_id)
-        if info is None or info.hardware2program_ref_id is None:
-            return None
-        source = self._api.catalog.get_program_source(info.hardware2program_ref_id)
-        if source is None:
-            return None
-        baggages = self._baggages.get(source)
-        if baggages is None:
-            try:
-                baggages = Baggages.from_archive(*source)
-            except (OSError, ArchiveError, zipfile.BadZipFile) as exc:
-                self._tell(
-                    "help unavailable",
-                    S.PRODUCT_HELP_UNAVAILABLE.format(device=device_label(device)),
-                    source=source[0],
-                    error=str(exc),
-                )
-                baggages = Baggages({})
-            self._baggages[source] = baggages
-        return baggages
 
     def handle_param_change(
         self,
