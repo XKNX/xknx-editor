@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.proj import ProjectWriteError
 
 API_VERSION = 1
 
@@ -27,6 +28,8 @@ class PluginAPI:
     # Why something was refused or failed, shown by the app as a toast that stands out and stays
     # longer (see :meth:`tell_refused`).
     warn: Callable[[str], None] | None = None
+    # Tells why a change could not be written to the project file, as for an edit.
+    not_saved: Callable[["ProjectWriteError"], None] | None = None
     # Marshals a callable onto the imgui/UI thread (drained each frame). Used to apply project edits
     # from background threads (e.g. async programming callbacks). Optional so tests can omit a UI.
     main_thread: "MainThreadExecutor | None" = None

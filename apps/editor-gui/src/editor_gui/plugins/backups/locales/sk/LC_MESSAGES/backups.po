@@ -252,3 +252,9 @@ msgstr "Automatická záloha sa vytvorí, len ak sa projekt od svojej najnovšej
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Zálohy, ktoré vytvoríte sami, sa nikdy neodstraňujú automaticky"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Záloha projektu {project} nebola v priečinku záloh {folder} vytvorená: {error}\nUistite sa, že je priečinok dostupný, alebo v nastaveniach vyberte iný."
+
+msgid "Writing the backup took too long"
+msgstr "Zápis zálohy trval príliš dlho"

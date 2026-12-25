@@ -43,6 +43,7 @@ from editor_gui.plugins.project.ui.group_addresses import (
     address_groups,
     group_text,
 )
+from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
 from editor_gui.plugins.project.ui.paste_special import (
     MenuGroups,
@@ -229,6 +230,7 @@ class SpacesPanel:
         reading: Reading = never_busy,
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
         suggestions: FunctionSuggestions | None = None,
+        light: LightFromObjects | None = None,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -242,7 +244,8 @@ class SpacesPanel:
         pasted without its links ("": with them). In another ``get_session`` nothing of the
         project before stays selected. ``get_loaded_key_ids`` gives the devices (ids) that hold a
         KNX Secure key of the project, which the question before deleting one mentions.
-        ``suggestions`` is the dialog of "Suggest Functions…". ``take_requested`` gives, once, the
+        ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Light from Group
+        Objects…". ``take_requested`` gives, once, the
         building part ("space") or function another view asked to show here (kind, id)."""
         self._take_requested = take_requested
         # What was asked for, until it is drawn: scrolled to, with the building parts it is in
@@ -250,6 +253,7 @@ class SpacesPanel:
         self._reveal: tuple[str, int] | None = None
         self._reveal_in: set[int] = set()
         self._suggestions = suggestions
+        self._light = light
         self._session = SessionWatch(get_session)
         self._reading = reading
         # Whether ``_frame`` is the project's data, not the placeholder of a busy project.
@@ -348,6 +352,8 @@ class SpacesPanel:
         self._config_dialog.cancel()
         if self._suggestions is not None:
             self._suggestions.forget_project()
+        if self._light is not None:
+            self._light.forget_project()
         if self._paste_dialog is not None:
             self._paste_dialog.cancel()
         self._pending_popup_id = None
@@ -436,6 +442,8 @@ class SpacesPanel:
         self._adder.render()
         if self._suggestions is not None:
             self._suggestions.render(self._all_spaces(), self._frame_is_real)
+        if self._light is not None:
+            self._light.render(self._all_spaces(), self._frame_is_real)
         self._render_delete_device_confirm()
         if self._paste_dialog is not None:
             self._paste_dialog.render()
@@ -914,6 +922,14 @@ class SpacesPanel:
             and imgui.menu_item(S.SPACES_ADD_FUNCTIONS, "", False)[0]
         ):
             self._start_add_functions(space)
+        if self._light is not None:
+            tree = self._get_ga_range_tree() if self._get_ga_range_tree else []
+            groups = address_groups(tree, self._group_style())
+            if add_menu_item(
+                S.LIGHT_FROM_OBJECTS,
+                "" if groups else S.LIGHT_FROM_OBJECTS_NO_GROUP,
+            ):
+                self._light.open(space.id)
         imgui.end_menu()
 
     def _report(self, reason: str | None) -> None:

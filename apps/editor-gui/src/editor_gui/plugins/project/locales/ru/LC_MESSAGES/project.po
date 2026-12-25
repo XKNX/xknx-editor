@@ -6480,3 +6480,141 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "Пропущен {count} групповой объект, так как его флаг заблокирован."
 msgstr[1] "Пропущено {count} групповых объекта, так как их флаг заблокирован."
 msgstr[2] "Пропущено {count} групповых объектов, так как их флаг заблокирован."
+
+msgid "Light from Group Objects…"
+msgstr "Светильник из групповых объектов…"
+
+msgid "Light from Group Objects"
+msgstr "Светильник из групповых объектов"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Выберите групповые объекты актуатора и кнопок. Ниже показано, что будет создано."
+
+msgid "Add a group for the group addresses first."
+msgstr "Сначала добавьте группу для групповых адресов."
+
+msgid "Group for New Addresses"
+msgstr "Группа для новых адресов"
+
+msgid "Name of the State Address"
+msgstr "Имя адреса состояния"
+
+msgid "Filter group objects…"
+msgstr "Фильтр групповых объектов…"
+
+msgid "Chosen Group Objects"
+msgstr "Выбранные групповые объекты"
+
+msgid "No group object is chosen yet."
+msgstr "Групповые объекты ещё не выбраны."
+
+msgid "Used For"
+msgstr "Назначение"
+
+msgid "Reason"
+msgstr "Причина"
+
+msgid "(choose)"
+msgstr "(выберите)"
+
+msgid "New"
+msgstr "Новый"
+
+msgid "Already there"
+msgstr "Уже есть"
+
+msgid "{address} (new link)"
+msgstr "{address} (новая связь)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (уже связан)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (теперь отправляет на этот адрес)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Проект изменился. Прежде чем продолжить, проверьте, что будет создано."
+
+msgid "Switching"
+msgstr "Переключение"
+
+msgid "State"
+msgstr "Состояние"
+
+msgid "Chosen by you"
+msgstr "Выбрано вами"
+
+msgid "Data type of a state"
+msgstr "Тип данных состояния"
+
+msgid "Receives the command, on an actuator"
+msgstr "Актуатор: принимает команду"
+
+msgid "Tells the state, on an actuator"
+msgstr "Актуатор: сообщает состояние"
+
+msgid "Sends the command, on a push button"
+msgstr "Кнопка: отправляет команду"
+
+msgid "Shows the state, on a push button"
+msgstr "Кнопка: показывает состояние"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Выберите назначение: по флагам и типу данных не видно, для переключения он или для состояния."
+
+msgid "Not a group object of one bit."
+msgstr "Это не однобитный групповой объект."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "С такими флагами объект не может ни отправлять, ни принимать."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Подходят несколько групповых адресов: выберите один."
+
+msgid "The group address is in a function already."
+msgstr "Групповой адрес уже входит в функцию."
+
+msgid "The project has a group address of this name already."
+msgstr "В проекте уже есть групповой адрес с таким именем."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Сейчас объект отправляет на другой групповой адрес, а после этого будет только принимать с него."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Объект останется связан и с другими групповыми адресами."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Центральный групповой адрес или адрес, переключающий много объектов: для этого светильника не используется."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Тип данных группового адреса не подходит: для этого светильника не используется."
+
+msgid "Switching and state have the same group address."
+msgstr "У переключения и состояния один и тот же групповой адрес."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Несколько групповых объектов сообщали бы состояние на один групповой адрес."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "С этим групповым адресом связаны и другие групповые объекты: проверьте, что это адрес состояния."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Тип данных объекта отличается от типа данных группового адреса."
+
+msgid "No group object for switching is chosen."
+msgstr "Не выбран групповой объект для переключения."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Не выбран переключаемый групповой объект, например объект актуатора."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Не выбран групповой объект, отправляющий команду, например объект кнопки."
+
+msgid "No group object for the state is chosen."
+msgstr "Не выбран групповой объект для состояния."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Не выбран групповой объект, сообщающий состояние, например объект актуатора."
+
+msgid "{name} Status"
+msgstr "{name} состояние"

@@ -190,10 +190,10 @@ from xknxeditor.proj.core.function_detect import (
     parse_dpt,
 )
 from xknxeditor.proj.core.function_preview import (
-    ChosenObject,
     FunctionPreview,
+    FunctionRequest,
     KnownAddress,
-    default_state_name,
+    new_state_name,
     preview_function,
 )
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
@@ -3235,12 +3235,36 @@ class ProjectService:
         known = {
             name for name, _dpt in FUNCTION_POINTS.get(candidate.function_type, ())
         }
+        return self.create_function_with_group_addresses(
+            project_id,
+            candidate.space_id,
+            candidate.function_type,
+            candidate.name,
+            [
+                (ga_id, role if role in known else "")
+                for ga_id, role in zip(
+                    candidate.group_address_ids, candidate.roles, strict=True
+                )
+            ],
+        )
+
+    def create_function_with_group_addresses(
+        self,
+        project_id: str,
+        space_id: int,
+        function_type: str,
+        name: str,
+        group_addresses: Sequence[tuple[int, str]],
+    ) -> int:
+        """Create a building function with its ``group_addresses`` (ids and roles) as one undoable
+        step; its id."""
+        state = self._state(project_id)
         event = CreateFunctionWithGroupAddresses(
-            space_id=candidate.space_id,
-            function_type=candidate.function_type,
-            name=candidate.name,
-            group_address_ids=list(candidate.group_address_ids),
-            roles=[role if role in known else "" for role in candidate.roles],
+            space_id=space_id,
+            function_type=function_type,
+            name=name,
+            group_address_ids=[ga_id for ga_id, _role in group_addresses],
+            roles=[role for _ga_id, role in group_addresses],
         )
         state.store.append(event)
         assert event.function_id is not None
@@ -3250,19 +3274,13 @@ class ProjectService:
         self,
         project_id: str,
         installation: int,
-        function_type: str,
-        chosen: Sequence[ChosenObject],
+        request: FunctionRequest,
         *,
-        space_id: int,
-        group_range_id: int,
-        name: str,
-        state_name: str = "",
         read_facts: Callable[[int], Mapping[int, GroupObjectFacts]] | None = None,
         read_channels: Callable[[int], Mapping[int, str]] | None = None,
     ) -> FunctionPreview:
-        """What the building function ``name`` in the space ``space_id`` for the ``chosen`` group
-        objects would be: its group addresses, new ones in the group ``group_range_id``, the links
-        and what stands in the way (see :mod:`.function_preview`). Changes nothing.
+        """What the building function of ``request`` would be: its group addresses, the links and
+        what stands in the way (see :mod:`.function_preview`). Changes nothing.
 
         ``read_facts`` and ``read_channels`` give what the application of a device (by id) says
         about its group objects, by their id, for what the project does not store. Raises
@@ -3273,12 +3291,12 @@ class ProjectService:
         session = state.session
         inst = self._installation(state, installation)
         style = self._style(state)
-        space = session.get(Space, space_id)
+        space = session.get(Space, request.space_id)
         if space is None or space.installation_id != inst.id:
-            raise KeyError(f"No space with id {space_id}")
-        group = session.get(GroupRange, group_range_id)
+            raise KeyError(f"No space with id {request.space_id}")
+        group = session.get(GroupRange, request.group_range_id)
         if group is None or group.installation_id != inst.id:
-            raise KeyError(f"No group range with id {group_range_id}")
+            raise KeyError(f"No group range with id {request.group_range_id}")
         if style is not GroupAddressStyle.FREE:
             start, end, _name = ranges_for(group.range_end, style)[-1]
             # An imported first group may start at 0 instead of 1.
@@ -3313,7 +3331,7 @@ class ProjectService:
 
         devices: dict[int, Device] = {}
         linked: dict[int, GroupAddress] = {}
-        for wanted in chosen:
+        for wanted in request.chosen:
             row = session.get(ComObject, wanted.com_object_id)
             if row is None:
                 raise KeyError(f"No group object with id {wanted.com_object_id}")
@@ -3345,7 +3363,7 @@ class ProjectService:
             .order_by(FunctionGroupAddress.id.desc())
         }
 
-        chosen_ids = {wanted.com_object_id for wanted in chosen}
+        chosen_ids = {wanted.com_object_id for wanted in request.chosen}
 
         def known_address(ga: GroupAddress) -> KnownAddress:
             found = [
@@ -3382,8 +3400,6 @@ class ProjectService:
                 others=any(object_id not in chosen_ids for object_id, _obj in found),
             )
 
-        name = name.strip()
-        state_name = state_name.strip() or default_state_name(name)
         used = state.used_addresses.get(
             inst.id, lambda: self.used_group_addresses(project_id, installation)
         )
@@ -3393,16 +3409,13 @@ class ProjectService:
             .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
             .filter(
                 GroupRange.installation_id == inst.id,
-                GroupAddress.name.in_((name, state_name)),
+                GroupAddress.name.in_((request.name.strip(), new_state_name(request))),
             )
             .order_by(GroupAddress.address)
         ):
             names[ga_name] = (*names.get(ga_name, ()), ga_id)
         preview = preview_function(
-            function_type,
-            name,
-            state_name,
-            chosen,
+            request,
             objects,
             {ga.id: known_address(ga) for ga in linked.values()},
             itertools.islice(
@@ -3411,7 +3424,7 @@ class ProjectService:
                     for address in range(max(1, group.range_start), group.range_end + 1)
                     if address not in used
                 ),
-                len(FUNCTION_POINTS.get(function_type, ())),
+                len(FUNCTION_POINTS.get(request.function_type, ())),
             ),
             sizes={
                 object_id: known.object_size
@@ -3428,9 +3441,7 @@ class ProjectService:
                 else a
                 for a in preview.addresses
             ),
-            space_id=space_id,
             space_name=space.name,
-            group_range_id=group_range_id,
         )
 
     # --- building spaces (location tree) ----------------------------------

@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.strings import S
 
 # How many show at once (the newest), and how wide a line of one gets before it wraps.
 _SHOWN = 5
@@ -35,10 +36,13 @@ def log_toast(
 ) -> str | None:
     """The toast text of a log record, None when it gets none: below a warning, or shown where
     the user sees it anyway (``shown``: in a dialog, or in the history of the operations as a
-    failed programming)."""
+    failed programming). ``failed_task`` in the record is what the user asked for, as the toast
+    shown meanwhile had it."""
     if level not in ("warning", "error", "critical") or payload.get("shown"):
         return None
     detail = payload.get("error") or ""
+    if task := payload.get("failed_task"):
+        return S.TASK_FAILED.format(task=task.rstrip("…"), error=detail)
     return f"[{plugin}] {event}" + (f": {detail}" if detail else "")
 
 

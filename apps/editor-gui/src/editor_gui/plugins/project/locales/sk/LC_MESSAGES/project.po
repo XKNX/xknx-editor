@@ -6506,3 +6506,141 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} skupinový objekt bol vynechaný, pretože jeho príznak je zamknutý."
 msgstr[1] "{count} skupinové objekty boli vynechané, pretože ich príznak je zamknutý."
 msgstr[2] "{count} skupinových objektov bolo vynechaných, pretože ich príznak je zamknutý."
+
+msgid "Light from Group Objects…"
+msgstr "Svetlo zo skupinových objektov…"
+
+msgid "Light from Group Objects"
+msgstr "Svetlo zo skupinových objektov"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Vyberte skupinové objekty akčného člena a tlačidiel. Čo sa vytvorí, je zobrazené nižšie."
+
+msgid "Add a group for the group addresses first."
+msgstr "Najprv pridajte skupinu pre skupinové adresy."
+
+msgid "Group for New Addresses"
+msgstr "Skupina pre nové adresy"
+
+msgid "Name of the State Address"
+msgstr "Názov adresy stavu"
+
+msgid "Filter group objects…"
+msgstr "Filtrovať skupinové objekty…"
+
+msgid "Chosen Group Objects"
+msgstr "Vybrané skupinové objekty"
+
+msgid "No group object is chosen yet."
+msgstr "Zatiaľ nie je vybraný žiadny skupinový objekt."
+
+msgid "Used For"
+msgstr "Použitie"
+
+msgid "Reason"
+msgstr "Dôvod"
+
+msgid "(choose)"
+msgstr "(vyberte)"
+
+msgid "New"
+msgstr "Nová"
+
+msgid "Already there"
+msgstr "Už existuje"
+
+msgid "{address} (new link)"
+msgstr "{address} (nové prepojenie)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (už prepojené)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (odteraz na ňu vysiela)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Projekt sa zmenil. Skôr než budete pokračovať, skontrolujte, čo sa vytvorí."
+
+msgid "Switching"
+msgstr "Spínanie"
+
+msgid "State"
+msgstr "Stav"
+
+msgid "Chosen by you"
+msgstr "Vaša voľba"
+
+msgid "Data type of a state"
+msgstr "Dátový typ stavu"
+
+msgid "Receives the command, on an actuator"
+msgstr "Prijíma príkaz (akčný člen)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Hlási stav (akčný člen)"
+
+msgid "Sends the command, on a push button"
+msgstr "Odosiela príkaz (tlačidlo)"
+
+msgid "Shows the state, on a push button"
+msgstr "Zobrazuje stav (tlačidlo)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Vyberte použitie: z príznakov a dátového typu nie je zrejmé, či slúži na spínanie, alebo pre stav."
+
+msgid "Not a group object of one bit."
+msgstr "Nie je to 1-bitový skupinový objekt."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Príznaky mu neumožňujú vysielať ani prijímať."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Vyhovuje viacero skupinových adries: vyberte jednu."
+
+msgid "The group address is in a function already."
+msgstr "Skupinová adresa už je v niektorej funkcii."
+
+msgid "The project has a group address of this name already."
+msgstr "Projekt už má skupinovú adresu s týmto názvom."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Teraz vysiela na inú skupinovú adresu a z nej by potom už len prijímal."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Zostane prepojený aj s inými skupinovými adresami."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Centrálna skupinová adresa alebo adresa, ktorá spína mnoho spotrebičov: pre toto svetlo sa nepoužije."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Dátový typ skupinovej adresy nevyhovuje: adresa sa pre toto svetlo nepoužije."
+
+msgid "Switching and state have the same group address."
+msgstr "Spínanie a stav majú rovnakú skupinovú adresu."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Na jednej skupinovej adrese by stav hlásil viac než jeden skupinový objekt."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "S touto skupinovou adresou sú prepojené aj iné skupinové objekty: skontrolujte, či je to adresa pre stav."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Jeho dátový typ sa líši od dátového typu skupinovej adresy."
+
+msgid "No group object for switching is chosen."
+msgstr "Nie je vybraný žiadny skupinový objekt pre spínanie."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Nie je vybraný žiadny spínaný skupinový objekt, napr. objekt akčného člena."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Nie je vybraný žiadny skupinový objekt, ktorý odosiela príkaz, napr. objekt tlačidla."
+
+msgid "No group object for the state is chosen."
+msgstr "Nie je vybraný žiadny skupinový objekt pre stav."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Nie je vybraný žiadny skupinový objekt, ktorý hlási stav, napr. objekt akčného člena."
+
+msgid "{name} Status"
+msgstr "{name} stav"

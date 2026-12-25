@@ -252,3 +252,9 @@ msgstr "Автоматическая резервная копия создаё�
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Созданные вами резервные копии никогда не удаляются автоматически"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Резервная копия {project} не создана в папке резервных копий {folder}: {error}\nУбедитесь, что папка доступна, или выберите другую в настройках."
+
+msgid "Writing the backup took too long"
+msgstr "Запись резервной копии заняла слишком много времени"

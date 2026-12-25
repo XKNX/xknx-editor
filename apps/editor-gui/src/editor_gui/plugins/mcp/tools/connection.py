@@ -600,7 +600,7 @@ def start_connect(
 def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
     state = ctx.api.connection.wait_for_connect(timeout)
     if state != ConnectionState.CONNECTED:
-        reason = ctx.run_on_ui(lambda: ctx.connection_plugin.connect_error)
+        reason = ctx.run_on_ui(lambda: ctx.connection.connect_error)
         raise ToolError(
             f"connect failed (state: {state.value})" + (f": {reason}" if reason else "")
         )
@@ -614,7 +614,7 @@ def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
-    conn = ctx.connection_plugin
+    conn = ctx.connection
     service = ctx.api.connection
 
     def _ensure_connected() -> None:
@@ -821,7 +821,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _status() -> dict[str, Any]:
         from xknx.knxip.knxip_enum import KNXMedium
 
-        from editor_gui.plugins.connection.plugin import (
+        from editor_gui.plugins.connection.controller import (
             connection_type_name,
             gateway_services,
         )
@@ -912,7 +912,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         KNXnet/IP Tunnelling v2 interface) or "routing"; empty falls back to ``routing`` (True =
         routing, False = UDP tunnelling). Disconnect before changing an active connection's
         target."""
-        from editor_gui.plugins.connection.plugin import parse_connection_type
+        from editor_gui.plugins.connection.controller import parse_connection_type
 
         parsed = parse_connection_type(connection_type) if connection_type else None
         if connection_type and parsed is None:
@@ -998,7 +998,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "no gateway address is set; set one with connection_configure, or run "
                     "connection_scan and use connection_connect_gateway"
                 )
-            conn.connect()
+            ctx.require_connection_plugin().connect()
 
         return start_connect(ctx, timeout, start, conn.matches_settings)
 
@@ -1018,7 +1018,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             refusal = conn.retry_refusal
             if refusal is not None:
                 raise ToolError(refusal)
-            conn.retry()
+            ctx.require_connection_plugin().retry()
 
         ctx.run_on_ui(start)
         return _await_connect(ctx, timeout)
@@ -1032,7 +1032,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         gateway's best (TCP tunnelling when it offers it, else UDP, else routing). Waits for the
         result. An open connection to the same IP and port is reused if the requested transport
         matches or is omitted. Disconnect first to change interfaces or transport."""
-        from editor_gui.plugins.connection.plugin import parse_connection_type
+        from editor_gui.plugins.connection.controller import parse_connection_type
 
         parsed = parse_connection_type(connection_type) if connection_type else None
         if connection_type and parsed is None:
@@ -1042,7 +1042,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
 
         def start() -> None:
-            if not conn.connect_to_gateway_by_ip(ip, parsed):
+            if not ctx.require_connection_plugin().connect_to_gateway_by_ip(ip, parsed):
                 raise ToolError(
                     f"no scanned gateway with ip {ip!r}; run connection_scan first"
                 )
@@ -1086,7 +1086,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         serial = serial_number.strip()
 
         def start() -> None:
-            if not conn.connect_to_usb_by_serial(serial, local_device=local_device):
+            if not ctx.require_connection_plugin().connect_to_usb_by_serial(
+                serial, local_device=local_device
+            ):
                 raise ToolError(
                     "no scanned KNX USB interface"
                     + (
@@ -1125,7 +1127,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         was, or with the one the error names when only part of it was written)."""
         try:
             future = ctx.run_on_ui(
-                lambda: conn.set_usb_interface_address(individual_address)
+                lambda: ctx.require_connection_plugin().set_usb_interface_address(
+                    individual_address
+                )
             )
         except ValueError as err:
             raise ToolError(str(err)) from err
@@ -1158,7 +1162,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (then it is connected again with its domain address as it was)."""
         try:
             future = ctx.run_on_ui(
-                lambda: conn.set_usb_interface_domain_address(domain_address)
+                lambda: (
+                    ctx.require_connection_plugin().set_usb_interface_domain_address(
+                        domain_address
+                    )
+                )
             )
         except ValueError as err:
             raise ToolError(str(err)) from err
@@ -1187,7 +1195,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         true when no device acknowledged: one that acknowledges, but does not answer, is there."""
         try:
             future = ctx.run_on_ui(
-                lambda: conn.check_usb_interface_address(individual_address)
+                lambda: ctx.require_connection_plugin().check_usb_interface_address(
+                    individual_address
+                )
             )
         except ValueError as err:
             raise ToolError(str(err)) from err
@@ -1212,7 +1222,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         usb_interface}``, the latter as in connection_status. Fails with the reason (e.g. the
         interface does not support the cEMI transport layer)."""
         try:
-            future = ctx.run_on_ui(lambda: conn.set_usb_local_device(local_device))
+            future = ctx.run_on_ui(
+                lambda: ctx.require_connection_plugin().set_usb_local_device(
+                    local_device
+                )
+            )
         except ValueError as err:
             raise ToolError(str(err)) from err
         try:
@@ -1231,7 +1245,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
     def _ip_server_state() -> dict[str, Any]:
-        settings = conn.ip_server_settings
+        plugin = ctx.require_connection_plugin()
+        settings = plugin.ip_server_settings
         return {
             "settings": {
                 "enabled": settings.enabled,
@@ -1242,10 +1257,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "tunnel_addresses": list(settings.tunnel_addresses),
                 "name": settings.name,
             },
-            "running": conn.ip_server_running,
-            "port": conn.ip_server_port,
-            "error": conn.ip_server_error,
-            "refusal": conn.ip_server_refusal(),
+            "running": plugin.ip_server_running,
+            "port": plugin.ip_server_port,
+            "error": plugin.ip_server_error,
+            "refusal": plugin.ip_server_refusal(),
             "tunnels": [
                 {
                     "channel": tunnel.channel,
@@ -1253,9 +1268,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "protocol": tunnel.protocol,
                     "individual_address": tunnel.address,
                 }
-                for tunnel in conn.ip_server_tunnels()
+                for tunnel in plugin.ip_server_tunnels()
             ],
-            "suggested_tunnel_addresses": conn.suggest_ip_server_addresses(),
+            "suggested_tunnel_addresses": plugin.suggest_ip_server_addresses(),
         }
 
     @tool("read")
@@ -1297,7 +1312,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from dataclasses import replace
 
         def configure() -> Future[None]:
-            current = conn.ip_server_settings
+            plugin = ctx.require_connection_plugin()
+            current = plugin.ip_server_settings
             settings = replace(
                 current,
                 enabled=current.enabled if enabled is None else enabled,
@@ -1310,7 +1326,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else tuple(address.strip() for address in tunnel_addresses),
                 name=current.name if name is None or not name.strip() else name.strip(),
             )
-            return conn.configure_ip_server(settings)
+            return plugin.configure_ip_server(settings)
 
         try:
             future = ctx.run_locked(configure)
@@ -1329,7 +1345,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _refuse_during_operation(interrupt_operation: bool) -> None:
         """Refuse to close the connection a bus operation runs on, unless the client asked
         for that."""
-        operation = conn.operation_on_connection
+        operation = ctx.require_connection_plugin().operation_on_connection
         if operation is not None and not interrupt_operation:
             raise ToolError(
                 f"a bus operation uses the connection ({operation}): closing it now would cut "
@@ -1352,7 +1368,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         or wait (see connection_operations), as in the menu; ``interrupt_operation`` true
         switches all the same, which cuts a running download off partway and can leave its
         device partially loaded."""
-        from editor_gui.plugins.connection.plugin import (
+        from editor_gui.plugins.connection.controller import (
             connection_type_name,
             parse_connection_type,
         )
@@ -1374,7 +1390,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if connection_type_name(parsed) == conn.connection_type:
                 return
             _refuse_during_operation(interrupt_operation)
-            conn.switch_connection_type(parsed, interrupt=True)
+            ctx.require_connection_plugin().switch_connection_type(
+                parsed, interrupt=True
+            )
 
         ctx.run_on_ui(switch)
         return _await_connect(ctx, timeout)
@@ -1392,7 +1410,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def disconnect() -> ConnectionState:
             _refuse_during_operation(interrupt_operation)
-            conn.disconnect(interrupt=True)
+            ctx.require_connection_plugin().disconnect(interrupt=True)
             return service.state
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}

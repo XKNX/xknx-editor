@@ -4,8 +4,6 @@ and exported, one made the open project's connection (its backbone's Bus Connect
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any, cast
 
 import pytest
 from fastmcp import Client
@@ -14,7 +12,7 @@ from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
     export_xml,
 )
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.controller import ConnectionSession
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 
@@ -22,18 +20,15 @@ from .test_server import _build_ctx, _data
 
 
 def _ctx(tmp_path: Path) -> tuple[McpContext, list[int]]:
-    """A context with a connection plugin keeping its configured connections in memory; the
-    list counts the saves."""
-    ctx = _build_ctx(tmp_path)
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
-    plugin._api = ctx.api
-    plugin._configured = ()
-    plugin._gateways = []
-    plugin._state = ConnectionState.DISCONNECTED
-    plugin._log = SimpleNamespace(info=lambda *_a, **_k: None)
+    """Count saves made by the in-memory connection session."""
     saves: list[int] = []
-    plugin._save_current_settings = lambda: saves.append(len(plugin._configured))
-    ctx.connection_plugin = plugin
+
+    class Session(ConnectionSession):
+        def save_settings(self) -> None:
+            saves.append(len(self.controller.configured_connections))
+
+    ctx = _build_ctx(tmp_path)
+    ctx.connection_session = Session(ctx.api)
     return ctx, saves
 
 
@@ -216,10 +211,11 @@ async def test_a_stored_ipv6_address_is_listed_corrected_and_deleted(
     tmp_path: Path,
 ) -> None:
     ctx, _saves = _ctx(tmp_path)
-    plugin = cast(Any, ctx.connection_plugin)
-    plugin._configured = (
-        ConfiguredConnection("Old", "fe80::1", 3700),
-        ConfiguredConnection("Older", "fe80::2"),
+    ctx.connection.set_configured_connections(
+        (
+            ConfiguredConnection("Old", "fe80::1", 3700),
+            ConfiguredConnection("Older", "fe80::2"),
+        )
     )
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))

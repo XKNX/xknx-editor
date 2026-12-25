@@ -6425,3 +6425,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} kommunikációs objektum kimaradt, mert a flagje zárolva van."
 msgstr[1] "{count} kommunikációs objektum kimaradt, mert a flagje zárolva van."
+
+msgid "Light from Group Objects…"
+msgstr "Lámpa kommunikációs objektumokból…"
+
+msgid "Light from Group Objects"
+msgstr "Lámpa kommunikációs objektumokból"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Válassza ki az aktor és a nyomógombok kommunikációs objektumait. Alább látható, mi jön létre."
+
+msgid "Add a group for the group addresses first."
+msgstr "Először hozzon létre egy csoportot a csoportcímek számára."
+
+msgid "Group for New Addresses"
+msgstr "Csoport az új címekhez"
+
+msgid "Name of the State Address"
+msgstr "Az állapotcím neve"
+
+msgid "Filter group objects…"
+msgstr "Kommunikációs objektumok szűrése…"
+
+msgid "Chosen Group Objects"
+msgstr "Kiválasztott kommunikációs objektumok"
+
+msgid "No group object is chosen yet."
+msgstr "Még nincs kiválasztva kommunikációs objektum."
+
+msgid "Used For"
+msgstr "Felhasználás"
+
+msgid "Reason"
+msgstr "Indok"
+
+msgid "(choose)"
+msgstr "(válasszon)"
+
+msgid "New"
+msgstr "Új"
+
+msgid "Already there"
+msgstr "Már létezik"
+
+msgid "{address} (new link)"
+msgstr "{address} (új összekapcsolás)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (már összekapcsolva)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (mostantól erre küld)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "A projekt megváltozott. A folytatás előtt ellenőrizze, mi jön létre."
+
+msgid "Switching"
+msgstr "Kapcsolás"
+
+msgid "State"
+msgstr "Állapot"
+
+msgid "Chosen by you"
+msgstr "Ön választotta"
+
+msgid "Data type of a state"
+msgstr "Állapot adattípusa"
+
+msgid "Receives the command, on an actuator"
+msgstr "Fogadja a parancsot (aktor)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Jelzi az állapotot (aktor)"
+
+msgid "Sends the command, on a push button"
+msgstr "Küldi a parancsot (nyomógomb)"
+
+msgid "Shows the state, on a push button"
+msgstr "Megjeleníti az állapotot (nyomógomb)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Válassza ki, mire szolgál: a flagjeiből és az adattípusából nem derül ki, hogy kapcsoláshoz vagy állapothoz való."
+
+msgid "Not a group object of one bit."
+msgstr "Nem 1 bites kommunikációs objektum."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "A flagjei miatt sem küldeni, sem fogadni nem tud."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Több csoportcím is megfelel: válasszon egyet."
+
+msgid "The group address is in a function already."
+msgstr "A csoportcím már egy funkcióhoz tartozik."
+
+msgid "The project has a group address of this name already."
+msgstr "A projektben már van ilyen nevű csoportcím."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Jelenleg egy másik csoportcímre küld; azt utána már csak figyelné."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Más csoportcímekkel is összekapcsolva marad."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Központi vagy sok fogyasztót kapcsoló csoportcím: a program nem használja ehhez a lámpához."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "A csoportcím adattípusa nem megfelelő: a program nem használja a címet ehhez a lámpához."
+
+msgid "Switching and state have the same group address."
+msgstr "A kapcsolásnak és az állapotnak ugyanaz a csoportcíme."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Ugyanazon a csoportcímen több kommunikációs objektum is jelezné az állapotot."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Ezzel a csoportcímmel más kommunikációs objektumok is össze vannak kapcsolva: ellenőrizze, hogy valóban ez az állapot címe."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Az adattípusa eltér a csoportcímétől."
+
+msgid "No group object for switching is chosen."
+msgstr "Nincs kiválasztva kommunikációs objektum a kapcsoláshoz."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Nincs kiválasztva olyan kommunikációs objektum, amely fogadja a parancsot, például egy aktoré."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Nincs kiválasztva olyan kommunikációs objektum, amely küldi a parancsot, például egy nyomógombé."
+
+msgid "No group object for the state is chosen."
+msgstr "Nincs kiválasztva kommunikációs objektum az állapothoz."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Nincs kiválasztva olyan kommunikációs objektum, amely jelzi az állapotot, például egy aktoré."
+
+msgid "{name} Status"
+msgstr "{name} állapot"

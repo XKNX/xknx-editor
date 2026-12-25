@@ -6397,3 +6397,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} gruppeobjekt ble utelatt fordi flagget er låst."
 msgstr[1] "{count} gruppeobjekter ble utelatt fordi flagget deres er låst."
+
+msgid "Light from Group Objects…"
+msgstr "Lys fra gruppeobjekter…"
+
+msgid "Light from Group Objects"
+msgstr "Lys fra gruppeobjekter"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Velg gruppeobjektene til aktuatoren og trykknappene. Det som opprettes, vises nedenfor."
+
+msgid "Add a group for the group addresses first."
+msgstr "Legg først til en gruppe for gruppeadressene."
+
+msgid "Group for New Addresses"
+msgstr "Gruppe for nye adresser"
+
+msgid "Name of the State Address"
+msgstr "Navn på tilstandsadressen"
+
+msgid "Filter group objects…"
+msgstr "Filtrer gruppeobjekter…"
+
+msgid "Chosen Group Objects"
+msgstr "Valgte gruppeobjekter"
+
+msgid "No group object is chosen yet."
+msgstr "Ingen gruppeobjekter er valgt ennå."
+
+msgid "Used For"
+msgstr "Brukes til"
+
+msgid "Reason"
+msgstr "Begrunnelse"
+
+msgid "(choose)"
+msgstr "(velg)"
+
+msgid "New"
+msgstr "Ny"
+
+msgid "Already there"
+msgstr "Finnes allerede"
+
+msgid "{address} (new link)"
+msgstr "{address} (ny kobling)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (allerede koblet)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (sender på den fra nå av)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Prosjektet er endret. Kontroller hva som opprettes, før du fortsetter."
+
+msgid "Switching"
+msgstr "Svitsjing"
+
+msgid "State"
+msgstr "Tilstand"
+
+msgid "Chosen by you"
+msgstr "Valgt av deg"
+
+msgid "Data type of a state"
+msgstr "Datatype for en tilstand"
+
+msgid "Receives the command, on an actuator"
+msgstr "Mottar kommandoen, på en aktuator"
+
+msgid "Tells the state, on an actuator"
+msgstr "Melder tilstanden, på en aktuator"
+
+msgid "Sends the command, on a push button"
+msgstr "Sender kommandoen, på en trykknapp"
+
+msgid "Shows the state, on a push button"
+msgstr "Viser tilstanden, på en trykknapp"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Velg hva det brukes til: flaggene og datatypen viser ikke om det er til svitsjing eller til tilstand."
+
+msgid "Not a group object of one bit."
+msgstr "Ikke et 1-bits gruppeobjekt."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Flaggene lar det verken sende eller motta."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Flere gruppeadresser passer: velg én."
+
+msgid "The group address is in a function already."
+msgstr "Gruppeadressen er allerede med i en funksjon."
+
+msgid "The project has a group address of this name already."
+msgstr "Prosjektet har allerede en gruppeadresse med dette navnet."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Det sender nå på en annen gruppeadresse og ville etterpå bare lytte på den."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Det forblir også koblet til andre gruppeadresser."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "En sentral gruppeadresse, eller en som svitsjer mange: brukes ikke for dette lyset."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Datatypen til gruppeadressen passer ikke: brukes ikke for dette lyset."
+
+msgid "Switching and state have the same group address."
+msgstr "Svitsjing og tilstand har samme gruppeadresse."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Mer enn ett gruppeobjekt ville melde tilstanden på samme gruppeadresse."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Andre gruppeobjekter er også koblet til denne gruppeadressen: kontroller at den er riktig adresse for tilstanden."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Datatypen avviker fra datatypen til gruppeadressen."
+
+msgid "No group object for switching is chosen."
+msgstr "Det er ikke valgt noe gruppeobjekt for svitsjing."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Det er ikke valgt noe gruppeobjekt som mottar kommandoen, f.eks. på en aktuator."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Det er ikke valgt noe gruppeobjekt som sender kommandoen, f.eks. på en trykknapp."
+
+msgid "No group object for the state is chosen."
+msgstr "Det er ikke valgt noe gruppeobjekt for tilstanden."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Det er ikke valgt noe gruppeobjekt som melder tilstanden, f.eks. på en aktuator."
+
+msgid "{name} Status"
+msgstr "{name} tilstand"

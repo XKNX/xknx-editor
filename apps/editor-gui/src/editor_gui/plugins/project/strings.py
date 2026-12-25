@@ -3520,6 +3520,164 @@ class ProjectStrings:
         return _("Without a room: {count}")
 
     @property
+    def LIGHT_FROM_OBJECTS(self) -> str:
+        # In the "Add" menu of a room: opens the dialog of the same name.
+        return _("Light from Group Objects…")
+
+    @property
+    def LIGHT_FROM_OBJECTS_TITLE(self) -> str:
+        return _("Light from Group Objects")
+
+    @property
+    def LIGHT_FROM_OBJECTS_INTRO(self) -> str:
+        return _(
+            "Choose the group objects of the actuator and the push buttons. What is created is shown "
+            "below."
+        )
+
+    @property
+    def LIGHT_FROM_OBJECTS_NO_GROUP(self) -> str:
+        # Why the menu item is grayed out: the project has no main or middle group.
+        return _("Add a group for the group addresses first.")
+
+    @property
+    def LIGHT_FROM_OBJECTS_GROUP(self) -> str:
+        # The middle group new group addresses go into.
+        return _("Group for New Addresses")
+
+    @property
+    def LIGHT_FROM_OBJECTS_STATE_NAME(self) -> str:
+        # The name of the group address that tells whether the light is on.
+        return _("Name of the State Address")
+
+    @property
+    def LIGHT_FROM_OBJECTS_STATE_OF(self) -> str:
+        # The name that address gets when none is typed: {name} is that of the light.
+        return _("{name} Status")
+
+    @property
+    def LIGHT_FROM_OBJECTS_FILTER_HINT(self) -> str:
+        return _("Filter group objects…")
+
+    @property
+    def LIGHT_FROM_OBJECTS_CHOSEN(self) -> str:
+        # Heading, with their count beside it.
+        return _("Chosen Group Objects")
+
+    @property
+    def LIGHT_FROM_OBJECTS_NONE(self) -> str:
+        return _("No group object is chosen yet.")
+
+    @property
+    def LIGHT_FROM_OBJECTS_USED_FOR(self) -> str:
+        # Column: what the group object or group address is for, switching or the state.
+        return _("Used For")
+
+    @property
+    def LIGHT_FROM_OBJECTS_REASON(self) -> str:
+        # Column: why a group object is used for that.
+        return _("Reason")
+
+    @property
+    def LIGHT_FROM_OBJECTS_CHOOSE(self) -> str:
+        # In a drop-down in which the user has to choose.
+        return _("(choose)")
+
+    @property
+    def LIGHT_FROM_OBJECTS_NEW(self) -> str:
+        # A group address that is created.
+        return _("New")
+
+    @property
+    def LIGHT_FROM_OBJECTS_REUSED(self) -> str:
+        # A group address of the project that is used.
+        return _("Already there")
+
+    @property
+    def LIGHT_FROM_OBJECTS_LINK_NEW(self) -> str:
+        return _("{address} (new link)")
+
+    @property
+    def LIGHT_FROM_OBJECTS_LINK_KEPT(self) -> str:
+        return _("{address} (already linked)")
+
+    @property
+    def LIGHT_FROM_OBJECTS_LINK_SENDS(self) -> str:
+        # The group object sent on another group address until then.
+        return _("{address} (sends on it from now on)")
+
+    @property
+    def LIGHT_FROM_OBJECTS_CHANGED(self) -> str:
+        return _("The project has changed. Check what is created before you continue.")
+
+    @property
+    def LIGHT_FROM_OBJECTS_ROLES(self) -> dict[str, str]:
+        # What a group object or group address of a light is for: switching it, or telling whether
+        # it is on.
+        return {"SwitchOnOff": _("Switching"), "InfoOnOff": _("State")}
+
+    @property
+    def LIGHT_FROM_OBJECTS_REASONS(self) -> dict[str, str]:
+        # Why a group object is used for switching or for the state.
+        return {
+            "caller": _("Chosen by you"),
+            "state_type": _("Data type of a state"),
+            "actuator_command": _("Receives the command, on an actuator"),
+            "actuator_state": _("Tells the state, on an actuator"),
+            "sends_command": _("Sends the command, on a push button"),
+            "shows_state": _("Shows the state, on a push button"),
+        }
+
+    @property
+    def LIGHT_FROM_OBJECTS_POINTS(self) -> dict[str, str]:
+        # What to know or to settle first. The group objects and group addresses it is about are
+        # named behind it.
+        return {
+            "unclear_role": _(
+                "Choose what it is used for: its flags and data type do not tell whether it is "
+                "for switching or for the state."
+            ),
+            "wrong_type": _("Not a group object of one bit."),
+            "no_direction": _("Its flags let it neither send nor receive."),
+            "several_addresses": _("Several group addresses fit: choose one."),
+            "in_function": _("The group address is in a function already."),
+            "name_in_use": _("The project has a group address of this name already."),
+            "no_free_address": _("The group has no free group address."),
+            "sends_elsewhere": _(
+                "It sends on another group address now, and would only listen to that one then."
+            ),
+            "linked_elsewhere": _("It stays linked with other group addresses too."),
+            "central_address": _(
+                "A central group address, or one that switches many: not used for this light."
+            ),
+            "other_type": _(
+                "The data type of the group address does not fit: not used for this light."
+            ),
+            "same_address": _("Switching and state have the same group address."),
+            "several_states": _(
+                "More than one group object would tell the state on one group address."
+            ),
+            "shared_state": _(
+                "Other group objects are linked with this group address too: check that it is "
+                "the one for the state."
+            ),
+            "different_types": _(
+                "Its data type differs from that of the group address."
+            ),
+            "no_switching": _("No group object for switching is chosen."),
+            "nothing_switched": _(
+                "No group object that is switched is chosen, such as that of an actuator."
+            ),
+            "no_command_sent": _(
+                "No group object that sends the command is chosen, such as that of a push button."
+            ),
+            "no_state": _("No group object for the state is chosen."),
+            "state_not_sent": _(
+                "No group object that tells the state is chosen, such as that of an actuator."
+            ),
+        }
+
+    @property
     def SPACES_TITLE_BUILDINGS(self) -> str:
         return _("Add Buildings")
 

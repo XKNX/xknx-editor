@@ -252,3 +252,9 @@ msgstr "Só é criada uma cópia de segurança automática se o projeto tiver mu
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "As cópias de segurança que cria nunca são eliminadas automaticamente"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Não foi criada nenhuma cópia de segurança de {project} na pasta {folder}: {error}\nCertifique-se de que a pasta está acessível ou escolha outra nas definições."
+
+msgid "Writing the backup took too long"
+msgstr "A escrita da cópia de segurança demorou demasiado"

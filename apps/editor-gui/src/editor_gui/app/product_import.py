@@ -21,6 +21,7 @@ from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
     focus_when_appearing,
@@ -802,6 +803,8 @@ class ProductImportMixin(Declared):
         ):
             self._knxprod_msg, self._knxprod_result = self._knxprod_result, None
             self._import_rows, self._import_rows_result = self._import_rows_result, None
+        if closed_by_error(S.KNXPROD_IMPORT_TITLE):
+            self._knxprod_msg = self._import_rows = None
         if self._knxprod_msg is None and self._import_rows is None:
             return
         if not imgui.is_popup_open(S.KNXPROD_IMPORT_TITLE):

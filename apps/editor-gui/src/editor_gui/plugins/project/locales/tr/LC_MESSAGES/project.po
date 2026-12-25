@@ -6397,3 +6397,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} grup nesnesi, bayrağı kilitli olduğu için atlandı."
 msgstr[1] "{count} grup nesnesi, bayrakları kilitli olduğu için atlandı."
+
+msgid "Light from Group Objects…"
+msgstr "Grup Nesnelerinden Işık…"
+
+msgid "Light from Group Objects"
+msgstr "Grup Nesnelerinden Işık"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Aktüatörün ve basmalı düğmelerin grup nesnelerini seçin. Oluşturulacaklar aşağıda gösterilir."
+
+msgid "Add a group for the group addresses first."
+msgstr "Önce grup adresleri için bir grup ekleyin."
+
+msgid "Group for New Addresses"
+msgstr "Yeni Adresler için Grup"
+
+msgid "Name of the State Address"
+msgstr "Durum Adresinin Adı"
+
+msgid "Filter group objects…"
+msgstr "Grup nesnelerini filtrele…"
+
+msgid "Chosen Group Objects"
+msgstr "Seçilen Grup Nesneleri"
+
+msgid "No group object is chosen yet."
+msgstr "Henüz grup nesnesi seçilmedi."
+
+msgid "Used For"
+msgstr "Kullanım Amacı"
+
+msgid "Reason"
+msgstr "Neden"
+
+msgid "(choose)"
+msgstr "(seçin)"
+
+msgid "New"
+msgstr "Yeni"
+
+msgid "Already there"
+msgstr "Zaten var"
+
+msgid "{address} (new link)"
+msgstr "{address} (yeni bağlantı)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (zaten bağlı)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (artık bu adrese gönderir)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Proje değişti. Devam etmeden önce nelerin oluşturulacağını denetleyin."
+
+msgid "Switching"
+msgstr "Anahtarlama"
+
+msgid "State"
+msgstr "Durum"
+
+msgid "Chosen by you"
+msgstr "Sizin seçiminiz"
+
+msgid "Data type of a state"
+msgstr "Durum veri tipi"
+
+msgid "Receives the command, on an actuator"
+msgstr "Aktüatör: komutu alır"
+
+msgid "Tells the state, on an actuator"
+msgstr "Aktüatör: durumu bildirir"
+
+msgid "Sends the command, on a push button"
+msgstr "Basmalı düğme: komutu gönderir"
+
+msgid "Shows the state, on a push button"
+msgstr "Basmalı düğme: durumu gösterir"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Kullanım amacını seçin: bayrakları ve veri tipi, anahtarlama için mi yoksa durum için mi olduğunu göstermiyor."
+
+msgid "Not a group object of one bit."
+msgstr "1 bitlik bir grup nesnesi değil."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Bayrakları nedeniyle ne gönderebilir ne de alabilir."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Birden fazla grup adresi uyuyor: birini seçin."
+
+msgid "The group address is in a function already."
+msgstr "Grup adresi zaten bir fonksiyonda yer alıyor."
+
+msgid "The project has a group address of this name already."
+msgstr "Projede bu ada sahip bir grup adresi zaten var."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Nesne şu anda başka bir grup adresine gönderiyor; bundan sonra o adresi yalnızca dinler."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Nesne başka grup adreslerine de bağlı kalır."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Merkezi veya çok sayıda nesneyi anahtarlayan bir grup adresi: bu ışık için kullanılmaz."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Grup adresinin veri tipi uymuyor: bu ışık için kullanılmaz."
+
+msgid "Switching and state have the same group address."
+msgstr "Anahtarlama ve durum aynı grup adresine sahip."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Birden fazla grup nesnesi durumu aynı grup adresine bildirecek."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Bu grup adresine başka grup nesneleri de bağlı: bunun durum adresi olduğunu denetleyin."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Nesnenin veri tipi grup adresininkinden farklı."
+
+msgid "No group object for switching is chosen."
+msgstr "Anahtarlama için grup nesnesi seçilmedi."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Anahtarlanan bir grup nesnesi seçilmedi, örneğin bir aktüatörünki."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Komutu gönderen bir grup nesnesi seçilmedi, örneğin bir basmalı düğmeninki."
+
+msgid "No group object for the state is chosen."
+msgstr "Durum için grup nesnesi seçilmedi."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Durumu bildiren bir grup nesnesi seçilmedi, örneğin bir aktüatörünki."
+
+msgid "{name} Status"
+msgstr "{name} durum"

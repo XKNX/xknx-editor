@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_gui import exit_notes
 from editor_gui import settings as app_settings
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups.service import BackupService
@@ -390,3 +391,18 @@ async def test_only_backups_of_the_open_project_are_taken(tmp_path: Path) -> Non
             await _error(home.client, tool, "no project is open", path=path)
         await _error(home.client, "backup_create", "no project is open")
         assert home.backup.exists()
+
+
+async def test_status_tells_what_failed_at_the_last_exit(tmp_path: Path) -> None:
+    mcp, _ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        assert (await _data(client, "status"))["problems_at_last_exit"] == []
+        home = tmp_path / "home.xknx"
+        exit_notes.add("not_written", home, "the drive is away")
+        exit_notes.add("backup", home, "disk full", tmp_path / "nas")
+        written, backup = (await _data(client, "status"))["problems_at_last_exit"]
+        assert str(home) in written and "the drive is away" in written
+        assert str(home) in backup and str(tmp_path / "nas") in backup
+        assert "disk full" in backup
+    # Asking does not confirm it for the user.
+    assert len(exit_notes.load()) == 2

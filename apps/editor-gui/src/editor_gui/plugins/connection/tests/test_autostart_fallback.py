@@ -12,6 +12,7 @@ import pytest
 from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 
+from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
 from editor_gui.plugins.connection.ip_server import IpServerSettings
@@ -23,12 +24,10 @@ from editor_gui.plugins.connection.xknx_usb import USBDeviceInfo
 
 @pytest.fixture
 def plugin(monkeypatch: pytest.MonkeyPatch) -> Any:
-    monkeypatch.setattr(
-        plugin_module, "search_usb_interfaces", AsyncMock(return_value=[])
-    )
-    monkeypatch.setattr(plugin_module, "scan_addresses", lambda: [])
-    monkeypatch.setattr(plugin_module, "search_gateways", AsyncMock(return_value=[]))
-    monkeypatch.setattr(plugin_module, "_AUTOSTART_RETRY_SECONDS", 0)
+    monkeypatch.setattr(controller, "search_usb_interfaces", AsyncMock(return_value=[]))
+    monkeypatch.setattr(controller, "scan_addresses", lambda: [])
+    monkeypatch.setattr(controller, "search_gateways", AsyncMock(return_value=[]))
+    monkeypatch.setattr(controller, "_AUTOSTART_RETRY_SECONDS", 0)
     plugin = cast(Any, object.__new__(ConnectionPlugin))
     plugin._usb_target = None
     plugin._log = Mock()
@@ -63,7 +62,7 @@ async def test_empty_scan_retries_only_once(
 ) -> None:
     gateway = GatewayDescriptor("192.168.1.100", 3671)
     search = AsyncMock(side_effect=[[], [gateway] if found_on_retry else []])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    monkeypatch.setattr(controller, "search_gateways", search)
     await plugin._scan_async(auto_connect=True)
     assert len(plugin.pending) == 1
     await plugin.pending.pop()
@@ -82,7 +81,7 @@ async def test_failed_fallback_discovers_gateway_on_retry(
 ) -> None:
     gateway = GatewayDescriptor("10.0.0.6", 3671)
     search = AsyncMock(side_effect=[[], [gateway]])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    monkeypatch.setattr(controller, "search_gateways", search)
     plugin._controller_ip = "10.0.0.5"
     await plugin._scan_async(auto_connect=True)
     plugin.connect.assert_called_once_with(startup=True)
@@ -115,7 +114,7 @@ async def test_fallback_in_progress_or_connected_skips_retry(
     plugin: Any, monkeypatch: pytest.MonkeyPatch, state: ConnectionState
 ) -> None:
     search = AsyncMock(return_value=[])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    monkeypatch.setattr(controller, "search_gateways", search)
     plugin._preferred_gateway_ip = "192.168.1.100"
     plugin._controller_ip = "10.0.0.5"
     await plugin._scan_async(auto_connect=True)
@@ -146,7 +145,7 @@ async def test_manual_choice_cancels_retry_even_after_a_failed_connect(
     plugin: Any, monkeypatch: pytest.MonkeyPatch, disconnect: bool
 ) -> None:
     search = AsyncMock(return_value=[])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    monkeypatch.setattr(controller, "search_gateways", search)
     plugin._controller_ip = "10.0.0.5"
     await plugin._scan_async(auto_connect=True)
     await plugin.pending.pop(0)
@@ -171,7 +170,7 @@ async def test_missing_usb_never_switches_to_ip(
 ) -> None:
     gateway = GatewayDescriptor("192.168.1.100", 3671)
     monkeypatch.setattr(
-        plugin_module, "search_gateways", AsyncMock(return_value=[gateway])
+        controller, "search_gateways", AsyncMock(return_value=[gateway])
     )
     plugin._usb_target = UsbTarget(1, 2, "saved", "USB")
     plugin._preferred_gateway_ip = gateway.ip_addr
@@ -188,7 +187,7 @@ async def test_retry_skips_a_new_connection_or_scan(
     plugin: Any, monkeypatch: pytest.MonkeyPatch, scanning: bool
 ) -> None:
     search = AsyncMock(return_value=[])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    monkeypatch.setattr(controller, "search_gateways", search)
     await plugin._scan_async(auto_connect=True)
     if scanning:
         plugin._scanning = True
@@ -205,7 +204,7 @@ async def test_startup_selects_only_the_saved_usb_interface(
     other = USBDeviceInfo(1, 2, b"path1", "other", "vendor", "USB")
     saved = USBDeviceInfo(1, 2, b"path2", "saved", "vendor", "USB")
     monkeypatch.setattr(
-        plugin_module, "search_usb_interfaces", AsyncMock(return_value=[other, saved])
+        controller, "search_usb_interfaces", AsyncMock(return_value=[other, saved])
     )
     plugin._usb_target = UsbTarget.of(saved)
     plugin.connect_to_usb = Mock()
@@ -219,7 +218,7 @@ async def test_startup_selects_only_the_saved_usb_interface(
 async def failed_fallback(plugin: Any, monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     gateway = GatewayDescriptor("10.0.0.6", 3671)
     search = AsyncMock(side_effect=[[], [gateway]])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    monkeypatch.setattr(controller, "search_gateways", search)
     plugin._controller_ip = "10.0.0.5"
     plugin._multicast_group = "224.0.23.12"
     await plugin._scan_async(auto_connect=True)
@@ -345,7 +344,7 @@ async def test_manual_search_during_fallback_leaves_the_connect_running(
     monkeypatch.setattr(interface, "start", AsyncMock(side_effect=start))
     monkeypatch.setattr(interface, "read_max_apdu_length", AsyncMock(return_value=15))
     search = AsyncMock(return_value=[])
-    monkeypatch.setattr(plugin_module, "search_gateways", search)
+    monkeypatch.setattr(controller, "search_gateways", search)
     await plugin._scan_async(auto_connect=True)
     async with asyncio.timeout(3):
         async with asyncio.TaskGroup() as tasks:

@@ -6400,3 +6400,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} αντικείμενο επικοινωνίας παραλείφθηκε, επειδή το flag του είναι κλειδωμένο."
 msgstr[1] "{count} αντικείμενα επικοινωνίας παραλείφθηκαν, επειδή το flag τους είναι κλειδωμένο."
+
+msgid "Light from Group Objects…"
+msgstr "Φως από Αντικείμενα Επικοινωνίας…"
+
+msgid "Light from Group Objects"
+msgstr "Φως από Αντικείμενα Επικοινωνίας"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Επιλέξτε τα αντικείμενα επικοινωνίας του ενεργοποιητή και των μπουτόν. Παρακάτω εμφανίζεται τι θα δημιουργηθεί."
+
+msgid "Add a group for the group addresses first."
+msgstr "Προσθέστε πρώτα μια ομάδα για τις διευθύνσεις ομάδων."
+
+msgid "Group for New Addresses"
+msgstr "Ομάδα για Νέες Διευθύνσεις"
+
+msgid "Name of the State Address"
+msgstr "Όνομα Διεύθυνσης Κατάστασης"
+
+msgid "Filter group objects…"
+msgstr "Φιλτράρισμα αντικειμένων επικοινωνίας…"
+
+msgid "Chosen Group Objects"
+msgstr "Επιλεγμένα Αντικείμενα Επικοινωνίας"
+
+msgid "No group object is chosen yet."
+msgstr "Δεν έχει επιλεγεί ακόμη αντικείμενο επικοινωνίας."
+
+msgid "Used For"
+msgstr "Χρήση για"
+
+msgid "Reason"
+msgstr "Λόγος"
+
+msgid "(choose)"
+msgstr "(επιλέξτε)"
+
+msgid "New"
+msgstr "Νέα"
+
+msgid "Already there"
+msgstr "Υπάρχει ήδη"
+
+msgid "{address} (new link)"
+msgstr "{address} (νέα σύνδεση)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (ήδη συνδεδεμένη)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (στο εξής στέλνει σε αυτήν)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Το έργο άλλαξε. Ελέγξτε τι θα δημιουργηθεί πριν συνεχίσετε."
+
+msgid "Switching"
+msgstr "Μεταγωγή"
+
+msgid "State"
+msgstr "Κατάσταση"
+
+msgid "Chosen by you"
+msgstr "Δική σας επιλογή"
+
+msgid "Data type of a state"
+msgstr "Τύπος δεδομένων κατάστασης"
+
+msgid "Receives the command, on an actuator"
+msgstr "Λαμβάνει την εντολή, σε ενεργοποιητή"
+
+msgid "Tells the state, on an actuator"
+msgstr "Αναφέρει την κατάσταση, σε ενεργοποιητή"
+
+msgid "Sends the command, on a push button"
+msgstr "Στέλνει την εντολή, σε μπουτόν"
+
+msgid "Shows the state, on a push button"
+msgstr "Εμφανίζει την κατάσταση, σε μπουτόν"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Επιλέξτε τη χρήση του: τα flags και ο τύπος δεδομένων του δεν δείχνουν αν είναι για τη μεταγωγή ή για την κατάσταση."
+
+msgid "Not a group object of one bit."
+msgstr "Δεν είναι αντικείμενο επικοινωνίας 1 bit."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Τα flags του δεν του επιτρέπουν ούτε να στέλνει ούτε να λαμβάνει."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Ταιριάζουν πολλές διευθύνσεις ομάδων: επιλέξτε μία."
+
+msgid "The group address is in a function already."
+msgstr "Η διεύθυνση ομάδας ανήκει ήδη σε λειτουργία."
+
+msgid "The project has a group address of this name already."
+msgstr "Το έργο έχει ήδη διεύθυνση ομάδας με αυτό το όνομα."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Τώρα στέλνει σε άλλη διεύθυνση ομάδας· μετά, από εκείνη μόνο θα λάμβανε."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Παραμένει συνδεδεμένο και με άλλες διευθύνσεις ομάδων."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Κεντρική διεύθυνση ομάδας ή διεύθυνση που ελέγχει πολλές εξόδους: δεν χρησιμοποιείται για αυτό το φως."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Ο τύπος δεδομένων της διεύθυνσης ομάδας δεν ταιριάζει: δεν χρησιμοποιείται για αυτό το φως."
+
+msgid "Switching and state have the same group address."
+msgstr "Η μεταγωγή και η κατάσταση έχουν την ίδια διεύθυνση ομάδας."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Περισσότερα από ένα αντικείμενα επικοινωνίας θα ανέφεραν την κατάσταση στην ίδια διεύθυνση ομάδας."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Με αυτήν τη διεύθυνση ομάδας συνδέονται και άλλα αντικείμενα επικοινωνίας: ελέγξτε ότι είναι αυτή για την κατάσταση."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Ο τύπος δεδομένων του διαφέρει από αυτόν της διεύθυνσης ομάδας."
+
+msgid "No group object for switching is chosen."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας για τη μεταγωγή."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας που να δέχεται τη μεταγωγή, π.χ. ενός ενεργοποιητή."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας που να στέλνει την εντολή, π.χ. ενός μπουτόν."
+
+msgid "No group object for the state is chosen."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας για την κατάσταση."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας που να αναφέρει την κατάσταση, π.χ. ενός ενεργοποιητή."
+
+msgid "{name} Status"
+msgstr "{name} κατάσταση"

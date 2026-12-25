@@ -9,6 +9,7 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.proj.core.function_preview import FunctionRequest
 
 from .test_function_suggestions import _button, _listen_only, _ref
 from .test_server import _FIXTURE, _build, _data
@@ -16,6 +17,7 @@ from .test_server import _FIXTURE, _build, _data
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
 _PREVIEW = "project_preview_function"
+_APPLY = "project_apply_function_preview"
 
 
 async def _error(client: Client, match: str, **args: Any) -> None:
@@ -314,11 +316,121 @@ async def test_an_object_the_parameters_hide(
         assert (await house.preview(output))["objects"][0]["hidden"] is True
 
 
+async def test_a_previewed_light_is_made(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _Light(client, project)
+        await house.build(tmp_path)
+        chosen = (
+            house.command,
+            house.state,
+            {**house.output, "role": "SwitchOnOff"},
+            {**house.shown, "role": "InfoOnOff"},
+        )
+        steps = len(project.history())
+        preview = await house.preview(*chosen)
+        made = await _data(client, _APPLY, preview_id=preview["preview_id"])
+        assert made == {
+            "function_id": made["function_id"],
+            "name": "Hall Lamp",
+            "space_id": house.hall,
+            "group_addresses": [
+                {
+                    "role": "SwitchOnOff",
+                    "group_address_id": house.gas[1],
+                    "address": "1/0/3",
+                    "name": "Hall Light",
+                },
+                {
+                    "role": "InfoOnOff",
+                    "group_address_id": house.gas[2],
+                    "address": "1/0/4",
+                    "name": "Hall State",
+                },
+            ],
+            "links_added": 2,
+        }
+        function = project.find_function(made["function_id"])
+        assert function is not None
+        assert [g.role for g in function.group_addresses] == [
+            "SwitchOnOff",
+            "InfoOnOff",
+        ]
+        links = await _data(
+            client, "project_list_links", node_id=house.button, group_address="1/0/3"
+        )
+        assert links["count"] == 1
+        assert len(project.history()) == steps + 1
+        # It is used up; and its group addresses are in a function now.
+        await _refused(client, "no preview", preview["preview_id"])
+        again = await house.preview(*chosen)
+        assert again["can_apply"] is False
+        assert "preview_id" not in again
+
+        await _data(client, "project_undo")
+        assert project.find_function(made["function_id"]) is None
+
+
+async def test_only_what_was_shown_is_made(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _Light(client, project)
+        await house.build(tmp_path)
+        chosen = {**house.output, "role": "SwitchOnOff"}
+        preview = await house.preview(chosen)
+        assert preview["group_addresses"][0]["address"] == "1/0/0"
+        await _data(client, "project_create_group_address", address="1/0/0")
+        steps = len(project.history())
+        await _refused(client, "changed", preview["preview_id"])
+        assert len(project.history()) == steps
+        preview = await house.preview(chosen)
+        assert preview["group_addresses"][0]["address"] == "1/0/2"
+
+        # A preview is of the project it was made in.
+        await _data(client, "project_new", path=str(tmp_path / "other.xknx"))
+        await _refused(client, "no preview", preview["preview_id"])
+
+
+async def test_the_address_to_take_where_several_fit(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _Light(client, project)
+        await house.build(tmp_path)
+        chosen = (
+            house.command,
+            house.state,
+            {
+                "node_id": house.button,
+                "com_object_ref_id": _ref(1, 0),
+                "role": "SwitchOnOff",
+            },
+        )
+        preview = await house.preview(*chosen)
+        assert preview["group_addresses"][0]["origin"] == "open"
+        for address in (
+            {"switching_group_address": "1/0/3"},
+            {"switching_group_address_id": house.gas[1]},
+        ):
+            preview = await house.preview(*chosen, **address)
+            assert preview["can_apply"] is True
+            assert preview["group_addresses"][0]["address"] == "1/0/3"
+        await _data(client, _APPLY, preview_id=preview["preview_id"])
+        links = await _data(client, "project_list_links", node_id=house.button)
+        assert {
+            link["group_address_id"]: link["is_sending"] for link in links["items"]
+        } == {
+            house.gas[0]: False,
+            house.gas[1]: True,
+        }
+        with pytest.raises(Exception, match="does not fit"):
+            await house.preview(*chosen, state_group_address="1/0/1")
+
+
+async def _refused(client: Client, match: str, preview_id: str) -> None:
+    with pytest.raises(Exception, match=match):
+        await client.call_tool(_APPLY, {"preview_id": preview_id})
+
+
 def test_without_a_project(tmp_path: Path) -> None:
     _mcp, project = _build(tmp_path)
-    assert (
-        project.preview_function(
-            "FT-1", [], space_id=1, group_range_id=1, name="Lamp", state_name=""
-        )
-        is None
-    )
+    assert project.preview_function(FunctionRequest("FT-1", "Lamp", (), 1, 1)) is None

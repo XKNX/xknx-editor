@@ -19,8 +19,8 @@ from xknx.secure.data_secure import DataSecure
 from xknx.telegram import GroupAddress, IndividualAddress
 
 from editor_gui import settings as app_settings
+from editor_gui.plugins.connection import controller, settings_store
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.ip_server import IpServer, IpServerSettings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import LinkInfo
@@ -286,13 +286,13 @@ class TestPlugin:
             (device, startup)
         )
         target = UsbTarget.of(_DEVICE)
-        plugin._autostart_usb(target)
+        plugin.controller._autostart_usb(target)
         assert connected == []
         plugin._usb_devices = [_DEVICE]
-        plugin._autostart_usb(target)
+        plugin.controller._autostart_usb(target)
         assert connected == [(_DEVICE, True)]
         plugin._state = ConnectionState.CONNECTED
-        plugin._autostart_usb(target)
+        plugin.controller._autostart_usb(target)
         assert len(connected) == 1
 
     async def test_scan_lists_usb_interfaces_and_autostarts_one(
@@ -301,8 +301,8 @@ class TestPlugin:
         async def no_gateways(*_args: Any, **_kwargs: Any) -> list[Any]:
             return []
 
-        monkeypatch.setattr(plugin_module, "search_gateways", no_gateways)
-        monkeypatch.setattr(plugin_module, "scan_addresses", lambda: [])
+        monkeypatch.setattr(controller, "search_gateways", no_gateways)
+        monkeypatch.setattr(controller, "scan_addresses", lambda: [])
         plugin = _plugin()
         plugin._scanning = True
         plugin._autostart_retry_done = True

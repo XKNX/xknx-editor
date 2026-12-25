@@ -86,3 +86,60 @@ def test_a_key_does_not_answer_the_dialog_that_opens_with_it(key: imgui.Key) -> 
         imgui.end_frame()
     # Pressed again, it does.
     assert clicked == [None, None, 0 if key == imgui.Key.enter else 1, None]
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("key", [imgui.Key.enter, imgui.Key.escape])
+def test_a_key_for_a_drop_down_does_not_answer_the_dialog(key: imgui.Key) -> None:
+    """Enter picks the marked entry and Escape closes the list. Either gives the focus back to the
+    dialog in the same frame."""
+    io = imgui.get_io()
+    io.config_flags |= imgui.ConfigFlags_.nav_enable_keyboard
+    clicked: list[int | None] = []
+    listed: list[bool] = []
+    picked: list[str] = []
+    place: list[float] = []
+
+    def frames(count: int) -> None:
+        for _ in range(count):
+            imgui.new_frame()
+            if not listed:
+                imgui.open_popup("Choose")
+            if begin_dialog("Choose", width=300):
+                opened = imgui.begin_combo("##room", "Kitchen")
+                listed.append(opened)
+                if not opened:
+                    low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+                    place[:] = [(low.x + high.x) / 2, (low.y + high.y) / 2]
+                if opened:
+                    for name in ("Kitchen", "Hall"):
+                        if imgui.selectable(name, name == "Kitchen")[0]:
+                            picked.append(name)
+                    imgui.end_combo()
+                clicked.append(dialog_buttons("Create", "Cancel"))
+                end_dialog()
+            imgui.end_frame()
+            imgui.render()
+
+    def press(pressed: imgui.Key) -> None:
+        io.add_key_event(pressed, True)
+        frames(1)
+        io.add_key_event(pressed, False)
+        frames(3)
+
+    frames(8)
+    io.add_mouse_pos_event(*place)
+    for down in (True, False):
+        io.add_mouse_button_event(0, down)
+        frames(2)
+    io.add_mouse_pos_event(-1, -1)
+    frames(2)
+    assert listed[-1]
+    press(imgui.Key.down_arrow)
+    press(key)
+    assert not listed[-1]
+    assert picked == (["Hall"] if key == imgui.Key.enter else [])
+    assert set(clicked) == {None}
+    # The next Escape is for the dialog again (Enter would open the list, which has the focus).
+    press(imgui.Key.escape)
+    assert 1 in clicked
