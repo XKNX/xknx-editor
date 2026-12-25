@@ -6001,6 +6001,9 @@ msgstr "Ndryshimi nuk u ruajt: një program tjetër po përdor skedarin e projek
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {path}. Kontrolloni diskun dhe provoni përsëri, ose ruajeni projektin diku tjetër me {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Skedari i projektit {path} nuk mund të arrihet. Lidheni përsëri diskun e tij, pastaj hapeni përsëri projektin."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ndryshimi nuk u ruajt: një editor tjetër e ka ndryshuar projektin {path} që kur u hap këtu. Hapeni përsëri projektin për të vazhduar me gjendjen e tij aktuale."
 

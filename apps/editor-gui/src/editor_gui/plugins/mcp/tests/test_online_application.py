@@ -40,12 +40,12 @@ async def test_recovery_offers_and_loads_one_other_version(
     tmp_path, monkeypatch
 ) -> None:
     from editor_gui.plugins.recover.matching import OnlineVersion
-    from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+    from editor_gui.plugins.recover.service import RecoverEntry
     from xknxeditor.recover import AppId
 
     ctx = _build_ctx(tmp_path)
-    service = RecoverService(ctx.api)
-    ctx.recover = service
+    service = ctx.recover
+    assert service is not None
     entry = RecoverEntry("1.1.5", 0x0013, app_id=AppId("M-0002", 0xA01E, 0x10))
     entry.online_versions = (OnlineVersion("article-v2", "Actuator", "SA/S", 0x20),)
     service.entries = [entry]

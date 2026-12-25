@@ -5998,6 +5998,9 @@ msgstr "Muutosta ei tallennettu: toinen ohjelma käyttää projektitiedostoa {pa
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Muutosta ei tallennettu: projektitiedostoon {path} ei voitu kirjoittaa. Tarkista levy ja yritä uudelleen tai tallenna projekti muualle valinnalla {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Projektitiedostoon {path} ei saada yhteyttä. Liitä sen asema uudelleen ja avaa sitten projekti uudelleen."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Muutosta ei tallennettu: toinen editori on muuttanut projektia {path} sen jälkeen, kun se avattiin tässä. Avaa projekti uudelleen, niin voit jatkaa sen nykyisestä tilasta."
 

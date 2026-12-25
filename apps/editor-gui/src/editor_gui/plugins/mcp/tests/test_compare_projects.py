@@ -15,7 +15,7 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.knxproj_manufacturer import catalog_export_sources
 from xknxeditor.proj import export_knxproj
 
-from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
+from .test_server import _FIXTURE, _build_ctx, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -31,7 +31,6 @@ class _Editor:
 
     def __init__(self, tmp_path: Path) -> None:
         self.ctx = _build_ctx(tmp_path)
-        self.ctx.project_plugin = _build_project_plugin(self.ctx.api)
         self.project = self.ctx.api.project
         self.client = Client(build_server(self.ctx))
         self.tmp_path = tmp_path

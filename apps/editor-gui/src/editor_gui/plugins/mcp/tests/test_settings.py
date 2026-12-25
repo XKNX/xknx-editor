@@ -272,3 +272,23 @@ def test_a_number_without_a_value_is_refused(value: float) -> None:
     number = _Values().setting("number", "int", bounds=(1, 10))
     with pytest.raises(ToolError, match="takes a number"):
         settings_tools._coerce(number, value)  # pyright: ignore[reportPrivateUsage]
+
+
+async def test_mcp_changes_language_even_with_settings_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(hello_imgui, "get_runner_params", lambda: SimpleNamespace())
+    app = MagicMock()
+    app._settings_window.is_open.return_value = True
+    language = next(
+        s
+        for s in KnxGuiApp._general_settings(app)  # pyright: ignore[reportPrivateUsage]
+        if s.key == "language"
+    )
+    ctx = _build_ctx(tmp_path)
+    ctx.settings = SettingsModel(
+        lambda: [SettingsPage("general", lambda: "General", [language])]
+    )
+    async with Client(build_server(ctx)) as client:
+        await _data(client, "settings_set", key="language", value="de")
+    app._choose_language.assert_called_once_with("de", ask=False)

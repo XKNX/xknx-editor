@@ -6024,6 +6024,9 @@ msgstr "Breytingin var ekki vistuð: annað forrit er að nota verkefnisskrána 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Breytingin var ekki vistuð: ekki tókst að skrifa í verkefnisskrána {path}. Athugaðu diskinn og reyndu aftur, eða vistaðu verkefnið annars staðar með {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Ekki næst í verkefnisskrána {path}. Tengdu drif hennar aftur og opnaðu síðan verkefnið aftur."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Breytingin var ekki vistuð: annar ritill hefur breytt verkefninu {path} síðan það var opnað hér. Opnaðu verkefnið aftur til að halda áfram með núverandi stöðu þess."
 

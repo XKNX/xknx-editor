@@ -20,8 +20,6 @@ from fastmcp import Client
 from editor_gui import exit_notes
 from editor_gui import settings as app_settings
 from editor_gui.plugins.backups import settings as backup_settings
-from editor_gui.plugins.backups.service import BackupService
-from editor_gui.plugins.base import Logger
 from editor_gui.plugins.mcp.server import build_server
 
 from .test_server import _build_ctx, _build_project_plugin, _data
@@ -43,10 +41,8 @@ def _config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def _server(tmp_path: Path, *, with_backups: bool = True) -> tuple[Any, Any]:
     ctx = _build_ctx(tmp_path)
     ctx.project_plugin = _build_project_plugin(ctx.api)
-    if with_backups:
-        ctx.backups = BackupService(
-            ctx.api.project, ctx.api.catalog.io_lock, Logger(ctx.api.log, "backups")
-        )
+    if not with_backups:
+        ctx.backups = None
     return build_server(ctx), ctx
 
 
@@ -118,6 +114,12 @@ async def test_backups_are_made_used_and_deleted(tmp_path: Path) -> None:
             await _data(client, "backup_export", path=made["path"], dest=str(dest))
         )["exported"] == str(dest)
         assert dest.exists()
+        # A dot in the name is no extension.
+        named = tmp_path / "Haus 2.0"
+        assert (
+            await _data(client, "backup_export", path=made["path"], dest=str(named))
+        )["exported"] == str(tmp_path / "Haus 2.0.xknx")
+        assert (tmp_path / "Haus 2.0.xknx").exists() and not named.exists()
         await _error(
             client,
             "backup_export",

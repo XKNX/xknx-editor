@@ -49,9 +49,12 @@ async def test_export_uses_the_export_format(
     try:
         async with Client(build_server(ctx)) as client:
             result = await _data(
-                client, "project_export_knxproj", dest=str(tmp_path / "out.knxproj")
+                client, "project_export_knxproj", dest=str(tmp_path / "out 2.0")
             )
         assert result["status"] == "exported"
+        # The archive gets its extension, a dot in the name or not.
+        assert result["dest"] == str(tmp_path / "out 2.0.knxproj")
+        assert export.call_args.args[1] == tmp_path / "out 2.0.knxproj"
         # A file signed with the placeholder key is none ETS takes as signed.
         assert result["signed"] is not placeholder
         assert export.call_args.kwargs["schema"] == chosen
@@ -113,13 +116,14 @@ async def test_local_export_uses_the_export_format(
     try:
         async with Client(build_server(ctx)) as client:
             result = await _data(
-                client, "project_export_via_ets", dest=str(tmp_path / "out.knxproj")
+                client, "project_export_via_ets", dest=str(tmp_path / "out 2.0")
             )
         assert result["status"] == "exported"
+        assert result["dest"] == str(tmp_path / "out 2.0.knxproj")
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == staged
         (label,) = asked
-        assert "out.knxproj" in label
+        assert "out 2.0.knxproj" in label
         assert stage.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()

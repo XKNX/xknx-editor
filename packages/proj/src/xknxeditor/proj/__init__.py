@@ -92,6 +92,7 @@ from xknxeditor.proj.core.project_secrets import (
 )
 from xknxeditor.proj.db import (
     ProjectStorageError,
+    ProjectUnreachableError,
     ProjectWriteError,
     WriteProblem,
     ensure_sqlite_writable,
@@ -125,6 +126,7 @@ __all__ = [
     "ProjectPasswordRequired",
     "ProjectService",
     "ProjectStorageError",
+    "ProjectUnreachableError",
     "ProjectWriteError",
     "ReservedGroupAddressError",
     "WriteProblem",

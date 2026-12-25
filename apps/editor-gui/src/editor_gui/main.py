@@ -898,7 +898,7 @@ def _main() -> None:
         # lists and trees, Escape leaves them.
         imgui.get_io().config_flags |= imgui.ConfigFlags_.nav_enable_keyboard
         app.note_input()
-        app.release_unused_parameters()
+        app.begin_frame()
         if frame_db_profiler.enabled:
             app.watch_db_frame()
 

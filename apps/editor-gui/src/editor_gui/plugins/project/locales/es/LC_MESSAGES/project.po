@@ -6068,6 +6068,9 @@ msgstr "El cambio no se ha guardado: otro programa está usando el archivo del p
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "El cambio no se ha guardado: no se ha podido escribir en el archivo del proyecto {path}. Compruebe el disco e inténtelo de nuevo, o guarde el proyecto en otro lugar con {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "No se puede acceder al archivo del proyecto {path}. Vuelva a conectar su unidad y, a continuación, abra de nuevo el proyecto."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "El cambio no se ha guardado: otro editor ha modificado el proyecto {path} desde que se abrió aquí. Vuelva a abrir el proyecto para continuar con su estado actual."
 

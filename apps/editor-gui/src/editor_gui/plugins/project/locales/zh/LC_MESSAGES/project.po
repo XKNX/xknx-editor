@@ -5928,6 +5928,9 @@ msgstr "更改未保存：另一个程序正在使用项目文件 {path}。请�
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后重试，或使用 {save_as} 将项目保存到其他位置。"
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "无法访问项目文件 {path}。请重新连接其所在的驱动器，然后重新打开项目。"
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "更改未保存：项目 {path} 在此处打开后已被另一个编辑器更改。请重新打开项目，以便从其当前状态继续。"
 

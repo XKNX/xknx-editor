@@ -1,8 +1,7 @@
 """End-to-end tests for the embedded MCP server against the live GUI services (headless).
 
-The GUI services are imgui-free, so we build them directly, wire a synchronous ``run_on_ui`` (tools
-run inline instead of on a real imgui thread), and drive the tools through FastMCP's in-memory
-``Client``. Bus tools are not exercised (no gateway); this covers the project/catalog DATA surface.
+FastMCP's in-memory client drives the editor runtime. Tools run inline through a synchronous
+``run_on_ui``. Bus tests use stubs and need no gateway.
 """
 
 from __future__ import annotations
@@ -31,11 +30,8 @@ from xknx.telegram.apci import (
     GroupValueWrite,
 )
 
-from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.keyring.service import KeyringService
-from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.monitor.address_filter import (
@@ -46,9 +42,11 @@ from editor_gui.plugins.monitor.address_filter import (
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.runtime import RuntimeHooks, build_runtime
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
     ApplicationProgramStaticExtension,
 )
+from xknxeditor.prod import MasterData
 
 T = TypeVar("T")
 
@@ -63,49 +61,38 @@ if TYPE_CHECKING:
 
 
 def _build_project_plugin(api: PluginAPI) -> ProjectPlugin:
-    from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.project.plugin import ProjectPlugin
 
-    api.operations = OperationsService(api)
+    assert api.operations is not None
+    api.queue_action = api.operations.enqueue_action
+    api.queue_program = api.operations.enqueue_program
     return ProjectPlugin(api)
 
 
 def _build_ctx(tmp_path: Path) -> McpContext:
-    log = LogService()
-    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
-    project = ProjectService(catalog)
-    connection = ConnectionService()
-    for svc, name in (
-        (catalog, "catalog"),
-        (project, "project"),
-        (connection, "connection"),
-    ):
-        if hasattr(svc, "set_logger"):
-            svc.set_logger(Logger(log, name))
-    monitor = MonitorService(connection)
-    monitor.set_logger(Logger(log, "monitor"))
-    keyring = KeyringService()
-    keyring.set_logger(Logger(log, "keyring"))
-    connection.keyring = project.keyring = keyring
-
-    api = PluginAPI(
-        api_version=API_VERSION,
-        project=project,
-        catalog=catalog,
-        connection=connection,
-        log=log,
+    # No frame loop here. Run queued callbacks as soon as the executor wakes.
+    rt = build_runtime(
+        tmp_path / "catalog.xknxcatalog",
+        RuntimeHooks(wake_for_request=lambda: rt.executor.drain()),
+        master=MasterData(raw=None),
     )
+    # Bus tests run their stubs directly unless they build the Operations panel.
+    rt.api.queue_action = rt.api.queue_program = None
+    monitor = MonitorService(rt.connection)
+    monitor.set_logger(Logger(rt.log, "monitor"))
 
     def run_on_ui(fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         return fn()
 
     return McpContext(
-        api=api,
+        api=rt.api,
         run_on_ui=run_on_ui,
         connection_plugin=None,
         monitor=monitor,
-        keyring=keyring,
-        log=Logger(log, "mcp"),
+        keyring=rt.keyring,
+        backups=rt.backups,
+        recover=rt.recover,
+        log=Logger(rt.log, "mcp"),
     )
 
 

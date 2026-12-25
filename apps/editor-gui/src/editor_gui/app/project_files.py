@@ -13,6 +13,7 @@ from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
 from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
+from editor_gui.file_names import file_name
 from editor_gui.instances import others, same_file, with_project
 from editor_gui.local_time import MISSING, date_time_text
 from editor_gui.plugins.monitor import persistence
@@ -37,6 +38,7 @@ from xknxeditor.proj import (
     InvalidProjectPassword,
     ProjectPasswordRequired,
     ProjectStorageError,
+    ProjectUnreachableError,
     ProjectWriteError,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -52,6 +54,13 @@ def read_password_file(path: str) -> str | None:
     out); None when it is empty. Raises OSError when it cannot be read."""
     lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
     return lines[0] if lines and lines[0] else None
+
+
+def _last_input() -> float:
+    """When the user last pressed a mouse button (or touched the screen) or a key, in imgui's
+    time."""
+    key = imgui.get_current_context().last_keyboard_key_press_time
+    return max(key, *imgui.get_io().mouse_clicked_time)
 
 
 class ProjectFilesMixin(Declared):
@@ -112,7 +121,7 @@ class ProjectFilesMixin(Declared):
             return
         self._save_project_dialog = file_dialogs.save_file(
             S.FILE_DIALOG_PROJECT_SAVE_TITLE,
-            f"{self._new_project_name.strip() or 'New project'}.xknx",
+            f"{file_name(self._new_project_name) or 'New project'}.xknx",
             [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
             pfd.opt.force_overwrite,
         )
@@ -183,23 +192,17 @@ class ProjectFilesMixin(Declared):
         action: Callable[[], None],
         *,
         save_in_place_ok: bool = False,
-        default_suffix: str | None = None,
         confirmed: bool = False,
     ) -> None:
         """Run ``action`` now, or — if ``path`` already exists — ask for overwrite confirmation
         first. This is the one confirmation on every OS: the native save dialogs are opened with
         ``force_overwrite`` (no prompt of their own, which they do not show the same way on every
         OS). ``confirmed`` skips it for a path the save dialog already confirmed (the XDG portal
-        always asks), unless a suffix is appended to it here. ``save_in_place_ok`` skips
-        the prompt when the target is the currently-open project itself (a plain save is no loss);
-        it is NOT set for New/Import/Export, which would replace that file with different content.
-        ``default_suffix`` mirrors the suffix the action appends to a suffixless path (``.xknx`` for
-        New/Save-as/Import): without it the existence check would test the raw, suffixless path and
-        silently overwrite the real target. Requests queue so a second dialog resolving
-        mid-confirmation never drops the first action."""
-        if default_suffix is not None and not Path(path).suffix:
-            path = str(Path(path).with_suffix(default_suffix))
-            confirmed = False
+        always asks). ``path`` is the file that is really written, with its extension
+        (:func:`with_ending`). ``save_in_place_ok`` skips the prompt when the target is the
+        currently-open project itself (a plain save is no loss); it is NOT set for
+        New/Import/Export, which would replace that file with different content. Requests queue so
+        a second dialog resolving mid-confirmation never drops the first action."""
         target = Path(path)
         current = self._project_service.path
         same_as_open = (
@@ -302,12 +305,27 @@ class ProjectFilesMixin(Declared):
     def _do_new_project(self, path: str) -> None:
         def create() -> None:
             name = self._new_project_name.strip() or None
-            self._project_service.new(
-                Path(path),
-                name=name,
-                group_address_style=self._new_project_style,
-                building_name=name,
-            )
+            try:
+                self._project_service.new(
+                    Path(path),
+                    name=name,
+                    group_address_style=self._new_project_style,
+                    building_name=name,
+                )
+            except (
+                OSError,
+                sqlite3.Error,
+                SQLAlchemyError,
+                ProjectStorageError,
+            ) as e:
+                # The project open before is open again.
+                self._log.error(
+                    "project not created", path=path, error=str(e), shown=True
+                )
+                self._toasts.add(
+                    S.NEW_PROJECT_FAILED.format(path=path, error=str(e)), "error", 15.0
+                )
+                return
             self._add_recent(path)
             self._log.info("project created", path=path)
 
@@ -469,9 +487,10 @@ class ProjectFilesMixin(Declared):
         # it clearly (in a dialog) and drop it from the recent list, instead of failing later on the
         # opaque SQLite "unable to open database file" error. can_open() also accepts a network home
         # whose file is missing but has a local mirror (crash recovery).
+        asked, path = path, str(self._project_service.opened_file(Path(path)))
         if not self._project_service.can_open(Path(path)):
             self._log.error("project file no longer exists", path=path, shown=True)
-            self._remove_recent(path)
+            self._remove_recent(asked)
             self._backups_plugin.offer_restore(path)
             return
         # Another editor has it open: ask first, as only one of the two can change it then.
@@ -540,10 +559,12 @@ class ProjectFilesMixin(Declared):
                 self._request_open_password(path, S.IMPORT_PASSWORD_WRONG, on_conflict)
             except LocalCopyConflict as e:
                 self._copy_conflict = (e, open_version)
-            except ProjectStorageError as e:
-                # The file lives somewhere SQLite can't operate (network share, read-only dir).
-                self._log.error("Cannot open the project here", path=path, error=str(e))
-            except (ValueError, SQLAlchemyError, OSError) as e:
+            except (
+                ProjectUnreachableError,
+                ValueError,
+                SQLAlchemyError,
+                OSError,
+            ) as e:
                 # A missing/stale/corrupt file must not take down the app (e.g. the demo project
                 # opened at startup, or a bad file picked via "Open Project"). A dialog says so and
                 # offers its newest backup. The full error is in the log.
@@ -557,6 +578,9 @@ class ProjectFilesMixin(Declared):
                     # Damage further inside the file is found only after it was opened. A damaged
                     # local copy must not replace the file on the drive.
                     service.close(write_back=False)
+            except ProjectStorageError as e:
+                # The file lives somewhere SQLite can't operate (network share, read-only dir).
+                self._log.error("Cannot open the project here", path=path, error=str(e))
             finally:
                 self._project_service.build_progress = None
 
@@ -815,11 +839,22 @@ class ProjectFilesMixin(Declared):
     def _show_not_saved(self, error: ProjectWriteError) -> None:
         """Say why a change was not written to the project file, in a toast that stays long enough
         to read what helps. Not again while it shows: the same edit may be tried in every
-        frame."""
+        frame. When the file cannot be reached at all, whatever is drawn fails: told again only
+        after the user has done something else."""
         text = str(error)
-        if any(toast.text == text for toast in self._toasts.items):
+        shown = any(toast.text == text for toast in self._toasts.items)
+        unreachable = isinstance(error, ProjectUnreachableError)
+        if unreachable:
+            told = self._unreachable_told
+            self._unreachable_told = (text, imgui.get_time())
+            if not shown and told is not None and told[0] == text:
+                shown = _last_input() <= told[1]
+        if shown:
             return
         self._log.error(
-            "change not saved", error=text, cause=str(error.__cause__), shown=True
+            "project file not reachable" if unreachable else "change not saved",
+            error=text,
+            cause=str(error.__cause__),
+            shown=True,
         )
         self._toasts.add(text, "error", 15.0)

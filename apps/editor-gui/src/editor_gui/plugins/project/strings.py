@@ -49,6 +49,13 @@ class ProjectStrings:
         )
 
     @property
+    def PROJECT_UNREACHABLE(self) -> str:
+        return _(
+            "The project file {path} cannot be reached. Connect its drive again, then open the "
+            "project again."
+        )
+
+    @property
     def WRITE_ERROR_CHANGED(self) -> str:
         return _(
             "The change was not saved: another editor has changed the project {path} "
