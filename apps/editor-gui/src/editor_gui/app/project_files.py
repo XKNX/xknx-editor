@@ -13,6 +13,7 @@ from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
 from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
+from editor_gui.file_names import file_name
 from editor_gui.instances import others, same_file, with_project
 from editor_gui.local_time import MISSING, date_time_text
 from editor_gui.plugins.monitor import persistence
@@ -120,7 +121,7 @@ class ProjectFilesMixin(Declared):
             return
         self._save_project_dialog = file_dialogs.save_file(
             S.FILE_DIALOG_PROJECT_SAVE_TITLE,
-            f"{self._new_project_name.strip() or 'New project'}.xknx",
+            f"{file_name(self._new_project_name) or 'New project'}.xknx",
             [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
             pfd.opt.force_overwrite,
         )
@@ -191,23 +192,17 @@ class ProjectFilesMixin(Declared):
         action: Callable[[], None],
         *,
         save_in_place_ok: bool = False,
-        default_suffix: str | None = None,
         confirmed: bool = False,
     ) -> None:
         """Run ``action`` now, or — if ``path`` already exists — ask for overwrite confirmation
         first. This is the one confirmation on every OS: the native save dialogs are opened with
         ``force_overwrite`` (no prompt of their own, which they do not show the same way on every
         OS). ``confirmed`` skips it for a path the save dialog already confirmed (the XDG portal
-        always asks), unless a suffix is appended to it here. ``save_in_place_ok`` skips
-        the prompt when the target is the currently-open project itself (a plain save is no loss);
-        it is NOT set for New/Import/Export, which would replace that file with different content.
-        ``default_suffix`` mirrors the suffix the action appends to a suffixless path (``.xknx`` for
-        New/Save-as/Import): without it the existence check would test the raw, suffixless path and
-        silently overwrite the real target. Requests queue so a second dialog resolving
-        mid-confirmation never drops the first action."""
-        if default_suffix is not None and not Path(path).suffix:
-            path = str(Path(path).with_suffix(default_suffix))
-            confirmed = False
+        always asks). ``path`` is the file that is really written, with its extension
+        (:func:`with_ending`). ``save_in_place_ok`` skips the prompt when the target is the
+        currently-open project itself (a plain save is no loss); it is NOT set for
+        New/Import/Export, which would replace that file with different content. Requests queue so
+        a second dialog resolving mid-confirmation never drops the first action."""
         target = Path(path)
         current = self._project_service.path
         same_as_open = (
@@ -310,12 +305,27 @@ class ProjectFilesMixin(Declared):
     def _do_new_project(self, path: str) -> None:
         def create() -> None:
             name = self._new_project_name.strip() or None
-            self._project_service.new(
-                Path(path),
-                name=name,
-                group_address_style=self._new_project_style,
-                building_name=name,
-            )
+            try:
+                self._project_service.new(
+                    Path(path),
+                    name=name,
+                    group_address_style=self._new_project_style,
+                    building_name=name,
+                )
+            except (
+                OSError,
+                sqlite3.Error,
+                SQLAlchemyError,
+                ProjectStorageError,
+            ) as e:
+                # The project open before is open again.
+                self._log.error(
+                    "project not created", path=path, error=str(e), shown=True
+                )
+                self._toasts.add(
+                    S.NEW_PROJECT_FAILED.format(path=path, error=str(e)), "error", 15.0
+                )
+                return
             self._add_recent(path)
             self._log.info("project created", path=path)
 
@@ -477,9 +487,10 @@ class ProjectFilesMixin(Declared):
         # it clearly (in a dialog) and drop it from the recent list, instead of failing later on the
         # opaque SQLite "unable to open database file" error. can_open() also accepts a network home
         # whose file is missing but has a local mirror (crash recovery).
+        asked, path = path, str(self._project_service.opened_file(Path(path)))
         if not self._project_service.can_open(Path(path)):
             self._log.error("project file no longer exists", path=path, shown=True)
-            self._remove_recent(path)
+            self._remove_recent(asked)
             self._backups_plugin.offer_restore(path)
             return
         # Another editor has it open: ask first, as only one of the two can change it then.

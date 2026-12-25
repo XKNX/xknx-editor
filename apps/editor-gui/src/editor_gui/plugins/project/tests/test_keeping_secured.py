@@ -555,6 +555,8 @@ def test_securing_tunnels_needs_a_free_place(
     core = proj._svc  # pyright: ignore[reportPrivateUsage]
     context = core._state(pid).session.info["security_context"]  # pyright: ignore[reportPrivateUsage]
     context.is_tunnel = lambda *_args: True
+    # The next change of the devices would put another one in its place.
+    monkeypatch.setattr(core, "set_security_context", lambda *_: None)
     sender = proj.clone_device(peer)[0]
     assert proj.link_com_object_to_ga(_output(proj, sender).db_id, _id(proj, "Shared"))
     device = _device(proj, peer)

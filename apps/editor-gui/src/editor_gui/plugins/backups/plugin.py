@@ -14,6 +14,7 @@ from pathlib import Path
 from imgui_bundle import imgui
 
 from editor_gui import exit_notes, file_dialogs, running_tasks
+from editor_gui.file_names import with_ending
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.backups.service import BackupJob, BackupService
 from editor_gui.plugins.backups.settings import (
@@ -22,7 +23,7 @@ from editor_gui.plugins.backups.settings import (
     KEEP_NEWEST,
     BackupSettings,
 )
-from editor_gui.plugins.backups.store import Backup, BackupError
+from editor_gui.plugins.backups.store import Backup, BackupError, unique
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.settings_model import Setting
@@ -219,9 +220,7 @@ class BackupsPlugin:
         """Say in a dialog that the project file ``path`` could not be opened or no longer exists,
         and offer its newest backup if there is one. ``closed`` is the project that was closed for
         it. Any thread."""
-        file = Path(path)
-        if not file.suffix:
-            file = file.with_suffix(".xknx")
+        file = self._api.project.opened_file(Path(path))
 
         def look() -> None:
             reason = {
@@ -585,9 +584,10 @@ class BackupsPlugin:
             self._export_dialog = None
             backup, self._exporting = self._exporting, None
             if dest and backup is not None:
-                path = Path(dest)
-                if not path.suffix:
-                    path = Path(file_dialogs.with_extension(dest, ".xknx"))
+                path = with_ending(dest, ".xknx")
+                if path != Path(dest):
+                    # The dialog asked about the name as typed, not about this file.
+                    path = unique(path)
                 self._export(backup, path)
 
     # --- dialogs ----------------------------------------------------------------
