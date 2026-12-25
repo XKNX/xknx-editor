@@ -505,6 +505,7 @@ class WiringMixin(Declared):
             master_reloaded=self._set_master,
             notify=self._flash_toast,
             warn=self._warn_toast,
+            not_saved=self._show_not_saved,
             run_background=self._run_bg,
             run_short=self._run_short,
             after_background=self._after_bg,

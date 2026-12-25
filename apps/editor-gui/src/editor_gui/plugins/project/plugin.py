@@ -3268,7 +3268,7 @@ class ProjectPlugin:
 
         if main_thread is None:
             return resolve()
-        return main_thread.submit(resolve).result()
+        return main_thread.request(resolve).result()
 
     def _help_text(self, device: "Device", context: str) -> str | None:
         """A help page from the ContextHelpFile baggage of the device's source .knxprod."""

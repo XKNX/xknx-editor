@@ -12,10 +12,12 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
+import sqlalchemy
 from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.apci import AuthorizeRequest, PropertyValueResponse
 
 from editor_gui.app import product_import
+from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.log_file import session_log, set_session_log
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.keyring.service import KeyringService
@@ -24,6 +26,7 @@ from editor_gui.plugins.logger.service import LogService, log_text
 from editor_gui.plugins.mcp import context as mcp_context
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.datasecure import KeyringSignatureError
+from xknxeditor.proj.db import make_engine, url_for
 
 # pyright: reportPrivateUsage=false
 
@@ -186,3 +189,22 @@ def test_secrets_within_the_arguments_of_a_tool() -> None:
             {"op": "x", "password": "***", "more": {"auth_token": "***"}},
         ]
     }
+
+
+def test_an_edit_the_database_refuses(written: _Written, tmp_path: Path) -> None:
+    """The text of a database error names the values that were to be stored otherwise."""
+    engine = make_engine(url_for(tmp_path / "p.xknx"))
+    executor = MainThreadExecutor()
+
+    def store() -> None:
+        with engine.begin() as connection:
+            connection.execute(
+                sqlalchemy.text("INSERT INTO missing VALUES (:key)"), {"key": SECRET}
+            )
+
+    executor.submit(store)
+    executor.drain()
+    engine.dispose()
+    for logged in written.texts():
+        assert "no such table: missing" in logged and "in store" in logged
+        assert SECRET not in logged

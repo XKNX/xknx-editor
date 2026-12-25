@@ -1490,7 +1490,7 @@ def test_work_for_the_main_thread_starts_a_frame(
     wake = threading.Event()
     monkeypatch.setattr(web, "active_hub", SimpleNamespace(wake=wake))
     executor = MainThreadExecutor(wake=web.wake_frame)
-    future = executor.submit(lambda: 42)
+    future = executor.request(lambda: 42)
     # The frame loop waiting for the next frame wakes at once, and runs the work.
     assert wake.is_set()
     executor.drain()
