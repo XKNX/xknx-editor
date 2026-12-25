@@ -25,7 +25,6 @@ async def test_formatted_values_share_gui_mcp_and_raw_import_contracts(tmp_path)
 
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     project.import_knxproj(ARCHIVE, tmp_path / "units.xknx")
     device = project.devices[0]
     node = device.node_id

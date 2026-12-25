@@ -3,18 +3,17 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import host, web
-from editor_gui.app._declared import Declared
 from editor_gui.app.language import (
     _alphabetical,  # pyright: ignore[reportPrivateUsage]
-    _product_language_items,  # pyright: ignore[reportPrivateUsage]
+    product_language_items,
 )
+from editor_gui.app.settings_values import SettingsValuesMixin
 from editor_gui.cache import cache_dir, cache_size
-from editor_gui.languages import LANGUAGES, product_language
+from editor_gui.languages import LANGUAGES, culture, product_language
 from editor_gui.log_file import log_dir
 from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
 from editor_gui.plugins.connection.plugin import (
@@ -30,7 +29,6 @@ from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
 from editor_gui.settings import (
     config_dir,
     load_settings,
-    save_changed_settings,
     save_settings,
 )
 from editor_gui.settings_model import Setting, SettingsPage
@@ -42,23 +40,19 @@ from editor_gui.theme import (
     theme_menu_groups,
 )
 from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    closed_by_error,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
 
 # The page of the Settings window with the MCP server.
 _MCP_SETTINGS_PAGE = "mcp"
-
-
-# What the MCP server's settings are until they are stored.
-_MCP_DEFAULTS = {"host": "127.0.0.1", "port": "8765", "token": "", "running": False}
-
-
-# The settings file of the MCP server's Tool Discovery, and its choices.
-_MCP_TOOLS_SETTINGS = "mcp_tools"
-
-
-_MCP_DISCOVERY = ("all", "search", "catalog")
 
 
 def _theme_items() -> list[tuple[str, hello_imgui.ImGuiTheme_]]:
@@ -83,47 +77,7 @@ def _language_items() -> list[tuple[str, str]]:
     return sorted(items, key=lambda item: _alphabetical(item[1]))
 
 
-class SettingsPagesMixin(Declared):
-    def _memory_use(self) -> str:
-        from editor_gui.memory_use import normalized
-
-        return normalized(load_settings("app").get("memory_use"))
-
-    def _set_memory_use(self, mode: str) -> None:
-        from editor_gui.memory_use import normalized
-
-        data = load_settings("app")
-        data["memory_use"] = normalized(mode)
-        save_settings("app", data)
-        self._apply_memory_use()
-
-    def _apply_memory_use(self) -> None:
-        """Size what stays in memory to switch between devices (see :mod:`memory_use`):
-        at the start and when the setting changes."""
-        from editor_gui.memory_use import applications_now, available_memory, memory_use
-        from xknxeditor.prod.application import set_resident_budget
-
-        mode = self._memory_use()
-        use = memory_use(mode, available_memory() if mode == "automatic" else None)
-        set_resident_budget(
-            use.applications, now=applications_now if mode == "automatic" else None
-        )
-        self._project_service.set_resident_devices(use.devices)
-        self._log.info(
-            "memory use",
-            mode=mode,
-            applications_mb=use.applications // 1_000_000,
-            devices=use.devices,
-        )
-
-    def _open_last_project_enabled(self) -> bool:
-        return bool(load_settings("app").get("open_last_project", False))
-
-    def _set_open_last_project_enabled(self, enabled: bool) -> None:
-        data = load_settings("app")
-        data["open_last_project"] = enabled
-        save_settings("app", data)
-
+class SettingsPagesMixin(SettingsValuesMixin):
     def _open_folder(self, path: Path) -> None:
         """Reveal a directory in the OS file manager (created if missing); in the browser UI, list
         its files for download."""
@@ -142,12 +96,34 @@ class SettingsPagesMixin(Declared):
         except Exception as e:
             self._log.error("could not open folder", path=str(path), error=str(e))
 
-    def _context_help_setting(self) -> tuple[str, bool]:
-        """The setting whether the editor shows its context help, and its default: on a phone
-        (navigation and one section) apart and off at first, as there is little room."""
-        if self._form in ("rows", "columns"):
-            return "show_context_help_phone", False
-        return "show_context_help", True
+    def _render_language_question(self) -> None:
+        title = f"{S.SETTING_PRODUCT_LANGUAGE}###language_question"
+        if closed_by_error(title):
+            self._language_question = None
+        code = self._language_question
+        if code is not None and not imgui.is_popup_open(title):
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=QUESTION_WIDTH):
+            return
+        name = next(
+            (
+                label
+                for c, label in product_language_items()
+                if c == culture(code or "")
+            ),
+            "",
+        )
+        imgui.text_wrapped(S.LANGUAGE_PRODUCT_TOO.format(language=name))
+        clicked = dialog_buttons(S.BTN_YES, S.BTN_NO, S.BTN_CANCEL)
+        if clicked is not None:
+            imgui.close_current_popup()
+            self._language_question = None
+            if code is not None and clicked == 0:
+                # The product texts follow the interface language.
+                self._switch_language(code, None)
+            elif code is not None and clicked == 1:
+                self._switch_language(code, product_language())
+        end_dialog()
 
     def _render_settings_dialogs(self) -> None:
         """The dialogs a setting opens, on top of the Settings window."""
@@ -160,33 +136,6 @@ class SettingsPagesMixin(Declared):
         data = load_settings("app")
         data["highlight_changes"] = shown
         save_settings("app", data)
-
-    def _set_context_help(self, shown: bool) -> None:
-        self._project_plugin.show_context_help = shown
-        data = load_settings("app")
-        data[self._context_help_setting()[0]] = shown
-        save_settings("app", data)
-
-    def _save_mcp_settings(self, running: bool | None) -> None:
-        """Host, port, token and whether the server runs (None: as it is stored), restored on the
-        next start; nothing when the program that started the editor set up the server (--mcp)."""
-        if host.current().mcp_managed:
-            return
-        data: dict[str, Any] = {
-            "host": self._mcp_host,
-            "port": self._mcp_port,
-            "token": self._mcp_token,
-        }
-        if running is not None:
-            data["running"] = running
-        save_changed_settings("mcp", data, _MCP_DEFAULTS)
-
-    def _persist_mcp_fields(self) -> None:
-        """Store the current host/port/token without changing the stored running flag.
-
-        The main save path only fires on start/stop; typing a new host without restarting would
-        otherwise be lost on the next app launch. Call after every edit of these fields."""
-        self._save_mcp_settings(running=None)
 
     def _render_mcp_error(self) -> None:
         """Why the last start failed, while the server is stopped."""
@@ -299,18 +248,10 @@ class SettingsPagesMixin(Declared):
         return self._settings_page_list
 
     def _general_settings(self) -> list[Setting]:
-        params = hello_imgui.get_runner_params()
         font_scale = FontScaleSlider()
 
-        def set_product_language(code: object) -> None:
-            if str(code) != product_language():
-                self._switch_product_language(str(code))
-
-        def set_fps(shown: object) -> None:
-            self._show_status_fps = bool(shown)
-
         def set_idling(enabled: object) -> None:
-            params.fps_idling.enable_idling = bool(enabled)
+            hello_imgui.get_runner_params().fps_idling.enable_idling = bool(enabled)
 
         return [
             Setting(
@@ -327,15 +268,17 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTING_PRODUCT_LANGUAGE,
                 "choice",
                 get=product_language,
-                set=set_product_language,
-                choices=_product_language_items,
+                set=self._set_product_language,
+                choices=product_language_items,
                 hint=lambda: S.SETTING_PRODUCT_LANGUAGE_HINT,
             ),
             Setting(
                 "theme",
                 lambda: S.SETTING_THEME,
                 "custom",
-                get=lambda: params.imgui_window_params.tweaked_theme.theme.name,
+                get=lambda: (
+                    hello_imgui.get_runner_params().imgui_window_params.tweaked_theme.theme.name
+                ),
                 set=self._set_theme,
                 choices=_theme_choices,
                 render=self._render_theme_setting,
@@ -354,14 +297,14 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTING_STATUS_FPS,
                 "bool",
                 get=lambda: self._show_status_fps,
-                set=set_fps,
+                set=self._set_fps,
             ),
             # The web mode paces its frames itself: no idling to toggle there.
             Setting(
                 "idling",
                 lambda: S.SETTING_IDLING,
                 "bool",
-                get=lambda: params.fps_idling.enable_idling,
+                get=lambda: hello_imgui.get_runner_params().fps_idling.enable_idling,
                 set=set_idling,
                 hint=lambda: S.SETTING_IDLING_HINT,
                 shown=lambda: web.active_hub is None,
@@ -513,23 +456,6 @@ class SettingsPagesMixin(Declared):
         def configurable() -> bool:
             return not managed()
 
-        def set_port(value: object) -> None:
-            port = str(value).strip()
-            if port and not (port.isdigit() and 0 < int(port) < 65536):
-                raise ValueError(f"not a port: {value!r}")
-            self._mcp_port = port
-            self._persist_mcp_fields()
-
-        def set_token(value: object) -> None:
-            self._mcp_token = str(value)
-            self._persist_mcp_fields()
-
-        def set_discovery(value: object) -> None:
-            if value not in _MCP_DISCOVERY:
-                raise ValueError(f"not a tool discovery: {value!r}")
-            self._mcp_discovery = str(value)
-            save_settings(_MCP_TOOLS_SETTINGS, {"discovery": self._mcp_discovery})
-
         return [
             Setting(
                 "mcp_status",
@@ -553,7 +479,7 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTINGS_MCP_PORT,
                 "text",
                 get=lambda: self._mcp_port,
-                set=set_port,
+                set=self._set_mcp_port,
                 shown=configurable,
             ),
             Setting(
@@ -561,7 +487,7 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTINGS_MCP_TOKEN,
                 "password",
                 get=lambda: self._mcp_token,
-                set=set_token,
+                set=self._set_mcp_token,
                 shown=configurable,
                 secret=True,
             ),
@@ -570,7 +496,7 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTING_MCP_TOOL_DISCOVERY,
                 "choice",
                 get=lambda: self._mcp_discovery,
-                set=set_discovery,
+                set=self._set_mcp_discovery,
                 choices=lambda: [
                     (mode, f"{label} (~{DISCOVERY_TOKENS[mode]}k tokens)")
                     for mode, label in (
@@ -604,10 +530,6 @@ class SettingsPagesMixin(Declared):
     def _render_mcp_status_setting(self) -> None:
         self._render_mcp_status_row(self._mcp_plugin.is_running)
         self._render_mcp_error()
-
-    def _set_mcp_host(self, value: object) -> None:
-        self._mcp_host = str(value).strip()
-        self._persist_mcp_fields()
 
     def _render_mcp_host_setting(self) -> None:
         """Host preset first (this computer only / all networks), then the free host input below

@@ -385,7 +385,7 @@ def _waiting(project: Any) -> tuple[Any, list[tuple[str, str]]]:
 
 
 def test_missing_credentials_at_startup_wait_for_the_project() -> None:
-    from editor_gui.plugins.connection.plugin import MissingCredentialsError
+    from editor_gui.plugins.connection.session import MissingCredentialsError
 
     # The project given at startup is still opening: no error (a toast) yet.
     project = SimpleNamespace(loading=True, is_open=False)
@@ -404,7 +404,7 @@ def test_missing_credentials_at_startup_wait_for_the_project() -> None:
 
 
 def test_missing_credentials_are_an_error_when_connecting_later() -> None:
-    from editor_gui.plugins.connection.plugin import MissingCredentialsError
+    from editor_gui.plugins.connection.session import MissingCredentialsError
 
     # Connected by the user, or at startup with the project already open.
     for startup, project in (

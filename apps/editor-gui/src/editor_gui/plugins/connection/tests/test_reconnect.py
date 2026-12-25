@@ -17,7 +17,7 @@ from xknx.core.connection_state import XknxConnectionState
 from xknx.exceptions import CommunicationError
 from xknx.io.gateway_scanner import GatewayDescriptor
 
-import editor_gui.plugins.connection.plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionType
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
@@ -58,8 +58,8 @@ def _run_watchdog(
     # Drive the coroutine by hand with a zero interval and a fake clock. The only suspension point
     # is asyncio.sleep(0) (a bare yield), so stepping with send(None) needs no event loop — which
     # keeps the test independent of pytest-asyncio's loop management.
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0)
-    monkeypatch.setattr(plugin_module.time, "monotonic", monotonic)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0)
+    monkeypatch.setattr(session_module.time, "monotonic", monotonic)
     coro = ConnectionPlugin._reopen_while_lost(plugin, 1)  # pyright: ignore[reportPrivateUsage]
     try:
         while True:
@@ -162,7 +162,7 @@ def test_grace_is_measured_per_outage(monkeypatch: pytest.MonkeyPatch) -> None:
     plugin._run_async = lambda coro: coro.close()  # don't start the real watchdog here
 
     clock = iter([5.0, 100.0])
-    monkeypatch.setattr(plugin_module.time, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(session_module.time, "monotonic", lambda: next(clock))
 
     ConnectionPlugin._on_link_state(plugin, XknxConnectionState.DISCONNECTED)  # pyright: ignore[reportPrivateUsage]
     assert plugin._lost_since == 5.0
@@ -194,8 +194,8 @@ async def test_an_outage_after_a_forced_reconnect_has_its_own_grace(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     now = 100.0
-    monkeypatch.setattr(plugin_module, "time", SimpleNamespace(monotonic=lambda: now))
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0.01)
+    monkeypatch.setattr(session_module, "time", SimpleNamespace(monotonic=lambda: now))
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0.01)
     # No search of the network, whatever fails.
     monkeypatch.setattr(ConnectionPlugin, "scan", MagicMock(side_effect=OSError))
     server = await _tunnelling_server()
@@ -301,9 +301,9 @@ def _reopening_plugin(monkeypatch: pytest.MonkeyPatch, failures: list[str]) -> A
     """A plugin whose connection is opened anew without any network: every attempt fails with the
     next of ``failures`` (the user disconnects during the last one). What it logs is in
     ``plugin.logged``."""
-    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0)
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0)
     monkeypatch.setattr(
-        plugin_module, "request_description", AsyncMock(side_effect=OSError)
+        session_module, "request_description", AsyncMock(side_effect=OSError)
     )
     plugin = _connectable_plugin()
     plugin._api.connection = ConnectionService()
@@ -328,7 +328,7 @@ def _reopening_plugin(monkeypatch: pytest.MonkeyPatch, failures: list[str]) -> A
             plugin._session += 1
         raise CommunicationError(next(left))
 
-    monkeypatch.setattr(plugin_module.ObservableKNXIPInterfaceThreaded, "start", start)
+    monkeypatch.setattr(session_module.ObservableKNXIPInterfaceThreaded, "start", start)
     return plugin
 
 

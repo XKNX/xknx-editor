@@ -11,6 +11,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.settings import load_settings
 
 from .test_server import _build, _data
 
@@ -104,4 +105,5 @@ async def test_a_new_project_from_a_file(
         "added": 2,
         **_LEFT_OUT,
     }
+    assert load_settings("app")["recent_files"][0] == str(dest)
     assert _names(project) == {"1/0/1": "Ceiling", "1/0/2": "Socket 2"}

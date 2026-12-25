@@ -25,7 +25,7 @@ from editor_gui.app.layout import (
 )
 from editor_gui.app.palette_search import PaletteItem, PaletteSearch
 from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
-from editor_gui.app.settings_pages import (
+from editor_gui.app.settings_values import (
     _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
     _MCP_TOOLS_SETTINGS,  # pyright: ignore[reportPrivateUsage]
 )
@@ -65,7 +65,7 @@ from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.runtime.wiring import use_health_senders
 from editor_gui.settings import export_schema, load_settings
-from editor_gui.settings_model import SettingsPage
+from editor_gui.settings_model import SettingsModel, SettingsPage
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S
 from editor_gui.theme import (
@@ -541,21 +541,15 @@ class WiringMixin(Declared):
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
-        self._monitor_plugin = MonitorPlugin(self._plugin_api)
-        # The addresses filtered by are those of the project.
-        self._project_service.subscribe(
-            "closing", self._monitor_plugin.service.clear_address_filters
-        )
+        self._monitor_plugin = MonitorPlugin(self._plugin_api, rt.monitor)
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
         self._home_assistant_plugin = HomeAssistantPlugin(
-            self._plugin_api, self._project_service, self._monitor_plugin.service
+            self._plugin_api, self._project_service, rt.monitor
         )
         self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
-        use_health_senders(
-            rt.health, self._monitor_plugin.service, self._home_assistant_plugin.service
-        )
+        use_health_senders(rt.health, rt.monitor, self._home_assistant_plugin.service)
         # Mark addresses used by Home Assistant in the tree even without a link.
         self._project_service.home_assistant_uses = (
             self._home_assistant_plugin.service.uses
@@ -564,14 +558,14 @@ class WiringMixin(Declared):
         self._bus_diagram_plugin = BusDiagramPlugin(self._plugin_api)
         self._timeline_plugin = TimelinePlugin(
             self._plugin_api,
-            get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
-            get_log_state=self._monitor_plugin.service.group_log_state,
+            get_telegrams=lambda: rt.monitor.telegrams(limit=4000),
+            get_log_state=rt.monitor.group_log_state,
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
             get_selected_node_ids=lambda: [],
             export_group_addresses=self._export_ga_export,
-            get_latest_value=self._monitor_plugin.service.latest_text,
+            get_latest_value=rt.monitor.latest_text,
             get_interfaces=lambda: [
                 (
                     g.name,
@@ -647,8 +641,9 @@ class WiringMixin(Declared):
         self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
+        settings = SettingsModel(self._settings_pages)
         self._settings_window = SettingsWindow(
-            self._settings_pages, nested=self._render_settings_dialogs
+            settings, nested=self._render_settings_dialogs
         )
         # A new interface language chosen in the settings, while asked whether the product
         # texts change with it.
@@ -659,15 +654,15 @@ class WiringMixin(Declared):
 
         # Embedded MCP server: drives these same live services (no panels, so not in _plugins).
         self._mcp_plugin = McpServerPlugin(
-            self._plugin_api,
-            self._ui_executor.run,
+            rt.api,
+            rt.executor.run,
             self._connection_plugin,
-            self._monitor_plugin.service,
-            self._keyring_plugin.service,
+            rt.monitor,
+            rt.keyring,
             self._project_plugin,
-            self._backups_plugin.service,
-            self._settings_window,
-            self._recover_plugin.service,
+            rt.backups,
+            settings,
+            rt.recover,
             home_assistant=self._home_assistant_plugin.service,
             tool_discovery=lambda: self._mcp_discovery,
         )

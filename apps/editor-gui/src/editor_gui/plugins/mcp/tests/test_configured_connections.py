@@ -12,7 +12,7 @@ from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
     export_xml,
 )
-from editor_gui.plugins.connection.controller import ConnectionSession
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 

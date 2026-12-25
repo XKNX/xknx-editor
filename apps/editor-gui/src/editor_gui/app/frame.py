@@ -443,7 +443,7 @@ class FrameMixin(Declared):
                     window.focus_window_at_next_frame = True
         self._project_plugin.render_overlays()
         # Reload the group monitor on a project switch, flush it periodically.
-        self._monitor_plugin.autosave_tick()
+        self._frame_work.monitor()
         self._render_progress_modal()
         self._render_import_password_modal()
         self._render_open_password_modal()

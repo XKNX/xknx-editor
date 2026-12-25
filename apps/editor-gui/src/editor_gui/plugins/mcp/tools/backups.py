@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 _SLOW = 600.0
 
 
-def _backup(backup: Backup) -> dict[str, Any]:
+def _backup(service: BackupService, backup: Backup) -> dict[str, Any]:
     info = backup.info
     return {
         "path": str(backup.path),
@@ -38,6 +38,7 @@ def _backup(backup: Backup) -> dict[str, Any]:
         "user": info.user,
         "machine": info.machine,
         "source": info.source,
+        "of_open_file": service.of_open_file(backup),
         "size": backup.size,
         "pinned": backup.pinned,
     }
@@ -111,7 +112,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The backups of the open project, the newest first: {folder, backups: [{path,
         created (ISO time, UTC), kind (manual, close, interval, or restore: the project as it
         was before a restore), comment, user, machine, source (the project file it was made
-        from), size (bytes), pinned}]}. A backup's path also works as the other project of
+        from, "" when not known), of_open_file (whether that is the file of the open project; null
+        when not known), size (bytes), pinned}]}. The backups of every file of the same project
+        are listed, e.g. of a copy someone goes on working with: with ``of_open_file`` false, the
+        backup can hold the state of such a copy, or the project was only renamed, moved or
+        backed up on another computer. A backup's path also works as the other project of
         project_compare_projects."""
         require_project(ctx)
         meta = ctx.run_locked(lambda: service().meta())
@@ -119,7 +124,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("the project is busy; retry shortly")
         found = list_backups(service().root, meta.guid)
         folder = found[0].path.parent if found else service().root
-        return {"folder": str(folder), "backups": [_backup(b) for b in found]}
+        return {
+            "folder": str(folder),
+            "backups": [_backup(service(), b) for b in found],
+        }
 
     @tool("write")
     def backup_create(comment: str = "", timeout: float = 600.0) -> dict[str, Any]:
@@ -145,14 +153,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             backup = job.future.result()
         if backup is None:
             raise ToolError("no backup was made")
-        return _backup(backup)
+        return _backup(service(), backup)
 
     @tool("destructive")
     def backup_restore(path: str, password: str | None = None) -> dict[str, Any]:
-        """Restore the open project to the state of its backup at ``path`` (see backup_list):
-        the project file is replaced and opened again. Its state before is saved as a backup
-        first (kind "restore"), so a restore can be taken back by restoring that one; the undo
-        history is the backup's. ``password``: the project's password when the backup was made,
+        """Restore the open project to the state of its backup at ``path`` (see backup_list).
+        Look at its ``of_open_file`` and ``source`` in backup_list first: when it is false, the
+        backup was made from another project file, and restoring it can put the state of a copy in
+        the place of the open project; ask the user unless they named that backup. Nothing is
+        refused for it. The project file is replaced and opened again. Its state before is saved
+        as a backup first (kind "restore"), so a restore can be taken back by restoring that one;
+        the undo history is the backup's. ``password``: the project's password when the backup was made,
         when it differs from the current one. Returns {restored: true, path, created, notices}
         (``notices`` as in project_close)."""
         from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
@@ -184,7 +195,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         deleted automatically: an error). Returns the backup."""
         backup = find(path)
         try:
-            return _backup(service().set_pinned(backup, pinned))
+            return _backup(service(), service().set_pinned(backup, pinned))
         except BackupError as e:
             raise ToolError(str(e)) from e
 

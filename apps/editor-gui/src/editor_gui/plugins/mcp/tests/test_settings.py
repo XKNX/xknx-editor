@@ -4,14 +4,13 @@ uses, found by the window's search, secrets never told, and the cache cleared.""
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
-from imgui_bundle import hello_imgui, imgui
+from imgui_bundle import imgui
 
 from editor_gui import cache, settings
 from editor_gui.main import KnxGuiApp
@@ -236,7 +235,6 @@ async def test_the_font_scale_is_read_and_changed_in_percent(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(hello_imgui, "get_runner_params", lambda: SimpleNamespace())
     general = [
         s
         for s in KnxGuiApp._general_settings(MagicMock())  # pyright: ignore[reportPrivateUsage]
@@ -274,10 +272,7 @@ def test_a_number_without_a_value_is_refused(value: float) -> None:
         settings_tools._coerce(number, value)  # pyright: ignore[reportPrivateUsage]
 
 
-async def test_mcp_changes_language_even_with_settings_open(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(hello_imgui, "get_runner_params", lambda: SimpleNamespace())
+async def test_mcp_changes_language_even_with_settings_open(tmp_path: Path) -> None:
     app = MagicMock()
     app._settings_window.is_open.return_value = True
     language = next(

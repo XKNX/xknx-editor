@@ -15,10 +15,11 @@ from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health.service import HealthService
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.monitor.service import MonitorService
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.recover.service import RecoverService
-from editor_gui.runtime.wiring import use_project_lookups
+from editor_gui.runtime.wiring import build_monitor, use_project_lookups
 from editor_gui.settings import config_dir
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import ProjectWriteError
@@ -52,6 +53,7 @@ class FrameWork(NamedTuple):
     requests: Callable[[], None]
     master: Callable[[], None]
     project: Callable[[], None]
+    monitor: Callable[[], None]
     backups: Callable[[], None]
     operations: Callable[[], None]
 
@@ -69,6 +71,7 @@ class Runtime:
     keyring: KeyringService
     health: HealthService
     recover: RecoverService
+    monitor: MonitorService
     backups: BackupService
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
@@ -80,11 +83,13 @@ class Runtime:
 
     def frame_work(self) -> FrameWork:
         """Give the app the same steps to run between its drawing callbacks."""
+        assert self.monitor.project_log is not None
         return FrameWork(
             self.project.release_unused_dynamic_ui,
             self.executor.drain,
             self._poll_master,
             self._apply_project_results,
+            self.monitor.project_log.autosave_tick,
             self.backups.tick,
             self._advance_operations,
         )
@@ -164,6 +169,7 @@ def build_runtime(
         recover=recover,
         health=HealthService(project),
         backups=BackupService(project, catalog.io_lock, Logger(log, "backups")),
+        monitor=build_monitor(api),
     )
     if master is not None:
         connection.master = master

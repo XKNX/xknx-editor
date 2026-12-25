@@ -258,3 +258,21 @@ msgstr "Nella cartella dei backup {folder} non è stato creato alcun backup di {
 
 msgid "Writing the backup took too long"
 msgstr "La scrittura del backup ha richiesto troppo tempo"
+
+msgid "Project File"
+msgstr "File di progetto"
+
+msgid "Another file"
+msgstr "Altro file"
+
+msgid "Not known"
+msgstr "Non noto"
+
+msgid "Made from: {path}"
+msgstr "Creato da: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Non è noto da quale file di progetto è stato creato questo backup."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Questo backup è stato creato da un altro file di progetto:\n{backup_path}\n\nIl file di progetto aperto è:\n{open_path}\n\nVa bene se il progetto è stato rinominato o spostato, o se il backup è stato creato su un altro computer. Ma se lavori con entrambi i file, {open} conterrà poi il progetto di {backup}."
