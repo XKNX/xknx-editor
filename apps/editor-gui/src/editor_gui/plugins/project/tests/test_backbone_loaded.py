@@ -6,8 +6,8 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 
@@ -17,7 +17,6 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.keyring.service import KeyringIpSecrets
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.runtime.wiring import use_project_lookups
 from xknxeditor.download.ip_config import applies, ip_config_controls
 from xknxeditor.download.ip_secure import ip_secure_controls
 from xknxeditor.download.scope import DownloadScope, PartialDownload
@@ -126,17 +125,21 @@ def _add(project: ProjectService, name: str) -> int:
     return node
 
 
-@pytest.fixture
-def project(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> Iterator[ProjectService]:
-    catalog = CatalogService(tmp_path / "c.xknxcatalog")
+def _ip_products(catalog: CatalogService, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(catalog, "hardware_is_ip_enabled", lambda ref: ref[3:] in _IP)
     monkeypatch.setattr(
         catalog,
         "ip_config",
         lambda ref: "Custom" if ref == "HP-own settings" else "Tool",
     )
+
+
+@pytest.fixture
+def project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[ProjectService]:
+    catalog = CatalogService(tmp_path / "c.xknxcatalog")
+    _ip_products(catalog, monkeypatch)
     service = ProjectService(catalog)
     service.set_logger(Logger(LogService(), "project"))
     service.new(tmp_path / "p.xknx")
@@ -232,25 +235,49 @@ def test_a_new_backbone_key(project: ProjectService) -> None:
     assert pending == {site.nodes["secure router"]: _MEDIUM}
 
 
-def test_keys_and_passwords_of_the_loaded_keyring(site: _Site) -> None:
-    """A download takes them from there for a device the project has none for."""
-    project = site.project
-    address = site.device("plain secure router").individual_address
-    keyring: Any = SimpleNamespace(
-        device_security=lambda device: object() if device == address else None,
-        ip_secrets=lambda device: (
-            KeyringIpSecrets("code", "management", []) if device == address else None
-        ),
-    )
-    use_project_lookups(SimpleNamespace(), project, keyring)  # type: ignore[arg-type]
-    named = _SECURE | {"plain secure router"}
-    site.load_all()
-    project.set_ip_routing(latency=400)
-    assert site.pending() == named
-    project.set_backbone_security("Off")
-    site.load_all()
-    project.set_backbone_security(None)
-    assert site.pending() == named - {"secure interface"}
+@pytest.mark.parametrize("change", ["latency", "backbone"])
+def test_keys_and_passwords_of_the_loaded_keyring(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    """A download takes them from the editor's keyring for a device the project has none for."""
+    from editor_gui.main import KnxGuiApp
+
+    with patch("editor_gui.runtime.load_master", side_effect=OSError):
+        app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")
+    _ip_products(app._catalog_service, monkeypatch)
+    project: ProjectService = app._project_service
+    project.new(tmp_path / "p.xknx")
+    try:
+        project.set_project_password(_PASSWORD)
+        site = _Site(project, {name: _add(project, name) for name in _PRODUCTS})
+        address = site.device("plain secure router").individual_address
+        keyring = app._keyring_plugin.service
+        monkeypatch.setattr(
+            keyring,
+            "device_security",
+            lambda device: object() if device == address else None,
+        )
+        monkeypatch.setattr(
+            keyring,
+            "ip_secrets",
+            lambda device: (
+                KeyringIpSecrets("code", "management", [])
+                if device == address
+                else None
+            ),
+        )
+        named = _SECURE | {"plain secure router"}
+        if change == "latency":
+            site.load_all()
+            project.set_ip_routing(latency=400)
+            assert site.pending() == named
+        else:
+            project.set_backbone_security("Off")
+            site.load_all()
+            project.set_backbone_security(None)
+            assert site.pending() == named - {"secure interface"}
+    finally:
+        project.close()
 
 
 def test_a_device_on_no_line_is_not_marked(project: ProjectService) -> None:
