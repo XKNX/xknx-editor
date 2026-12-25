@@ -21,7 +21,6 @@ from editor_gui.os_open import open_url
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.bulk_edits import LinkResult, NotLinked
-from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.extended_copy import (
     ExtendedCopyOptions,
 )
@@ -71,6 +70,7 @@ from editor_gui.plugins.project.ui import (
     TopologyPanel,
     name_focus,
 )
+from editor_gui.plugins.project.ui.button_progress import render_button_progress
 from editor_gui.plugins.project.ui.comment import CommentPanel
 from editor_gui.plugins.project.ui.configure import (
     edit_being_stored,
@@ -181,13 +181,11 @@ class ProjectPlugin(ParamEdits):
         super().__init__(api)
         self._get_selected_node_ids = get_selected_node_ids
         api.project.set_logger(Logger(api.log, "project"))
-        self._button_runner = ButtonRunner(api.project, Logger(api.log, "project"))
         # The unqueued bus operation the Operations panel was last brought to the front for.
         self._shown_bus_operation: tuple[str, str] | None = None
 
         assert api.operations is not None
         self.operations = api.operations
-        self.operations.running_script = self._button_runner.running_on
         self.operations.ask_certificate = self._ask_certificate
         self.operations.on_eval_done = self._on_eval_done
         self.operations.comparison_view = api.generic_views.view
@@ -2079,29 +2077,7 @@ class ProjectPlugin(ParamEdits):
         return load_picture(key, baggages.file(ref_id) if baggages else None)
 
     def _handle_button(self, device: "Device", button: "UiButton") -> None:
-        self.press_button(device, button)
-
-    def press_button(
-        self, device: "Device", button: "UiButton", *, origin: str | None = None
-    ) -> "Future[ButtonOutcome] | QueueItem | None":
-        """Press ``button`` of ``device`` as a click in the parameter view does (``origin``: who
-        pressed it when not the editor's own UI, e.g. an MCP client). An offline handler runs
-        right away: returns a future resolved with its outcome, or None when it could not start
-        (another handler runs). An online handler is queued as a "Parameter Script" operation:
-        returns its queue item, whose ``ended`` future resolves once it has ended."""
-        from concurrent.futures import Future
-
-        if button.online is not None:
-            return self.operations.enqueue_button(device, button, origin=origin)
-        self.operations.log_button(button, origin)
-        if reason := self._api.project.programming_conflict(device.node_id):
-            if origin is not None:
-                raise ValueError(reason)
-            self._api.tell_refused(reason)
-            return None
-        outcome: Future[ButtonOutcome] = Future()
-        started = self._button_runner.start(device, button, ended=outcome)
-        return outcome if started else None
+        self.operations.press_button(device, button)
 
     def _handle_individual_address_change(
         self, device: "Device", new_address: str
@@ -2878,7 +2854,7 @@ class ProjectPlugin(ParamEdits):
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()
-        self._button_runner.render()
+        render_button_progress(self.operations.button_runner)
         self._memory_preview.render()
         self._preflight_result.render()
 

@@ -10,13 +10,12 @@ from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import (
     rcp_project,
 )
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 
 async def test_panel_capabilities_and_import(tmp_path, monkeypatch):
     ctx = _build_ctx(tmp_path)
     proj, nid = rcp_project(tmp_path, monkeypatch, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     async with Client(build_server(ctx)) as client:
         capabilities = await _data(
             client, "project_plugin_capabilities", device_address="1.1.1"
@@ -101,7 +100,6 @@ async def test_capabilities_name_the_product_data_download(tmp_path, monkeypatch
     monkeypatch.setattr(
         rcp.PROVIDER, "_cache", lambda: SimpleNamespace(status=lambda: ())
     )
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     async with Client(build_server(ctx)) as client:
         capabilities = await _data(client, "project_plugin_capabilities", node_id=nid)
     assert capabilities["product_data_url"] == rcp.PRODUCT_DATA_URL

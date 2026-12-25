@@ -144,7 +144,6 @@ async def test_gui_mcp_batch_and_config_import_share_state(tmp_path):
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     project.import_knxproj(ARCHIVE, tmp_path / "project.xknx")
     from xknxeditor.prod import parse_master_xml
 
@@ -254,7 +253,6 @@ async def test_direct_device_memory_comparison_preserves_blob_and_project(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     project.import_knxproj(ARCHIVE, tmp_path / "read.xknx")
     device = project.devices[0]
     assert ctx.api.generic_views.view(device) is not None

@@ -660,7 +660,6 @@ class WiringMixin(Declared):
             self._connection_plugin.controller,
             rt.monitor,
             rt.keyring,
-            self._project_plugin,
             rt.backups,
             settings,
             rt.recover,

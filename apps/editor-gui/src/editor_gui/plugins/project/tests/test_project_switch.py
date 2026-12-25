@@ -22,7 +22,7 @@ from editor_gui.plugins.bus_diagram.plugin import BusDiagramPlugin
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.application_update import ApplicationChangeLoss
-from editor_gui.plugins.project.button_runner import ButtonOutcome, _Run
+from editor_gui.plugins.project.button_runner import ButtonRun
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
@@ -43,6 +43,8 @@ from editor_gui.plugins.project.ui.tree_drag import Dragged
 from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.widgets.strings import S as WIDGETS_S
 from xknxeditor.prod import MasterData
+from xknxeditor.prod.parser_v2.ui import UiButton
+from xknxeditor.prod.script import AbortToken
 
 from ._clicks import Clicks
 from .test_device_config_copy_paste import _APP_ID, _add, _com_object, _fixture
@@ -918,34 +920,55 @@ def test_no_value_is_written_for_another_project(
     assert sent == []
 
 
+def _running_button(editor: Editor) -> ButtonRun:
+    project = editor.project
+    device = project.find_device_by_node_id(_FIRST)
+    assert device is not None
+    run = ButtonRun(
+        device,
+        UiButton(id="B-1", text="Run"),
+        Future(),
+        AbortToken(),
+        time.monotonic(),
+        project.parameter_driven_com_objects(device),
+        project.download_generation,
+        ended=Future(),
+    )
+    editor.plugin.operations.button_runner._run = run
+    return run
+
+
+def test_force_stop_requests_an_abort_after_ten_seconds(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = _running_button(editor)
+    clicks = Clicks(monkeypatch)
+    clicks.items.add(S.SCRIPT_FORCE_STOP)
+    _frames(editor.plugin.render_overlays)
+    assert not run.abort.requested
+    run.started -= 10
+    _frames(editor.plugin.render_overlays)
+    assert run.abort.requested
+
+
 @pytest.mark.parametrize("switch", [False, True], ids=["same project", "other project"])
 def test_a_button_still_running_stores_nothing_in_another_project(
     editor: Editor, switch: bool
 ) -> None:
     project = editor.project
-    device = project.find_device_by_node_id(_FIRST)
-    assert device is not None
-    runner = editor.plugin._button_runner
-    future: Future[Any] = Future()
-    ended: Future[ButtonOutcome] = Future()
-    runner._run = _Run(
-        device,
-        SimpleNamespace(id="B-1", text="Run"),  # type: ignore[arg-type]
-        future,
-        SimpleNamespace(),  # type: ignore[arg-type]
-        time.monotonic(),
-        project.parameter_driven_com_objects(device),
-        project.download_generation,
-        ended=ended,
-    )
-    assert device.set_param_value(_PARAMETER, "5") is not False
+    run = _running_button(editor)
+    _frames(editor.plugin.render_overlays)
+    assert _popup_open()
+    assert run.device.set_param_value(_PARAMETER, "5") is not False
     if switch:
         editor.open("B")
-    future.set_result({_PARAMETER: (None, "5")})
+    run.future.set_result({_PARAMETER: (None, "5")})
     entries = len(project.history())
-    runner.poll()
-    assert not runner.busy
-    assert (ended.result().error == S.DEVICE_CHANGED) is switch
+    _frames(editor.plugin.render_overlays)
+    assert not _popup_open()
+    assert not editor.plugin.operations.button_runner.busy
+    assert run.ended is not None
+    assert (run.ended.result().error == S.DEVICE_CHANGED) is switch
     assert (len(project.history()) == entries) is switch
 
 

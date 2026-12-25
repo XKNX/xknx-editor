@@ -24,7 +24,7 @@ from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups.store import read_backup, write_backup
 from editor_gui.plugins.mcp.server import build_server
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 _needs_permissions = pytest.mark.skipif(
     os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
@@ -42,7 +42,6 @@ def _config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _server(tmp_path: Path, *, with_backups: bool = True) -> tuple[Any, Any]:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     if not with_backups:
         ctx.backups = None
     return build_server(ctx), ctx

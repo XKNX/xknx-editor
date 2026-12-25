@@ -20,7 +20,7 @@ from xknxeditor.prod import parse_application_xml
 from xknxeditor.vendor.lkext.smartsensor.model import Kind
 from xknxeditor.vendor.lkext.x19 import read_x19
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 
 async def test_smartsensor_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
@@ -30,7 +30,6 @@ async def test_smartsensor_tools(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ctx = _build_ctx(tmp_path)
     app = parse_application_xml(application_xml(), "M-0008")[0]
     proj, nid = sensor(tmp_path, monkeypatch, app, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     charset = tmp_path / "CharsetSmartSensor.ezs"
     charset.write_bytes(CHARSET)
     async with Client(build_server(ctx)) as client:
@@ -162,7 +161,6 @@ async def test_smartsensor_pictures_and_resources(
     ctx = _build_ctx(tmp_path)
     app = parse_application_xml(application_xml(), "M-0008")[0]
     _proj, nid = sensor(tmp_path, monkeypatch, app, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_setup_plugin", node_id=nid)
 

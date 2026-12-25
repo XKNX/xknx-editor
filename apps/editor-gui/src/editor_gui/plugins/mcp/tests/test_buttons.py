@@ -8,20 +8,23 @@ from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project import button_runner
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem, ScriptRun
 from editor_gui.plugins.project.strings import S
+from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.prod.script import ScriptError
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 APP = "M-00FA_A-0001-01-0000"
 RUN = f"{APP}_B-1"
@@ -55,20 +58,21 @@ def _offline_handlers_end_in_start(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(button_runner.ButtonRunner, "WAIT", 30.0)
 
 
-def _setup(tmp_path: Path) -> tuple[Any, ProjectPlugin, int]:
+def _setup(tmp_path: Path) -> tuple[Any, OperationsService, int]:
     ctx = _build_ctx(tmp_path)
-    plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
+    assert ctx.api.operations is not None
     project = ctx.api.project
     project.new(tmp_path / "p.xknx")
     app = parse_application_xml(_fixture().read_bytes(), "M-00FA")[0]
     node_id = project.add_device("P-1", "HP-1", "Calc", app, address=5)
     assert node_id is not None
-    return ctx, plugin, node_id
+    return ctx, ctx.api.operations, node_id
 
 
-def _queue(plugin: ProjectPlugin, start: Callable[[QueueItem], Future[Any]]) -> None:
-    plugin.operations.program_queue = ProgramQueue(is_busy=lambda: False, start=start)  # pyright: ignore[reportPrivateUsage]
+def _queue(
+    operations: OperationsService, start: Callable[[QueueItem], Future[Any]]
+) -> None:
+    operations.program_queue = ProgramQueue(is_busy=lambda: False, start=start)
 
 
 async def _refused(client: Client, match: str, **args: Any) -> None:
@@ -77,7 +81,7 @@ async def _refused(client: Client, match: str, **args: Any) -> None:
 
 
 async def test_an_offline_button_runs_as_one_undo_step(tmp_path: Path) -> None:
-    ctx, _plugin, node_id = _setup(tmp_path)
+    ctx, _operations, node_id = _setup(tmp_path)
     async with Client(build_server(ctx)) as client:
         address = (await _data(client, "project_get_device", node_id=node_id))[
             "individual_address"
@@ -98,10 +102,34 @@ async def test_an_offline_button_runs_as_one_undo_step(tmp_path: Path) -> None:
     assert device.get_param_value(_ref(1)) == "3"
 
 
+async def test_an_offline_handler_blocks_programming_until_polled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx, operations, node_id = _setup(tmp_path)
+    pending: Future[Any] = Future()
+    worker = Mock()
+    worker.submit.return_value = pending
+    monkeypatch.setattr(button_runner, "default_worker", lambda: worker)
+    monkeypatch.setattr(button_runner.ButtonRunner, "WAIT", 0.0)
+    async with Client(build_server(ctx)) as client:
+        result = await _data(
+            client, "project_press_button", button_id=RUN, node_id=node_id, wait=0
+        )
+    assert result["state"] == "running"
+    item = QueueItem(
+        node_id=node_id, address="1.1.5", name="Calc", scope=DownloadScope.FULL
+    )
+    operations.program_queue.enqueue(item)
+    assert item.message == S.BUTTON_DEVICE_BUSY
+    pending.set_result({})
+    operations.button_runner.poll()
+    assert not operations.button_runner.busy
+
+
 async def test_a_failing_offline_button_stores_nothing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ctx, _plugin, node_id = _setup(tmp_path)
+    ctx, _operations, node_id = _setup(tmp_path)
 
     def fail(ui: Any, button: UiButton, *, abort: Any, on_log: Any) -> Any:
         on_log("info", "checked")
@@ -125,7 +153,7 @@ async def test_a_failing_offline_button_stores_nothing(
 async def test_buttons_the_view_does_not_offer_are_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ctx, plugin, node_id = _setup(tmp_path)
+    ctx, operations, node_id = _setup(tmp_path)
     async with Client(build_server(ctx)) as client:
         await _refused(
             client, "shows no button", button_id=f"{APP}_B-9", node_id=node_id
@@ -144,13 +172,13 @@ async def test_buttons_the_view_does_not_offer_are_refused(
         monkeypatch.setattr(type(device), "script_running", property(lambda _: True))
         await _refused(client, S.BUTTON_DEVICE_BUSY, button_id=RUN, node_id=node_id)
         await _refused(client, "exactly one", button_id=RUN)
-    assert plugin.program_queue.active == []
+    assert operations.program_queue.active == []
 
 
 async def test_an_online_button_runs_in_the_operations_queue(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ctx, plugin, node_id = _setup(tmp_path)
+    ctx, operations, node_id = _setup(tmp_path)
     ctx.api.project.set_device_commissioning(node_id, individual_address_loaded=True)
     monkeypatch.setattr(ctx.api.connection, "can_reach_bus", lambda: True)
     started: list[QueueItem] = []
@@ -164,8 +192,7 @@ async def test_an_online_button_runs_in_the_operations_queue(
         done.set_result(None)
         return done
 
-    ctx.project_plugin = None
-    _queue(plugin, start)
+    _queue(operations, start)
     async with Client(build_server(ctx)) as client:
         result = await _data(
             client, "project_press_button", button_id=ONLINE, node_id=node_id
@@ -189,11 +216,11 @@ async def test_an_online_button_runs_in_the_operations_queue(
 async def test_wait_returns_while_an_online_handler_still_runs(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ctx, plugin, node_id = _setup(tmp_path)
+    ctx, operations, node_id = _setup(tmp_path)
     ctx.api.project.set_device_commissioning(node_id, individual_address_loaded=True)
     monkeypatch.setattr(ctx.api.connection, "can_reach_bus", lambda: True)
     running: Future[Any] = Future()
-    _queue(plugin, lambda _item: running)
+    _queue(operations, lambda _item: running)
     async with Client(build_server(ctx)) as client:
         result = await _data(
             client, "project_press_button", button_id=ONLINE, node_id=node_id, wait=0
@@ -206,12 +233,12 @@ async def test_wait_returns_while_an_online_handler_still_runs(
 
 
 def test_a_click_queues_an_online_button_without_an_origin(tmp_path: Path) -> None:
-    ctx, plugin, node_id = _setup(tmp_path)
+    ctx, operations, node_id = _setup(tmp_path)
     started: list[QueueItem] = []
-    _queue(plugin, lambda item: started.append(item) or Future())
+    _queue(operations, lambda item: started.append(item) or Future())
     device = ctx.api.project.find_device_by_node_id(node_id)
     button = UiButton(id=ONLINE, text="Online", online="ConnectionOriented")
-    plugin._handle_button(device, button)  # pyright: ignore[reportPrivateUsage]
+    ProjectPlugin(ctx.api)._handle_button(device, button)  # pyright: ignore[reportPrivateUsage]
     assert [(i.origin, i.ended) for i in started] == [(None, None)]
 
 
@@ -227,7 +254,7 @@ async def test_a_handler_slower_than_the_first_wait_finishes(
 ) -> None:
     import time
 
-    ctx, _plugin, node_id = _setup(tmp_path)
+    ctx, _operations, node_id = _setup(tmp_path)
     real = button_runner.run_offline_button
 
     def slow(*args: Any, **kwargs: Any) -> Any:

@@ -27,7 +27,6 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device
     from editor_gui.plugins.project.button_runner import ButtonOutcome
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.program_queue import QueueItem
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
     from xknxeditor.prod.parser_v2.ui import UiButton
@@ -84,13 +83,6 @@ def _log(entries: list[tuple[str, str]]) -> list[dict[str, str]]:
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
-
-    def _plugin() -> ProjectPlugin:
-        if ctx.project_plugin is None:
-            raise ToolError(
-                "buttons are pressed in the editor; it is not available here"
-            )
-        return ctx.project_plugin
 
     def _offline(
         node_id: int, button: UiButton, outcome: Future[ButtonOutcome], wait: float
@@ -217,13 +209,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "gateway) or connection_scan + connection_connect_gateway / "
                     "connection_connect_usb",
                 )
-            if button.online is not None:
-                return (
-                    device,
-                    button,
-                    operations.enqueue_button(device, button, origin=ORIGIN_MCP),
-                )
-            pressed = _plugin().press_button(device, button, origin=ORIGIN_MCP)
+            pressed = operations.press_button(device, button, origin=ORIGIN_MCP)
             if pressed is None:
                 raise ToolError(
                     "another button's handler is running; retry once it has ended"
