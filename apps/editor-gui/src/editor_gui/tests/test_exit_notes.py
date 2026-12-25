@@ -3,9 +3,11 @@ close) is told once at the next start."""
 
 from __future__ import annotations
 
+import multiprocessing
 import os
 import threading
 from collections.abc import Callable, Iterator
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -30,6 +32,7 @@ from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.strings import S
+from editor_gui.tests._touch_app import Phone, Steps, run_app
 from editor_gui.tests.app_patch import patch_app_global
 
 # pyright: reportPrivateUsage=false
@@ -470,6 +473,78 @@ def test_the_notes_do_not_touch_the_drive(
     monkeypatch.undo()
     assert asked
     assert [path for path in asked if path.startswith(str(net))] == []
+
+
+def test_a_data_folder_that_is_gone_does_not_stop_the_exit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def gone() -> Path:
+        raise OSError("no space left")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(settings, "config_dir", gone)
+        assert not exit_notes.add("backup", tmp_path / "home.xknx", "away", tmp_path)
+        exit_notes.settled(tmp_path / "home.xknx", backup=True)
+        assert exit_notes.load() == []
+
+
+# --- the whole editor -------------------------------------------------------------------
+
+
+def _open_the_project(phone: Phone) -> Steps:
+    yield 5
+    phone.app._do_open_project(str(settings.config_dir() / "files" / "house.xknx"))
+    yield from phone.until(
+        lambda: phone.project.is_open and not phone.app._progress_running,
+        "the project",
+    )
+    yield 5
+
+
+def _exit_with_an_unreachable_backup_folder(phone: Phone) -> Steps:
+    yield from _open_the_project(phone)
+    file = settings.config_dir() / "files" / "house.xknx"
+    phone.app._backups_plugin.service.set_settings(
+        BackupSettings(folder=str(file / "backups"), on_close=True)
+    )
+
+
+def _read_the_message(phone: Phone) -> Steps:
+    phone.app._backups_plugin.service.set_settings(BackupSettings())
+    # Without the Welcome screen, which has a Close button too.
+    yield from _open_the_project(phone)
+    assert len(exit_notes.load()) == 1
+    assert _popups() == []
+    # The page of these tests is no connected browser so far.
+    type(phone.hub).connected = property(lambda _hub: True)  # type: ignore[assignment,method-assign]
+    title = f"{S.EXIT_NOTES_TITLE}###exit-notes"
+    yield from phone.until(lambda: _popups() == [title], "the message")
+    yield 10
+    yield from phone.tap(S.BTN_CLOSE)
+    yield from phone.until(lambda: _popups() == [], "the end of the message")
+
+
+def _no_message(phone: Phone) -> Steps:
+    type(phone.hub).connected = property(lambda _hub: True)  # type: ignore[assignment,method-assign]
+    yield from _open_the_project(phone)
+    assert _popups() == []
+
+
+def _popups() -> list[str]:
+    """The titles of the open dialogs."""
+    stack = imgui.get_current_context().open_popup_stack
+    return [popup.window.name for popup in stack if popup.window is not None]  # pyright: ignore[reportUnnecessaryComparison]
+
+
+def test_the_next_start_of_the_real_editor_tells_it_once(tmp_path: Path) -> None:
+    for script in (
+        _exit_with_an_unreachable_backup_folder,
+        _read_the_message,
+        _no_message,
+    ):
+        # In a process of its own: the app leaves too much behind for another test.
+        with ProcessPoolExecutor(1, multiprocessing.get_context("spawn")) as process:
+            process.submit(run_app, tmp_path, script).result()
 
 
 # --- the stored notes ------------------------------------------------------------------
