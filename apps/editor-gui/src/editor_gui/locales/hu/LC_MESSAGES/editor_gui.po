@@ -2007,3 +2007,6 @@ msgstr "Nem lett exportálva a(z) {path} helyre: a projektet időközben bezárt
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {device}. Ha most kilép, a LED világítva maradhat, és a készülék átveheti a következő kiosztott fizikai címet."
+
+msgid "Problems at the Last Exit"
+msgstr "Problémák a legutóbbi kilépéskor"

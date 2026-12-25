@@ -228,6 +228,7 @@ class Declared:
         dali_lamps: LampNumbers
         keyring: KeyringService | None
         last_write_back: WriteBack | None
+        last_write_back_error: str
         product_import_progress: Callable[[int, int], None] | None
         product_import_share: Callable[[float], None] | None
         ui_busy: Callable[[], bool]

@@ -177,6 +177,17 @@ class BackupStrings:
         return _("The backup failed: {error}")
 
     @property
+    def NOT_BACKED_UP(self) -> str:
+        return _(
+            "No backup of {project} was made in the backup folder {folder}: {error}\n"
+            "Make sure that the folder can be reached, or choose another one in the settings."
+        )
+
+    @property
+    def NOT_FINISHED(self) -> str:
+        return _("Writing the backup took too long")
+
+    @property
     def RESTORE_TITLE(self) -> str:
         return _("Restore Backup")
 

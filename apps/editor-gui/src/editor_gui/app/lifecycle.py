@@ -6,8 +6,9 @@ from pathlib import Path
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import file_dialogs, host, web
+from editor_gui import exit_notes, file_dialogs, host, web
 from editor_gui.app._declared import Declared
+from editor_gui.local_time import date_time_text
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
 from editor_gui.settings import load_settings
@@ -76,13 +77,62 @@ class LifecycleMixin(Declared):
                     "MCP server not started: its bearer token in the settings cannot be read"
                 )
         self._session_started = True
+        self._exit_notes = exit_notes.load()
         startup = self.startup_file or self._last_project_to_reopen()
-        if startup is not None:
+        if startup is None:
+            return
+
+        def open_project() -> None:
             self._do_open_project(
                 startup,
                 password_file=self.startup_password_file,
                 password=os.environ.get(PROJECT_PASSWORD_ENV) or None,
             )
+
+        # What failed at the last exit is told first. Not so on a server, where a browser may
+        # connect much later, or never: Home Assistant and MCP clients need the project before.
+        if self._exit_notes and web.active_hub is None:
+            self._open_after_exit_notes = open_project
+        else:
+            open_project()
+
+    def _render_exit_notes_modal(self) -> None:
+        """What failed while the editor ended the last time, until the user confirms it."""
+        title = f"{S.EXIT_NOTES_TITLE}###exit-notes"
+        hub = web.active_hub
+        watched = hub is None or hub.connected
+        if self._exit_notes and watched and not _any_popup_open():
+            # Without what was written back or backed up meanwhile.
+            self._exit_notes = exit_notes.load()
+            if self._exit_notes:
+                imgui.open_popup(title)
+            else:
+                self._after_exit_notes()
+        if not begin_dialog(title, width=560.0):
+            return
+        for index, note in enumerate(self._exit_notes):
+            if index:
+                imgui.separator()
+            if note.when is not None:
+                imgui.text_disabled(date_time_text(note.when))
+            imgui.text_wrapped(exit_notes.text(note))
+        if dialog_buttons(S.BTN_CLOSE) == 0:
+            imgui.close_current_popup()
+            for note in self._exit_notes:
+                exit_notes.seen(note)
+            self._exit_notes = []
+            self._after_exit_notes()
+        end_dialog()
+
+    def _after_exit_notes(self) -> None:
+        """Open the project of this start, unless another one was opened meanwhile (over MCP)."""
+        open_project, self._open_after_exit_notes = self._open_after_exit_notes, None
+        if (
+            open_project is not None
+            and not self._project_service.is_open
+            and self._bg_thread is None
+        ):
+            open_project()
 
     def _can_launch_file_dialog(self, *, show_error: bool = True) -> bool:
         # The browser view draws its own file dialogs; only a desktop on Linux needs a helper.

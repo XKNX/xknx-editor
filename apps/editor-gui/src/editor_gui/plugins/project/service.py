@@ -313,6 +313,8 @@ class ProjectService(
         self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
+        # Why, when that failed.
+        self.last_write_back_error = ""
         self._app_cache: dict[str, Application] = {}
         # Whether a download of the application writes a filter table, by its id.
         self._filter_table_writers: dict[str, bool] = {}

@@ -252,3 +252,9 @@ msgstr "O copie de rezervă automată se creează numai dacă proiectul s-a modi
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Copiile de rezervă create de dumneavoastră nu sunt niciodată șterse automat"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Nu s-a creat nicio copie de rezervă a {project} în folderul {folder}: {error}\nAsigurați-vă că folderul este accesibil sau alegeți altul în setări."
+
+msgid "Writing the backup took too long"
+msgstr "Scrierea copiei de rezervă a durat prea mult"

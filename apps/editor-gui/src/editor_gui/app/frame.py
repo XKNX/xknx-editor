@@ -454,6 +454,7 @@ class FrameMixin(Declared):
         self._render_copy_conflict_modal()
         self._render_vd_password_modal()
         self._render_running_editors_modal()
+        self._render_exit_notes_modal()
         self._render_project_elsewhere_modal()
         self._render_new_password_modal()
         self._render_network_consent_modal()

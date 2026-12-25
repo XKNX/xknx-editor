@@ -1935,3 +1935,6 @@ msgstr "Δεν έγινε εξαγωγή σε {path}: το έργο έκλεισ
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε. Αν κάνετε έξοδο τώρα, μπορεί να μείνει αναμμένο και η συσκευή να πάρει την επόμενη ατομική διεύθυνση που θα εκχωρηθεί."
+
+msgid "Problems at the Last Exit"
+msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"

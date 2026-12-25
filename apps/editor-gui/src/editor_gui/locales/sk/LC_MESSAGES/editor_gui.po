@@ -2030,3 +2030,6 @@ msgstr "Neexportované do {path}: projekt bol medzitým zatvorený alebo bol otv
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá. Ak teraz program ukončíte, môže zostať svietiť a zariadenie môže prevziať ďalšiu pridelenú individuálnu adresu."
+
+msgid "Problems at the Last Exit"
+msgstr "Problémy pri poslednom ukončení"

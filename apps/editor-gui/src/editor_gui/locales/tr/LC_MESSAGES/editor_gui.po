@@ -1935,3 +1935,6 @@ msgstr "{path} konumuna aktarılmadı: bu arada proje kapatıldı veya başka bi
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Şimdi çıkarsanız yanmaya devam edebilir ve cihaz, atanacak bir sonraki bireysel adresi alabilir."
+
+msgid "Problems at the Last Exit"
+msgstr "Son Çıkıştaki Sorunlar"

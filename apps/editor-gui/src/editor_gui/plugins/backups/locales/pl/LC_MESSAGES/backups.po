@@ -252,3 +252,9 @@ msgstr "Automatyczna kopia zapasowa jest tworzona tylko wtedy, gdy projekt zmien
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Kopie zapasowe utworzone przez Ciebie nigdy nie są usuwane automatycznie"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Nie utworzono kopii zapasowej {project} w folderze kopii zapasowych {folder}: {error}\nUpewnij się, że folder jest dostępny, lub wybierz inny w ustawieniach."
+
+msgid "Writing the backup took too long"
+msgstr "Zapisywanie kopii zapasowej trwało zbyt długo"

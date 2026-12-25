@@ -1958,3 +1958,6 @@ msgstr "Nie wyeksportowano do {path}: projekt został w międzyczasie zamknięty
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła. Jeśli teraz zakończysz program, może nadal świecić, a urządzenie może przejąć następny przydzielany adres indywidualny."
+
+msgid "Problems at the Last Exit"
+msgstr "Problemy podczas ostatniego zamykania"

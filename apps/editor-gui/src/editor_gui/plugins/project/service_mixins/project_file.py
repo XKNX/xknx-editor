@@ -15,6 +15,7 @@ from collections.abc import (
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from editor_gui import exit_notes
 from editor_gui.concurrency import (
     io_guarded,
 )
@@ -416,6 +417,7 @@ class ProjectFileMixin(Declared):
             self._notices.append(
                 ("error", S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e))
             )
+            self.last_write_back_error = str(e)
             return "failed"
         if result == "conflict":
             self._log.error(
@@ -427,6 +429,7 @@ class ProjectFileMixin(Declared):
             self._notices.append(("error", S.LOCAL_COPY_CONFLICT.format(home=home)))
         else:
             self._log.info("local copy of the project", home=str(home), result=result)
+            exit_notes.settled(home, backup=False)
         return result
 
     def _store_open_edits(self) -> None:
@@ -466,6 +469,7 @@ class ProjectFileMixin(Declared):
         if working is not None:
             self._emit("closed", working)
         self.last_write_back = None
+        self.last_write_back_error = ""
         if write_back and working is not None and home is not None and working != home:
             self.last_write_back = self._write_back(home, working)
         self._dali_reports.clear()
