@@ -28,6 +28,7 @@ def _editor_sources() -> Iterator[tuple[Path, str]]:
     yield plugins / "project/operations_service.py", "Plugin services"
     yield plugins / "project/operation_text.py", "Shared editor modules"
     yield plugins / "connection/controller.py", "Shared editor modules"
+    yield plugins / "connection/session.py", "Shared editor modules"
     yield plugins / "connection/settings_store.py", "Shared editor modules"
     for path in plugins.glob("*/service.py"):
         yield path, "Plugin services"
@@ -129,6 +130,7 @@ for name in sys.argv[1:]:
     import_module(f"editor_gui.plugins.{name}.service")
 
 import editor_gui.plugins.connection.controller
+import editor_gui.plugins.connection.session
 import editor_gui.plugins.connection.settings_store
 import editor_gui.plugins.signing.strings
 import editor_gui.runtime.wiring

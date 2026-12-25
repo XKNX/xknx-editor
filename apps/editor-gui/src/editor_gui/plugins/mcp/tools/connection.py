@@ -998,7 +998,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "no gateway address is set; set one with connection_configure, or run "
                     "connection_scan and use connection_connect_gateway"
                 )
-            ctx.require_connection_plugin().connect()
+            ctx.require_live_connection().connect()
 
         return start_connect(ctx, timeout, start, conn.matches_settings)
 
@@ -1018,7 +1018,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             refusal = conn.retry_refusal
             if refusal is not None:
                 raise ToolError(refusal)
-            ctx.require_connection_plugin().retry()
+            ctx.require_live_connection().retry()
 
         ctx.run_on_ui(start)
         return _await_connect(ctx, timeout)
@@ -1042,7 +1042,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
 
         def start() -> None:
-            if not ctx.require_connection_plugin().connect_to_gateway_by_ip(ip, parsed):
+            if not ctx.require_live_connection().connect_to_gateway_by_ip(ip, parsed):
                 raise ToolError(
                     f"no scanned gateway with ip {ip!r}; run connection_scan first"
                 )
@@ -1086,7 +1086,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         serial = serial_number.strip()
 
         def start() -> None:
-            if not ctx.require_connection_plugin().connect_to_usb_by_serial(
+            if not ctx.require_live_connection().connect_to_usb_by_serial(
                 serial, local_device=local_device
             ):
                 raise ToolError(
@@ -1345,7 +1345,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _refuse_during_operation(interrupt_operation: bool) -> None:
         """Refuse to close the connection a bus operation runs on, unless the client asked
         for that."""
-        operation = ctx.require_connection_plugin().operation_on_connection
+        operation = ctx.require_live_connection().operation_on_connection
         if operation is not None and not interrupt_operation:
             raise ToolError(
                 f"a bus operation uses the connection ({operation}): closing it now would cut "
@@ -1390,9 +1390,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if connection_type_name(parsed) == conn.connection_type:
                 return
             _refuse_during_operation(interrupt_operation)
-            ctx.require_connection_plugin().switch_connection_type(
-                parsed, interrupt=True
-            )
+            ctx.require_live_connection().switch_connection_type(parsed, interrupt=True)
 
         ctx.run_on_ui(switch)
         return _await_connect(ctx, timeout)
@@ -1410,7 +1408,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def disconnect() -> ConnectionState:
             _refuse_during_operation(interrupt_operation)
-            ctx.require_connection_plugin().disconnect(interrupt=True)
+            ctx.require_live_connection().disconnect(interrupt=True)
             return service.state
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
