@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import logging
 import os
+import tempfile
 import threading
 from collections.abc import Generator
 from dataclasses import dataclass, replace
@@ -34,10 +35,12 @@ if TYPE_CHECKING:
         OnlineManufacturer,
     )
     from xknxeditor.catalog import (
+        CatalogUnusableError,
         ProductDeletion,
         ProductFacts,
         ProductSummary,
         ProgramSummary,
+        StoreTakenIn,
     )
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.prod.loader import ParsedMembers
@@ -207,6 +210,12 @@ def _capability_name(value: object) -> str | None:
     return str(getattr(value, "value", value))
 
 
+def _unusable_text(error: CatalogUnusableError) -> str:
+    from editor_gui.strings import S
+
+    return S.CATALOG_NOT_USABLE_NOW.format(error=error.detail)
+
+
 class CatalogService:
     def __init__(
         self,
@@ -216,15 +225,40 @@ class CatalogService:
         *,
         snapshot_language: str | None = None,
     ) -> None:
+        from editor_gui.settings import SettingsProblem, report_problem
         from xknxeditor.catalog import CatalogService as _CatalogService
+        from xknxeditor.catalog import CatalogUnusableError
 
-        self._service = _CatalogService(catalog_path, parse_cache_dir)
+        # Holds an empty catalog for this run when the user's cannot be opened.
+        self._substitute: tempfile.TemporaryDirectory[str] | None = None
+        try:
+            self._service = _CatalogService(catalog_path, parse_cache_dir)
+        except CatalogUnusableError as exc:
+            if snapshot_language is not None:
+                raise
+            report_problem(
+                SettingsProblem("catalog_unusable", catalog_path, detail=exc.detail)
+            )
+            self._substitute = tempfile.TemporaryDirectory(
+                prefix="xknx-editor-catalog-", ignore_cleanup_errors=True
+            )
+            self._service = _CatalogService(
+                Path(self._substitute.name) / catalog_path.name, parse_cache_dir
+            )
+        self._service.unusable_text = _unusable_text
         self._catalog_path = catalog_path
         self._snapshot_language = snapshot_language
+        # Filling a new catalog from the stored product files (see tend).
+        self._fill_wanted = False
+        self._filling: threading.Thread | None = None
+        self._stop_filling = threading.Event()
+        self._filled: StoreTakenIn | None = None
+        # Called on the worker thread once a new catalog is filled.
+        self.on_filled: Callable[[], None] | None = None
         # Older versions stored a project's product data with the whole project: rewrite those
         # archives (once), and remove store files nothing refers to.
         if snapshot_language is None:
-            self._service.tidy_store()
+            self._fill_wanted = self._service.tidy_store().not_taken_in
         self._products: list[ProductSummary] | None = None
         self._product_index: dict[str, ProductSummary] | None = None
         self._programs: dict[str, list[ProgramSummary]] = {}
@@ -248,6 +282,71 @@ class CatalogService:
         self._browsed: dict[int, list[OnlineCatalogItem]] = {}
         if snapshot_language is None:
             _forget_stored_language()
+
+    # --- a damaged catalog ------------------------------------------------
+
+    def tend(self) -> None:
+        """Every frame, on the main thread: have the user told of a damaged catalog that was
+        replaced, and fill the new one from the stored product files in the background."""
+        from editor_gui.settings import SettingsProblem, report_problem
+        from xknxeditor.catalog import take_damaged
+
+        for found in take_damaged():
+            report_problem(
+                SettingsProblem("catalog_damaged", found.path, kept=found.kept)
+            )
+            self._forget_products()
+            self._fill_wanted = True
+        if self._fill_wanted and not self.filling:
+            self._fill_wanted = False
+            self._start_filling()
+
+    @property
+    def filling(self) -> bool:
+        """Whether a new catalog is being filled from the stored product files."""
+        return self._filling is not None and self._filling.is_alive()
+
+    def take_filled(self) -> StoreTakenIn | None:
+        """What filling a new catalog came to, once."""
+        filled, self._filled = self._filled, None
+        return filled
+
+    def stop_filling(self, timeout: float = 5.0) -> None:
+        """The editor ends: the next start goes on with the files left."""
+        self._stop_filling.set()
+        if (thread := self._filling) is not None:
+            thread.join(timeout)
+
+    def _start_filling(self) -> None:
+        from editor_gui import running_tasks
+        from editor_gui.strings import S
+
+        self._filling = running_tasks.start(
+            S.FILLING_CATALOG,
+            self._fill,
+            name="catalog-filling",
+            asks=False,
+            cancel=self._stop_filling.set,
+        )
+
+    def _fill(self) -> None:
+        """Without the IO lock, as the import of a download: the user goes on meanwhile."""
+        from xknxeditor.prod.errors import ImportCancelled
+
+        try:
+            filled = self._service.take_in_store(
+                cancel=self._stop_filling, taken_in=self._forget_products
+            )
+            if filled.taken or filled.failed:
+                self._filled = filled
+            if filled.taken and self.on_filled is not None:
+                self.on_filled()
+        except ImportCancelled:
+            logger.info("filling the new catalog stopped; the next start goes on")
+        except Exception:
+            logger.warning("the new catalog was not filled", exc_info=True)
+        finally:
+            self._forget_products()
 
     # The clients of the online and the alternative catalog are made when first used: a snapshot
     # session (the project data worker) uses neither, and does not read their settings.
@@ -854,7 +953,7 @@ class CatalogService:
         """Capture a factory for a worker-owned catalog with independent sessions and lock."""
         return partial(
             CatalogService,
-            self._catalog_path,
+            self._service.path,
             parse_cache_dir=self._service.parse_cache_dir,
             snapshot_language=self.product_languages(),
         )

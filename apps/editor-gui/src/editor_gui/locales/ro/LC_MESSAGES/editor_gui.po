@@ -1708,6 +1708,36 @@ msgstr "Setările nu pot fi salvate în {folder}. Modificările se pierd la înc
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Setările care protejează magistrala nu pot fi citite, așa că „Blocare scrieri pe magistrală” este activată. Verificați-o, împreună cu „Adrese de Grup Protejate”, în Setări > Conexiune."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Catalogul de produse {file} era deteriorat și este păstrat ca {kept}. Un catalog nou i-a luat locul."
+
+msgid "It is being filled from the stored product files."
+msgstr "Se completează din fișierele de produs salvate."
+
+msgid "Filling the product catalog"
+msgstr "Se completează catalogul de produse"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} fișier de produs salvat a fost preluat în noul catalog de produse."
+msgstr[1] "{count} fișiere de produs salvate au fost preluate în noul catalog de produse."
+msgstr[2] "{count} de fișiere de produs salvate au fost preluate în noul catalog de produse."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} fișier de produs salvat nu a putut fi preluat în noul catalog de produse. A fost păstrat."
+msgstr[1] "{count} fișiere de produs salvate nu au putut fi preluate în noul catalog de produse. Au fost păstrate."
+msgstr[2] "{count} de fișiere de produs salvate nu au putut fi preluate în noul catalog de produse. Au fost păstrate."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Catalogul de produse {file} nu poate fi deschis ({error}) și rămâne așa cum este. Până la închiderea editorului se folosește un catalog gol; produsele importate în el se pierd atunci."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Catalogul de produse nu poate fi folosit acum ({error}). Poate că alt program l-a blocat sau accesul este refuzat."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Fișierul jurnal nu poate fi scris în {folder} ({error}). Editorul rulează fără el."
+
 msgid "General"
 msgstr "General"
 

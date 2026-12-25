@@ -18,6 +18,8 @@ from typing import IO, Any
 
 import platformdirs
 
+from editor_gui.settings import SettingsProblem, report_problem
+
 _APP_NAME = "xknx-editor"
 # Session log files kept, the current one included.
 _KEEP = 10
@@ -49,18 +51,30 @@ def _prune(folder: Path) -> None:
 
 
 def session_log() -> IO[str]:
-    """This run's log file, opened (line-buffered, appending) on the first call."""
+    """This run's log file, opened (line-buffered, appending) on the first call. When it cannot be
+    opened, the editor runs without one, and the user is told."""
     global _session
     if _session is None:
-        folder = log_dir()
-        folder.mkdir(parents=True, exist_ok=True)
-        _prune(folder)
-        stamp = time.strftime("%Y-%m-%d_%H-%M-%S")
-        path = folder / f"{_APP_NAME}_{stamp}_{os.getpid()}.log"
-        _session = open(  # noqa: SIM115 - kept for the run
-            path, "a", encoding="utf-8", errors="backslashreplace", buffering=1
-        )
+        try:
+            _session = _open_log(log_dir())
+        except OSError as error:
+            _tell_no_log(error)
+            _session = open(os.devnull, "w", encoding="utf-8")  # noqa: SIM115 - kept for the run
     return _session
+
+
+def _open_log(folder: Path) -> IO[str]:
+    folder.mkdir(parents=True, exist_ok=True)
+    _prune(folder)
+    stamp = time.strftime("%Y-%m-%d_%H-%M-%S")
+    path = folder / f"{_APP_NAME}_{stamp}_{os.getpid()}.log"
+    return open(path, "a", encoding="utf-8", errors="backslashreplace", buffering=1)
+
+
+def _tell_no_log(error: OSError) -> None:
+    """Have the user told (once) that nothing is written to the log file."""
+    detail = error.strerror or str(error)
+    report_problem(SettingsProblem("no_log", log_dir(), detail=detail))
 
 
 def set_session_log(file: IO[str] | None) -> None:
@@ -71,17 +85,22 @@ def set_session_log(file: IO[str] | None) -> None:
 
 
 class PlainTextFile:
-    """Writes to a log file without the console's colour codes."""
+    """Writes to a log file without the console's colour codes. The editor goes on when that
+    fails, e.g. because the disk is full."""
 
     def __init__(self, file: IO[str]) -> None:
         self._file = file
 
     def write(self, data: str) -> int:
-        self._file.write(_ANSI.sub("", data))
+        try:
+            self._file.write(_ANSI.sub("", data))
+        except OSError as error:
+            _tell_no_log(error)
         return len(data)
 
     def flush(self) -> None:
-        self._file.flush()
+        with contextlib.suppress(OSError):
+            self._file.flush()
 
 
 class LoggedStream:

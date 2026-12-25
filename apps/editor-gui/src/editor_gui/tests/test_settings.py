@@ -382,6 +382,7 @@ def test_the_user_reads_what_happened(
     app = SimpleNamespace(
         _mirror_notice=None,
         _read_only_notice=None,
+        _catalog_service=SimpleNamespace(take_filled=lambda: None, filling=False),
         _project_service=SimpleNamespace(take_notices=list),
         _log_service=SimpleNamespace(take_new=list),
         _log=SimpleNamespace(warning=lambda _event, **data: logged.append(data)),

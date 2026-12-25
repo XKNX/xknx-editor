@@ -1712,6 +1712,38 @@ msgstr "Nastavitev ni mogoče shraniti v {folder}. Spremembe se ob zaprtju ureje
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Nastavitev, ki varujejo vodilo, ni mogoče prebrati, zato je »Blokiraj pisanje na vodilo« vklopljeno. Preverite to in »Zaščiteni Skupinski Naslovi« v Nastavitve > Povezava."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Katalog izdelkov {file} je bil poškodovan in je ohranjen kot {kept}. Nadomestil ga je nov katalog."
+
+msgid "It is being filled from the stored product files."
+msgstr "Polni se iz shranjenih datotek izdelkov."
+
+msgid "Filling the product catalog"
+msgstr "Polnjenje kataloga izdelkov"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} shranjena datoteka izdelkov je bila prevzeta v novi katalog izdelkov."
+msgstr[1] "{count} shranjeni datoteki izdelkov sta bili prevzeti v novi katalog izdelkov."
+msgstr[2] "{count} shranjene datoteke izdelkov so bile prevzete v novi katalog izdelkov."
+msgstr[3] "{count} shranjenih datotek izdelkov je bilo prevzetih v novi katalog izdelkov."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} shranjene datoteke izdelkov ni bilo mogoče prevzeti v novi katalog izdelkov. Bila je ohranjena."
+msgstr[1] "{count} shranjenih datotek izdelkov ni bilo mogoče prevzeti v novi katalog izdelkov. Bili sta ohranjeni."
+msgstr[2] "{count} shranjenih datotek izdelkov ni bilo mogoče prevzeti v novi katalog izdelkov. Bile so ohranjene."
+msgstr[3] "{count} shranjenih datotek izdelkov ni bilo mogoče prevzeti v novi katalog izdelkov. Bile so ohranjene."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Kataloga izdelkov {file} ni mogoče odpreti ({error}) in ostane, kot je. Do zaprtja urejevalnika se uporablja prazen katalog; vanj uvoženi izdelki se takrat izgubijo."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Kataloga izdelkov zdaj ni mogoče uporabiti ({error}). Morda ga je zaklenil drug program ali pa je dostop do njega zavrnjen."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Dnevniške datoteke ni mogoče zapisati v {folder} ({error}). Urejevalnik deluje brez nje."
+
 msgid "General"
 msgstr "Splošno"
 

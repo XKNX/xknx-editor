@@ -13,6 +13,9 @@ _LAZY: dict[str, tuple[str, str]] = {
     "CatalogSectionNode": (".core.catalog_sections", "CatalogSectionNode"),
     "ProductDeletion": (".core.delete", "ProductDeletion"),
     "CatalogService": (".core.service", "CatalogService"),
+    "CatalogUnusableError": (".damage", "CatalogUnusableError"),
+    "StoreTakenIn": (".core.service", "StoreTakenIn"),
+    "take_damaged": (".damage", "take_damaged"),
     "HardwareFilters": (".core.hardware", "HardwareFilters"),
     "ProductFacts": (".core.products", "ProductFacts"),
     "ProductSummary": (".core.products", "ProductSummary"),
@@ -51,11 +54,13 @@ __all__ = [
     "ApplicationSummary",
     "CatalogSectionNode",
     "CatalogService",
+    "CatalogUnusableError",
     "HardwareFilters",
     "ProductDeletion",
     "ProductFacts",
     "ProductSummary",
     "ProgramSummary",
+    "StoreTakenIn",
     "build_catalog_tree",
     "collect_section_ids",
     "default_db_url",
@@ -77,6 +82,7 @@ __all__ = [
     "plan_product_deletion",
     "product_facts",
     "products_for_versions",
+    "take_damaged",
     "upload_knxprod",
 ]
 
@@ -111,8 +117,9 @@ if TYPE_CHECKING:
         product_facts,
         products_for_versions,
     )
-    from .core.service import CatalogService
+    from .core.service import CatalogService, StoreTakenIn
     from .core.upload import upload_knxprod
+    from .damage import CatalogUnusableError, take_damaged
     from .db import default_db_url, knxprod_dir_for, make_engine
 
 

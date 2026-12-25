@@ -1704,6 +1704,34 @@ msgstr "A beállítások nem menthetők ide: {folder}. A módosítások a szerke
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "A buszt védő beállítások nem olvashatók, ezért a „Busz írásának tiltása” be van kapcsolva. Ellenőrizze ezt és a „Védett csoportcímek” beállítást itt: Beállítások > Kapcsolat."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "A(z) {file} termékkatalógus megsérült, és {kept} néven megmaradt. Új katalógus lépett a helyébe."
+
+msgid "It is being filled from the stored product files."
+msgstr "Feltöltése a tárolt termékfájlokból folyamatban van."
+
+msgid "Filling the product catalog"
+msgstr "A termékkatalógus feltöltése"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} tárolt termékfájl átkerült az új termékkatalógusba."
+msgstr[1] "{count} tárolt termékfájl átkerült az új termékkatalógusba."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} tárolt termékfájlt nem sikerült átvenni az új termékkatalógusba. A fájl megmaradt."
+msgstr[1] "{count} tárolt termékfájlt nem sikerült átvenni az új termékkatalógusba. A fájlok megmaradtak."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "A(z) {file} termékkatalógus nem nyitható meg ({error}), és változatlan marad. A szerkesztő bezárásáig egy üres katalógus van használatban; az abba importált termékek akkor elvesznek."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "A termékkatalógus most nem használható ({error}). Lehet, hogy egy másik program zárolta, vagy a hozzáférés nem engedélyezett."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "A naplófájl nem írható ide: {folder} ({error}). A szerkesztő nélküle fut."
+
 msgid "General"
 msgstr "Általános"
 

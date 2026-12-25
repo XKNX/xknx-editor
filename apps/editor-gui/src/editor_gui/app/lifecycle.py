@@ -331,6 +331,7 @@ class LifecycleMixin(Declared):
         # bus before the programming queue tries to start the next operation.
         self._recover_plugin.service.poll()
         self._operations.tick()
+        self._catalog_service.tend()
         self._keep_awake.hold(self._operations_pending())
 
     def _start_mcp(self, *, save: bool = True) -> None:

@@ -345,6 +345,7 @@ def test_what_a_field_tells_is_shown_as_a_toast(
         _mirror_notice=None,
         _read_only_notice=None,
         _project_service=MagicMock(take_notices=list),
+        _catalog_service=MagicMock(take_filled=lambda: None),
         _log_service=MagicMock(take_new=list),
         _toasts=Toasts(),
     )

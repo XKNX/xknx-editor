@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import logging
+import sqlite3
 import threading
 from collections.abc import Callable, Collection, Sequence
+from dataclasses import dataclass
+from functools import wraps
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Concatenate
+from weakref import WeakSet
 
 from sqlalchemy import exists, func, select
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from xknxeditor.catalog.core.applications import (
@@ -61,22 +67,100 @@ from xknxeditor.catalog.core.products import (
 )
 from xknxeditor.catalog.core.upload import (
     StoreTidying,
+    finish_taking_in,
     parse_ahead,
+    referenced_files,
     tidy_store,
     upload_knxprod,
 )
-from xknxeditor.catalog.db import knxprod_dir_for, make_engine
+from xknxeditor.catalog.damage import (
+    CatalogUnusableError,
+    DamagedCatalog,
+    is_damaged,
+    put_aside,
+    report_damaged,
+    tells_damage,
+    tells_replaced,
+    unusable_detail,
+)
+from xknxeditor.catalog.db import (
+    STORE_NOT_TAKEN_IN,
+    create_schema,
+    knxprod_dir_for,
+    open_engine,
+)
 from xknxeditor.catalog.models import (
+    CatalogMarker,
     CatalogSection,
     Hardware,
     HardwareProgram,
     Manufacturer,
 )
 from xknxeditor.prod import Application
+from xknxeditor.prod.errors import ArchiveError, ImportCancelled, check_cancelled
 
 if TYPE_CHECKING:
     from xknxeditor.prod.loader import ParsedMembers
     from xknxeditor.prod.registry import ApplicationFacts
+
+
+logger = logging.getLogger(__name__)
+
+# The services of this process: a damaged database is renamed only when none has it open.
+_services: WeakSet[CatalogService] = WeakSet()
+_mending = threading.RLock()
+# How often the database of each path was replaced.
+_replaced: dict[Path, int] = {}
+
+
+def _survives_damage[**P, T](
+    method: Callable[Concatenate[CatalogService, P], T],
+) -> Callable[Concatenate[CatalogService, P], T]:
+    """Run ``method`` again on a new database when it finds the present one damaged, so nobody
+    gets a database error for it (see :meth:`CatalogService.mend`). That the catalog cannot be used
+    now is raised as :class:`CatalogUnusableError`."""
+
+    @wraps(method)
+    def call(self: CatalogService, *args: P.args, **kwargs: P.kwargs) -> T:
+        found_before = False
+        for last in (False, False, True):
+            replaced = self.times_replaced
+            try:
+                return method(self, *args, **kwargs)
+            except (SQLAlchemyError, sqlite3.Error) as exc:
+                damaged = tells_damage(exc)
+                if last or not (damaged or tells_replaced(exc)):
+                    if (unusable := self.unusable(exc)) is not None:
+                        raise unusable from exc
+                    raise
+            # Found again although the whole file seemed in order: it is damaged all the same.
+            self.mend(
+                unless_replaced_since=replaced if damaged and found_before else None
+            )
+            found_before = damaged
+        raise AssertionError("the last try returns or raises")
+
+    return call
+
+
+@dataclass(frozen=True)
+class StoreTakenIn:
+    """What :meth:`CatalogService.take_in_store` did: the files taken over, and those it could
+    not take over."""
+
+    taken: int = 0
+    failed: int = 0
+
+
+def _by_age(store: Path) -> list[Path]:
+    """The product files of ``store``, the oldest first."""
+    aged: list[tuple[float, str]] = []
+    for file in store.glob("*.knxprod"):
+        try:
+            aged.append((file.stat().st_mtime, file.name))
+        except OSError:
+            aged.append((0.0, file.name))
+    return [store / name for _age, name in sorted(aged)]
 
 
 class CatalogService:
@@ -86,20 +170,166 @@ class CatalogService:
         self, db_path: str | Path, parse_cache_dir: Path | None = None
     ) -> None:
         db_path = Path(db_path)
-        self._engine = make_engine(f"sqlite:///{db_path}")
-        self._knxprod_dir = knxprod_dir_for(db_path)
+        self._db_path = db_path.absolute()
+        self._engine = open_engine(f"sqlite:///{db_path}")
+        # The text of a CatalogUnusableError for the user, None for the error's own.
+        self.unusable_text: Callable[[CatalogUnusableError], str] | None = None
+        with _mending:
+            _services.add(self)
+        try:
+            self._knxprod_dir = knxprod_dir_for(db_path)
+            self._create_schema()
+        except BaseException:
+            self._engine.dispose()
+            raise
         # One import at a time: two threads would both add what they have in common.
         self._import_lock = threading.Lock()
         # Content-addressed cache for parsed application IR (see product.parse_cache): where the
         # app keeps its caches, else next to the .knxprod store it belongs to.
         self._parse_cache_dir = parse_cache_dir or self._knxprod_dir.parent / "ir_cache"
 
+    @property
+    def path(self) -> Path:
+        """The database file."""
+        return self._db_path
+
     def close(self) -> None:
         """Release the database file (its pooled connections); later calls reconnect."""
         self._engine.dispose()
 
+    @_survives_damage
+    def _create_schema(self) -> None:
+        create_schema(self._engine)
+
+    # --- damage -----------------------------------------------------------
+
+    @property
+    def times_replaced(self) -> int:
+        """How often this process has put a damaged database of this path aside."""
+        return _replaced.get(self._db_path, 0)
+
+    def unusable(self, error: BaseException) -> CatalogUnusableError | None:
+        """``error`` as one the user understands when it tells that the catalog cannot be used
+        now; None for any other."""
+        if isinstance(error, CatalogUnusableError):
+            return error
+        detail = unusable_detail(error)
+        if detail is None:
+            return None
+        unusable = CatalogUnusableError(self._db_path, detail)
+        if self.unusable_text is not None:
+            unusable.args = (self.unusable_text(unusable),)
+        return unusable
+
+    def mend(self, *, unless_replaced_since: int | None = None) -> None:
+        """Open the database again; a damaged one is put aside first, and a new one made. What was
+        put aside is told by :func:`~xknxeditor.catalog.damage.take_damaged`.
+
+        With ``unless_replaced_since`` (a :attr:`times_replaced`) it is known to be damaged, unless
+        it was replaced since; without, all of it is read to find out. Raises
+        :class:`CatalogUnusableError`, and leaves the file, when it cannot be used or renamed."""
+        with _mending:
+            for service in list(_services):
+                if service._db_path == self._db_path:
+                    # Windows renames no file that is open.
+                    service.close()
+            try:
+                if (
+                    is_damaged(self._db_path)
+                    if unless_replaced_since is None
+                    else unless_replaced_since == self.times_replaced
+                ):
+                    kept = put_aside(self._db_path)
+                    _replaced[self._db_path] = self.times_replaced + 1
+                    logger.info("damaged catalog put aside as %s", kept)
+                    report_damaged(DamagedCatalog(self._db_path, kept))
+                create_schema(self._engine)
+            except (OSError, SQLAlchemyError, sqlite3.Error) as exc:
+                if (unusable := self.unusable(exc)) is not None:
+                    raise unusable from exc
+                raise
+
+    @property
+    @_survives_damage
+    def store_taken_in(self) -> bool:
+        """Whether the catalog has the products of the files that were stored when it was made
+        (see :meth:`take_in_store`)."""
+        with Session(self._engine) as db:
+            return db.get(CatalogMarker, STORE_NOT_TAKEN_IN) is None
+
+    @_survives_damage
+    def _refers_to(self, name: str) -> bool:
+        with Session(self._engine) as db:
+            return name in referenced_files(db)
+
+    @_survives_damage
+    def _finish_taking_in(
+        self, taken: Collection[str], not_taken: Collection[str], replaced: int
+    ) -> None:
+        """Note that the files are taken over, unless this is another new catalog by now, which
+        lacks those named ``taken`` again."""
+        with Session(self._engine) as db:
+            if replaced == self.times_replaced and referenced_files(db).issuperset(
+                taken
+            ):
+                finish_taking_in(db, not_taken)
+
+    def take_in_store(
+        self,
+        *,
+        cancel: threading.Event | None = None,
+        taken_in: Callable[[], None] | None = None,
+    ) -> StoreTakenIn:
+        """Fill a new catalog from the stored product files, on any thread; ``taken_in`` is called
+        after each. Stopped with ``cancel`` (:class:`~xknxeditor.prod.errors.ImportCancelled`) or
+        by the end of the program, it goes on where it was with the next call. A file whose
+        products cannot be read is counted and kept; one that cannot be read or stored just now is
+        counted and tried again by a later call."""
+        if self.store_taken_in:
+            return StoreTakenIn()
+        replaced = self.times_replaced
+        taken = failed = 0
+        referred: list[str] = []
+        not_taken: list[str] = []
+        # In the order they came in: of two files with the same program, the first one counts.
+        for file in _by_age(self._knxprod_dir):
+            check_cancelled(cancel)
+            if self._refers_to(file.name):
+                referred.append(file.name)
+                continue
+            try:
+                self._take_in(file.read_bytes(), cancel)
+            except ImportCancelled:
+                raise
+            except FileNotFoundError:
+                continue  # its product was deleted meanwhile
+            except (OSError, SQLAlchemyError) as exc:
+                logger.info("stored file not taken in yet: %s: %s", file.name, exc)
+                failed += 1
+                continue
+            except Exception as exc:  # a broken archive raises errors of many kinds
+                logger.info("stored file not taken in: %s: %s", file.name, exc)
+                not_taken.append(file.name)
+                continue
+            taken += 1
+            if self._refers_to(file.name):
+                referred.append(file.name)
+            if taken_in is not None:
+                taken_in()
+        if not failed:
+            self._finish_taking_in(referred, not_taken, replaced)
+        return StoreTakenIn(taken, failed + len(not_taken))
+
+    def _take_in(self, content: bytes, cancel: threading.Event | None) -> None:
+        try:
+            self.import_knxprod(content, cancel=cancel)
+        except ArchiveError:
+            # The product data of a project, which lacks Catalog.xml.
+            self.import_knxprod(content, require_catalog=False, cancel=cancel)
+
     # --- ingest -----------------------------------------------------------
 
+    @_survives_damage
     def import_knxprod(
         self,
         content: bytes,
@@ -135,6 +365,7 @@ class CatalogService:
                 unreadable=unreadable,
             )
 
+    @_survives_damage
     def parse_ahead(
         self,
         content: bytes,
@@ -156,12 +387,14 @@ class CatalogService:
             parsed_share=parsed_share,
         )
 
+    @_survives_damage
     def tidy_store(self, now: float | None = None) -> StoreTidying:
         """Rewrite stored archives that still hold a project (once per catalog) and remove store
         files nothing refers to that are older than an hour (see
         :func:`~xknxeditor.catalog.core.upload.tidy_store`)."""
         return tidy_store(self._engine, self._knxprod_dir, now)
 
+    @_survives_damage
     def delete_product(
         self,
         product_ref_id: str,
@@ -181,6 +414,7 @@ class CatalogService:
             cache_dir=self._parse_cache_dir,
         )
 
+    @_survives_damage
     def plan_product_deletion(
         self,
         product_ref_id: str,
@@ -195,14 +429,17 @@ class CatalogService:
 
     # --- manufacturers ----------------------------------------------------
 
+    @_survives_damage
     def list_manufacturers(self) -> Sequence[Manufacturer]:
         with Session(self._engine) as db:
             return list_manufacturers(db)
 
+    @_survives_damage
     def get_manufacturer(self, manufacturer_id: str) -> Manufacturer | None:
         with Session(self._engine) as db:
             return get_manufacturer(db, manufacturer_id)
 
+    @_survives_damage
     def manufacturer_catalog_status(self, manufacturer_id: str) -> tuple[bool, int]:
         """Diagnostics for a failed device resolution: ``(manufacturer present, hardware-program
         count)`` for ``manufacturer_id`` (e.g. ``M-0001``). Distinguishes 'product data never
@@ -222,22 +459,26 @@ class CatalogService:
 
     # --- hardware ---------------------------------------------------------
 
+    @_survives_damage
     def list_hardware(
         self, filters: HardwareFilters | None = None
     ) -> Sequence[Hardware]:
         with Session(self._engine) as db:
             return list_hardware(db, filters)
 
+    @_survives_damage
     def get_hardware(self, hardware_id: str) -> Hardware | None:
         with Session(self._engine) as db:
             return get_hardware(db, hardware_id)
 
+    @_survives_damage
     def get_hardware_program(
         self, hardware_id: str, program_id: str
     ) -> HardwareProgram | None:
         with Session(self._engine) as db:
             return get_hardware_program(db, hardware_id, program_id)
 
+    @_survives_damage
     def coupler_capabilities(self, program_id: str) -> set[str]:
         """The coupler capabilities of a hardware program (e.g. ``SecurityProxy``)."""
         from xknxeditor.catalog.models import HardwareProgramCouplerCapability
@@ -250,6 +491,7 @@ class CatalogService:
                 )
             }
 
+    @_survives_damage
     def program_media(self, program_id: str) -> tuple[set[str], bool] | None:
         """The media a hardware program supports (``MT-0`` …), and whether it is a coupler (its
         hardware is one, or it has coupler capabilities); None for a program the catalog lacks."""
@@ -263,6 +505,7 @@ class CatalogService:
             coupler = bool(program.hardware.is_coupler)
         return media, coupler or bool(self.coupler_capabilities(program_id))
 
+    @_survives_damage
     def program_roles(self, program_ids: Sequence[str]) -> dict[str, tuple[bool, str]]:
         """For each hardware program the catalog has: whether its hardware is a coupler and
         the mask version of its application ("" for none)."""
@@ -281,6 +524,7 @@ class CatalogService:
                 )
         return roles
 
+    @_survives_damage
     def program_power(
         self, program_ids: Sequence[str]
     ) -> dict[str, tuple[float | None, bool, bool]]:
@@ -302,41 +546,49 @@ class CatalogService:
                 )
         return power
 
+    @_survives_damage
     def get_application_xml(self, program_id: str) -> tuple[bytes, str] | None:
         with Session(self._engine) as db:
             return get_application_xml(db, program_id)
 
+    @_survives_damage
     def list_hardware_programs(self, hardware_id: str) -> list[ProgramSummary]:
         """Every program of a hardware with the application it loads."""
         with Session(self._engine) as db:
             return list_hardware_programs(db, hardware_id)
 
+    @_survives_damage
     def get_replaces_versions(self, program_id: str) -> list[int]:
         """The application versions the program's application can update."""
         with Session(self._engine) as db:
             return get_replaces_versions(db, program_id)
 
+    @_survives_damage
     def get_ip_config(self, program_id: str) -> str | None:
         """Who sets the IP configuration of the program's application: "Tool" or "Custom"
         (``IPConfig``); ``None`` when the catalog lacks it."""
         with Session(self._engine) as db:
             return get_ip_config(db, program_id)
 
+    @_survives_damage
     def get_program_application_id(self, program_id: str) -> str | None:
         """The application id a hardware program loads, or ``None``."""
         with Session(self._engine) as db:
             return get_program_application_id(db, program_id)
 
+    @_survives_damage
     def is_program_without_application(self, program_id: str) -> bool:
         """Whether a known hardware program loads no application (e.g. a power supply's)."""
         with Session(self._engine) as db:
             return is_program_without_application(db, program_id)
 
+    @_survives_damage
     def application_facts(self, application_id: str) -> ApplicationFacts | None:
         """Read the application's header without decoding its program."""
         with Session(self._engine) as db:
             return get_application_facts(db, application_id)
 
+    @_survives_damage
     def load_application(
         self, application_id: str, language: str | None = None
     ) -> Application:
@@ -345,6 +597,7 @@ class CatalogService:
         with Session(self._engine) as db:
             return load_application(db, application_id, language, self._parse_cache_dir)
 
+    @_survives_damage
     def application_source(self, application_id: str) -> str | None:
         """What ``application_id`` is read from (stored product file and application id), the same
         for the same content on every machine; ``None`` when no program loads it."""
@@ -356,6 +609,7 @@ class CatalogService:
         """The catalog's persistent application parse cache directory."""
         return self._parse_cache_dir
 
+    @_survives_damage
     def has_application(self, application_id: str) -> bool:
         """Whether a hardware program loads ``application_id`` (so it can be resolved)."""
         with Session(self._engine) as db:
@@ -367,11 +621,13 @@ class CatalogService:
                 )
             )
 
+    @_survives_damage
     def get_program_source(self, program_id: str) -> tuple[str, str] | None:
         """Return ``(knxprod_path, manufacturer_id)`` for a program id, or ``None``."""
         with Session(self._engine) as db:
             return get_program_source(db, program_id)
 
+    @_survives_damage
     def product_archive(self, program_id: str) -> bytes | None:
         """A ``.knxprod`` with the product data of hardware program ``program_id``: its stored
         archive with only the manufacturer of its hardware and that of its application program.
@@ -403,12 +659,14 @@ class CatalogService:
         Archive(content).close()  # what a .knxprod import checks
         return content
 
+    @_survives_damage
     def get_factory_image(self, program_id: str) -> FactoryData | None:
         """The image devices of a hardware program leave the factory with (its
         ``LoadedImage``) and its stamp, or ``None`` when the product has no image."""
         with Session(self._engine) as db:
             return get_factory_image(db, program_id)
 
+    @_survives_damage
     def product_text(
         self, program_id: str, product_id: str, language: str
     ) -> str | None:
@@ -417,10 +675,12 @@ class CatalogService:
         with Session(self._engine) as db:
             return get_product_text(db, program_id, product_id, language)
 
+    @_survives_damage
     def get_application_detail(self, program_id: str) -> Application | None:
         with Session(self._engine) as db:
             return get_application_detail(db, program_id)
 
+    @_survives_damage
     def get_second_application(self, program_id: str) -> Application | None:
         """The hardware program's second application program (its PEI program), if any."""
         with Session(self._engine) as db:
@@ -428,31 +688,37 @@ class CatalogService:
 
     # --- catalog sections -------------------------------------------------
 
+    @_survives_damage
     def list_catalog_sections(self, manufacturer_id: str) -> Sequence[CatalogSection]:
         with Session(self._engine) as db:
             return list_catalog_sections(db, manufacturer_id)
 
+    @_survives_damage
     def catalog_tree(self, manufacturer_id: str) -> list[CatalogSectionNode]:
         """Nested catalog-section tree for a manufacturer."""
         with Session(self._engine) as db:
             return build_catalog_tree(list_catalog_sections(db, manufacturer_id))
 
+    @_survives_damage
     def collect_section_ids(self, section_id: str) -> list[str]:
         with Session(self._engine) as db:
             return collect_section_ids(db, section_id)
 
     # --- applications -----------------------------------------------------
 
+    @_survives_damage
     def list_applications(self) -> list[ApplicationSummary]:
         """App-first listing of all applications with their manufacturer."""
         with Session(self._engine) as db:
             return list_applications(db)
 
+    @_survives_damage
     def list_products(self) -> list[ProductSummary]:
         """All orderable products with program/application refs."""
         with Session(self._engine) as db:
             return list_products(db)
 
+    @_survives_damage
     def import_knxprod_contents(
         self,
         content: bytes,
@@ -485,17 +751,20 @@ class CatalogService:
             archive_versions(product_members(content)).versions
         )
 
+    @_survives_damage
     def _products_for_versions(
         self, versions: frozenset[tuple[str, str]]
     ) -> list[ProductSummary]:
         with Session(self._engine) as db:
             return products_for_versions(db, versions)
 
+    @_survives_damage
     def product_facts(self, program_id: str) -> ProductFacts | None:
         """Mask version, KNX Secure, registration number/date and media for a hardware program."""
         with Session(self._engine) as db:
             return product_facts(db, program_id)
 
+    @_survives_damage
     def get_application(
         self, application_id: str, language: str | None = None
     ) -> Application | None:
@@ -508,6 +777,7 @@ class CatalogService:
                 db, application_id, language, cache_dir=self._parse_cache_dir
             )
 
+    @_survives_damage
     def find_products_for_application(
         self,
         *,

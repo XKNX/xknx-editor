@@ -1632,6 +1632,34 @@ msgstr "Δεν είναι δυνατή η αποθήκευση ρυθμίσεω�
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Δεν είναι δυνατή η ανάγνωση των ρυθμίσεων που προστατεύουν το bus, γι' αυτό ο «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργός. Ελέγξτε τον και τις «Προστατευμένες Διευθύνσεις Ομάδας» στις Ρυθμίσεις > Σύνδεση."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Ο κατάλογος προϊόντων {file} ήταν κατεστραμμένος και διατηρείται ως {kept}. Τη θέση του πήρε ένας νέος κατάλογος."
+
+msgid "It is being filled from the stored product files."
+msgstr "Συμπληρώνεται από τα αποθηκευμένα αρχεία προϊόντων."
+
+msgid "Filling the product catalog"
+msgstr "Συμπλήρωση του καταλόγου προϊόντων"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} αποθηκευμένο αρχείο προϊόντων μεταφέρθηκε στον νέο κατάλογο προϊόντων."
+msgstr[1] "{count} αποθηκευμένα αρχεία προϊόντων μεταφέρθηκαν στον νέο κατάλογο προϊόντων."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} αποθηκευμένο αρχείο προϊόντων δεν ήταν δυνατό να μεταφερθεί στον νέο κατάλογο προϊόντων. Διατηρήθηκε."
+msgstr[1] "{count} αποθηκευμένα αρχεία προϊόντων δεν ήταν δυνατό να μεταφερθούν στον νέο κατάλογο προϊόντων. Διατηρήθηκαν."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Δεν είναι δυνατό το άνοιγμα του καταλόγου προϊόντων {file} ({error}) και παραμένει ως έχει. Μέχρι να κλείσει ο επεξεργαστής χρησιμοποιείται ένας κενός κατάλογος· τα προϊόντα που εισάγονται σε αυτόν χάνονται τότε."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Δεν είναι δυνατή η χρήση του καταλόγου προϊόντων αυτή τη στιγμή ({error}). Ίσως τον έχει κλειδώσει άλλο πρόγραμμα ή δεν επιτρέπεται η πρόσβαση σε αυτόν."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Δεν είναι δυνατή η εγγραφή του αρχείου καταγραφής στο {folder} ({error}). Ο επεξεργαστής λειτουργεί χωρίς αυτό."
+
 msgid "General"
 msgstr "Γενικά"
 

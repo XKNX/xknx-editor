@@ -1636,6 +1636,36 @@ msgstr "Nastavení nelze uložit do {folder}. Změny se po ukončení editoru zt
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Nastavení, která chrání sběrnici, nelze přečíst, proto je „Blokovat zápisy na sběrnici“ zapnuto. Zkontrolujte je i „Chráněné skupinové adresy“ v Nastavení > Připojení."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Katalog produktů {file} byl poškozen a je zachován jako {kept}. Nahradil ho nový katalog."
+
+msgid "It is being filled from the stored product files."
+msgstr "Plní se z uložených souborů produktů."
+
+msgid "Filling the product catalog"
+msgstr "Plnění katalogu produktů"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} uložený soubor produktů byl převzat do nového katalogu produktů."
+msgstr[1] "{count} uložené soubory produktů byly převzaty do nového katalogu produktů."
+msgstr[2] "{count} uložených souborů produktů bylo převzato do nového katalogu produktů."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} uložený soubor produktů nebylo možné převzít do nového katalogu produktů. Byl zachován."
+msgstr[1] "{count} uložené soubory produktů nebylo možné převzít do nového katalogu produktů. Byly zachovány."
+msgstr[2] "{count} uložených souborů produktů nebylo možné převzít do nového katalogu produktů. Byly zachovány."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Katalog produktů {file} nelze otevřít ({error}) a zůstává beze změny. Do ukončení editoru se používá prázdný katalog; produkty do něj importované se pak ztratí."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Katalog produktů teď nelze použít ({error}). Možná ho zamkl jiný program nebo je k němu odepřen přístup."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Do složky {folder} nelze zapisovat soubor protokolu ({error}). Editor běží bez něj."
+
 msgid "General"
 msgstr "Všeobecně"
 

@@ -525,6 +525,7 @@ class WiringMixin(Declared):
         # When the user last moved the mouse, clicked or typed (see note_input).
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
+        self._catalog_service.on_filled = self._load_filled_products
         self._project_service.wake_ui = wake_frame
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
@@ -739,6 +740,13 @@ class WiringMixin(Declared):
         self._master_info = info
         wake_frame()
 
+    def _load_filled_products(self) -> None:
+        """A new catalog was filled (on its worker thread): the devices of the open project that
+        lacked their product load now."""
+        if self._project_service.is_open:
+            self._project_service.refresh_catalog_resolution(rebuild=True)
+        wake_frame()
+
     def shutdown(self) -> None:
         self._save_layout_state()
         if self._registry is not None:
@@ -749,6 +757,7 @@ class WiringMixin(Declared):
         self._mcp_plugin.stop()
         self._catalog_plugin.stop_alternative()
         self._connection_plugin.shutdown()
+        self._catalog_service.stop_filling()
         # Persist the group monitor while the project is still open (closing it flushes too).
         self._monitor_plugin.flush_current()
         if self._project_service.is_open:

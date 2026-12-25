@@ -16,6 +16,7 @@ from imgui_bundle.imgui import internal
 from editor_gui import settings, web
 from editor_gui.log_file import set_session_log
 from editor_gui.widgets import dialog, limited_text, parameter_widgets
+from xknxeditor.catalog import take_damaged
 
 set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
 
@@ -74,6 +75,7 @@ def _no_settings_problem_before(monkeypatch: pytest.MonkeyPatch) -> None:
     """A settings file an earlier test damaged would be told in the next one that shows toasts."""
     monkeypatch.setattr(settings, "_problems", [])
     monkeypatch.setattr(settings, "_told", set[tuple[str, Path]]())
+    take_damaged()
 
 
 @pytest.fixture(autouse=True)

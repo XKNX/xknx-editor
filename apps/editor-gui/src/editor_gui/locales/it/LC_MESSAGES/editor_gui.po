@@ -1636,6 +1636,36 @@ msgstr "Le impostazioni non possono essere salvate in {folder}. Le modifiche van
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Le impostazioni che proteggono il bus non possono essere lette, quindi «Blocca Scritture sul Bus» è attivo. Controllarlo insieme agli «Indirizzi di Gruppo Protetti» in Impostazioni > Connessione."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Il catalogo prodotti {file} era danneggiato ed è conservato come {kept}. Un nuovo catalogo ne ha preso il posto."
+
+msgid "It is being filled from the stored product files."
+msgstr "Viene riempito dai file di prodotto salvati."
+
+msgid "Filling the product catalog"
+msgstr "Riempimento del catalogo prodotti"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} file di prodotto salvato è stato ripreso nel nuovo catalogo prodotti."
+msgstr[1] "{count} di file di prodotto salvati sono stati ripresi nel nuovo catalogo prodotti."
+msgstr[2] "{count} file di prodotto salvati sono stati ripresi nel nuovo catalogo prodotti."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} file di prodotto salvato non è stato ripreso nel nuovo catalogo prodotti. È stato conservato."
+msgstr[1] "{count} di file di prodotto salvati non sono stati ripresi nel nuovo catalogo prodotti. Sono stati conservati."
+msgstr[2] "{count} file di prodotto salvati non sono stati ripresi nel nuovo catalogo prodotti. Sono stati conservati."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Il catalogo prodotti {file} non può essere aperto ({error}) e resta com'è. Fino alla chiusura dell'editor si usa un catalogo vuoto; i prodotti importati in esso vanno poi persi."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Il catalogo prodotti non può essere usato ora ({error}). Forse un altro programma lo ha bloccato, oppure l'accesso è negato."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Il file di log non può essere scritto in {folder} ({error}). L'editor funziona senza."
+
 msgid "General"
 msgstr "Generale"
 

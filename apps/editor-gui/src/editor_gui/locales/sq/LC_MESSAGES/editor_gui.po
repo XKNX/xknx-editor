@@ -1632,6 +1632,34 @@ msgstr "Cilësimet nuk mund të ruhen në {folder}. Ndryshimet humbasin kur mbyl
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Cilësimet që mbrojnë bus-in nuk mund të lexohen, prandaj «Blloko shkrimet në bus» është aktiv. Kontrollojeni atë dhe «Adresa grupi të mbrojtura» te Cilësimet > Lidhja."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Katalogu i produkteve {file} ishte i dëmtuar dhe ruhet si {kept}. Vendin e tij e ka zënë një katalog i ri."
+
+msgid "It is being filled from the stored product files."
+msgstr "Ai po plotësohet nga skedarët e ruajtur të produkteve."
+
+msgid "Filling the product catalog"
+msgstr "Po plotësohet katalogu i produkteve"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} skedar i ruajtur produktesh u mor në katalogun e ri të produkteve."
+msgstr[1] "{count} skedarë të ruajtur produktesh u morën në katalogun e ri të produkteve."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} skedar i ruajtur produktesh nuk mund të merrej në katalogun e ri të produkteve. Ai u ruajt."
+msgstr[1] "{count} skedarë të ruajtur produktesh nuk mund të merreshin në katalogun e ri të produkteve. Ata u ruajtën."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Katalogu i produkteve {file} nuk mund të hapet ({error}) dhe mbetet siç është. Deri në mbylljen e redaktorit përdoret një katalog bosh; produktet e importuara në të humbasin atëherë."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Katalogu i produkteve nuk mund të përdoret tani ({error}). Ndoshta e ka kyçur një program tjetër, ose qasja në të është refuzuar."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Skedari i regjistrit nuk mund të shkruhet në {folder} ({error}). Redaktori punon pa të."
+
 msgid "General"
 msgstr "Të përgjithshme"
 

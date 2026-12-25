@@ -1632,6 +1632,34 @@ msgstr "Innstillinger kan ikke lagres i {folder}. Endringer går tapt når edito
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Innstillingene som beskytter bussen, kan ikke leses, så «Blokker skriving til bussen» er på. Kontroller den og «Beskyttede Gruppeadresser» i Innstillinger > Tilkobling."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Produktkatalogen {file} var skadet og er beholdt som {kept}. En ny katalog har tatt dens plass."
+
+msgid "It is being filled from the stored product files."
+msgstr "Den fylles fra de lagrede produktfilene."
+
+msgid "Filling the product catalog"
+msgstr "Fyller produktkatalogen"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} lagret produktfil ble overført til den nye produktkatalogen."
+msgstr[1] "{count} lagrede produktfiler ble overført til den nye produktkatalogen."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} lagret produktfil kunne ikke overføres til den nye produktkatalogen. Den ble beholdt."
+msgstr[1] "{count} lagrede produktfiler kunne ikke overføres til den nye produktkatalogen. De ble beholdt."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Produktkatalogen {file} kan ikke åpnes ({error}) og blir som den er. En tom katalog brukes til editoren avsluttes; produkter som importeres i den, går da tapt."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Produktkatalogen kan ikke brukes nå ({error}). Et annet program kan ha låst den, eller tilgangen til den er nektet."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Loggfilen kan ikke skrives i {folder} ({error}). Editoren kjører uten den."
+
 msgid "General"
 msgstr "Generelt"
 

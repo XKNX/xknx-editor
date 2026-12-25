@@ -357,7 +357,7 @@ def test_a_locked_catalog_is_tidied_at_the_next_start(
         raise OperationalError("SELECT", None, Exception("database is locked"))
 
     with monkeypatch.context() as patch:
-        patch.setattr(Session, "get", locked)
+        patch.setattr(Session, "scalars", locked)
         assert svc.tidy_store(now=time.time() + 2 * 3600) == StoreTidying()
     assert old.exists() and stray.exists()  # nothing removed without the references
 

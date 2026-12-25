@@ -150,6 +150,7 @@ def test_messages_about_local_copies_are_shown_once() -> None:
         "_read_only_notice": None,
         "_toasts": Toasts(),
         "_log_service": SimpleNamespace(take_new=list),
+        "_catalog_service": SimpleNamespace(take_filled=lambda: None),
         "_project_service": SimpleNamespace(
             take_notices=lambda: [notices.pop(0) for _ in list(notices)]
         ),

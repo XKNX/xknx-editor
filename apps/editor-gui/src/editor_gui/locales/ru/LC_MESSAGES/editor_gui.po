@@ -1636,6 +1636,36 @@ msgstr "Не удаётся сохранить настройки в {folder}. �
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Не удаётся прочитать настройки, защищающие шину, поэтому «Блокировать запись на шину» включено. Проверьте этот параметр и «Защищённые Групповые Адреса» в разделе Установки > Подключение."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Каталог продуктов {file} был повреждён и сохранён как {kept}. Его заменил новый каталог."
+
+msgid "It is being filled from the stored product files."
+msgstr "Он заполняется из сохранённых файлов продуктов."
+
+msgid "Filling the product catalog"
+msgstr "Заполнение каталога продуктов"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} сохранённый файл продуктов перенесён в новый каталог продуктов."
+msgstr[1] "{count} сохранённых файла продуктов перенесены в новый каталог продуктов."
+msgstr[2] "{count} сохранённых файлов продуктов перенесены в новый каталог продуктов."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} сохранённый файл продуктов не удалось перенести в новый каталог продуктов. Он оставлен на месте."
+msgstr[1] "{count} сохранённых файла продуктов не удалось перенести в новый каталог продуктов. Они оставлены на месте."
+msgstr[2] "{count} сохранённых файлов продуктов не удалось перенести в новый каталог продуктов. Они оставлены на месте."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Не удаётся открыть каталог продуктов {file} ({error}); он остаётся без изменений. До закрытия редактора используется пустой каталог; импортированные в него продукты будут затем потеряны."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Каталог продуктов сейчас нельзя использовать ({error}). Возможно, его заблокировала другая программа или к нему нет доступа."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Не удаётся записать файл журнала в {folder} ({error}). Редактор работает без него."
+
 msgid "General"
 msgstr "Общие"
 
