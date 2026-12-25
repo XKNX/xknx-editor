@@ -767,6 +767,36 @@ def test_security_table_sizes_count_the_link_as_it_is_made(
     svc.close(pid)
 
 
+@pytest.mark.parametrize("sender", [True, False])
+def test_trying_a_link_out_leaves_the_file_free(tmp_path: Path, sender: bool) -> None:
+    """A link that is refused afterwards has no commit that would end the transaction."""
+    svc, pid, first, second, path = _project(tmp_path)
+    com_object = _co(svc, pid, first)
+    third = svc.create_group_address(pid, 0, 0x0803, "Third")
+    svc.rename_group_address(pid, third, "Renamed")
+    assert svc.undo(pid)
+    connection = svc._state(pid).session.connection().connection.driver_connection  # pyright: ignore[reportPrivateUsage]
+    assert isinstance(connection, sqlite3.Connection)
+    assert not connection.in_transaction
+    if sender:
+        link = next(
+            link
+            for link in svc.com_object_links(pid, com_object)
+            if not link.is_sending
+        )
+        svc.security_table_sizes(pid, [first, second], sending_link=link.id)
+    else:
+        svc.security_table_sizes(pid, [first, second], with_link=(com_object, third))
+    assert not connection.in_transaction
+    # Another program can write to the file, and a copy does not wait for the transaction.
+    with closing(sqlite3.connect(path, timeout=0)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+    svc.copy_to(pid, tmp_path / "copy.xknx")
+    assert svc.redo(pid)
+    assert svc.group_address(pid, third).name == "Renamed"
+    svc.close(pid)
+
+
 def test_security_table_sizes_count_what_the_download_writes(tmp_path: Path) -> None:
     """Besides the devices: the tunnels of a secured interface and the partners of
     point-to-point links, each individual address once."""
