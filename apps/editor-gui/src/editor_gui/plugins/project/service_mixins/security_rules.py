@@ -14,7 +14,9 @@ from xknxeditor.proj.core.ga_security import SecurityContext
 
 if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringIpSecrets
-    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.service_mixins._declared import (
+        Declared as ProjectService,
+    )
     from xknxeditor.proj.core.application_digest import SecurityDigest
     from xknxeditor.proj.core.service import (
         IpSecrets,
