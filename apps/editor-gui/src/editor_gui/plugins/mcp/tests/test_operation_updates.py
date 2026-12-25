@@ -167,7 +167,7 @@ async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     project = _build_project_plugin(ctx.api)
     plugin = McpServerPlugin(
-        ctx.api, ctx.run_on_ui, ctx.connection_plugin, ctx.monitor, ctx.keyring, project
+        ctx.api, ctx.run_on_ui, ctx.live_connection, ctx.monitor, ctx.keyring, project
     )
 
     def started() -> bool:

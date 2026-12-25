@@ -19,7 +19,7 @@ async def test_connection_commands_on_ui_thread(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     conn: Any = _UsbConnection()
     ctx.api.connection = conn.service
-    ctx.connection_plugin = conn
+    ctx.live_connection = conn
     calls: dict[str, int] = {}
 
     def connect() -> None:
@@ -63,7 +63,7 @@ async def test_connection_settings_on_ui_thread(tmp_path: Path) -> None:
 
     conn: Any = Connection()
     ctx.api.connection = conn.service
-    ctx.connection_plugin = conn
+    ctx.live_connection = conn
     conn.offered_transports = lambda: record(
         "offers", [(ConnectionType.TUNNELING, "UDP")]
     )

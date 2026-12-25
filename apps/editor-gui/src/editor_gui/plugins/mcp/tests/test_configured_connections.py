@@ -28,7 +28,7 @@ def _ctx(tmp_path: Path) -> tuple[McpContext, list[int]]:
             saves.append(len(self.controller.configured_connections))
 
     ctx = _build_ctx(tmp_path)
-    ctx.connection_session = Session(ctx.api)
+    ctx.live_connection = Session(ctx.api).controller
     return ctx, saves
 
 

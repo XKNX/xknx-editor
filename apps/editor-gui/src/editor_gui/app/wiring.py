@@ -657,7 +657,7 @@ class WiringMixin(Declared):
         self._mcp_plugin = McpServerPlugin(
             rt.api,
             rt.executor.run,
-            self._connection_plugin,
+            self._connection_plugin.controller,
             rt.monitor,
             rt.keyring,
             self._project_plugin,

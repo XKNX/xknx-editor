@@ -1,6 +1,7 @@
 """An MCP client sees that the first start's question is open, and answers it with settings_set."""
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -23,19 +24,19 @@ def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     conn.scans = []
     conn.scan = lambda auto_connect=False: conn.scans.append(auto_connect)
     conn.autostart()
-    ctx.connection_plugin = conn
+    ctx.live_connection = conn.controller
     ctx.settings = SettingsModel(
         lambda: [SettingsPage("connection", lambda: "Connection", conn.settings())]
     )
-    return ctx
+    return SimpleNamespace(ctx=ctx, conn=conn)
 
 
 @pytest.mark.parametrize("connect", [True, False])
 async def test_the_question_is_seen_and_answered_with_the_setting(
     editor: Any, connect: bool
 ) -> None:
-    conn = editor.connection_plugin
-    async with Client(build_server(editor)) as client:
+    conn = editor.conn
+    async with Client(build_server(editor.ctx)) as client:
         assert (await _data(client, "connection_status"))["startup_question"] is True
         await _data(client, "settings_set", key="block_bus_writes", value=True)
         # Another setting does not answer it.
@@ -43,13 +44,13 @@ async def test_the_question_is_seen_and_answered_with_the_setting(
         await _data(client, "settings_set", key="connect_at_startup", value=connect)
         assert (await _data(client, "connection_status"))["startup_question"] is False
     assert conn.scans == []
-    assert editor.api.connection.block_bus_writes is True
+    assert editor.ctx.api.connection.block_bus_writes is True
     stored = app_settings.load_settings("connection")
     assert stored["connect_at_startup"] is connect
     assert stored["block_bus_writes"] is True
 
 
 async def test_no_connect_shows_no_question(editor: Any) -> None:
-    editor.connection_plugin.skip_startup_connect = True
-    async with Client(build_server(editor)) as client:
+    editor.conn.skip_startup_connect = True
+    async with Client(build_server(editor.ctx)) as client:
         assert (await _data(client, "connection_status"))["startup_question"] is False

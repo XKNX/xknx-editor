@@ -1127,7 +1127,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         was, or with the one the error names when only part of it was written)."""
         try:
             future = ctx.run_on_ui(
-                lambda: ctx.require_connection_plugin().set_usb_interface_address(
+                lambda: ctx.require_live_connection().set_usb_interface_address(
                     individual_address
                 )
             )
@@ -1162,10 +1162,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (then it is connected again with its domain address as it was)."""
         try:
             future = ctx.run_on_ui(
-                lambda: (
-                    ctx.require_connection_plugin().set_usb_interface_domain_address(
-                        domain_address
-                    )
+                lambda: ctx.require_live_connection().set_usb_interface_domain_address(
+                    domain_address
                 )
             )
         except ValueError as err:
@@ -1195,7 +1193,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         true when no device acknowledged: one that acknowledges, but does not answer, is there."""
         try:
             future = ctx.run_on_ui(
-                lambda: ctx.require_connection_plugin().check_usb_interface_address(
+                lambda: ctx.require_live_connection().check_usb_interface_address(
                     individual_address
                 )
             )
@@ -1223,9 +1221,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         interface does not support the cEMI transport layer)."""
         try:
             future = ctx.run_on_ui(
-                lambda: ctx.require_connection_plugin().set_usb_local_device(
-                    local_device
-                )
+                lambda: ctx.require_live_connection().set_usb_local_device(local_device)
             )
         except ValueError as err:
             raise ToolError(str(err)) from err
@@ -1245,8 +1241,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
     def _ip_server_state() -> dict[str, Any]:
-        plugin = ctx.require_connection_plugin()
-        settings = plugin.ip_server_settings
+        controller = ctx.require_live_connection()
+        settings = controller.ip_server_settings
         return {
             "settings": {
                 "enabled": settings.enabled,
@@ -1257,10 +1253,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "tunnel_addresses": list(settings.tunnel_addresses),
                 "name": settings.name,
             },
-            "running": plugin.ip_server_running,
-            "port": plugin.ip_server_port,
-            "error": plugin.ip_server_error,
-            "refusal": plugin.ip_server_refusal(),
+            "running": controller.ip_server_running,
+            "port": controller.ip_server_port,
+            "error": controller.ip_server_error,
+            "refusal": controller.ip_server_refusal(),
             "tunnels": [
                 {
                     "channel": tunnel.channel,
@@ -1268,9 +1264,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "protocol": tunnel.protocol,
                     "individual_address": tunnel.address,
                 }
-                for tunnel in plugin.ip_server_tunnels()
+                for tunnel in controller.ip_server_tunnels()
             ],
-            "suggested_tunnel_addresses": plugin.suggest_ip_server_addresses(),
+            "suggested_tunnel_addresses": controller.suggest_ip_server_addresses(),
         }
 
     @tool("read")
@@ -1312,8 +1308,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from dataclasses import replace
 
         def configure() -> Future[None]:
-            plugin = ctx.require_connection_plugin()
-            current = plugin.ip_server_settings
+            controller = ctx.require_live_connection()
+            current = controller.ip_server_settings
             settings = replace(
                 current,
                 enabled=current.enabled if enabled is None else enabled,
@@ -1326,7 +1322,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else tuple(address.strip() for address in tunnel_addresses),
                 name=current.name if name is None or not name.strip() else name.strip(),
             )
-            return plugin.configure_ip_server(settings)
+            return controller.configure_ip_server(settings)
 
         try:
             future = ctx.run_locked(configure)

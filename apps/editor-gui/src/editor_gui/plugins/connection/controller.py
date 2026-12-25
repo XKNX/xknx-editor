@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Iterable
+from concurrent.futures import Future
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
@@ -48,6 +49,7 @@ from editor_gui.plugins.connection.xknx_usb import (
 )
 
 if TYPE_CHECKING:
+    from editor_gui.plugins.connection.ip_server import IpServerSettings, OpenTunnel
     from editor_gui.plugins.connection.session import ConnectionSession
 
 
@@ -279,6 +281,46 @@ class ConnectionController:
     def usb_domain_address_busy(self) -> bool:
         """Whether the connected USB interface's domain address is being set."""
         return self._live.writing_usb_domain
+
+    def set_usb_interface_address(self, text: str) -> Future[None]:
+        return self._live.set_usb_interface_address(text)
+
+    def set_usb_interface_domain_address(self, text: str) -> Future[None]:
+        return self._live.set_usb_interface_domain_address(text)
+
+    def check_usb_interface_address(self, text: str) -> Future[Any]:
+        return self._live.check_usb_interface_address(text)
+
+    def set_usb_local_device(self, local_device: bool) -> Future[None]:
+        return self._live.set_usb_local_device(local_device)
+
+    @property
+    def ip_server_settings(self) -> IpServerSettings:
+        return self._live.ip_server_settings
+
+    @property
+    def ip_server_running(self) -> bool:
+        return self._live.ip_server_running
+
+    @property
+    def ip_server_port(self) -> int | None:
+        return self._live.ip_server_port
+
+    @property
+    def ip_server_error(self) -> str | None:
+        return self._live.ip_server_error
+
+    def ip_server_refusal(self) -> str | None:
+        return self._live.ip_server_refusal()
+
+    def ip_server_tunnels(self) -> list[OpenTunnel]:
+        return self._live.ip_server_tunnels()
+
+    def suggest_ip_server_addresses(self) -> list[str]:
+        return self._live.suggest_ip_server_addresses()
+
+    def configure_ip_server(self, settings: IpServerSettings) -> Future[None]:
+        return self._live.configure_ip_server(settings)
 
     @property
     def connection_type(self) -> str:
