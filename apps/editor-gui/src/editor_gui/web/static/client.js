@@ -47,6 +47,8 @@
   const MAX_RELOADS = 3;
   const RELOAD_MS = 10 * 60 * 1000;
   const RELOADS_KEY = "xknx-reloads";
+  // An editor that says nothing for this long is not reached any more (see "watch").
+  const SILENT_MS = 4000;
   let uploads = 0;  // files being sent; a reload would break them off
 
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -87,7 +89,8 @@
   // Whether a plain request reaches the server. A proxy in front answers 502–504 while it is down.
   async function serverAnswers() {
     try {
-      const response = await fetch(new URL("favicon.png", location.href), { method: "HEAD", cache: "no-store" });
+      const response = await fetch(new URL("favicon.png", location.href), {
+        method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(SILENT_MS) });
       return response.status < 502 || response.status > 504;
     } catch {
       return false;  // not reachable yet
@@ -383,28 +386,78 @@
     socket.onopen = () => {
       status.textContent = "";
       lastMods = "";
+      ask();
     };
     areas.clear();
+    serverTime = null;
+    loading = true;
+    heard = Date.now();
     socket.onmessage = (event) => {
+      heard = Date.now();
       // Messages are decompressed asynchronously; keep them in order.
       chain = chain.then(() => onMessage(event.data)).catch((e) => console.error(e));
     };
-    socket.onclose = (event) => {
-      const denied = event.code === 4403;
-      status.textContent = denied ? T.WEB_DENIED : T.WEB_RECONNECTING;
-      textures.forEach((t) => gl.deleteTexture(t));
-      textures.clear();
-      lists = new Map();
-      frame = null;
-      controlling = false;
-      banner.hidden = true;
-      uploadTarget = null;
-      hideChooser();
-      requestDraw();
-      if (denied) setTimeout(() => location.reload(), 1500);
-      else reconnect();
-    };
+    socket.onclose = (event) => disconnected(event.code === 4403);
   }
+
+  function disconnected(denied) {
+    socket = null;
+    status.textContent = denied ? T.WEB_DENIED : T.WEB_RECONNECTING;
+    textures.forEach((t) => gl.deleteTexture(t));
+    textures.clear();
+    lists = new Map();
+    frame = null;
+    controlling = false;
+    endFinger("");
+    heldKeys.clear();
+    banner.hidden = true;
+    uploadTarget = null;
+    hideChooser();
+    requestDraw();
+    if (denied) setTimeout(() => location.reload(), 1500);
+    else reconnect();
+  }
+
+  // A network that goes silent does not close the connection. So the page asks every second, and
+  // the server's own thread answers, also while the app is busy. The answer holds the server's
+  // time, which goes back with the input: the server drops input that was held up on the way.
+  const ASK_MS = 1000;
+  // Until the first answer, which comes after all textures, and while a file takes the bandwidth.
+  const SLOW_MS = 30000;
+  let serverTime = null;
+  let loading = true;  // no answer yet
+  let heard = 0;  // when anything last came from the server
+  let watchedAt = Date.now();
+
+  function ask() {
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send('[{"t":"ping"}]');
+  }
+
+  // The page itself stood still (a tab in the background, a computer asleep): that is no silence
+  // of the server.
+  function askAnew() {
+    heard = Date.now();
+    ask();
+  }
+
+  function watch() {
+    const now = Date.now();
+    const stoodStill = document.hidden || Math.abs(now - watchedAt) > 3 * ASK_MS;
+    watchedAt = now;
+    if (!socket) return;
+    if (stoodStill) {
+      askAnew();
+    } else if (now - heard > (loading || uploads > 0 ? SLOW_MS : SILENT_MS)) {
+      // Closing takes long without a network: this connection is not waited for.
+      socket.onopen = socket.onmessage = socket.onclose = null;
+      socket.close();
+      disconnected(false);
+    } else {
+      ask();
+    }
+  }
+  setInterval(watch, ASK_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) askAnew(); });
 
   // Firefox delays each new WebSocket to a server that refused earlier ones, longer with every
   // refusal (up to a minute, kept across page reloads), so a socket opens only once a plain
@@ -452,7 +505,9 @@
 
   function flush() {
     flushScheduled = false;
-    if (socket && socket.readyState === WebSocket.OPEN && pending.length) socket.send(JSON.stringify(pending));
+    if (socket && socket.readyState === WebSocket.OPEN && pending.length) {
+      socket.send(JSON.stringify(serverTime === null ? pending : [{ t: "seen", at: serverTime }, ...pending]));
+    }
     pending = [];
   }
 
@@ -511,6 +566,10 @@
       if (ev.build && pageBuild && ev.build !== pageBuild) location.reload();
       pageBuild = ev.build || pageBuild;
       Object.assign(T, ev.texts);
+    }
+    else if (ev.t === "alive") {
+      serverTime = ev.at;
+      loading = false;
     }
     else if (ev.t === "theme") applyTheme(ev);
     else if (ev.t === "control") onControl(ev);

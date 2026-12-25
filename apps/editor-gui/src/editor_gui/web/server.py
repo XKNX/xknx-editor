@@ -11,6 +11,9 @@ input of the controlling browser for the GUI thread.
   in itself is trusted. WebSockets and uploads from another site are refused (Origin check).
 - **Control**: one browser controls the app, also across a reload. Another one watches and can
   take over; it gets control right away when the controlling one was inactive for a while.
+- **A silent network** closes no connection: the page asks every second, this thread answers with its
+  time (``alive``), and the page sends the last one it got with its input (``seen``). Input held up
+  on the way is dropped instead of carried out on whatever the app shows by then.
 - **Frames**: every browser gets only the draw lists it does not have from its previous frame. A
   browser that falls behind skips frames, never texture messages or page events.
 - **The page** itself only does what a browser has to: the file picker, dropped files, downloads,
@@ -81,6 +84,13 @@ _COOKIE = "xknx_web_session"
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 # A browser that just left (a reload) gets control back when it returns within this time.
 _RETURN_SECONDS = 5.0
+# Input is dropped when the last answer its page had is older than this; the page takes the
+# connection for lost after the same time (SILENT_MS in client.js).
+_STALE_SECONDS = 4.0
+# A page asks every second: after this silence it is not reached, and nothing stays pressed.
+_SILENT_SECONDS = 5.0
+# What a page tells about itself, not what the user did on the picture shown: always taken.
+_NO_INPUT = frozenset({"caps", "size", "upload", "blocked"})
 _MAX_UPLOAD = 2 * 1024**3
 # A wrong password costs this many seconds, one attempt after the other (not in parallel); this
 # many wrong ones from one address within the lockout time refuse that address until it passed.
@@ -107,6 +117,8 @@ class _Client:
     # The draw lists of the last frame this browser got (it keeps exactly those).
     known: frozenset[bytes] = frozenset()
     wake: asyncio.Event = field(default_factory=asyncio.Event)
+    # Runs out when the page says nothing any more.
+    silence: asyncio.TimerHandle | None = None
 
 
 def event_message(event: dict[str, Any]) -> bytes:
@@ -454,9 +466,8 @@ class WebHub:
             self._controller_session = client.session
             self._controller_active = time.monotonic()
         # Nothing stays pressed from the previous browser.
-        self._input.append({"t": "focus", "f": False})
+        self._release()
         self._announce_control()
-        self.wake.set()
 
     def _controller_idle(self) -> bool:
         return time.monotonic() - self._controller_active > self._idle_seconds
@@ -481,9 +492,7 @@ class WebHub:
             return
         self._controller = None
         self._controller_left = time.monotonic()
-        # Nothing stays pressed: the browser cannot tell any more that a button or finger lifted.
-        self._input.append({"t": "focus", "f": False})
-        self.wake.set()
+        self._release()
         self._announce_control()
         if self._loop is not None:
             # Not back in a moment (a reload): the next browser gets control.
@@ -682,6 +691,8 @@ class WebHub:
         except WebSocketDisconnect:
             pass
         finally:
+            if client.silence is not None:
+                client.silence.cancel()
             self._clients.remove(client)
             sender.cancel()
             with contextlib.suppress(asyncio.CancelledError):
@@ -735,10 +746,26 @@ class WebHub:
             return
         if not isinstance(events, list):
             return
+        self._watch_silence(client)
+        taken = stale = False
         for item in cast("list[object]", events):
             if not isinstance(item, dict):
                 continue
             event = cast("dict[str, Any]", item)
+            if event.get("t") == "ping":
+                client.ordered.append(
+                    event_message({"t": "alive", "at": time.monotonic()})
+                )
+                client.wake.set()
+                continue
+            if event.get("t") == "seen":
+                stale = time.monotonic() - float(event["at"]) > _STALE_SECONDS
+                if stale and client is self._controller:
+                    self._release()
+                continue
+            if stale and event.get("t") not in _NO_INPUT:
+                continue
+            taken = True
             if client is not self._controller:
                 # A watching browser can only take over.
                 if event.get("t") == "take":
@@ -756,7 +783,24 @@ class WebHub:
             elif event.get("t") == "clip":
                 self.clipboard = str(event.get("text", ""))
             self._input.append(event)
-        self.last_input = time.monotonic()
+        if taken:
+            self.last_input = time.monotonic()
+            self.wake.set()
+
+    def _watch_silence(self, client: _Client) -> None:
+        if client.silence is not None:
+            client.silence.cancel()
+        client.silence = asyncio.get_running_loop().call_later(
+            _SILENT_SECONDS, self._silent, client
+        )
+
+    def _silent(self, client: _Client) -> None:
+        if client is self._controller:
+            self._release()
+
+    def _release(self) -> None:
+        """Nothing stays pressed: the browser cannot tell that a key, button or finger lifted."""
+        self._input.append({"t": "focus", "f": False})
         self.wake.set()
 
     def app(self) -> Starlette:

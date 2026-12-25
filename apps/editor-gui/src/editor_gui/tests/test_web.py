@@ -8,6 +8,7 @@ import html
 import json
 import socket
 import struct
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -424,16 +425,18 @@ _DROP_FILE = """() => {
 }"""
 
 
-def _framed_page(hub: WebHub, browser: Any) -> tuple[Any, Any]:
+def _framed_page(
+    hub: WebHub, browser: Any, url: str = "", src: str = "/"
+) -> tuple[Any, Any]:
     """The page in a frame, as in Home Assistant's panel, once it controls the app."""
-    url = _serve(hub)
+    url = url or _serve(hub)
     page = browser.new_page()
     page.set_default_timeout(10_000)
     page.route(
         f"{url}/panel",
         lambda route: route.fulfill(
             content_type="text/html",
-            body='<iframe name="editor" src="/" style="position:fixed;inset:0;'
+            body=f'<iframe name="editor" src="{src}" style="position:fixed;inset:0;'
             'width:100%;height:100%;border:0"></iframe>',
         ),
     )
@@ -592,6 +595,175 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
         _wait_until(uploaded)
         assert done[-1]["state"] == "done"
         frame.wait_for_function("() => !window.before && window.xknxWebStats?.events")
+
+
+class _Network:
+    """A proxy with a sub-path in front of the server, as in Home Assistant, whose network can go
+    silent: nothing arrives, no connection closes. What was sent meanwhile arrives afterwards, but
+    a connection opened meanwhile never gets an answer."""
+
+    path = "/api/hassio_ingress/token/"
+
+    def __init__(self, url: str) -> None:
+        self._target = ("127.0.0.1", int(url.rpartition(":")[2]))
+        self._open = threading.Event()
+        self._open.set()
+        self._unanswered: list[socket.socket] = []
+        self._listener = socket.create_server(("127.0.0.1", 0))
+        self.url = f"http://127.0.0.1:{self._listener.getsockname()[1]}"
+        threading.Thread(target=self._accept, daemon=True).start()
+
+    def silent(self) -> None:
+        self._open.clear()
+
+    def back(self) -> None:
+        self._open.set()
+
+    def _accept(self) -> None:
+        while True:
+            browser, _ = self._listener.accept()
+            if not self._open.is_set():
+                self._unanswered.append(browser)
+                continue
+            server = socket.create_connection(self._target)
+            for source, sink in ((browser, server), (server, browser)):
+                threading.Thread(
+                    target=self._pass_on, args=(source, sink), daemon=True
+                ).start()
+
+    def _pass_on(self, source: socket.socket, sink: socket.socket) -> None:
+        with contextlib.suppress(OSError):
+            while data := source.recv(65536):
+                self._open.wait()
+                if data.startswith((b"GET ", b"HEAD ", b"POST ")):
+                    data = data.replace(self.path.encode(), b"/", 1)
+                sink.sendall(data)
+        for end in (source, sink):
+            with contextlib.suppress(OSError):
+                end.shutdown(socket.SHUT_RDWR)
+
+
+def _page_behind(network: _Network, hub: WebHub, browser: Any) -> tuple[Any, Any]:
+    page, frame = _framed_page(hub, browser, network.url, network.path)
+    _wait_until(lambda: _clicked(page, hub))
+    hub.take_input()
+    return page, frame
+
+
+def _clicked(page: Any, hub: WebHub) -> bool:
+    """Whether a click reaches the app."""
+    page.mouse.click(5, 5)
+    page.wait_for_timeout(50)
+    return any(event["t"] == "button" for event in hub.take_input())
+
+
+def test_a_silent_network_is_told_and_its_clicks_are_dropped(
+    context: imgui.IO, hub: WebHub
+) -> None:
+    network = _Network(_serve(hub))
+    with _chromium() as browser:
+        page, frame = _page_behind(network, hub, browser)
+        _publish_picture(hub)
+        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        page.mouse.move(100, 100)
+        page.mouse.down()
+        page.keyboard.down("a")
+        taken: list[dict[str, Any]] = []
+
+        def got(kind: str) -> bool:
+            taken.extend(hub.take_input())
+            return any(event["t"] == kind for event in taken)
+
+        _wait_until(lambda: got("button") and got("key"))
+        taken.clear()
+
+        network.silent()
+        since = time.monotonic()
+        status = frame.locator("#status")
+        page.wait_for_timeout(200)
+        # Right at the start, and once the page tells it.
+        page.mouse.up()
+        page.keyboard.up("a")
+        page.mouse.click(300, 300)
+        status.wait_for(state="visible")
+        assert status.inner_text() == S.WEB_RECONNECTING
+        assert time.monotonic() - since < 5.5
+        page.mouse.click(310, 310)
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(1500)
+        # The app does not wait for the network to release what was held down.
+        _wait_until(lambda: got("focus"))
+        assert taken == [{"t": "focus", "f": False}]
+
+        network.back()
+        status.wait_for(state="hidden")
+        _wait_until(lambda: frame.evaluate(_MIDDLE_PIXEL)[:3] == [255, 255, 255])
+        page.wait_for_timeout(300)
+        taken.extend(hub.take_input())
+        assert not {"button", "key", "text", "move"} & {e["t"] for e in taken}
+        _wait_until(lambda: _clicked(page, hub))
+
+
+def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
+    network = _Network(_serve(hub))
+    with _chromium() as browser:
+        page, frame = _page_behind(network, hub, browser)
+        opened: list[Any] = []
+        page.on("websocket", lambda socket: opened.append(socket))
+        # As a tab in the background: no timer runs, and the last answer is old afterwards.
+        network.silent()
+        frame.evaluate(
+            """() => { setTimeout(() => {
+              const until = Date.now() + 5500;
+              while (Date.now() < until);
+              setTimeout(() => { window.awake = true; }, 300);
+            }, 100); }"""
+        )
+        time.sleep(1)
+        frame.wait_for_function("() => window.awake")
+        network.back()
+        _wait_until(lambda: _clicked(page, hub))
+        assert not frame.locator("#status").is_visible()
+        assert opened == []
+
+
+def test_an_app_that_draws_nothing_is_not_taken_for_lost(hub: WebHub) -> None:
+    # Nothing takes the input or publishes a frame here, as while the app is busy.
+    with _chromium() as browser:
+        page, frame = _framed_page(hub, browser)
+        opened: list[Any] = []
+        page.on("websocket", lambda socket: opened.append(socket))
+        page.wait_for_timeout(6000)
+        assert not frame.locator("#status").is_visible()
+        assert opened == []
+
+
+@pytest.mark.parametrize("reason", ["first load", "upload"])
+def test_a_slow_connection_gets_more_time(
+    hub: WebHub, tmp_path: Path, reason: str
+) -> None:
+    network = _Network(_serve(hub))
+    opened: list[Any] = []
+    with _chromium() as browser:
+        if reason == "first load":
+            # The first answer comes after all textures, which can take long.
+            receive = hub._receive
+            hub._receive = lambda client, text: (
+                None if "ping" in text else receive(client, text)
+            )
+            page, frame = _framed_page(hub, browser, network.url, network.path)
+            page.on("websocket", lambda socket: opened.append(socket))
+        else:
+            page, frame = _page_behind(network, hub, browser)
+            page.on("websocket", lambda socket: opened.append(socket))
+            page.route("**/upload?*", lambda route: None)
+            hub.open_dialog(WebOpenFile(hub, "Open", "", ["All", "*"]))
+            page.wait_for_timeout(200)
+            frame.evaluate(_DROP_FILE)
+            network.silent()
+        page.wait_for_timeout(6000)
+        assert not frame.locator("#status").is_visible()
+        assert opened == []
 
 
 def test_the_browser_opens_once_the_server_listens(
@@ -1039,6 +1211,75 @@ def test_zoom_and_touch_keyboard_go_to_the_controlling_browser(hub: WebHub) -> N
             "caret": [10, 20, 18],
             "numeric": False,
         }
+
+
+def test_input_held_up_on_the_way_is_dropped(hub: WebHub) -> None:
+    client = TestClient(hub.app(), base_url="http://localhost")
+    with (
+        _browser(client, "first") as first,
+        _browser(client, "second") as second,
+    ):
+        _controls(first, True)
+        _controls(second, False)
+        hub.take_input()
+
+        def answer() -> float:
+            first.send_text('[{"t":"ping"}]')
+            return _event(_receive_until(first, _is_event("alive"))[-1])["at"]
+
+        at = answer()
+        assert abs(at - time.monotonic()) < 1
+        click = {"t": "button", "b": 0, "d": True}
+        size = {"t": "size", "w": 300, "h": 200}
+        first.send_text(json.dumps([{"t": "seen", "at": at}, click]))
+        answer()
+        assert hub.take_input() == [click]
+
+        first.send_text(json.dumps([{"t": "seen", "at": at - 5}, click, size]))
+        answer()
+        # The lift of a button may be among what is dropped.
+        assert hub.take_input() == [{"t": "focus", "f": False}, size]
+
+        # Nor does another browser take over long after the click.
+        take = {"t": "take"}
+        second.send_text(json.dumps([{"t": "seen", "at": at - 5}, take]))
+        second.send_text('[{"t":"ping"}]')
+        _receive_until(second, _is_event("alive"))
+        answer()
+        assert hub.take_input() == []
+        second.send_text(json.dumps([{"t": "seen", "at": at}, take]))
+        _controls(second, True)
+
+
+def test_a_question_of_the_page_is_no_input(hub: WebHub) -> None:
+    client = TestClient(hub.app(), base_url="http://localhost")
+    with _browser(client, "mine") as page:
+        _controls(page, True)
+        hub.wake.clear()
+        before = hub.last_input, hub._controller_active
+        page.send_text('[{"t":"ping"}]')
+        _receive_until(page, _is_event("alive"))
+        assert (hub.last_input, hub._controller_active) == before
+        assert not hub.wake.is_set()
+
+
+def test_a_silent_browser_holds_nothing_down(
+    hub: WebHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_SILENT_SECONDS", 0.2)
+    client = TestClient(hub.app(), base_url="http://localhost")
+    with _browser(client, "mine") as page:
+        _controls(page, True)
+        hub.take_input()
+        page.send_text('[{"t":"key","code":"Backspace","d":true}]')
+        taken: list[dict[str, Any]] = []
+
+        def released() -> bool:
+            taken.extend(hub.take_input())
+            return {"t": "focus", "f": False} in taken
+
+        _wait_until(released)
+        assert [event["t"] for event in taken] == ["key", "focus"]
 
 
 def test_input_put_back_comes_first(hub: WebHub) -> None:
