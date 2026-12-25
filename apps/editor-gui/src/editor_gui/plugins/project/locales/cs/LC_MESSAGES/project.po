@@ -3713,6 +3713,18 @@ msgstr[2] "{count} položek vynecháno, protože jejich adresy nejsou platné: {
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Vícekrát v souboru (pozdější položky přepíší dřívější): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Sloupce souboru, které nebyly převzaty: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Nepřevzato, protože nejde o datové typy: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Nebyly v něm nalezeny žádné skupinové adresy. Pokud první řádek obsahuje nadpisy „{name}“ a „{address}“ a případně „{description}“ a „{data_type}“, mohou být sloupce v libovolném pořadí."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "„{value}“ je na místě sloupce „{column}“. Soubor potřebuje tyto sloupce v tomto pořadí: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ další: {count}"
 

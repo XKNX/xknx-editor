@@ -3714,6 +3714,18 @@ msgstr[2] "{count} voci tralasciate perché i loro indirizzi non sono validi: {a
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Più volte nel file (le voci successive sovrascrivono le precedenti): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Colonne del file non importate: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Non importati, perché non sono tipi di dato: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Non vi sono stati trovati indirizzi di gruppo. Se la prima riga contiene le intestazioni \"{name}\" e \"{address}\" e, se si desidera, \"{description}\" e \"{data_type}\", le colonne possono essere in qualsiasi ordine."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "\"{value}\" si trova al posto della colonna \"{column}\". Il file deve avere queste colonne in quest'ordine: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ altri {count}"
 

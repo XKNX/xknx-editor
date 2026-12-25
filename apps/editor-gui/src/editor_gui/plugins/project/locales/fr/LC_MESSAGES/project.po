@@ -3713,6 +3713,18 @@ msgstr[2] "{count} entrées ignorées, car leurs adresses ne sont pas valides :
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Plusieurs fois dans le fichier (les entrées suivantes écrasent les précédentes) : {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Colonnes du fichier non reprises : {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Non repris, car ce ne sont pas des types de données : {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Aucune adresse de groupe n'y a été trouvée. Si la première ligne contient les en-têtes « {name} » et « {address} » et, si besoin, « {description} » et « {data_type} », les colonnes peuvent être dans n'importe quel ordre."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "« {value} » se trouve à la place de la colonne « {column} ». Le fichier doit contenir ces colonnes dans cet ordre : {columns}."
+
 msgid "+ {count} more"
 msgstr "+ {count} de plus"
 

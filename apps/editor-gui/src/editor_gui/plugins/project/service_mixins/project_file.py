@@ -21,6 +21,10 @@ from editor_gui.concurrency import (
 )
 from editor_gui.dali_lamps import LampNumbers
 from editor_gui.file_names import with_ending
+from editor_gui.plugins.project.group_address_files import (
+    csv_headings,
+    explaining_csv,
+)
 from editor_gui.plugins.project.local_copy import (
     Choice,
     LocalCopy,
@@ -1062,12 +1066,14 @@ class ProjectFileMixin(Declared):
             try:
                 # Name the project after the user-chosen dest, not the temp file we build into.
                 check_cancelled(cancel)
-                made = _import_ga_export(
-                    source,
-                    tmp,
-                    project_name=dest.stem,
-                    range_names=self._svc.range_names(),
-                )
+                with explaining_csv():
+                    made = _import_ga_export(
+                        source,
+                        tmp,
+                        project_name=dest.stem,
+                        range_names=self._svc.range_names(),
+                        headings=csv_headings(),
+                    )
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
@@ -1075,16 +1081,36 @@ class ProjectFileMixin(Declared):
             finally:
                 Path(tmp).unlink(missing_ok=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
-        self._log_left_out(source, made.invalid)
+        self._log_left_out(source, made.invalid, made.left_out, made.unknown_types)
         return made
 
-    def _log_left_out(self, source: Path, invalid: Collection[str]) -> None:
-        """The result dialog names the first addresses left out, the log has all of them."""
+    def _log_left_out(
+        self,
+        source: Path,
+        invalid: Collection[str],
+        columns: Collection[str],
+        unknown_types: Collection[str],
+    ) -> None:
+        """The result dialog names the first of what was left out, the log has all of it."""
         if invalid:
             self._log.warning(
                 "group addresses left out, as they are not valid",
                 file=source.name,
                 addresses=", ".join(invalid),
+                shown=True,
+            )
+        if columns:
+            self._log.warning(
+                "columns left out",
+                file=source.name,
+                columns=", ".join(columns),
+                shown=True,
+            )
+        if unknown_types:
+            self._log.warning(
+                "data types left out, as they are not valid",
+                file=source.name,
+                data_types=", ".join(unknown_types),
                 shown=True,
             )
 

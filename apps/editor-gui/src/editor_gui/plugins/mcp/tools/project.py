@@ -2419,6 +2419,66 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return out
 
+    @tool("write")
+    def project_import_group_addresses(source: str) -> dict[str, Any]:
+        """Import the group addresses of the file ``source`` (on the editor host) into the open
+        project, as one undo step (project_undo): an XML or CSV export of ETS or of
+        project_export_group_addresses, or a CSV table made in a spreadsheet. An address the
+        project has already is updated with what the file has for it, the others are added.
+
+        A CSV in one of the column layouts of project_export_group_addresses is read by the
+        position of its columns. When its first line clearly names a column with the addresses
+        and one with the names, and they are elsewhere, the headings count, in any order and in
+        any language of the editor: name, address, description and data type.
+
+        Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types}:
+        ``skipped`` addresses that could not be placed in a group; ``invalid`` the entries left
+        out, as their address is not valid (the name of one without an address); ``repeated``
+        the addresses that are in the file more than once (later entries overwrite earlier ones);
+        ``left_out_columns`` the headings of the columns with content that were not taken over
+        ("#5" for the fifth column when it has none); ``unknown_types`` the texts that are no
+        data type, so nothing was taken over for them. Tell the user about each that is not
+        empty. The call fails and changes nothing when the file has other columns (the message
+        names the expected ones) or uses another group address style than the project."""
+        require_project(ctx)
+        return ctx.run_locked(
+            lambda: project.import_group_addresses(Path(source))._asdict(),
+            timeout=_SLOW,
+        )
+
+    @tool("destructive")
+    def project_new_from_group_addresses(source: str, dest: str) -> dict[str, Any]:
+        """Create a new project (.xknx) at ``dest`` from the group addresses of the file ``source``
+        and open it, as opening such a file in the window does. Both paths are on the editor host;
+        ``source`` is read as in project_import_group_addresses. The project has the address style
+        of the file and no devices.
+
+        An existing file at ``dest`` is replaced and the current project closed; this is NOT
+        undoable with project_undo. When the import fails, the open project and the file at
+        ``dest`` stay as they were. Returns {open, path, notices, added, invalid, repeated,
+        left_out_columns, unknown_types}: ``notices`` as in project_close, the others as in
+        project_import_group_addresses."""
+        result: dict[str, Any] = {}
+
+        def _import() -> None:
+            made = project.import_ga_export(Path(source), Path(dest))
+            files.remember(str(project.path))
+            result.update(
+                added=made.added,
+                invalid=list(made.invalid),
+                repeated=list(made.repeated),
+                left_out_columns=list(made.left_out),
+                unknown_types=list(made.unknown_types),
+            )
+
+        notices = _switch(_import)
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "notices": notices,
+            **result,
+        }
+
     exporting = threading.Lock()
 
     @contextmanager

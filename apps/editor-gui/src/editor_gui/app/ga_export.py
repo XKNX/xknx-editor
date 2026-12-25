@@ -231,9 +231,7 @@ class GaExportMixin(Declared):
                 self._add_recent(dest)
                 if self._project_service.mirroring_active:
                     self._mirror_notice = str(self._project_service.mirror_home)
-                self._project_plugin.show_group_address_project_result(
-                    made.added, made.invalid, made.repeated
-                )
+                self._project_plugin.show_group_address_project_result(made)
             except ImportCancelled:
                 self._log.info("ga export import cancelled", source=source)
                 self._knxprod_result = S.IMPORT_CANCELLED

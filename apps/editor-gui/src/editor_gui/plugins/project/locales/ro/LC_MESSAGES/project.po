@@ -3740,6 +3740,18 @@ msgstr[2] "{count} de intrări omise, deoarece adresele lor nu sunt valide: {add
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "De mai multe ori în fișier (intrările ulterioare le suprascriu pe cele anterioare): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Coloane ale fișierului care nu au fost preluate: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Nu au fost preluate, deoarece nu sunt tipuri de date: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Nu au fost găsite adrese de grup în el. Dacă prima linie are titlurile „{name}” și „{address}” și, opțional, „{description}” și „{data_type}”, coloanele pot fi în orice ordine."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "„{value}” se află în locul coloanei „{column}”. Fișierul are nevoie de aceste coloane în această ordine: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ încă {count}"
 

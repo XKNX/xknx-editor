@@ -3654,6 +3654,18 @@ msgstr[1] "{count} kayıt, adresi geçerli olmadığı için dışarıda bırak�
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Dosyada birden fazla kez var (sonraki kayıtlar öncekilerin üzerine yazar): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Dosyanın alınmayan sütunları: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Veri tipi olmadıkları için alınmadı: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "İçinde grup adresi bulunamadı. İlk satırda \"{name}\" ve \"{address}\" başlıkları, isteğe bağlı olarak da \"{description}\" ve \"{data_type}\" başlıkları varsa sütunlar herhangi bir sırada olabilir."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "\"{value}\", \"{column}\" sütununun yerinde duruyor. Dosyada şu sütunlar bu sırayla bulunmalıdır: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ {count} tane daha"
 

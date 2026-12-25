@@ -3713,6 +3713,18 @@ msgstr[2] "Пропущено {count} записей из-за недопуст�
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Несколько раз в файле (более поздние записи перезаписывают более ранние): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Столбцы файла, которые не были импортированы: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Не импортировано, так как это не типы данных: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Групповые адреса в нём не найдены. Если в первой строке есть заголовки «{name}» и «{address}», а при желании также «{description}» и «{data_type}», порядок столбцов может быть любым."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "«{value}» стоит на месте столбца «{column}». В файле должны быть эти столбцы в таком порядке: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ ещё {count}"
 
