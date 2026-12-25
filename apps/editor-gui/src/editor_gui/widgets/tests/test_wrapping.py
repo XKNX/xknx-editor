@@ -8,6 +8,7 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.widgets.text_layout import widest_word
 from editor_gui.widgets.wrapping import wrap_lines, wrapped_text
 
 
@@ -78,3 +79,15 @@ def test_wrapped_text_is_one_item_with_a_line_per_line() -> None:
     height = imgui.get_item_rect_size().y
     imgui.end()
     assert height > 2 * imgui.get_text_line_height()
+
+
+@pytest.mark.usefixtures("context")
+def test_the_widest_word_is_the_least_width_that_cuts_no_word() -> None:
+    text = "Written by a transfer-operation program"
+    widest = widest_word(text)
+    lines = wrap_lines(text, widest)
+    assert " ".join(lines).replace("- ", "-") == text
+    assert "operation" in lines
+    # A little less, and that word is cut.
+    assert "operation" not in wrap_lines(text, widest - 1)
+    assert widest_word("") == 0.0
