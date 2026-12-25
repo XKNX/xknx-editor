@@ -1,12 +1,7 @@
 import functools
-import secrets
-import tempfile
-import threading
-import zipfile
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Concatenate, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
@@ -14,7 +9,6 @@ from editor_gui import file_dialogs
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import (
     ComObject,
-    address_order,
     com_object_display_name,
     device_label,
 )
@@ -23,26 +17,20 @@ from editor_gui.device_info import (
     serial_text,
 )
 from editor_gui.dpt_formats import cached_master_formats, cached_master_names
-from editor_gui.languages import product_language
-from editor_gui.memory_read import MemoryReadResult
 from editor_gui.os_open import open_url
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.bulk_edits import BulkEdits, LinkResult, NotLinked
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.extended_copy import (
-    CopyOptionsError,
     ExtendedCopyOptions,
-    SourceKind,
-    copy_options_error_text,
 )
 from editor_gui.plugins.project.function_search import FunctionSearcher
 from editor_gui.plugins.project.ga_name_template import (
-    DEFAULT_GA_NAME_TEMPLATE,
     render_name_template,
 )
-from editor_gui.plugins.project.local_copy import copy_to_read
 from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.object_linking import link_object_pairs, sending_first
+from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.operation_text import scope_label
 from editor_gui.plugins.project.paste import (
     PasteError,
@@ -57,12 +45,7 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
     operation_progress,
 )
-from editor_gui.plugins.project.project_diff import (
-    DiffCanceled,
-    DiffJob,
-    DiffOutcome,
-    DiffResult,
-)
+from editor_gui.plugins.project.project_file_diff import start_project_diff
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
@@ -73,7 +56,6 @@ from editor_gui.plugins.project.service import (
     object_history_target,
     rejection_text,
 )
-from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.group_links import ObjectsChanged
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
 from editor_gui.plugins.project.service_mixins.topology import SegmentGone
@@ -105,6 +87,7 @@ from editor_gui.plugins.project.ui.extended_copy import OnCopied
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
@@ -120,7 +103,6 @@ from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
-from editor_gui.plugins.project.ui.tools import LinkResult, shifted_ia
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
@@ -136,29 +118,14 @@ from editor_gui.widgets.icons import (
 from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
-from xknxeditor.prod.baggage import Baggages
-from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
-    IndividualAddressInUseError,
 )
-from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.core.whole_file import write_whole
-from xknxeditor.vendor.siemens_generic import (
-    GenericView,
-    Sources,
-    is_xml_baggage,
-)
-from xknxeditor.vendor.siemens_generic import (
-    find_sources as find_generic_sources,
-)
-from xknxeditor.vendor.siemens_generic import (
-    read_view as read_generic_view,
-)
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -180,7 +147,6 @@ if TYPE_CHECKING:
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
-    from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.ui import UiButton
     from xknxeditor.proj.core.service import SpaceInfo
 
@@ -195,67 +161,10 @@ _REFUSED_OBJECTS_SHOWN = 5
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
-# The key in ``app.json`` of the Extended Copy options used last.
-_EXTENDED_COPY_SETTING = "extended_copy"
 
 
-class _NotLinked(Exception):
-    """Abort creating and linking a group address, with the reason to tell the user."""
-
-
-@dataclass
-class CreatedGroupAddresses:
-    """What became of the group objects group addresses were to be created for."""
-
-    linked: int = 0
-    # Those that got no group address, with the reason.
-    refused: list[tuple[ComObject, str]] = field(
-        default_factory=list[tuple[ComObject, str]]
-    )
-
-
-class _BulkEditFailed(Exception):
-    """Abort the whole action before reporting its error to the Tools window or MCP."""
-
-
-def _one_undo_step[**P](
-    label: Callable[[int], str],
-    *,
-    structural: bool = True,
-    atomic: bool = False,
-) -> Callable[
-    [Callable[Concatenate["ProjectPlugin", P], LinkResult]],
-    Callable[Concatenate["ProjectPlugin", P], LinkResult],
-]:
-    """Make a bulk action one undo step, named ``label(count)`` after what it did, so one Undo
-    takes back all of it."""
-
-    def wrap(
-        action: Callable[Concatenate["ProjectPlugin", P], LinkResult],
-    ) -> Callable[Concatenate["ProjectPlugin", P], LinkResult]:
-        @functools.wraps(action)
-        def run(self: "ProjectPlugin", *args: P.args, **kwargs: P.kwargs) -> LinkResult:
-            result: LinkResult = (0, [])
-            try:
-                with self._api.project.one_undo_step(  # pyright: ignore[reportPrivateUsage]
-                    lambda: label(result[0]), structural=structural, atomic=atomic
-                ):
-                    result = action(self, *args, **kwargs)
-            except (_BulkEditFailed, SecurityTablesFull) as exc:
-                return 0, [str(exc)]
-            except MediumError as exc:
-                return 0, [medium_error_text(exc)]
-            return result
-
-        return run
-
-    return wrap
-
-
-class ProjectPlugin:
+class ProjectPlugin(BulkEdits):
     name = "project"
-    # The ids of the copies of the sources the last Extended Copy made.
-    extended_copy_ids: tuple[int, ...] = ()
     # How many new IP addresses a message names.
     _MAX_NEW_IPS = 10
 
@@ -272,20 +181,19 @@ class ProjectPlugin:
         """``get_interfaces`` lists the KNXnet/IP interfaces found on the network, each as
         (name, IP address, port, individual address); ``get_configured_interfaces`` the
         configured connections, each as (connection string, text)."""
-        self._api = api
+        super().__init__(api)
         self._get_selected_node_ids = get_selected_node_ids
         api.project.set_logger(Logger(api.log, "project"))
         self._button_runner = ButtonRunner(api.project, Logger(api.log, "project"))
         # The unqueued bus operation the Operations panel was last brought to the front for.
         self._shown_bus_operation: tuple[str, str] | None = None
-        self._baggages: dict[tuple[str, str], Baggages] = {}
 
         assert api.operations is not None
         self.operations = api.operations
         self.operations.running_script = self._button_runner.running_on
         self.operations.ask_certificate = self._ask_certificate
         self.operations.on_eval_done = self._on_eval_done
-        self.operations.comparison_view = self.generic_plugin_view
+        self.operations.comparison_view = api.generic_views.view
         self.generic_plugin_memory_result = self.operations.generic_plugin_memory_result
         self._program_queue_panel = ProgramQueuePanel(
             get_active=lambda: self.operations.program_queue.active,
@@ -533,6 +441,8 @@ class ProjectPlugin:
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
             find_serial_owner=self._serial_owner,
+            is_coupler=api.project.is_coupler,
+            get_unloaded_address=self._unloaded_address,
             find_product=api.catalog.find_product,
             get_session=lambda: api.project.download_generation,
             object_jump=ObjectJump(
@@ -552,23 +462,15 @@ class ProjectPlugin:
         )
         self._smarttouch_panel = SmartTouchPanel()
         self._generic_plugin_panel = GenericPluginPanel(
-            self.generic_plugin_view,
-            self.generic_plugin_compare_candidates,
+            api.generic_views.view,
+            api.generic_views.candidates,
             _read_memory=lambda device: self.operations.queue_plugin_memory_read(
                 device.node_id
             ),
             _memory_operation=self.operations.generic_plugin_memory_operation,
             _generation=lambda: self._api.project.generation,
         )
-        # Generic Plug-in sources per application id and views per device, see
-        # generic_plugin_view.
-        self._generic_sources: dict[tuple[int, str, tuple[str, ...]], Sources] = {}
-        self._generic_views: dict[
-            tuple[int, bool], tuple[Device, MemoryReadResult | None, GenericView | None]
-        ] = {}
-        self._generic_candidates: dict[int, list[Device]] = {}
-        self._generic_cache_stamp: tuple[int, int, int, str, int] | None = None
-        api.project.subscribe("closing", self._release_project)
+        api.project.subscribe("closing", self._memory_preview.release)
         # Pending triton LCD ".prj" import: the open dialog and the device it was started for.
         self._triton_prj_dialog: file_dialogs.OpenFileDialog | None = None
         self._triton_prj_device: Device | None = None
@@ -728,6 +630,12 @@ class ProjectPlugin:
                 api.project.accept_function_candidates,
                 self._device_text,
             ),
+            light=LightFromObjects(
+                api.project,
+                lambda function_id: api.project.request_building_element(
+                    "function", function_id
+                ),
+            ),
         )
 
         self._project_info_panel = ProjectInfoPanel(
@@ -784,7 +692,7 @@ class ProjectPlugin:
             get_group_addresses=lambda: api.project.group_addresses,
             get_group_address_style=lambda: api.project.group_address_style,
             on_shift_group_addresses=self.tools_shift_group_addresses,
-            on_diff_projects=self.start_project_diff,
+            on_diff_projects=functools.partial(start_project_diff, api),
             compare=self._compare_panel,
             get_project_generation=lambda: api.project.generation,
             on_extended_copy_preview=self._on_extended_copy_preview,
@@ -1261,37 +1169,6 @@ class ProjectPlugin:
         name = render_name_template(self.ga_name_template(), values)
         return address, name[:MAX_NAME]
 
-    def _ga_name_values(self, device: "Device", com_object: Any) -> dict[str, object]:
-        """Placeholder values for the group-address name template (see :mod:`ga_name_template`),
-        shared by the single-link suggestion and the bulk create flow."""
-        building, floor, room = self._device_space_fields(device.node_id)
-        info = self._api.project.get_device_info(device.node_id)
-        return {
-            "building": building,
-            "floor": floor,
-            "room": room,
-            "device": self._device_ga_token(device),
-            "devicename": (getattr(info, "name", "") or device.name or "").strip(),
-            "devicedescription": (getattr(info, "description", "") or "").strip(),
-            "product": getattr(info, "product_name", "") or "",
-            "manufacturer": getattr(info, "manufacturer_name", "") or "",
-            "order": getattr(info, "order_number", "") or "",
-            "address": getattr(info, "individual_address", "") or "",
-            "object": com_object.name or "",
-            "ganame": com_object.name or "",
-            "function": getattr(com_object, "function_text", "") or "",
-            "number": getattr(com_object, "number", "") or "",
-            "dpt": getattr(getattr(com_object, "dpt", None), "name", "") or "",
-        }
-
-    def ga_name_template(self) -> str:
-        """The program-wide group-address name template (``app.json``), or the default."""
-        from editor_gui.settings import load_settings
-
-        return str(
-            load_settings("app").get("ga_name_template") or DEFAULT_GA_NAME_TEMPLATE
-        )
-
     def _set_ga_name_template(self, template: str) -> None:
         """Persist the group-address name template program-wide (``app.json``)."""
         from editor_gui.settings import load_settings, save_settings
@@ -1313,42 +1190,6 @@ class ProjectPlugin:
         data = load_settings("app")
         data["keep_link_window"] = keep
         save_settings("app", data)
-
-    def _device_space_fields(self, node_id: int) -> tuple[str, str, str]:
-        """(building, floor, room) names of the space holding ``node_id``: building and floor by
-        their space type, room the direct container. Each "" when absent."""
-        building_types = {"Building", "BuildingPart"}
-
-        def walk(
-            spaces: list[Any], building: str, floor: str
-        ) -> tuple[str, str, str] | None:
-            for space in spaces:
-                here_building = (
-                    space.name if space.space_type in building_types else building
-                )
-                here_floor = space.name if space.space_type == "Floor" else floor
-                if any(d.id == node_id for d in space.devices):
-                    return here_building, here_floor, space.name
-                hit = walk(space.children, here_building, here_floor)
-                if hit is not None:
-                    return hit
-            return None
-
-        return walk(self._api.project.get_space_tree(), "", "") or ("", "", "")
-
-    def _device_ga_token(self, device: "Device") -> str:
-        """Identifier of ``device`` for a group-address name: its description if set, otherwise the
-        short name (custom/app name, falling back to product or hardware name)."""
-        info = self._api.project.get_device_info(device.node_id)
-        candidates = (
-            (info.description, info.name, info.product_name, info.hardware_name)
-            if info is not None
-            else (device.name,)
-        )
-        for candidate in candidates:
-            if candidate and candidate.strip():
-                return candidate.strip()
-        return ""
 
     def _next_free_sub(self, main: int, middle: int) -> int:
         """First free sub-group (0..255) within a 3-level main/middle block, so entering "2/1"
@@ -1405,7 +1246,7 @@ class ProjectPlugin:
                     (name.strip() or com_object.name)[:MAX_NAME],
                 )
                 if ga_id is None:
-                    raise _NotLinked(S.GA_RENUMBER_FAILED)
+                    raise NotLinked(S.GA_RENUMBER_FAILED)
                 dpt = self._dpt_token(com_object.dpt)
                 if dpt is not None:
                     project.set_group_address_dpt(ga_id, dpt)
@@ -1418,10 +1259,10 @@ class ProjectPlugin:
                     on_refused=reasons.append,
                 )
                 if link_id is None:
-                    raise _NotLinked(*reasons)
+                    raise NotLinked(*reasons)
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
-        except (_NotLinked, ValueError) as error:
+        except (NotLinked, ValueError) as error:
             self._api.tell_refused(str(error))
             return str(error)
         finally:
@@ -1789,188 +1630,7 @@ class ProjectPlugin:
         )
 
     def _has_plugin_comparison(self, device: "Device") -> bool:
-        return self.generic_plugin_view(device) is not None
-
-    def generic_plugin_view(
-        self, device: "Device", show_unfitted: bool = False
-    ) -> GenericView | None:
-        """Cached settings and memory comparison, including unrecognised configurations."""
-        language = self._sync_generic_cache()
-        memory = self.operations.generic_plugin_memory_result(device)
-        key = (device.node_id, show_unfitted)
-        cached = self._generic_views.get(key)
-        if cached is not None and cached[0] is device and cached[1] is memory:
-            return cached[2]
-        view = self._build_generic_plugin_view(device, show_unfitted, language, memory)
-        self._generic_views[key] = (device, memory, view)
-        return view
-
-    def _release_project(self) -> None:
-        """Free what was kept of the project that closes: its devices, with their applications,
-        and the help and pictures of its products."""
-        self._generic_sources.clear()
-        self._generic_views.clear()
-        self._generic_candidates.clear()
-        self._baggages.clear()
-        self._memory_preview.release()
-
-    def _sync_generic_cache(self) -> str:
-        language = product_language()
-        stamp = (
-            self._api.project.generation,
-            self._api.project.revision,
-            self._api.catalog.generation,
-            language,
-            self.operations.generic_memory_revision,
-        )
-        if stamp != self._generic_cache_stamp:
-            previous = self._generic_cache_stamp
-            if previous is None or (stamp[0], stamp[2]) != (previous[0], previous[2]):
-                self._generic_sources.clear()
-            self._generic_cache_stamp = stamp
-            self._generic_views.clear()
-            self._generic_candidates.clear()
-        return language
-
-    def _build_generic_plugin_view(
-        self,
-        device: "Device",
-        show_unfitted: bool,
-        language: str,
-        memory: MemoryReadResult | None,
-    ) -> GenericView | None:
-        if device.app is None:
-            return None
-        static = getattr(device.app.program, "static", None)
-        extension = getattr(static, "extension", None)
-        # Every baggage: the XML ones hold the description, the plug-in's setup names its
-        # version.
-        baggage_ids: list[str] = []
-        for b in cast("list[Any]", getattr(extension, "baggage", None) or []):
-            ref_id = str(getattr(b, "ref_id", None) or "")
-            if ref_id:
-                baggage_ids.append(ref_id)
-        blobs: list[bytes] = []
-        for entry in cast("list[Any]", getattr(device, "binary_data", None) or []):
-            data = getattr(entry, "data", None)
-            if data:
-                blobs.append(bytes(cast("bytes", data)))
-        if not any(is_xml_baggage(i) for i in baggage_ids) or not blobs:
-            return None
-        if memory is not None:
-            blobs = [
-                bytes(entry.data)
-                for entry in device.binary_data
-                if entry.name == "BLOB_STRING"
-            ]
-            if len(blobs) != 1:
-                return None
-        sources = self._generic_plugin_sources(device, baggage_ids)
-        view: GenericView | None = None
-        if sources is not None:
-            info = self._api.project.get_device_info(device.node_id)
-            order = str(getattr(info, "order_number", "") or "") if info else ""
-            globals_ = {"DeviceOrderNumber": order} if order else {}
-            for blob in blobs:
-                try:
-                    view = read_generic_view(
-                        sources, blob, language, globals_, show_unfitted
-                    )
-                    if view is not None and memory is not None:
-                        from xknxeditor.vendor.siemens_generic import (
-                            build_view,
-                            parse_settings,
-                            pick_language,
-                        )
-                        from xknxeditor.vendor.siemens_generic.recover import (
-                            memory_location,
-                            stored_image,
-                        )
-
-                        settings = parse_settings(blob)
-                        assert settings is not None
-                        location = memory_location(sources.description)
-                        if (
-                            memory.request.address,
-                            memory.request.object_index is not None,
-                        ) != (location.address, location.relative):
-                            raise ValueError(
-                                "Device memory no longer matches this layout"
-                            )
-                        view = build_view(
-                            sources.description,
-                            replace(
-                                settings,
-                                memory_image=stored_image(
-                                    sources.description, memory.data
-                                ),
-                                memory_mask=None,
-                                last_download="",
-                            ),
-                            pick_language(sources.translations, language),
-                            globals_,
-                            show_unfitted,
-                        )
-                except Exception as exc:  # a damaged blob must not break the tab bar
-                    self._tell(
-                        "generic plug-in settings unreadable",
-                        S.PLUGIN_SETTINGS_UNREADABLE.format(
-                            device=device_label(device)
-                        ),
-                        error=str(exc),
-                    )
-                    view = None
-                if view is not None:
-                    break
-        return view
-
-    def generic_plugin_compare_candidates(self, device: "Device") -> list["Device"]:
-        """The other devices of the project with the same application as ``device`` whose
-        Generic Plug-in settings can be shown, in address order: the devices its settings can be
-        compared with."""
-        self._sync_generic_cache()
-        cached = self._generic_candidates.get(device.node_id)
-        if cached is not None:
-            return cached
-        if device.app is None:
-            self._generic_candidates[device.node_id] = []
-            return []
-        app_id = device.app.id
-        out = [
-            other
-            for other in self._api.project.devices
-            if other.node_id != device.node_id
-            and other.app is not None
-            and other.app.id == app_id
-            and self.generic_plugin_view(other) is not None
-        ]
-        candidates = sorted(out, key=lambda d: address_order(d.individual_address))
-        self._generic_candidates[device.node_id] = candidates
-        return candidates
-
-    def _generic_plugin_sources(
-        self, device: "Device", baggage_ids: list[str]
-    ) -> Sources | None:
-        if device.plugin_baggage is not None:
-            key = (
-                id(device.plugin_baggage),
-                device.app.id if device.app else "",
-                tuple(baggage_ids),
-            )
-            if key not in self._generic_sources:
-                found = find_generic_sources(baggage_ids, device.plugin_baggage)
-                if found is not None:
-                    self._generic_sources[key] = found
-            return self._generic_sources.get(key)
-        baggages = self._device_baggages(device)
-        app_id = device.app.id if device.app is not None else ""
-        key = (id(baggages), app_id, tuple(baggage_ids))
-        if key in self._generic_sources and baggages is not None:
-            return self._generic_sources[key]
-        sources = find_generic_sources(baggage_ids, baggages.file) if baggages else None
-        if sources is not None:
-            self._generic_sources[key] = sources
-        return sources
+        return self._api.generic_views.view(device) is not None
 
     def _detect_triton_type(self, device: "Device") -> str | None:
         """The auto-detected triton LCD display type as its enum value string, or None."""
@@ -2440,33 +2100,6 @@ class ProjectPlugin:
             linked_gas.add(ga_id)
             has_sender = has_sender or sending
 
-    def auto_create_gas(
-        self,
-        device: "Device",
-        com_objects: list[Any],
-        start_address: str = "",
-        name_template: str = "{object}",
-    ) -> CreatedGroupAddresses:
-        """Create a group address for each selected com-object and link it as the sending address —
-        the bulk 'create group addresses' flow. ``name_template`` supports every placeholder of the
-        single-link name template (see :mod:`ga_name_template`) plus ``{n}`` (batch index, 1-based;
-        ``{n:02}`` zero-pads); ``start_address`` (optional) seeds sequential addressing, else each
-        gets the next free address. An object that cannot be linked gets no group address and takes
-        no number; the result names it with the reason. One undo step, none when all are refused;
-        an address in use raises ``GroupAddressInUseError`` and none is created."""
-        result = CreatedGroupAddresses()
-
-        def label() -> str:
-            return S.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
-
-        project = self._api.project
-        with (
-            project.one_undo_step(label, atomic=True, structural=False),
-            project.noticing_unsecured(),
-        ):
-            self._create_gas(device, com_objects, start_address, name_template, result)
-        return result
-
     def _create_gas_or_tell(
         self,
         device: "Device",
@@ -2498,242 +2131,6 @@ class ProjectPlugin:
         text = "\n".join(lines)
         self._api.tell_refused(text)
         return None if result.linked else text
-
-    def _create_gas(
-        self,
-        device: "Device",
-        com_objects: list[Any],
-        start_address: str,
-        name_template: str,
-        result: CreatedGroupAddresses,
-    ) -> None:
-        """:meth:`auto_create_gas` within the caller's undo step, noting in ``result`` what became
-        of each object."""
-        from xknxeditor.proj.core.addressing import parse_ga
-
-        style = self._api.project.group_address_style
-        base: int | None = None
-        if start_address:
-            try:
-                base = parse_ga(start_address, style)
-            except (ValueError, IndexError):
-                self._tell(
-                    "invalid start address; using auto",
-                    S.GA_START_ADDRESS_INVALID.format(address=start_address),
-                    address=start_address,
-                )
-        cut = False
-        for co in com_objects:
-            values = self._ga_name_values(device, co)
-            values["n"] = result.linked + 1
-            name = render_name_template(name_template or "{object}", values) or (
-                co.name or f"{device.name} {co.number}"
-            )
-            address = base + result.linked if base is not None else None
-            try:
-                self._create_linked_ga(co, address, name[:MAX_NAME])
-            except _NotLinked as error:
-                result.refused.append((co, str(error)))
-                continue
-            result.linked += 1
-            cut = cut or len(name) > MAX_NAME
-        if cut:
-            self._api.tell_refused(WIDGET_S.TEXT_CUT.format(limit=MAX_NAME))
-        self._api.log.info(
-            "auto-created group addresses",
-            plugin="project",
-            device=device.name,
-            count=result.linked,
-            refused=[f"#{co.number}: {reason}" for co, reason in result.refused],
-        )
-
-    def _create_linked_ga(self, co: Any, address: int | None, name: str) -> None:
-        """Create the group address ``address`` (None: the next free one) with the object's data
-        point type and link the object to it. When that is refused, nothing is created and
-        ``_NotLinked`` has the reason; an address in use raises ``GroupAddressInUseError``."""
-        from xknxeditor.proj.core.addressing import format_ga, is_group_address
-
-        if co.db_id is None:
-            raise _NotLinked(S.GA_CREATE_NOT_IN_PROJECT)
-        if address is not None and not is_group_address(address):
-            raise _NotLinked(S.GA_CREATE_NONE_FREE)
-        project = self._api.project
-        text = (
-            format_ga(address, project.group_address_style)
-            if address is not None
-            else None
-        )
-        # A device being programmed refuses the link with an exception, so that its reason is
-        # told with the others.
-        token = raise_on_refusal.set(True)
-        try:
-            with project.rollback_on_error(group=True):
-                try:
-                    ga_id = project.create_group_address(text, name)
-                except GroupAddressInUseError:
-                    raise
-                except ValueError as error:
-                    raise _NotLinked(S.GA_CREATE_NONE_FREE) from error
-                if ga_id is None:
-                    raise _NotLinked(S.GA_RENUMBER_FAILED)
-                dpt = self._dpt_token(co.dpt)
-                if dpt is not None:
-                    project.set_group_address_dpt(ga_id, dpt)
-                reasons: list[str] = []
-                link_id = project.link_com_object_to_ga(
-                    co.db_id,
-                    ga_id,
-                    is_sending=not project.get_links_for_com_object(co.db_id),
-                    on_refused=reasons.append,
-                )
-                if link_id is None:
-                    raise _NotLinked(*reasons)
-        except GroupAddressInUseError:
-            raise
-        except ValueError as error:
-            raise _NotLinked(str(error)) from error
-        finally:
-            raise_on_refusal.reset(token)
-
-    @staticmethod
-    def _dpt_token(dpt: Any) -> str | None:
-        """The GA datapoint-type token for a com-object's DPT (``DPST-x-y`` / ``DPT-x``)."""
-        if dpt is None or not dpt.major:
-            return None
-        # Honor an explicit sub-type (so 16.000 stays DPST-16-0); fall back to the
-        # sub-number for fakes that predate the has_subtype flag.
-        has_subtype = getattr(dpt, "has_subtype", bool(dpt.minor))
-        return f"DPST-{dpt.major}-{dpt.minor}" if has_subtype else f"DPT-{dpt.major}"
-
-    @_one_undo_step(
-        lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False, atomic=True
-    )
-    def _ml_link_ga_co(
-        self,
-        pairs: list[tuple[Any, int]],
-        on_refused: Callable[[int, str], None] | None = None,
-    ) -> tuple[int, list[str]]:
-        """Mass Linker: :meth:`_link_pairs` as one undo step named after the objects."""
-        return self._link_pairs(pairs, on_refused)
-
-    @_one_undo_step(lambda _n: S.HISTORY_EV_LINK, structural=False, atomic=True)
-    def _link_addresses(
-        self,
-        pairs: list[tuple[Any, int]],
-        on_refused: Callable[[int, str], None] | None = None,
-    ) -> tuple[int, list[str]]:
-        """:meth:`_link_pairs` for several group addresses of one object, as one undo step."""
-        return self._link_pairs(pairs, on_refused)
-
-    def _link_pairs(
-        self,
-        pairs: list[tuple[Any, int]],
-        on_refused: Callable[[int, str], None] | None,
-    ) -> tuple[int, list[str]]:
-        """Link each (com-object, existing group-address id) pair. The first group address a
-        com-object links to becomes its sending address. ``on_refused`` gets the index of each
-        pair the project refused and the reason, also one it raises."""
-        count = 0
-        errors: list[str] = []
-        link_state: dict[int, tuple[set[int], bool]] = {}
-        # Asked once for all links, as it evaluates the whole project.
-        with self._api.project.noticing_unsecured():
-            for index, (co, ga_id) in enumerate(pairs):
-                if co.db_id is None:
-                    errors.append(f"{co.name}: no persistent id")
-                    continue
-                if co.db_id not in link_state:
-                    existing = self._api.project.get_links_for_com_object(co.db_id)
-                    link_state[co.db_id] = (
-                        {link.group_address_id for link in existing},
-                        any(link.is_sending for link in existing),
-                    )
-                linked_addresses, has_sender = link_state[co.db_id]
-                if ga_id in linked_addresses:
-                    errors.append(f"{co.name}: already linked")
-                    continue
-                # First *sending* link only: keep an existing sender rather than adding a second.
-                reasons: list[str] = []
-                try:
-                    link_id = self._api.project.link_com_object_to_ga(
-                        co.db_id,
-                        ga_id,
-                        is_sending=not has_sender,
-                        on_refused=reasons.append,
-                    )
-                except ValueError as error:
-                    if on_refused is None:
-                        raise
-                    link_id = None
-                    reasons.append(str(error))
-                if link_id is None:
-                    reason = " ".join(reasons) or "link failed"
-                    errors.append(f"{co.name}: {reason}")
-                    if on_refused is not None:
-                        on_refused(index, reason)
-                    continue
-                linked_addresses.add(ga_id)
-                if not has_sender:
-                    link_state[co.db_id] = (linked_addresses, True)
-                count += 1
-        self._api.log.info(
-            "mass link object->GA", plugin="project", linked=count, errors=len(errors)
-        )
-        return count, errors
-
-    @_one_undo_step(
-        lambda n: S.ML_LINK_CO_CO_DONE(n).format(count=n), structural=False, atomic=True
-    )
-    def mass_link_objects(
-        self,
-        specs: list[tuple[ComObject, ComObject, str, str]],
-        on_refused: Callable[[int, str], None] | None = None,
-    ) -> tuple[int, list[str]]:
-        """Mass Linker: for each (source, target, address, name) spec, create the group address and
-        link both objects to it (source sending, target receiving). ``address`` (a group-address
-        string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
-        suggestion + editable override), matching the bulk linker's object<->object tab.
-        ``on_refused`` gets the index of each pair that was left out and the reason."""
-        with self._api.project.noticing_unsecured():
-            count, errors = link_object_pairs(self._api.project, specs, on_refused)
-        self._api.log.info(
-            "mass link object<->object",
-            plugin="project",
-            linked=count,
-            errors=len(errors),
-        )
-        return count, errors
-
-    @_one_undo_step(lambda n: S.TOOLS_COPY_DONE(n).format(count=n))
-    def tools_extended_copy(
-        self,
-        ids: list[int],
-        options: ExtendedCopyOptions,
-        accept_losses: bool = False,
-    ) -> tuple[int, list[str]]:
-        """Copy the elements ``ids`` of ``options.source`` (devices by node id) with what is
-        in them and their group addresses as ``options`` say (see :mod:`.extended_copy`), as
-        the preview shows it. Without ``accept_losses`` nothing is made when some element
-        cannot get an address (the error says so)."""
-        self.extended_copy_ids = ()
-        lost: list[tuple[str, str]] = []
-        try:
-            new_ids = self._api.project.extended_copy(
-                ids,
-                options,
-                accept_losses=accept_losses,
-                on_lost=lambda device, what: lost.append((device, what)),
-            )
-        except PasteError as exc:
-            return 0, [paste_error_text(exc)]
-        except SecurityTablesFull as exc:
-            return 0, [str(exc)]
-        except MediumError as exc:
-            return 0, [medium_error_text(exc)]
-        except (CopyOptionsError, KeyError) as exc:
-            return 0, [copy_options_error_text(exc)]
-        self.extended_copy_ids = tuple(new_ids)
-        return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
     def _on_extended_copy(
         self,
@@ -2767,502 +2164,6 @@ class ProjectPlugin:
             preview["is_current"] = lambda: project.revision == revision
         return preview, errors
 
-    def tools_extended_copy_preview(
-        self, ids: list[int], options: ExtendedCopyOptions
-    ) -> tuple[dict[str, Any] | None, list[str]]:
-        """What :meth:`tools_extended_copy` would create (see
-        :func:`.extended_copy.plan_summary`), or None and why it cannot be made."""
-        try:
-            return self._api.project.extended_copy_preview(ids, options), []
-        except MediumError as exc:
-            return None, [medium_error_text(exc)]
-        except (CopyOptionsError, KeyError) as exc:
-            return None, [copy_options_error_text(exc)]
-
-    def extended_copy_options(
-        self, source: SourceKind = SourceKind.DEVICES
-    ) -> ExtendedCopyOptions:
-        """The Extended Copy options used last for copying ``source`` in the open project's
-        group address style (``app.json``), else the defaults."""
-        from editor_gui.settings import load_settings
-
-        stored: Any = load_settings("app").get(_EXTENDED_COPY_SETTING)
-        kept = cast(dict[str, Any], stored) if isinstance(stored, dict) else {}
-        data: Any = kept.get(self._extended_copy_key(source))
-        if not isinstance(data, dict):
-            return ExtendedCopyOptions(source=source)
-        try:
-            options = ExtendedCopyOptions.from_dict(cast(dict[str, Any], data))
-        except CopyOptionsError:
-            return ExtendedCopyOptions(source=source)
-        return replace(options, source=source)
-
-    def remember_extended_copy_options(self, options: ExtendedCopyOptions) -> None:
-        """Keep ``options`` (their pages) for the next Extended Copy of their source kind in
-        this group address style."""
-        from editor_gui.settings import load_settings, save_settings
-
-        data = load_settings("app")
-        stored: Any = data.get(_EXTENDED_COPY_SETTING)
-        kept = cast(dict[str, Any], stored) if isinstance(stored, dict) else {}
-        kept[self._extended_copy_key(options.source)] = options.remembered()
-        data[_EXTENDED_COPY_SETTING] = kept
-        save_settings("app", data)
-
-    def _extended_copy_key(self, source: SourceKind) -> str:
-        """Options are kept per source kind and group address style."""
-        return f"{source.value}.{self._api.project.group_address_style.value}"
-
-    @_one_undo_step(lambda n: S.TOOLS_REPLACE_DONE(n).format(count=n), atomic=True)
-    def tools_replace_device(
-        self, target_node_id: int, template_node_id: int
-    ) -> tuple[int, list[str]]:
-        """Replace a device by a template (another project device), keeping what belongs to its
-        place: its room and trade, texts, status, additional addresses and IP settings, and the
-        links and settings of its group objects. Composition: capture these, take the target off
-        its line, clone the template (with its parameters, without the settings of its group
-        objects) to the target's segment and individual address, remove the target, then give
-        them to the clone, its com-objects matched by number + object size. The serial number and
-        the loaded state are the old device's own and go with it. The errors name what the clone
-        does not take. Roll back if a matched link cannot be restored: the target is then still in
-        the project, and the error says why. So it is when the replacement as a whole makes the
-        security tables of a device larger than its application allows. A device cannot replace
-        itself, that would only lose its serial number and loaded state.
-        """
-        if target_node_id == template_node_id:
-            return 0, [S.TOOLS_REPLACE_ITSELF]
-        project = self._api.project
-        target = project.find_device_by_node_id(target_node_id)
-        template = project.find_device_by_node_id(template_node_id)
-        if target is None or template is None:
-            return 0, ["device not found"]
-        if reason := project.commissioning_conflict(
-            target_node_id, activating=project.secure_commissioning_of(template_node_id)
-        ):
-            return 0, [reason]
-        with project.whole_copy(replaced=target):
-            return self._replace_device(target, template)
-
-    def _replace_device(
-        self, target: "Device", template: "Device"
-    ) -> tuple[int, list[str]]:
-        """:meth:`tools_replace_device` within the caller's undo step."""
-        project = self._api.project
-        target_node_id, template_node_id = target.node_id, template.node_id
-        errors: list[str] = []
-        # Of the plug-in data of the template.
-        not_copied: list[str] = []
-        plugin_data = project.plugin_data(template_node_id)
-        # Why the project refused the link that ends the replacement.
-        reasons: list[str] = []
-        target_ia = target.individual_address
-        segment = project.device_segments().get(target_node_id)
-        target_name, target_label = target.name, device_label(target)
-        place = project.device_place(target_node_id)
-        # A plug-in stores flags, priorities, data types and texts for its configuration too: only
-        # what was changed besides belongs to the device.
-        own = project.own_object_settings(target)
-        settings = (
-            project.object_settings(target) if own is None else list(own.settings)
-        )
-        # number -> {ga_id: is_sending} for the target's linked objects.
-        old_links: dict[int, dict[int, bool]] = {}
-        for co in target.get_visible_com_objects():
-            if co.db_id is None:
-                continue
-            for link in project.get_links_for_com_object(co.db_id):
-                links = old_links.setdefault(co.number, {})
-                sends = links.get(link.group_address_id, False) or link.is_sending
-                links[link.group_address_id] = sends
-        # The replacement has to get all its additional addresses, unless the target lacks some
-        # itself or has no address.
-        has_all_addresses = project.additional_address_count(target) <= sum(
-            1 for entry in project.additional_addresses(target_node_id) if entry.address
-        )
-        # Its addresses are free then. It is removed only once the copy is there, which would
-        # get its id otherwise.
-        project.unlink_device(target_node_id)
-        if project.device_segments().get(target_node_id) is not None:
-            raise _BulkEditFailed(f"{target_label}: {S.OPERATION_FAILED}")
-        try:
-            new_ids = project.clone_device(
-                template_node_id,
-                1,
-                include_objects=False,
-                segment_id=segment,
-                address=parse_ia(target_ia)[2] if target_ia else None,
-                require_additional_addresses=bool(target_ia) and has_all_addresses,
-                unassigned=segment is None,
-                on_lost=lambda _template, what: not_copied.append(what),
-                link_plugin_groups=False,
-                include_place=False,
-            )
-        except IndividualAddressInUseError as exc:
-            raise _BulkEditFailed(
-                S.TOPOLOGY_ADDRESS_IN_USE.format(address=target_ia)
-            ) from exc
-        except AdditionalAddressError as exc:
-            raise _BulkEditFailed(
-                f"{target_label}: {additional_address_error_text(exc)}"
-            ) from exc
-        if not new_ids:
-            raise _BulkEditFailed(
-                f"{device_label(template)}: {S.DEVICE_PRODUCT_DATA_MISSING}"
-            )
-        new_id = new_ids[0]
-        new_dev = project.find_device_by_node_id(new_id)
-        if new_dev is None:
-            raise _BulkEditFailed(f"{device_label(template)}: {S.OPERATION_FAILED}")
-        project.remove_device(target_node_id)
-        if project.find_device_by_node_id(target_node_id) is not None:
-            raise _BulkEditFailed(f"{target_label}: {S.OPERATION_FAILED}")
-        project.set_device_name(new_id, new_dev.name, target_name)
-        if segment is not None and not target_ia:
-            project.park_device(new_id)
-        lost = project.take_over_place(new_id, place) if place is not None else []
-        taken, left = (
-            (settings, []) if own is None else project.own_settings_for(new_id, own)
-        )
-        refused = project.apply_object_settings(new_id, taken, reset=False) + left
-        new_dev = project.find_device_by_node_id(new_id) or new_dev
-        new_objects = new_dev.get_visible_com_objects()
-        mapped = 0
-        for old in settings:
-            # Popped: another object of the same number does not get them again.
-            gas = sending_first(old_links.pop(old.number, {}).items())
-            nco = matching_object(new_objects, old.number, old.size)
-            if nco is None or nco.db_id is None:
-                if gas or old.any_set:
-                    addresses = [project.get_group_address(ga_id) for ga_id, _ in gas]
-                    label = ", ".join(
-                        [old.label, *(ga.address for ga in addresses if ga is not None)]
-                    )
-                    errors.append(S.TOOLS_REPLACE_NO_OBJECT.format(object=label))
-                continue
-            for ga_id, is_sending in gas:
-                if (
-                    project.link_com_object_to_ga(
-                        nco.db_id,
-                        ga_id,
-                        is_sending=is_sending,
-                        on_refused=reasons.append,
-                    )
-                    is None
-                ):
-                    ga = project.get_group_address(ga_id)
-                    link = f"{old.label}, {ga.address}" if ga is not None else old.label
-                    reason = " ".join(reasons) or S.OPERATION_FAILED
-                    raise _BulkEditFailed(f"{link}: {reason}")
-            if gas and old.acknowledges:
-                project.set_acknowledged(nco.db_id, old.acknowledges)
-            mapped += bool(gas)
-        # The controls of the template keep the group addresses the new device links.
-        project.copy_plugin_groups(
-            new_id,
-            {ga: ga for ga in plugin_data.groups},
-            plugin_data,
-            lambda _template, what: not_copied.append(what),
-        )
-        errors += [
-            S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=old.label) for old in refused
-        ]
-        errors += lost
-        errors += dict.fromkeys(not_copied)
-        self._api.log.info(
-            "replace device",
-            plugin="project",
-            target=target_node_id,
-            template=template_node_id,
-            mapped=mapped,
-            errors=len(errors),
-        )
-        return mapped, errors
-
-    @_one_undo_step(lambda n: S.TOOLS_SHIFT_DONE(n).format(count=n), atomic=True)
-    def tools_shift_addresses(
-        self, node_ids: list[int], offset: int
-    ) -> tuple[int, list[str]]:
-        """Shift the device octet of each selected individual address by ``offset``.
-
-        All-or-nothing: the whole destination state is preflighted for out-of-range values and
-        collisions of devices. If any conflict is found, nothing is written. If the project
-        refuses an address later (e.g. an additional address of another device), the addresses
-        written before it are taken back."""
-        devices = self._api.project.devices
-        by_id = {d.node_id: d for d in devices}
-        selected_ids = [n for n in node_ids if n in by_id]
-        errors: list[str] = []
-
-        targets: dict[int, str] = {}
-        for nid in selected_ids:
-            dev = by_id[nid]
-            new = shifted_ia(dev.individual_address, offset)
-            if new is None:
-                errors.append(
-                    f"{dev.name or dev.node_id}: '{dev.individual_address}' "
-                    f"+{offset} out of range"
-                )
-            elif new != dev.individual_address:
-                if reason := self._api.project.commissioning_conflict(
-                    nid, activating=False
-                ):
-                    return 0, [reason]
-                targets[nid] = new
-
-        # Full final state: movers take their target, everyone else keeps their address. A shared
-        # address string means a real clash (the string includes area.line, so lines never mix).
-        final: dict[str, list[Device]] = {}
-        for d in devices:
-            ia = targets.get(d.node_id, d.individual_address)
-            if ia:
-                final.setdefault(ia, []).append(d)
-        for ia, group in final.items():
-            if len(group) > 1:
-                who = ", ".join(d.name or str(d.node_id) for d in group)
-                errors.append(f"{ia}: would collide ({who})")
-
-        if errors:
-            return 0, errors  # abort; write nothing
-
-        def _octet(device: "Device") -> int:
-            parts = device.individual_address.split(".")
-            return int(parts[2]) if len(parts) == 3 and parts[2].isdigit() else 0
-
-        # Apply movers in the direction that frees each address before it is targeted.
-        movers = sorted((by_id[n] for n in targets), key=_octet, reverse=offset > 0)
-        changed = 0
-        for dev in movers:
-            old = dev.individual_address
-            try:
-                accepted = self._api.project.set_device_individual_address(
-                    dev.node_id, old, targets[dev.node_id]
-                )
-            except ValueError as exc:
-                # An MCP call gets the reason as an error.
-                raise _BulkEditFailed(str(exc)) from exc
-            if not accepted:
-                # The user was told the reason.
-                raise _BulkEditFailed(
-                    f"could not assign address {targets[dev.node_id]}"
-                )
-            changed += 1
-        self._api.log.info(
-            "shift addresses", plugin="project", offset=offset, changed=changed
-        )
-        return changed, errors
-
-    @_one_undo_step(lambda n: S.TOOLS_SHIFT_GA_DONE(n).format(count=n), atomic=True)
-    def tools_shift_group_addresses(
-        self, ga_ids: list[int], offset: int
-    ) -> tuple[int, list[str]]:
-        """Shift the raw value of each selected group address by ``offset``.
-
-        Mirrors the individual-address shift: the full destination state is preflighted for
-        out-of-range values and collisions (against moving and stationary addresses alike), and
-        nothing is written if any conflict is found. Com-object links are preserved because the
-        project renumbers via its change-address command. Moves are applied in the order that
-        frees each target before it is used, so no intermediate write clashes. When a linked
-        device cannot take the Security of the group an address would be in, none is moved."""
-        from xknxeditor.proj import GroupAddressSecurityError
-        from xknxeditor.proj.core.addressing import format_ga
-
-        gas = self._api.project.group_addresses
-        by_id = {g.id: g for g in gas}
-        selected_ids = [g for g in ga_ids if g in by_id]
-        if reason := self._api.project.group_address_conflict(set(selected_ids)):
-            return 0, [reason]
-        style = self._api.project.group_address_style
-        errors: list[str] = []
-
-        targets: dict[int, int] = {}
-        for gid in selected_ids:
-            ga = by_id[gid]
-            new = ga.raw + offset
-            if not 1 <= new <= 0xFFFF:
-                errors.append(f"{ga.address} {ga.name}: offset leaves the valid range")
-            else:
-                targets[gid] = new
-
-        # Full final state: movers take their target raw value, everyone else keeps theirs.
-        final: dict[int, list[str]] = {}
-        for g in gas:
-            raw = targets.get(g.id, g.raw)
-            final.setdefault(raw, []).append(g.name or str(g.id))
-        for raw, who in final.items():
-            if len(who) > 1:
-                errors.append(
-                    f"{format_ga(raw, style)}: would collide ({', '.join(who)})"
-                )
-
-        if errors:
-            return 0, errors  # abort; write nothing
-
-        # Apply in the direction that frees each target before it is written to.
-        movers = sorted(
-            (by_id[g] for g in targets), key=lambda g: g.raw, reverse=offset > 0
-        )
-        changed = 0
-        for ga in movers:
-            address = format_ga(targets[ga.id], style)
-            try:
-                moved = self._api.project.set_group_address_address(ga.id, address)
-            except GroupAddressSecurityError as exc:
-                raise _BulkEditFailed(str(exc)) from exc
-            if not moved:
-                raise _BulkEditFailed(f"could not assign group address {address}")
-            changed += 1
-        self._api.log.info(
-            "shift group addresses", plugin="project", offset=offset, changed=changed
-        )
-        return changed, errors
-
-    def start_project_diff(
-        self, other_path: str, password: str | None = None
-    ) -> DiffJob:
-        """Start comparing the open project with the project at ``other_path`` on a worker
-        thread (see ``tools_diff_projects``). Called on the UI thread; the job tells how far it
-        is, can be canceled and ends with the outcome."""
-        job = DiffJob()
-        current = (self._api.project.working_path, self._api.project.project_password)
-
-        def run() -> None:
-            try:
-                outcome = self.tools_diff_projects(other_path, password, job, current)
-            except BaseException as e:
-                outcome = DiffOutcome(None, f"{type(e).__name__}: {e}")
-            job.future.set_result(outcome)
-
-        threading.Thread(target=run, name="project-diff", daemon=True).start()
-        return job
-
-    def tools_diff_projects(
-        self,
-        other_path: str,
-        password: str | None = None,
-        job: DiffJob | None = None,
-        current: tuple[Path | None, str | None] | None = None,
-    ) -> DiffOutcome:
-        """Compare the open project against the project at ``other_path`` (.xknx or .knxproj),
-        opened with ``password`` when it is protected; ``job`` follows its progress and can
-        cancel it. ``current`` is the open project's file and password, read on the UI thread for
-        a comparison on another one.
-
-        On failure the outcome has no result but the message to show, and ``needs_password`` when
-        the other project needs a (different) password. The other project is read from
-        a copy and the open one on an engine of its own, so both stay as they are."""
-        from xknxproject.exceptions import InvalidPasswordException
-
-        from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
-
-        if current is None:
-            current = (
-                self._api.project.working_path,
-                self._api.project.project_password,
-            )
-        try:
-            result = self._compare_with_file(other_path, password, job, current)
-        except DiffCanceled:
-            return DiffOutcome(None, canceled=True)
-        except (
-            InvalidPasswordException,
-            InvalidProjectPassword,
-            ProjectPasswordRequired,
-        ):
-            error = S.TOOLS_DIFF_WRONG_PASSWORD if password else ""
-            return DiffOutcome(None, error, needs_password=True)
-        except Exception as e:
-            self._api.log.warning(
-                "project diff failed",
-                plugin="project",
-                shown=True,  # in the window of the comparison
-                error=f"{type(e).__name__}: {e}",
-            )
-            return DiffOutcome(None, str(e))
-        return DiffOutcome(result)
-
-    def _compare_with_file(
-        self,
-        path: str,
-        password: str | None,
-        job: DiffJob | None,
-        current: tuple[Path | None, str | None],
-    ) -> DiffResult:
-        """Open a project file and compare the open project (its file ``current[0]``, opened
-        with ``current[1]``) with it (a .xknx is copied first, a .knxproj converted, the project of
-        a backup .zip read out). ``password`` opens a password-protected project or archive."""
-        from editor_gui.plugins.backups.store import extract_project
-        from xknxeditor.proj import ProjectService as CoreProjectService
-        from xknxeditor.proj import import_knxproj
-
-        working, own_password = current
-        if working is None:
-            raise ValueError("no project is open")
-        src = Path(path)
-
-        def check_canceled() -> None:
-            if job is not None and job.cancel_requested:
-                raise DiffCanceled
-
-        tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
-        try:
-            xknx_path = Path(tmpdir.name) / "other.xknx"
-            if src.suffix.lower() == ".xknx":
-                # Named like the file, as messages about it name its path.
-                xknx_path = Path(tmpdir.name) / src.name
-                copy_to_read(
-                    src,
-                    xknx_path,
-                    network=self._api.project.is_on_network_drive(src),
-                    check=check_canceled,
-                )
-            elif src.suffix.lower() == ".zip":
-                extract_project(src, xknx_path)
-            else:
-                # The temporary conversion is protected like any project: with the archive's
-                # password, else (KNX Secure data in an unprotected archive) a throwaway one.
-                password = password or secrets.token_urlsafe(16)
-                import_knxproj(
-                    src, xknx_path, password=password, project_password=password
-                )
-            svc = CoreProjectService()
-            pid = svc.open(xknx_path, password)
-            try:
-                mine = CoreProjectService()
-                mine_pid = mine.open(working, own_password)
-                try:
-                    return self._api.project.compare_projects(
-                        mine,
-                        mine_pid,
-                        svc,
-                        pid,
-                        src.stem,
-                        resolve_app=self._resolve_on_ui,
-                        progress=job.progress if job is not None else None,
-                        canceled=(lambda: job.cancel_requested)
-                        if job is not None
-                        else (lambda: False),
-                    )
-                finally:
-                    mine.close(mine_pid)
-            finally:
-                svc.close(pid)
-        finally:
-            tmpdir.cleanup()
-
-    def _resolve_on_ui(
-        self, program_ref: str | None, application_ref: str | None
-    ) -> "Application | None":
-        """A device's application, looked up on the UI thread (the catalog serves another
-        thread only while the UI does not use it) and waited for."""
-        main_thread = self._api.main_thread
-
-        def resolve() -> "Application | None":
-            return self._api.project.resolve_application(program_ref, application_ref)
-
-        if main_thread is None:
-            return resolve()
-        return main_thread.submit(resolve).result()
-
     def _help_text(self, device: "Device", context: str) -> str | None:
         """A help page from the ContextHelpFile baggage of the device's source .knxprod."""
         if device.app is None or (facts := device.app.available_facts()) is None:
@@ -3270,7 +2171,7 @@ class ProjectPlugin:
         help_file = facts.context_help_file
         if not help_file:
             return None
-        baggages = self._device_baggages(device)
+        baggages = self._api.generic_views.device_baggages(device)
         return baggages.help_text(help_file, context) if baggages else None
 
     def _icon(self, device: "Device", name: str) -> Icon | None:
@@ -3281,7 +2182,11 @@ class ProjectPlugin:
         if not icon_file:
             return None
         key = f"{device.app.id}|{name}"
-        baggages = self._device_baggages(device) if not has_icon(key) else None
+        baggages = (
+            self._api.generic_views.device_baggages(device)
+            if not has_icon(key)
+            else None
+        )
         return load_icon(key, baggages.icon(icon_file, name) if baggages else None)
 
     def _picture(self, device: "Device", ref_id: str) -> Picture | None:
@@ -3289,30 +2194,12 @@ class ProjectPlugin:
         if device.app is None:
             return None
         key = f"{device.app.id}|{ref_id}"
-        baggages = self._device_baggages(device) if not has_picture(key) else None
+        baggages = (
+            self._api.generic_views.device_baggages(device)
+            if not has_picture(key)
+            else None
+        )
         return load_picture(key, baggages.file(ref_id) if baggages else None)
-
-    def _device_baggages(self, device: "Device") -> Baggages | None:
-        info = self._api.project.get_device_info(device.node_id)
-        if info is None or info.hardware2program_ref_id is None:
-            return None
-        source = self._api.catalog.get_program_source(info.hardware2program_ref_id)
-        if source is None:
-            return None
-        baggages = self._baggages.get(source)
-        if baggages is None:
-            try:
-                baggages = Baggages.from_archive(*source)
-            except (OSError, ArchiveError, zipfile.BadZipFile) as exc:
-                self._tell(
-                    "help unavailable",
-                    S.PRODUCT_HELP_UNAVAILABLE.format(device=device_label(device)),
-                    source=source[0],
-                    error=str(exc),
-                )
-                baggages = Baggages({})
-            self._baggages[source] = baggages
-        return baggages
 
     def handle_param_change(
         self,
@@ -3669,11 +2556,6 @@ class ProjectPlugin:
             "rejected by the medium", plugin="project", error=str(error), shown=True
         )
         return medium_error_text(error)
-
-    def _tell(self, event: str, reason: str, **fields: Any) -> None:
-        """Log ``event`` and tell the user ``reason`` instead of the technical entry."""
-        self._api.log.warning(event, plugin="project", **fields, shown=True)
-        self._api.tell_refused(reason)
 
     def _change_refused_text(
         self, device: "Device", error: Exception, ref_id: str | None = None
@@ -4178,6 +3060,11 @@ class ProjectPlugin:
             return str(exc)
         self._certificate_device = None
         return None
+
+    def _unloaded_address(self, device: "Device") -> str:
+        from editor_gui.programming import unloaded_individual_address
+
+        return unloaded_individual_address(device, self._api.connection.master)
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
         """Another project device that already has ``serial``, as ``address name``."""

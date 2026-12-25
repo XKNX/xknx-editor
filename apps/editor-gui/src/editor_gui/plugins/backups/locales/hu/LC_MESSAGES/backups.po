@@ -252,3 +252,9 @@ msgstr "Automatikus biztonsági mentés csak akkor készül, ha a projekt a legu
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "A saját kezűleg létrehozott biztonsági mentések soha nem törlődnek automatikusan"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Nem készült biztonsági mentés a(z) {project} projektről a(z) {folder} mappában: {error}\nGyőződjön meg arról, hogy a mappa elérhető, vagy válasszon másikat a beállításokban."
+
+msgid "Writing the backup took too long"
+msgstr "A biztonsági mentés írása túl sokáig tartott"

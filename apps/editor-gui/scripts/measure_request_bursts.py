@@ -31,7 +31,7 @@ def measure(
     totals: list[float] = []
     latency: list[float] = []
     for _ in range(bursts):
-        work = [executor.submit(read) for _ in range(requests)]
+        work = [executor.request(read) for _ in range(requests)]
         submitted = perf_counter()
         total = 0.0
         while not work[-1].done():

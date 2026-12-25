@@ -26,6 +26,8 @@
     WEB_CHOOSE_FILE: "Choose File…", BTN_CLOSE: "Close",
     WEB_CUT: "Cut", WEB_COPY: "Copy", WEB_PASTE: "Paste", WEB_SELECT_ALL: "Select All",
     WEB_PASTE_HINT: "Long-press in the field below and choose Paste.",
+    WEB_DRAWING_LOST: "The browser stopped showing the editor. Load the page again if it does not come back by itself.",
+    WEB_RELOAD: "Reload Page",
   };
 
   // preserveDrawingBuffer: the canvas keeps the last frame until the browser composites it; a frame
@@ -35,6 +37,69 @@
   if (!gl) {
     status.textContent = "This browser does not support WebGL 2.";
     return;
+  }
+
+  // The browser may take the drawing context away (little memory, a driver reset) and give it back
+  // later, empty. The page then says so and is loaded again: a new page gets every texture anew.
+  const lost = document.getElementById("lost");
+  // After this many reloads within this time only a click reloads the page: a device that loses the
+  // context again and again would never stop.
+  const MAX_RELOADS = 3;
+  const RELOAD_MS = 10 * 60 * 1000;
+  const RELOADS_KEY = "xknx-reloads";
+  // An editor that says nothing for this long is not reached any more (see "watch").
+  const SILENT_MS = 4000;
+  let uploads = 0;  // files being sent; a reload would break them off
+
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();  // else the browser does not give it back
+    lost.querySelector("span").textContent = T.WEB_DRAWING_LOST;
+    lost.querySelector("button").textContent = T.WEB_RELOAD;
+    lost.hidden = false;
+  });
+  canvas.addEventListener("webglcontextrestored", async () => {
+    if (!mayReload()) return;
+    // Without the server the browser would show its own error page, which does not come back.
+    while (uploads > 0 || !(await serverAnswers())) await pause(1000);
+    location.reload();
+  });
+  lost.querySelector("button").addEventListener("click", () => {
+    try {
+      sessionStorage.removeItem(RELOADS_KEY);
+    } catch (e) { /* no storage */ }
+    location.reload();
+  });
+
+  function mayReload() {
+    try {
+      const recent = JSON.parse(sessionStorage.getItem(RELOADS_KEY) || "[]")
+        .filter((at) => Date.now() - at < RELOAD_MS);
+      if (recent.length >= MAX_RELOADS) return false;
+      sessionStorage.setItem(RELOADS_KEY, JSON.stringify([...recent, Date.now()]));
+      return true;
+    } catch (e) {
+      return false;  // no storage: nothing would count the reloads
+    }
+  }
+
+  function pause(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // Whether a plain request reaches the server. A proxy in front answers 502–504 while it is down.
+  async function serverAnswers() {
+    // Not AbortSignal.timeout: browsers that can show the page otherwise do not all have it.
+    const giveUp = new AbortController();
+    const timer = setTimeout(() => giveUp.abort(), SILENT_MS);
+    try {
+      const response = await fetch(new URL("favicon.png", location.href), {
+        method: "HEAD", cache: "no-store", signal: giveUp.signal });
+      return response.status < 502 || response.status > 504;
+    } catch {
+      return false;  // not reachable yet
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   // ---- WebGL setup ---------------------------------------------------------------------------
@@ -225,7 +290,7 @@
     gl.viewport(0, 0, width, height);
     gl.clearColor(0.12, 0.12, 0.12, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const f = frame;
+    const f = silent ? null : frame;
     if (!f || f.w <= 0 || f.h <= 0) return;
     // The app's size follows the controlling browser; another one shows it scaled to fit.
     scale = Math.min(width / f.w, height / f.h);
@@ -326,50 +391,140 @@
     socket.onopen = () => {
       status.textContent = "";
       lastMods = "";
+      ask();
     };
     areas.clear();
+    serverTime = null;
+    silent = false;
+    loading = true;
+    heard = Date.now();
     socket.onmessage = (event) => {
+      heard = Date.now();
       // Messages are decompressed asynchronously; keep them in order.
       chain = chain.then(() => onMessage(event.data)).catch((e) => console.error(e));
     };
-    socket.onclose = (event) => {
-      const denied = event.code === 4403;
-      status.textContent = denied ? T.WEB_DENIED : T.WEB_RECONNECTING;
-      textures.forEach((t) => gl.deleteTexture(t));
-      textures.clear();
-      lists = new Map();
-      frame = null;
-      controlling = false;
-      banner.hidden = true;
-      uploadTarget = null;
-      hideChooser();
-      requestDraw();
-      if (denied) setTimeout(() => location.reload(), 1500);
-      else reconnect();
-    };
+    socket.onclose = (event) => disconnected(event.code === 4403);
   }
+
+  function disconnected(denied, answers = false) {
+    socket = null;
+    silent = false;
+    status.textContent = denied ? T.WEB_DENIED : T.WEB_RECONNECTING;
+    textures.forEach((t) => gl.deleteTexture(t));
+    textures.clear();
+    lists = new Map();
+    frame = null;
+    controlling = false;
+    endFinger("");
+    heldKeys.clear();
+    banner.hidden = true;
+    uploadTarget = null;
+    hideChooser();
+    requestDraw();
+    if (denied) setTimeout(() => location.reload(), 1500);
+    else if (answers) connect();
+    else reconnect();
+  }
+
+  // A network that goes silent does not close the connection. So the page asks every second, and
+  // the server's own thread answers, also while the app is busy. The answer holds the server's
+  // time, which goes back with the input: the server drops input that was held up on the way.
+  const ASK_MS = 1000;
+  // Until the first answer, which comes after all textures, and while a file takes the bandwidth.
+  const SLOW_MS = 30000;
+  let serverTime = null;
+  let loading = true;  // no answer yet
+  let heard = 0;  // when anything last came from the server
+  let silent = false;  // nothing came for too long: the page tells it and takes no input
+  let watchedAt = Date.now();
+
+  function ask() {
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send('[{"t":"ping"}]');
+  }
+
+  // The page itself stood still (a tab in the background, a computer asleep): that is no silence
+  // of the server.
+  function askAnew() {
+    if (!silent) heard = Date.now();
+    ask();
+  }
+
+  function watch() {
+    const now = Date.now();
+    const stoodStill = document.hidden || Math.abs(now - watchedAt) > 3 * ASK_MS;
+    watchedAt = now;
+    if (!socket) return;
+    if (stoodStill) {
+      askAnew();
+    } else if (silent) {
+      if (now - heard < SILENT_MS) goOn();
+      ask();
+    } else if (now - heard > (loading || uploads > 0 ? SLOW_MS : SILENT_MS)) {
+      goSilent();
+    } else {
+      ask();
+    }
+  }
+
+  // The network is gone, or the editor is in one long step that stops its server too. After such a
+  // step the answers come late on the same connection, and it goes on; otherwise a new one opens.
+  function goSilent() {
+    endFinger("");
+    heldKeys.clear();
+    silent = true;
+    status.textContent = T.WEB_RECONNECTING;
+    requestDraw();
+    replace(socket);
+  }
+
+  function goOn() {
+    silent = false;
+    status.textContent = "";
+    lastMods = "";
+    send({ t: "focus", f: false });  // the app releases every key and button
+    sendSize();
+    send({ t: "focus", f: document.hasFocus() });
+    requestDraw();
+  }
+
+  async function replace(old) {
+    do await pause(1000); while (socket === old && silent && !(await serverAnswers()));
+    // The late answers come at the same moment as this one, and "watch" looks for them every second.
+    await pause(2 * ASK_MS);
+    if (socket !== old || !silent) return;
+    // Closing takes long without a network: this connection is not waited for.
+    old.onopen = old.onmessage = old.onclose = null;
+    old.close();
+    disconnected(false, true);
+  }
+  setInterval(watch, ASK_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) askAnew(); });
 
   // Firefox delays each new WebSocket to a server that refused earlier ones, longer with every
   // refusal (up to a minute, kept across page reloads), so a socket opens only once a plain
-  // request has reached the server again. A proxy in front answers 502–504 while it is down.
+  // request has reached the server again.
   async function reconnect() {
-    for (;;) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      try {
-        const response = await fetch(new URL("favicon.png", location.href), { method: "HEAD", cache: "no-store" });
-        if (response.status < 502 || response.status > 504) break;
-      } catch {
-        // not reachable yet
-      }
-    }
+    do await pause(1000); while (!(await serverAnswers()));
     connect();
   }
 
   let lastMods = "";
 
+  // While nothing is drawn (see "webglcontextlost"), no input goes to the app: the user would act
+  // on what is not shown. What is held down is released first.
+  let blind = false;
+  canvas.addEventListener("webglcontextlost", () => {
+    endFinger("cancel");
+    heldKeys.clear();
+    send({ t: "mods", c: false, s: false, a: false, m: false });
+    send({ t: "focus", f: false });  // the app releases every key and button
+    blind = true;
+  });
+
   function send(event, always = false) {
     // A watching browser sends nothing but a request to take over.
     if (!controlling && !always) return;
+    if ((blind || silent) && event.t !== "upload") return;
     // Modifier states go out only when they change.
     if (event.t === "mods") {
       const state = `${event.c}${event.s}${event.a}${event.m}`;
@@ -391,7 +546,9 @@
 
   function flush() {
     flushScheduled = false;
-    if (socket && socket.readyState === WebSocket.OPEN && pending.length) socket.send(JSON.stringify(pending));
+    if (socket && socket.readyState === WebSocket.OPEN && pending.length) {
+      socket.send(JSON.stringify(serverTime === null ? pending : [{ t: "seen", at: serverTime }, ...pending]));
+    }
     pending = [];
   }
 
@@ -413,7 +570,7 @@
 
   function setZoom(z) {
     z = clampZoom(Math.round(z * 100) / 100);
-    if (z === zoom) return;
+    if (z === zoom || blind) return;
     zoom = z;
     try {
       localStorage.setItem("xknx-zoom", String(z));
@@ -450,6 +607,10 @@
       if (ev.build && pageBuild && ev.build !== pageBuild) location.reload();
       pageBuild = ev.build || pageBuild;
       Object.assign(T, ev.texts);
+    }
+    else if (ev.t === "alive") {
+      serverTime = ev.at;
+      loading = false;
     }
     else if (ev.t === "theme") applyTheme(ev);
     else if (ev.t === "control") onControl(ev);
@@ -612,6 +773,15 @@
   chooser.querySelector("button.close").addEventListener("click", () => { hideChooser(); keys.focus({ preventScroll: true }); });
 
   async function upload(files, target) {
+    uploads += 1;
+    try {
+      await sendFiles(files, target);
+    } finally {
+      uploads -= 1;
+    }
+  }
+
+  async function sendFiles(files, target) {
     const stored = [];
     for (const file of target.multi ? files : files.slice(0, 1)) {
       send({ t: "upload", id: target.id, state: "start", name: file.name });
@@ -639,7 +809,7 @@
   window.addEventListener("drop", (e) => {
     e.preventDefault();
     document.body.classList.remove("dragging");
-    if (controlling && uploadTarget && e.dataTransfer.files.length) upload([...e.dataTransfer.files], uploadTarget);
+    if (controlling && !blind && uploadTarget && e.dataTransfer.files.length) upload([...e.dataTransfer.files], uploadTarget);
   });
 
   // ---- input ---------------------------------------------------------------------------------

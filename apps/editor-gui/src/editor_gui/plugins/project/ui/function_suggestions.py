@@ -25,6 +25,7 @@ from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     dialog_room,
     end_dialog,
@@ -267,6 +268,9 @@ class FunctionSuggestions:
         current = self._searcher.update() and is_real
         # The id stays when the language changes.
         popup = f"{S.SUGGEST_FUNCTIONS_TITLE}###suggest_functions"
+        if closed_by_error(popup):
+            self._close()
+            return
         # Also again when the panel was not drawn for a while, which closes it in imgui.
         if not imgui.is_popup_open(popup):
             imgui.open_popup(popup)

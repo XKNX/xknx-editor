@@ -769,8 +769,11 @@ msgstr "Fjern applikationsprogram"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Dette fjerner applikationsprogrammet fra enheden på {address}. Enheden holder op med at fungere, indtil dens applikationsprogram downloades igen."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Dette fjerner applikationsprogrammet fra enheden på {address} og nulstiller derefter dens individuelle adresse til 15.15.255; til det skal dens programmeringsknap trykkes. Enheden holder op med at fungere, indtil den idriftsættes igen."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Dette fjerner applikationsprogrammet fra enheden på {address} og nulstiller derefter dens individuelle adresse til {unloaded}; til det skal dens programmeringsknap trykkes. Enheden holder op med at fungere, indtil den idriftsættes igen."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Denne enhed er en kobler: Gruppetelegrammer passerer muligvis ikke længere mellem linjerne, før den er programmeret igen."
 
 msgid "Overwrite Address"
 msgstr "Overskriv adresse"
@@ -1559,6 +1562,9 @@ msgstr "Indlæsningsstatus for tilknytningstabel"
 
 msgid "Group Object Table Load State"
 msgstr "Indlæsningsstatus for gruppeobjekttabel"
+
+msgid "Filter Table Load State"
+msgstr "Indlæsningsstatus for filtertabel"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Læsning af tabellerne mislykkedes: {error}"
@@ -5986,6 +5992,9 @@ msgstr "Ændringen blev ikke gemt: et andet program bruger projektfilen {path}. 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ændringen blev ikke gemt: der kunne ikke skrives til projektfilen {path}. Kontrollér disken, og prøv igen, eller gem projektet et andet sted med {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Projektfilen {path} kan ikke nås. Tilslut dens drev igen, og åbn derefter projektet igen."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ændringen blev ikke gemt: en anden editor har ændret projektet {path}, siden det blev åbnet her. Åbn projektet igen for at fortsætte med dets aktuelle tilstand."
 
@@ -6394,3 +6403,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} gruppeobjekt blev udeladt, da dets flag er låst."
 msgstr[1] "{count} gruppeobjekter blev udeladt, da deres flag er låst."
+
+msgid "Light from Group Objects…"
+msgstr "Opret lys ud fra gruppeobjekter…"
+
+msgid "Light from Group Objects"
+msgstr "Opret lys ud fra gruppeobjekter"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Vælg gruppeobjekterne for aktuatoren og trykknapperne. Nedenfor vises, hvad der oprettes."
+
+msgid "Add a group for the group addresses first."
+msgstr "Tilføj først en gruppe til gruppeadresserne."
+
+msgid "Group for New Addresses"
+msgstr "Gruppe til nye adresser"
+
+msgid "Name of the State Address"
+msgstr "Navn på statusadressen"
+
+msgid "Filter group objects…"
+msgstr "Filtrer gruppeobjekter…"
+
+msgid "Chosen Group Objects"
+msgstr "Valgte gruppeobjekter"
+
+msgid "No group object is chosen yet."
+msgstr "Der er endnu ikke valgt et gruppeobjekt."
+
+msgid "Used For"
+msgstr "Bruges til"
+
+msgid "Reason"
+msgstr "Begrundelse"
+
+msgid "(choose)"
+msgstr "(vælg)"
+
+msgid "New"
+msgstr "Ny"
+
+msgid "Already there"
+msgstr "Findes allerede"
+
+msgid "{address} (new link)"
+msgstr "{address} (ny forbindelse)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (allerede forbundet)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (sender på den fremover)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Projektet er blevet ændret. Kontrollér, hvad der oprettes, før du fortsætter."
+
+msgid "Switching"
+msgstr "Tænd/sluk"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Chosen by you"
+msgstr "Valgt af dig"
+
+msgid "Data type of a state"
+msgstr "Datatype for en status"
+
+msgid "Receives the command, on an actuator"
+msgstr "Modtager kommandoen (aktuator)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Melder status (aktuator)"
+
+msgid "Sends the command, on a push button"
+msgstr "Sender kommandoen (trykknap)"
+
+msgid "Shows the state, on a push button"
+msgstr "Viser status (trykknap)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Vælg, hvad det bruges til: flag og datatype viser ikke, om det er til tænd/sluk eller til status."
+
+msgid "Not a group object of one bit."
+msgstr "Ikke et gruppeobjekt på én bit."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Med disse flag kan det hverken sende eller modtage."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Flere gruppeadresser passer: vælg en."
+
+msgid "The group address is in a function already."
+msgstr "Gruppeadressen er allerede i en funktion."
+
+msgid "The project has a group address of this name already."
+msgstr "Projektet har allerede en gruppeadresse med dette navn."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Det sender nu på en anden gruppeadresse og ville derefter kun lytte på den, ikke sende."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Det forbliver også forbundet med andre gruppeadresser."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "En central gruppeadresse eller en, der styrer mange: bruges ikke til dette lys."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Gruppeadressens datatype passer ikke: bruges ikke til dette lys."
+
+msgid "Switching and state have the same group address."
+msgstr "Tænd/sluk og status har samme gruppeadresse."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Mere end ét gruppeobjekt ville melde status på samme gruppeadresse."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Andre gruppeobjekter er også forbundet med denne gruppeadresse: kontrollér, at det er adressen til status."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Dets datatype afviger fra gruppeadressens."
+
+msgid "No group object for switching is chosen."
+msgstr "Der er ikke valgt et gruppeobjekt til tænd/sluk."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Der er ikke valgt et gruppeobjekt, der modtager kommandoen, f.eks. på en aktuator."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Der er ikke valgt et gruppeobjekt, der sender kommandoen, f.eks. på en trykknap."
+
+msgid "No group object for the state is chosen."
+msgstr "Der er ikke valgt et gruppeobjekt til status."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Der er ikke valgt et gruppeobjekt, der melder status, f.eks. på en aktuator."
+
+msgid "{name} Status"
+msgstr "{name} status"

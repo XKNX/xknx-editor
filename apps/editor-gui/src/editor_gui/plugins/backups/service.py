@@ -22,7 +22,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from editor_gui import __version__, running_tasks
+from editor_gui import __version__, exit_notes, running_tasks
 from editor_gui.plugins.backups import settings as settings_store
 from editor_gui.plugins.backups.settings import BackupSettings
 from editor_gui.plugins.backups.store import (
@@ -76,10 +76,15 @@ class ProjectMeta:
 class BackupJob:
     """A backup task on the backup thread: ``step`` says what it does now and ``done`` of
     ``total`` how far it is; ``future`` ends with the backup made (None when none was due) or
-    the error. ``kind`` is the kind of the backup."""
+    the error. ``kind`` is the kind of the backup, ``project`` the file it is made of and
+    ``folder`` the backup folder."""
 
-    def __init__(self, kind: str) -> None:
+    def __init__(
+        self, kind: str, project: Path | None = None, folder: Path | None = None
+    ) -> None:
         self.kind = kind
+        self.project = project
+        self.folder = folder
         self.step = ""
         self.done = 0
         self.total = 0
@@ -120,6 +125,8 @@ class BackupService:
         self._idle.set()
         # Jobs that ended and were not taken by the UI yet (see take_finished).
         self._finished: list[BackupJob] = []
+        # The jobs asked for that have not ended.
+        self._unfinished: list[BackupJob] = []
         # The project being closed, when a backup is to be made of it (see _on_closing).
         self._closing: ProjectMeta | None = None
         # The copy of that project when another file is in the place of its own.
@@ -239,11 +246,17 @@ class BackupService:
             finished, self._finished = self._finished, []
         return finished
 
+    def unfinished(self) -> list[BackupJob]:
+        """The backups asked for that are still being made or wait for it."""
+        with self._lock:
+            return [job for job in self._unfinished if job.kind != "list"]
+
     def _submit(
         self, job: BackupJob, work: Callable[[BackupJob], Backup | None]
     ) -> BackupJob:
         with self._lock:
             self._pending += 1
+            self._unfinished.append(job)
             self._idle.clear()
             if self._thread is None:
                 self._thread = threading.Thread(
@@ -267,17 +280,33 @@ class BackupService:
                     backup = work(job)
                 job.future.set_result(backup)
             except Exception as e:
-                if not isinstance(e, BackupError):
-                    self._log.error("backup failed", error=f"{type(e).__name__}: {e}")
+                self._log_failed(job, e)
                 job.future.set_exception(e)
             finally:
                 self._current = None
                 with self._lock:
+                    self._unfinished.remove(job)
                     if job.kind != "list":
                         self._finished.append(job)
                     self._pending -= 1
                     if self._pending == 0:
                         self._idle.set()
+
+    def _log_failed(self, job: BackupJob, error: Exception) -> None:
+        """Log why ``job`` failed. The user reads it in a toast or a dialog of its own (but for a
+        list that could not be read)."""
+        reason = str(error)
+        if not isinstance(error, BackupError):
+            reason = f"{type(error).__name__}: {error}"
+        details: dict[str, object] = {}
+        if job.kind != "list":
+            details = {
+                "kind": job.kind,
+                "project": str(job.project),
+                "folder": str(job.folder),
+                "shown": True,
+            }
+        self._log.error("backup failed", error=reason, **details)
 
     def wait_idle(self, timeout: float | None = None) -> bool:
         """Wait until every backup asked for is written (at exit); False on a timeout."""
@@ -298,7 +327,7 @@ class BackupService:
         root = self.root
         copy = None if self._project.file_in_place else self._copy_open(meta)
         return self._submit(
-            BackupJob(kind),
+            BackupJob(kind, meta.source, root),
             lambda job: self._make_live(meta, root, kind, comment, job, copy),
         )
 
@@ -321,9 +350,14 @@ class BackupService:
                 raise BackupError(str(e)) from e
         return copy
 
-    def _failed(self, kind: str, error: BackupError) -> None:
-        """Report a backup that failed before it got to the backup thread."""
-        job = BackupJob(kind)
+    def _failed(self, kind: str, error: Exception, project: Path | None) -> None:
+        """Report a backup of ``project`` that failed before it got to the backup thread."""
+        folder: Path | None = None
+        # The default folder is in the data folder, which is made when it is missing.
+        with contextlib.suppress(OSError):
+            folder = self.root
+        job = BackupJob(kind, project, folder)
+        self._log_failed(job, error)
         job.future.set_exception(error)
         with self._lock:
             self._finished.append(job)
@@ -388,11 +422,6 @@ class BackupService:
         job.progress("check")(0, 0)
         problem = check_project_file(copy)
         if problem is not None:
-            self._log.error(
-                "the project file failed its check, no backup was made",
-                project=str(meta.source),
-                error=problem,
-            )
             raise BackupError(problem)
         folder = project_folder(root, meta.guid, meta.name)
         backup = write_backup(
@@ -401,6 +430,7 @@ class BackupService:
         self._log.info(
             "backup created", kind=kind, path=str(backup.path), size=backup.size
         )
+        exit_notes.settled(meta.source, backup=True)
         self._expire(root, meta.guid)
         self._listing_stale = True
         return backup
@@ -439,11 +469,8 @@ class BackupService:
                 # Nothing reads the project any more once it is closed.
                 self._closing_copy = self._copy_open(meta)
             self._closing = meta
-        except BackupError as e:
-            self._log.error("no backup on close", error=str(e))
-            self._failed(KIND_CLOSE, e)
         except Exception as e:
-            self._log.warning("no backup on close", error=f"{type(e).__name__}: {e}")
+            self._failed(KIND_CLOSE, e, self._project.path)
 
     def _on_closed(self, working: Path) -> None:
         """Write the backup of the closed project in the background, unless its newest backup
@@ -453,25 +480,30 @@ class BackupService:
         copy, self._closing_copy = self._closing_copy, None
         if meta is None:
             return
-        if copy is None:
-            copy = Path(tempfile.mkdtemp(prefix="xknx-backup-")) / "project.xknx"
-            try:
-                shutil.copyfile(working, copy)
-            except OSError as e:
-                shutil.rmtree(copy.parent, ignore_errors=True)
-                self._log.error("no backup on close", error=str(e))
-                return
-        root = self.root
+        folder = copy.parent if copy is not None else None
+        try:
+            root = self.root
+            if folder is None:
+                folder = Path(tempfile.mkdtemp(prefix="xknx-backup-"))
+                shutil.copyfile(working, folder / "project.xknx")
+        except OSError as e:
+            # The project closes all the same.
+            if folder is not None:
+                shutil.rmtree(folder, ignore_errors=True)
+            self._failed(KIND_CLOSE, BackupError(str(e)), meta.source)
+            return
+        copied = folder / "project.xknx"
 
         def work(job: BackupJob) -> Backup | None:
             try:
                 if self._unchanged(root, meta):
+                    exit_notes.settled(meta.source, backup=True)
                     return None
-                return self._write(meta, root, copy, KIND_CLOSE, "", job)
+                return self._write(meta, root, copied, KIND_CLOSE, "", job)
             finally:
-                shutil.rmtree(copy.parent, ignore_errors=True)
+                shutil.rmtree(copied.parent, ignore_errors=True)
 
-        self._submit(BackupJob(KIND_CLOSE), work)
+        self._submit(BackupJob(KIND_CLOSE, meta.source, root), work)
 
     def tick(self) -> None:
         """Called every frame: start an interval backup once one is due and the project changed
@@ -495,7 +527,7 @@ class BackupService:
             try:
                 self._create(meta, KIND_INTERVAL)
             except BackupError as e:
-                self._failed(KIND_INTERVAL, e)
+                self._failed(KIND_INTERVAL, e, meta.source)
             return
         in_place = self._project.file_in_place
         root, minutes = self.root, settings.interval_minutes
@@ -515,7 +547,7 @@ class BackupService:
                 return None
             return self._make_live(meta, root, KIND_INTERVAL, "", job, None)
 
-        self._submit(BackupJob(KIND_INTERVAL), work)
+        self._submit(BackupJob(KIND_INTERVAL, meta.source, root), work)
 
     def _opened_at(self) -> datetime:
         """When the open project was opened (first seen by :meth:`tick`)."""
@@ -554,9 +586,16 @@ class BackupService:
             password = password or self._project.project_password
             check_project_password(restored, password)
             if not self._unchanged(self.root, meta):
-                job = BackupJob(KIND_RESTORE)
-                copy = None if self._project.file_in_place else self._copy_open(meta)
-                self._make_live(meta, self.root, KIND_RESTORE, "", job, copy)
+                root = self.root
+                job = BackupJob(KIND_RESTORE, meta.source, root)
+                try:
+                    copy = (
+                        None if self._project.file_in_place else self._copy_open(meta)
+                    )
+                    self._make_live(meta, root, KIND_RESTORE, "", job, copy)
+                except Exception as e:
+                    self._log_failed(job, e)
+                    raise
             self._restoring = True
             try:
                 self._project.replace_with(restored, password)

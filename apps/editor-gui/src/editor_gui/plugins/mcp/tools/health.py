@@ -29,6 +29,7 @@ from editor_gui.plugins.mcp.tools.project import (
     _written_from_dict,  # pyright: ignore[reportPrivateUsage]
     require_group_address_id,
 )
+from editor_gui.runtime.wiring import use_health_senders
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -54,9 +55,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The checks as Health computes them: with Home Assistant's senders and what the
         Group Monitor saw."""
         health = HealthService(project)
-        if ctx.home_assistant is not None:
-            health.external_senders = ctx.home_assistant.senders
-        health.bus_writers = ctx.monitor.group_writers
+        use_health_senders(health, ctx.monitor, ctx.home_assistant)
         return health
 
     def _selected(

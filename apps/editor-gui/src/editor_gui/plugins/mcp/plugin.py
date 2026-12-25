@@ -145,7 +145,7 @@ class McpServerPlugin:
         self,
         api: PluginAPI,
         run_on_ui: Callable[..., Any],
-        connection_plugin: ConnectionPlugin,
+        connection_plugin: ConnectionPlugin | None,
         monitor: MonitorService,
         keyring: KeyringService,
         project_plugin: ProjectPlugin | None = None,

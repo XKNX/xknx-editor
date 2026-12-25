@@ -84,7 +84,9 @@ def _opening(monkeypatch: pytest.MonkeyPatch) -> tuple[SimpleNamespace, list[Any
     patch_app_global(monkeypatch, "others", list)
     stub = SimpleNamespace(
         _log=_Log(),
-        _project_service=SimpleNamespace(can_open=lambda _path: True),
+        _project_service=SimpleNamespace(
+            can_open=lambda _path: True, opened_file=lambda path: path
+        ),
         _open_xknx=lambda path, _report, password, *, consented: opened.append(
             (path, password, consented)
         ),

@@ -1162,6 +1162,12 @@ msgstr "Odpojené. Pripája sa znova…"
 msgid "Access denied. Please sign in again."
 msgstr "Prístup odmietnutý. Prihláste sa znova."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Prehliadač prestal zobrazovať editor. Ak sa sám neobnoví, načítajte stránku znova."
+
+msgid "Reload Page"
+msgstr "Znova načítať stránku"
+
 msgid "Upload from This Computer…"
 msgstr "Nahrať z tohto počítača…"
 
@@ -2014,6 +2020,9 @@ msgstr "Projekt sa ukladá automaticky pri každej zmene"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekt sa nepodarilo uložiť ako {path}: {error}. Zostáva otvorený na pôvodnom mieste."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Projekt sa nepodarilo vytvoriť ako {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Neuložené ako {path}: projekt bol medzitým zatvorený alebo bol otvorený iný."
 
@@ -2024,3 +2033,6 @@ msgstr "Neexportované do {path}: projekt bol medzitým zatvorený alebo bol otv
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá. Ak teraz program ukončíte, môže zostať svietiť a zariadenie môže prevziať ďalšiu pridelenú individuálnu adresu."
+
+msgid "Problems at the Last Exit"
+msgstr "Problémy pri poslednom ukončení"

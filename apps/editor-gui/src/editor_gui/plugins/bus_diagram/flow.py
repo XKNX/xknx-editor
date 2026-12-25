@@ -186,7 +186,7 @@ def device_group_objects(
     (``with_channels``; that needs the device's application). A device not evaluated before is
     released again afterwards."""
     from editor_gui.device import com_object_display_name
-    from editor_gui.widgets.parameter_widgets import com_object_channels
+    from editor_gui.device_channels import com_object_channels
 
     channels: dict[str, tuple[str, str, int]] = {}
     if with_channels:

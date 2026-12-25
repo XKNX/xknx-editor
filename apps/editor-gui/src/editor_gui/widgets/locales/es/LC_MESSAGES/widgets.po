@@ -426,3 +426,6 @@ msgstr "Objetos de grupo: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Los parámetros del dispositivo ocultan este objeto de grupo en este momento."
+
+msgid "“{task}” failed: {error}"
+msgstr "Error en «{task}»: {error}"

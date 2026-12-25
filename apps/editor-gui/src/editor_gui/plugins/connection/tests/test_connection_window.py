@@ -27,6 +27,7 @@ from xknx.knxip.error_code import ErrorCode
 from xknx.telegram import IndividualAddress
 
 from editor_gui import settings as app_settings
+from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.configured import ConfiguredConnection
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
@@ -279,10 +280,12 @@ def clicks(monkeypatch: pytest.MonkeyPatch) -> Iterator[Clicks]:
 @pytest.fixture
 async def network(monkeypatch: pytest.MonkeyPatch) -> _Network:
     network = _Network()
+    monkeypatch.setattr(controller, "search_usb_interfaces", network.search_usb)
     monkeypatch.setattr(plugin_module, "search_usb_interfaces", network.search_usb)
-    monkeypatch.setattr(plugin_module, "search_gateways", network.search)
-    monkeypatch.setattr(plugin_module, "scan_addresses", lambda: [])
+    monkeypatch.setattr(controller, "search_gateways", network.search)
+    monkeypatch.setattr(controller, "scan_addresses", lambda: [])
     monkeypatch.setattr(plugin_module, "request_description", network.describe)
+    monkeypatch.setattr(controller, "request_description", network.describe)
     monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", network.ip)
 
     class UsbLink(_Link):

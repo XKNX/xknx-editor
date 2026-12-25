@@ -248,6 +248,25 @@ def test_a_part_not_loaded_is_no_match(
     assert S.PREFLIGHT_NOT_LOADED in texts
 
 
+def test_a_coupler_whose_filter_table_is_not_loaded_is_no_match(
+    draw: Callable[[PreflightResultWindow], list[str]],
+) -> None:
+    window = PreflightResultWindow()
+
+    def shown(state: LoadState | None) -> list[str]:
+        report = PreflightReport((_SAME,), (), load_states=_loaded(FILTER_TABLE=state))
+        window.submit_result("1.1.0", "all", report)
+        return draw(window)
+
+    texts = shown(LoadState.LOADING)
+    assert S.PREFLIGHT_MATCH not in texts
+    assert S.PREFLIGHT_NOT_LOADED in texts
+    assert "Filter Table Load State: Loading" in texts
+    texts = shown(None)
+    assert S.PREFLIGHT_MATCH in texts
+    assert S.PREFLIGHT_NOT_LOADED not in texts
+
+
 def test_a_configured_difference_is_shown_next_to_a_part_not_loaded(
     draw: Callable[[PreflightResultWindow], list[str]],
 ) -> None:

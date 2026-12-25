@@ -20,8 +20,8 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.monitor import persistence
-from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import project_file
 from editor_gui.tests.app_patch import patch_app_global
 
 # pyright: reportPrivateUsage=false
@@ -32,7 +32,7 @@ def data_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     folder = tmp_path / "data"
     folder.mkdir()
     monkeypatch.setattr(settings, "config_dir", lambda: folder)
-    monkeypatch.setattr(service_module, "config_dir", lambda: folder)
+    monkeypatch.setattr(project_file, "config_dir", lambda: folder)
     monkeypatch.setattr(persistence, "config_dir", lambda: folder)
     return folder
 
@@ -102,7 +102,7 @@ def test_it_lies_in_the_data_folder_and_in_open_recent(
     cast(MagicMock, app._toasts.add).assert_called_once()
     # The building is not called after the file.
     assert [s.name for s in app._project_service.get_space_tree()] == [
-        service_module.S.PROJECT_DEFAULT_NAME
+        project_file.S.PROJECT_DEFAULT_NAME
     ]
 
 
@@ -234,14 +234,14 @@ def test_opening_it_again_keeps_it(
     path = _untitled(app)
     project = app._project_service
     closed, frame_done = threading.Event(), threading.Event()
-    real = service_module.release_long_lived
+    real = project_file.release_long_lived
 
     def pause() -> None:
         real()
         closed.set()
         assert frame_done.wait(10)
 
-    monkeypatch.setattr(service_module, "release_long_lived", pause)
+    monkeypatch.setattr(project_file, "release_long_lived", pause)
     worker = threading.Thread(target=lambda: project.open(path))
     worker.start()
     assert closed.wait(10)

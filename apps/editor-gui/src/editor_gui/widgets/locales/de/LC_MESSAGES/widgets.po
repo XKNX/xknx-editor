@@ -440,3 +440,6 @@ msgstr "Kommunikationsobjekte: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Die Parameter des Geräts blenden dieses Kommunikationsobjekt derzeit aus."
+
+msgid "“{task}” failed: {error}"
+msgstr "Fehler bei „{task}“: {error}"

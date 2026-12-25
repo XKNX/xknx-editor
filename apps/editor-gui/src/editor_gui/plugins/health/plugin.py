@@ -9,9 +9,9 @@ from editor_gui.plugins.health.ui import HealthPanel
 class HealthPlugin:
     name = "health"
 
-    def __init__(self, api: PluginAPI) -> None:
+    def __init__(self, api: PluginAPI, service: HealthService | None = None) -> None:
         self._api = api
-        self._service = HealthService(api.project)
+        self._service = service if service is not None else HealthService(api.project)
         self._service.may_follow = lambda: api.late_view("health")
         self._panel = HealthPanel(
             service=self._service,

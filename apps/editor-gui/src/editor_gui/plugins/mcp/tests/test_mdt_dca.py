@@ -67,7 +67,6 @@ async def test_default_library_import_and_read_from_device_share_service(tmp_pat
 async def test_recovered_symbols_snapshot_and_project_share_the_gui_service(tmp_path):
     import json
 
-    from editor_gui.plugins.recover.service import RecoverService
     from editor_gui.plugins.recover.tests.test_mdt_recover import _entry, _recovered
     from xknxeditor.vendor.mdt.symbols import recovered_symbol_entries
 
@@ -78,7 +77,7 @@ async def test_recovered_symbols_snapshot_and_project_share_the_gui_service(tmp_
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.import_knxproj(source, tmp_path / "mdt.xknx")
-    ctx.recover = RecoverService(ctx.api)
+    assert ctx.recover is not None
     device = project.devices[2]
     profile = project.mdt_dca_profile(device)
     symbols = project.mdt_symbol_payload(device.node_id, include_defaults=True)

@@ -49,7 +49,10 @@ def test_a_failed_new_project_keeps_the_file_and_the_open_project(
         if step == "create":
             patch.setattr("xknxeditor.proj.core.service.seed_new_project", full)
         else:
-            patch.setattr("editor_gui.plugins.project.service.os.replace", full)
+            patch.setattr(
+                "editor_gui.plugins.project.service_mixins.project_file.os.replace",
+                full,
+            )
         with pytest.raises(OSError, match="No space left"):
             proj.new(old)
     assert sorted(p.name for p in tmp_path.glob("*.xknx*")) == [
@@ -57,8 +60,8 @@ def test_a_failed_new_project_keeps_the_file_and_the_open_project(
         "current.xknx",
         "old.xknx",
     ]
-    if step == "create":
-        assert proj.path == current
+    # The project open before is open again.
+    assert proj.path == current
     proj.open(old)
     assert [g.address for g in proj.group_addresses] == ["1/2/3"]
 
@@ -118,3 +121,23 @@ def test_download_session_continues_only_through_save_as(tmp_path: Path) -> None
     proj.open(original)
     assert proj.download_generation != reopened
     proj.close()
+
+
+def test_a_dot_in_the_name_is_no_extension(tmp_path: Path) -> None:
+    proj = _project(tmp_path)
+    proj.new(tmp_path / "Haus 2.0")
+    assert proj.path == tmp_path / "Haus 2.0.xknx"
+    proj.create_group_address(address="1/2/3", name="Licht")
+    assert proj.save_as(tmp_path / "Haus 3.0") == tmp_path / "Haus 3.0.xknx"
+    proj.export_ga_export(tmp_path / "GA 1.0")
+    proj.export_ga_csv(tmp_path / "GA 1.0", layout="3/1", separator=";", header=False)
+    proj.import_ga_export(tmp_path / "GA 1.0.xml", tmp_path / "Haus 4.0")
+    assert proj.path == tmp_path / "Haus 4.0.xknx"
+    assert [g.address for g in proj.group_addresses] == ["1/2/3"]
+    assert sorted(p.name for p in tmp_path.iterdir() if "." in p.stem) == [
+        "GA 1.0.csv",
+        "GA 1.0.xml",
+        "Haus 2.0.xknx",
+        "Haus 3.0.xknx",
+        "Haus 4.0.xknx",
+    ]

@@ -3,11 +3,18 @@
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
+from typing import cast
 
 import pytest
 
 from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.plugins.logger.service import LogService
+from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.tests.app_patch import patch_app_global
+from editor_gui.widgets.toasts import log_toast
+from xknxeditor.prod import MasterData
+from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 
 def _drain_once_requested(executor: MainThreadExecutor) -> None:
@@ -109,9 +116,9 @@ def test_a_burst_yields_between_requests_and_wakes_the_next_frame(
         ran.append(index)
         now += 0.003
 
-    first = executor.submit(lambda: work(1))
-    second = executor.submit(lambda: work(2))
-    third = executor.submit(lambda: work(3))
+    first = executor.request(lambda: work(1))
+    second = executor.request(lambda: work(2))
+    third = executor.request(lambda: work(3))
     wake.clear()
     executor.drain()
     assert ran == [1, 2]
@@ -140,8 +147,8 @@ def test_a_slow_request_can_submit_more_work_without_starving_rendering(
         executor.submit(lambda: ran.append("nested"))
         raise ValueError("failed")
 
-    first = executor.submit(slow)
-    canceled = executor.submit(lambda: ran.append("canceled"))
+    first = executor.request(slow)
+    canceled = executor.request(lambda: ran.append("canceled"))
     executor.submit(lambda: ran.append("next"))
     executor.drain()
     assert isinstance(first.exception(timeout=0), ValueError)
@@ -182,3 +189,85 @@ def test_desktop_keeps_drawing_at_the_active_rate_while_requests_wait(
     assert rate() == idling.fps_max > idle
     executor.drain()
     assert rate() == idle
+
+
+def _fails() -> None:
+    raise RuntimeError("broken")
+
+
+def test_an_error_nobody_waits_for_is_logged_and_shown_once() -> None:
+    log = LogService()
+    executor = MainThreadExecutor()
+    ran: list[int] = []
+    executor.submit(_fails)
+    executor.submit(lambda: ran.append(1))
+    while executor.pending:
+        executor.drain()
+    assert ran == [1]
+    (record,) = log.get_records()
+    assert record.level == "error" and "in _fails" in record.traceback
+    assert (
+        log_toast(record.level, record.plugin, record.event, record.payload)
+        == "[app] background work failed: RuntimeError: broken"
+    )
+
+
+def test_an_error_the_caller_waits_for_is_told_only_to_the_caller() -> None:
+    log = LogService()
+    executor = MainThreadExecutor()
+    thread = threading.Thread(target=_drain_once_requested, args=(executor,))
+    thread.start()
+    with pytest.raises(RuntimeError, match="broken"):
+        executor.run(_fails, timeout=5)
+    thread.join()
+    future = executor.request(_fails)
+    executor.drain()
+    assert isinstance(future.exception(timeout=0), RuntimeError)
+    assert log.get_records() == []
+
+
+def test_a_change_that_is_not_saved_is_told_in_plain_words() -> None:
+    log = LogService()
+    told: list[ProjectWriteError] = []
+    error = ProjectWriteError(WriteProblem.FULL, "The disk is full.")
+
+    def refused() -> None:
+        raise error
+
+    executor = MainThreadExecutor(not_saved=told.append)
+    executor.submit(refused)
+    executor.submit(_fails)
+    while executor.pending:
+        executor.drain()
+    assert told == [error]
+    # Only the other error is one of the app.
+    assert [record.payload["error"] for record in log.get_records()] == [
+        "RuntimeError: broken"
+    ]
+    # Without a window, the log tells it.
+    headless = MainThreadExecutor()
+    headless.submit(refused)
+    headless.drain()
+    assert "The disk is full." in log.get_records()[-1].payload["error"]
+
+
+def test_the_editor_tells_a_change_that_is_not_saved_the_same_way_everywhere(
+    tmp_path: Path,
+) -> None:
+    told: list[ProjectWriteError] = []
+    error = ProjectWriteError(WriteProblem.FULL, "The disk is full.")
+
+    def refused() -> None:
+        raise error
+
+    runtime = build_runtime(
+        tmp_path / "catalog.xknxcatalog",
+        RuntimeHooks(not_saved=told.append),
+        master=cast(MasterData, object()),
+    )
+    runtime.executor.submit(refused)
+    runtime.executor.drain()
+    assert told == [error]
+    assert runtime.api.not_saved is not None
+    runtime.api.not_saved(error)
+    assert told == [error, error]

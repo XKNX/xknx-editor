@@ -10,6 +10,7 @@ schedules onto the KNX event loop thread-safely and returns a ``concurrent.futur
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import functools
 import inspect
@@ -35,6 +36,10 @@ if TYPE_CHECKING:
 
     from editor_gui.plugins.backups.service import BackupService
     from editor_gui.plugins.base import Logger, PluginAPI
+    from editor_gui.plugins.connection.controller import (
+        ConnectionController,
+        ConnectionSession,
+    )
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
@@ -151,11 +156,11 @@ class McpContext:
     run_on_ui: Callable[
         ..., Any
     ]  # run_on_ui(fn: Callable[[], T], *, timeout: float = ...) -> T
-    connection_plugin: ConnectionPlugin
+    connection_plugin: ConnectionPlugin | None
     monitor: MonitorService
     keyring: KeyringService
     log: Logger
-    # The project plugin, for the actions it composes (the Tools window, bulk group addresses);
+    # The project plugin, for plug-in controls and buttons;
     # None where no GUI runs them (tests).
     project_plugin: ProjectPlugin | None = None
     # The backups of the open project; None where no GUI runs them (tests).
@@ -168,6 +173,30 @@ class McpContext:
     home_assistant: HomeAssistantService | None = None
     # How clients discover tools: "all", "search" or "catalog" (the setting Tool Discovery).
     tool_discovery: Callable[[], str] = _all_tools
+
+    # In-memory connection state for tests without a connection plugin.
+    connection_session: ConnectionSession | None = None
+
+    @property
+    def connection(self) -> ConnectionController:
+        """The live controller, or an in-memory session when running without a panel."""
+        if self.connection_plugin is not None:
+            return self.connection_plugin.controller
+        if self.connection_session is None:
+            from editor_gui.plugins.connection.controller import ConnectionSession
+
+            try:
+                loop = asyncio.get_running_loop()
+            except RuntimeError:
+                loop = None
+            self.connection_session = ConnectionSession(self.api, loop=loop)
+        return self.connection_session.controller
+
+    def require_connection_plugin(self) -> ConnectionPlugin:
+        """Return the plugin for operations that need a live editor connection."""
+        if self.connection_plugin is None:
+            raise ToolError("Opening or changing a live connection requires the editor")
+        return self.connection_plugin
 
     def run_locked(self, fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         """Run ``fn`` on the UI thread while holding the shared project/catalog lock non-blocking.

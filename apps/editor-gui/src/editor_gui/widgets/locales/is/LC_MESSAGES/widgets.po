@@ -430,3 +430,6 @@ msgstr "Samskiptahlutir: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Færibreytur tækisins fela þennan samskiptahlut eins og er."
+
+msgid "“{task}” failed: {error}"
+msgstr "Villa í aðgerðinni „{task}“: {error}"

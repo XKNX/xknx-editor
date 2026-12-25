@@ -340,10 +340,9 @@ class FrameMixin(Declared):
             imgui.same_line()
         imgui.text_disabled(fps)
 
-    def release_unused_parameters(self) -> None:
-        """Release the evaluated parameters no panel or tool used in the last frame, outside the
-        selection (once per frame, before it starts; see Settings > General > Memory Use)."""
-        self._project_service.release_unused_dynamic_ui()
+    def begin_frame(self) -> None:
+        """Start the services before drawing, releasing parameters unused in the last frame."""
+        self._frame_work.begin()
 
     def note_input(self) -> None:
         """Note the time when the last frame had input: the mouse moved, scrolled or held, a key
@@ -378,10 +377,7 @@ class FrameMixin(Declared):
         self._handle_editor_requests()
         self._drop_unchanged_untitled()
         self._settle_tab_order()
-        self._project_service.take_rechecked_devices()
-        self._project_service.take_calculated_values()
-        self._project_service.take_product_data()
-        self._project_service.load_applications_ahead()
+        self._frame_work.project()
         self._restore_hidden_tabs()
         self._sync_device_section()
         self._sync_project_log()
@@ -454,6 +450,7 @@ class FrameMixin(Declared):
         self._render_copy_conflict_modal()
         self._render_vd_password_modal()
         self._render_running_editors_modal()
+        self._render_exit_notes_modal()
         self._render_project_elsewhere_modal()
         self._render_new_password_modal()
         self._render_network_consent_modal()
@@ -480,6 +477,7 @@ class FrameMixin(Declared):
         self._render_compact_result_modal()
         self._render_knxprod_result_modal()
         self._keyring_plugin.render_window()
+        self._frame_work.backups()
         self._backups_plugin.render_window()
         self._home_assistant_plugin.render_window()
         # The Signing Key dialog asked for from Settings or the command palette.
@@ -488,7 +486,8 @@ class FrameMixin(Declared):
         self._render_signing_key_modal()
         self._connection_plugin.render_window()
         self._render_welcome()
-        self._tick_runtime()
+        self._frame_work.operations()
+        self._keep_awake.hold(self._operations_pending())
         if self._project_plugin.take_operations_focus():
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(
                 f"{_DOCK_LABELS['operations']()}###operations"

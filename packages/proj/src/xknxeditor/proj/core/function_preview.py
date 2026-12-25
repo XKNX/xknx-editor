@@ -50,6 +50,23 @@ class ChosenObject:
 
 
 @dataclass(frozen=True, slots=True)
+class FunctionRequest:
+    """What the function is to be made of. Its name is also that of a new group address for the
+    command, ``state_name`` that of one for the state ("": from the name)."""
+
+    function_type: str
+    name: str
+    chosen: tuple[ChosenObject, ...]
+    space_id: int
+    # The group new group addresses go into.
+    group_range_id: int
+    state_name: str = ""
+    # The group address (its id) to take for a role where several fit. One that does not is
+    # ignored.
+    addresses: tuple[tuple[str, int], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class KnownAddress:
     """A group address of the project one of the objects is linked with."""
 
@@ -71,8 +88,8 @@ class KnownAddress:
 
 @dataclass(frozen=True, slots=True)
 class PlannedAddress:
-    """The group address of a role. ``open`` when several fit (``candidates``, their ids);
-    ``address`` is None then, and for a new one when none is free."""
+    """The group address of a role. ``open`` when several fit and none was chosen; ``address`` is
+    None then, and for a new one when none is free."""
 
     role: str
     origin: Literal["new", "reused", "open"]
@@ -82,17 +99,33 @@ class PlannedAddress:
     datapoint_type: str | None
     # A reused one has no datapoint type yet and would get this one.
     sets_datapoint_type: bool = False
+    # Those that fit, by id, when there are several.
     candidates: tuple[int, ...] = ()
     # The address as the project prints it.
     text: str = field(default="", compare=False)
 
 
+# Why an object has its role, or none (the last three).
+type Why = Literal[
+    "caller",
+    "state_type",
+    "actuator_command",
+    "actuator_state",
+    "sends_command",
+    "shows_state",
+    "unclear_role",
+    "wrong_type",
+    "no_direction",
+]
+
+
 @dataclass(frozen=True, slots=True)
 class PlannedObject:
-    """A chosen object with its role, None when that is not clear, and why."""
+    """A chosen object with its role, None when that is not clear, and why, also in words."""
 
     com_object_id: int
     role: str | None
+    why: Why
     reason: str
 
 
@@ -125,16 +158,12 @@ class PreviewPoint:
 class FunctionPreview:
     """The function with all that is needed to make it exactly as shown."""
 
-    function_type: str
-    name: str
+    request: FunctionRequest
     addresses: tuple[PlannedAddress, ...]
     objects: tuple[PlannedObject, ...]
     links: tuple[PlannedLink, ...]
     points: tuple[PreviewPoint, ...]
-    space_id: int | None = None
     space_name: str = ""
-    # The group new group addresses go into.
-    group_range_id: int | None = None
 
     @property
     def can_apply(self) -> bool:
@@ -174,11 +203,11 @@ def _fits(obj: LinkedObject, size: str) -> bool:
 
 def _role(
     number: int, objects: Mapping[int, LinkedObject], chosen: Iterable[int]
-) -> tuple[str | None, str]:
+) -> tuple[str | None, Why, str]:
     """The role of the object ``number`` of a switchable light and why, None when not clear."""
     obj = objects[number]
     if None in (obj.communication, obj.read, obj.write, obj.transmit):
-        return None, "its flags are not known"
+        return None, "unclear_role", "its flags are not known"
     typed = (
         f"its datapoint type is {_type_text(obj.datapoint_type)}"
         if parse_dpt(obj.datapoint_type)
@@ -186,11 +215,19 @@ def _role(
     )
     if is_switch_state(obj):
         if obj.sends and obj.write:
-            return None, f"{typed}, that of a state, but it both sends and listens"
+            return (
+                None,
+                "unclear_role",
+                f"{typed}, that of a state, but it both sends and listens",
+            )
         does = "sends" if obj.sends else "only listens"
-        return _STATE, f"{typed}, that of a state, and it {does}"
+        return _STATE, "state_type", f"{typed}, that of a state, and it {does}"
     if not is_switch(obj):
-        return None, f"{typed}, not that of switching (1.001) or a state (1.011)"
+        return (
+            None,
+            "unclear_role",
+            f"{typed}, not that of switching (1.001) or a state (1.011)",
+        )
     channel = [
         i
         for i, other in objects.items()
@@ -203,30 +240,46 @@ def _role(
         wanted = {channel.index(i) for i in chosen if i in channel}
         role = actuator_roles(members, wanted).get(channel.index(number))
     if role == _COMMAND:
-        return role, f"{typed} and it only listens, first on the channel of an actuator"
+        return (
+            role,
+            "actuator_command",
+            f"{typed} and it only listens, first on the channel of an actuator",
+        )
     if role == _STATE:
         reads = "can be read" if obj.read else "does not listen"
-        return role, f"{typed}, it sends and {reads}, on the channel of an actuator"
+        return (
+            role,
+            "actuator_state",
+            f"{typed}, it sends and {reads}, on the channel of an actuator",
+        )
     if sends_switch(obj, members):
         also = (
             "another object of its channel shows the state"
             if obj.write
             else "cannot be read, as a push button does"
         )
-        return _COMMAND, f"{typed}, it sends and {also}"
+        return _COMMAND, "sends_command", f"{typed}, it sends and {also}"
     if shows_state(obj, members):
-        return _STATE, f"{typed} and it only listens, on the channel of a push button"
+        return (
+            _STATE,
+            "shows_state",
+            f"{typed} and it only listens, on the channel of a push button",
+        )
     does = (
         "sends and can be read"
         if obj.sends and obj.read
         else ("sends" if obj.sends else "only listens")
     )
-    return None, f"{typed} and it {does}, which fits a command and a state"
+    return (
+        None,
+        "unclear_role",
+        f"{typed} and it {does}, which fits a command and a state",
+    )
 
 
-def default_state_name(name: str) -> str:
-    """The name of the group address for the state of the light ``name``."""
-    return f"{name} Status"
+def new_state_name(request: FunctionRequest) -> str:
+    """The name of a new group address for the state."""
+    return request.state_name.strip() or f"{request.name.strip()} Status"
 
 
 class _Preview:
@@ -234,7 +287,7 @@ class _Preview:
 
     def __init__(
         self,
-        chosen: Sequence[ChosenObject],
+        request: FunctionRequest,
         objects: Mapping[int, LinkedObject],
         addresses: Mapping[int, KnownAddress],
         sizes: Mapping[int, str],
@@ -244,14 +297,15 @@ class _Preview:
             for number, obj in objects.items()
         }
         self.known = addresses
+        self.use = dict(request.addresses)
         self.points: list[PreviewPoint] = []
         self.roles: dict[int, str | None] = {}
-        self.reasons: dict[int, str] = {}
+        self.reasons: dict[int, tuple[Why, str]] = {}
         # The group addresses that switch the light, once they are known.
         self._commands: set[int] = set()
         self._central: dict[int, list[int]] = {}
         self._other_type: dict[int, list[int]] = {}
-        self._find_roles(chosen, sizes)
+        self._find_roles(request.chosen, sizes)
 
     def point(
         self,
@@ -289,16 +343,24 @@ class _Preview:
         for wanted in chosen:
             number = wanted.com_object_id
             if number in wrong:
-                role, reason = None, f"it has {wrong[number]}, not one bit"
+                role, why, reason = (
+                    None,
+                    "wrong_type",
+                    f"it has {wrong[number]}, not one bit",
+                )
             elif number in idle:
-                role, reason = None, "its flags let it neither send nor listen"
+                role, why, reason = (
+                    None,
+                    "no_direction",
+                    "its flags let it neither send nor listen",
+                )
             elif wanted.role is not None:
-                role, reason = wanted.role, "the caller says so"
+                role, why, reason = wanted.role, "caller", "the caller says so"
             else:
-                role, reason = _role(number, self.objects, usable)
+                role, why, reason = _role(number, self.objects, usable)
                 if role is None:
                     unclear.append(number)
-            self.roles[number], self.reasons[number] = role, reason
+            self.roles[number], self.reasons[number] = role, (why, reason)
         if wrong:
             self.point(
                 "wrong_type",
@@ -394,6 +456,9 @@ class _Preview:
             own = self.objects[tell[0]].datapoint_type
             if parse_dpt(own) == (1, 11):
                 dpt = own or dpt
+        candidates = tuple(fitting) if len(fitting) > 1 else ()
+        if self.use.get(role) in candidates:
+            fitting = [self.use[role]]
         if len(fitting) > 1:
             self.point(
                 "several_addresses",
@@ -403,7 +468,7 @@ class _Preview:
                 addresses=fitting,
             )
             return PlannedAddress(
-                role, "open", None, None, "", dpt, candidates=tuple(fitting)
+                role, "open", None, None, "", dpt, candidates=candidates
             )
         if fitting:
             known = self.known[fitting[0]]
@@ -422,6 +487,7 @@ class _Preview:
                 known.name,
                 known.datapoint_type or dpt,
                 sets_datapoint_type=not known.datapoint_type,
+                candidates=candidates,
             )
         if same := taken_names.get(name):
             self.point(
@@ -447,6 +513,7 @@ class _Preview:
         }
         links: list[PlannedLink] = []
         moved: dict[int, int] = {}
+        asked = True
         others: dict[int, list[int]] = {}
         for address in planned:
             if address.address is None:
@@ -460,6 +527,8 @@ class _Preview:
                 replaced = sender if sends and sender not in (None, ga) else None
                 if replaced is not None:
                     moved[number] = replaced
+                    # Choosing the address says that it does.
+                    asked &= bool(address.candidates)
                 if ga in linked and replaced is None:
                     links.append(
                         PlannedLink(number, address.role, "keep", is_sending=linked[ga])
@@ -495,8 +564,8 @@ class _Preview:
         if moved:
             self.point(
                 "sends_elsewhere",
-                "The object sends on another group address, and would not any more",
-                blocking=True,
+                "The object sends on another group address now. It would only listen to it then",
+                blocking=not asked,
                 objects=moved,
                 addresses=dict.fromkeys(moved.values()),
             )
@@ -610,10 +679,7 @@ class _Preview:
 
 
 def preview_function(
-    function_type: str,
-    name: str,
-    state_name: str,
-    chosen: Sequence[ChosenObject],
+    request: FunctionRequest,
     objects: Mapping[int, LinkedObject],
     addresses: Mapping[int, KnownAddress],
     free: Iterable[int],
@@ -621,15 +687,16 @@ def preview_function(
     sizes: Mapping[int, str] | None = None,
     taken_names: Mapping[str, tuple[int, ...]] | None = None,
 ) -> FunctionPreview:
-    """The function ``name`` of ``function_type`` for the ``chosen`` group objects. ``objects`` are
-    all of their devices, by id: those of the same channel tell what one is for. ``addresses`` are
+    """What the function of ``request`` would be. ``objects`` are all group objects of the devices
+    of the chosen ones, by id: those of the same channel tell what one is for. ``addresses`` are
     the group addresses the chosen ones are linked with, by id; ``free`` those a new one can get,
     in their order. ``sizes`` are the sizes of the objects ("1 Bit") and ``taken_names`` the ids of
     the group addresses with a name. Raises ``ValueError`` for a type that cannot be previewed,
     without a name or objects, for one chosen twice and for a role the type does not have."""
+    function_type, chosen = request.function_type, request.chosen
     if function_type != FT_SWITCH:
         raise ValueError(f"A function of type {function_type} cannot be previewed yet")
-    name = name.strip()
+    name = request.name.strip()
     if not name:
         raise ValueError("The function needs a name")
     if not chosen:
@@ -643,8 +710,8 @@ def preview_function(
             raise ValueError(
                 f"A function of type {function_type} has no role {wanted.role!r}"
             )
-    found = _Preview(chosen, objects, addresses, sizes or {})
-    names = {_COMMAND: name, _STATE: state_name.strip() or default_state_name(name)}
+    found = _Preview(request, objects, addresses, sizes or {})
+    names = {_COMMAND: name, _STATE: new_state_name(request)}
     left = list(free)
     planned = [
         found.address(role, names[role], dpt, left, taken_names or {})
@@ -654,11 +721,10 @@ def preview_function(
     links = found.links(planned)
     found.notes(planned, links)
     return FunctionPreview(
-        function_type,
-        name,
+        request,
         tuple(planned),
         tuple(
-            PlannedObject(number, role, found.reasons[number])
+            PlannedObject(number, role, *found.reasons[number])
             for number, role in found.roles.items()
         ),
         tuple(links),

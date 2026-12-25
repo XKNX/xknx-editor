@@ -13,10 +13,11 @@ if TYPE_CHECKING:
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
     from editor_gui.concurrency import MainThreadExecutor
     from editor_gui.dock_proportions import SectionProportions
+    from editor_gui.exit_notes import ExitNote
     from editor_gui.instances import Instance, Registry
     from editor_gui.keep_awake import KeepAwake
     from editor_gui.late_views import LateViews
-    from editor_gui.master_data import MasterDataInfo, MasterDataLoader
+    from editor_gui.master_data import MasterDataInfo
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.base import Logger, PanelDefinition
     from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.recover.plugin import RecoverPlugin
     from editor_gui.plugins.signing.plugin import SigningPlugin
     from editor_gui.portal_save import PortalSaveDialog
+    from editor_gui.runtime import FrameWork, Runtime
     from editor_gui.settings_model import SettingsPage
     from editor_gui.settings_window import SettingsWindow
     from editor_gui.theme import ThemeWindow
@@ -86,6 +88,7 @@ class Declared:
         _ets_is5: bool
         _ets_result: str | None
         _ets_result_requested: bool
+        _exit_notes: list[ExitNote]
         _exit_requested: bool
         _export_failure: tuple[str, str, bool] | None
         _export_failure_requested: bool
@@ -156,7 +159,8 @@ class Declared:
         _manufacturer_hidden: bool
         _manufacturer_tabs: list[str]
         _master_info: MasterDataInfo | None
-        _master_loader: MasterDataLoader | None
+        _runtime: Runtime
+        _frame_work: FrameWork
         _mcp_discovery: str
         _mcp_error: str | None
         _mcp_host: str
@@ -222,6 +226,7 @@ class Declared:
         _progress_started_at: float
         _progress_text: str
         _project_log_hidden: bool
+        _open_after_exit_notes: Callable[[], None] | None
         _project_plugin: ProjectPlugin
         _project_service: ProjectService
         _projectstore_confirm: tuple[Path, str, int] | None
@@ -259,6 +264,7 @@ class Declared:
         _title_name: str
         _toast_seen_ts: float
         _toasts: Toasts
+        _unreachable_told: tuple[str, float] | None
         _ui_executor: MainThreadExecutor
         _update_check_error: str
         _update_check_open_requested: bool
@@ -359,7 +365,6 @@ class Declared:
             action: Callable[[], None],
             *,
             save_in_place_ok: bool = False,
-            default_suffix: str | None = None,
             confirmed: bool = False,
         ) -> None: ...
         @staticmethod
@@ -397,6 +402,7 @@ class Declared:
         def _render_compact_result_modal(self) -> None: ...
         def _render_copy_conflict_modal(self) -> None: ...
         def _render_ets_result_modal(self) -> None: ...
+        def _render_exit_notes_modal(self) -> None: ...
         def _render_export_failure_modal(self) -> None: ...
         def _render_export_summary_modal(self) -> None: ...
         def _render_file_dialog_error_modal(self) -> None: ...
@@ -473,7 +479,6 @@ class Declared:
         def _switch_product_language(self, code: str) -> None: ...
         def _sync_device_section(self) -> None: ...
         def _sync_project_log(self) -> None: ...
-        def _tick_runtime(self) -> None: ...
         def _toggle_bottom_expanded(self) -> None: ...
         def _ui_busy(self) -> bool: ...
         def _undo(self) -> None: ...

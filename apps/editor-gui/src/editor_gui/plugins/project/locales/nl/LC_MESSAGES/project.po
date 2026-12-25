@@ -697,6 +697,9 @@ msgstr "Laadstatus associatietabel"
 msgid "Group Object Table Load State"
 msgstr "Laadstatus groepsobjecttabel"
 
+msgid "Filter Table Load State"
+msgstr "Laadstatus filtertabel"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Lezen van de tabellen mislukt: {error}"
 
@@ -2043,8 +2046,11 @@ msgstr "Applicatieprogramma ontladen"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen. Het apparaat werkt pas weer als het applicatieprogramma opnieuw is gedownload."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar 15.15.255; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar {unloaded}; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Dit apparaat is een koppelaar: mogelijk gaan er geen groepstelegrammen meer tussen de lijnen door totdat het opnieuw is geprogrammeerd."
 
 msgid "Overwrite Address"
 msgstr "Adres overschrijven"
@@ -6020,6 +6026,9 @@ msgstr "De wijziging is niet opgeslagen: een ander programma gebruikt het projec
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {path} worden geschreven. Controleer de schijf en probeer het opnieuw, of sla het project ergens anders op met {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Het projectbestand {path} is niet bereikbaar. Sluit het station ervan weer aan en open het project daarna opnieuw."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "De wijziging is niet opgeslagen: een andere editor heeft het project {path} gewijzigd sinds het hier is geopend. Open het project opnieuw om met de huidige stand verder te gaan."
 
@@ -6428,3 +6437,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} groepsobject is overgeslagen, omdat de vlag vergrendeld is."
 msgstr[1] "{count} groepsobjecten zijn overgeslagen, omdat hun vlag vergrendeld is."
+
+msgid "Light from Group Objects…"
+msgstr "Lamp aanmaken uit groepsobjecten…"
+
+msgid "Light from Group Objects"
+msgstr "Lamp aanmaken uit groepsobjecten"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Kies de groepsobjecten van de actor en de drukknoppen. Hieronder ziet u wat er wordt aangemaakt."
+
+msgid "Add a group for the group addresses first."
+msgstr "Voeg eerst een groep voor de groepsadressen toe."
+
+msgid "Group for New Addresses"
+msgstr "Groep voor nieuwe adressen"
+
+msgid "Name of the State Address"
+msgstr "Naam van het statusadres"
+
+msgid "Filter group objects…"
+msgstr "Groepsobjecten filteren…"
+
+msgid "Chosen Group Objects"
+msgstr "Gekozen groepsobjecten"
+
+msgid "No group object is chosen yet."
+msgstr "Er is nog geen groepsobject gekozen."
+
+msgid "Used For"
+msgstr "Gebruikt voor"
+
+msgid "Reason"
+msgstr "Reden"
+
+msgid "(choose)"
+msgstr "(kiezen)"
+
+msgid "New"
+msgstr "Nieuw"
+
+msgid "Already there"
+msgstr "Al aanwezig"
+
+msgid "{address} (new link)"
+msgstr "{address} (nieuwe koppeling)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (al gekoppeld)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (zendt hier voortaan op)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Het project is gewijzigd. Controleer wat er wordt aangemaakt voordat u doorgaat."
+
+msgid "Switching"
+msgstr "Schakelen"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Chosen by you"
+msgstr "Door u gekozen"
+
+msgid "Data type of a state"
+msgstr "Datatype van een status"
+
+msgid "Receives the command, on an actuator"
+msgstr "Ontvangt de opdracht (actor)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Meldt de status (actor)"
+
+msgid "Sends the command, on a push button"
+msgstr "Zendt de opdracht (drukknop)"
+
+msgid "Shows the state, on a push button"
+msgstr "Toont de status (drukknop)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Kies waarvoor het wordt gebruikt: uit vlaggen en datatype blijkt niet of het voor schakelen of voor de status is."
+
+msgid "Not a group object of one bit."
+msgstr "Geen groepsobject van één bit."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Met deze vlaggen kan het zenden noch ontvangen."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Meerdere groepsadressen passen: kies er een."
+
+msgid "The group address is in a function already."
+msgstr "Het groepsadres zit al in een functie."
+
+msgid "The project has a group address of this name already."
+msgstr "Het project heeft al een groepsadres met deze naam."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Het zendt nu op een ander groepsadres en zou naar dat adres dan alleen nog luisteren."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Het blijft ook aan andere groepsadressen gekoppeld."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Een centraal groepsadres of een dat veel tegelijk schakelt: niet gebruikt voor deze lamp."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Het datatype van het groepsadres past niet: niet gebruikt voor deze lamp."
+
+msgid "Switching and state have the same group address."
+msgstr "Schakelen en status hebben hetzelfde groepsadres."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Meer dan één groepsobject zou de status op hetzelfde groepsadres melden."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Aan dit groepsadres zijn ook andere groepsobjecten gekoppeld: controleer of dit het adres voor de status is."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Het datatype wijkt af van dat van het groepsadres."
+
+msgid "No group object for switching is chosen."
+msgstr "Er is geen groepsobject voor schakelen gekozen."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Er is geen groepsobject gekozen dat wordt geschakeld, zoals dat van een actor."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Er is geen groepsobject gekozen dat de opdracht zendt, zoals dat van een drukknop."
+
+msgid "No group object for the state is chosen."
+msgstr "Er is geen groepsobject voor de status gekozen."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Er is geen groepsobject gekozen dat de status meldt, zoals dat van een actor."
+
+msgid "{name} Status"
+msgstr "{name} status"
