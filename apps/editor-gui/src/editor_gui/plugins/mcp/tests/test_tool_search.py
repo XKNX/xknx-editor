@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastmcp import Client, FastMCP
@@ -13,6 +14,7 @@ from fastmcp.tools.base import Tool
 from editor_gui.plugins.mcp.context import tool_annotations
 from editor_gui.plugins.mcp.plugin import DISCOVERY_TOKENS
 from editor_gui.plugins.mcp.server import (
+    COMPLETE_RESULTS,
     INSTRUCTIONS,
     PINNED_TOOLS,
     SEARCH_RESULTS,
@@ -178,6 +180,26 @@ async def test_keyword_search_ranks_names_before_bm25_and_caps_results(
             "project_read_device_details",
         ]
         assert all(name.startswith("other_") for name in found[3:])
+
+
+async def test_only_the_best_matches_come_completely(tmp_path: Path) -> None:
+    """A search for a task answers with a fraction of what all its matches would take."""
+    async with Client(_server(tmp_path, ["search"])) as client:
+
+        async def search(query: str) -> list[dict[str, Any]]:
+            result = await client.call_tool("search_tools", {"query": query})
+            return json.loads(result.content[0].text)
+
+        found = await search("group address")
+        assert len(found) == SEARCH_RESULTS
+        best, others = found[:COMPLETE_RESULTS], found[COMPLETE_RESULTS:]
+        assert all(tool["description"] and tool["inputSchema"] for tool in best)
+        assert all(set(tool) == {"name", "purpose"} for tool in others)
+        assert all(0 < len(tool["purpose"]) <= 120 for tool in others)
+        # The exact name of one of the others gives the rest.
+        (tool,) = await search(others[-1]["name"])
+        assert tool["name"] == others[-1]["name"]
+        assert tool["description"] and tool["inputSchema"]
 
 
 def _inventory_names(text: str) -> set[str]:

@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Annotated, Any
 from fastmcp import Context, FastMCP
 from fastmcp.server.transforms import GetToolNext
 from fastmcp.server.transforms.search import BM25SearchTransform
+from fastmcp.server.transforms.search.base import serialize_tools_for_output_json
 from fastmcp.skills.provider import SkillsDirectoryProvider
 from fastmcp.tools.base import Tool
 from fastmcp.utilities.versions import VersionSpec
@@ -81,7 +82,8 @@ INSTRUCTIONS = (
     "setting Tool Discovery is Search), find the tools named below with search_tools (a few "
     "keywords or a tool name) and run them with call_tool(name, arguments). Query in English — tool "
     "names and descriptions are English — or pass an exact tool name; a name (or every word of it) "
-    "is matched before the keyword ranking. When tools_catalog is listed (Tool catalog mode), read its description "
+    "is matched before the keyword ranking. Only the first matches come with their full description "
+    "and input schema: search for the exact name of another one before you call it. When tools_catalog is listed (Tool catalog mode), read its description "
     "or call it to see every tool's name, purpose and effect; use search_tools for its full "
     "description and input schema, then call_tool to run it.\n"
     "\n"
@@ -217,14 +219,28 @@ INSTRUCTIONS = (
 #: The tools a client sees beside ``search_tools`` and ``call_tool`` when it searches for the
 #: rest (the setting Tool Discovery): ``status`` is the first call the instructions ask for.
 PINNED_TOOLS = ("status",)
-#: How many tools one search returns.
+#: How many tools one search returns, and how many of them completely: the descriptions of all
+#: would be most of what an AI model reads during a task.
 SEARCH_RESULTS = 8
+COMPLETE_RESULTS = 3
 
 _CATALOG_DESCRIPTION = (
     "List every tool by domain. Pass domain to filter by name prefix (e.g. project or catalog_). "
     "Use search_tools with a tool name for its full description and schema, then call_tool.\n"
     "Markers: R=read-only, W=write, D=destructive; O=bus, network or internet access."
 )
+
+
+def _purpose(tool: Tool) -> str:
+    """The first sentence of a tool's description, without markup and a warning in front."""
+    description = " ".join((tool.description or "").split())
+    description = re.sub(r"(?<!\w)(_+)(.+?)\1(?!\w)", r"\2", description)
+    description = description.replace("`", "").replace("*", "")
+    prefix, separator, rest = description.partition(": ")
+    if separator and prefix.split(",", 1)[0].isupper():
+        description = rest
+    purpose = re.split(r"(?<=[.!?])\s+", description, maxsplit=1)[0]
+    return shorten(purpose, width=120, placeholder="...")
 
 
 def _tool_inventory(tools: Sequence[Tool], domain: str | None = None) -> str:
@@ -248,15 +264,7 @@ def _tool_inventory(tools: Sequence[Tool], domain: str | None = None) -> str:
             marker = "W"
         if annotations and annotations.open_world_hint:
             marker += ",O"
-        description = " ".join((tool.description or "").split())
-        description = re.sub(r"(?<!\w)(_+)(.+?)\1(?!\w)", r"\2", description)
-        description = description.replace("`", "").replace("*", "")
-        prefix, separator, rest = description.partition(": ")
-        if separator and prefix.split(",", 1)[0].isupper():
-            description = rest
-        purpose = re.split(r"(?<=[.!?])\s+", description, maxsplit=1)[0]
-        purpose = shorten(purpose, width=120, placeholder="...")
-        lines.append(f"{tool.name} [{marker}] - {purpose}")
+        lines.append(f"{tool.name} [{marker}] - {_purpose(tool)}")
     return "\n".join(lines)
 
 
@@ -275,7 +283,8 @@ class ToolSearch(BM25SearchTransform):
 
     Search returns only the matching tool for an exact name. Otherwise it puts name matches
     before the BM25 ranking, so a query whose words are all in a tool's name, e.g. "program device"
-    for ``connection_program_device``, always finds it.
+    for ``connection_program_device``, always finds it. The first :data:`COMPLETE_RESULTS` come
+    with their description and schema, the others with their purpose.
     """
 
     def __init__(self, mode: Callable[[], str]) -> None:
@@ -318,8 +327,23 @@ class ToolSearch(BM25SearchTransform):
 
     def _make_search_tool(self) -> Tool:
         tool = super()._make_search_tool()
+        tool.description = (
+            "Search for tools by a few keywords or by name. Returns up to "
+            f"{SEARCH_RESULTS} tools, best match first: the first {COMPLETE_RESULTS} with their "
+            "full description and input schema, the others with only their purpose. Search for "
+            "the exact name of one of those before calling it."
+        )
         tool.annotations = tool_annotations("read")
         return tool
+
+    async def _render_results(self, tools: Sequence[Tool]) -> list[dict[str, Any]]:
+        return [
+            *serialize_tools_for_output_json(tools[:COMPLETE_RESULTS]),
+            *(
+                {"name": tool.name, "purpose": _purpose(tool)}
+                for tool in tools[COMPLETE_RESULTS:]
+            ),
+        ]
 
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
         """Return only an exact name match; otherwise rank name matches before BM25,
