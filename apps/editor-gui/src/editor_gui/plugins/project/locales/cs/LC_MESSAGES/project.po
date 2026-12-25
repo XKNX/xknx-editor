@@ -6638,3 +6638,12 @@ msgstr "{name} stav"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanál"
+msgstr[1] "{count} kanály"
+msgstr[2] "{count} kanálů"
+
+msgid "Changed: {changed}"
+msgstr "Změněno: {changed}"

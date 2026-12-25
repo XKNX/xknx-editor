@@ -6747,3 +6747,13 @@ msgstr "{name} stanje"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanal"
+msgstr[1] "{count} kanala"
+msgstr[2] "{count} kanali"
+msgstr[3] "{count} kanalov"
+
+msgid "Changed: {changed}"
+msgstr "Spremenjeno: {changed}"

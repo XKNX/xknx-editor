@@ -6646,3 +6646,12 @@ msgstr "{name} stato"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} canale"
+msgstr[1] "{count} di canali"
+msgstr[2] "{count} canali"
+
+msgid "Changed: {changed}"
+msgstr "Modificato: {changed}"

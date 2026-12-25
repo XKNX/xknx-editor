@@ -344,6 +344,7 @@ class ProjectPlugin(ParamEdits):
             on_eval_device=self._eval_device,
             open_memory_preview=self._memory_preview.open,
             on_param_change_all=self._handle_param_change_all,
+            on_param_change_everywhere=self._handle_param_change_everywhere,
             notify=api.notify,
             warn=api.tell_refused,
             on_update_application=self._update_application,

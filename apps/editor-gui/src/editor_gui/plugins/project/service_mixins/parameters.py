@@ -24,6 +24,7 @@ from editor_gui.plugins.project.service_mixins.device_compute import (
 )
 from editor_gui.plugins.project.service_mixins.views import (
     ChannelEdit,
+    ChannelsOfDevicesEdit,
     RemovedLink,
     RemovesLinks,
 )
@@ -181,12 +182,7 @@ class ParametersMixin(Declared):
             return False
         if native_pages(device.app.id) is not None:
             return False  # its edits have rules of their own and can ask the user
-        editable = {
-            p.ref_id
-            for p in flatten_parameters(device.get_ui())
-            if p.access is Access.READ_WRITE
-        }
-        if not editable.issuperset(targets):
+        if not self._editable_parameters(device).issuperset(targets):
             return False
         edits = [(ref_id, value) for ref_id in targets]
         try:
@@ -198,6 +194,15 @@ class ParametersMixin(Declared):
             device.param_errors.pop(ref_id, None)
             device.param_inputs.pop(ref_id, None)
         return True
+
+    @staticmethod
+    def _editable_parameters(device: Device) -> set[str]:
+        """The parameters the device shows for editing now."""
+        return {
+            p.ref_id
+            for p in flatten_parameters(device.get_ui())
+            if p.access is Access.READ_WRITE
+        }
 
     @staticmethod
     def _shows_parameter(device: Device, ref_id: str) -> bool:
@@ -676,12 +681,70 @@ class ParametersMixin(Declared):
         names the step after the first change. Returns how many devices were changed."""
         if self._pid is None:
             return 0
+        return self.set_param_on_selected(
+            self._matching_devices(device), param_id, value, left_out=left_out
+        )
+
+    def _matching_devices(self, device: Device) -> list[int]:
+        """The devices running the same application, ``device`` first."""
         app_id = getattr(device.app, "id", None)
         targets = [
             d.node_id for d in self.devices if getattr(d.app, "id", None) == app_id
         ]
         targets.sort(key=lambda node_id: node_id != device.node_id)
-        return self.set_param_on_selected(targets, param_id, value, left_out=left_out)
+        return targets
+
+    def set_param_in_channels_on_matching(
+        self, device: Device, param_id: str, value: str
+    ) -> ChannelsOfDevicesEdit | None:
+        """Set a parameter in all its channels on every device running the same application, as
+        one undo step: :meth:`set_param_in_channels` per device. A device whose channel of
+        ``param_id`` does not have the parameter now (it is set to another function) gets the
+        value in its channels that have it. ``None`` when a device cannot be edited now."""
+        if self._pid is None:
+            return None
+        node_ids = self._matching_devices(device)
+        if any(self._edit_blocked(n) for n in node_ids):
+            return None
+        from editor_gui.native_pages import NativeConfirmationRequired
+
+        # Read before the first edit, which can change what the device shows.
+        dyn = device.dynamic_ui
+        others = (
+            list(find_channel_targets(device.get_ui(), param_id, dyn).targets)
+            if dyn is not None
+            else []
+        )
+        changed: dict[int, ChannelEdit[None]] = {}
+        left_out: list[int] = []
+        # Not structural: each edit builds its device again, and no other one changes.
+        with self.one_undo_step(atomic=True, structural=False):
+            for node_id in node_ids:
+                current = self.find_device_by_node_id(node_id)
+                if current is None:
+                    continue
+                start = param_id
+                if node_id != device.node_id and others:
+                    editable = self._editable_parameters(current)
+                    start = next(
+                        (r for r in (param_id, *others) if r in editable), param_id
+                    )
+                try:
+                    edit = self.set_param_in_channels(current, start, value)
+                except (KeyError, ValueError) as exc:
+                    if isinstance(exc, NativeConfirmationRequired):
+                        raise
+                    self._log.warning(
+                        "multi-edit parameter rejected",
+                        device=node_id,
+                        param=start,
+                        error=str(exc),
+                    )
+                    left_out.append(node_id)
+                    continue
+                if edit is not None:
+                    changed[node_id] = edit
+        return ChannelsOfDevicesEdit(changed, left_out)
 
     def set_param_on_selected(
         self,

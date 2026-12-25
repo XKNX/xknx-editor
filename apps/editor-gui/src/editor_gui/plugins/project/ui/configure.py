@@ -412,6 +412,7 @@ class ConfigurePanel:
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
         on_param_change_channels: Callable[[Device, str, str], None] | None = None,
+        on_param_change_everywhere: Callable[[Device, str, str], None] | None = None,
         render_dali: Callable[[Device], None] | None = None,
         render_gira_dali: Callable[[Device], None] | None = None,
         render_siemens_dali: Callable[[Device], None] | None = None,
@@ -502,6 +503,8 @@ class ConfigurePanel:
         # through ``on_param_change_channels`` (one undo step).
         self._on_param_change_channels = on_param_change_channels
         self._apply_all_channels = False
+        # With both: every channel of every such device (one undo step).
+        self._on_param_change_everywhere = on_param_change_everywhere
         # Multi-device edit: when >1 same-application device is selected in the tree, edits
         # apply to all of them and diverging parameters show "<differs>". The differing-ref set is
         # cached (recomputed only when the selection changes / after an edit) — computing it calls
@@ -2136,11 +2139,17 @@ class ConfigurePanel:
 
     def _apply_param(self, device: Device, ref_id: str, value: str) -> None:
         """Route a parameter edit: to the whole selected same-app subset (multi mode), to all
-        identical devices (multi-fill toggle), or to just this device."""
+        identical devices (multi-fill toggle), to all channels, to both, or to just this device."""
         if self._multi_targets and self._on_param_change_selected is not None:
             self._on_param_change_selected(self._multi_targets, ref_id, value)
             # Compared again: a device may have kept its value.
             self._diff_devices = []
+        elif (
+            self._apply_all
+            and self._apply_all_channels
+            and self._on_param_change_everywhere is not None
+        ):
+            self._on_param_change_everywhere(device, ref_id, value)
         elif self._apply_all and self._on_param_change_all is not None:
             self._on_param_change_all(device, ref_id, value)
         elif self._apply_all_channels and self._on_param_change_channels is not None:

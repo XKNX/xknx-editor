@@ -233,14 +233,54 @@ def test_several_devices_make_one_notice(editor: _Editor, way: str) -> None:
     assert {node for node, _object, _group in removed} == set(editor.nodes)
 
 
+def test_all_channels_of_several_devices_make_one_notice(editor: _Editor) -> None:
+    editor.link_all(0)
+    editor.link_all(1)
+    before = editor.lines()
+    _use(editor, "both")
+    editor.edit(_FUNCTION, "2")
+    assert editor.notified == ["Changed: 2 devices, 4 channels"]
+    editor.notified.clear()
+    removed = _check_one_notice(editor, before)
+    assert len(removed) == 4
+    assert {node for node, _object, _group in removed} == set(editor.nodes)
+
+
+def test_a_channel_with_another_function_is_named_with_its_device(
+    editor: _Editor,
+) -> None:
+    """The edited channel of the second device has no such parameter: its other one gets the
+    value, and the message names the one left out."""
+    function = f"{_APP_ID}_MD-1_M-100_MI-1_P-2_R-2"
+    second = _FUNCTION.replace("M-100", "M-200")
+    editor.project.set_param(editor.device(1), function, "7")  # "Forced position"
+    before = [editor.device(1).get_param_value(ref) for ref in (_FUNCTION, second)]
+    _use(editor, "both")
+    editor.edit(_FUNCTION, "2")
+    assert editor.device(0).get_param_value(_FUNCTION) == "2"
+    assert editor.device(0).get_param_value(second) == "2"
+    assert editor.device(1).get_param_value(_FUNCTION) == before[0]
+    assert editor.device(1).get_param_value(second) == "2"
+    (message,) = editor.warned
+    name = device_label(editor.device(1))
+    assert message.split("\n") == [
+        "Changed: 2 devices, 3 channels",
+        f"Not changed in 1 channel: {name}: Channel 1 (...)",
+    ]
+    assert editor.project.undo()
+    assert [
+        editor.device(1).get_param_value(ref) for ref in (_FUNCTION, second)
+    ] == before
+
+
 def _use(editor: _Editor, way: str) -> None:
     panel = editor.plugin._configure_panel
     panel._multi_targets = editor.nodes if way == "selected" else []
-    panel._apply_all = way == "all"
-    panel._apply_all_channels = way == "channels"
+    panel._apply_all = way in ("all", "both")
+    panel._apply_all_channels = way in ("channels", "both")
 
 
-@pytest.mark.parametrize("way", ["one", "channels", "selected", "all"])
+@pytest.mark.parametrize("way", ["one", "channels", "selected", "all", "both"])
 def test_no_notice_without_a_removed_link(editor: _Editor, way: str) -> None:
     _use(editor, way)
     # Hides group objects, but none has a link.
@@ -257,14 +297,17 @@ def test_no_notice_without_a_removed_link(editor: _Editor, way: str) -> None:
     assert editor.links() == links
     # Of several devices, those that refused the value are named.
     names = [device_label(editor.device(index)) for index in (0, 1)]
-    refused = [S.DEVICES_LEFT_OUT(names)] if way in ("selected", "all") else []
+    refused = [S.DEVICES_LEFT_OUT(names)] if way in ("selected", "all", "both") else []
     assert (editor.warned, editor.logged()) == (refused, [])
     # Only the result of the two accepted edits, where there is one.
-    results = [S.CHANNEL_EDIT_RESULT(1, [])] * 2 if way == "channels" else []
-    assert editor.notified == results
+    result = {
+        "channels": S.CHANNEL_EDIT_RESULT(1, []),
+        "both": "Changed: 2 devices, 4 channels",
+    }.get(way)
+    assert editor.notified == ([] if result is None else [result] * 2)
 
 
-@pytest.mark.parametrize("way", ["channels", "selected", "all"])
+@pytest.mark.parametrize("way", ["channels", "selected", "all", "both"])
 def test_no_notice_for_a_change_taken_back(
     editor: _Editor, monkeypatch: pytest.MonkeyPatch, way: str
 ) -> None:
