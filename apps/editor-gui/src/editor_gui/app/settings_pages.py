@@ -190,13 +190,13 @@ class SettingsPagesMixin(SettingsValuesMixin):
         """Connect the editor over the interface or router Home Assistant's KNX integration
         uses (``address``: the gateway, or the multicast group for routing)."""
         routing = transport == "routing"
-        self._connection_plugin.configure(
+        self._connection_session.configure(
             "" if routing else address,
             address if routing else "",
             routing,
             connection_type=parse_connection_type(transport),
         )
-        self._connection_plugin.connect()
+        self._connection_session.connect()
 
     def _settings_pages(self) -> list[SettingsPage]:
         """The pages of the Settings window (built once; their settings read the live state)."""

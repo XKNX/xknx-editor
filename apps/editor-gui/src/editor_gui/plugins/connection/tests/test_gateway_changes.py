@@ -13,11 +13,11 @@ from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.plugin import (
-    ConnectionPlugin,
     ConnectionState,
     tunnel_type,
 )
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.session import ConnectionSession
 
 _BUS = 'Type=IpTunneling;HostAddress=192.168.16.88;ProtocolType=Udp;Name="IP-Interface"'
 _TCP_BUS = "Type=IpTunneling;HostAddress=192.168.16.89;Port=3672;ProtocolType=Tcp"
@@ -41,7 +41,8 @@ def _plugin(
     state: ConnectionState = ConnectionState.CONNECTED,
     project: _Project | None = None,
 ) -> Any:
-    plugin = cast("Any", object.__new__(ConnectionPlugin))
+    plugin = cast("Any", object.__new__(ConnectionSession))
+    plugin._persist_settings = True
     plugin._usb_target = None
     plugin._usb_addresses = {}
     plugin._usb_local_device = False
@@ -84,15 +85,15 @@ def test_a_new_gateway_address_connects_there_at_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     plugin = _plugin(monkeypatch)
-    plugin._set_controller_ip(" 192.168.0.30 ")
+    plugin.set_controller_ip(" 192.168.0.30 ")
     assert plugin._controller_ip == "192.168.0.30"
     # the gateway scanned for the old address is not this one
     assert plugin._selected_gateway is None
     assert plugin.started == ["_reopen"]
     assert plugin.saved[-1]["controller_ip"] == "192.168.0.30"
     # the same address again, or none, changes nothing
-    plugin._set_controller_ip("192.168.0.30")
-    plugin._set_controller_ip("  ")
+    plugin.set_controller_ip("192.168.0.30")
+    plugin.set_controller_ip("  ")
     assert plugin.started == ["_reopen"]
 
 
@@ -101,7 +102,7 @@ def test_without_an_open_connection_the_address_is_only_kept(
     monkeypatch: pytest.MonkeyPatch, state: ConnectionState
 ) -> None:
     plugin = _plugin(monkeypatch, state=state)
-    plugin._set_controller_ip("192.168.0.30")
+    plugin.set_controller_ip("192.168.0.30")
     assert plugin._controller_ip == "192.168.0.30"
     assert plugin.started == []
 
@@ -109,11 +110,11 @@ def test_without_an_open_connection_the_address_is_only_kept(
 def test_a_routing_or_usb_connection_stays(monkeypatch: pytest.MonkeyPatch) -> None:
     plugin = _plugin(monkeypatch)
     plugin._connection_type = ConnectionType.ROUTING
-    plugin._set_controller_ip("192.168.0.30")
+    plugin.set_controller_ip("192.168.0.30")
     assert plugin.started == []
     plugin = _plugin(monkeypatch)
     plugin._usb_target = cast("Any", SimpleNamespace(to_settings=lambda: {}))
-    plugin._set_controller_ip("192.168.0.30")
+    plugin.set_controller_ip("192.168.0.30")
     assert plugin.started == []
 
 
@@ -121,7 +122,7 @@ def test_a_running_download_is_waited_for(monkeypatch: pytest.MonkeyPatch) -> No
     plugin = _plugin(monkeypatch)
     service = plugin._api.connection
     assert service.begin_operation("program", "1.1.5")
-    plugin._set_controller_ip("192.168.0.30")
+    plugin.set_controller_ip("192.168.0.30")
     assert plugin.started == []
     plugin._reopen_once_idle()
     assert plugin.started == []
@@ -135,7 +136,7 @@ def test_a_running_download_is_waited_for(monkeypatch: pytest.MonkeyPatch) -> No
 
 def test_a_new_connection_type_connects_again(monkeypatch: pytest.MonkeyPatch) -> None:
     plugin = _plugin(monkeypatch)
-    plugin._set_connection_type_name("tunneling_tcp")
+    plugin.set_connection_type_name("tunneling_tcp")
     assert plugin._connection_type is ConnectionType.TUNNELING_TCP
     assert plugin.started == ["_reopen"]
 
@@ -156,19 +157,19 @@ def test_the_projects_bus_connection_replaces_the_gateway_while_it_is_open(
     # off: nothing changes
     plugin._follow_project_bus_connection()
     assert plugin.started == []
-    plugin._set_use_project_bus(True)
+    plugin.set_use_project_bus(True)
     assert plugin.saved[-1]["use_project_bus_connection"] is True
     plugin._follow_project_bus_connection()
     assert plugin._controller_ip == "192.168.16.89:3672"
     assert plugin._connection_type is ConnectionType.TUNNELING_TCP
     assert plugin.started == ["_reopen"]
     # the settings keep the gateway set there, also in the field
-    assert plugin._gateway_ip_setting() == "192.168.0.221"
+    assert plugin.gateway_ip_setting() == "192.168.0.221"
     plugin._save_current_settings()
     assert plugin.saved[-1]["controller_ip"] == "192.168.0.221"
     assert plugin.saved[-1]["connection_type"] == ConnectionType.TUNNELING.value
     # a changed gateway is kept for afterwards, the project's stays in use
-    plugin._set_controller_ip("192.168.0.30")
+    plugin.set_controller_ip("192.168.0.30")
     assert plugin._controller_ip == "192.168.16.89:3672"
     assert plugin.started == ["_reopen"]
     # not looked at again while the project stays as it is
@@ -190,7 +191,7 @@ def test_a_project_another_thread_holds_does_not_change_the_gateway(
     gateway of the settings afterwards."""
     project = _Project(_BUS)
     plugin = _plugin(monkeypatch, project=project)
-    plugin._set_use_project_bus(True)
+    plugin.set_use_project_bus(True)
     plugin._follow_project_bus_connection()
     assert plugin._controller_ip == "192.168.16.88"
     project.bus, project.loading = None, True
@@ -207,7 +208,7 @@ def test_a_project_without_a_bus_connection_keeps_the_gateway(
 ) -> None:
     project = _Project(None)
     plugin = _plugin(monkeypatch, project=project)
-    plugin._set_use_project_bus(True)
+    plugin.set_use_project_bus(True)
     plugin._follow_project_bus_connection()
     assert plugin._controller_ip == "192.168.0.221"
     assert plugin.started == []
@@ -223,7 +224,7 @@ def test_the_projects_bus_connection_waits_for_a_running_download(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     plugin = _plugin(monkeypatch, project=_Project(_BUS))
-    plugin._set_use_project_bus(True)
+    plugin.set_use_project_bus(True)
     service = plugin._api.connection
     assert service.begin_operation("program", "1.1.5")
     plugin._follow_project_bus_connection()
@@ -237,7 +238,7 @@ def test_the_users_choice_ends_the_projects_bus_connection(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     plugin = _plugin(monkeypatch, project=_Project(_BUS))
-    plugin._set_use_project_bus(True)
+    plugin.set_use_project_bus(True)
     plugin._follow_project_bus_connection()
     assert plugin._project_restore is not None
     # a connect the user chose is kept as set, until the project changes
@@ -257,7 +258,7 @@ def test_a_bus_connection_that_is_no_tunnel_is_not_followed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     plugin = _plugin(monkeypatch, project=_Project("Type=Usb;DevicePath=x"))
-    plugin._set_use_project_bus(True)
+    plugin.set_use_project_bus(True)
     plugin._follow_project_bus_connection()
     assert plugin._controller_ip == "192.168.0.221"
     assert plugin.started == []

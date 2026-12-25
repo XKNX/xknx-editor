@@ -17,8 +17,12 @@ from xknx.io.connection import ConnectionType
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection import service as service_module
 from editor_gui.plugins.connection import usb as usb_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import BusmonitorState, ConnectionService
+from editor_gui.plugins.connection.service import (
+    BusmonitorState,
+    ConnectionService,
+    ConnectionState,
+)
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
@@ -74,7 +78,9 @@ def drawn(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
     monkeypatch.setattr(imgui, "text_colored", text_colored)
     monkeypatch.setattr(imgui, "text_disabled", text_disabled)
     # Drawing the menu must never search the network.
-    monkeypatch.setattr(ConnectionPlugin, "scan", MagicMock(side_effect=AssertionError))
+    monkeypatch.setattr(
+        ConnectionSession, "scan", MagicMock(side_effect=AssertionError)
+    )
     ctx = imgui.create_context()
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(800, 600)
@@ -94,11 +100,11 @@ def _shown(drawn: list[str], render: Callable[[], None]) -> list[str]:
 
 
 def _bar(plugin: Any, drawn: list[str]) -> list[str]:
-    return _shown(drawn, plugin.render_status_indicator)
+    return _shown(drawn, plugin.window.render_status_indicator)
 
 
 def _menu(plugin: Any, drawn: list[str]) -> list[str]:
-    return _shown(drawn, plugin.render_menu)
+    return _shown(drawn, plugin.window.render_menu)
 
 
 def _stub(connection: ConnectionService) -> Any:
@@ -117,9 +123,9 @@ def _real_service_plugin() -> Any:
     plugin = _stub(connection)
     plugin._ensure_async_loop = asyncio.get_running_loop
     plugin._save_current_settings = lambda: None
-    plugin.offered_transports = lambda: []
-    plugin.open_settings = None
-    plugin._progmode_open = False
+    plugin.controller.offered_transports = lambda: []
+    plugin.window.open_settings = None
+    plugin.window._progmode_open = False
     return plugin
 
 
@@ -291,10 +297,10 @@ def test_how_long_it_is_interrupted(clock: _Clock) -> None:
 def test_a_lost_bus_monitor(clock: _Clock, drawn: list[str]) -> None:
     connection = ConnectionService()
     plugin = _stub(connection)
-    plugin.open_settings = None
+    plugin.window.open_settings = None
     connection.set_busmonitor_state(BusmonitorState.STARTING)
     connection.set_busmonitor_state(BusmonitorState.RUNNING)
-    monitoring = S.STATUS_BUSMONITOR.format(ip=plugin._busmonitor_target)
+    monitoring = S.STATUS_BUSMONITOR.format(ip=plugin.busmonitor_target)
     assert _bar(plugin, drawn) == [monitoring]
     connection.dispatch_link_state(False)
     clock.now += 5

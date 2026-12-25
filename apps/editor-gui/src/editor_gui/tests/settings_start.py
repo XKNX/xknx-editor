@@ -158,7 +158,7 @@ def start(folder: Path, name: str) -> dict[str, Any]:
             for p in take_problems()
         ],
         "others": [n for n in FILES if n != name and load_settings(n) != FILES[n]],
-        "connect": editor.app._connection_plugin._connect_at_startup,
+        "connect": editor.app._connection_session.connect_at_startup,
         "protected": json.loads(values["protected_group_addresses"]),
         "blocked": editor.app._connection_service.block_bus_writes,
     }

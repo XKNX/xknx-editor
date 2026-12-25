@@ -29,8 +29,7 @@ from editor_gui.plugins.connection.ip_server import (
     parse_tunnel_addresses,
     suggest_tunnel_addresses,
 )
-from editor_gui.plugins.connection.plugin import ConnectionState
-from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
@@ -189,7 +188,7 @@ class TestServer:
         plugin, _ = await _connected(fake_hid, _settings())
         try:
             assert plugin.ip_server_running and plugin.ip_server_error is None
-            assert plugin.ip_server_status_text() == (
+            assert plugin.window.ip_server_status_text() == (
                 f"KNXnet/IP server on port {plugin.ip_server_port}, 0 tunnels"
             )
             client = await _tunnel(plugin)
@@ -202,7 +201,7 @@ class TestServer:
                         address="1.0.240",
                     )
                 ]
-                assert plugin.ip_server_status_text().endswith(", 1 tunnel")
+                assert plugin.window.ip_server_status_text().endswith(", 1 tunnel")
             finally:
                 client.close()
         finally:
@@ -417,39 +416,41 @@ class TestDialog:
             return real_checkbox(label, value)
 
         monkeypatch.setattr(imgui, "checkbox", checkbox)
-        plugin._select_open = plugin._select_shown = plugin._progmode_open = False
+        plugin.select_open = plugin.window._select_shown = (
+            plugin.window._progmode_open
+        ) = False
 
         def frames(count: int = 2) -> None:
             for _ in range(count):
                 imgui.new_frame()
-                plugin.render_window()
+                plugin.window.render_window()
                 imgui.end_frame()
 
         try:
-            plugin.open_usb_interface()
+            plugin.window.open_usb_interface()
             # free addresses of the interface's line are suggested
-            assert plugin._ip_addresses_text == "1.0.250 1.0.249"
+            assert plugin.window._ip_addresses_text == "1.0.250 1.0.249"
             frames()
             assert S.IP_SERVER_STOPPED in texts
             # a port that is no number
-            plugin._ip_port_text = "x"
+            plugin.window._ip_port_text = "x"
             texts.clear()
             frames()
             assert "x is not a port (1 to 65535)." in texts
-            plugin._ip_port_text = str(_free_port())
-            plugin._ip_addresses_text = "1.0.2"
+            plugin.window._ip_port_text = str(_free_port())
+            plugin.window._ip_addresses_text = "1.0.2"
             ticked.append("##ip_enabled")
             frames()
             ticked.append(f"{S.IP_SERVER_DISCOVERY}##ip_discovery")
             frames()
             clicks.items.add(f"{S.IP_SERVER_APPLY}##ip_apply")
             frames()
-            assert plugin._ip_error == (
+            assert plugin.window._ip_error == (
                 "1.0.2 is the individual address of the interface itself."
             )
             clicks.items.add(f"{S.IP_SERVER_SUGGEST}##ip_suggest")
             frames()
-            assert plugin._ip_addresses_text == "1.0.250 1.0.249"
+            assert plugin.window._ip_addresses_text == "1.0.250 1.0.249"
             clicks.combos.add("##ip_listen")
             clicks.items.add(f"{S.IP_SERVER_LISTEN_LOCAL}##ip_listen_localhost")
             frames()
@@ -466,18 +467,18 @@ class TestDialog:
             try:
                 texts.clear()
                 frames()
-                assert plugin.ip_server_status_text() in texts
+                assert plugin.window.ip_server_status_text() in texts
                 assert "1.0.250" in texts and "UDP" in texts
                 # the Gateway menu tells it too
-                plugin.open_settings = None
-                plugin.offered_transports = lambda: []
+                plugin.window.open_settings = None
+                plugin.controller.offered_transports = lambda: []
                 texts.clear()
                 imgui.new_frame()
                 imgui.begin("menu")
-                plugin.render_menu()
+                plugin.window.render_menu()
                 imgui.end()
                 imgui.end_frame()
-                assert plugin.ip_server_status_text() in texts
+                assert plugin.window.ip_server_status_text() in texts
             finally:
                 client.close()
         finally:

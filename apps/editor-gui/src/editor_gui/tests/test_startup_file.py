@@ -126,7 +126,7 @@ def test_the_start_opens_with_the_password_of_the_environment(
     monkeypatch.setenv(PROJECT_PASSWORD_ENV, "geheim")
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     stub = SimpleNamespace(
-        _connection_plugin=SimpleNamespace(autostart=lambda: None),
+        _connection_session=SimpleNamespace(autostart=lambda: None),
         no_connect=False,
         startup_file="Haus.xknx",
         startup_password_file=None,
@@ -182,7 +182,7 @@ def _reopening(
     patch_app_global(monkeypatch, "load_settings", lambda _name: settings)
     patch_app_global(monkeypatch, "others", list)
     stub = SimpleNamespace(
-        _connection_plugin=SimpleNamespace(autostart=lambda: None),
+        _connection_session=SimpleNamespace(autostart=lambda: None),
         _project_service=SimpleNamespace(can_open=lambda path: Path(path).is_file()),
         _log=_Log(),
         no_connect=False,

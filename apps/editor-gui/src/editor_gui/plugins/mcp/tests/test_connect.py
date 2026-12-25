@@ -12,9 +12,9 @@ from xknx.io.connection import ConnectionConfig, ConnectionType
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.configured import ConfiguredConnection
-from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionState, LinkInfo
 from editor_gui.plugins.connection.session import ConnectionSession
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.mcp.server import build_server
 
@@ -30,8 +30,8 @@ _CONNECTED = {"state": "connected", "connected": True, "interrupted": False}
 def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     ctx = _build_ctx(tmp_path)
-    monkeypatch.setattr(ConnectionPlugin, "_load_saved_settings", lambda self: None)
-    conn = cast(Any, ConnectionPlugin(ctx.api))
+    monkeypatch.setattr(ConnectionSession, "_load_saved_settings", lambda self: None)
+    conn = cast(Any, editor_session(ctx.api))
     conn._run_async = lambda coro: coro.close()
     conn._state = ConnectionState.CONNECTED
     conn._controller_ip = _IP

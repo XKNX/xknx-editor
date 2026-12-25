@@ -25,6 +25,7 @@ from editor_gui.device import Device
 from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.project.program_queue import ProgramQueue
 
 from .simulated_device import SimulatedDevice
@@ -114,7 +115,8 @@ class DownloadingEditor:
         )
         api.main_thread = None
         api.project.is_open = False
-        self.plugin = cast("Any", ConnectionPlugin(api))
+        self.plugin = cast("Any", editor_session(api))
+        self.window = ConnectionPlugin(self.plugin)
         self.plugin._controller_ip = "127.0.0.1"
         self.plugin._connect_async = self._connect
         self.loop = self.plugin._ensure_async_loop()

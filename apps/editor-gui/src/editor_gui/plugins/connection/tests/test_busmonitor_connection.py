@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator, Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import Mock
 
 import pytest
 from fastmcp import Client
@@ -28,9 +29,9 @@ from editor_gui.plugins.connection.busmonitor import (
     encode_tp1,
     rejection_reason,
 )
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import BusmonitorState
+from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
 from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
@@ -126,7 +127,7 @@ class _Editor:
         self.interface = interface
         self.service = self.ctx.api.connection
         self.monitor = self.ctx.monitor
-        self.conn = cast(Any, ConnectionPlugin(self.ctx.api))
+        self.conn = cast(Any, editor_session(self.ctx.api))
         self.ctx.live_connection = self.conn.controller
         self.conn._controller_ip = _IP
         self.loop = self.conn._ensure_async_loop()
@@ -512,6 +513,23 @@ def test_closing_the_editor_leaves_no_connection_open(
     assert late == []
     editor.conn._async_thread.join(_WAIT)
     assert not editor.loop.is_running()
+
+
+def test_shutdown_stops_the_loop_and_cancels_hidapi_once(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stop = Mock(wraps=editor.loop.stop)
+    cancel = Mock()
+    monkeypatch.setattr(editor.loop, "stop", stop)
+    monkeypatch.setattr(session_module, "cancel_hidapi_atexit", cancel)
+
+    editor.conn.shutdown()
+    editor.conn._async_thread.join(_WAIT)
+    editor.conn.shutdown()
+
+    assert not editor.loop.is_running()
+    stop.assert_called_once_with()
+    cancel.assert_called_once_with()
 
 
 def test_an_interface_that_does_not_answer_does_not_keep_the_editor_open(

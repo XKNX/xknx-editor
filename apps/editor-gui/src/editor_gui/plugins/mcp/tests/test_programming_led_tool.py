@@ -17,7 +17,7 @@ from editor_gui import programming_led
 from editor_gui import settings as app_settings
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.tests.led_bus import no_pauses
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
@@ -67,7 +67,7 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_McpEdi
     monkeypatch.setattr(programming_led, "_SCAN_SECONDS", 0.05)
     editor = _McpEditor(tmp_path, monkeypatch)
     editor.api.catalog = CatalogService(tmp_path / "tools.xknxcatalog")
-    editor.plugin = cast(Any, ConnectionPlugin(editor.api))
+    editor.plugin = cast(Any, editor_session(editor.api))
     yield editor
     editor.end()
 

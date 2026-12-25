@@ -67,8 +67,8 @@ class LifecycleMixin(Declared):
         project given on the command line."""
         # Discover KNX gateways at startup and auto-connect to the last-used (or first) one,
         # unless Connect at Startup is off or --no-connect was given.
-        self._connection_plugin.skip_startup_connect = self.no_connect
-        self._connection_plugin.autostart()
+        self._connection_session.skip_startup_connect = self.no_connect
+        self._connection_session.autostart()
         # The MCP server set up by the program that started the editor, else the one that was
         # running at the last exit.
         stored = load_settings("mcp")

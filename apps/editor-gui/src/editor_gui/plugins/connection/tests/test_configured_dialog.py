@@ -21,6 +21,7 @@ from editor_gui.plugins.connection.configured_ui import (
     connection_label,
 )
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
 
 _HOME = ConfiguredConnection("Home", "192.168.0.221")
@@ -140,9 +141,13 @@ class _Project:
 
 
 def _plugin(project: _Project | None = None) -> Any:
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
+    plugin = cast(Any, object.__new__(ConnectionSession))
+    plugin._persist_settings = True
     plugin._api = SimpleNamespace(
-        project=project or _Project(), connection=SimpleNamespace()
+        project=project or _Project(),
+        connection=SimpleNamespace(),
+        notify=None,
+        tell_refused=lambda _text: None,
     )
     plugin._configured = ()
     plugin._gateways = []
@@ -161,9 +166,10 @@ def test_the_dialog_sets_the_project_connection_on_ok() -> None:
     project = _Project(_HOME.to_parameter())
     plugin = _plugin(project)
     plugin._configured = (_HOME, _OTHER)
-    dialog = ConfiguredConnectionsDialog(plugin._apply_configured)
-    plugin._configured_dialog = dialog
-    plugin.open_configured_connections()
+    window = ConnectionPlugin(plugin)
+    dialog = window._configured_dialog
+    assert dialog is not None
+    window.open_configured_connections()
     assert dialog.project_connection == _HOME
     dialog.select(1)
     dialog.toggle_project()
@@ -171,7 +177,7 @@ def test_the_dialog_sets_the_project_connection_on_ok() -> None:
     assert project.set == [_OTHER.to_parameter()]
     assert plugin.saved == 1
     # Unchanged: the project's Bus Connection is left as it is.
-    plugin.open_configured_connections()
+    window.open_configured_connections()
     dialog.apply()
     assert project.set == [_OTHER.to_parameter()]
 

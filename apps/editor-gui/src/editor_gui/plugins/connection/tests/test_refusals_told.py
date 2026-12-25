@@ -29,7 +29,9 @@ from editor_gui.plugins.connection.service import (
     OperationNotStarted,
     refusals_shown,
 )
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.write_guard import (
     BusWritesBlocked,
@@ -450,7 +452,7 @@ def window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
     """The connection plugin; ``run`` keeps what it would do on the network."""
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     ctx = _build_ctx(tmp_path)
-    plugin = cast(Any, ConnectionPlugin(ctx.api))
+    plugin = cast(Any, editor_session(ctx.api))
     plugin.editor = _Editor(ctx.api.connection, ctx.api.log)
     plugin._run_async = lambda coro: coro.close()
     plugin.editor.take()
@@ -478,7 +480,7 @@ def test_an_operation_on_the_connection_is_named(
     window: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        ConnectionPlugin, "operation_on_connection", property(lambda _s: "Restart")
+        ConnectionSession, "operation_on_connection", property(lambda _s: "Restart")
     )
     window._state = ConnectionState.CONNECTED
     window.switch_connection_type(ConnectionType.TUNNELING_TCP)
@@ -491,7 +493,7 @@ def test_a_retry_of_a_connection_that_is_gone_is_told(
     window: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        ConnectionPlugin, "retry_refusal", property(lambda _s: S.RETRY_CONFIGURED_GONE)
+        ConnectionSession, "retry_refusal", property(lambda _s: S.RETRY_CONFIGURED_GONE)
     )
     window._state, window._attempt = ConnectionState.ERROR, object()
     window.retry()
@@ -582,8 +584,9 @@ def test_a_scan_for_programming_mode_tells_it_in_its_window(window: Any) -> None
     service = window._api.connection
     service.set_connection(cast(Any, SimpleNamespace()), None)
     _busy(service)
-    window._scan_progmode()
-    assert window._progmode_error == S.REFUSED_BUSY
+    plugin = ConnectionPlugin(window)
+    plugin._scan_progmode()
+    assert plugin._progmode_error == S.REFUSED_BUSY
     assert window.editor.take()[0] == []
 
 
@@ -605,11 +608,12 @@ def test_a_failed_scan_for_programming_mode_is_told_in_its_window_only(
     scan: Future[Any] = Future()
     scan.add_done_callback(service._log_progmode_scan_result)
     monkeypatch.setattr(service, "scan_programming_mode", lambda: scan)
-    window._scan_progmode()
+    plugin = ConnectionPlugin(window)
+    plugin._scan_progmode()
     scan.set_exception(error)
     shown, records = window.editor.take()
     assert shown == [] and len(records) == 2
-    assert window._progmode_error == text()
+    assert plugin._progmode_error == text()
 
 
 def test_a_failed_check_of_an_address_is_told_in_the_dialog(
@@ -622,7 +626,7 @@ def test_a_failed_check_of_an_address_is_told_in_the_dialog(
     window.check_usb_interface_address("1.1.5")
     check.set_exception(OSError("gone"))
     assert window.editor.take()[0] == []
-    assert window._usb_address_error == S.USB_ADDRESS_CHECK_FAILED.format(error="gone")
+    assert window.usb_address_error == S.USB_ADDRESS_CHECK_FAILED.format(error="gone")
 
 
 def test_the_bus_monitor_tells_its_failure_in_its_own_window(

@@ -25,13 +25,14 @@ import xknxeditor.download.commissioning as commissioning
 from editor_gui import settings as app_settings
 from editor_gui.device import Device
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
     ConnectionService,
+    ConnectionState,
     LinkInfo,
     LocalDevice,
 )
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.project.tests._clicks import Clicks
@@ -294,7 +295,7 @@ class TestConnection:
             assert plugin.local_device_connected and plugin.local_device_chosen
             assert _property_writes(fake_hid)[0] == "f600080134100106"
             assert plugin._api.connection.local_device == LocalDevice("1.0.2")
-            assert plugin.shown_target == (
+            assert plugin.window.shown_target == (
                 "KNX-USB Interface (USB), local device access to 1.0.2"
             )
             link = plugin._link_info()
@@ -363,7 +364,7 @@ class TestConnection:
             with pytest.raises(ConnectionError, match="could not be switched"):
                 await asyncio.wrap_future(plugin.set_usb_local_device(True))
             assert "already has another transport layer connection" in (
-                plugin._usb_local_error
+                plugin.usb_local_error
             )
             assert not plugin._usb_local_device
             # opened again as it was
@@ -377,8 +378,8 @@ class TestConnection:
         monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
         plugin = _plugin()
         plugin._usb_target = UsbTarget.of(_DEVICE)
-        plugin._save_current_settings = lambda: ConnectionPlugin._save_current_settings(
-            plugin
+        plugin._save_current_settings = lambda: (
+            ConnectionSession._save_current_settings(plugin)
         )
         assert plugin.set_usb_local_device(True).done()
         assert plugin.usb_local_device
@@ -386,7 +387,9 @@ class TestConnection:
         plugin._load_saved_settings()
         assert plugin.usb_local_device
         # the setting: read-only while a connection is open
-        setting = next(s for s in plugin.settings() if s.key == "usb_local_device")
+        setting = next(
+            s for s in plugin.window.settings() if s.key == "usb_local_device"
+        )
         assert setting.get() is True and setting.shown()
         setting.set(False)
         assert not plugin.usb_local_device
@@ -476,16 +479,18 @@ class TestUi:
             "text_disabled",
             lambda text, *a: (texts.append(text), real_disabled(text)),
         )
-        plugin._select_open = plugin._select_shown = plugin._progmode_open = False
+        plugin.select_open = plugin.window._select_shown = (
+            plugin.window._progmode_open
+        ) = False
 
         def frames(count: int = 2) -> None:
             for _ in range(count):
                 imgui.new_frame()
-                plugin.render_window()
+                plugin.window.render_window()
                 imgui.end_frame()
 
         try:
-            plugin.open_usb_interface()
+            plugin.window.open_usb_interface()
             frames()
             ticked.append("##usb_interface_local")
             frames()
@@ -495,20 +500,20 @@ class TestUi:
             plugin._usb_local_busy = True
             frames()
             plugin._usb_local_busy = False
-            plugin._usb_local_error = "The connection could not be switched: x"
+            plugin.usb_local_error = "The connection could not be switched: x"
             texts.clear()
             frames()
             assert "The connection could not be switched: x" in texts
             # a reason it can't start is shown too
-            plugin.set_usb_local_device = ConnectionPlugin.set_usb_local_device.__get__(
-                plugin
+            plugin.set_usb_local_device = (
+                ConnectionSession.set_usb_local_device.__get__(plugin)
             )
-            plugin._usb_address_checking = True
+            plugin.usb_address_checking = True
             ticked.append("##usb_interface_local")
             frames()
-            assert plugin._usb_local_error == S.USB_LOCAL_DEVICE_BUSY
+            assert plugin.usb_local_error == S.USB_LOCAL_DEVICE_BUSY
         finally:
-            plugin._usb_address_checking = False
+            plugin.usb_address_checking = False
             imgui.destroy_context(ctx)
             await plugin._disconnect_async()
 
@@ -535,21 +540,23 @@ class TestUi:
 
         monkeypatch.setattr(imgui, "button", button)
         monkeypatch.setattr(imgui, "text_colored", text_colored)
-        plugin._select_open = plugin._select_shown = plugin._progmode_open = False
-        plugin.open_settings = None
-        plugin.offered_transports = lambda: []
+        plugin.select_open = plugin.window._select_shown = (
+            plugin.window._progmode_open
+        ) = False
+        plugin.window.open_settings = None
+        plugin.controller.offered_transports = lambda: []
         try:
-            plugin.open_usb_interface()
+            plugin.window.open_usb_interface()
             for _ in range(2):
                 imgui.new_frame()
-                plugin.render_window()
+                plugin.window.render_window()
                 imgui.end_frame()
             assert "Apply##usb_address_apply" in labels
             assert "Address Free?##usb_address_free" not in labels
             # and the menu says so
             imgui.new_frame()
             imgui.begin("menu")
-            plugin.render_menu()
+            plugin.window.render_menu()
             imgui.end()
             imgui.end_frame()
             assert S.USB_LOCAL_DEVICE_DETAILS in texts
@@ -569,7 +576,7 @@ class TestUi:
         plugin._manual_probe_ip = plugin._controller_ip
         plugin._manual_tcp = None
         plugin._save_current_settings = lambda: None
-        plugin.open_settings = None
+        plugin.window.open_settings = None
         ctx = _imgui()
         real_checkbox = imgui.checkbox
         drawn: list[str] = []
@@ -583,7 +590,7 @@ class TestUi:
         try:
             imgui.new_frame()
             imgui.begin("menu")
-            plugin.render_menu()
+            plugin.window.render_menu()
             imgui.end()
             imgui.end_frame()
         finally:

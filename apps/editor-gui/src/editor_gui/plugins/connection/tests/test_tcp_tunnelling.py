@@ -10,11 +10,11 @@ from typing import Any, cast
 from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection.plugin import (
-    ConnectionPlugin,
     connection_type_name,
     default_transport,
     parse_connection_type,
 )
+from editor_gui.plugins.connection.session import ConnectionSession
 
 
 def _gateway(*, tunnelling: bool, tcp: bool, routing: bool) -> Any:
@@ -51,7 +51,8 @@ def test_connection_type_name_and_parse_round_trip() -> None:
 
 
 def _plugin(connection_type: ConnectionType) -> Any:
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
+    plugin = cast(Any, object.__new__(ConnectionSession))
+    plugin._persist_settings = True
     plugin._usb_target = None
     plugin._usb_addresses = {}
     plugin._usb_info = None
@@ -91,16 +92,16 @@ def test_manual_tcp_support_follows_a_discovered_gateway() -> None:
     # The entered IP matches a discovered v1 interface (no TCP): the probe result is irrelevant.
     plugin._gateways = [_gateway(tunnelling=True, tcp=False, routing=False)]
     plugin._controller_ip = "192.168.1.10"
-    assert plugin._manual_tcp_support() is False
+    assert plugin.controller.manual_tcp_support() is False
     plugin._gateways = [_gateway(tunnelling=True, tcp=True, routing=False)]
-    assert plugin._manual_tcp_support() is True
+    assert plugin.controller.manual_tcp_support() is True
     # An IP no discovered gateway and no finished probe covers is unknown.
     plugin._gateways = []
-    assert plugin._manual_tcp_support() is None
+    assert plugin.controller.manual_tcp_support() is None
     # A finished probe for exactly this endpoint is used when nothing was discovered.
     plugin._manual_probe_ip = "192.168.1.10"
     plugin._manual_tcp = False
-    assert plugin._manual_tcp_support() is False
+    assert plugin.controller.manual_tcp_support() is False
 
 
 def _switchable(state: Any, connection_type: ConnectionType) -> tuple[Any, list[Any]]:
@@ -116,7 +117,7 @@ def _switchable(state: Any, connection_type: ConnectionType) -> tuple[Any, list[
 
 
 def test_the_gateway_menu_connects_over_a_tunnel_after_routing() -> None:
-    from editor_gui.plugins.connection.plugin import ConnectionState
+    from editor_gui.plugins.connection.service import ConnectionState
 
     plugin, ran = _switchable(ConnectionState.DISCONNECTED, ConnectionType.ROUTING)
     plugin._chosen_connection = lambda _startup: None
@@ -126,7 +127,7 @@ def test_the_gateway_menu_connects_over_a_tunnel_after_routing() -> None:
 
 
 def test_switch_connection_type_reconnects_only_on_a_real_change() -> None:
-    from editor_gui.plugins.connection.plugin import ConnectionState
+    from editor_gui.plugins.connection.service import ConnectionState
 
     plugin, ran = _switchable(ConnectionState.CONNECTED, ConnectionType.TUNNELING)
     plugin.switch_connection_type(ConnectionType.TUNNELING_TCP)

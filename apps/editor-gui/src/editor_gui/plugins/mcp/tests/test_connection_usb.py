@@ -14,8 +14,8 @@ from xknx.telegram import IndividualAddress
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.ip_server import IpServerSettings, OpenTunnel
-from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_usb import (
     USBDeviceInfo,
@@ -530,7 +530,7 @@ async def test_usb_tools_share_the_editors_controller(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     ctx = _build_ctx(tmp_path)
-    plugin: Any = ConnectionPlugin(ctx.api)
+    plugin: Any = editor_session(ctx.api)
     ctx.live_connection = plugin.controller
     plugin._usb_target = UsbTarget.of(_DEVICE)
     plugin._usb_info = USBInterfaceInfo(
@@ -563,7 +563,7 @@ async def test_usb_tools_share_the_editors_controller(
         result = await _data(
             client, "connection_check_individual_address", individual_address="1.0.3"
         )
-        assert result["free"] and plugin._usb_address_free == ("1.0.3", True)
+        assert result["free"] and plugin.usb_address_free == ("1.0.3", True)
         ctx.api.connection.state = ConnectionState.DISCONNECTED
         await _data(client, "connection_set_usb_local_device", local_device=True)
         assert plugin.usb_local_device

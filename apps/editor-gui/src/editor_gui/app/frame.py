@@ -397,7 +397,7 @@ class FrameMixin(Declared):
         self._sync_device_section()
         self._sync_project_log()
         self._keep_selected_tab()
-        self._connection_plugin.tick()
+        self._frame_work.connection()
         self._render_status_bar()
         render_section_menus()
         set_window_title(self._window_title())

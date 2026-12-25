@@ -15,8 +15,7 @@ from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.plugin import ConnectionState
-from editor_gui.plugins.connection.service import BusmonitorState
+from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.monitor import table as table_module
 from editor_gui.plugins.monitor.formatting import ProjectIndex
@@ -117,13 +116,13 @@ def test_the_question_names_the_download_and_keeps_it(
 ) -> None:
     download = editor.download()
     editor.plugin.disconnect()
-    _frames(editor.plugin.render_window)
+    _frames(editor.window.render_window)
     (title,) = _open_dialogs()
     assert title.startswith(APP.EXIT_PENDING_TITLE)
     assert S.DISCONNECT_PENDING_TEXT in shown
     assert APP.STATUS_PROGRAMMING.format(address="1.1.9") in shown
     clicks.button = APP.EXIT_KEEP_WORKING
-    _frames(editor.plugin.render_window)
+    _frames(editor.window.render_window)
     assert _open_dialogs() == []
     assert editor.plugin.connected
     editor.assert_loaded(download)
@@ -134,9 +133,9 @@ def test_confirmed_it_disconnects_also_from_a_hanging_operation(
 ) -> None:
     download = editor.download()
     editor.plugin.disconnect()
-    _frames(editor.plugin.render_window)
+    _frames(editor.window.render_window)
     clicks.button = S.DISCONNECT_ANYWAY
-    _frames(editor.plugin.render_window)
+    _frames(editor.window.render_window)
     assert _open_dialogs() == []
     editor.wait_until(lambda: editor.service.state is ConnectionState.DISCONNECTED)
     # The operation still holds the bus: it does not keep the bus monitor from starting now.
@@ -153,11 +152,11 @@ def test_the_question_goes_away_with_the_download(
 ) -> None:
     download = editor.download()
     editor.plugin.disconnect()
-    _frames(editor.plugin.render_window)
+    _frames(editor.window.render_window)
     assert len(_open_dialogs()) == 1
     editor.assert_loaded(download)
     editor.wait_until(lambda: editor.service.busy_operation is None)
-    _frames(editor.plugin.render_window)
+    _frames(editor.window.render_window)
     assert _open_dialogs() == []
     assert editor.plugin.connected
     # Nothing is left of it: the next one disconnects at once.
@@ -176,7 +175,7 @@ def test_the_question_waits_for_an_open_popup(
             if close:
                 imgui.close_current_popup()
             imgui.end_popup()
-        editor.plugin.render_window()
+        editor.window.render_window()
 
     imgui.new_frame()
     imgui.open_popup("palette")
@@ -239,11 +238,11 @@ def test_the_menu_shows_why_the_connection_type_stays(
         return False
 
     monkeypatch.setattr(plugin_module, "radio_button", radio_button)
-    _frames(editor.plugin._render_connected_transport, 1)
+    _frames(editor.window._render_connected_transport, 1)
     assert disabled == [False, False] and shown == []
     download = editor.download()
     disabled.clear()
-    _frames(editor.plugin._render_connected_transport, 1)
+    _frames(editor.window._render_connected_transport, 1)
     assert disabled == [True, True]
     operation = APP.STATUS_PROGRAMMING.format(address="1.1.9")
     assert shown == [S.OPERATION_ON_CONNECTION.format(operation=operation)]

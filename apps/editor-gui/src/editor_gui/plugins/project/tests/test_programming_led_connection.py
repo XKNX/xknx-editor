@@ -15,7 +15,7 @@ from xknx import XKNX
 from editor_gui import programming, programming_led
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.plugin import ConnectionState, _OperationConnector
+from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.connection.tests.led_bus import LedBus, no_pauses
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
@@ -154,7 +154,6 @@ def test_a_connection_opened_for_it_stays_open_until_it_is_off(
     )
     device = editor.new_project(address=_FIRST)
     plugin = editor.plugin
-    editor.connection.operation_connector = _OperationConnector(plugin)
     # As a connection the editor opened for an operation.
     plugin._operation_open = True
     editor.finish(editor.queue_on(device))
@@ -178,7 +177,6 @@ def test_a_connection_opened_for_it_stays_open_until_it_is_off(
 
 def test_a_first_attempt_that_fails_closes_the_connection(editor: _LedOnline) -> None:
     device = editor.new_project(address=_FIRST)
-    editor.connection.operation_connector = _OperationConnector(editor.plugin)
     editor.plugin._operation_open = True
     assert editor.leds is not None
     editor.leds.devices.clear()
@@ -209,13 +207,12 @@ def test_a_connection_opened_for_a_download_is_left_to_it(
     monkeypatch.setattr(
         editor.connection, "expire_programming_led", lambda: beside.append(True)
     )
-    editor.connection.operation_connector = _OperationConnector(editor.plugin)
     future = editor.connection.program_device(
         other, DownloadScope.APPLICATION, without_plugin=True
     )
     assert future is not None
-    editor.until(lambda: editor.plugin._select_open)
-    editor.plugin._connect_for_operation("Interface", "127.0.0.1", None)
+    editor.until(lambda: editor.plugin.select_open)
+    editor.plugin.connect_for_operation("Interface", "127.0.0.1", None)
     editor.until(future.done)
     assert future.exception() is None
     assert lit_at_start == [False]

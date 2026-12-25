@@ -42,7 +42,7 @@ class PaletteMixin(Declared):
 
     def _palette_commands(self) -> list[PaletteItem]:
         is_open = self._project_service.is_open
-        connected = self._connection_plugin.connected
+        connected = self._connection_session.connected
         running = self._mcp_plugin.is_running
         managed = host.current().mcp_managed
         theme = hello_imgui.get_runner_params().imgui_window_params.tweaked_theme.theme
@@ -137,7 +137,7 @@ class PaletteMixin(Declared):
                 gateway,
                 self._connection_plugin.disconnect_label,
                 "",
-                self._connection_plugin.disconnect,
+                self._connection_session.disconnect,
             ),
             (
                 not managed and not running,

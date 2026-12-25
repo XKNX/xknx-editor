@@ -9,6 +9,7 @@ from fastmcp import Client
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.settings_model import SettingsModel, SettingsPage
 
@@ -20,13 +21,14 @@ def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     """An editor on its first start, with the question open."""
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     ctx = _build_ctx(tmp_path)
-    conn = cast(Any, ConnectionPlugin(ctx.api))
+    conn = cast(Any, editor_session(ctx.api))
     conn.scans = []
     conn.scan = lambda auto_connect=False: conn.scans.append(auto_connect)
     conn.autostart()
     ctx.live_connection = conn.controller
+    window = ConnectionPlugin(conn)
     ctx.settings = SettingsModel(
-        lambda: [SettingsPage("connection", lambda: "Connection", conn.settings())]
+        lambda: [SettingsPage("connection", lambda: "Connection", window.settings())]
     )
     return SimpleNamespace(ctx=ctx, conn=conn)
 

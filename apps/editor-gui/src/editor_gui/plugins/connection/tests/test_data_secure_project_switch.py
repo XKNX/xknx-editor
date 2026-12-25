@@ -19,8 +19,7 @@ from editor_gui import main
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.connection.group_security import ConnectionDataSecure
-from editor_gui.plugins.connection.plugin import ConnectionState
-from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.keyring.tests.rings import (
@@ -495,8 +494,7 @@ async def test_project_keys_follow_with_status_bar_hidden(
     plugin = await _connected(project)
     try:
         app._show_status_bar = False
-        app._connection_plugin = plugin
-        plugin.render_window = MagicMock()
+        app._frame_work.connection = plugin.tick
         assert _sent_secured(plugin) == {GroupAddress(_IN_A)}
         project.open(second, _PASSWORD)
         main.KnxGuiApp.render_overlays(app)
@@ -509,7 +507,7 @@ async def test_project_keys_follow_with_status_bar_hidden(
 def test_connection_ticks_once_per_frame(app: MagicMock, visible: bool) -> None:
     app._show_status_bar = visible
     main.KnxGuiApp.render_overlays(app)
-    app._connection_plugin.tick.assert_called_once_with()
+    app._frame_work.connection.assert_called_once_with()
     assert app.gui_status_bar.called == visible
 
 

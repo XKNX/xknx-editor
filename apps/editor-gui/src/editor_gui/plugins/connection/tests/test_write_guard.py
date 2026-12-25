@@ -32,6 +32,7 @@ from editor_gui.plugins.connection.plugin import (
 )
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.write_guard import BusWritesBlocked, is_bus_write
 
 _DEVICE = IndividualAddress("1.1.5")
@@ -170,14 +171,14 @@ def test_the_setting_is_kept_and_applied(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     api = MagicMock()
-    plugin = ConnectionPlugin(api)
+    plugin = ConnectionPlugin(editor_session(api))
     setting = {s.key: s for s in plugin.settings()}["block_bus_writes"]
     assert setting.get() is False
     setting.set(True)
     assert api.connection.block_bus_writes is True
     assert app_settings.load_settings("connection")["block_bus_writes"] is True
     later = MagicMock()
-    ConnectionPlugin(later)
+    editor_session(later)
     assert later.connection.block_bus_writes is True
 
 
@@ -185,9 +186,9 @@ def test_mcp_may_turn_it_on_but_not_off(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    setting = {s.key: s for s in ConnectionPlugin(MagicMock()).settings()}[
-        "block_bus_writes"
-    ]
+    setting = {
+        s.key: s for s in ConnectionPlugin(editor_session(MagicMock())).settings()
+    }["block_bus_writes"]
     assert setting.mcp_may_set(True)
     assert not setting.mcp_may_set(False)
 
@@ -197,8 +198,8 @@ def test_no_bus_writes_keeps_it_on_whatever_the_setting_says(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     api = MagicMock()
-    plugin = ConnectionPlugin(api)
-    plugin.block_bus_writes_this_start()
+    plugin = ConnectionPlugin(editor_session(api))
+    plugin.session.block_bus_writes_this_start()
     setting = {s.key: s for s in plugin.settings()}["block_bus_writes"]
     assert api.connection.block_bus_writes is True
     assert setting.get() is True

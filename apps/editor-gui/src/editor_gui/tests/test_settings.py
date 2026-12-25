@@ -366,7 +366,7 @@ def test_the_mcp_server_does_not_start_without_its_token(
         no_connect=True,
         startup_file=None,
         _last_project_to_reopen=lambda: None,
-        _connection_plugin=SimpleNamespace(autostart=lambda: None),
+        _connection_session=SimpleNamespace(autostart=lambda: None),
         _start_mcp=lambda save: starts.append(save),
         _log=SimpleNamespace(warning=warnings.append),
     )

@@ -20,8 +20,8 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite, SecureAPDU
 from xknx.telegram.tpci import TDataGroup
 
 from editor_gui.plugins.connection.group_security import ConnectionDataSecure
-from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionService, SecureTunnel
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.keyring.service import KeyringIpSecrets
 
 _TUNNELS = [
@@ -148,7 +148,7 @@ def test_the_keyring_alone_sends_secured_on_all_its_keys() -> None:
 
 
 def _plugin(gateway: Any, *, routing: bool = False, **connection: Any) -> Any:
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
+    plugin = cast(Any, object.__new__(ConnectionSession))
     plugin._usb_target = None
     plugin._usb_addresses = {}
     plugin._usb_info = None
@@ -192,7 +192,7 @@ def test_a_secure_tunnel_when_the_interface_requires_it(authorized: bool) -> Non
     service = ConnectionService()
     service.project_tunnels = lambda host: _TUNNELS
     plugin = _plugin(gateway, secure_tunnel=service.secure_tunnel)
-    config = ConnectionPlugin._connection_config(plugin, plugin._selected_gateway)  # pyright: ignore[reportPrivateUsage]
+    config = ConnectionSession._connection_config(plugin, plugin._selected_gateway)  # pyright: ignore[reportPrivateUsage]
     assert config.connection_type is ConnectionType.TUNNELING_TCP_SECURE
     assert config.individual_address == IndividualAddress("1.1.251")
     assert config.secure_config is not None
@@ -204,14 +204,14 @@ def test_a_secure_tunnel_when_the_interface_requires_it(authorized: bool) -> Non
 
 def test_plain_tunnel_and_secure_routing() -> None:
     plugin = _plugin(_gateway(), secure_tunnel=lambda *a: None)
-    config = ConnectionPlugin._connection_config(plugin, plugin._selected_gateway)  # pyright: ignore[reportPrivateUsage]
+    config = ConnectionSession._connection_config(plugin, plugin._selected_gateway)  # pyright: ignore[reportPrivateUsage]
     assert config.connection_type is ConnectionType.TUNNELING
     plugin = _plugin(
         _gateway(routing_requires_secure=True),
         routing=True,
         secure_backbone=lambda: (bytes(range(16)), 1500),
     )
-    config = ConnectionPlugin._connection_config(plugin, plugin._selected_gateway)  # pyright: ignore[reportPrivateUsage]
+    config = ConnectionSession._connection_config(plugin, plugin._selected_gateway)  # pyright: ignore[reportPrivateUsage]
     assert config.connection_type is ConnectionType.ROUTING_SECURE
     assert config.secure_config is not None
     assert config.secure_config.backbone_key == bytes(range(16))
@@ -233,9 +233,9 @@ def _reopening(plugin: Any, description: Any, *, link_up: bool = True) -> list[b
     plugin._gateway_description = gateway_description
     plugin._reopen = reopen
     plugin._log = SimpleNamespace(info=lambda *a, **k: None)  # pyright: ignore[reportUnknownLambdaType]
-    config = ConnectionPlugin._connection_config  # pyright: ignore[reportPrivateUsage]
+    config = ConnectionSession._connection_config  # pyright: ignore[reportPrivateUsage]
     plugin._config = config(plugin, plugin._selected_gateway)
-    assert asyncio.run(ConnectionPlugin._reopen_if_changed(plugin, 1))  # pyright: ignore[reportPrivateUsage]
+    assert asyncio.run(ConnectionSession._reopen_if_changed(plugin, 1))  # pyright: ignore[reportPrivateUsage]
     return reopened
 
 
@@ -273,11 +273,11 @@ async def test_a_tcp_connection_is_kept_while_the_interface_does_not_answer() ->
     plugin = _plugin(_gateway(), secure_tunnel=lambda *a: None)
     plugin._connection_type = ConnectionType.TUNNELING_TCP
     plugin._session, plugin._link_up = 1, True
-    plugin._config = ConnectionPlugin._connection_config(plugin, None)  # pyright: ignore[reportPrivateUsage]
+    plugin._config = ConnectionSession._connection_config(plugin, None)  # pyright: ignore[reportPrivateUsage]
     plugin._gateway_description = AsyncMock(return_value=None)
     plugin._reopen = AsyncMock()
     # not checked: asked again a little later
-    assert not await ConnectionPlugin._reopen_if_changed(plugin, 1)  # pyright: ignore[reportPrivateUsage]
+    assert not await ConnectionSession._reopen_if_changed(plugin, 1)  # pyright: ignore[reportPrivateUsage]
     plugin._reopen.assert_not_awaited()
 
 
@@ -343,7 +343,7 @@ def test_the_interfaces_download_reopens_the_connection() -> None:
 
 
 def test_connected_once_the_credentials_are_there() -> None:
-    from editor_gui.plugins.connection.plugin import ConnectionState
+    from editor_gui.plugins.connection.service import ConnectionState
 
     tunnels: list[SecureTunnel] = []
     plugin = _plugin(
@@ -368,7 +368,7 @@ def test_connected_once_the_credentials_are_there() -> None:
 
 def _waiting(project: Any) -> tuple[Any, list[tuple[str, str]]]:
     """A plugin whose connection failed for missing credentials, logging into the list."""
-    from editor_gui.plugins.connection.plugin import ConnectionState
+    from editor_gui.plugins.connection.service import ConnectionState
 
     logged: list[tuple[str, str]] = []
     plugin = _plugin(None, secure_tunnel=lambda host, free: None)

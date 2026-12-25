@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
     from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.connection.session import ConnectionSession
     from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
@@ -75,6 +76,7 @@ class Declared:
         _compact_result_requested: bool
         _compact_session: int
         _connection_plugin: ConnectionPlugin
+        _connection_session: ConnectionSession
         _connection_service: ConnectionService
         _copy_conflict: tuple[LocalCopyConflict, Callable[[Choice], None]] | None
         _dongle_steps_wrapped: tuple[tuple[str, float], str]

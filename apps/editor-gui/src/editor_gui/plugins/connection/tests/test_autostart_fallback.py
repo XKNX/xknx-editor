@@ -16,8 +16,8 @@ from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.discovery import DEFAULT_CONTROLLER_IP
 from editor_gui.plugins.connection.ip_server import IpServerSettings
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_usb import USBDeviceInfo
 
@@ -28,7 +28,9 @@ def plugin(monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(controller, "scan_addresses", lambda: [])
     monkeypatch.setattr(controller, "search_gateways", AsyncMock(return_value=[]))
     monkeypatch.setattr(controller, "_AUTOSTART_RETRY_SECONDS", 0)
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
+    plugin = cast(Any, object.__new__(ConnectionSession))
+    plugin._persist_settings = True
+    plugin._use_knx_loop = True
     plugin._usb_target = None
     plugin._log = Mock()
     plugin._scanning = True
@@ -231,7 +233,7 @@ async def failed_fallback(plugin: Any, monkeypatch: pytest.MonkeyPatch) -> Async
 def _choose_gateway(plugin: Any, source: str) -> None:
     address = "10.0.0.7"
     if source == "settings":
-        plugin._set_controller_ip(address)
+        plugin.set_controller_ip(address)
     elif source == "mcp":
         plugin.configure(address, "224.0.23.12", routing=False)
     else:

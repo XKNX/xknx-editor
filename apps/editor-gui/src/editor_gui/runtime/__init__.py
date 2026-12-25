@@ -13,6 +13,7 @@ from editor_gui.plugins.backups.service import BackupService
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.health.service import HealthService
 from editor_gui.plugins.home_assistant.service import HomeAssistantService
 from editor_gui.plugins.keyring.service import KeyringService
@@ -62,6 +63,7 @@ class FrameWork(NamedTuple):
     master: Callable[[], None]
     home_assistant: Callable[[], None]
     project: Callable[[], None]
+    connection: Callable[[], None]
     monitor: Callable[[], None]
     backups: Callable[[], None]
     operations: Callable[[], None]
@@ -76,6 +78,7 @@ class Runtime:
     operations: OperationsService
     project: ProjectService
     connection: ConnectionService
+    connection_session: ConnectionSession
     log: LogService
     keyring: KeyringService
     health: HealthService
@@ -100,6 +103,7 @@ class Runtime:
             self._poll_master,
             self._poll_home_assistant,
             self._apply_project_results,
+            self.connection_session.tick,
             self.monitor_log.autosave_tick,
             self.backups.tick,
             self._advance_operations,
@@ -127,7 +131,8 @@ class Runtime:
         self.api.catalog.tend()
 
     def close(self) -> None:
-        """Close the current project, if any, and stop filling a new catalog."""
+        """Stop the connection and catalog work and close the current project."""
+        self.connection_session.shutdown()
         self.api.catalog.stop_filling()
         self.monitor_log.close()
         self.project.close()
@@ -181,12 +186,15 @@ def build_runtime(
     home_assistant = build_home_assistant(api, monitor)
     health = HealthService(project)
     use_health_senders(health, monitor, home_assistant)
+    session = ConnectionSession(api)
+    session.bind_service()
     runtime = Runtime(
         api=api,
         executor=executor,
         operations=api.operations,
         project=project,
         connection=connection,
+        connection_session=session,
         log=log,
         keyring=keyring,
         recover=recover,
