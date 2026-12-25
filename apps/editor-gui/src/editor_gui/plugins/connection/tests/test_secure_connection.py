@@ -7,6 +7,7 @@ from concurrent.futures import Future
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import AsyncMock
 
 import pytest
 from xknx.cemi.cemi_frame import CEMILData
@@ -249,6 +250,35 @@ def test_reopened_when_the_interface_now_requires_secure_tunnelling() -> None:
     # Without credentials it is tried once, to show why it fails.
     plugin = _plugin(_gateway(), secure_tunnel=lambda *a: None)
     assert _reopening(plugin, secured) == [False]
+
+
+def test_a_tcp_connection_is_checked_against_what_the_interface_requires_now() -> None:
+    # What was found before the download is out of date, and a configured connection has none.
+    service = ConnectionService()
+    service.project_tunnels = lambda host: _TUNNELS
+    secured = _gateway(tunnelling_requires_secure=True)
+
+    def over_tcp(found: Any) -> Any:
+        plugin = _plugin(found, secure_tunnel=service.secure_tunnel)
+        plugin._connection_type = ConnectionType.TUNNELING_TCP
+        return plugin
+
+    assert _reopening(over_tcp(_gateway()), secured) == [True]
+    assert _reopening(over_tcp(None), secured) == [True]
+    assert _reopening(over_tcp(secured), secured) == []
+    assert _reopening(over_tcp(None), _gateway()) == []
+
+
+async def test_a_tcp_connection_is_kept_while_the_interface_does_not_answer() -> None:
+    plugin = _plugin(_gateway(), secure_tunnel=lambda *a: None)
+    plugin._connection_type = ConnectionType.TUNNELING_TCP
+    plugin._session, plugin._link_up = 1, True
+    plugin._config = ConnectionPlugin._connection_config(plugin, None)  # pyright: ignore[reportPrivateUsage]
+    plugin._gateway_description = AsyncMock(return_value=None)
+    plugin._reopen = AsyncMock()
+    # not checked: asked again a little later
+    assert not await ConnectionPlugin._reopen_if_changed(plugin, 1)  # pyright: ignore[reportPrivateUsage]
+    plugin._reopen.assert_not_awaited()
 
 
 @pytest.mark.parametrize(

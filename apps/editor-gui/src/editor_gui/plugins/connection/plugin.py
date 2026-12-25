@@ -2783,7 +2783,7 @@ class ConnectionPlugin:
             # A USB interface takes no other connection; it is reopened when plugged in again.
             return True
         gateway = self._selected_gateway
-        if self._connection_type == ConnectionType.TUNNELING:
+        if self._connection_type in _TUNNEL_TYPES:
             gateway = await self._gateway_description()
             if gateway is None:
                 return False
