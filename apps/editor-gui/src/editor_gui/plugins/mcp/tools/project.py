@@ -70,6 +70,7 @@ from editor_gui.plugins.project.service import DeviceProduct
 from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.runtime.projects import add_recent
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
@@ -1863,7 +1864,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
 
     def _switch(change: Callable[[], None]) -> list[str]:
-        return change_project(ctx, change, timeout=_SLOW)
+        def switch() -> None:
+            change()
+            if project.path is not None:
+                add_recent(str(project.path))
+
+        return change_project(ctx, switch, timeout=_SLOW)
 
     @tool("destructive")
     def project_new(

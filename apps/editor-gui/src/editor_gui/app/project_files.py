@@ -3,7 +3,6 @@ import hashlib
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
-from typing import cast
 
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
@@ -20,6 +19,7 @@ from editor_gui.plugins.monitor import persistence
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui import name_focus
+from editor_gui.runtime.projects import add_recent, recent_files
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.theme import status_color
@@ -89,19 +89,10 @@ class ProjectFilesMixin(Declared):
     # --- recent files (persisted in the app settings) ---------------------
 
     def _recent_files(self) -> list[str]:
-        raw = load_settings("app").get("recent_files")
-        return (
-            [p for p in cast(list[object], raw) if isinstance(p, str)]
-            if isinstance(raw, list)
-            else []
-        )
+        return recent_files(load_settings("app").get("recent_files"))
 
     def _add_recent(self, path: str) -> None:
-        recent = [p for p in self._recent_files() if p != path]
-        recent.insert(0, path)
-        data = load_settings("app")
-        data["recent_files"] = recent[:10]  # keep the 10 most recent
-        save_settings("app", data)
+        add_recent(path)
 
     def _remove_recent(self, path: str) -> None:
         """Drop a path from the recent list (e.g. a file that no longer exists)."""
