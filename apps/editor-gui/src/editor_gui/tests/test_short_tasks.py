@@ -3,6 +3,7 @@ the window waits a moment, and only a task that takes longer shows the progress 
 
 from __future__ import annotations
 
+import sqlite3
 import threading
 import time
 from collections.abc import Callable, Generator, Iterator
@@ -20,17 +21,19 @@ from editor_gui.app import background
 from editor_gui.app.instances import _tasks_to_ask_about
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.logger.service import LogRecord
 from editor_gui.plugins.project import ProjectPlugin
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import PasteTarget
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service import ProjectService, _write_error_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.plugins.project.ui.comment import CommentPanel
+from editor_gui.strings import S as APP
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 from xknxeditor.proj.core.paste import PasteOptions
 
-from .test_background_tasks import _RealTasks
+from .test_background_tasks import _RealTasks, _toasts
 
 # pyright: reportPrivateUsage=false
 
@@ -198,16 +201,51 @@ def test_a_project_file_that_cannot_be_written_is_told_in_plain_words(
     assert app.toasts() == ["write-protected"]
 
 
-def test_an_unexpected_error_is_logged_with_its_traceback(
-    app: _Tasks, caplog: pytest.LogCaptureFixture
+def _logged_errors(app: _Tasks) -> list[LogRecord]:
+    """The errors in the app's log, which the Logs panel lists."""
+    return [record for record in app.log.get_records() if record.level == "error"]
+
+
+@pytest.mark.parametrize(
+    ("action", "name"),
+    [
+        ("paste", "Pasting"),
+        ("paste configuration", "Pasting"),
+        ("duplicate", "Duplicating the device"),
+        ("save as", "Saving the project"),
+    ],
+)
+def test_an_unexpected_error_names_the_action_and_is_in_the_log(
+    app: _Tasks, monkeypatch: pytest.MonkeyPatch, action: str, name: str
 ) -> None:
-    def fails() -> None:
+    def fails(*_args: object, **_kwargs: object) -> None:
         raise RuntimeError("broken")
 
-    app._run_short("Pasting", fails)
+    project = app._project_service
+    app.api.operations = OperationsService(app.api)
+    plugin: Any = ProjectPlugin(app.api)
+    if action == "paste":
+        monkeypatch.setattr(plugin, "_paste", fails)
+        plugin._start_paste("device", [1], PasteTarget("space", None), PasteOptions())
+    elif action == "paste configuration":
+        monkeypatch.setattr(project, "paste_device_config", fails)
+        plugin._device_config_clipboard = SimpleNamespace()
+        plugin._on_paste_config_alone(1, True, True)
+    elif action == "duplicate":
+        monkeypatch.setattr(project, "clone_device", fails)
+        plugin._on_duplicate_config(1, True, True)
+    else:
+        monkeypatch.setattr(project, "save_as", fails)
+        session = project.download_generation
+        app._run_short(
+            APP.PROGRESS_SAVE_AS, lambda: app._do_save_as("other.xknx", session)
+        )
     app.frames(3)
     app.finish_tasks()
-    assert "background task failed" in caplog.text and "in fails" in caplog.text
+    (record,) = _logged_errors(app)
+    assert record.event == "background task failed"
+    assert "in fails" in record.traceback and "RuntimeError: broken" in record.traceback
+    assert _toasts(app) == [("error", f"“{name}” failed: RuntimeError: broken")]
 
 
 @contextmanager
@@ -321,9 +359,7 @@ def test_a_value_from_the_bus_waits_for_the_project_and_the_window_does_not(
     assert app.open_project == "From the bus"
 
 
-def test_one_value_that_cannot_be_stored_does_not_stop_the_next(
-    app: _Tasks, caplog: pytest.LogCaptureFixture
-) -> None:
+def test_one_value_that_cannot_be_stored_does_not_stop_the_next(app: _Tasks) -> None:
     def fails() -> None:
         raise RuntimeError("broken")
 
@@ -334,7 +370,36 @@ def test_one_value_that_cannot_be_stored_does_not_stop_the_next(
     # A frame may leave the second request for the next one.
     app.frames(2)
     assert stored == [True]
-    assert "was not stored" in caplog.text and "in fails" in caplog.text
+    (record,) = _logged_errors(app)
+    assert record.event == "a value from the bus was not stored"
+    assert "in fails" in record.traceback
+    assert _toasts(app) == [
+        ("error", "[app] a value from the bus was not stored: RuntimeError: broken")
+    ]
+
+
+def test_a_value_from_the_bus_the_file_does_not_take_is_told_as_for_an_edit(
+    app: _Tasks,
+) -> None:
+    project = app._project_service
+    app.api.not_saved = app._show_not_saved
+    operations = OperationsService(app.api)
+    operations._when_project_free(lambda: project.set_project_name("From the bus"))
+    session = project._svc._state(project._pid or "").session
+    session.connection().exec_driver_sql("PRAGMA busy_timeout = 0")
+    session.commit()
+    other = sqlite3.connect(app.file("A"))
+    try:
+        other.execute("BEGIN IMMEDIATE")
+        app.frames(2)
+    finally:
+        other.close()
+    (toast,) = app.toasts()
+    assert toast == _write_error_text(WriteProblem.IN_USE, app.file("A"))
+    assert app.open_project == "A"
+    # In the log too, whose record gets no toast of its own.
+    (record,) = _logged_errors(app)
+    assert record.payload["error"] == toast and _toasts(app) == []
 
 
 @pytest.mark.parametrize("value", ["master reset", "IP address"])

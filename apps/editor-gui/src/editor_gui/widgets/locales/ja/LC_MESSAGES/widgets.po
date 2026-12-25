@@ -416,3 +416,6 @@ msgstr "グループ・オブジェクト: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "現在、デバイスのパラメータによりこのグループオブジェクトは非表示です。"
+
+msgid "“{task}” failed: {error}"
+msgstr "「{task}」でエラーが発生しました：{error}"

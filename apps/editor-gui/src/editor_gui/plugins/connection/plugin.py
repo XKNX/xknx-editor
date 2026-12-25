@@ -2185,7 +2185,7 @@ class ConnectionPlugin:
         executor = getattr(self._api, "main_thread", None)
         if executor is None:
             return fn()
-        return await asyncio.wrap_future(executor.submit(fn))
+        return await asyncio.wrap_future(executor.request(fn))
 
     async def _gateway_description(self) -> GatewayDescriptor | None:
         """The tunnelling interface's description as it is now: its download changes the services

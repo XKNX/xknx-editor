@@ -16,6 +16,7 @@ from editor_gui.plugins.project.service import ProjectService
 from editor_gui.runtime.wiring import use_project_lookups
 from editor_gui.settings import config_dir
 from xknxeditor.prod import MasterData
+from xknxeditor.proj import ProjectWriteError
 
 
 @dataclass
@@ -27,6 +28,7 @@ class RuntimeHooks:
     wake_for_request: Callable[[], None] | None = None
     notify: Callable[[str], None] | None = None
     warn: Callable[[str], None] | None = None
+    not_saved: Callable[[ProjectWriteError], None] | None = None
     run_background: Callable[[str, Callable[[], None]], None] | None = None
     run_short: Callable[[str, Callable[[], None]], None] | None = None
     after_background: Callable[[Callable[[], None]], None] | None = None
@@ -60,7 +62,9 @@ def build_runtime(
     catalog_path: Path, hooks: RuntimeHooks, *, master: MasterData | None = None
 ) -> Runtime:
     """Supply master data to skip loading the user's master and device descriptions."""
-    executor = MainThreadExecutor(wake=hooks.wake_for_request or hooks.wake)
+    executor = MainThreadExecutor(
+        wake=hooks.wake_for_request or hooks.wake, not_saved=hooks.not_saved
+    )
     catalog = CatalogService(catalog_path, parse_cache_dir=product_cache_dir())
     project = ProjectService(catalog)
     connection = ConnectionService(wake=hooks.wake)
@@ -77,6 +81,7 @@ def build_runtime(
         log=log,
         notify=hooks.notify or logger.info,
         warn=hooks.warn or logger.warning,
+        not_saved=hooks.not_saved,
         main_thread=executor,
         run_background=hooks.run_background,
         run_short=hooks.run_short,

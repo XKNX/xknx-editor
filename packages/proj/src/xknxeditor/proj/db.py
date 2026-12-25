@@ -599,7 +599,13 @@ def make_engine(url: str) -> Engine:
 
     The caller owns it. Existing files are migrated additively to the current model (see module doc).
     """
-    engine = create_engine(url, connect_args={"check_same_thread": False})
+    engine = create_engine(
+        url,
+        connect_args={"check_same_thread": False},
+        # The values of a statement are in the text of its error otherwise, which goes to the log:
+        # keys and passwords among them.
+        hide_parameters=True,
+    )
 
     @event.listens_for(engine, "connect")
     def set_pragmas(dbapi_conn: Any, _: Any) -> None:  # pyright: ignore[reportUnusedFunction]

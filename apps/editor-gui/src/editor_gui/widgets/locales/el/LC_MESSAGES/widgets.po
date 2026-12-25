@@ -421,3 +421,6 @@ msgstr "Αντικείμενα επικοινωνίας: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Οι παράμετροι της συσκευής αποκρύπτουν αυτή τη στιγμή αυτό το αντικείμενο ομάδας."
+
+msgid "“{task}” failed: {error}"
+msgstr "Σφάλμα στην ενέργεια «{task}»: {error}"
