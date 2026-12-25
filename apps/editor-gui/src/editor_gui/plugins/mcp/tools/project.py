@@ -26,7 +26,6 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
 from fastmcp.exceptions import ToolError
 from pydantic import Field
-from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui import running_tasks
 from editor_gui.device import (
@@ -70,7 +69,7 @@ from editor_gui.plugins.project.service import DeviceProduct
 from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from editor_gui.runtime.projects import add_recent
+from editor_gui.runtime.projects import OpenFailed, ProjectFiles
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
@@ -1867,13 +1866,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
         )
 
-    def _switch(change: Callable[[], None]) -> list[str]:
-        def switch() -> None:
-            change()
-            if project.path is not None:
-                add_recent(str(project.path))
+    files = ProjectFiles(project)
 
-        return change_project(ctx, switch, timeout=_SLOW)
+    def _switch(change: Callable[[], None]) -> list[str]:
+        return change_project(ctx, change, timeout=_SLOW)
 
     @tool("destructive")
     def project_new(
@@ -1895,7 +1891,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _new() -> None:
             with writing(file):
-                project.new(file, group_address_style=style)
+                files.new(file, style)
 
         notices = _switch(_new)
         return {
@@ -1936,42 +1932,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the user, and close it in one of the two before changing it: once one editor has changed
         the project, every change in the other fails until the project is opened there again."""
 
-        from xknxeditor.proj import (
-            InvalidProjectPassword,
-            ProjectPasswordRequired,
-            ProjectUnreachableError,
-        )
-
         def _open() -> None:
-            generation = project.generation
             try:
-                project.open(Path(path), password, on_conflict=on_conflict)
-            except (ProjectPasswordRequired, InvalidProjectPassword):
-                raise
+                files.open(Path(path), password, on_conflict)
             except LocalCopyConflict as exc:
                 raise ToolError(
                     f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
                     'with on_conflict="local" or "network" to choose the version to open; the '
                     "other one is kept as a separate file."
                 ) from exc
-            except (
-                ProjectUnreachableError,
-                ValueError,
-                SQLAlchemyError,
-                OSError,
-            ) as exc:
+            except OpenFailed as exc:
                 ctx.log.error(
                     "could not open project", path=path, error=str(exc), shown=True
                 )
-                # The same generation: it failed before the open project was closed.
-                switched = project.generation != generation
-                if switched:
-                    # Damage further inside the file is found only after it was opened. A damaged
-                    # local copy must not replace the file on the drive.
-                    project.close(write_back=False)
                 # As the project service completes it.
                 file = project.opened_file(Path(path))
-                if isinstance(exc, OSError):
+                if isinstance(exc.error, OSError):
                     reason = f"{exc}."
                 else:
                     reason = {
@@ -1980,7 +1956,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "damaged copy": "The editor's local copy of it is damaged.",
                         "other": "The reason is in the editor's log.",
                     }[project.why_not_opened(file)]
-                closed = " No project is open now." if switched else ""
+                closed = " No project is open now." if exc.switched else ""
                 raise ToolError(
                     f"{file} could not be opened. {reason}{closed}"
                 ) from exc
@@ -2030,13 +2006,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         import_notes: list[dict[str, Any]] = []
 
         def _import() -> None:
-            project.import_knxproj(
+            notes = files.import_knxproj(
                 Path(source),
                 Path(dest),
                 password=password,
                 project_password=project_password,
             )
-            import_notes.extend(notes_data(project.get_import_notes()))
+            import_notes.extend(notes_data(notes))
 
         notices = _switch(_import)
         return {
@@ -2389,9 +2365,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _close() -> None:
             nonlocal network_file
-            if project.is_open:
-                project.close()
-                network_file = project.last_write_back
+            network_file = files.close()
 
         notices = _switch(_close)
         return {"status": "closed", "network_file": network_file, "notices": notices}
