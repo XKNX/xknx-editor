@@ -601,12 +601,71 @@ def test_a_replaced_file_that_cannot_be_copied_is_reported(
     assert isinstance(interval.future.exception(), BackupError)
 
     env.project.close()
-    assert "no backup on close" in _errors(env)
+    assert _errors(env)[-1] == "backup failed"
     (close,) = env.backups.take_finished()
     assert close.kind == KIND_CLOSE
     assert isinstance(close.future.exception(), BackupError)
     assert [b.path for b in env.made()] == [earlier.path]
     assert list(temporary.iterdir()) == []
+
+
+@pytest.mark.parametrize("step", ["folder", "copy", "read"])
+def test_the_project_closes_when_its_backup_cannot_be_prepared(
+    env: Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    def fail(*_args: Any, **_kwargs: Any) -> None:
+        raise OSError("disk full")
+
+    env.backups.set_settings(BackupSettings(folder=str(env.root), on_close=True))
+    if step == "folder":
+        monkeypatch.setattr(service_mod.tempfile, "mkdtemp", fail)
+    elif step == "copy":
+        monkeypatch.setattr(service_mod.shutil, "copyfile", fail)
+    else:
+        monkeypatch.setattr(ProjectService, "state_key", fail)
+    env.project.close()
+    assert not env.project.is_open
+    (job,) = env.backups.take_finished()
+    assert (job.kind, job.project, job.folder) == (KIND_CLOSE, env.path, env.root)
+    assert "disk full" in str(job.future.exception())
+    (logged,) = [r for r in env.log.get_records() if r.event == "backup failed"]
+    assert "disk full" in logged.payload["error"]
+    assert logged.payload["project"] == str(env.path)
+    monkeypatch.undo()
+    # Nothing of it is left open: another project can be used.
+    env.project.new(tmp_path / "other.xknx")
+    env.project.create_group_address(address="1/2/3", name="works")
+
+
+@pytest.mark.parametrize("kind", [KIND_INTERVAL, KIND_RESTORE])
+def test_every_failed_automatic_backup_is_logged_once_with_its_reason(
+    env: Env, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    earlier = _wait(env.backups.create())
+    env.backups.wait_idle(30)
+    env.project.create_group_address(address="1/2/3", name="new")
+    monkeypatch.setattr(service_mod, "check_project_file", _damaged_after(kind))
+    if kind == KIND_INTERVAL:
+        env.backups.set_settings(BackupSettings(folder=str(env.root), interval=True))
+        env.backups.tick()
+        env.backups.wait_idle(30)
+        env.later(minutes=61)
+        env.clock[0] += 61
+        env.backups.tick()
+        env.backups.wait_idle(30)
+    else:
+        with pytest.raises(BackupError, match="page 7"):
+            env.backups.restore(earlier)
+    (logged,) = [r.payload for r in env.log.get_records() if r.level == "error"]
+    assert (logged["kind"], logged["error"]) == (kind, "page 7 is damaged")
+    assert (logged["project"], logged["folder"]) == (str(env.path), str(env.root))
+
+
+def _damaged_after(kind: str) -> Callable[[Path], str | None]:
+    """A check of project files that finds the open project damaged; a restore checks the backup
+    first."""
+    answers = iter([None] if kind == KIND_RESTORE else [])
+    return lambda _path: next(answers, "page 7 is damaged")
 
 
 # --- changes that are stored directly, not as an undo step -------------------------------

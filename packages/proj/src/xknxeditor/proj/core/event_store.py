@@ -396,12 +396,19 @@ class EventStore:
         """What is changed inside, past the history, is taken back at the end. The tables
         :meth:`keep_security_tables` keeps stay: nothing has changed then."""
         # Writes what waits to be written, which is not taken back.
+        self._session.flush()
+        driver = self._driver()
+        waiting = driver.in_transaction
         nested = self._session.begin_nested()
         tables = self._tables
         try:
             yield
         finally:
             nested.rollback()
+            if not waiting:
+                # The savepoint began a transaction, which goes on without it: the file stays
+                # locked for other programs, and ``ProjectService.copy_to`` waits for its end.
+                driver.rollback()
             self._tables = tables
 
     def _forget_tables(self, *_args: object) -> None:
@@ -454,12 +461,16 @@ class EventStore:
         else:
             self._session.flush()
 
+    def _driver(self) -> sqlite3.Connection:
+        """The connection to the file, past SQLAlchemy."""
+        driver = self._session.connection().connection.driver_connection
+        assert isinstance(driver, sqlite3.Connection)
+        return driver
+
     def _history_state(self) -> _HistoryState:
         """The history as it is in the file, or will be with what is written so far."""
         # Asked twice at every step, so past the ORM. The password is before the large columns.
-        connection = self._session.connection().connection.driver_connection
-        assert isinstance(connection, sqlite3.Connection)
-        return _HistoryState(*connection.execute(_HISTORY_STATE).fetchone())
+        return _HistoryState(*self._driver().execute(_HISTORY_STATE).fetchone())
 
     def commit_history(self) -> None:
         """:meth:`commit` a change of the history or of the project's password."""
@@ -516,11 +527,8 @@ class EventStore:
     def _begin_step(self) -> None:
         """Keep other programs from writing until the step is committed or rolled back, and
         raise when one has changed the project before (see :meth:`require_unchanged`)."""
-        connection = self._session.connection()
-        driver = connection.connection.driver_connection
-        assert isinstance(driver, sqlite3.Connection)
-        if not driver.in_transaction:
-            connection.exec_driver_sql("BEGIN IMMEDIATE")
+        if not self._driver().in_transaction:
+            self._session.connection().exec_driver_sql("BEGIN IMMEDIATE")
         if self._history_state() != self._left:
             raise self._changed()
 

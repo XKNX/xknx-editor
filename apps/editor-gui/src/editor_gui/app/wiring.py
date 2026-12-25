@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from imgui_bundle import hello_imgui, imgui
 
 from editor_gui import (
+    exit_notes,
     file_dialogs,
     host,
     self_update,
@@ -30,6 +31,7 @@ from editor_gui.app.settings_pages import (
 )
 from editor_gui.cache import repeat_index_dir
 from editor_gui.dock_proportions import SectionProportions
+from editor_gui.exit_notes import ExitNote
 from editor_gui.instances import (
     Instance,
     Registry,
@@ -448,6 +450,10 @@ class WiringMixin(Declared):
         self.startup_password_file: str | None = None
         # Whether that project was taken (_start_session), so a later one is a request of its own.
         self._session_started = False
+        # What failed at the last exit and was not read yet, and what opens the project of this
+        # start once it was (_start_session).
+        self._exit_notes: list[ExitNote] = []
+        self._open_after_exit_notes: Callable[[], None] | None = None
         # A file opened from the Finder while the app runs, and the frames it still waits.
         self._finder_file: str | None = None
         self._finder_file_waits = 0
@@ -538,6 +544,7 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api)
 
         self._connection_service.keyring = self._keyring_plugin.service
+        self._project_service.keyring = self._keyring_plugin.service
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api)
         self._home_assistant_plugin = HomeAssistantPlugin(
@@ -752,11 +759,33 @@ class WiringMixin(Declared):
         self._connection_plugin.shutdown()
         # Persist the group monitor while the project is still open (closing it flushes too).
         self._monitor_plugin.flush_current()
+        untitled: Path | None = None
         if self._project_service.is_open:
+            path = self._project_service.path
+            untitled = path if self._project_service.is_untitled else None
             self._project_service.close()
+            if path is not None:
+                self._note_not_written_back(path)
         self._drop_unchanged_untitled()
         # The backup made when the project closed is written before the app ends.
         self._backups_plugin.shutdown()
+        if untitled is not None and not untitled.exists():
+            # Never changed, so it was removed: nobody misses its backup.
+            exit_notes.settled(untitled, backup=True)
+
+    def _note_not_written_back(self, path: Path) -> None:
+        """Note for the next start that the project ``path``, closed at the exit, was not written
+        back to its network drive: no frame shows it any more."""
+        result = self._project_service.last_write_back
+        if result not in ("failed", "conflict"):
+            return
+        kind = "conflict" if result == "conflict" else "not_written"
+        error = self._project_service.last_write_back_error
+        if not exit_notes.add(kind, path, error):
+            self._log.warning(
+                "that the project was not written back cannot be noted for the next start",
+                project=str(path),
+            )
 
     def get_all_panels(self) -> list[PanelDefinition]:
         panels: list[PanelDefinition] = []

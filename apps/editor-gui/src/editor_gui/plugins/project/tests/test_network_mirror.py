@@ -19,8 +19,8 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import project_file
 from editor_gui.strings import set_locale
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
@@ -31,7 +31,7 @@ def _setup(
     """A ProjectService whose mirror store is under tmp_path, plus a ``net`` dir that is treated as
     a network location (everything under it is mirrored)."""
     cfg = tmp_path / "cfg"
-    monkeypatch.setattr(service_mod, "config_dir", lambda: cfg)
+    monkeypatch.setattr(project_file, "config_dir", lambda: cfg)
     net = tmp_path / "net"
     net.mkdir()
 

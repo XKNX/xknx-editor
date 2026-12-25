@@ -6307,3 +6307,141 @@ msgstr[0] "重置优先级：{count} 个组对象"
 msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "已跳过 {count} 个组对象，因为其标志已锁定。"
+
+msgid "Light from Group Objects…"
+msgstr "从组对象创建灯光…"
+
+msgid "Light from Group Objects"
+msgstr "从组对象创建灯光"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "请选择执行器和按钮的组对象。将创建的内容显示在下方。"
+
+msgid "Add a group for the group addresses first."
+msgstr "请先为组地址添加一个组。"
+
+msgid "Group for New Addresses"
+msgstr "新地址所属的组"
+
+msgid "Name of the State Address"
+msgstr "状态地址的名称"
+
+msgid "Filter group objects…"
+msgstr "过滤组对象…"
+
+msgid "Chosen Group Objects"
+msgstr "选中的组对象"
+
+msgid "No group object is chosen yet."
+msgstr "尚未选择组对象。"
+
+msgid "Used For"
+msgstr "用途"
+
+msgid "Reason"
+msgstr "原因"
+
+msgid "(choose)"
+msgstr "（请选择）"
+
+msgid "New"
+msgstr "新建"
+
+msgid "Already there"
+msgstr "已有"
+
+msgid "{address} (new link)"
+msgstr "{address}（新链接）"
+
+msgid "{address} (already linked)"
+msgstr "{address}（已链接）"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address}（今后在该地址上发送）"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "项目已更改。请先检查将创建的内容，然后再继续。"
+
+msgid "Switching"
+msgstr "开关"
+
+msgid "State"
+msgstr "状态"
+
+msgid "Chosen by you"
+msgstr "手动选择"
+
+msgid "Data type of a state"
+msgstr "状态类数据类型"
+
+msgid "Receives the command, on an actuator"
+msgstr "接收命令（执行器）"
+
+msgid "Tells the state, on an actuator"
+msgstr "反馈状态（执行器）"
+
+msgid "Sends the command, on a push button"
+msgstr "发送命令（按钮）"
+
+msgid "Shows the state, on a push button"
+msgstr "显示状态（按钮）"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "请选择用途：从其标志和数据类型无法判断是用于开关还是用于状态。"
+
+msgid "Not a group object of one bit."
+msgstr "不是 1 位的组对象。"
+
+msgid "Its flags let it neither send nor receive."
+msgstr "其标志使它既不能发送也不能接收。"
+
+msgid "Several group addresses fit: choose one."
+msgstr "有多个合适的组地址：请选择一个。"
+
+msgid "The group address is in a function already."
+msgstr "该组地址已属于某个功能。"
+
+msgid "The project has a group address of this name already."
+msgstr "项目中已有同名的组地址。"
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "它目前在另一个组地址上发送，创建后在那个地址上将只接收。"
+
+msgid "It stays linked with other group addresses too."
+msgstr "它与其他组地址的链接也会保留。"
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "这是中央组地址或同时开关多个设备的组地址：不用于此灯光。"
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "组地址的数据类型不合适：不用于此灯光。"
+
+msgid "Switching and state have the same group address."
+msgstr "开关和状态的组地址相同。"
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "将有多个组对象在同一个组地址上反馈状态。"
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "此组地址还链接了其他组对象：请检查它是否为状态所用的组地址。"
+
+msgid "Its data type differs from that of the group address."
+msgstr "其数据类型与组地址的数据类型不同。"
+
+msgid "No group object for switching is chosen."
+msgstr "未选择用于开关的组对象。"
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "未选择接受开关控制的组对象，例如执行器的组对象。"
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "未选择发送命令的组对象，例如按钮的组对象。"
+
+msgid "No group object for the state is chosen."
+msgstr "未选择用于状态的组对象。"
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "未选择反馈状态的组对象，例如执行器的组对象。"
+
+msgid "{name} Status"
+msgstr "{name} 状态"

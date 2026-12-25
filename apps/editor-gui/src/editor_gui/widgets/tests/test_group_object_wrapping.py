@@ -286,8 +286,15 @@ def test_every_text_can_be_read_in_the_default_layout(scaled: _Table) -> None:
     scaled.frames()
     assert scaled.scrolls_sideways
     assert scaled.table.inner_window.scrollbar_y
-    names = [t for t in scaled.texts if t.drawn.startswith("PB1/2")]
-    addresses = [t for t in scaled.texts if t.drawn.startswith("1/")]
+    # Each text once, from all places the table can be scrolled to: only rows in view are drawn.
+    window = scaled.table.inner_window
+    drawn: dict[str, _Text] = {}
+    for y in range(0, round(window.scroll_max.y) + 300, 300):
+        internal.set_scroll_y(window, min(y, window.scroll_max.y))
+        scaled.frames(2)
+        drawn |= {_whole(t): t for t in scaled.texts}
+    names = [t for text, t in drawn.items() if text.startswith("PB1/2")]
+    addresses = [t for text, t in drawn.items() if text.startswith("1/")]
     assert (len(names), len(addresses)) == (59, 118)
     assert _whole(names[4]) == "".join(f"{_LONG} 5".split())
     assert _whole(addresses[8]) == "".join(f"1/5/0 {_LAMP}, switching 5".split())

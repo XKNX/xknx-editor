@@ -105,6 +105,7 @@ from editor_gui.plugins.project.ui.extended_copy import OnCopied
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
@@ -727,6 +728,12 @@ class ProjectPlugin:
                 FunctionSearcher(api.project),
                 api.project.accept_function_candidates,
                 self._device_text,
+            ),
+            light=LightFromObjects(
+                api.project,
+                lambda function_id: api.project.request_building_element(
+                    "function", function_id
+                ),
             ),
         )
 

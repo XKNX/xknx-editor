@@ -50,6 +50,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.proj.core.service import DeviceLinkInfo
 
 CommentKind = Literal[
     "project",
@@ -450,7 +451,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "text": f"{g.name} ({g.ip_addr}:{g.port} Udp - "
                 f"{g.individual_address or ''})".replace(" - )", ")"),
             }
-            for g in ctx.connection_plugin.gateways
+            for g in ctx.connection.gateways
             if g.supports_tunnelling
         ]
 
@@ -459,7 +460,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return [
             {"parameter": c.to_parameter(), "text": connection_label(c)}
-            for c in ctx.connection_plugin.configured_connections
+            for c in ctx.connection.configured_connections
         ]
 
     def _backbone_dict() -> dict[str, Any]:
@@ -779,9 +780,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         one device (node_id, or device_address: an individual address like "1.0.30") and/or one
         group address (group_address_id, or group_address: a printed address like "10/1/2" in the
         project's style). Returns {items, count};
-        each item has {node_id, group_address_id, is_sending, flags}, flags being the group
-        object's effective communication, read, write, transmit and update flags. Use
-        project_get_com_object_links for the group objects of a device's links."""
+        each item has {node_id, com_object_ref_id, com_object_number, group_address_id,
+        is_sending, flags}, flags being the group object's effective communication, read, write,
+        transmit and update flags. com_object_ref_id and com_object_number are null for an object
+        the device's parameters hide."""
         require_project(ctx)
 
         def _read() -> list[dict[str, Any]]:
@@ -795,9 +797,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 if node_id is None and device_address is None
                 else require_device(project, node_id, device_address).node_id
             )
+            objects = {
+                co.db_id: co
+                for device in project.devices
+                if device_id is None or device.node_id == device_id
+                for co in device.get_visible_com_objects()
+                if co.db_id is not None
+            }
+
+            def _object(link: DeviceLinkInfo) -> dict[str, Any]:
+                co = objects.get(link.com_object_id)
+                return {
+                    "com_object_ref_id": co.id if co else None,
+                    "com_object_number": co.number if co else None,
+                }
+
             return [
                 {
                     "node_id": link.device_id,
+                    **_object(link),
                     "group_address_id": link.group_address_id,
                     "is_sending": link.is_sending,
                     "flags": {

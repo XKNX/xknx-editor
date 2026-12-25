@@ -41,6 +41,16 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _bus_interfaces,
 )
 from editor_gui.plugins.project.service_mixins.topology import _Area, _Line, _line_of
+from editor_gui.plugins.project.service_mixins.views import (
+    Assignment,
+    BusInterfaceInfo,
+    CouplerFilterTable,
+    CouplerRouting,
+    CouplerWithoutFilterTable,
+    FilterTableEntry,
+    GroupAddressInfo,
+    SuggestedGroupAddresses,
+)
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     format_ga,
@@ -53,10 +63,8 @@ if TYPE_CHECKING:
     from xknxeditor.download.project_data import GroupObjectLink
     from xknxeditor.proj.core.service import (
         DeviceLinkInfo,
-        ForcedSecurity,
         LinkInfo,
         SpaceInfo,
-        WrittenByAnotherProgramFrom,
     )
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
@@ -156,35 +164,6 @@ class _LinkReads:
     )
 
 
-@dataclass
-class GroupAddressInfo:
-    id: int
-    address: str
-    name: str
-    datapoint_type: str | None = None
-    description: str = ""
-    comment: str = ""
-    data_secure: bool = False
-    raw: int = 0  # raw 16-bit group-address value (style-independent; matches xknx GroupAddress.raw)
-    # Its own Security mode (None = default, Auto), the group above it that forces one, and
-    # whether it is marked central.
-    security_mode: str | None = None
-    forced_by: "ForcedSecurity | None" = None
-    central: bool = False
-    # Marked as written by another program itself, and the main or middle group above it that
-    # marks everything below it so (None for none).
-    written_by_another_program: bool = False
-    written_by_another_program_from: "WrittenByAnotherProgramFrom | None" = None
-
-    @property
-    def has_another_program_sender(self) -> bool:
-        """Written by another program, marked on itself or on a group above it."""
-        return (
-            self.written_by_another_program
-            or self.written_by_another_program_from is not None
-        )
-
-
 def _shown_group_address(g: "CoreGroupAddressInfo") -> GroupAddressInfo:
     """A group address of the project as the editor lists it."""
     return GroupAddressInfo(
@@ -202,80 +181,6 @@ def _shown_group_address(g: "CoreGroupAddressInfo") -> GroupAddressInfo:
         written_by_another_program=g.written_by_another_program,
         written_by_another_program_from=g.written_by_another_program_from,
     )
-
-
-@dataclass(frozen=True)
-class FilterTableEntry:
-    """One routed group address of a coupler's filter table."""
-
-    raw: int  # raw 16-bit group-address value
-    address: str  # the style-formatted address ("1/2/3")
-    name: str
-    datapoint_type: str | None
-
-
-class CouplerWithoutFilterTable(NamedTuple):
-    """A coupler that gets no filter table where it is, the individual address it needs, the name
-    of the device that has it (None: free), and whether it can also be a repeater, which needs no
-    other address."""
-
-    node_id: int
-    address: str
-    used_by: str | None
-    may_repeat: bool
-
-
-@dataclass(frozen=True)
-class CouplerFilterTable:
-    """A coupler's computed group-address filter table: the addresses it routes."""
-
-    device_address: str
-    device_name: str
-    entries: list[FilterTableEntry]  # sorted by raw value
-
-
-@dataclass(frozen=True)
-class BusInterfaceInfo:
-    """A bus interface of an IP device (a tunnel, its USB port) with the group addresses assigned
-    to it: what a visualisation connected through it uses. ``address`` is the individual address
-    it uses, the device's own (``index`` 0) or its additional address ``index``; ``None`` while
-    that is not set, the interface is not in use then."""
-
-    ref_id: str
-    access: str  # "Tunneling", "USB", "Routing" or "Internal"
-    index: int
-    address: str | None
-    name: str  # of the additional address
-    group_addresses: list[GroupAddressInfo]
-
-
-@dataclass(frozen=True)
-class CouplerRouting:
-    """How many group addresses a coupler routes, now and after a change that is not made yet."""
-
-    node_id: int
-    address: str
-    name: str
-    before: int
-    after: int
-
-
-@dataclass(frozen=True)
-class SuggestedGroupAddresses:
-    """The group addresses a program connected through a tunnel uses that are not assigned to the
-    tunnel yet: by id, with the names of what uses each there. ``not_in_project`` counts those
-    it uses that the project does not have."""
-
-    users: Mapping[int, tuple[str, ...]]
-    not_in_project: int = 0
-
-
-@dataclass
-class Assignment:
-    id: int
-    com_object_id: int
-    group_address_id: int
-    is_sending: bool
 
 
 class ObjectsChanged(NamedTuple):
