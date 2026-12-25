@@ -33,6 +33,7 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -197,6 +198,8 @@ class SiemensDali2Panel:
     def _confirm(self, device: Device, state: _State, connected: bool) -> None:
         title = f"{S.DALI_CONFIRM_TITLE}###siemens_dali2_confirm"
         with self._lock:
+            if closed_by_error(title):
+                state.question = None
             asked = state.question
         if asked is not None:
             imgui.open_popup(title)

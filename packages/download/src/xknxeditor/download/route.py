@@ -169,15 +169,60 @@ async def _coupler_limit(coupler: IndividualAddress, manager: ConnectionManager)
             return await read_max_routing_apdu_length(programmer, mask)
         except (DownloadError, XKNXException) as err:
             logger.debug(
-                "route coupler %s: max routing APDU length not read (%s), using %d",
+                "route coupler %s: max routing APDU length not read (%s)", coupler, err
+            )
+        length = await _limit_without_object_types(manager, mask)
+        if length is None:
+            logger.debug(
+                "route coupler %s does not tell its max routing APDU length, using %d",
                 coupler,
-                err,
                 DEFAULT_MAX_APDU_LENGTH,
             )
             return DEFAULT_MAX_APDU_LENGTH
+        return length
     finally:
         with contextlib.suppress(DownloadError, XKNXException):
             await manager.close()
+
+
+async def _limit_without_object_types(
+    manager: ConnectionManager, mask: int
+) -> int | None:
+    """The largest APDU a coupler of ``mask`` passes, when it does not tell the types of its
+    interface objects; ``None`` when it does not tell the length either.
+
+    A coupler in security mode that is asked in the clear lets anyone read the lengths, but not
+    PID_OBJECT_TYPE (AccessPolicy 3FF/1FF and 3FF/0CC in the KNX master data). The property its
+    mask names is therefore read by object type, then PID_MAX_APDU_LENGTH of the device object.
+    Each on a connection of its own: a device ends one after a question it left unanswered.
+    """
+
+    async def by_object_type(programmer: DeviceProgrammer) -> bytes:
+        location = _routing_location(mask)
+        if (
+            location is None
+            or location.address_space is not ResourceAddrSpace.PROPERTY
+            or location.interface_object_ref is None
+            or location.property_id is None
+        ):
+            return b""
+        return await programmer.read_property_ext(
+            location.interface_object_ref,
+            location.occurrence + 1,
+            location.property_id,
+        )
+
+    async def of_the_device_object(programmer: DeviceProgrammer) -> bytes:
+        return await programmer.read_property(0, PID_MAX_APDU_LENGTH)
+
+    for read in (by_object_type, of_the_device_object):
+        with contextlib.suppress(DownloadError, XKNXException):
+            await manager.close()
+            programmer = DeviceProgrammer(await manager.open())
+            data = await read(programmer)
+            if data:
+                return await _passed_length(programmer, mask, data)
+    return None
 
 
 async def read_max_routing_apdu_length(
@@ -191,7 +236,8 @@ async def read_max_routing_apdu_length(
     (``PID_MAX_APDU_LENGTH_ROUTER``) when the mask is unknown; without that property, its
     device object's ``PID_MAX_APDU_LENGTH`` counts, and 15 without that one either. A length
     outside 15..254 counts as 15, except a line coupler of mask 0912 of manufacturer 0002
-    reporting 255, which passes 56 octets.
+    reporting 255, which passes 56 octets. Raises when the coupler does not tell the types of
+    its objects.
     """
     if mask is None:
         mask = await programmer.read_device_descriptor()
@@ -202,6 +248,12 @@ async def read_max_routing_apdu_length(
         data = await programmer.read_property(0, PID_MAX_APDU_LENGTH)
     if not data:
         return DEFAULT_MAX_APDU_LENGTH
+    return await _passed_length(programmer, mask, data)
+
+
+async def _passed_length(programmer: DeviceProgrammer, mask: int, data: bytes) -> int:
+    """The APDU length a coupler of ``mask`` passes that reports ``data`` (see
+    :func:`read_max_routing_apdu_length`)."""
     length = int.from_bytes(data[:2], "big")
     if (
         length == _LINE_COUPLER_REPORTED
@@ -244,7 +296,8 @@ async def _read_routing_resource(
     programmer: DeviceProgrammer, location: ResourceLocation | None
 ) -> bytes:
     """The value of a ``MaxRoutingApduLength`` property resource, empty when the coupler
-    does not have the object or the property."""
+    does not have the object or the property. Raises when it does not tell the types of its
+    objects."""
     if location is None or location.property_id is None:
         return b""
     reference = location.interface_object_ref
@@ -252,6 +305,8 @@ async def _read_routing_resource(
         try:
             index = await programmer.locate_object(reference, location.occurrence)
         except LoadStateError:
+            # Without the router object, or did it not even tell the type of its device object?
+            await programmer.locate_object(ResourceObjectType.OBJECT_DEVICE)
             return b""
     elif (
         location.address_space is ResourceAddrSpace.SYSTEM_PROPERTY

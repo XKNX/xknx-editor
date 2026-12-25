@@ -430,3 +430,6 @@ msgstr "Kommunikációs objektumok: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Az eszköz paraméterei jelenleg elrejtik ezt a kommunikációs objektumot."
+
+msgid "“{task}” failed: {error}"
+msgstr "Hiba a következő művelet közben: „{task}”: {error}"

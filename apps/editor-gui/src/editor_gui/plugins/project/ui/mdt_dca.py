@@ -19,6 +19,7 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -274,6 +275,8 @@ class MdtDcaPanel:
 
     def _confirm_symbol_read(self, device: Device, state: _SymbolState) -> None:
         title = f"{S.MDT_READ_SYMBOLS}###mdt_read_symbols_{device.node_id}"
+        if closed_by_error(title):
+            state.confirm_read = False
         if state.confirm_read and not imgui.is_popup_open(title):
             imgui.open_popup(title)
         if begin_dialog(title, width=QUESTION_WIDTH):
@@ -638,6 +641,8 @@ class MdtDcaPanel:
         imgui.end_disabled()
         imgui.end_disabled()
         title = S.MDT_PROGRAM_SYMBOLS + "###mdt_symbols_confirm"
+        if closed_by_error(title):
+            state.pending_revision = None
         if state.pending_revision is not None:
             imgui.open_popup(title)
         if begin_dialog(title, width=QUESTION_WIDTH):

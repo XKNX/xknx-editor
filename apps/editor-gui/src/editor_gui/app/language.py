@@ -19,6 +19,7 @@ from editor_gui.strings import S, get_locale, set_locale
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -58,6 +59,8 @@ class LanguageMixin(Declared):
 
     def _render_language_question(self) -> None:
         title = f"{S.SETTING_PRODUCT_LANGUAGE}###language_question"
+        if closed_by_error(title):
+            self._language_question = None
         code = self._language_question
         if code is not None and not imgui.is_popup_open(title):
             imgui.open_popup(title)

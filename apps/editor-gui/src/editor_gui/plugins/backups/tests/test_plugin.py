@@ -18,9 +18,12 @@ from typing import Any
 
 import pytest
 from imgui_bundle import imgui
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
 
 from editor_gui import file_dialogs, running_tasks
 from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.draw_guard import guarded
 from editor_gui.plugins.backups import service as service_mod
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups import store as store_mod
@@ -1241,3 +1244,34 @@ def test_a_backup_folder_that_cannot_be_used(
     # Back in the folder from before, its backups are there again.
     env.plugin.service.set_settings(BackupSettings(folder=str(env.root)))
     assert [b.path for b in env.plugin.service.list_now()] == [earlier.path]
+
+
+def test_the_list_closes_when_the_project_file_cannot_be_read(env: Env) -> None:
+    """The drive with the project is gone: the content of the dialog fails in every frame, before
+    its buttons."""
+
+    def gone(*_args: object) -> None:
+        error = sqlite3.OperationalError("disk I/O error")
+        error.sqlite_errorcode = sqlite3.SQLITE_IOERR
+        raise error
+
+    told: list[Exception] = []
+    draw = guarded("overlays", env.plugin.render_window, not_saved=told.append)
+
+    def shown() -> bool:
+        imgui.new_frame()
+        draw()
+        imgui.end_frame()
+        imgui.render()
+        return bool(imgui.get_current_context().open_popup_stack)
+
+    event.listen(Engine, "do_execute", gone)
+    try:
+        env.plugin.show_window()
+        assert shown()
+        assert not any([shown() for _ in range(12)][3:])
+    finally:
+        event.remove(Engine, "do_execute", gone)
+    # The file is there again: so is the list.
+    env.plugin.show_window()
+    assert all(shown() for _ in range(6))
