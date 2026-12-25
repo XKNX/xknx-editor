@@ -253,7 +253,6 @@ class BackupsPlugin:
     def render_window(self) -> None:
         """The list of backups, the dialogs and the outcome of finished backups; called every
         frame. A dialog asked for while the list is shown opens on top of it."""
-        self._service.tick()
         self._report_finished()
         self._poll_dialogs()
         title = f"{S.WINDOW_TITLE}###backups_list"

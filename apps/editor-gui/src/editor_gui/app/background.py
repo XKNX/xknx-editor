@@ -335,12 +335,11 @@ class BackgroundMixin(Declared):
 
     def _poll_background(self) -> None:
         """What other threads handed over, and the background work that is due, every frame."""
-        self._ui_executor.drain()
+        self._frame_work.requests()
         if self._short_tasks:
             frame = imgui.get_frame_count()
             for start in [start for due, start in self._short_tasks if due <= frame]:
                 self._short_tasks.popleft()
                 self._after_bg(start)
-        if self._master_loader is not None:
-            self._master_loader.poll()
+        self._frame_work.master()
         self._home_assistant_plugin.poll()

@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NamedTuple
 
 from editor_gui.cache import product_cache_dir
 from editor_gui.concurrency import MainThreadExecutor
@@ -44,6 +45,17 @@ class RuntimeHooks:
     request_vd_password: Callable[[Callable[[], None]], None] | None = None
 
 
+class FrameWork(NamedTuple):
+    """The service calls in order, named so a skipped drawing callback cannot shift them."""
+
+    begin: Callable[[], None]
+    requests: Callable[[], None]
+    master: Callable[[], None]
+    project: Callable[[], None]
+    backups: Callable[[], None]
+    operations: Callable[[], None]
+
+
 @dataclass
 class Runtime:
     """Editor services and their shared plugin API, independent of the panels."""
@@ -60,6 +72,38 @@ class Runtime:
     backups: BackupService
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
+
+    def tick(self) -> None:
+        """Run one complete round of service work on the main thread."""
+        for run in self.frame_work():
+            run()
+
+    def frame_work(self) -> FrameWork:
+        """Give the app the same steps to run between its drawing callbacks."""
+        return FrameWork(
+            self.project.release_unused_dynamic_ui,
+            self.executor.drain,
+            self._poll_master,
+            self._apply_project_results,
+            self.backups.tick,
+            self._advance_operations,
+        )
+
+    def _poll_master(self) -> None:
+        if self.master_loader is not None:
+            self.master_loader.poll()
+
+    def _apply_project_results(self) -> None:
+        self.project.take_rechecked_devices()
+        self.project.take_calculated_values()
+        self.project.take_product_data()
+        self.project.load_applications_ahead()
+
+    def _advance_operations(self) -> None:
+        # A recovery can finish behind another tab. Apply its results and release the
+        # bus before the programming queue tries to start the next operation.
+        self.recover.poll()
+        self.operations.tick()
 
     def close(self) -> None:
         """Close the current project, if any."""

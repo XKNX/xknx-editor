@@ -524,7 +524,8 @@ class WiringMixin(Declared):
         self._plugin_api = rt.api
         self._operations = rt.operations
         self._master_info = rt.master_info
-        self._master_loader = rt.master_loader
+        self._runtime = rt
+        self._frame_work = rt.frame_work()
         project = self._project_service
         self._late_views = LateViews(
             lambda: (project.generation, project.revision), wake_frame

@@ -182,7 +182,8 @@ try:
     runtime.project.new(Path("home.xknx"))
     assert runtime.project.create_group_address("1/1/1", "Kitchen") is not None
     assert runtime.connection.project_device("1.1.1") is None
-    runtime.api.notify("Saved")
+    runtime.executor.submit(lambda: runtime.api.notify("Saved"))
+    runtime.tick()
     runtime.api.tell_refused("Busy")
     assert [r.event for r in runtime.log.get_records()][-2:] == ["Saved", "Busy"]
 finally:

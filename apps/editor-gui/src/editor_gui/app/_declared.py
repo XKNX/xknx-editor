@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from editor_gui.instances import Instance, Registry
     from editor_gui.keep_awake import KeepAwake
     from editor_gui.late_views import LateViews
-    from editor_gui.master_data import MasterDataInfo, MasterDataLoader
+    from editor_gui.master_data import MasterDataInfo
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.base import Logger, PanelDefinition
     from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.recover.plugin import RecoverPlugin
     from editor_gui.plugins.signing.plugin import SigningPlugin
     from editor_gui.portal_save import PortalSaveDialog
+    from editor_gui.runtime import FrameWork, Runtime
     from editor_gui.settings_model import SettingsPage
     from editor_gui.settings_window import SettingsWindow
     from editor_gui.theme import ThemeWindow
@@ -158,7 +159,8 @@ class Declared:
         _manufacturer_hidden: bool
         _manufacturer_tabs: list[str]
         _master_info: MasterDataInfo | None
-        _master_loader: MasterDataLoader | None
+        _runtime: Runtime
+        _frame_work: FrameWork
         _mcp_discovery: str
         _mcp_error: str | None
         _mcp_host: str
@@ -477,7 +479,6 @@ class Declared:
         def _switch_product_language(self, code: str) -> None: ...
         def _sync_device_section(self) -> None: ...
         def _sync_project_log(self) -> None: ...
-        def _tick_runtime(self) -> None: ...
         def _toggle_bottom_expanded(self) -> None: ...
         def _ui_busy(self) -> bool: ...
         def _undo(self) -> None: ...
