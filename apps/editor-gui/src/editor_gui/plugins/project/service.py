@@ -3670,7 +3670,6 @@ class ProjectService(
                 if generation == self._load_generation and device is not None:
                     self._rechecked.append((job, device))
 
-    @io_guarded(lambda: None)
     def _note_senders(self, before: Device, after: Device) -> None:
         """``after`` takes the place of ``before``: other group objects of it may be able to send
         (see ``data_secure_stamp``) without a write to the project's group objects."""
@@ -3685,6 +3684,7 @@ class ProjectService(
         if silent[0] != silent[1]:
             self._sender_changes += 1
 
+    @io_guarded(lambda: None)
     def take_rechecked_devices(self) -> None:
         """Take over the devices evaluated again in the background (main thread, every frame): a
         device whose group objects came out different replaces the one opened from its snapshot,
