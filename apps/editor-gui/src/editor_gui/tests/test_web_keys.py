@@ -68,7 +68,8 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
     await pause(2);
     result.push({ sent, prevented: event.prevented });
   }
-  console.log(JSON.stringify(result));
+  // The page's timers would keep Node running.
+  process.stdout.write(JSON.stringify(result), () => process.exit());
 })();
 """
 

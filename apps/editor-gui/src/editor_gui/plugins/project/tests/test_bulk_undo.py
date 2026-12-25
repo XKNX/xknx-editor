@@ -1380,6 +1380,8 @@ def _interface(proj: ProjectService) -> tuple[int, int]:
     context = session.info["security_context"]
     context.interface_index = lambda *_: 1
     context.interface_secure = lambda _device, _ref, stored: stored
+    # The next change of the devices would put another one in its place.
+    core.set_security_context = lambda *_: None
     for node in (interface, peer):
         proj.record_download(node, "full")
     return interface, peer

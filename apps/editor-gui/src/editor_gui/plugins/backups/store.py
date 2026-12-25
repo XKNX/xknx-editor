@@ -235,7 +235,8 @@ def check_project_file(path: Path) -> str | None:
         return str(e)
 
 
-def _unique(path: Path) -> Path:
+def unique(path: Path) -> Path:
+    """``path``, with a number added to its name when there is such a file already."""
     candidate, n = path, 2
     while candidate.exists():
         candidate = path.with_name(f"{path.stem} ({n}){path.suffix}")
@@ -258,7 +259,7 @@ def write_backup(
         raise BackupError(str(e)) from e
     local = info.created.astimezone()
     name = safe_name(info.project_name)
-    path = _unique(folder / f"{name} {local:%Y-%m-%d %H-%M-%S}.zip")
+    path = unique(folder / f"{name} {local:%Y-%m-%d %H-%M-%S}.zip")
     tmp = folder / f".{path.name}.{os.getpid()}.tmp"
     total = project_file.stat().st_size
     member = zipfile.ZipInfo(f"{name}.xknx", date_time=local.timetuple()[:6])
@@ -485,7 +486,7 @@ def expired(
 def move_aside(path: Path, now: datetime) -> Path:
     """Rename the damaged project file ``path`` to a name beside it that says so, and return
     that name; nothing is deleted."""
-    target = _unique(
+    target = unique(
         path.with_name(
             f"{path.stem} (damaged {now.astimezone():%Y-%m-%d %H-%M-%S}){path.suffix}"
         )

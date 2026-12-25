@@ -11,7 +11,7 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.generic_plugin_views import GenericPluginViews
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.models import Device as DeviceRow
 
@@ -595,7 +595,7 @@ async def test_history_steps_name_what_the_editor_shows(tmp_path: Path) -> None:
 
 
 async def test_compare_projects_lists_what_changed_in_a_device(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "old.xknx"))
         node_id = await _device(client, "1.1.40")
@@ -644,7 +644,7 @@ async def test_compare_projects_lists_what_changed_in_a_device(tmp_path: Path) -
 
 
 async def test_compare_projects(tmp_path: Path) -> None:
-    mcp, _project = _server(tmp_path)
+    mcp, _project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         await _device(client, "1.1.40")
@@ -661,7 +661,7 @@ async def test_compare_projects(tmp_path: Path) -> None:
 async def test_compare_projects_only_reads_a_file_of_an_older_editor(
     tmp_path: Path,
 ) -> None:
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     other = tmp_path / "old.xknx"
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(other))
@@ -732,7 +732,7 @@ async def test_generic_plugin_parameters(
         modified="",
         last_download="2025-01-02T03:04:05",
     )
-    mcp, _project = _server(tmp_path)
+    mcp, _project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.20")
@@ -744,7 +744,9 @@ async def test_generic_plugin_parameters(
         )
 
         monkeypatch.setattr(
-            ProjectPlugin, "generic_plugin_view", lambda _self, _device, **_kw: view
+            GenericPluginViews,
+            "view",
+            lambda _self, _device, **_kw: view,
         )
         listed = await _data(
             client, "project_generic_plugin_parameters", device_address="1.1.20"
@@ -835,7 +837,7 @@ async def test_generic_plugin_compare(
 
     views = {"1.1.20": view("dm_Yes"), "1.1.21": view("dm_No", extra=True)}
     flags: list[bool] = []
-    mcp, _project = _server(tmp_path)
+    mcp, _project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         first = await _device(client, "1.1.20")
@@ -852,7 +854,7 @@ async def test_generic_plugin_compare(
             flags.append(show_unfitted)
             return views[device.individual_address]
 
-        monkeypatch.setattr(ProjectPlugin, "generic_plugin_view", fake)
+        monkeypatch.setattr(GenericPluginViews, "view", fake)
         await _error(
             client,
             "project_generic_plugin_compare",

@@ -5,11 +5,11 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
+from editor_gui.file_names import with_ending
 from editor_gui.plugins.backups.settings import BackupSettings, default_folder
 from editor_gui.plugins.backups.store import Backup, BackupError, list_backups
 from editor_gui.plugins.mcp.context import (
@@ -212,14 +212,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def backup_export(path: str, dest: str) -> dict[str, Any]:
         """Write the project of the backup at ``path`` as a project file ``dest`` (.xknx) on the
-        editor host, e.g. to open it beside the project; an existing file there is replaced (not
-        the open project's file). Returns {exported: dest}."""
+        editor host, e.g. to open it beside the project; the extension is added when it is missing.
+        An existing file there is replaced (not the open project's file). Returns {exported}, the
+        file written."""
         backup = find(path)
+        file = with_ending(dest, ".xknx")
         try:
-            service().export(backup, Path(dest))
+            service().export(backup, file)
         except BackupError as e:
             raise ToolError(str(e)) from e
-        return {"exported": dest}
+        return {"exported": str(file)}
 
     @tool("read")
     def backup_check(path: str) -> dict[str, Any]:

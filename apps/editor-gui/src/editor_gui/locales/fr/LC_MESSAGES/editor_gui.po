@@ -1948,6 +1948,9 @@ msgstr "Le projet est enregistré automatiquement à chaque modification"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Le projet n'a pas pu être enregistré sous {path} : {error}. Il reste ouvert à son emplacement actuel."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Le projet n'a pas pu être créé sous {path} : {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Non enregistré sous {path} : le projet a été fermé ou un autre a été ouvert entre-temps."
 

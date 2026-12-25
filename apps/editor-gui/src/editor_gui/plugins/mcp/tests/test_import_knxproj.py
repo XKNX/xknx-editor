@@ -59,7 +59,8 @@ async def test_a_failed_import_says_why_and_changes_nothing(
     elif kind == "protected":
         knxproj_variant(source, password="secret")
     elif kind == "itself":
-        dest = knxproj_variant(source)
+        # An archive with the extension of a project, else the project gets a name of its own.
+        source = dest = knxproj_variant(tmp_path / "source.xknx")
     before = source.read_bytes() if source.exists() else None
     arguments = {"source": str(source), "dest": str(dest), "password": password}
     with pytest.raises(ToolError, match=reason):

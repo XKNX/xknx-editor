@@ -323,7 +323,7 @@ if connection.load_master is not None:
         cache.write_bytes(Path(sys.argv[1]).read_bytes())
         end = time.monotonic() + 20
         while runtime.master_info is None and time.monotonic() < end:
-            runtime.master_loader.poll()
+            runtime.tick()
             time.sleep(0.01)
         # The master data is there before its thread ends. Python aborts when it exits while
         # that thread still writes its log line to stdout.

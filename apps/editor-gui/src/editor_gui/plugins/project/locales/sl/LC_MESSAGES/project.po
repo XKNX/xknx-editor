@@ -6143,6 +6143,9 @@ msgstr "Sprememba ni bila shranjena: projektno datoteko {path} uporablja drug pr
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče pisati. Preverite disk in poskusite znova ali shranite projekt drugam z ukazom {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Projektna datoteka {path} ni dosegljiva. Znova priključite njen pogon in nato znova odprite projekt."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Sprememba ni bila shranjena: drug urejevalnik je spremenil projekt {path}, odkar je bil odprt tukaj. Znova odprite projekt, da nadaljujete z njegovim trenutnim stanjem."
 

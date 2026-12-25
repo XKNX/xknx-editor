@@ -6078,6 +6078,9 @@ msgstr "Modificarea nu a fost salvată: alt program folosește fișierul de proi
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Modificarea nu a fost salvată: nu s-a putut scrie în fișierul de proiect {path}. Verificați discul și încercați din nou sau salvați proiectul în altă parte cu {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Fișierul de proiect {path} nu poate fi accesat. Conectați din nou unitatea pe care se află, apoi deschideți din nou proiectul."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Modificarea nu a fost salvată: alt editor a modificat proiectul {path} de când a fost deschis aici. Deschideți din nou proiectul pentru a continua cu starea lui actuală."
 
