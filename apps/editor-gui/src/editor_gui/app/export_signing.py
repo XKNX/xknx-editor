@@ -18,6 +18,7 @@ from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
     outlined_tabs,
@@ -258,6 +259,8 @@ class ExportSigningMixin(Declared):
         The user logs in first; we fetch the account's licenses and let them pick one (they need
         not know the product id). 'Export without certificate' always saves a normally-signed file.
         """
+        if closed_by_error(S.MYKNX_SIGN_TITLE):
+            self._export_pending = None
         pending = self._export_pending
         if (
             pending is not None
@@ -643,6 +646,8 @@ class ExportSigningMixin(Declared):
         """One-time warning before an export whose folder signature would use a placeholder key:
         ETS rejects such a file on import. Shown once per session; confirming re-runs the export,
         and so does closing the Signing Key dialog opened from here once a key is set."""
+        if closed_by_error(S.SIGNING_WARNING_TITLE):
+            self._signing_warning_pending = None
         pending = self._signing_warning_pending
         if (
             pending is not None

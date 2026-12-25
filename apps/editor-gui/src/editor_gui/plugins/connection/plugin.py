@@ -126,6 +126,7 @@ from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
     begin_tool_window,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -2555,6 +2556,9 @@ class ConnectionPlugin:
             # the dialog stays for one that took their place meanwhile.
             self._cancel_select_connection()
         title = f"{S.SELECT_CONNECTION_TITLE}###select_connection"
+        if closed_by_error(title):
+            self._select_shown = False
+            self._cancel_select_connection()
         if self._select_open and not self._select_shown:
             imgui.open_popup(title)
             self._select_shown = True
@@ -2686,6 +2690,8 @@ class ConnectionPlugin:
         answered, the last operation has ended or the connection is closed otherwise. It waits for
         an open menu or dialog to close."""
         title = f"{app_strings.EXIT_PENDING_TITLE}###disconnect-pending"
+        if closed_by_error(title):
+            self._disconnect_asked = False
         operation = self.operation_on_connection if self._disconnect_asked else None
         self._disconnect_asked = operation is not None
         if self._disconnect_asked and not imgui.is_popup_open(
@@ -3160,6 +3166,8 @@ class ConnectionPlugin:
         comes again on the next start; closed by another dialog (the progress of opening the
         project given at the start), once that one is gone."""
         title = f"{S.STARTUP_QUESTION_TITLE}###startup_question"
+        if closed_by_error(title):
+            self._startup_question_due = False
         if self._startup_question_due and not imgui.is_popup_open(
             "", imgui.PopupFlags_.any_popup_id
         ):

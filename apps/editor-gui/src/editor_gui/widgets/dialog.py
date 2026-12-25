@@ -66,6 +66,13 @@ _button_rows: dict[str, float] = {}
 # title bar has a close button; and those whose close button was clicked, by dialog id.
 _closable: set[str] = set()
 _closed: set[str] = set()
+# A dialog whose content failed in this many frames in a row is closed: its buttons, which it
+# would be closed with, are never reached.
+_FAILING_FRAMES = 3
+# The last frame in which the content of a dialog failed, and in how many in a row, by dialog id.
+_failures: dict[str, tuple[int, int]] = {}
+# The dialogs closed because of that (see closed_by_error), by dialog id.
+_closed_by_error: set[str] = set()
 
 
 def _screen_size() -> tuple[float, float]:
@@ -257,6 +264,7 @@ def begin_dialog(
     with floating_window_border():
         opened = imgui.begin_popup_modal(title, None, flags)[0]
     if opened:
+        _closed_by_error.discard(title)
         _track_placement(title)
         if title in _closable and not flags & imgui.WindowFlags_.no_title_bar:
             _title_close_button(title)
@@ -333,6 +341,40 @@ def end_dialog() -> None:
     if nested_content is not None and not closed:
         nested_content()
     imgui.end_popup()
+
+
+def content_failed() -> str | None:
+    """Note that an error interrupts the drawing of the current window; call it before imgui is
+    brought back to the state before. Returns the title of the dialog it is in (the topmost one
+    begun), None outside a dialog. A dialog that fails in several frames in a row is closed, with
+    what was opened from it; those below it stay open."""
+    context = imgui.get_current_context()
+    for level in reversed(range(len(context.begin_popup_stack))):
+        window = context.begin_popup_stack[level].window
+        if not window.flags & imgui.WindowFlags_.modal:
+            continue
+        title, frame = window.name, imgui.get_frame_count()
+        last, count = _failures.get(title, (-1, 0))
+        count = count + 1 if last == frame - 1 else 1
+        _failures[title] = (frame, count)
+        if count >= _FAILING_FRAMES:
+            del _failures[title]
+            # Not when it was closed in this frame, before the error.
+            if level < len(context.open_popup_stack):
+                internal.close_popup_to_level(level, True)
+            _closed_by_error.add(title)
+        return title.split("##")[0]
+    return None
+
+
+def closed_by_error(title: str) -> bool:
+    """Whether the dialog ``title`` was closed because its content failed; told once. For a dialog
+    that is opened again as long as something is asked for: what opens it takes that for Cancel,
+    else the dialog comes back at once and fails again."""
+    if title not in _closed_by_error:
+        return False
+    _closed_by_error.discard(title)
+    return True
 
 
 def close_dialogs_here() -> None:
