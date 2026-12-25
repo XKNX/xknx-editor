@@ -6,7 +6,10 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.health.service import HealthService
+    from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
+    from editor_gui.plugins.monitor.service import MonitorService
     from editor_gui.plugins.project.service import ProjectService
 
 
@@ -36,3 +39,14 @@ def use_project_lookups(
     connection.project_secure_sender = lambda address, write: (
         project.secure_group_sender(address, write=write)
     )
+
+
+def use_health_senders(
+    health: HealthService,
+    monitor: MonitorService,
+    home_assistant: HomeAssistantService | None,
+) -> None:
+    """Count Home Assistant and writers seen outside the project as value sources."""
+    if home_assistant is not None:
+        health.external_senders = home_assistant.senders
+    health.bus_writers = monitor.group_writers

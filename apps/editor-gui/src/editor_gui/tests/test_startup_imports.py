@@ -113,7 +113,8 @@ from editor_gui.main import KnxGuiApp
 
 with patch("editor_gui.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
-assert app._master_loader is not None
+assert app._runtime.master_loader is not None
+assert app._frame_work == app._runtime.frame_work()
 assert app._master_info is None
 assert app._connection_service.keyring is app._keyring_plugin.service
 assert app._project_service.keyring is app._keyring_plugin.service

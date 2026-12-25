@@ -470,3 +470,21 @@ def test_a_file_another_program_holds_for_a_moment_is_saved(tmp_path: Path) -> N
     release.join()
     assert _stored(tmp_path, "app") == {"recent_files": ["x"]}
     assert settings.take_problems() == []
+
+
+def test_mcp_host_field_trims_pasted_whitespace(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from editor_gui.app import settings_pages
+
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(settings_pages, "begin_combo", lambda *_: False)
+    monkeypatch.setattr(settings_pages.imgui, "set_next_item_width", lambda _: None)
+    monkeypatch.setattr(
+        settings_pages.imgui, "input_text", lambda *_: (True, " 192.0.2.1 ")
+    )
+    app: Any = settings_pages.SettingsPagesMixin()
+    app._mcp_host, app._mcp_port, app._mcp_token = "127.0.0.1", "8765", ""
+    app._render_mcp_host_setting()
+    assert app._mcp_host == "192.0.2.1"
+    assert settings.load_settings("mcp")["host"] == "192.0.2.1"

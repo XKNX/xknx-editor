@@ -14,10 +14,12 @@ from editor_gui.plugins.recover.ui import RecoverPanel
 class RecoverPlugin:
     name = "recover"
 
-    def __init__(self, api: PluginAPI) -> None:
+    def __init__(self, api: PluginAPI, service: RecoverService | None = None) -> None:
         self._api = api
-        self._service = RecoverService(api)
-        self._service.set_logger(Logger(api.log, "recover"))
+        if service is None:
+            service = RecoverService(api)
+            service.set_logger(Logger(api.log, "recover"))
+        self._service = service
         self._panel = RecoverPanel(self._service, api.open_device)
         self._focus_requested = False
 

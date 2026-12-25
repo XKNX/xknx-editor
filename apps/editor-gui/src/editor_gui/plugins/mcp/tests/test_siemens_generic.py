@@ -14,11 +14,12 @@ from .test_server import _build_ctx, _build_project_plugin, _data
 
 ROOT = next(p for p in Path(__file__).parents if (p / "packages/vendor").is_dir())
 ARCHIVE = ROOT / ".references/siemens-generic/~siemens2.knxproj"
-pytestmark = pytest.mark.skipif(
+needs_archive = pytest.mark.skipif(
     not ARCHIVE.exists(), reason="Optional Siemens project absent"
 )
 
 
+@needs_archive
 async def test_formatted_values_share_gui_mcp_and_raw_import_contracts(tmp_path):
     from xknxeditor.vendor.siemens_generic import parse_settings
 
@@ -139,6 +140,7 @@ async def test_formatted_values_share_gui_mcp_and_raw_import_contracts(tmp_path)
         project.close()
 
 
+@needs_archive
 async def test_gui_mcp_batch_and_config_import_share_state(tmp_path):
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
@@ -238,6 +240,7 @@ async def test_gui_mcp_batch_and_config_import_share_state(tmp_path):
     project.close()
 
 
+@needs_archive
 async def test_direct_device_memory_comparison_preserves_blob_and_project(
     tmp_path, monkeypatch
 ):
@@ -255,7 +258,7 @@ async def test_direct_device_memory_comparison_preserves_blob_and_project(
     ctx.project_plugin = plugin
     project.import_knxproj(ARCHIVE, tmp_path / "read.xknx")
     device = project.devices[0]
-    assert plugin.generic_plugin_view(device) is not None
+    assert ctx.api.generic_views.view(device) is not None
     before = blob(device)
     cursor = project.cursor
     compiled = compile_image(
@@ -288,7 +291,7 @@ async def test_direct_device_memory_comparison_preserves_blob_and_project(
         )
         assert result["counts"]["match"] > 0
         assert len(calls) == 1
-        rows = plugin.generic_plugin_view(device).pages
+        rows = ctx.api.generic_views.view(device).pages
         matched = next(r for p in rows for r in p.rows if r.memory is MemoryCheck.MATCH)
         data[matched.address - compiled.base] ^= 1
         result = await _data(
@@ -318,38 +321,38 @@ async def test_direct_device_memory_comparison_preserves_blob_and_project(
     project.close()
 
 
+@needs_archive
 def test_comparison_cache_tracks_revision_language_and_device_identity(
     tmp_path, monkeypatch
 ):
-    from editor_gui.plugins.project import plugin as module
+    from editor_gui.plugins.project import generic_plugin_views as module
 
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
-    plugin = _build_project_plugin(ctx.api)
+    views = ctx.api.generic_views
     project.import_knxproj(ARCHIVE, tmp_path / "cached.xknx")
     device = project.devices[0]
     built = []
-    build = plugin._build_generic_plugin_view
+    build = views._build_view
 
     def counted(*args):
         built.append(args[0].node_id)
         return build(*args)
 
-    monkeypatch.setattr(plugin, "_build_generic_plugin_view", counted)
+    monkeypatch.setattr(views, "_build_view", counted)
     try:
-        initial = plugin.generic_plugin_view(device)
+        initial = views.view(device)
         assert initial is not None
-        candidates = plugin.generic_plugin_compare_candidates(device)
+        candidates = views.candidates(device)
         before = len(built)
         for _ in range(4):
-            assert plugin._has_plugin_comparison(device)
-            assert plugin.generic_plugin_view(device) is initial
-            assert plugin.generic_plugin_compare_candidates(device) is candidates
+            assert views.view(device) is initial
+            assert views.candidates(device) is candidates
         assert len(built) == before
         addresses = [d.individual_address for d in candidates]
         assert addresses[:2] == ["1.1.2", "1.1.3"]
         assert not any(addresses[2:])
-        assert plugin.generic_plugin_view(device, show_unfitted=True) is not initial
+        assert views.view(device, show_unfitted=True) is not initial
 
         parameter = next(
             p
@@ -360,18 +363,14 @@ def test_comparison_cache_tracks_revision_language_and_device_identity(
         alternative = next(v for v, _ in parameter.choices if v != parameter.value)
         project.edit_plugin_parameter(device, parameter.ref_id, alternative)
         current = project.find_device_by_node_id(device.node_id)
-        changed = plugin.generic_plugin_view(current)
+        changed = views.view(current)
         assert changed is not initial
-        assert plugin.generic_plugin_compare_candidates(current) is not candidates
+        assert views.candidates(current) is not candidates
         project.undo()
-        reverted = plugin.generic_plugin_view(
-            project.find_device_by_node_id(device.node_id)
-        )
+        reverted = views.view(project.find_device_by_node_id(device.node_id))
         assert reverted is not changed
         project.redo()
-        reapplied = plugin.generic_plugin_view(
-            project.find_device_by_node_id(device.node_id)
-        )
+        reapplied = views.view(project.find_device_by_node_id(device.node_id))
         assert reapplied is not reverted
 
         language = module.product_language()
@@ -380,25 +379,18 @@ def test_comparison_cache_tracks_revision_language_and_device_identity(
             "product_language",
             lambda: "de-DE" if language != "de-DE" else "en-US",
         )
-        translated = plugin.generic_plugin_view(
-            project.find_device_by_node_id(device.node_id)
-        )
+        translated = views.view(project.find_device_by_node_id(device.node_id))
         assert translated is not reapplied
         ctx.api.catalog.generation += 1
         assert (
-            plugin.generic_plugin_view(project.find_device_by_node_id(device.node_id))
-            is not translated
+            views.view(project.find_device_by_node_id(device.node_id)) is not translated
         )
 
         project.close()
         project.open(tmp_path / "cached.xknx")
         fresh = project.devices[0]
-        assert plugin.generic_plugin_view(fresh) is not initial
-        assert all(
-            d is not old
-            for d in plugin.generic_plugin_compare_candidates(fresh)
-            for old in candidates
-        )
+        assert views.view(fresh) is not initial
+        assert all(d is not old for d in views.candidates(fresh) for old in candidates)
     finally:
         project.close()
 
@@ -407,15 +399,15 @@ def test_unrecognised_comparison_is_cached(tmp_path, monkeypatch):
     from editor_gui.device import Device
 
     ctx = _build_ctx(tmp_path)
-    plugin = _build_project_plugin(ctx.api)
+    views = ctx.api.generic_views
     device = Device(node_id=1, name="No application", app=None, individual_address="")
     calls = []
-    build = plugin._build_generic_plugin_view
+    build = views._build_view
     monkeypatch.setattr(
-        plugin,
-        "_build_generic_plugin_view",
+        views,
+        "_build_view",
         lambda *args: calls.append(True) or build(*args),
     )
-    assert not plugin._has_plugin_comparison(device)
-    assert not plugin._has_plugin_comparison(device)
+    assert views.view(device) is None
+    assert views.view(device) is None
     assert calls == [True]

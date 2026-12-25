@@ -11,7 +11,6 @@ from __future__ import annotations
 import copy
 import enum
 import math
-import re
 import struct
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -45,6 +44,7 @@ from editor_gui.dpt_formats import (
 )
 from editor_gui.float_format import general_float, plain_number
 from editor_gui.regional import regional_format
+from editor_gui.title_case import title_case as title_case
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
@@ -75,46 +75,6 @@ def dpt_label(token: str | None, names: Mapping[str, str] | None = None) -> str:
     key = f"DPST-{dpt.major}-{dpt.minor}" if dpt.has_subtype else f"DPT-{dpt.major}"
     name = (names or {}).get(key)
     return f"{code} {title_case(name) if name else dpt.name}".strip()
-
-
-_MINOR_WORDS = frozenset(
-    [
-        "a",
-        "an",
-        "and",
-        "as",
-        "at",
-        "but",
-        "by",
-        "for",
-        "from",
-        "in",
-        "into",
-        "nor",
-        "of",
-        "on",
-        "or",
-        "per",
-        "the",
-        "to",
-        "via",
-        "vs",
-        "with",
-    ]
-)
-
-
-def title_case(text: str) -> str:
-    """``text`` as a title: major words capitalized, short minor words lower case except
-    first; ``SceneNumber`` is split into words, abbreviations (``DHW``) are kept."""
-    words = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text).split()
-    result: list[str] = []
-    for index, word in enumerate(words):
-        if any(c.isupper() for c in word) or (index and word.lower() in _MINOR_WORDS):
-            result.append(word)
-        else:
-            result.append(word[:1].upper() + word[1:])
-    return " ".join(result)
 
 
 def _title(name: str) -> str:

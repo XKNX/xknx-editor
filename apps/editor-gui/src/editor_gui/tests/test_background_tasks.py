@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 from imgui_bundle import imgui
@@ -40,6 +41,7 @@ class _RealTasks(_App):
     def __init__(self, folder: Path, clicks: Clicks) -> None:
         super().__init__(folder, clicks)
         self._ui_executor = MainThreadExecutor()
+        self._frame_work = MagicMock(requests=self._ui_executor.drain)
         self.api = PluginAPI(
             API_VERSION,
             self._project_service,

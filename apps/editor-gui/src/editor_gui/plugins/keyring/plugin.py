@@ -16,10 +16,12 @@ from editor_gui.widgets.dialog import begin_tool_window
 class KeyringPlugin:
     name = "keyring"
 
-    def __init__(self, api: PluginAPI) -> None:
+    def __init__(self, api: PluginAPI, service: KeyringService | None = None) -> None:
         self._api = api
-        self._service = KeyringService()
-        self._service.set_logger(Logger(api.log, "keyring"))
+        if service is None:
+            service = KeyringService()
+            service.set_logger(Logger(api.log, "keyring"))
+        self._service = service
         self._panel = KeyringPanel(
             service=self._service,
             get_group_addresses=lambda: api.project.group_addresses,

@@ -6,7 +6,7 @@ import json
 from typing import TYPE_CHECKING, Any, cast
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.dpt_value import title_case
+from editor_gui.title_case import title_case
 
 if TYPE_CHECKING:
     from editor_gui.plugin_params import PluginSectionView

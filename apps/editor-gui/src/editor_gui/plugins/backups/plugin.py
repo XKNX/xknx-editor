@@ -93,6 +93,7 @@ class BackupsPlugin:
         self,
         api: PluginAPI,
         *,
+        service: BackupService | None = None,
         open_folder: Callable[[Path], None] | None = None,
         open_project: Callable[[str], None] | None = None,
         compare: Callable[[str, str, str | None], None] | None = None,
@@ -101,7 +102,11 @@ class BackupsPlugin:
         file, ``compare`` shows Project Diff with a file (path, its name, its password)."""
         self._api = api
         self._log = Logger(api.log, "backups")
-        self._service = BackupService(api.project, api.catalog.io_lock, self._log)
+        self._service = (
+            service
+            if service is not None
+            else BackupService(api.project, api.catalog.io_lock, self._log)
+        )
         self._open_folder = open_folder
         self._open_project = open_project
         self._compare = compare
@@ -248,7 +253,6 @@ class BackupsPlugin:
     def render_window(self) -> None:
         """The list of backups, the dialogs and the outcome of finished backups; called every
         frame. A dialog asked for while the list is shown opens on top of it."""
-        self._service.tick()
         self._report_finished()
         self._poll_dialogs()
         title = f"{S.WINDOW_TITLE}###backups_list"
