@@ -443,3 +443,6 @@ msgstr "Groepsobjecten: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "De parameters van het apparaat verbergen dit groepsobject op dit moment."
+
+msgid "“{task}” failed: {error}"
+msgstr "Fout bij ‘{task}’: {error}"

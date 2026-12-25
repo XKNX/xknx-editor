@@ -169,4 +169,4 @@ def resolve_on_ui(
 
     if main_thread is None:
         return resolve()
-    return main_thread.submit(resolve).result()
+    return main_thread.request(resolve).result()

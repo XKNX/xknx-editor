@@ -23,6 +23,7 @@ from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     dialog_room,
     end_dialog,
@@ -268,6 +269,10 @@ class LightFromObjects:
             self._update_preview()
         # The id stays when the language changes.
         popup = f"{S.LIGHT_FROM_OBJECTS_TITLE}###light_from_objects"
+        if closed_by_error(popup):
+            self._open = False
+            self._forget_choices()
+            return
         # Also again when the panel was not drawn for a while, which closes it in imgui.
         if not imgui.is_popup_open(popup):
             imgui.open_popup(popup)

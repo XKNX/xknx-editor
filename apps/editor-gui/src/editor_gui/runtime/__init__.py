@@ -7,15 +7,20 @@ from pathlib import Path
 from editor_gui.cache import product_cache_dir
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.master_data import MasterDataInfo, MasterDataLoader, load_master
+from editor_gui.plugins.backups.service import BackupService
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.health.service import HealthService
+from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.recover.service import RecoverService
 from editor_gui.runtime.wiring import use_project_lookups
 from editor_gui.settings import config_dir
 from xknxeditor.prod import MasterData
+from xknxeditor.proj import ProjectWriteError
 
 
 @dataclass
@@ -27,6 +32,7 @@ class RuntimeHooks:
     wake_for_request: Callable[[], None] | None = None
     notify: Callable[[str], None] | None = None
     warn: Callable[[str], None] | None = None
+    not_saved: Callable[[ProjectWriteError], None] | None = None
     run_background: Callable[[str, Callable[[], None]], None] | None = None
     run_short: Callable[[str, Callable[[], None]], None] | None = None
     after_background: Callable[[Callable[[], None]], None] | None = None
@@ -48,6 +54,10 @@ class Runtime:
     project: ProjectService
     connection: ConnectionService
     log: LogService
+    keyring: KeyringService
+    health: HealthService
+    recover: RecoverService
+    backups: BackupService
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
 
@@ -60,7 +70,9 @@ def build_runtime(
     catalog_path: Path, hooks: RuntimeHooks, *, master: MasterData | None = None
 ) -> Runtime:
     """Supply master data to skip loading the user's master and device descriptions."""
-    executor = MainThreadExecutor(wake=hooks.wake_for_request or hooks.wake)
+    executor = MainThreadExecutor(
+        wake=hooks.wake_for_request or hooks.wake, not_saved=hooks.not_saved
+    )
     catalog = CatalogService(catalog_path, parse_cache_dir=product_cache_dir())
     project = ProjectService(catalog)
     connection = ConnectionService(wake=hooks.wake)
@@ -68,7 +80,9 @@ def build_runtime(
     logger = Logger(log, "app")
     project.set_logger(Logger(log, "project"))
     connection.set_logger(Logger(log, "connection"))
-    use_project_lookups(connection, project)
+    keyring = KeyringService()
+    keyring.set_logger(Logger(log, "keyring"))
+    use_project_lookups(connection, project, keyring)
     api = PluginAPI(
         api_version=API_VERSION,
         project=project,
@@ -77,6 +91,7 @@ def build_runtime(
         log=log,
         notify=hooks.notify or logger.info,
         warn=hooks.warn or logger.warning,
+        not_saved=hooks.not_saved,
         main_thread=executor,
         run_background=hooks.run_background,
         run_short=hooks.run_short,
@@ -92,7 +107,20 @@ def build_runtime(
 
     connection.tell = tell
     api.operations = OperationsService(api)
-    runtime = Runtime(api, executor, api.operations, project, connection, log)
+    recover = RecoverService(api)
+    recover.set_logger(Logger(log, "recover"))
+    runtime = Runtime(
+        api=api,
+        executor=executor,
+        operations=api.operations,
+        project=project,
+        connection=connection,
+        log=log,
+        keyring=keyring,
+        recover=recover,
+        health=HealthService(project),
+        backups=BackupService(project, catalog.io_lock, Logger(log, "backups")),
+    )
     if master is not None:
         connection.master = master
         return runtime

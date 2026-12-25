@@ -13,7 +13,12 @@ from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
 from editor_gui.settings import load_settings
 from editor_gui.strings import S
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    closed_by_error,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.icon_button import text_with_copy_button
 
 _LINUX_FILE_DIALOG_HELPERS = ("zenity", "kdialog", "matedialog", "qarma")
@@ -99,6 +104,10 @@ class LifecycleMixin(Declared):
     def _render_exit_notes_modal(self) -> None:
         """What failed while the editor ended the last time, until the user confirms it."""
         title = f"{S.EXIT_NOTES_TITLE}###exit-notes"
+        if closed_by_error(title):
+            # Nobody has read them: they stay stored for the next start.
+            self._exit_notes = []
+            self._after_exit_notes()
         hub = web.active_hub
         watched = hub is None or hub.connected
         if self._exit_notes and watched and not _any_popup_open():

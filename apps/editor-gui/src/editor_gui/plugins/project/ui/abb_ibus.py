@@ -36,6 +36,7 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -631,6 +632,8 @@ class AbbIbusPanel:
 
     def _confirm(self, device: Device, state: _State) -> None:
         title = f"{S.CONFIRM_TITLE}###abb_ibus_confirm"
+        if closed_by_error(title):
+            state.pending = None
         pending = state.pending
         if pending is not None:
             imgui.open_popup(title)

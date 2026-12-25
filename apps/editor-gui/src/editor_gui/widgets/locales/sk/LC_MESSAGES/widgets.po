@@ -435,3 +435,6 @@ msgstr "Skupinové objekty: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Parametre zariadenia momentálne skrývajú tento skupinový objekt."
+
+msgid "“{task}” failed: {error}"
+msgstr "Chyba pri akcii „{task}“: {error}"

@@ -31,10 +31,10 @@ async def _read(client: Client) -> dict[str, Any]:
 
 async def test_operations_resource_without_project_panel(tmp_path: Path) -> None:
     from editor_gui.plugins.mcp.server import build_server
-    from editor_gui.plugins.project.operations_service import OperationsService
 
     ctx = _build_ctx(tmp_path)
-    service = ctx.api.operations = OperationsService(ctx.api)
+    service = ctx.api.operations
+    assert service is not None
     async with (
         Client(build_server(ctx)) as client,
         client.listen(resource_subscriptions=[OPERATIONS_URI]) as updates,
