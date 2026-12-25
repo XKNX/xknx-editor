@@ -2,8 +2,6 @@ import threading
 import unicodedata
 from collections.abc import Callable
 
-from imgui_bundle import imgui
-
 from editor_gui.app._declared import Declared
 from editor_gui.languages import (
     PRODUCT_LANGUAGES,
@@ -16,13 +14,6 @@ from editor_gui.languages import (
 )
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S, get_locale, set_locale
-from editor_gui.widgets.dialog import (
-    QUESTION_WIDTH,
-    begin_dialog,
-    closed_by_error,
-    dialog_buttons,
-    end_dialog,
-)
 
 
 def _alphabetical(text: str) -> str:
@@ -31,7 +22,7 @@ def _alphabetical(text: str) -> str:
     return "".join(c for c in letters if not unicodedata.combining(c))
 
 
-def _product_language_items() -> list[tuple[str, str]]:
+def product_language_items() -> list[tuple[str, str]]:
     """The preferred product languages' ``(culture, label)`` choices, alphabetical as they
     read, like the languages above them."""
     items: list[tuple[str, str]] = []
@@ -56,35 +47,6 @@ class LanguageMixin(Declared):
             self._switch_language(code, product_language())
         else:
             self._language_question = code
-
-    def _render_language_question(self) -> None:
-        title = f"{S.SETTING_PRODUCT_LANGUAGE}###language_question"
-        if closed_by_error(title):
-            self._language_question = None
-        code = self._language_question
-        if code is not None and not imgui.is_popup_open(title):
-            imgui.open_popup(title)
-        if not begin_dialog(title, width=QUESTION_WIDTH):
-            return
-        name = next(
-            (
-                label
-                for c, label in _product_language_items()
-                if c == culture(code or "")
-            ),
-            "",
-        )
-        imgui.text_wrapped(S.LANGUAGE_PRODUCT_TOO.format(language=name))
-        clicked = dialog_buttons(S.BTN_YES, S.BTN_NO, S.BTN_CANCEL)
-        if clicked is not None:
-            imgui.close_current_popup()
-            self._language_question = None
-            if code is not None and clicked == 0:
-                # The product texts follow the interface language.
-                self._switch_language(code, None)
-            elif code is not None and clicked == 1:
-                self._switch_language(code, product_language())
-        end_dialog()
 
     def _switch_language(self, code: str, product: str | None) -> None:
         """Show the UI in ``code`` from now on and remember it, with the product texts in

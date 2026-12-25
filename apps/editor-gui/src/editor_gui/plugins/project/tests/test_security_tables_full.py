@@ -1591,3 +1591,21 @@ def test_a_flag_of_a_plugin_object_is_refused(
     proj.set_flag(current(proj, node_id), ref, "read", True)
     assert len(told) == 1 and len(proj.history()) == len(history) + 1
     proj.close()
+
+
+def test_a_link_over_the_last_place_for_a_group_key_is_refused(
+    proj: ProjectService, full: tuple[int, int, int]
+) -> None:
+    """The new link counts before it is known whether the table can reach its limit."""
+    receiver, _, _ = full
+    program = _program(proj, receiver)
+    program.max_security_individual_address_entries = 0
+    program.max_security_group_key_table_entries = 2
+    assert _security_table(proj, receiver) == (2, 1)
+    (more,) = _addresses(proj, "More")
+    co_id = _device_objects(proj, receiver)[0].db_id
+    assert proj.link_com_object_to_ga(co_id, more) is None
+    assert _security_table(proj, receiver) == (2, 1)
+    program.max_security_group_key_table_entries = 3
+    assert proj.link_com_object_to_ga(co_id, more) is not None
+    assert _security_table(proj, receiver) == (3, 1)

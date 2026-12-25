@@ -143,6 +143,9 @@ msgstr "Gateway i parazgjedhur jashtë nënrrjetit"
 msgid "Router Without Secured Routing"
 msgstr "Router pa rutim të sigurt"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Tabela KNX Secure shumë të vogla"
+
 msgid "Group Object Size Mismatch"
 msgstr "Madhësia e objektit të grupit nuk përputhet"
 
@@ -167,6 +170,17 @@ msgstr "Disa objekte grupi me aftësi transmetimi"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Adresat e grupeve në të cilat nuk dërgon asnjë pajisje e projektit.\nNumërohen si burim edhe:\n- Home Assistant\n- shënimi “Shkruhet nga një program tjetër”\n- telegramet e Monitorit të grupeve nga jashtë projektit"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Pajisje që kanë nevojë për më shumë vende në tabelat e tyre KNX Secure sesa lejon aplikacioni i tyre. Programimi i tyre i ardhshëm refuzohet.\n"
+"Çfarë ndihmon:\n"
+"- çelësat e grupit: më pak adresa grupi të siguruara në pajisje\n"
+"- dërguesit: më pak pajisje që dërgojnë në adresat e saj të siguruara të grupit"
 
 msgid "Shown Checks"
 msgstr "Kontrollet e shfaqura"

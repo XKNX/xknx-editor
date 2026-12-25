@@ -31,6 +31,7 @@ class _Importing:
     build_progress: Callable[[int, int, str], None] | None = None
     product_import_progress: Callable[[int, int], None] | None = None
     product_import_share: Callable[[float], None] | None = None
+    path = Path("p.xknx")
     mirroring_active = False
     io_lock = threading.RLock()
 

@@ -3,12 +3,13 @@
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.base import PluginAPI
+from editor_gui.plugins.project.bulk_edits import BulkEdits
 
 
-def recording_plugin(project: Any) -> ProjectPlugin:
+def recording_plugin(project: Any) -> BulkEdits:
     @contextmanager
     def one_undo_step(
         label: str | Callable[[], str] | None = None,
@@ -21,7 +22,5 @@ def recording_plugin(project: Any) -> ProjectPlugin:
 
     project.steps = []
     project.one_undo_step = one_undo_step
-    plugin = ProjectPlugin.__new__(ProjectPlugin)
     log = SimpleNamespace(info=lambda *_a, **_kw: None)
-    plugin._api = SimpleNamespace(project=project, log=log)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
-    return plugin
+    return BulkEdits(cast(PluginAPI, SimpleNamespace(project=project, log=log)))

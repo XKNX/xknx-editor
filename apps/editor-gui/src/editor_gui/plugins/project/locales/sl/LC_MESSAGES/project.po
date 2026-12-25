@@ -1041,6 +1041,9 @@ msgstr "Stanje nalaganja tabele povezav"
 msgid "Group Object Table Load State"
 msgstr "Stanje nalaganja tabele komunikacijskih objektov"
 
+msgid "Filter Table Load State"
+msgstr "Stanje nalaganja filtrirne tabele"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Branje tabel ni uspelo: {error}"
 
@@ -2049,8 +2052,11 @@ msgstr "Izpraznitev aplikacijskega programa"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "S tem se izprazni aplikacijski program naprave na naslovu {address}. Naprava ne deluje, dokler njen aplikacijski program ni znova programiran."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "S tem se izprazni aplikacijski program naprave na naslovu {address}, nato se njen fizični naslov ponastavi na 15.15.255; za to je treba pritisniti njeno tipko za programiranje. Naprava ne deluje, dokler ni znova zagnana."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "S tem se izprazni aplikacijski program naprave na naslovu {address}, nato se njen fizični naslov ponastavi na {unloaded}; za to je treba pritisniti njeno tipko za programiranje. Naprava ne deluje, dokler ni znova zagnana."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Ta naprava je spojnik: dokler ni znova programirana, skupinski telegrami med linijami morda ne bodo več prehajali."
 
 msgid "Overwrite Address"
 msgstr "Prepiši naslov"

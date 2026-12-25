@@ -15,7 +15,7 @@ from editor_gui import settings as app_settings
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.base import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
 from editor_gui.plugins.logger.service import LogService
@@ -26,11 +26,11 @@ from editor_gui.plugins.project.service import ProjectService
 def connection(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     """The real connection plugin; only what goes to the network is replaced."""
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    interface = plugin_module.ObservableKNXIPInterfaceThreaded
+    interface = session_module.ObservableKNXIPInterfaceThreaded
     monkeypatch.setattr(interface, "start", AsyncMock())
     monkeypatch.setattr(interface, "read_max_apdu_length", AsyncMock(return_value=254))
     monkeypatch.setattr(
-        plugin_module, "request_description", AsyncMock(return_value=None)
+        session_module, "request_description", AsyncMock(return_value=None)
     )
     catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
     plugin = cast(

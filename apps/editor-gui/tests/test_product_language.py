@@ -64,10 +64,10 @@ def test_a_ui_language_without_a_knx_language_shows_products_in_english() -> Non
 
 
 def test_the_product_language_menu_reads_alphabetically() -> None:
-    from editor_gui.main import _product_language_items
+    from editor_gui.app.language import product_language_items
 
     set_locale("de")
-    labels = [label for _code, label in _product_language_items()]
+    labels = [label for _code, label in product_language_items()]
     assert len(labels) == 24
     assert "Albanisch (shqip)" not in labels
     assert labels[:3] == [

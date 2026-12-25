@@ -20,7 +20,7 @@ from editor_gui import settings as app_settings
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection import configured_ui
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
     export_xml,
@@ -967,8 +967,8 @@ async def test_the_next_connection_goes_to_the_one_chosen_in_the_menu(
     async def on_main_thread(call: Callable[[], Any]) -> Any:
         return call()
 
-    monkeypatch.setattr(plugin_module, "request_description", describe)
-    monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", interface)
+    monkeypatch.setattr(session_module, "request_description", describe)
+    monkeypatch.setattr(session_module, "ObservableKNXIPInterfaceThreaded", interface)
     plugin._on_main_thread = on_main_thread
     # Another interface was used before.
     plugin._controller_ip = "192.0.2.200:3999"

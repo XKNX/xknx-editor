@@ -1035,6 +1035,9 @@ msgstr "Társítási tábla betöltési állapota"
 msgid "Group Object Table Load State"
 msgstr "Kommunikációsobjektum-tábla betöltési állapota"
 
+msgid "Filter Table Load State"
+msgstr "Szűrőtábla betöltési állapota"
+
 msgid "Reading the tables failed: {error}"
 msgstr "A táblák olvasása nem sikerült: {error}"
 
@@ -2041,8 +2044,11 @@ msgstr "Alkalmazási program kiürítése"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Ez a művelet kiüríti a készülék alkalmazási programját ({address}). A készülék addig nem működik, amíg az alkalmazási programját újra be nem programozzák."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Ez a művelet kiüríti a készülék alkalmazási programját ({address}), majd a fizikai címét visszaállítja 15.15.255-re; ehhez meg kell nyomni a programozó gombját. A készülék addig nem működik, amíg újra üzembe nem helyezik."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Ez a művelet kiüríti a készülék alkalmazási programját ({address}), majd a fizikai címét visszaállítja {unloaded}-re; ehhez meg kell nyomni a programozó gombját. A készülék addig nem működik, amíg újra üzembe nem helyezik."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Ez a készülék egy csatoló: amíg újra nem programozzák, előfordulhat, hogy a vonalak között nem jutnak át a csoporttáviratok."
 
 msgid "Overwrite Address"
 msgstr "Cím felülírása"

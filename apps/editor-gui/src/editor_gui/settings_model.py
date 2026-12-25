@@ -59,6 +59,11 @@ class Setting:
     # A choice in the window may ask a question before applying the value.
     on_select: Callable[[str], None] | None = None
 
+    def bounded(self, number: int) -> int:
+        if self.bounds is None:
+            return number
+        return min(max(number, self.bounds[0]), self.bounds[1])
+
 
 @dataclass(frozen=True, slots=True)
 class SettingsPage:

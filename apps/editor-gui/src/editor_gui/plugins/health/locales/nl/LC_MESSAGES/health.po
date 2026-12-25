@@ -143,6 +143,9 @@ msgstr "Standaardgateway buiten het subnet"
 msgid "Router Without Secured Routing"
 msgstr "Router zonder beveiligde routing"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "KNX Secure-tabellen te klein"
+
 msgid "Group Object Size Mismatch"
 msgstr "Grootte van groepsobject past niet"
 
@@ -167,6 +170,17 @@ msgstr "Meerdere groepsobjecten die kunnen verzenden"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Groepsadressen waar geen apparaat van het project naar verzendt.\nOok als bron geteld:\n- Home Assistant\n- de markering “Geschreven door een ander programma”\n- telegrammen van de groepsmonitor van buiten het project"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Apparaten die meer plaatsen in hun KNX Secure-tabellen nodig hebben dan hun applicatie toestaat. Hun volgende download wordt geweigerd.\n"
+"Wat helpt:\n"
+"- groepssleutels: minder beveiligde groepsadressen op het apparaat\n"
+"- zenders: minder apparaten die naar de beveiligde groepsadressen ervan verzenden"
 
 msgid "Shown Checks"
 msgstr "Getoonde controles"

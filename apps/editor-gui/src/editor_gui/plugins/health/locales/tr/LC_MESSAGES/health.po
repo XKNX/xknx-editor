@@ -143,6 +143,9 @@ msgstr "Alt Ağ Dışındaki Varsayılan Ağ Geçidi"
 msgid "Router Without Secured Routing"
 msgstr "Güvenli Yönlendirmesi Olmayan Yönlendirici"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "KNX Secure Tabloları Çok Küçük"
+
 msgid "Group Object Size Mismatch"
 msgstr "Grup Nesnesi Boyutu Uyuşmuyor"
 
@@ -167,6 +170,17 @@ msgstr "İletim Yapabilen Birden Çok Grup Nesnesi"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Projenin hiçbir cihazının göndermediği grup adresleri.\nŞunlar da kaynak sayılır:\n- Home Assistant\n- “Başka Bir Program Tarafından Yazılıyor” işareti\n- projenin dışından gelen Grup İzleme telegramları"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"KNX Secure tablolarında uygulamalarının izin verdiğinden daha fazla yere ihtiyaç duyan cihazlar. Bir sonraki yüklemeleri reddedilir.\n"
+"Ne yardımcı olur:\n"
+"- grup anahtarları: cihazda daha az güvenli grup adresi\n"
+"- göndericiler: güvenli grup adreslerine gönderen daha az cihaz"
 
 msgid "Shown Checks"
 msgstr "Gösterilen Kontroller"
