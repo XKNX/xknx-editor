@@ -28,6 +28,7 @@ import hashlib
 import html
 import json
 import logging
+import math
 import secrets
 import socket
 import threading
@@ -89,6 +90,9 @@ _RETURN_SECONDS = 5.0
 _STALE_SECONDS = 4.0
 # A page asks every second: after this silence it is not reached, and nothing stays pressed.
 _SILENT_SECONDS = 5.0
+# How often the server's thread shows that it runs, and what counts at most between two such signs.
+_BEAT_SECONDS = 0.5
+_MAX_BEAT_SECONDS = 1.0
 # What a page tells about itself, not what the user did on the picture shown: always taken.
 _NO_INPUT = frozenset({"caps", "size", "upload", "blocked"})
 _MAX_UPLOAD = 2 * 1024**3
@@ -117,8 +121,27 @@ class _Client:
     # The draw lists of the last frame this browser got (it keeps exactly those).
     known: frozenset[bytes] = frozenset()
     wake: asyncio.Event = field(default_factory=asyncio.Event)
-    # Runs out when the page says nothing any more.
-    silence: asyncio.TimerHandle | None = None
+    # When the page last said something (the hub's clock), and whether it went silent since.
+    heard: float = math.inf
+    silent: bool = False
+
+
+class _Clock:
+    """The seconds the server's thread was able to run.
+
+    A long step in C (reading a large product from the cache, a garbage collection) stops every
+    thread of the app. What a page sent meanwhile was not held up on the way, so that time does not
+    count, neither for its input nor for its silence."""
+
+    def __init__(self) -> None:
+        self._seconds = 0.0
+        self._last = time.monotonic()
+
+    def now(self) -> float:
+        now = time.monotonic()
+        self._seconds += min(now - self._last, _MAX_BEAT_SECONDS)
+        self._last = now
+        return self._seconds
 
 
 def event_message(event: dict[str, Any]) -> bytes:
@@ -193,6 +216,7 @@ class WebHub:
         self.pinch_areas: list[list[float]] = []
         self._input: deque[dict[str, Any]] = deque()
         self._clients: list[_Client] = []
+        self._clock = _Clock()
         self._controller: _Client | None = None
         self._frame: Frame | None = None
         self._dialogs: dict[int, WebDialog] = {}
@@ -685,18 +709,21 @@ class WebHub:
         self._on_connect(client)
         self.wake.set()  # a new browser needs a frame now
         sender = asyncio.create_task(self._send(client))
+        watcher = asyncio.create_task(self._watch_silence(client))
         try:
             while True:
-                self._receive(client, await socket.receive_text())
+                text = await socket.receive_text()
+                client.heard = self._clock.now()
+                client.silent = False
+                self._receive(client, text)
         except WebSocketDisconnect:
             pass
         finally:
-            if client.silence is not None:
-                client.silence.cancel()
             self._clients.remove(client)
-            sender.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await sender
+            for task in (watcher, sender):
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
             self._on_disconnect(client)
 
     async def _host_socket(self, socket: WebSocket) -> None:
@@ -746,20 +773,21 @@ class WebHub:
             return
         if not isinstance(events, list):
             return
-        self._watch_silence(client)
+        now = self._clock.now()
         taken = stale = False
         for item in cast("list[object]", events):
             if not isinstance(item, dict):
                 continue
             event = cast("dict[str, Any]", item)
             if event.get("t") == "ping":
-                client.ordered.append(
-                    event_message({"t": "alive", "at": time.monotonic()})
-                )
+                client.ordered.append(event_message({"t": "alive", "at": now}))
                 client.wake.set()
                 continue
             if event.get("t") == "seen":
-                stale = time.monotonic() - float(event["at"]) > _STALE_SECONDS
+                try:
+                    stale = now - float(event["at"]) > _STALE_SECONDS
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    continue
                 if stale and client is self._controller:
                     self._release()
                 continue
@@ -787,16 +815,14 @@ class WebHub:
             self.last_input = time.monotonic()
             self.wake.set()
 
-    def _watch_silence(self, client: _Client) -> None:
-        if client.silence is not None:
-            client.silence.cancel()
-        client.silence = asyncio.get_running_loop().call_later(
-            _SILENT_SECONDS, self._silent, client
-        )
-
-    def _silent(self, client: _Client) -> None:
-        if client is self._controller:
-            self._release()
+    async def _watch_silence(self, client: _Client) -> None:
+        while True:
+            await asyncio.sleep(_BEAT_SECONDS)
+            silence = self._clock.now() - client.heard
+            if silence > _SILENT_SECONDS and not client.silent:
+                client.silent = True
+                if client is self._controller:
+                    self._release()
 
     def _release(self) -> None:
         """Nothing stays pressed: the browser cannot tell that a key, button or finger lifted."""

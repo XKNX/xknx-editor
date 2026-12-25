@@ -600,7 +600,7 @@ def test_a_reload_waits_for_a_file_being_sent(hub: WebHub, tmp_path: Path) -> No
 class _Network:
     """A proxy with a sub-path in front of the server, as in Home Assistant, whose network can go
     silent: nothing arrives, no connection closes. What was sent meanwhile arrives afterwards, but
-    a connection opened meanwhile never gets an answer."""
+    a connection opened meanwhile never gets an answer, nor do any before a ``back(lost=True)``."""
 
     path = "/api/hassio_ingress/token/"
 
@@ -608,6 +608,8 @@ class _Network:
         self._target = ("127.0.0.1", int(url.rpartition(":")[2]))
         self._open = threading.Event()
         self._open.set()
+        self._lost: set[socket.socket] = set()
+        self._ends: list[socket.socket] = []
         self._unanswered: list[socket.socket] = []
         self._listener = socket.create_server(("127.0.0.1", 0))
         self.url = f"http://127.0.0.1:{self._listener.getsockname()[1]}"
@@ -616,7 +618,9 @@ class _Network:
     def silent(self) -> None:
         self._open.clear()
 
-    def back(self) -> None:
+    def back(self, *, lost: bool = False) -> None:
+        if lost:
+            self._lost.update(self._ends)
         self._open.set()
 
     def _accept(self) -> None:
@@ -626,6 +630,7 @@ class _Network:
                 self._unanswered.append(browser)
                 continue
             server = socket.create_connection(self._target)
+            self._ends += [browser, server]
             for source, sink in ((browser, server), (server, browser)):
                 threading.Thread(
                     target=self._pass_on, args=(source, sink), daemon=True
@@ -635,6 +640,8 @@ class _Network:
         with contextlib.suppress(OSError):
             while data := source.recv(65536):
                 self._open.wait()
+                if source in self._lost:
+                    return
                 if data.startswith((b"GET ", b"HEAD ", b"POST ")):
                     data = data.replace(self.path.encode(), b"/", 1)
                 sink.sendall(data)
@@ -702,6 +709,52 @@ def test_a_silent_network_is_told_and_its_clicks_are_dropped(
         taken.extend(hub.take_input())
         assert not {"button", "key", "text", "move"} & {e["t"] for e in taken}
         _wait_until(lambda: _clicked(page, hub))
+
+
+@pytest.mark.parametrize("old_browser", [False, True])
+def test_a_lost_connection_is_replaced(hub: WebHub, old_browser: bool) -> None:
+    network = _Network(_serve(hub))
+    with _chromium() as browser:
+        context = browser.new_context()
+        if old_browser:  # Chrome and Android's WebView before version 103
+            context.add_init_script("delete AbortSignal.timeout")
+        page, frame = _page_behind(network, hub, context)
+        assert frame.evaluate("() => !AbortSignal.timeout") == old_browser
+        opened: list[Any] = []
+        page.on("websocket", lambda socket: opened.append(socket))
+        network.silent()
+        frame.locator("#status").wait_for(state="visible")
+        # A question gets no answer meanwhile either: it has to be given up.
+        page.wait_for_timeout(2000)
+        network.back(lost=True)
+        frame.locator("#status").wait_for(state="hidden", timeout=15_000)
+        assert len(opened) == 1
+        _wait_until(lambda: _clicked(page, hub))
+
+
+def test_a_long_step_of_the_editor_is_no_silence(hub: WebHub) -> None:
+    # One step in C, such as a garbage collection, stops the server's thread too.
+    with _chromium() as browser:
+        page, frame = _framed_page(hub, browser)
+        _wait_until(lambda: _clicked(page, hub))
+        page.wait_for_timeout(1200)
+        hub.take_input()
+        opened: list[Any] = []
+        page.on("websocket", lambda socket: opened.append(socket))
+        assert hub._loop is not None
+        hub._loop.call_soon_threadsafe(time.sleep, 7)
+        page.wait_for_timeout(300)
+        page.mouse.click(100, 100)
+        frame.locator("#status").wait_for(state="visible")
+        page.mouse.click(200, 200)
+        frame.locator("#status").wait_for(state="hidden")
+        page.wait_for_timeout(2500)
+        assert opened == []
+        # The click made before the page told it is carried out, the one after it is not.
+        taken = hub.take_input()
+        assert [e["d"] for e in taken if e["t"] == "button"] == [True, False]
+        assert {"t": "focus", "f": False} in taken
+        assert _clicked(page, hub)
 
 
 def test_a_page_that_stood_still_takes_nothing_for_silence(hub: WebHub) -> None:
@@ -1228,7 +1281,6 @@ def test_input_held_up_on_the_way_is_dropped(hub: WebHub) -> None:
             return _event(_receive_until(first, _is_event("alive"))[-1])["at"]
 
         at = answer()
-        assert abs(at - time.monotonic()) < 1
         click = {"t": "button", "b": 0, "d": True}
         size = {"t": "size", "w": 300, "h": 200}
         first.send_text(json.dumps([{"t": "seen", "at": at}, click]))
@@ -1240,6 +1292,12 @@ def test_input_held_up_on_the_way_is_dropped(hub: WebHub) -> None:
         # The lift of a button may be among what is dropped.
         assert hub.take_input() == [{"t": "focus", "f": False}, size]
 
+        # A time that is none is ignored, as other malformed input.
+        for broken in ({}, {"at": None}, {"at": "x"}, {"at": [1]}, {"at": 10**400}):
+            first.send_text(json.dumps([{"t": "seen", **broken}, click]))
+            answer()
+            assert hub.take_input() == [click]
+
         # Nor does another browser take over long after the click.
         take = {"t": "take"}
         second.send_text(json.dumps([{"t": "seen", "at": at - 5}, take]))
@@ -1249,6 +1307,20 @@ def test_input_held_up_on_the_way_is_dropped(hub: WebHub) -> None:
         assert hub.take_input() == []
         second.send_text(json.dumps([{"t": "seen", "at": at}, take]))
         _controls(second, True)
+
+
+def test_the_clock_stands_while_the_server_cannot_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seconds = 100.0
+    monkeypatch.setattr(server.time, "monotonic", lambda: seconds)
+    clock = server._Clock()
+    seconds += 0.5
+    assert clock.now() == 0.5
+    seconds += 30  # one long step in C
+    assert clock.now() == 1.5
+    seconds += 0.5
+    assert clock.now() == 2.0
 
 
 def test_a_question_of_the_page_is_no_input(hub: WebHub) -> None:

@@ -88,12 +88,17 @@
 
   // Whether a plain request reaches the server. A proxy in front answers 502–504 while it is down.
   async function serverAnswers() {
+    // Not AbortSignal.timeout: browsers that can show the page otherwise do not all have it.
+    const giveUp = new AbortController();
+    const timer = setTimeout(() => giveUp.abort(), SILENT_MS);
     try {
       const response = await fetch(new URL("favicon.png", location.href), {
-        method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(SILENT_MS) });
+        method: "HEAD", cache: "no-store", signal: giveUp.signal });
       return response.status < 502 || response.status > 504;
     } catch {
       return false;  // not reachable yet
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -285,7 +290,7 @@
     gl.viewport(0, 0, width, height);
     gl.clearColor(0.12, 0.12, 0.12, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const f = frame;
+    const f = silent ? null : frame;
     if (!f || f.w <= 0 || f.h <= 0) return;
     // The app's size follows the controlling browser; another one shows it scaled to fit.
     scale = Math.min(width / f.w, height / f.h);
@@ -390,6 +395,7 @@
     };
     areas.clear();
     serverTime = null;
+    silent = false;
     loading = true;
     heard = Date.now();
     socket.onmessage = (event) => {
@@ -400,8 +406,9 @@
     socket.onclose = (event) => disconnected(event.code === 4403);
   }
 
-  function disconnected(denied) {
+  function disconnected(denied, answers = false) {
     socket = null;
+    silent = false;
     status.textContent = denied ? T.WEB_DENIED : T.WEB_RECONNECTING;
     textures.forEach((t) => gl.deleteTexture(t));
     textures.clear();
@@ -415,6 +422,7 @@
     hideChooser();
     requestDraw();
     if (denied) setTimeout(() => location.reload(), 1500);
+    else if (answers) connect();
     else reconnect();
   }
 
@@ -427,6 +435,7 @@
   let serverTime = null;
   let loading = true;  // no answer yet
   let heard = 0;  // when anything last came from the server
+  let silent = false;  // nothing came for too long: the page tells it and takes no input
   let watchedAt = Date.now();
 
   function ask() {
@@ -436,7 +445,7 @@
   // The page itself stood still (a tab in the background, a computer asleep): that is no silence
   // of the server.
   function askAnew() {
-    heard = Date.now();
+    if (!silent) heard = Date.now();
     ask();
   }
 
@@ -447,14 +456,46 @@
     if (!socket) return;
     if (stoodStill) {
       askAnew();
+    } else if (silent) {
+      if (now - heard < SILENT_MS) goOn();
+      ask();
     } else if (now - heard > (loading || uploads > 0 ? SLOW_MS : SILENT_MS)) {
-      // Closing takes long without a network: this connection is not waited for.
-      socket.onopen = socket.onmessage = socket.onclose = null;
-      socket.close();
-      disconnected(false);
+      goSilent();
     } else {
       ask();
     }
+  }
+
+  // The network is gone, or the editor is in one long step that stops its server too. After such a
+  // step the answers come late on the same connection, and it goes on; otherwise a new one opens.
+  function goSilent() {
+    endFinger("");
+    heldKeys.clear();
+    silent = true;
+    status.textContent = T.WEB_RECONNECTING;
+    requestDraw();
+    replace(socket);
+  }
+
+  function goOn() {
+    silent = false;
+    status.textContent = "";
+    lastMods = "";
+    send({ t: "focus", f: false });  // the app releases every key and button
+    sendSize();
+    send({ t: "focus", f: document.hasFocus() });
+    requestDraw();
+  }
+
+  async function replace(old) {
+    do await pause(1000); while (socket === old && silent && !(await serverAnswers()));
+    // The late answers come at the same moment as this one, and "watch" looks for them every second.
+    await pause(2 * ASK_MS);
+    if (socket !== old || !silent) return;
+    // Closing takes long without a network: this connection is not waited for.
+    old.onopen = old.onmessage = old.onclose = null;
+    old.close();
+    disconnected(false, true);
   }
   setInterval(watch, ASK_MS);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) askAnew(); });
@@ -483,7 +524,7 @@
   function send(event, always = false) {
     // A watching browser sends nothing but a request to take over.
     if (!controlling && !always) return;
-    if (blind && event.t !== "upload") return;
+    if ((blind || silent) && event.t !== "upload") return;
     // Modifier states go out only when they change.
     if (event.t === "mods") {
       const state = `${event.c}${event.s}${event.a}${event.m}`;
