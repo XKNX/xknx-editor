@@ -2258,6 +2258,9 @@ class ConnectionService(ConnectionStateMonitor):
                 tool_key=tool_key if security is not None else None,
                 ip_secure=ip_secure if security is not None else None,
                 disable_security=disable_security and security is not None,
+                factory_key=self._factory_key(device)
+                if disable_security and security is not None
+                else None,
                 routing_blocking=routing_blocking if security is not None else None,
                 memory_service_count=seed_cap,
                 interface_max_apdu_length=self.interface_max_apdu_length,
@@ -2675,6 +2678,11 @@ class ConnectionService(ConnectionStateMonitor):
         return DeviceSecurity(
             IndividualAddress(device.individual_address), current, alternatives
         )
+
+    def _factory_key(self, device: Device) -> bytes | None:
+        """The FDSK of ``device`` from its certificate in the project; None when it has none."""
+        keys = self.project_keys(device) if self.project_keys is not None else None
+        return keys.fdsk if keys is not None else None
 
     def _project_security(
         self, device: Device, address: str, keys: DeviceKeys

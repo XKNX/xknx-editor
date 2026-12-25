@@ -14,7 +14,7 @@ from __future__ import annotations
 import secrets
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from xknx.secure.security_primitives import (
     derive_device_authentication_password,
@@ -26,6 +26,9 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_invoke_function_prop_t import (
     LdCtrlInvokeFunctionProp,
 )
 from xknxeditor.namespaces.intermediate.ld_ctrl_proc_type_t import LdCtrlProcType
+
+if TYPE_CHECKING:
+    from xknxeditor.prod import Application
 
 IP_PARAMETER_OBJECT: Final = 11
 PID_BACKBONE_KEY: Final = 91
@@ -139,14 +142,57 @@ def ip_secure_controls(config: IpSecureConfig) -> list[object]:
         data = b"".join(bytes([user_id, index]) for user_id, index in users)
         controls.append(_write(PID_TUNNELLING_USERS, data, count=len(users)))
     # Last: a family requires security only once its passwords are in place.
-    for family, secured in sorted(config.secured_families.items()):
-        controls.append(
-            LdCtrlInvokeFunctionProp(
-                obj_type=IP_PARAMETER_OBJECT,
-                prop_id=PID_SECURED_SERVICE_FAMILIES,
-                # reserved, service "write the security requirement", family, version
-                inline_data=bytes([0, 0, family, 1 if secured else 0]),
-                applies_to=_APPLIES,
-            )
+    controls += _secured_families(config.secured_families)
+    return controls
+
+
+def _secured_families(families: Mapping[int, bool]) -> list[object]:
+    """Whether each KNXnet/IP service family requires security (3/8/9 §2.3.1.5)."""
+    return [
+        LdCtrlInvokeFunctionProp(
+            obj_type=IP_PARAMETER_OBJECT,
+            prop_id=PID_SECURED_SERVICE_FAMILIES,
+            # reserved, service "write the security requirement", family, version
+            inline_data=bytes([0, 0, family, 1 if secured else 0]),
+            applies_to=_APPLIES,
         )
+        for family, secured in sorted(families.items())
+    ]
+
+
+def ip_plain_controls(
+    application: Application, factory_key: bytes | None = None
+) -> list[object]:
+    """No service of an interface requires security any more, and its passwords are gone: for one
+    that is switched to plain communication. The project has no passwords for it then, so nobody
+    could connect through it any more. ETS 6.4 writes the same, the ``factory_key`` (FDSK) as the
+    device authentication code too; without it that code stays.
+
+    Only the tool with the device's key may write this (3/8/9 §2.3.1.5), so it goes before the
+    Security Mode is switched off. Empty for a device without passwords; one without tunnels keeps
+    what concerns only them, as when its security is switched on."""
+    program = application.program
+    if not program.max_user_entries:
+        return []
+    bus_interfaces = program.static.bus_interfaces
+    tunnels = any(
+        getattr(bus_interface.access_type, "value", None) == "Tunneling"
+        for bus_interface in (bus_interfaces.bus_interface if bus_interfaces else [])
+    )
+    families = {
+        SERVICE_FAMILY_DEVICE_MANAGEMENT: False,
+        SERVICE_FAMILY_ROUTING: False,
+    }
+    if tunnels:
+        families[SERVICE_FAMILY_TUNNELLING] = False
+    controls = _secured_families(families)
+    if factory_key is not None:
+        controls.append(_write(PID_DEVICE_AUTHENTICATION_CODE, factory_key))
+    if tunnels:
+        controls.append(_write(PID_TUNNELLING_USERS, b"\x00\x00", start=0))
+    controls += [
+        # The management user stays, with the password of an unconfigured one.
+        _write(PID_PASSWORD_HASHES, b"\x00\x01", start=0),
+        _write(PID_PASSWORD_HASHES, EMPTY_PASSWORD_HASH),
+    ]
     return controls
