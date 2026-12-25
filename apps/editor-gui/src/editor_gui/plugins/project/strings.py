@@ -5576,6 +5576,11 @@ class ProjectStrings:
         return _("Updating the application program failed")
 
     @property
+    def UPDATE_APP_LOST(self) -> str:
+        # A list of what is lost follows, e.g. "Group Address Links (1)" and below it the link.
+        return _("The update removed what is listed below. Undo brings it back.")
+
+    @property
     def CONFIGURE_COPIED(self) -> str:
         return _("Copied")
 

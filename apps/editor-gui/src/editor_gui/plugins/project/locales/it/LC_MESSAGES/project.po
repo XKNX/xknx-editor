@@ -1036,6 +1036,9 @@ msgstr "Nomi dei canali ({count})"
 msgid "Updating the application program failed"
 msgstr "Aggiornamento del programma applicativo non riuscito"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "L'aggiornamento ha rimosso quanto elencato di seguito. Annulla lo ripristina."
+
 msgid "Copied"
 msgstr "Copiato"
 

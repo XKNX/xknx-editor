@@ -103,6 +103,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
+from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.group_objects_widgets import CheckedEdits
@@ -201,6 +202,7 @@ class ProjectPlugin(ParamEdits):
             on_report=self._report_problem,
         )
         self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
+        self._update_loss_dialog = UpdateLossDialog()
 
         self._memory_preview = MemoryPreviewWindow(
             get_devices=lambda: api.project.devices,
@@ -1316,12 +1318,16 @@ class ProjectPlugin(ParamEdits):
 
     def _update_application(self, device: "Device") -> None:
         """Update the device to the local application version that replaces its own ("Update
-        Application Program Version")."""
+        Application Program Version"). What the new version did not take over is told in a
+        dialog."""
+        name = device_label(device)
 
         def work() -> None:
             result = self._api.project.update_application(device)
             if result is None:
                 self._api.tell_refused(S.UPDATE_APP_FAILED)
+            elif lost := result.lost:
+                self._on_main(lambda: self._update_loss_dialog.open(name, lost))
 
         self._in_background(S.UPDATING_APPLICATION, work)
 
@@ -2848,9 +2854,11 @@ class ProjectPlugin(ParamEdits):
         self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
+            self._update_loss_dialog.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
+        self._update_loss_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()

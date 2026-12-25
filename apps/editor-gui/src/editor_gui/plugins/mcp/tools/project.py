@@ -1734,12 +1734,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         old argument's value. The values are set again (at most three times) while the last
         change after setting one (the value, or an output of its calculations) stopped an Assign
         applying. Group objects of the same size carry over by ComObjectRef number with their
-        flags, priority, datapoint type and group-address links.
+        flags, priority, datapoint type, description and group-address links.
 
         This is an undoable project edit (project_undo). To apply it on the bus, program the device
         afterwards with connection_program_device and scope="FULL". Returns {node_id, new_version,
-        kept, dropped, note}; kept and dropped are counts of carried-over vs discarded parameters and
-        group objects."""
+        kept, dropped, removed, note}; kept and dropped are counts of carried-over vs discarded
+        parameters and group objects. removed names what the device lost, each list empty when
+        nothing was: {parameters: [{parameter, value}] (changed values the new version did not
+        take; texts parameters had of their own), links: [{group_object, group_address}],
+        group_objects (those that are gone or have another size and had flags, priority, datapoint
+        type or a description of their own), channels (names of channels), plugin_data (technical
+        names of a configuration plug-in's data)}."""
         require_project(ctx)
 
         def _do() -> dict[str, Any]:
@@ -1754,6 +1759,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "new_version": result.new_version,
                 "kept": result.kept,
                 "dropped": result.dropped,
+                "removed": asdict(result.lost),
                 "note": "project updated; program the device (connection_program_device, "
                 "scope FULL) to apply the change on the bus",
             }

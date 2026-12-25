@@ -1036,6 +1036,9 @@ msgstr "通道名称（{count}）"
 msgid "Updating the application program failed"
 msgstr "更新应用程序失败"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "此更新移除了下列内容。“撤消”可将其恢复。"
+
 msgid "Copied"
 msgstr "已复制"
 
