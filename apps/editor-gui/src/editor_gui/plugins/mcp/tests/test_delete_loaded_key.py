@@ -13,7 +13,7 @@ from fastmcp import Client
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.service import ProjectService
 
-from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
+from .test_server import _FIXTURE, _build_ctx, _data
 from .test_structure import _device
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
@@ -47,7 +47,6 @@ async def _secured(client: Client, project: ProjectService, tmp_path: Path) -> A
 
 async def test_each_tool_names_the_devices_that_held_a_key(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:
         named, nodes, key = await _secured(client, project, tmp_path)

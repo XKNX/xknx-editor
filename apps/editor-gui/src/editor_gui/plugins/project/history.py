@@ -3,6 +3,8 @@
 import datetime
 from dataclasses import dataclass
 
+from xknxeditor.proj.models import HistoryOrigin
+
 
 @dataclass
 class HistoryEntry:
@@ -11,3 +13,4 @@ class HistoryEntry:
     reverted: bool
     # When the step was made (UTC); None when unknown.
     timestamp: datetime.datetime | None = None
+    origin: HistoryOrigin = "user"

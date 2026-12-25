@@ -33,7 +33,9 @@ class _Importing:
     product_import_share: Callable[[float], None] | None = None
     path = Path("p.xknx")
     mirroring_active = False
-    io_lock = threading.RLock()
+
+    def switching_project(self) -> threading.RLock:
+        return threading.RLock()
 
     def import_knxproj(self, *_paths: Path, cancel: threading.Event, **_: Any) -> None:
         assert self.product_import_share is not None

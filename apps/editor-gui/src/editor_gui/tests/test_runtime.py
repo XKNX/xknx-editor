@@ -2,14 +2,16 @@
 
 from concurrent.futures import Future
 from dataclasses import fields
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.recover.service import RecoverService
-from editor_gui.runtime import Runtime
+from editor_gui.runtime import Runtime, RuntimeHooks, build_runtime
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.prod import MasterData
 
 
 @pytest.fixture
@@ -35,13 +37,16 @@ def _frame(app: MagicMock) -> None:
     KnxGuiApp.render_overlays(app)
 
 
-def test_one_tick_per_frame_in_service_order(app: MagicMock) -> None:
+def test_one_tick_per_frame_in_service_order(
+    app: MagicMock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("editor_gui.host.home_assistant", lambda: True)
     order = [
         "services.project.release_unused_dynamic_ui",
         "_render_menus",
         "services.executor.drain",
         "services.master_loader.poll",
-        "_home_assistant_plugin.poll",
+        "services.home_assistant.poll",
         "_poll_dialogs",
         "_count_idle_frames",
         "_catalog_plugin.poll",
@@ -54,7 +59,7 @@ def test_one_tick_per_frame_in_service_order(app: MagicMock) -> None:
         "services.project.load_applications_ahead",
         "_connection_plugin.tick",
         "_project_plugin.render_overlays",
-        "services.monitor.project_log.autosave_tick",
+        "services.monitor_log.autosave_tick",
         "services.backups.tick",
         "_backups_plugin.render_window",
         "services.recover.poll",
@@ -102,4 +107,56 @@ def test_every_frame_tells_whether_the_mac_stays_awake(
 def test_closing_the_runtime_stops_filling_the_catalog(app: MagicMock) -> None:
     app._runtime.close()
     app.services.api.catalog.stop_filling.assert_called_once_with()
+    app.services.monitor_log.close.assert_called_once_with()
     app.services.project.close.assert_called_once_with()
+
+
+def test_home_assistant_without_panels(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hub = MagicMock()
+    link = hub.host_link
+    link.generation = 1
+    link.connected = True
+    telegram = {
+        "source": "1.1.1",
+        "destination": "1/2/3",
+        "timestamp": "2025-01-01T10:00:00",
+        "telegramtype": "GroupValueWrite",
+        "payload": 1,
+    }
+    link.receive.return_value = [
+        {"type": "knx", "loaded": True, "project": None},
+        {"type": "usage", "group_addresses": {"2563": {"users": [], "sends": True}}},
+        {"type": "telegram", "telegram": telegram},
+    ]
+    rt = build_runtime(
+        tmp_path / "c.xknxcatalog", RuntimeHooks(), master=MasterData(None)
+    )
+    monkeypatch.setattr("editor_gui.web.active_hub", hub)
+    monkeypatch.setattr("editor_gui.host.home_assistant", lambda: False)
+    rt.tick()
+    link.receive.assert_not_called()
+
+    monkeypatch.setattr("editor_gui.host.home_assistant", lambda: True)
+    rt.tick()
+    link.receive.assert_called_once_with(1)
+    assert rt.project.home_assistant_uses() == rt.health.external_senders() == {2563}
+    assert rt.monitor.latest("1/2/3") is not None
+    assert rt.monitor.can_send()
+    rt.monitor.send_read("1/2/3")
+    link.send.assert_called_with(
+        {"type": "group_send", "address": "1/2/3", "read": True}
+    )
+
+    assert rt.home_assistant.request_history()
+    request = link.send.call_args.args[0]
+    link.receive.return_value = [
+        {
+            "type": "result",
+            "id": request["id"],
+            "telegrams": [dict(telegram, source="1.1.2")],
+        }
+    ]
+    rt.tick()
+    assert rt.health.bus_writers()[1] == {2563: {0x1102}}

@@ -20,7 +20,6 @@ async def test_memory_list_and_read_share_preview_without_project_edits(
 ):
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     requests = []
 
     def read(device, request):

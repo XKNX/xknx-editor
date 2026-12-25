@@ -6579,3 +6579,6 @@ msgstr "Enginn samskiptahlutur sem tilkynnir stöðuna er valinn, t.d. á stýri
 
 msgid "{name} Status"
 msgstr "{name} staða"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

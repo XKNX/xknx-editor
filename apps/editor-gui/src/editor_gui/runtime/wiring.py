@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
 
+from editor_gui import host
 from editor_gui.plugins.base import Logger, PluginAPI
+from editor_gui.plugins.home_assistant.service import HomeAssistantService
+from editor_gui.plugins.home_assistant.strings import S as ha_strings
+from editor_gui.plugins.home_assistant.telegrams import link_info, telegram_frame
 from editor_gui.plugins.monitor import frames
 from editor_gui.plugins.monitor.persistence import ProjectLog
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
@@ -13,9 +17,9 @@ from editor_gui.settings import load_settings, save_settings
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.health.service import HealthService
-    from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.web.host_link import HostLink
 
 
 def use_project_lookups(
@@ -46,7 +50,7 @@ def use_project_lookups(
     )
 
 
-def build_monitor(api: PluginAPI) -> MonitorService:
+def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
     """Start recording before the connection can open."""
     connection = api.connection
     frames.secure_group_keys = connection.secure_group_keys
@@ -66,7 +70,7 @@ def build_monitor(api: PluginAPI) -> MonitorService:
             if isinstance(value, int) and value >= 0:
                 service.set_max_records(kind, value)
     service.on_max_records_changed = _save_max_records
-    service.project_log = ProjectLog(
+    project_log = ProjectLog(
         api, service.channel(MonitorKind.GROUP).log, logger, settings
     )
     api.project.subscribe("closing", service.clear_address_filters)
@@ -78,7 +82,7 @@ def build_monitor(api: PluginAPI) -> MonitorService:
     connection.add_busmonitor_listener(service.on_busmonitor_cemi)
     connection.add_busmonitor_state_listener(service.on_busmonitor_state)
 
-    return service
+    return service, project_log
 
 
 def _save_max_records(kind: MonitorKind, value: int) -> None:
@@ -88,6 +92,46 @@ def _save_max_records(kind: MonitorKind, value: int) -> None:
     caps[kind.value] = value
     data["max_records"] = caps
     save_settings("monitor", data)
+
+
+def _host_link() -> HostLink | None:
+    from editor_gui import web
+
+    hub = web.active_hub
+    return hub.host_link if hub is not None else None
+
+
+def build_home_assistant(
+    api: PluginAPI, monitor: MonitorService | None = None
+) -> HomeAssistantService:
+    """Share Home Assistant's connection and telegrams with the Group Monitor."""
+    service = HomeAssistantService(api.project, _host_link)
+    api.project.subscribe("closing", service.cancel_build)
+    service.set_logger(Logger(api.log, "home_assistant"))
+    api.project.home_assistant_uses = service.uses
+    if monitor is None:
+        return service
+
+    def take_telegram(telegram: dict[str, Any], log: bool) -> None:
+        frame = telegram_frame(telegram)
+        if frame is not None:
+            raw, when = frame
+            monitor.on_foreign_cemi(raw, when, link_info(service.connection), log=log)
+
+    def take_history(telegrams: list[dict[str, Any]]) -> None:
+        history = [frame for t in telegrams if (frame := telegram_frame(t)) is not None]
+        count = monitor.load_foreign(history, link_info(service.connection))
+        if api.notify is not None:
+            api.notify(ha_strings.HISTORY_LOADED(count).format(count=count))
+
+    service.on_telegram = take_telegram
+    service.on_history = take_history
+    # Without a connection of its own the editor sends over Home Assistant's.
+    monitor.send_elsewhere = service.send_group
+    monitor.elsewhere_available = lambda: (
+        host.home_assistant() and service.can_send_group
+    )
+    return service
 
 
 def use_health_senders(

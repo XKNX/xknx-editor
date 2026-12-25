@@ -29,6 +29,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import ProjectStorageError
+from xknxeditor.proj.core.event_store import history_origin
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
@@ -43,7 +44,6 @@ if TYPE_CHECKING:
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.monitor.service import MonitorService
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.recover.service import RecoverService
     from editor_gui.settings_model import SettingsModel
@@ -146,6 +146,10 @@ class ProjectBusyError(ToolError):
     """Project I/O prevented a request from starting."""
 
 
+class StaleProjectError(ToolError):
+    """The project changed after the client read it."""
+
+
 @dataclass
 class McpContext:
     """The live GUI services the MCP tools drive, plus the main-thread marshaller."""
@@ -158,9 +162,6 @@ class McpContext:
     monitor: MonitorService
     keyring: KeyringService
     log: Logger
-    # The project plugin, for button presses;
-    # None where no GUI runs them (tests).
-    project_plugin: ProjectPlugin | None = None
     # The backups of the open project; None where no GUI runs them (tests).
     backups: BackupService | None = None
     # The program's settings, when supplied by the host.
@@ -201,6 +202,29 @@ class McpContext:
         """Require the editor's controller when the UI callback runs."""
         return lambda: fn(self.require_live_connection())
 
+    def run_project_edit(
+        self,
+        edit: Callable[[], dict[str, Any]],
+        expected_project_revision: str | None,
+        *,
+        timeout: float = 30.0,
+    ) -> dict[str, Any]:
+        """Check the client's revision, edit and read the resulting revision under one lock."""
+        project = self.api.project
+
+        def _edit() -> dict[str, Any]:
+            if (
+                expected_project_revision is not None
+                and expected_project_revision != project.project_revision
+            ):
+                raise StaleProjectError(
+                    "The project changed since you read it. Read it again, then retry."
+                )
+            result = edit()
+            return {**result, "project_revision": project.project_revision}
+
+        return self.run_locked(_edit, timeout=timeout)
+
     def run_locked(self, fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         """Run ``fn`` on the UI thread while holding the shared project/catalog lock non-blocking.
 
@@ -219,9 +243,11 @@ class McpContext:
                     "shortly"
                 )
             token = raise_on_refusal.set(True)
+            origin = history_origin.set("mcp")
             try:
                 return fn()
             finally:
+                history_origin.reset(origin)
                 raise_on_refusal.reset(token)
                 lock.release()
 

@@ -12,7 +12,7 @@ from editor_gui.plugins.mcp.tools.carel import state_dict
 from packages.vendor.tests.carel_fixtures import synthetic
 from packages.vendor.tests.test_carel import PLANT_2CF, PLANT_2CT
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 # Read only, destructive.
 _TOOLS = {
@@ -287,7 +287,6 @@ async def test_a_configuration_is_pasted_and_a_gateway_replaced(
     monkeypatch.setattr(project, "_second_application_source", lambda _: None)
     monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
     monkeypatch.setattr(project, "_application_source", lambda *args: None)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     source, target, old = (
         project.add_device("P-1", "HP-1", name, app) for name in ("A", "B", "C")
     )

@@ -742,6 +742,7 @@ class UndoPasteMixin(Declared):
                 display_text=_history_label(entry.event_type, entry.data, style),
                 reverted=entry.reverted,
                 timestamp=entry.timestamp,
+                origin=entry.origin,
             )
             for entry in self._svc.history(self._pid)
         ]

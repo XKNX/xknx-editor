@@ -89,6 +89,20 @@ def _click(panel: HistoryPanel, at: imgui.ImVec2, *, double: bool = False) -> No
         _frame(panel)
 
 
+def test_only_mcp_steps_are_marked(
+    context: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    places = _Places(monkeypatch)
+    entries = [
+        HistoryEntry(2, "Light", reverted=True, origin="mcp"),
+        HistoryEntry(1, "Blind", reverted=False),
+    ]
+    panel = HistoryPanel(lambda: entries, lambda: 1, lambda _: None)
+    _frame(panel)
+    assert "[MCP] Light" in places.rows
+    assert "Blind" in places.rows
+
+
 def test_a_click_selects_a_step_and_restore_brings_the_project_to_it(
     context: None, monkeypatch: pytest.MonkeyPatch
 ) -> None:

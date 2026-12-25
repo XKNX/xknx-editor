@@ -6556,3 +6556,6 @@ msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινω
 
 msgid "{name} Status"
 msgstr "{name} κατάσταση"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

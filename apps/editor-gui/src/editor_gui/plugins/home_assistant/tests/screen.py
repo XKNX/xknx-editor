@@ -102,7 +102,7 @@ class Screen:
             for shown in (self.rects, self.ticks, self.menu, self.texts, self.rows):
                 shown.clear()
             self._dialog = None
-            self.plugin.poll()
+            self.plugin.service.poll()
             imgui.new_frame()
             if self._menu_shown:
                 imgui.set_next_window_pos(imgui.ImVec2(0, 0))

@@ -6640,3 +6640,6 @@ msgstr "No se ha elegido ningún objeto de grupo que informe del estado, por eje
 
 msgid "{name} Status"
 msgstr "{name} estado"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

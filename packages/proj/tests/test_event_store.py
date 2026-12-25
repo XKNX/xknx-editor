@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
-from xknxeditor.proj.core.event_store import EventStore
+from xknxeditor.proj.core.event_store import EventStore, history_origin
 from xknxeditor.proj.core.events import CreateArea, SetProjectName
 from xknxeditor.proj.core.modified import stamp_project
 from xknxeditor.proj.db import make_engine
@@ -82,6 +82,20 @@ def test_an_edit_leaves_the_project_row_alone(
     store.redo()
     assert session.query(Project).one().last_modified != "old"
     assert not [sql for sql in statements if sql.startswith("UPDATE projects")]
+
+
+def test_group_keeps_mcp_origin_even_when_last_edit_is_manual(session: Session) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    token = history_origin.set("mcp")
+    try:
+        store.append(SetProjectName(project_id="P", name="First"))
+    finally:
+        history_origin.reset(token)
+    store.append(SetProjectName(project_id="P", name="Second"))
+    store.group_since(0)
+    assert [step.origin for step in store.history()] == ["mcp"]
 
 
 def test_append_and_group_do_not_reload_event_ids(
@@ -290,6 +304,8 @@ def test_history_steps(session: Session) -> None:
     session.add(Project(id="P", name="Before"))
     session.commit()
     store = EventStore(session)
+    changes: list[int] = []
+    store.on_history_change = lambda: changes.append(store.history_steps)
     assert store.history_steps == 0
     store.append(SetProjectName(project_id="P", name="After"))
     assert store.history_steps == 1
@@ -303,3 +319,4 @@ def test_history_steps(session: Session) -> None:
         store.append(SetProjectName(project_id="P", name="Trial"))
         assert store.history_steps == 4
     assert store.history_steps == 4
+    assert changes == [1, 2, 3, 4]

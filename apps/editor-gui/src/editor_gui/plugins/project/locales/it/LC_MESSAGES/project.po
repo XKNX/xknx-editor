@@ -6643,3 +6643,6 @@ msgstr "Non è stato scelto alcun oggetto di comunicazione che segnala lo stato,
 
 msgid "{name} Status"
 msgstr "{name} stato"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

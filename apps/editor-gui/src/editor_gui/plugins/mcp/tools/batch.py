@@ -917,12 +917,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         operations: list[dict[str, Any]],
         atomic: bool = True,
         dry_run: bool = False,
+        expected_project_revision: str | None = None,
     ) -> dict[str, Any]:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
         These are undoable project steps; applying changes to hardware requires connection tools.
         A batch may require multiple project_undo calls. IDs must be known before the call; later
         operations cannot reference earlier results — but a printed ``group_address`` is resolved
         when its op runs, so it can name a group address an earlier op of the batch created.
+
+        Pass project_status's ``project_revision`` as ``expected_project_revision`` to refuse the
+        whole batch if the project has changed. Both dry runs and applied batches return
+        ``project_revision``, the revision after the call, including after a rollback.
 
         Device-scoped ops accept either ``node_id`` (int) OR ``device_address`` (str, e.g. "1.0.30");
         GA-scoped ops accept either ``group_address_id`` (int) OR ``group_address`` (str, e.g.
@@ -1085,8 +1090,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         each result. An operation whose value is set already is "ok" too."""
         require_project(ctx)
 
-        if dry_run:
-            checks = ctx.run_locked(lambda: _dry_run(operations))
+        def _preview() -> dict[str, Any]:
+            checks = _dry_run(operations)
             return {
                 "dry_run": True,
                 "valid": all(c["valid"] for c in checks),
@@ -1156,4 +1161,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "results": results,
             }
 
-        return ctx.run_locked(_apply, timeout=_SLOW)
+        if dry_run:
+            return ctx.run_project_edit(_preview, expected_project_revision)
+        return ctx.run_project_edit(_apply, expected_project_revision, timeout=_SLOW)

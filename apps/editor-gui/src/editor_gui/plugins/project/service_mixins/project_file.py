@@ -528,7 +528,7 @@ class ProjectFileMixin(Declared):
         place, that file stays as it was and the project open before is open again."""
         name = name or S.PROJECT_DEFAULT_NAME
         path = self._as_opened(with_ending(path, ".xknx"))
-        with self._io_lock:
+        with self.switching_project():
             working = self._mirror_path(path) if self._needs_mirror(path) else path
             # Written beside the destination first, as an import: a failure leaves the file there
             # and the open project as they were.
@@ -603,7 +603,7 @@ class ProjectFileMixin(Declared):
         if home is not None and _same_file(new_path, home) and self.file_in_place:
             # Its own file: already saved, as every change is.
             return new_path
-        with self._io_lock:
+        with self.switching_project():
             # What is stored when a project closes belongs in the copy too.
             self._store_open_edits()
             self._finish_product_data()
@@ -688,7 +688,7 @@ class ProjectFileMixin(Declared):
         # run behind a progress spinner. Re-entrant, so our own nested reads still work.
         path = self.opened_file(path)
         self._log.debug("project open requested", path=str(path))
-        with self._io_lock:
+        with self.switching_project():
             self._log.debug("opening project", path=str(path))
             # Tear down (and write back) the previous project BEFORE opening the new one. Two
             # different files can carry the same project-id (P-XXXX); the core keys engines by id,
@@ -885,7 +885,7 @@ class ProjectFileMixin(Declared):
         # Hold the shared lock for the whole import so per-frame UI reads on other threads bail to
         # empty placeholders (see editor_gui.concurrency) instead of racing these writes. This method is
         # meant to run on a worker thread; the lock is re-entrant, so our own nested reads still work.
-        with self._io_lock:
+        with self.switching_project():
             self._log.debug(
                 "importing knxproj",
                 source=str(source),
@@ -1060,7 +1060,7 @@ class ProjectFileMixin(Declared):
         dest = self._as_opened(dest)
         _keep_source(source, dest)
         working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
-        with self._io_lock:
+        with self.switching_project():
             self._log.debug("importing ga export", source=str(source), dest=str(dest))
             tmp = working.with_name(f"{working.name}.import-{os.getpid()}.tmp")
             try:
@@ -1158,7 +1158,7 @@ class ProjectFileMixin(Declared):
         """Close the open project. ``write_back`` False: its local copy is not written to the
         network drive, as after a failed open, where the copy may be damaged."""
         if self._pid is not None:
-            with self._io_lock:
+            with self.switching_project():
                 # Teardown writes the local working file back to a network home (if mirroring).
                 self._teardown_current(write_back=write_back)
                 self._opened_history = _History({}, {})
@@ -1175,7 +1175,7 @@ class ProjectFileMixin(Declared):
         check_project_password(source, password)
         home, working = self._path, self._working_path
         password_before = self.project_password
-        with self._io_lock:
+        with self.switching_project():
             selected = self._selected_node_id
             identity = self._device_identity(selected)
             self._teardown_current(write_back=False)

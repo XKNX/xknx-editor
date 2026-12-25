@@ -25,10 +25,12 @@ def test_reopen_adds_missing_columns(tmp_path: Path) -> None:
     path = tmp_path / "proj.xknx"
     svc = ProjectService()
     pid = svc.create(path)
+    svc.create_group_address(pid, 0, 0x0801, "Light")
     svc.close(pid)
 
     # Simulate a file written before these columns existed.
     con = sqlite3.connect(path)
+    con.execute("ALTER TABLE events DROP COLUMN origin")
     con.execute("ALTER TABLE devices DROP COLUMN serial_number")
     con.execute("ALTER TABLE devices DROP COLUMN parameters_loaded")
     con.execute("ALTER TABLE group_addresses DROP COLUMN unfiltered")
@@ -40,6 +42,7 @@ def test_reopen_adds_missing_columns(tmp_path: Path) -> None:
     # Reopening must migrate (add) them back and leave the project queryable.
     svc2 = ProjectService()
     pid2 = svc2.open(path)
+    assert svc2.history(pid2)[0].origin == "user"
     assert (
         svc2.devices(pid2) == []
     )  # full-entity query works again (no OperationalError)

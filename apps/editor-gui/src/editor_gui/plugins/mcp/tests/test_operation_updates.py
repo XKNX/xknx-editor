@@ -111,7 +111,7 @@ async def test_status_tracks_the_dispatched_target(
     from xknxeditor.download.scope import DownloadScope
 
     ctx = _build_ctx(tmp_path)
-    project = ctx.project_plugin = _build_project_plugin(ctx.api)
+    project = _build_project_plugin(ctx.api)
     connection = ctx.api.connection
     targets: list[str] = []
 
@@ -167,7 +167,7 @@ async def test_stop_with_an_open_http_subscription(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     project = _build_project_plugin(ctx.api)
     plugin = McpServerPlugin(
-        ctx.api, ctx.run_on_ui, ctx.live_connection, ctx.monitor, ctx.keyring, project
+        ctx.api, ctx.run_on_ui, ctx.live_connection, ctx.monitor, ctx.keyring
     )
 
     def started() -> bool:
@@ -258,7 +258,7 @@ async def test_download_prompt_wakes_main_thread(
     ctx = _build_ctx(tmp_path)
     wake = asyncio.Event()
     executor = ctx.api.main_thread = MainThreadExecutor(wake=wake.set)
-    plugin = ctx.project_plugin = _build_project_plugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     callbacks: dict[str, Any] = {}
 
     def start(*args: Any, **kwargs: Any) -> Future[Any]:

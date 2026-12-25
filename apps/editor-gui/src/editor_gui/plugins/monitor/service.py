@@ -59,7 +59,6 @@ if TYPE_CHECKING:
     from editor_gui.net import TelegramSource
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.connection.service import ConnectionService, LinkInfo
-    from editor_gui.plugins.monitor.persistence import ProjectLog
 
 
 @dataclass
@@ -137,7 +136,6 @@ class MonitorService:
         connection: ConnectionService,
         clock: Callable[[], int] = now_ticks,
     ) -> None:
-        self.project_log: ProjectLog | None = None
         self._connection = connection
         self._clock = clock
         self._log: Logger | None = None

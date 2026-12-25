@@ -23,6 +23,7 @@ from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.plugins.logger.service import LogRecord, LogService
 from editor_gui.plugins.project.button_runner import ButtonRunner
 from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
+from editor_gui.plugins.project.ui.button_progress import render_button_progress
 from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
@@ -329,7 +330,7 @@ def _group_address_import() -> Callable[[], None]:
 def _button_script() -> Callable[[], None]:
     runner = ButtonRunner(MagicMock(), MagicMock())
     runner._run = MagicMock(hidden=False, future=Future())
-    return runner.render
+    return lambda: render_button_progress(runner)
 
 
 def _light() -> Callable[[], None]:

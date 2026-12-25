@@ -13,7 +13,7 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.strings import S
 
 from .test_details import _device
-from .test_server import _FIXTURE, _build, _build_ctx, _build_project_plugin, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -193,7 +193,6 @@ async def test_copies_have_a_fixed_address_of_their_own(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     mcp, project = build_server(ctx), ctx.api.project
     _ip_device(monkeypatch, project)
 

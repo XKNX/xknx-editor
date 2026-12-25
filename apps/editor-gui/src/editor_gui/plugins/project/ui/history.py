@@ -245,11 +245,14 @@ class HistoryPanel:
             self._focused = entry.id
         elif self._focused == entry.id:
             self._focused = None
+        text = entry.display_text
+        if entry.origin == "mcp":
+            text = S.HISTORY_MCP.format(label=text)
         if imgui.begin_popup_context_item(f"##history_menu_{entry.id}"):
             self.selected = self._menu = entry.id
             # The whole text, also where the row cuts it off (touch screens have no tooltip).
             imgui.push_text_wrap_pos(imgui.get_font_size() * _MENU_TEXT_EMS)
-            imgui.text_disabled(entry.display_text)
+            imgui.text_disabled(text)
             imgui.pop_text_wrap_pos()
             imgui.separator()
             if imgui.menu_item(S.HISTORY_REVERT, "", False, not is_current)[0]:
@@ -276,12 +279,9 @@ class HistoryPanel:
         imgui.set_cursor_screen_pos(
             imgui.ImVec2(imgui.get_cursor_screen_pos().x, text_y)
         )
-        cut_off = (
-            imgui.calc_text_size(entry.display_text).x
-            > imgui.get_content_region_avail().x
-        )
-        imgui.text(entry.display_text)
+        cut_off = imgui.calc_text_size(text).x > imgui.get_content_region_avail().x
+        imgui.text(text)
         if cut_off and imgui.is_item_hovered():
-            imgui.set_tooltip(entry.display_text)
+            imgui.set_tooltip(text)
         if entry.reverted:
             imgui.pop_style_color()

@@ -6662,3 +6662,6 @@ msgstr "Nu s-a ales niciun obiect de comunicare care să raporteze starea, de ex
 
 msgid "{name} Status"
 msgstr "{name} stare"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"
