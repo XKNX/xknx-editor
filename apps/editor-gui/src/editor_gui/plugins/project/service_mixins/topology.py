@@ -17,12 +17,12 @@ from editor_gui.hardware_text import current_text
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.project_info import (
     _INSTALLATION,
 )
 from editor_gui.plugins.project.service_mixins.views import RouteCoupler
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import (
     AdditionalAddressError,
 )

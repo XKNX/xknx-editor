@@ -20,6 +20,7 @@ from typing import Protocol
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_beside_field, radio_button
@@ -106,12 +107,12 @@ def start_add(
     if imgui.get_io().key_shift:
         on_add(one_row(choice, start_with, capacity))
     elif not open_dialog():
-        notify(S.ADD_LIMIT_REACHED)
+        notify(M.ADD_LIMIT_REACHED)
 
 
 def no_room(room: int) -> str:
     """Why nothing more can be added with ``room`` for so many more ("" while there is)."""
-    return S.ADD_LIMIT_REACHED if room <= 0 else ""
+    return M.ADD_LIMIT_REACHED if room <= 0 else ""
 
 
 def add_menu_item(label: str, why_not: str = "") -> bool:
@@ -264,7 +265,7 @@ class AddDialog:
         others = sum(row.count for i, row in enumerate(rows) if i != index)
         if others + rows[index].count > self._limit:
             rows[index].count = max(1, self._limit - others)
-            self._error = S.ADD_LIMIT_REACHED
+            self._error = M.ADD_LIMIT_REACHED
 
     def _render_rows(self) -> None:
         rows = self._request.rows

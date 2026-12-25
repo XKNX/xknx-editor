@@ -40,8 +40,8 @@ from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_usb import USBTunnel
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_timeouts
 
 from .conftest import FakeHIDModule, until

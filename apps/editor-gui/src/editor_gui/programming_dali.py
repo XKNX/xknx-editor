@@ -372,7 +372,7 @@ def complete_dali_configuration(
     channel: int = 0,
 ) -> None:
     """Mark exactly the programmed snapshot synchronized, keeping newer edits untouched."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from xknxeditor.dali.profiles import backup_blob_name
     from xknxeditor.dali.project_persistence import patch_assignments
 
@@ -431,7 +431,7 @@ class GuardedDaliOperation:
 
     def validate_device(self, current: Device) -> None:
         """Reject a queued plan whose project, target or saved configuration changed."""
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
         from xknxeditor.dali.profiles import backup_blob_name
 
         profile = profile_for(self.device.app.id if self.device.app else None)
@@ -469,7 +469,7 @@ def prepare_dali_replacement(
 ) -> PreparedDaliReplacement:
     """Prepare replacement and refresh physical records without changing planned settings."""
     from editor_gui.plugin_blob_readers.dali_backup import e64pro
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from xknxeditor.dali.backup_store import backup_store_element
     from xknxeditor.dali.profiles import backup_blob_name
     from xknxeditor.dali.project_persistence import build_backup_store
@@ -556,7 +556,7 @@ def finish_dali_replacement(
     data: bytes,
 ) -> None:
     """Save exactly the replaced gateway's readback as one undo step."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     current = project.find_device_by_node_id(device.node_id)
     if current is None:
@@ -584,7 +584,7 @@ def prepare_workspace_operation(
     from dataclasses import asdict
 
     from editor_gui.plugin_blob_readers.dali_backup import e64pro
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from xknxeditor.dali.configuration import (
         COLOR_FUNCTIONS,
         COLOR_TYPES,
@@ -872,7 +872,7 @@ def finish_workspace_operation(
     result: dict[str, Any],
 ) -> dict[str, Any]:
     """Apply readback on the project thread after a successful bus operation."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if project.generation != generation:
         raise ValueError(S.E64_CONFIGURATION_CHANGED)

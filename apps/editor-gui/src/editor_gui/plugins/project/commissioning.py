@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 LOADED_PARTS = {
     "individual_address_loaded": "individual_address",

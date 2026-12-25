@@ -19,6 +19,7 @@ from editor_gui.device_info import (
     serial_to_project,
 )
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import overwrite_current_address
 from xknxeditor.download.download import DownloadResult
@@ -34,7 +35,7 @@ def test_current_address_is_normalised() -> None:
 def test_current_address_must_be_a_dotted_address(text: str) -> None:
     assert overwrite_current_address(text, "1.1.5") == (
         None,
-        S.OVERWRITE_ADDRESS_INVALID,
+        M.OVERWRITE_ADDRESS_INVALID,
     )
 
 

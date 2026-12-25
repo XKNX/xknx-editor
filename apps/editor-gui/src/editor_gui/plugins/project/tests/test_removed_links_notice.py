@@ -22,10 +22,10 @@ from editor_gui.plugins.mcp.tests.test_server import (
     _build_ctx,
     _build_project_plugin,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.param_edits import _REMOVED_LINKS_SHOWN
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ParamMode, ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_device_reuse import _APP_ID, _fixture
 from editor_gui.web import frames
 from editor_gui.web.server import WebHub

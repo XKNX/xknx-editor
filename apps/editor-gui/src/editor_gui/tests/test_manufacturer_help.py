@@ -6,6 +6,7 @@ from zipfile import ZipFile
 import pytest
 
 from editor_gui import manufacturer_help, os_open, web
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 
 
@@ -44,12 +45,12 @@ def test_missing_archive_baggage_and_corrupt_archive(tmp_path, monkeypatch):
     for source in (None, (str(archive), "M-0008")):
         result = manufacturer_help.extract_help(source, names, "en")
         assert (
-            result.path is None and result.error == S.MANUFACTURER_HELP_ARCHIVE_MISSING
+            result.path is None and result.error == M.MANUFACTURER_HELP_ARCHIVE_MISSING
         )
     with ZipFile(archive, "w") as content:
         content.writestr("M-0008/Baggages/unrelated.txt", b"sample")
     result = manufacturer_help.extract_help((str(archive), "M-0008"), names, "en")
-    assert result.path is None and result.error == S.MANUFACTURER_HELP_FILE_MISSING
+    assert result.path is None and result.error == M.MANUFACTURER_HELP_FILE_MISSING
     archive.write_bytes(b"invalid archive")
     result = manufacturer_help.extract_help((str(archive), "M-0008"), names, "en")
     assert result.path is None and result.error
@@ -109,10 +110,10 @@ def test_panel_reports_missing_help(monkeypatch):
     monkeypatch.setattr(
         gira_gateway,
         "help_file",
-        lambda *_: manufacturer_help.HelpFile(error=S.MANUFACTURER_HELP_FILE_MISSING),
+        lambda *_: manufacturer_help.HelpFile(error=M.MANUFACTURER_HELP_FILE_MISSING),
     )
     state = SimpleNamespace(error="")
     gira_gateway.GiraGatewayPanel._help(
         SimpleNamespace(project=object()), object(), state
     )
-    assert state.error == S.MANUFACTURER_HELP_FILE_MISSING
+    assert state.error == M.MANUFACTURER_HELP_FILE_MISSING

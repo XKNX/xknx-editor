@@ -55,7 +55,7 @@ class GuardedOperation:
     identifies: Identifies | None = None
 
     def validate_device(self, device: Device) -> None:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         generation, node_id, app_id, address, _, _ = self.target
         current = self.project.find_device_by_node_id(node_id)
@@ -249,7 +249,7 @@ def with_lamp_numbers(
     result with the version that result is for."""
 
     async def run(programmer: Programmer) -> tuple[Result, int]:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         current = lamps.version(node_id, operation.inventory)
         if operation.addressed and current != version:

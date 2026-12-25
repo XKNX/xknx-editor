@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import address_order, com_object_display_name, device_label
 from editor_gui.dpt import dpt_from_token
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
 from editor_gui.plugins.project.space_text import default_function_name, space_label
 from editor_gui.plugins.project.strings import S
@@ -370,7 +371,7 @@ class LightFromObjects:
         self._name = limited_input("##light_name", self._name, MAX_NAME, name)[1]
         imgui.end_group()
         same_line_if_fits(width)
-        self._begin_field(S.SPACES_TYPE_ROOM, width)
+        self._begin_field(M.SPACES_TYPE_ROOM, width)
         self._render_room()
         imgui.end_group()
         same_line_if_fits(width)
@@ -433,7 +434,7 @@ class LightFromObjects:
         imgui.table_setup_column("##chosen", imgui.TableColumnFlags_.width_fixed)
         imgui.table_setup_column(S.ML_COL_DEVICE, stretch, 0.32)
         imgui.table_setup_column(S.ML_COL_OBJECT, stretch, 0.38)
-        imgui.table_setup_column(S.GA_DATA_TYPE, stretch, 0.1)
+        imgui.table_setup_column(M.GA_DATA_TYPE, stretch, 0.1)
         imgui.table_setup_column(S.FILTER_TABLE_GROUP_ADDRESSES, stretch, 0.2)
         data_table_headers()
         clipper = imgui.ListClipper()
@@ -578,8 +579,8 @@ class LightFromObjects:
             return
         stretch = imgui.TableColumnFlags_.width_stretch
         imgui.table_setup_column(S.LIGHT_FROM_OBJECTS_USED_FOR, stretch, 0.16)
-        imgui.table_setup_column(S.PANEL_GROUP_ADDRESS, stretch, 0.5)
-        imgui.table_setup_column(S.GA_DATA_TYPE, stretch, 0.14)
+        imgui.table_setup_column(M.PANEL_GROUP_ADDRESS, stretch, 0.5)
+        imgui.table_setup_column(M.GA_DATA_TYPE, stretch, 0.14)
         imgui.table_setup_column(S.STATUS, stretch, 0.2)
         data_table_headers()
         for address in self._preview.addresses:

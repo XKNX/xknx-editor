@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 from imgui_bundle import imgui
 
 from editor_gui.concurrency import raise_on_refusal
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import cells, failure, pick, table
@@ -111,7 +112,7 @@ class BusView:
                     identifies=plan.identifies,
                 ),
                 0,
-                S.E64_BUS_ACTIONS[action],
+                M.E64_BUS_ACTIONS[action],
                 ended,
                 plan.writes,
             )
@@ -122,10 +123,10 @@ class BusView:
     def render(self, device: Device, project: ProjectService, run: DaliRunner) -> None:
         sections = {
             "scenes": S.E64_SCENES,
-            "effects": S.E64_EFFECTS,
+            "effects": M.E64_EFFECTS,
             "templates": S.E64_TIME_CONTROL,
-            "inputs": S.E64_INPUT_DEVICES,
-            "ecgs": S.E64_ECG,
+            "inputs": M.E64_INPUT_DEVICES,
+            "ecgs": M.E64_ECG,
             "groups": S.E64_GROUPS,
             "mds": S.E64_MOTION_BRIGHTNESS,
         }
@@ -162,14 +163,14 @@ class BusView:
                 self.motion_section,
                 {
                     "names": S.E64_DESCRIPTIONS,
-                    "motion": S.E64_STATUS,
+                    "motion": M.E64_STATUS,
                     "calibration": S.E64_CALIBRATION,
                     "memory": S.E64_MEMORY_BANK,
                 },
             )
             if self.motion_section in ("calibration", "memory"):
                 _, self.value = imgui.input_int(
-                    S.E64_BRIGHTNESS
+                    M.E64_BRIGHTNESS
                     if self.motion_section == "calibration"
                     else S.E64_VALUE,
                     self.value,
@@ -222,18 +223,18 @@ class BusView:
                 "memory": ("read_memory", "write_memory"),
             }[self.motion_section]
         for i, action in enumerate(actions):
-            label = S.E64_BUS_ACTIONS[action]
+            label = M.E64_BUS_ACTIONS[action]
             if i:
                 same_line_if_fits(button_width(label))
             if imgui.button(label):
                 if action in ("replace", "restore"):
                     self.confirmation = action
-                    imgui.open_popup(S.E64_BUS_ACTIONS[action])
+                    imgui.open_popup(M.E64_BUS_ACTIONS[action])
                 else:
                     self.start(device, project, run, action)
         imgui.end_disabled()
         if self.confirmation and begin_dialog(
-            S.E64_BUS_ACTIONS[self.confirmation], width=QUESTION_WIDTH
+            M.E64_BUS_ACTIONS[self.confirmation], width=QUESTION_WIDTH
         ):
             imgui.text_wrapped(
                 S.E64_RESTORE_CONFIRM
@@ -262,7 +263,7 @@ class BusView:
         if "devices" in result:
             with table(
                 "##inputs",
-                [S.E64_ADDRESS, S.E64_INSTANCE, S.E64_TYPE, S.E64_STATUS, S.E64_VALUE],
+                [S.E64_ADDRESS, S.E64_INSTANCE, S.E64_TYPE, M.E64_STATUS, S.E64_VALUE],
             ) as opened:
                 if opened:
                     for device in result["devices"]:
@@ -283,9 +284,9 @@ class BusView:
                 "##motion",
                 [
                     S.E64_DEVICE,
-                    S.E64_STATUS,
+                    M.E64_STATUS,
                     S.E64_ERRORS,
-                    S.E64_BRIGHTNESS,
+                    M.E64_BRIGHTNESS,
                     S.E64_TARGET,
                     S.E64_VALUE,
                 ],
@@ -305,7 +306,7 @@ class BusView:
         if "minimum_level" in result:
             with table(
                 "##calibration",
-                [S.E64_CALIBRATION, S.E64_VALUE, S.E64_LUX, S.E64_BRIGHTNESS],
+                [S.E64_CALIBRATION, S.E64_VALUE, S.E64_LUX, M.E64_BRIGHTNESS],
             ) as opened:
                 if opened:
                     for prefix, label in [

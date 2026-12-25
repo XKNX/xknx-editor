@@ -9,6 +9,7 @@ from imgui_bundle.imgui import internal
 
 from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.space_text import (
     DEFAULT_FUNCTION_TYPE,
@@ -496,10 +497,10 @@ class SpacesPanel:
         flags = imgui.TreeNodeFlags_.default_open
         if self._reveal is not None:
             imgui.set_next_item_open(True, imgui.Cond_.always)
-        buildings_open = tree_node(f"{S.SPACES_ROOT_BUILDINGS}##spaces_root", flags)
+        buildings_open = tree_node(f"{M.SPACES_ROOT_BUILDINGS}##spaces_root", flags)
         if self._on_create_space is not None and context_menu("##spaces_root_ctx"):
-            if imgui.menu_item(S.SPACES_ADD_BUILDINGS, "", False)[0]:
-                self._start_add(child_types(None)[0], None, S.SPACES_ROOT_BUILDINGS)
+            if imgui.menu_item(M.SPACES_ADD_BUILDINGS, "", False)[0]:
+                self._start_add(child_types(None)[0], None, M.SPACES_ROOT_BUILDINGS)
             if self._suggestions is not None and add_menu_item(
                 S.SUGGEST_FUNCTIONS, "" if tree else S.SUGGEST_FUNCTIONS_NO_ROOMS
             ):
@@ -658,7 +659,7 @@ class SpacesPanel:
             title = S.TRADES_TITLE if parent is None else S.TRADES_TITLE_SUBTRADES
         else:
             title = add_title(add_type)
-        fallback = S.TRADES_DEFAULT if trade else default_name(add_type)
+        fallback = M.TRADES_DEFAULT if trade else default_name(add_type)
         self._adder.open(
             title,
             parent_name,
@@ -679,11 +680,11 @@ class SpacesPanel:
         if parent is not None and not (
             self._trade_exists(parent) if trade else self._space_exists(parent)
         ):
-            self._notify(S.ELEMENT_DELETED)
+            self._notify(M.ELEMENT_DELETED)
             return
-        fallback = S.TRADES_DEFAULT if trade else default_name(add_type)
+        fallback = M.TRADES_DEFAULT if trade else default_name(add_type)
         several = (
-            S.HISTORY_EV_ADDED_TRADES if trade else S.HISTORY_EV_ADDED_BUILDING_PARTS
+            M.HISTORY_EV_ADDED_TRADES if trade else M.HISTORY_EV_ADDED_BUILDING_PARTS
         )
         for row in request.rows:
             name = row.name.strip()
@@ -828,12 +829,12 @@ class SpacesPanel:
         if self._on_create_function is None:
             return
         if not self._space_exists(space_id):
-            self._notify(S.ELEMENT_DELETED)
+            self._notify(M.ELEMENT_DELETED)
             return
         for row in request.rows:
             name = row.name.strip() or default_function_name(row.choice)
             label = (
-                S.HISTORY_EV_ADDED_FUNCTIONS(row.count).format(
+                M.HISTORY_EV_ADDED_FUNCTIONS(row.count).format(
                     count=row.count, target=target
                 )
                 if row.count > 1
@@ -1263,11 +1264,11 @@ class SpacesPanel:
         """The "Trades" root: the trades, each with its sub-trades and devices."""
         trades = self._view.trades
         open_root = tree_node(
-            f"{S.SPACES_ROOT_TRADES}##trades_root", imgui.TreeNodeFlags_.default_open
+            f"{M.SPACES_ROOT_TRADES}##trades_root", imgui.TreeNodeFlags_.default_open
         )
         if self._on_create_trade is not None and context_menu("##trades_root_ctx"):
             if imgui.menu_item(S.TRADES_ADD, "", False)[0]:
-                self._start_add(_TRADE, None, S.SPACES_ROOT_TRADES)
+                self._start_add(_TRADE, None, M.SPACES_ROOT_TRADES)
             self._render_paste_items(lambda c: self._trade_copy_target(None, c))
             imgui.end_popup()
         self._drop_on_trade(None)
@@ -1671,7 +1672,7 @@ class SpacesPanel:
                 S.GA_TITLE_GROUP_ADDRESSES,
                 target,
                 add,
-                default_name=S.GA_DEFAULT_GROUP_ADDRESS,
+                default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 choice=choice,
                 numbered=True,
                 # "Start with" counts within the group, in the Free style it is the address.
