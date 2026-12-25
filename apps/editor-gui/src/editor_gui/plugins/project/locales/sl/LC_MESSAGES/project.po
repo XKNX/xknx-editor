@@ -642,6 +642,9 @@ msgstr "Podatki vtičnika {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Najdene naprave DALI in njihove dodelitve"
 
+msgid "Line and individual address"
+msgstr "Linija in fizični naslov"
+
 msgid "Not copied: {items}"
 msgstr "Ni kopirano: {items}"
 

@@ -286,6 +286,9 @@ msgstr "プラグインデータ {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "検出された DALI デバイスとその割り当て"
 
+msgid "Line and individual address"
+msgstr "ラインと個別アドレス"
+
 msgid "Not copied: {items}"
 msgstr "コピーされなかったもの: {items}"
 

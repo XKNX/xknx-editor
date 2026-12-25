@@ -349,6 +349,9 @@ msgstr "Plug-ingegevens {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 
+msgid "Line and individual address"
+msgstr "Lijn en individueel adres"
+
 msgid "Not copied: {items}"
 msgstr "Niet gekopieerd: {items}"
 

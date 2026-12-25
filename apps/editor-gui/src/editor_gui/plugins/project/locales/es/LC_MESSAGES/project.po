@@ -286,6 +286,9 @@ msgstr "Datos del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados y sus asignaciones"
 
+msgid "Line and individual address"
+msgstr "Línea y dirección individual"
+
 msgid "Not copied: {items}"
 msgstr "No se ha copiado: {items}"
 

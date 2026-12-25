@@ -286,6 +286,9 @@ msgstr "Dane wtyczki {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Znalezione urządzenia DALI i ich przypisania"
 
+msgid "Line and individual address"
+msgstr "Linia i adres indywidualny"
+
 msgid "Not copied: {items}"
 msgstr "Nie skopiowano: {items}"
 

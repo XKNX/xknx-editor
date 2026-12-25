@@ -286,6 +286,9 @@ msgstr "Дані плагіна {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Знайдені пристрої DALI та їхні призначення"
 
+msgid "Line and individual address"
+msgstr "Лінія та індивідуальна адреса"
+
 msgid "Not copied: {items}"
 msgstr "Не скопійовано: {items}"
 

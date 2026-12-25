@@ -426,13 +426,26 @@ class CarryOverMixin(Declared):
         """Tell ``on_lost`` what ``copy`` did not get of ``source``."""
         if self._pid is None:
             return
-        address = self._svc.individual_address(self._pid, source.id)
-        label = " ".join(filter(None, [address, source.name or source.product_name]))
+        label = self._source_label(source)
         for what in data.lost:
             on_lost(label, what)
         missing = data.additional_texts[len(copy.additional_addresses) :]
         if any(any(texts.values()) for texts in missing):
             on_lost(label, S.CONFIGURE_ADDITIONAL_ADDRESSES)
+
+    def tell_on_no_line(self, source: DeviceRow, *, on_lost: "OnLost | None") -> None:
+        """Tell ``on_lost`` that the copy of ``source`` is on no line."""
+        if on_lost is not None:
+            on_lost(self._source_label(source), S.COPY_LOST_LINE)
+
+    def _source_label(self, source: DeviceRow) -> str:
+        """The device a copy is made of, as :data:`OnLost` is told it."""
+        address = (
+            self._svc.individual_address(self._pid, source.id)
+            if self._pid is not None
+            else None
+        )
+        return " ".join(filter(None, [address, source.name or source.product_name]))
 
     def device_place(self, node_id: int) -> DevicePlace | None:
         """What a replacement of the device takes over with :meth:`take_over_place`."""

@@ -286,6 +286,9 @@ msgstr "Të dhënat e plugin-it {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 
+msgid "Line and individual address"
+msgstr "Linja dhe adresa individuale"
+
 msgid "Not copied: {items}"
 msgstr "Nuk u kopjuan: {items}"
 

@@ -286,6 +286,9 @@ msgstr "Eklenti verisi {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Bulunan DALI cihazları ve atamaları"
 
+msgid "Line and individual address"
+msgstr "Linye ve bireysel adres"
+
 msgid "Not copied: {items}"
 msgstr "Kopyalanmadı: {items}"
 
