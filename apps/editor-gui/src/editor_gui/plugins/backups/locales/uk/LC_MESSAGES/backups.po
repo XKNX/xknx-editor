@@ -258,3 +258,21 @@ msgstr "Резервну копію {project} не створено в папц�
 
 msgid "Writing the backup took too long"
 msgstr "Запис резервної копії тривав надто довго"
+
+msgid "Project File"
+msgstr "Файл проєкту"
+
+msgid "Another file"
+msgstr "Інший файл"
+
+msgid "Not known"
+msgstr "Невідомо"
+
+msgid "Made from: {path}"
+msgstr "Створено з: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Невідомо, з якого файлу проєкту створено цю резервну копію."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Цю резервну копію створено з іншого файлу проєкту:\n{backup_path}\n\nВідкритий файл проєкту:\n{open_path}\n\nЦе нормально, якщо проєкт було перейменовано або переміщено чи якщо резервну копію створено на іншому комп'ютері. Але якщо ви працюєте з обома файлами, {open} після цього міститиме проєкт із {backup}."

@@ -258,3 +258,21 @@ msgstr "Varnostna kopija projekta {project} v mapi varnostnih kopij {folder} ni 
 
 msgid "Writing the backup took too long"
 msgstr "Pisanje varnostne kopije je trajalo predolgo"
+
+msgid "Project File"
+msgstr "Projektna datoteka"
+
+msgid "Another file"
+msgstr "Druga datoteka"
+
+msgid "Not known"
+msgstr "Ni znano"
+
+msgid "Made from: {path}"
+msgstr "Ustvarjeno iz: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Ni znano, iz katere projektne datoteke je bila ustvarjena ta varnostna kopija."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Ta varnostna kopija je bila ustvarjena iz druge projektne datoteke:\n{backup_path}\n\nOdprta projektna datoteka je:\n{open_path}\n\nTo je v redu, če je bil projekt preimenovan ali premaknjen ali če je bila varnostna kopija ustvarjena v drugem računalniku. Če pa delate z obema datotekama, bo {open} nato vsebovala projekt iz {backup}."

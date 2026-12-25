@@ -258,3 +258,21 @@ msgstr "Aucune sauvegarde de {project} n'a été créée dans le dossier de sauv
 
 msgid "Writing the backup took too long"
 msgstr "L'écriture de la sauvegarde a pris trop de temps"
+
+msgid "Project File"
+msgstr "Fichier de projet"
+
+msgid "Another file"
+msgstr "Autre fichier"
+
+msgid "Not known"
+msgstr "Inconnu"
+
+msgid "Made from: {path}"
+msgstr "Créée à partir de : {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "On ne sait pas à partir de quel fichier de projet cette sauvegarde a été créée."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Cette sauvegarde a été créée à partir d'un autre fichier de projet :\n{backup_path}\n\nLe fichier de projet ouvert est :\n{open_path}\n\nC'est normal si le projet a été renommé ou déplacé, ou si la sauvegarde a été créée sur un autre ordinateur. Mais si vous travaillez avec les deux fichiers, {open} contiendra ensuite le projet de {backup}."

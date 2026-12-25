@@ -258,3 +258,21 @@ msgstr "Nu s-a creat nicio copie de rezervă a {project} în folderul {folder}: 
 
 msgid "Writing the backup took too long"
 msgstr "Scrierea copiei de rezervă a durat prea mult"
+
+msgid "Project File"
+msgstr "Fișier de proiect"
+
+msgid "Another file"
+msgstr "Alt fișier"
+
+msgid "Not known"
+msgstr "Necunoscut"
+
+msgid "Made from: {path}"
+msgstr "Creată din: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Nu se știe din ce fișier de proiect a fost creată această copie de rezervă."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Această copie de rezervă a fost creată din alt fișier de proiect:\n{backup_path}\n\nFișierul de proiect deschis este:\n{open_path}\n\nEste în regulă dacă proiectul a fost redenumit sau mutat ori dacă copia de rezervă a fost creată pe alt computer. Dar dacă lucrați cu ambele fișiere, {open} va conține apoi proiectul din {backup}."

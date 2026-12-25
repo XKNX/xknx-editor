@@ -258,3 +258,21 @@ msgstr "Von {project} wurde im Sicherungsordner {folder} keine Sicherung erstell
 
 msgid "Writing the backup took too long"
 msgstr "Das Schreiben der Sicherung hat zu lange gedauert"
+
+msgid "Project File"
+msgstr "Projektdatei"
+
+msgid "Another file"
+msgstr "Andere Datei"
+
+msgid "Not known"
+msgstr "Nicht bekannt"
+
+msgid "Made from: {path}"
+msgstr "Erstellt aus: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Es ist nicht bekannt, aus welcher Projektdatei diese Sicherung erstellt wurde."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Diese Sicherung wurde aus einer anderen Projektdatei erstellt:\n{backup_path}\n\nDie geöffnete Projektdatei ist:\n{open_path}\n\nDas ist in Ordnung, wenn das Projekt umbenannt oder verschoben wurde oder wenn die Sicherung auf einem anderen Computer erstellt wurde. Wenn Sie aber mit beiden Dateien arbeiten, enthält {open} danach das Projekt aus {backup}."

@@ -14,18 +14,22 @@ from __future__ import annotations
 import contextlib
 import getpass
 import json
+import ntpath
 import os
+import posixpath
+import re
 import shutil
 import socket
 import sqlite3
 import tempfile
+import unicodedata
 import zipfile
 import zlib
 from collections.abc import Callable, Iterable
 from contextlib import closing
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Any, cast
 
 from editor_gui.plugins.backups.strings import S
@@ -55,6 +59,8 @@ _SNAPSHOT_PAGES = 1024
 # Characters a file name cannot hold on one of the systems.
 _UNSAFE = set('<>:"/\\|?*')
 _NAME_LIMIT = 80
+# How an absolute path of Windows starts: with a drive or a network share.
+_WINDOWS_PATH = re.compile(r"[A-Za-z]:[\\/]|\\\\")
 
 
 @dataclass(frozen=True)
@@ -341,8 +347,48 @@ def list_backups(root: Path, guid: str) -> list[Backup]:
     return sorted(found, key=lambda b: b.info.created, reverse=True)
 
 
-def _same_path(a: str, b: str) -> bool:
-    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+def _source_path(source: str) -> PurePath:
+    """``source`` as a path of the system it is from, which need not be this one: a backup can
+    be made on another computer."""
+    if _WINDOWS_PATH.match(source):
+        return PureWindowsPath(ntpath.normpath(source))
+    if source.startswith("/"):
+        return PurePosixPath(posixpath.normpath(source))
+    return PurePath(os.path.abspath(source))
+
+
+def _comparable(path: PurePath) -> tuple[str, ...]:
+    """The parts of ``path``, the same for every spelling of it."""
+    parts = tuple(unicodedata.normalize("NFC", part) for part in path.parts)
+    if isinstance(path, PureWindowsPath):
+        return tuple(part.lower() for part in parts)
+    return parts
+
+
+def same_path(a: str, b: str) -> bool:
+    """Whether ``a`` and ``b`` name the same file, by their text alone: nothing is looked up, as a
+    drive can be gone or the path be one of another computer."""
+    return _comparable(_source_path(a)) == _comparable(_source_path(b))
+
+
+def short_names(sources: Iterable[str]) -> dict[str, str]:
+    """What to call each of the project files ``sources``: its name, with as many of the folders
+    it is in as tell it from the others of that name."""
+    paths = {source: _source_path(source) for source in sources}
+    # Told apart as they are read: two names that differ in capitals only are too alike.
+    keys = {
+        source: tuple(part.casefold() for part in _comparable(path))
+        for source, path in paths.items()
+    }
+    names: dict[str, str] = {}
+    for source, path in paths.items():
+        key = keys[source]
+        others = {k for k in keys.values() if k != key}
+        count = 1
+        while count < len(key) and any(k[-count:] == key[-count:] for k in others):
+            count += 1
+        names[source] = str(type(path)(*path.parts[-count:]))
+    return names
 
 
 def backups_of_file(root: Path, source: Path) -> list[Backup]:
@@ -357,7 +403,7 @@ def backups_of_file(root: Path, source: Path) -> list[Backup]:
         with contextlib.suppress(OSError):
             for entry in folder.glob("*.zip"):
                 backup = read_backup(entry)
-                if backup is not None and _same_path(backup.info.source, str(source)):
+                if backup is not None and same_path(backup.info.source, str(source)):
                     found.append(backup)
     return sorted(found, key=lambda b: b.info.created, reverse=True)
 

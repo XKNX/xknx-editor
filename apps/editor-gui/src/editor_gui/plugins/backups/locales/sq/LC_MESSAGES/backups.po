@@ -258,3 +258,21 @@ msgstr "Nuk u krijua asnjë kopje rezervë e {project} në dosjen {folder}: {err
 
 msgid "Writing the backup took too long"
 msgstr "Shkrimi i kopjes rezervë zgjati shumë"
+
+msgid "Project File"
+msgstr "Skedari i projektit"
+
+msgid "Another file"
+msgstr "Skedar tjetër"
+
+msgid "Not known"
+msgstr "Nuk dihet"
+
+msgid "Made from: {path}"
+msgstr "Krijuar nga: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Nuk dihet nga cili skedar projekti u krijua kjo kopje rezervë."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Kjo kopje rezervë u krijua nga një skedar tjetër projekti:\n{backup_path}\n\nSkedari i hapur i projektit është:\n{open_path}\n\nKjo është në rregull nëse projekti u riemërtua ose u zhvendos, ose nëse kopja rezervë u krijua në një kompjuter tjetër. Por nëse punoni me të dy skedarët, {open} do të përmbajë më pas projektin nga {backup}."

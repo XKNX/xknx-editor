@@ -258,3 +258,21 @@ msgstr "Projektista {project} ei luotu varmuuskopiota kansioon {folder}: {error}
 
 msgid "Writing the backup took too long"
 msgstr "Varmuuskopion kirjoittaminen kesti liian kauan"
+
+msgid "Project File"
+msgstr "Projektitiedosto"
+
+msgid "Another file"
+msgstr "Toinen tiedosto"
+
+msgid "Not known"
+msgstr "Ei tiedossa"
+
+msgid "Made from: {path}"
+msgstr "Luotu tiedostosta: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Ei ole tiedossa, mistä projektitiedostosta tämä varmuuskopio luotiin."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Tämä varmuuskopio luotiin toisesta projektitiedostosta:\n{backup_path}\n\nAvoinna oleva projektitiedosto on:\n{open_path}\n\nTämä on kunnossa, jos projekti on nimetty uudelleen tai siirretty tai jos varmuuskopio luotiin toisella tietokoneella. Mutta jos käytät molempia tiedostoja, tiedostossa {open} on sen jälkeen projekti tiedostosta {backup}."

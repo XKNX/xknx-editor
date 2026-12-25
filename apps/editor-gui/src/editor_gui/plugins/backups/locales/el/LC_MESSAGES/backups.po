@@ -258,3 +258,21 @@ msgstr "Δεν δημιουργήθηκε αντίγραφο ασφαλείας 
 
 msgid "Writing the backup took too long"
 msgstr "Η εγγραφή του αντιγράφου ασφαλείας διήρκεσε πολύ"
+
+msgid "Project File"
+msgstr "Αρχείο έργου"
+
+msgid "Another file"
+msgstr "Άλλο αρχείο"
+
+msgid "Not known"
+msgstr "Άγνωστο"
+
+msgid "Made from: {path}"
+msgstr "Δημιουργήθηκε από: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Δεν είναι γνωστό από ποιο αρχείο έργου δημιουργήθηκε αυτό το αντίγραφο ασφαλείας."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Αυτό το αντίγραφο ασφαλείας δημιουργήθηκε από άλλο αρχείο έργου:\n{backup_path}\n\nΤο ανοιχτό αρχείο έργου είναι:\n{open_path}\n\nΑυτό είναι εντάξει, αν το έργο μετονομάστηκε ή μετακινήθηκε ή αν το αντίγραφο ασφαλείας δημιουργήθηκε σε άλλον υπολογιστή. Αν όμως εργάζεστε και με τα δύο αρχεία, το {open} θα περιέχει στη συνέχεια το έργο από το {backup}."

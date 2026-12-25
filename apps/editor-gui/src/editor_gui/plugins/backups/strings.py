@@ -102,6 +102,27 @@ class BackupStrings:
         return _("Created")
 
     @property
+    def COL_FILE(self) -> str:
+        return _("Project File")
+
+    @property
+    def ANOTHER_FILE(self) -> str:
+        """Below the name of a project file that is not the open one."""
+        return _("Another file")
+
+    @property
+    def FILE_UNKNOWN(self) -> str:
+        return _("Not known")
+
+    @property
+    def MADE_FROM(self) -> str:
+        return _("Made from: {path}")
+
+    @property
+    def MADE_FROM_UNKNOWN(self) -> str:
+        return _("It is not known from which project file this backup was made.")
+
+    @property
     def COL_KIND(self) -> str:
         return _("Kind")
 
@@ -196,6 +217,15 @@ class BackupStrings:
         return _(
             "Restore the project to its state of {created}?\n\nThe project as it is now is "
             "saved as a backup first, so you can go back to it."
+        )
+
+    @property
+    def RESTORE_OTHER_FILE(self) -> str:
+        return _(
+            "This backup was made from another project file:\n{backup_path}\n\nThe open project "
+            "file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if "
+            "the backup was made on another computer. But if you work with both files, {open} "
+            "will then hold the project from {backup}."
         )
 
     @property

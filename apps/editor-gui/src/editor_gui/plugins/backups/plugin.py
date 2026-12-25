@@ -22,7 +22,7 @@ from editor_gui.plugins.backups.settings import (
     KEEP_NEWEST,
     BackupSettings,
 )
-from editor_gui.plugins.backups.store import Backup, BackupError
+from editor_gui.plugins.backups.store import Backup, BackupError, short_names
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.settings_model import Setting
@@ -69,6 +69,13 @@ def _comment_line(backup: Backup) -> None:
         imgui.push_text_wrap_pos(0.0)
         imgui.text_disabled(S.COMMENT_LINE.format(comment=backup.info.comment))
         imgui.pop_text_wrap_pos()
+
+
+def _made_from(backup: Backup) -> str:
+    """Which project file ``backup`` was made from, with its whole path."""
+    if not backup.info.source:
+        return S.MADE_FROM_UNKNOWN
+    return S.MADE_FROM.format(path=backup.info.source)
 
 
 def _button_rows(labels: list[str]) -> int:
@@ -255,7 +262,7 @@ class BackupsPlugin:
         if self._list_requested:
             imgui.open_popup(title)
             self._list_requested = False
-        if not begin_dialog(title, width=760.0, height=460.0):
+        if not begin_dialog(title, width=860.0, height=460.0):
             self._render_dialogs()
             return
         self._render_contents()
@@ -360,8 +367,17 @@ class BackupsPlugin:
         # The rows of buttons below the table, and the dialog's own row of buttons below them.
         reserved = rows * frame + (rows + 1) * spacing
         reserved += 4 * spacing + style.separator_size + frame
+        # The line about the chosen backup. Room for the longest one is kept, so that the table
+        # stays as it is when another one is chosen (between the clicks of a double click).
+        width = imgui.get_content_region_avail().x
+        reserved += spacing + max(
+            imgui.calc_text_size(text, wrap_width=width).y
+            for text in {_made_from(b) for b in backups}
+        )
         height = max(imgui.get_content_region_avail().y - reserved, px(80))
         self._render_table(backups, height)
+        if selected is not None:
+            imgui.text_wrapped(_made_from(selected))
         self._render_actions(None if self._busy else selected, actions)
 
     def _render_progress(self, job: BackupJob) -> None:
@@ -378,21 +394,35 @@ class BackupsPlugin:
             | imgui.TableFlags_.resizable
             | imgui.TableFlags_.scroll_y
         )
-        if not begin_data_table("##backups", 6, flags, imgui.ImVec2(0.0, height)):
+        if not begin_data_table(
+            "##backups_files",
+            7,
+            flags,
+            imgui.ImVec2(0.0, height),
+            # A phone shows the time and the file side by side, the rest scrolls sideways.
+            min_width=760.0,
+        ):
             return
         imgui.table_setup_scroll_freeze(0, 1)
-        for title in (
-            S.COL_CREATED,
-            S.COL_KIND,
-            S.COL_COMMENT,
-            S.COL_COMPUTER,
-            S.COL_USER,
-            S.COL_SIZE,
+        for title, weight in (
+            (S.COL_CREATED, 1.35),
+            (S.COL_FILE, 1.9),
+            (S.COL_KIND, 1.0),
+            (S.COL_COMMENT, 1.4),
+            (S.COL_COMPUTER, 0.9),
+            (S.COL_USER, 0.7),
+            (S.COL_SIZE, 0.7),
         ):
-            imgui.table_setup_column(title)
+            imgui.table_setup_column(
+                title, imgui.TableColumnFlags_.width_stretch, weight
+            )
         data_table_headers()
+        names = self._file_names(backups)
         for backup in backups:
             info = backup.info
+            # The name of another file has a second line that says so.
+            other = self._service.of_open_file(backup) is False
+            lines = 2 if other else 1
             imgui.table_next_row()
             imgui.table_set_column_index(0)
             chosen = backup.path == self._selected
@@ -401,11 +431,22 @@ class BackupsPlugin:
                 chosen,
                 imgui.SelectableFlags_.span_all_columns
                 | imgui.SelectableFlags_.allow_overlap,
+                imgui.ImVec2(0.0, lines * imgui.get_text_line_height()),
             )[0]:
                 self._selected = backup.path
             if imgui.is_item_hovered() and imgui.is_mouse_double_clicked(0):
                 self._selected = backup.path
                 self._ask_restore(backup)
+            imgui.table_set_column_index(1)
+            if other:
+                imgui.text_colored(
+                    status_color("warning"),
+                    f"{names[info.source]}\n{S.ANOTHER_FILE}",
+                )
+            elif info.source:
+                imgui.text(names[info.source])
+            else:
+                imgui.text_disabled(S.FILE_UNKNOWN)
             kind = S.KIND.get(info.kind, info.kind)
             cells = (
                 f"{kind}, {S.PINNED}" if backup.pinned else kind,
@@ -414,10 +455,18 @@ class BackupsPlugin:
                 info.user,
                 size_text(backup.size),
             )
-            for column, text in enumerate(cells, start=1):
+            for column, text in enumerate(cells, start=2):
                 imgui.table_set_column_index(column)
                 imgui.text(text)
         imgui.end_table()
+
+    def _file_names(self, backups: list[Backup]) -> dict[str, str]:
+        """What to call the project files ``backups`` were made from, and the open one, by their
+        paths."""
+        sources = {b.info.source for b in backups if b.info.source}
+        if self._api.project.path is not None:
+            sources.add(str(self._api.project.path))
+        return short_names(sources)
 
     def _actions(self, backup: Backup | None) -> list[_Action]:
         """The buttons for the chosen backup."""
@@ -645,6 +694,7 @@ class BackupsPlugin:
         backup = self._target
         if backup is not None:
             imgui.text_wrapped(S.RESTORE_TEXT.format(created=when(backup.info.created)))
+            self._render_source(backup)
             _comment_line(backup)
         clicked = dialog_buttons(S.BTN_RESTORE_OK, S.BTN_CANCEL)
         if clicked == 0 and backup is not None:
@@ -653,6 +703,25 @@ class BackupsPlugin:
         elif clicked is not None:
             imgui.close_current_popup()
         end_dialog()
+
+    def _render_source(self, backup: Backup) -> None:
+        """Which project file ``backup`` was made from, and a hint when it is not the open one."""
+        imgui.spacing()
+        if self._service.of_open_file(backup) is not False:
+            imgui.text_wrapped(_made_from(backup))
+            return
+        source, own = backup.info.source, str(self._api.project.path)
+        names = short_names({source, own})
+        imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+        imgui.text_wrapped(
+            S.RESTORE_OTHER_FILE.format(
+                backup_path=source,
+                open_path=own,
+                backup=names[source],
+                open=names[own],
+            )
+        )
+        imgui.pop_style_color()
 
     def _render_password(self, title: str) -> None:
         if not begin_dialog(title, width=440.0):

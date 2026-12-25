@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable, Generator, Iterator
 from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +26,13 @@ from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups import store as store_mod
 from editor_gui.plugins.backups.plugin import BackupsPlugin, when
 from editor_gui.plugins.backups.settings import BackupSettings
-from editor_gui.plugins.backups.store import Backup
+from editor_gui.plugins.backups.store import (
+    KIND_MANUAL,
+    Backup,
+    BackupInfo,
+    project_folder,
+    write_backup,
+)
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.backups.tests.screen import Screen
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
@@ -40,6 +47,7 @@ from editor_gui.plugins.project.tests._damage import (
     undecodable_schema,
 )
 from editor_gui.settings_model import Setting
+from editor_gui.strings import S as app_strings
 from editor_gui.widgets import dialog
 
 _needs_permissions = pytest.mark.skipif(
@@ -563,6 +571,198 @@ def test_a_double_click_asks_to_restore(env: Env, screen: Screen) -> None:
     assert env.name() == "Changed"
     screen.click(S.BTN_RESTORE_OK)
     assert env.name() == "Home"
+
+
+# --- the project file a backup was made from --------------------------------------------------
+
+
+def _made_from(env: Env, source: str, age: int = 1) -> Backup:
+    """A backup of the open project, made from the file ``source`` ``age`` hours ago."""
+    meta = env.plugin.service.meta()
+    assert meta is not None
+    info = BackupInfo(
+        project_guid=meta.guid,
+        project_name="Home",
+        created=datetime(2026, 10, 27, 12, tzinfo=UTC) - timedelta(hours=age),
+        kind=KIND_MANUAL,
+        source=source,
+    )
+    return write_backup(env.path, project_folder(env.root, meta.guid, "Home"), info)
+
+
+def test_the_list_names_the_file_of_each_backup(env: Env, screen: Screen) -> None:
+    env.backup()
+    _made_from(env, r"C:\Users\anna\House new wing.xknx")
+    _made_from(env, "", age=2)
+    screen.open_list()
+    # Another file is told in words, not by the color alone.
+    assert [t for t in screen.texts if ".xknx" in t or t == S.FILE_UNKNOWN] == [
+        "home.xknx",
+        f"House new wing.xknx\n{S.ANOTHER_FILE}",
+        S.FILE_UNKNOWN,
+    ]
+
+
+def test_the_row_of_another_file_is_as_high_as_its_two_lines(
+    env: Env, screen: Screen
+) -> None:
+    own, other = env.backup(), _made_from(env, "/srv/old/House.xknx")
+    screen.open_list()
+    heights = [
+        y1 - y0 for _, y0, _, y1 in (screen.rects[screen.row(b)] for b in (own, other))
+    ]
+    assert heights[1] - heights[0] == imgui.get_text_line_height()
+
+
+def test_files_of_the_same_name_are_told_apart_in_the_list(
+    env: Env, screen: Screen
+) -> None:
+    env.backup()
+    _made_from(env, "/srv/old/home.xknx")
+    screen.open_list()
+    assert f"{env.path.parent.name}{os.sep}home.xknx" in screen.texts
+    assert f"old/home.xknx\n{S.ANOTHER_FILE}" in screen.texts
+
+
+def test_the_only_backup_of_another_file_is_told_from_the_open_one(
+    env: Env, screen: Screen
+) -> None:
+    _made_from(env, "/srv/old/home.xknx")
+    screen.open_list()
+    assert f"old/home.xknx\n{S.ANOTHER_FILE}" in screen.texts
+
+
+def test_the_chosen_backup_shows_the_whole_path(env: Env, screen: Screen) -> None:
+    long = "/srv/" + "/".join(["a folder with a long name"] * 12) + "/House.xknx"
+    other, unknown = _made_from(env, long), _made_from(env, "", age=2)
+    screen.open_list()
+    assert not any(long in text for text in screen.texts)
+    before = screen.rects[S.BTN_CREATE], screen.rects[screen.row(unknown)]
+    screen.click(screen.row(other))
+    assert S.MADE_FROM.format(path=long) in screen.texts
+    chosen = screen.rects[S.BTN_RESTORE]
+    screen.click(screen.row(unknown))
+    assert S.MADE_FROM_UNKNOWN in screen.texts
+    assert not any(long in text for text in screen.texts)
+    # Nothing else moves, so a double click hits the same row twice.
+    assert (screen.rects[S.BTN_CREATE], screen.rects[screen.row(unknown)]) == before
+    assert screen.rects[S.BTN_RESTORE][1] <= chosen[1]
+
+
+def test_the_table_keeps_its_height_when_a_backup_is_chosen(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    heights: list[float] = []
+    real = BackupsPlugin._render_table  # pyright: ignore[reportPrivateUsage]
+
+    def table(self: BackupsPlugin, backups: list[Backup], height: float) -> None:
+        heights.append(height)
+        real(self, backups, height)
+
+    monkeypatch.setattr(BackupsPlugin, "_render_table", table)
+    other = _made_from(env, "/srv/" + "/".join(["a long name"] * 25) + "/House.xknx")
+    unknown = _made_from(env, "", age=2)
+    screen.open_list()
+    for backup in (other, unknown):
+        screen.click(screen.row(backup))
+    assert len(set(heights[-60:])) == 1
+    # The line about the longest path has its room above the buttons and does not push them out.
+    screen.click(screen.row(other))
+    assert screen.rects[S.BTN_DELETE][3] < screen.rects[app_strings.BTN_CLOSE][1]
+
+
+def _question(screen: Screen) -> str:
+    """The question about the restore, without what the list behind it shows."""
+    texts = screen.texts
+    first = next(i for i, t in enumerate(texts) if t.startswith(_RESTORE_START))
+    return "\n".join(texts[first:])
+
+
+_RESTORE_START = S.RESTORE_TEXT.split("{")[0]
+
+
+def test_the_question_names_the_open_file_without_a_hint(
+    env: Env, screen: Screen
+) -> None:
+    screen.choose(env.backup())
+    screen.click(S.BTN_RESTORE)
+    assert _question(screen).endswith(S.MADE_FROM.format(path=env.path))
+
+
+def test_the_question_says_that_the_backup_is_of_another_file(
+    env: Env, screen: Screen
+) -> None:
+    source = "/srv/old/home.xknx"
+    backup = _made_from(env, source)
+    env.project.set_project_name("Changed")
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    assert _question(screen).endswith(
+        S.RESTORE_OTHER_FILE.format(
+            backup_path=source,
+            open_path=env.path,
+            backup="old/home.xknx",
+            open=f"{env.path.parent.name}{os.sep}home.xknx",
+        )
+    )
+    # It is a hint only: the backup is restored all the same.
+    screen.click(S.BTN_RESTORE_OK)
+    assert env.name() == "Home"
+    assert env.warnings == []
+
+
+def test_a_backup_that_names_no_file_is_no_reason_to_warn(
+    env: Env, screen: Screen
+) -> None:
+    screen.choose(_made_from(env, ""))
+    screen.click(S.BTN_RESTORE)
+    assert _question(screen).endswith(S.MADE_FROM_UNKNOWN)
+
+
+def test_a_project_on_a_network_drive_is_compared_by_its_own_path(
+    env: Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    copies, net = tmp_path / "copies", tmp_path / "net"
+    copies.mkdir()
+    net.mkdir()
+    monkeypatch.setattr(env.project, "_mirror_dir", lambda: copies)
+    monkeypatch.setattr(
+        env.project, "_needs_mirror", lambda path: Path(path).parent == net
+    )
+    env.project.close()
+    env.project.new(net / "home.xknx", name="Home")
+    working = env.project.working_path
+    assert working is not None
+    assert working.parent == copies
+    service = env.plugin.service
+    assert service.of_open_file(env.backup()) is True
+    assert service.of_open_file(_made_from(env, str(net / "home.xknx"))) is True
+    assert service.of_open_file(_made_from(env, str(working))) is False
+
+
+def test_the_list_and_the_question_on_a_phone(env: Env, screen: Screen) -> None:
+    imgui.get_io().display_size = imgui.ImVec2(375, 700)
+    backup = _made_from(env, "/srv/old/House new wing.xknx")
+    cells: dict[str, tuple[float, float]] = {}
+    real = imgui.text_colored
+
+    def text_colored(color: imgui.ImVec4, text: str) -> None:
+        real(color, text)
+        cells[text] = imgui.get_item_rect_min().x, imgui.get_item_rect_max().x
+
+    imgui.text_colored = text_colored
+    try:
+        screen.choose(backup)
+    finally:
+        imgui.text_colored = real
+    # The file is next to the time: both are read without scrolling sideways.
+    left, right = cells[f"House new wing.xknx\n{S.ANOTHER_FILE}"]
+    assert 0 < left < right < 375
+    screen.click(S.BTN_RESTORE)
+    for button in (S.BTN_RESTORE_OK, S.BTN_CANCEL):
+        x0, y0, x1, y1 = screen.rects[button]
+        assert 0 < x0 < x1 < 375
+        assert 0 < y0 < y1 < 700
 
 
 def test_restore_canceled(env: Env, screen: Screen) -> None:

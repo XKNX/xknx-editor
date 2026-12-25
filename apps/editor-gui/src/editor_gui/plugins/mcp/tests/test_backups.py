@@ -10,7 +10,8 @@ import shutil
 import sqlite3
 from collections.abc import AsyncIterator, Generator
 from contextlib import asynccontextmanager, closing, contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ from editor_gui import exit_notes
 from editor_gui import settings as app_settings
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups.service import BackupService
+from editor_gui.plugins.backups.store import read_backup, write_backup
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.mcp.server import build_server
 
@@ -95,6 +97,7 @@ async def test_backups_are_made_used_and_deleted(tmp_path: Path) -> None:
         assert made["kind"] == "manual"
         assert made["comment"] == "First"
         assert made["source"] == str(tmp_path / "home.xknx")
+        assert made["of_open_file"] is True
         listed = await _data(client, "backup_list")
         assert [b["path"] for b in listed["backups"]] == [made["path"]]
         assert listed["folder"] == str(Path(made["path"]).parent)
@@ -177,6 +180,35 @@ async def test_restore_brings_a_state_back(tmp_path: Path) -> None:
         assert info.name != "Changed"
         kinds = [b["kind"] for b in (await _data(client, "backup_list"))["backups"]]
         assert sorted(kinds) == ["manual", "restore"]
+
+
+async def test_the_list_tells_whether_a_backup_is_of_the_open_file(
+    tmp_path: Path,
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(tmp_path / "home.xknx"))
+        own = await _data(client, "backup_create")
+        read = read_backup(Path(own["path"]))
+        assert read is not None
+        folder = Path(own["path"]).parent
+        for hours, source in ((1, r"C:\knx\home.xknx"), (2, "")):
+            older = read.info.created - timedelta(hours=hours)
+            info = replace(read.info, created=older, source=source)
+            write_backup(ctx.api.project.path, folder, info)
+        listed = (await _data(client, "backup_list"))["backups"]
+        assert [(b["source"], b["of_open_file"]) for b in listed] == [
+            (str(tmp_path / "home.xknx"), True),
+            (r"C:\knx\home.xknx", False),
+            ("", None),
+        ]
+        # One of another file is restored all the same.
+        restored = await _data(client, "backup_restore", path=listed[1]["path"])
+        assert restored["restored"] is True
+
+        tools = {tool.name: tool for tool in await client.list_tools()}
+        assert "of_open_file" in (tools["backup_restore"].description or "")
 
 
 async def test_restore_tells_where_a_newer_network_file_is_kept(
