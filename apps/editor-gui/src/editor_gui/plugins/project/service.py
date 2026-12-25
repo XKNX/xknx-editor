@@ -2381,6 +2381,13 @@ class ProjectService(
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
+            selection = (
+                self._selected_node_id,
+                self._selected_node_ids,
+                self._selected_space_id,
+                self._selected_element,
+                self._comment_target,
+            )
             old = self.mirror_home
             self._saved_session = session
             try:
@@ -2390,6 +2397,13 @@ class ProjectService(
                 self.open(new_path, password, placed=True)
                 self._download_generation = session
                 self._navigation = navigation
+                (
+                    self._selected_node_id,
+                    self._selected_node_ids,
+                    self._selected_space_id,
+                    self._selected_element,
+                    self._comment_target,
+                ) = selection
             finally:
                 self._saved_session = None
         self._log.info("project saved as", path=str(new_path))
@@ -2937,13 +2951,16 @@ class ProjectService(
         """Replace the open project by the project file ``source`` (a restored backup) at the
         same location, and open it: with ``password`` when it is protected (raises
         ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes). When
-        ``source`` cannot be written there, the project as it was is opened again."""
+        ``source`` cannot be written there, the project as it was is opened again. The selected
+        device stays selected when it is the same one there."""
         if self._pid is None or self._path is None or self._working_path is None:
             raise ValueError("no project is open")
         check_project_password(source, password)
         home, working = self._path, self._working_path
         password_before = self.project_password
         with self._io_lock:
+            selected = self._selected_node_id
+            identity = self._device_identity(selected)
             self._teardown_current(write_back=False)
             try:
                 if working == home:
@@ -2952,9 +2969,37 @@ class ProjectService(
                     self._local_copy(home, working).replace(source)
             except OSError:
                 self.open(home, password_before, placed=True)
+                self._select_same_device(selected, identity)
                 raise
             self.open(home, password, placed=True)
+            self._select_same_device(selected, identity)
         self._log.info("project replaced", path=str(home), source=str(source))
+
+    def _device_identity(self, node_id: int | None) -> tuple[str | None, ...] | None:
+        """What tells, together with its node id, whether a device is the same one in another
+        state of the project: the id of a device whose adding was undone is given again. None
+        without such a device."""
+        device = self.find_device_by_node_id(node_id) if node_id is not None else None
+        if device is None:
+            return None
+        info = self.get_device_info(device.node_id)
+        return (
+            device.individual_address,
+            device.app.id if device.app else None,
+            info.product_ref_id if info is not None else None,
+        )
+
+    def _select_same_device(
+        self, node_id: int | None, identity: tuple[str | None, ...] | None
+    ) -> None:
+        """Select the device ``node_id`` when it still has ``identity`` (see
+        :meth:`_device_identity`)."""
+        if (
+            node_id is not None
+            and identity is not None
+            and self._device_identity(node_id) == identity
+        ):
+            self.selected_device = self.find_device_by_node_id(node_id)
 
     def _reset(self) -> None:
         self._navigation = _NavigationState()
