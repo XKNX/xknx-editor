@@ -109,9 +109,9 @@ def test_the_telegrams_go_to_the_file_of_their_project(
     editor = Editor(monkeypatch, persist=True)
     project = _project(editor)
     editor.log.append(_telegram(1))
-    editor.plugin._on_project_closing()
+    editor.recording.flush_current()
     project.ensure_guid = lambda: "guid-b"
-    editor.plugin.autosave_tick()
+    editor.recording.autosave_tick()
     assert len(editor.log) == 0
     editor.log.append(_telegram(2))
     editor.log.append(_telegram(3))
@@ -123,30 +123,30 @@ def test_the_telegrams_go_to_the_file_of_their_project(
 def test_switching_persistence_off_and_on(monkeypatch: pytest.MonkeyPatch) -> None:
     editor = Editor(monkeypatch, persist=True)
     editor.log.append(_telegram())
-    editor.plugin.set_persist(False)
+    editor.recording.set_persist(False)
     assert editor.saved == 1  # written a last time
     editor.log.append(_telegram())
-    editor.plugin.flush_current()
+    editor.recording.flush_current()
     assert editor.saved == 1
     # Emptied meanwhile: what the file has comes back.
     editor.log.clear()
-    editor.plugin.set_persist(True)
+    editor.recording.set_persist(True)
     assert [r.kind for r in editor.log.snapshot()] == [RecordKind.TELEGRAM]
-    editor.plugin.set_persist(False)
+    editor.recording.set_persist(False)
     # Without a project there is no file to write to.
     _project(editor).is_open = False
-    editor.plugin.set_persist(True)
+    editor.recording.set_persist(True)
     editor.log.append(MonitorRecord(kind=RecordKind.TELEGRAM, ticks=0, raw=b"\x29"))
-    editor.plugin.flush_current()
+    editor.recording.flush_current()
     assert editor.saved == 1
 
 
 def test_the_file_size_is_kept(monkeypatch: pytest.MonkeyPatch) -> None:
     editor = Editor(monkeypatch, persist=True)
-    editor.plugin.set_max_file_mb(3)
-    assert Editor(monkeypatch, persist=True).plugin.max_file_mb == 3
-    editor.plugin.set_max_file_mb(-1)
-    assert editor.plugin.max_file_mb == 0
+    editor.recording.set_max_file_mb(3)
+    assert Editor(monkeypatch, persist=True).recording.max_file_mb == 3
+    editor.recording.set_max_file_mb(-1)
+    assert editor.recording.max_file_mb == 0
 
 
 def test_the_folder_button_opens_the_folder(monkeypatch: pytest.MonkeyPatch) -> None:
