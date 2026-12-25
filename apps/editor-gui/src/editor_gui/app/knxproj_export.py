@@ -31,6 +31,7 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     dialog_room,
     end_dialog,
@@ -799,6 +800,8 @@ class KnxprojExportMixin(Declared):
 
     def _render_projectstore_confirm_modal(self) -> None:
         """Ask whether to overwrite an existing store folder or add a separate, renamed copy."""
+        if closed_by_error(S.MYKNX_DONGLE_EXISTS_TITLE):
+            self._projectstore_confirm = None
         pending = self._projectstore_confirm
         if (
             pending is not None

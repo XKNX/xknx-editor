@@ -16,7 +16,7 @@ from unittest.mock import MagicMock
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import exit_notes, settings, web
+from editor_gui import draw_guard, exit_notes, settings, web
 from editor_gui.exit_notes import ExitNote
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.backups.plugin import BackupsPlugin
@@ -34,6 +34,7 @@ from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.strings import S
 from editor_gui.tests._touch_app import Phone, Steps, run_app
 from editor_gui.tests.app_patch import patch_app_global
+from editor_gui.widgets import dialog
 
 # pyright: reportPrivateUsage=false
 
@@ -428,6 +429,42 @@ def test_it_comes_back_after_another_dialog(
     imgui.end_frame()
     imgui.render()
     assert len(screen.frames(app)) == 1
+
+
+def test_a_message_that_cannot_be_drawn_does_not_block_the_start(
+    start: Callable[[], _App],
+    screen: _Screen,
+    net: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Its button is never reached then: it closes, once, and the editor goes on."""
+    monkeypatch.setattr(dialog, "_failures", {})
+    monkeypatch.setattr(dialog, "_closed_by_error", set[str]())
+    home = _exit_without_the_drive(start(), net)
+    app = start()
+    app.startup_file = str(home)
+    app._start_session()
+
+    def fails(_note: ExitNote) -> str:
+        raise KeyError("boom")
+
+    render = draw_guard.guarded("overlays", app._render_exit_notes_modal)
+    shown: list[bool] = []
+    with monkeypatch.context() as broken:
+        broken.setattr(exit_notes, "text", fails)
+        for _ in range(12):
+            imgui.new_frame()
+            render()
+            imgui.end_frame()
+            imgui.render()
+            shown.append(bool(imgui.get_current_context().open_popup_stack))
+    assert any(shown)
+    assert not any(shown[6:])
+    assert app.opened == [str(home)]
+    # Nobody has read it: the next start tells it.
+    later = start()
+    later._start_session()
+    assert len(screen.frames(later)) == 1
 
 
 # --- the exit -------------------------------------------------------------------------

@@ -30,6 +30,7 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
     focus_when_appearing,
@@ -122,6 +123,10 @@ class _Item:
 
     def draw(self) -> None:
         raise NotImplementedError
+
+    def dismiss(self) -> None:
+        """Close it without an answer."""
+        self.closing = True
 
 
 def _item_rect() -> tuple[float, float, float, float] | None:
@@ -311,6 +316,9 @@ class WebDialog(_Item):
             return
         if event.get("ok") and not self._accept(event):
             return
+        self._finish()
+
+    def dismiss(self) -> None:
         self._finish()
 
     def _finish(self) -> None:
@@ -828,6 +836,8 @@ class DialogHost:
         # but keeps every later one waiting.
         if self._added.get(id(item)) == frame:
             return
+        if closed_by_error(item.popup_id):
+            item.dismiss()
         mine = imgui.is_popup_open(item.popup_id)
         if not mine and item.closing:
             self._remove(item)

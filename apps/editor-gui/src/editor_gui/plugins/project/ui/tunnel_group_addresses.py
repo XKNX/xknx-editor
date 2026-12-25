@@ -18,6 +18,7 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     dialog_room,
     end_dialog,
@@ -304,6 +305,9 @@ class TunnelGroupAddresses:
         popup = f"{title}###tunnel_group_addresses"
         interface = self._interface
         if interface is None:
+            return
+        if closed_by_error(popup):
+            self._close()
             return
         # Also again when the panel was not drawn for a while, which closes it in imgui: a
         # background task that holds the project leaves the panel without a device. What was

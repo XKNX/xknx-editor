@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.dialog import begin_dialog, end_dialog
+from editor_gui.widgets.dialog import begin_dialog, closed_by_error, end_dialog
 from xknxeditor.prod.script import AbortToken, ScriptAborted, ScriptError
 from xknxeditor.prod.script.button import run_offline_button
 from xknxeditor.prod.script.worker import default_worker
@@ -49,6 +49,8 @@ class _Run:
     session: int
     log: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
     ended: Future[ButtonOutcome] | None = None
+    # Its dialog cannot be drawn: the script goes on without it.
+    hidden: bool = False
 
     def end(self, changes: ChangeSet, error: str | None) -> None:
         if self.ended is not None:
@@ -171,6 +173,11 @@ class ButtonRunner:
         if run is None:
             return
         title = f"{S.SCRIPT_OPERATION}{_POPUP_ID}"
+        if closed_by_error(title):
+            run.hidden = True
+        if run.hidden:
+            self.poll()
+            return
         if not imgui.is_popup_open(title):
             imgui.open_popup(title)
         if begin_dialog(title, flags=imgui.WindowFlags_.no_move):
