@@ -141,6 +141,9 @@ msgstr "サブネット外のデフォルトゲートウェイ"
 msgid "Router Without Secured Routing"
 msgstr "安全なルーティングのないルーター"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "KNX Secure テーブルが小さすぎます"
+
 msgid "Group Object Size Mismatch"
 msgstr "グループ・オブジェクトのサイズ不一致"
 
@@ -165,6 +168,17 @@ msgstr "送信可能な複数のグループ・オブジェクト"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "プロジェクトのどのデバイスも送信しないグループ・アドレス。\n次も供給元として数えられます：\n- Home Assistant\n- 「別のプログラムによる書き込み」マーク\n- プロジェクト外からのグループ・モニターのテレグラム"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"アプリケーションが許す数より多くの枠を KNX Secure テーブルに必要とするデバイス。次回のダウンロードは拒否されます。\n"
+"対処方法：\n"
+"- グループ・キー：デバイスの安全なグループ・アドレスを減らす\n"
+"- 送信元：その安全なグループ・アドレスに送信するデバイスを減らす"
 
 msgid "Shown Checks"
 msgstr "表示するチェック"

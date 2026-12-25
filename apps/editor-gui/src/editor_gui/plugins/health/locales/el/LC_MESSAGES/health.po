@@ -143,6 +143,9 @@ msgstr "Προεπιλεγμένη Πύλη Εκτός του Υποδικτύο
 msgid "Router Without Secured Routing"
 msgstr "Δρομολογητής χωρίς ασφαλή δρομολόγηση"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Πολύ μικροί πίνακες KNX Secure"
+
 msgid "Group Object Size Mismatch"
 msgstr "Ασυμφωνία Μεγέθους Αντικειμένου Επικοινωνίας"
 
@@ -167,6 +170,17 @@ msgstr "Πολλά Αντικείμενα Επικοινωνίας με Δυνα
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Διευθύνσεις ομάδας στις οποίες δεν στέλνει καμία συσκευή του έργου.\nΩς πηγή μετρούν επίσης:\n- Home Assistant\n- η σήμανση «Γραμμένη από Άλλο Πρόγραμμα»\n- τηλεγραφήματα της Παρακολούθησης Ομάδων από έξω από το έργο"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Συσκευές που χρειάζονται περισσότερες θέσεις στους πίνακες KNX Secure από όσες επιτρέπει η εφαρμογή τους. Η επόμενη φόρτισή τους απορρίπτεται.\n"
+"Τι βοηθά:\n"
+"- κλειδιά ομάδας: λιγότερες ασφαλείς διευθύνσεις ομάδας στη συσκευή\n"
+"- αποστολείς: λιγότερες συσκευές που στέλνουν στις ασφαλείς διευθύνσεις ομάδας της"
 
 msgid "Shown Checks"
 msgstr "Εμφανιζόμενοι Έλεγχοι"

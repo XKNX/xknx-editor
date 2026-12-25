@@ -220,6 +220,10 @@ class HealthStrings:
         return _("Router Without Secured Routing")
 
     @property
+    def CHECK_SECURE_TABLES_TOO_SMALL(self) -> str:
+        return _("KNX Secure Tables Too Small")
+
+    @property
     def CHECK_SIZE_MISMATCH(self) -> str:
         return _("Group Object Size Mismatch")
 
@@ -257,6 +261,16 @@ class HealthStrings:
             "- Home Assistant\n"
             '- the mark "Written by Another Program"\n'
             "- Group Monitor telegrams from outside the project"
+        )
+
+    @property
+    def CHECK_SECURE_TABLES_TOO_SMALL_HINT(self) -> str:
+        return _(
+            "Devices that need more places in their KNX Secure tables than their "
+            "application allows. Their next download is refused.\n"
+            "What helps:\n"
+            "- group keys: fewer secured group addresses on the device\n"
+            "- senders: fewer devices that send on its secured group addresses"
         )
 
     # --- hiding checks ---

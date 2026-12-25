@@ -30,6 +30,7 @@ from editor_gui.plugins.health.service import (
     CHECK_NO_DATAPOINT_TYPE,
     CHECK_NO_VALUE_SOURCE,
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
+    CHECK_SECURE_TABLES_TOO_SMALL,
     CHECK_SEVERAL_SENDERS,
     CHECK_SIZE_MISMATCH,
     CHECK_UNLINKED_OBJECTS,
@@ -47,6 +48,7 @@ from editor_gui.plugins.project.service_mixins.downloads import (
 from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerWithoutFilterTable,
 )
+from editor_gui.plugins.project.service_mixins.security import OutgrownTables
 
 from .test_service import _ComObject, _Device, _Ga, _link, _Project
 
@@ -95,6 +97,9 @@ def _every_kind() -> _Project:
         },
         couplers=[CouplerWithoutFilterTable(1, "1.1.0", None, False)],
         routers=[RouterWithoutSecuredRouting(2, supports_it=True)],
+        outgrown=[
+            OutgrownTables(cast(Any, _Device(4, "Far", [], "1.1.300")), 1, 0, 2, 1)
+        ],
     )
 
 
@@ -114,6 +119,7 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_INVALID_SUBNET_MASK].device_node_id == 3
     assert by_check[CHECK_GATEWAY_OUTSIDE].device_node_id == 1
     assert by_check[CHECK_ROUTER_WITHOUT_SECURED_ROUTING].device_node_id == 2
+    assert by_check[CHECK_SECURE_TABLES_TOO_SMALL].device_node_id == 4
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     # Each device, also several of one product, and one whose product data is damaged.
@@ -295,12 +301,11 @@ def test_the_export_has_a_row_per_finding_with_device_and_group_address() -> Non
 
 def test_only_a_check_whose_name_does_not_tell_it_all_has_a_tooltip() -> None:
     from editor_gui.plugins.health.service import (
-        CHECK_NO_VALUE_SOURCE,
-        CHECKS,
         check_description,
     )
 
-    assert [c for c in CHECKS if check_description(c)] == [CHECK_NO_VALUE_SOURCE]
+    described = [c for c in CHECKS if check_description(c)]
+    assert described == [CHECK_SECURE_TABLES_TOO_SMALL, CHECK_NO_VALUE_SOURCE]
     # Short lines: the tooltip wraps, and the text breaks where its thought does.
-    text = check_description(CHECK_NO_VALUE_SOURCE)
-    assert chr(10) in text and all(len(line) <= 120 for line in text.splitlines())
+    for text in map(check_description, described):
+        assert chr(10) in text and all(len(line) <= 120 for line in text.splitlines())

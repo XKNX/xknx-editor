@@ -143,6 +143,9 @@ msgstr "Alapértelmezett átjáró az alhálózaton kívül"
 msgid "Router Without Secured Routing"
 msgstr "Router biztonságos útválasztás nélkül"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Túl kicsi KNX Secure táblák"
+
 msgid "Group Object Size Mismatch"
 msgstr "A kommunikációs objektum mérete nem egyezik"
 
@@ -167,6 +170,17 @@ msgstr "Több küldésre képes kommunikációs objektum"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Csoportcímek, amelyekre a projekt egyetlen készüléke sem küld.\nForrásnak számít még:\n- Home Assistant\n- a „Más program írja” jelölés\n- a Csoportmonitor táviratai a projekten kívülről"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Készülékek, amelyeknek több helyre van szükségük a KNX Secure tábláikban, mint amennyit az alkalmazásuk megenged. A következő programozásuk elutasításra kerül.\n"
+"Ami segít:\n"
+"- csoportkulcsok: kevesebb biztonságos csoportcím a készüléken\n"
+"- küldők: kevesebb készülék, amely a biztonságos csoportcímeire küld"
 
 msgid "Shown Checks"
 msgstr "Megjelenített ellenőrzések"

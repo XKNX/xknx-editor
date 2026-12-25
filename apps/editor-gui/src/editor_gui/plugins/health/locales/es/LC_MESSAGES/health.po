@@ -145,6 +145,9 @@ msgstr "Pasarela Predeterminada Fuera de la Subred"
 msgid "Router Without Secured Routing"
 msgstr "Router sin enrutamiento seguro"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Tablas de KNX Secure demasiado pequeñas"
+
 msgid "Group Object Size Mismatch"
 msgstr "El Tamaño del Objeto de Grupo no Coincide"
 
@@ -169,6 +172,17 @@ msgstr "Varios Objetos de Grupo con Capacidad de Transmisión"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Direcciones de grupo a las que no envía ningún dispositivo del proyecto.\nTambién cuentan como fuente:\n- Home Assistant\n- la marca «Escrita por Otro Programa»\n- telegramas del Monitor de Grupos de fuera del proyecto"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Dispositivos que necesitan más plazas en sus tablas de KNX Secure de las que permite su aplicación. Su próxima programación se rechaza.\n"
+"Qué ayuda:\n"
+"- claves de grupo: menos direcciones de grupo aseguradas en el dispositivo\n"
+"- emisores: menos dispositivos que envíen a sus direcciones de grupo aseguradas"
 
 msgid "Shown Checks"
 msgstr "Comprobaciones Mostradas"
