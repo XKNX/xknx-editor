@@ -9,6 +9,7 @@ from editor_gui.concurrency import (
     io_guarded,
     keep_at_revision,
     known_at_revision,
+    raise_on_refusal,
     revision_cached,
 )
 from editor_gui.device_channels import com_object_channels
@@ -22,10 +23,22 @@ from xknxeditor.proj.core.service import GroupObjectFacts
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
-    from xknxeditor.proj.core.function_preview import ChosenObject, FunctionPreview
+    from xknxeditor.proj.core.function_preview import (
+        FunctionPreview,
+        FunctionRequest,
+        PlannedAddress,
+        PlannedLink,
+    )
     from xknxeditor.proj.core.service import FunctionCandidate
 
-__all__ = ["FunctionsMixin"]
+__all__ = ["FunctionPreviewOutdated", "FunctionsMixin"]
+
+
+class FunctionPreviewOutdated(ValueError):
+    """The project changed since the preview was made: show a new one."""
+
+    def __init__(self) -> None:
+        super().__init__("The project has changed since the preview was made")
 
 
 def _facts(device: Device) -> dict[int, GroupObjectFacts]:
@@ -45,6 +58,9 @@ def _facts(device: Device) -> dict[int, GroupObjectFacts]:
 
 
 class FunctionsMixin(Declared):
+    # The channels read for a preview, and what they depend on.
+    _channels_kept: tuple[SearchStamp | None, dict[int, dict[int, str]]] | None = None
+
     @io_guarded(list)
     @revision_cached
     def function_candidates(self) -> list[FunctionCandidate]:
@@ -132,20 +148,10 @@ class FunctionsMixin(Declared):
         }
 
     @io_guarded(lambda: None)
-    def preview_function(
-        self,
-        function_type: str,
-        chosen: Sequence[ChosenObject],
-        *,
-        space_id: int,
-        group_range_id: int,
-        name: str,
-        state_name: str = "",
-    ) -> FunctionPreview | None:
-        """What a building function made from the ``chosen`` group objects would be, with its new
-        group addresses in the group ``group_range_id``. Changes nothing. None without a project
-        or while another thread holds it. Raises ``KeyError`` and ``ValueError`` as the core's
-        ``ProjectService.preview_function`` does."""
+    def preview_function(self, request: FunctionRequest) -> FunctionPreview | None:
+        """What the building function of ``request``, made of chosen group objects, would be.
+        Changes nothing. None without a project or while another thread holds it. Raises
+        ``KeyError`` and ``ValueError`` as the core's ``ProjectService.preview_function`` does."""
         if self._pid is None:
             return None
 
@@ -156,15 +162,88 @@ class FunctionsMixin(Declared):
         return self._svc.preview_function(
             self._pid,
             _INSTALLATION,
-            function_type,
-            chosen,
-            space_id=space_id,
-            group_range_id=group_range_id,
-            name=name,
-            state_name=state_name,
+            request,
             read_facts=read_facts,
-            read_channels=self._read_channels,
+            read_channels=self._kept_channels,
         )
+
+    def _kept_channels(self, node_id: int) -> dict[int, str]:
+        """:meth:`_read_channels`, read once until something changes: a preview is made again for
+        every character typed, and evaluating a large device takes a while."""
+        stamp = self.function_search_stamp()
+        if self._channels_kept is None or self._channels_kept[0] != stamp:
+            self._channels_kept = (stamp, {})
+        kept = self._channels_kept[1]
+        if node_id not in kept:
+            kept[node_id] = self._read_channels(node_id)
+        return kept[node_id]
+
+    def apply_function_preview(self, preview: FunctionPreview) -> int:
+        """Make the function exactly as ``preview`` shows it, with its group addresses and links,
+        as one undo step, all or nothing; its id. Raises :class:`FunctionPreviewOutdated` when
+        the project changed so that a preview would show something else now, ``ValueError`` for
+        one that cannot be applied, and with the reason when a link is refused."""
+        try:
+            now = self.preview_function(preview.request)
+        except (KeyError, ValueError):
+            now = None
+        if self._pid is None or now != preview:
+            raise FunctionPreviewOutdated
+        if open_points := [p.code for p in preview.points if p.blocking]:
+            raise ValueError(
+                f"The function cannot be made yet: {', '.join(open_points)}"
+            )
+        pid, request, name = self._pid, preview.request, preview.request.name.strip()
+        # What cannot be edited now ends the step, instead of a message with a part of it made.
+        token = raise_on_refusal.set(True)
+        try:
+            with self.one_undo_step(
+                S.HISTORY_EV_CREATE_FUNCTION.format(name=repr(name)),
+                atomic=True,
+                structural=False,
+            ):
+                ids = {
+                    a.role: self._planned_address(request, a) for a in preview.addresses
+                }
+                for link in preview.links:
+                    self._make_planned_link(link, ids[link.role])
+                return self._svc.create_function_with_group_addresses(
+                    pid,
+                    request.space_id,
+                    request.function_type,
+                    name,
+                    [(ga_id, role) for role, ga_id in ids.items()],
+                )
+        finally:
+            raise_on_refusal.reset(token)
+
+    def _planned_address(
+        self, request: FunctionRequest, planned: PlannedAddress
+    ) -> int:
+        """The id of the group address of a role, which is made when it is new."""
+        ga_id = planned.group_address_id
+        if ga_id is None:
+            assert planned.address is not None  # else a point stands in the way
+            ga_id = self.create_group_address_in(
+                request.group_range_id, planned.address, planned.name
+            )
+            assert ga_id is not None
+        if planned.origin == "new" or planned.sets_datapoint_type:
+            self.set_group_address_dpt(ga_id, planned.datapoint_type)
+        return ga_id
+
+    def _make_planned_link(self, link: PlannedLink, ga_id: int) -> None:
+        if link.action == "keep":
+            return
+        if link.action == "make_sending":
+            self.set_com_object_sending(link.com_object_id, ga_id)
+            return
+        reasons: list[str] = []
+        made = self.link_com_object_to_ga(
+            link.com_object_id, ga_id, link.is_sending, on_refused=reasons.append
+        )
+        if made is None:
+            raise ValueError(reasons[0] if reasons else S.ELEMENT_DELETED)
 
     def accept_function_candidates(
         self, candidates: Sequence[FunctionCandidate]

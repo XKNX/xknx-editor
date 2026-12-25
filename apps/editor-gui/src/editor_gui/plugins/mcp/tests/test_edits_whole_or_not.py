@@ -349,6 +349,8 @@ async def test_each_edit_is_one_undo_step_and_returns_the_fields_described(
         edits.remove("project_set_com_object_acknowledgement")
         # It needs an actuator that is linked: test_function_suggestions.py.
         edits.remove("project_accept_suggested_functions")
+        # It needs a preview: test_function_preview.py.
+        edits.remove("project_apply_function_preview")
         assert {tool for tool, _args, _fields in cases} == edits
 
 

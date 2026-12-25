@@ -10,6 +10,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Literal
+from uuid import uuid4
 
 from fastmcp.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict
@@ -35,11 +36,12 @@ from editor_gui.plugins.project.paste import (
     TargetKind,
     paste_error_text,
 )
+from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
 from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
 from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from xknxeditor.proj.core.function_preview import ChosenObject
+from xknxeditor.proj.core.function_preview import ChosenObject, FunctionRequest
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import (
@@ -56,6 +58,7 @@ if TYPE_CHECKING:
 
     from editor_gui.plugins.project.function_search import FunctionSearch
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.proj.core.function_preview import FunctionPreview
     from xknxeditor.proj.core.service import FunctionCandidate, GroupRangeInfo
 
 # The function types the Buildings view offers (KNX FunctionType codes): custom, switchable light,
@@ -65,6 +68,8 @@ FunctionType = Literal["FT-0", "FT-1", "FT-6", "FT-7", "FT-8", "FT-9", "FT-10"]
 _MAX_COPIES = 100
 # How often the functions to suggest are searched while the project changes, before giving up.
 _SEARCHES = 3
+# How many previewed functions are kept to be applied.
+_KEPT_PREVIEWS = 20
 
 
 class AcceptedSuggestion(BaseModel):
@@ -155,6 +160,100 @@ def _functions(project: ProjectService) -> dict[int, Any]:
 
     walk(project.get_space_tree())
     return found
+
+
+def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, Any]:
+    """A previewed function as project_preview_function returns it."""
+    objects = {
+        co.db_id: (device, co)
+        for device in project.devices
+        for co in device.com_objects
+        if co.db_id is not None
+    }
+    # What names each object in the result, by its id.
+    refs: dict[int, dict[str, Any]] = {}
+    shown: dict[int, dict[str, Any]] = {}
+    for planned in found.objects:
+        device, co = objects[planned.com_object_id]
+        refs[planned.com_object_id] = {
+            "node_id": device.node_id,
+            "com_object_ref_id": co.id,
+        }
+        # This reads the device's parameters, which the name may depend on.
+        hidden = {"hidden": True} if com_object_hidden(device, co.id) else {}
+        shown[planned.com_object_id] = {"name": com_object_display_name(co), **hidden}
+
+    def address_ref(ga_id: int) -> dict[str, Any]:
+        ga = project.get_group_address(ga_id)
+        return {
+            "group_address_id": ga_id,
+            "address": ga.address if ga else None,
+            "name": ga.name if ga else None,
+        }
+
+    by_role = {a.role: a for a in found.addresses}
+    return {
+        "function_type": found.request.function_type,
+        "name": found.request.name.strip(),
+        "space_id": found.request.space_id,
+        "space_name": found.space_name,
+        "group_range_id": found.request.group_range_id,
+        "can_apply": found.can_apply,
+        "objects": [
+            {
+                **refs[o.com_object_id],
+                **shown[o.com_object_id],
+                "role": o.role,
+                "reason": o.reason,
+            }
+            for o in found.objects
+        ],
+        "group_addresses": [
+            {
+                "role": a.role,
+                "origin": a.origin,
+                "group_address_id": a.group_address_id,
+                "address": a.text or None,
+                "name": a.name,
+                "datapoint_type": a.datapoint_type,
+                "sets_datapoint_type": a.sets_datapoint_type,
+                **(
+                    {"candidates": [address_ref(i) for i in a.candidates]}
+                    if a.candidates
+                    else {}
+                ),
+            }
+            for a in found.addresses
+        ],
+        "links": [
+            {
+                **refs[link.com_object_id],
+                "role": link.role,
+                "group_address_id": by_role[link.role].group_address_id,
+                "group_address": by_role[link.role].text,
+                "action": link.action,
+                "is_sending": link.is_sending,
+                **(
+                    {
+                        "replaces_sending_group_address_id": link.replaces_sending_group_address_id
+                    }
+                    if link.replaces_sending_group_address_id is not None
+                    else {}
+                ),
+            }
+            for link in found.links
+        ],
+        "points": [
+            {
+                "code": p.code,
+                "message": p.message,
+                "blocking": p.blocking,
+                "objects": [refs[i] for i in p.com_object_ids],
+                "group_addresses": [address_ref(i) for i in p.group_address_ids],
+            }
+            for p in found.points
+        ],
+    }
 
 
 def _lost() -> tuple[list[dict[str, str]], OnLost]:
@@ -816,6 +915,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return _with_suggestions(_accept)
 
+    # The previews that can be applied, by the id given to the client, with the project they are
+    # of. Only the last ones: a client applies what it has just shown.
+    previews: dict[str, tuple[int, FunctionPreview]] = {}
+
+    def _group_address_choice(found: FunctionPreview, chosen: dict[str, int]) -> None:
+        """Refuse a group address chosen for a role it does not fit."""
+        used = {a.role: a.group_address_id for a in found.addresses}
+        for role, ga_id in chosen.items():
+            if used.get(role) != ga_id:
+                raise ToolError(
+                    f"the group address {ga_id} does not fit {role}; candidates lists those "
+                    "that do when there are several"
+                )
+
     @tool("read")
     def project_preview_function(
         name: Name,
@@ -824,11 +937,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_range_id: int | None = None,
         group_range: str | None = None,
         state_name: Name = "",
+        switching_group_address_id: int | None = None,
+        switching_group_address: str | None = None,
+        state_group_address_id: int | None = None,
+        state_group_address: str | None = None,
         function_type: Literal["FT-1"] = "FT-1",
     ) -> dict[str, Any]:
         """Show what a switchable light (FT-1) made from chosen group objects would be: its group
         addresses, new or reused, the links and what stands in the way. Changes nothing and
-        reserves no address. There is no tool that applies it yet.
+        reserves no address. Show it to the user, then project_apply_function_preview makes it.
 
         ``space_id`` is the room (id from project_spaces), ``name`` that of the light and of its
         new switching address, ``state_name`` that of a new state address (without it "<name>
@@ -839,26 +956,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Flags, datapoint type and channel tell whether an object is for the command (SwitchOnOff)
         or the state (InfoOnOff). Where they fit both (push buttons that can be read or also
         listen, objects without a datapoint type), its role is null: ask the user and pass ``role``
-        with it. The state is optional. A role reuses the group address its objects are linked with.
+        with it. The state is optional. A role reuses the group address its objects are linked
+        with. Where several fit, let the user choose one of ``candidates`` and pass it as
+        ``switching_group_address_id`` OR ``switching_group_address`` (printed), for the state as
+        ``state_group_address_id`` OR ``state_group_address``.
 
         Returns {function_type, name, space_id, space_name, group_range_id, can_apply, objects,
-        group_addresses, links, points}:
+        group_addresses, links, points}, plus ``preview_id`` when it can be applied:
         objects: {node_id, com_object_ref_id, name, role, reason (why it has the role or none)},
         plus ``hidden: true`` when the parameters of the device hide it now.
         group_addresses: {role, origin, group_address_id (null for a new one), address, name,
-        datapoint_type, sets_datapoint_type (a reused one has none yet)}; origin is new, reused or
-        open (several fit: ``candidates`` lists them, and there are no links for it).
+        datapoint_type, sets_datapoint_type (a reused one has none yet)}, plus ``candidates`` when
+        several fit; origin is new, reused or open (several fit and none is chosen: there are no
+        links for it).
         links: {node_id, com_object_ref_id, role, group_address_id, group_address, action,
         is_sending}; action is keep (there already), add or make_sending (there, but not the one
         the object sends on), plus ``replaces_sending_group_address_id``, the group address the
         object would no longer send on.
         points: {code, message, blocking, objects, group_addresses}. can_apply is false when one
         is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
-        several_addresses, several_states, same_address, sends_elsewhere, in_function,
-        no_free_address, state_not_sent (for a new address). To know only: central_address,
-        other_type, linked_elsewhere, shared_state (check that the reused address is one for a
-        state), different_types, name_in_use, nothing_switched, no_command_sent, no_state.
-        KNX Secure is not checked."""
+        several_addresses, several_states, same_address, sends_elsewhere (only to know when you
+        chose the address), in_function, no_free_address, state_not_sent (for a new address). To
+        know only: central_address, other_type, linked_elsewhere, shared_state (check that the
+        reused address is one for a state), different_types, name_in_use, nothing_switched,
+        no_command_sent, no_state. KNX Secure is not checked."""
         require_project(ctx)
 
         def _preview() -> dict[str, Any]:
@@ -879,115 +1000,105 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"no group range {wanted!r}; call project_list_group_ranges for the "
                     "project's groups"
                 )
+            use = {
+                role: require_group_address_id(project, ga_id, address)
+                for role, ga_id, address in (
+                    (
+                        "SwitchOnOff",
+                        switching_group_address_id,
+                        switching_group_address,
+                    ),
+                    ("InfoOnOff", state_group_address_id, state_group_address),
+                )
+                if ga_id is not None or address is not None
+            }
             chosen: list[ChosenObject] = []
-            # What names each object in the result, by its id.
-            refs: dict[int, dict[str, Any]] = {}
-            shown: dict[int, dict[str, Any]] = {}
             for item in objects:
                 device = require_device(project, item.node_id, item.device_address)
-                ref_id = item.com_object_ref_id
-                co = device.find_com_object(ref_id)
+                co = device.find_com_object(item.com_object_ref_id)
                 if co is None or co.db_id is None:
                     raise ToolError(
-                        f"no com-object {ref_id!r} that can be linked on device "
+                        f"no com-object {item.com_object_ref_id!r} that can be linked on device "
                         f"{device.node_id}; call project_list_com_objects for valid ref_ids"
                     )
                 chosen.append(ChosenObject(co.db_id, item.role))
-                refs[co.db_id] = {
-                    "node_id": device.node_id,
-                    "com_object_ref_id": ref_id,
-                }
-                # This reads the device's parameters, which the name may depend on.
-                hidden = com_object_hidden(device, ref_id)
-                shown[co.db_id] = {"name": com_object_display_name(co)}
-                if hidden:
-                    shown[co.db_id]["hidden"] = True
             found = project.preview_function(
-                function_type,
-                chosen,
-                space_id=space_id,
-                group_range_id=group.node.id,
-                name=name,
-                state_name=state_name,
+                FunctionRequest(
+                    function_type,
+                    name,
+                    tuple(chosen),
+                    space_id,
+                    group.node.id,
+                    state_name,
+                    tuple(use.items()),
+                )
             )
             if found is None:
                 raise ToolError("the project is still loading or has closed")
-
-            def address_ref(ga_id: int) -> dict[str, Any]:
-                ga = project.get_group_address(ga_id)
-                return {
-                    "group_address_id": ga_id,
-                    "address": ga.address if ga else None,
-                    "name": ga.name if ga else None,
-                }
-
-            by_role = {a.role: a for a in found.addresses}
-            return {
-                "function_type": found.function_type,
-                "name": found.name,
-                "space_id": found.space_id,
-                "space_name": found.space_name,
-                "group_range_id": found.group_range_id,
-                "can_apply": found.can_apply,
-                "objects": [
-                    {
-                        **refs[o.com_object_id],
-                        **shown[o.com_object_id],
-                        "role": o.role,
-                        "reason": o.reason,
-                    }
-                    for o in found.objects
-                ],
-                "group_addresses": [
-                    {
-                        "role": a.role,
-                        "origin": a.origin,
-                        "group_address_id": a.group_address_id,
-                        "address": a.text or None,
-                        "name": a.name,
-                        "datapoint_type": a.datapoint_type,
-                        "sets_datapoint_type": a.sets_datapoint_type,
-                        **(
-                            {"candidates": [address_ref(i) for i in a.candidates]}
-                            if a.candidates
-                            else {}
-                        ),
-                    }
-                    for a in found.addresses
-                ],
-                "links": [
-                    {
-                        **refs[link.com_object_id],
-                        "role": link.role,
-                        "group_address_id": by_role[link.role].group_address_id,
-                        "group_address": by_role[link.role].text,
-                        "action": link.action,
-                        "is_sending": link.is_sending,
-                        **(
-                            {
-                                "replaces_sending_group_address_id": link.replaces_sending_group_address_id
-                            }
-                            if link.replaces_sending_group_address_id is not None
-                            else {}
-                        ),
-                    }
-                    for link in found.links
-                ],
-                "points": [
-                    {
-                        "code": p.code,
-                        "message": p.message,
-                        "blocking": p.blocking,
-                        "objects": [refs[i] for i in p.com_object_ids],
-                        "group_addresses": [
-                            address_ref(i) for i in p.group_address_ids
-                        ],
-                    }
-                    for p in found.points
-                ],
-            }
+            _group_address_choice(found, use)
+            result = _preview_dict(project, found)
+            if found.can_apply:
+                preview_id = uuid4().hex[:12]
+                previews[preview_id] = (project.download_generation, found)
+                while len(previews) > _KEPT_PREVIEWS:
+                    del previews[next(iter(previews))]
+                result["preview_id"] = preview_id
+            return result
 
         return ctx.run_locked(_preview)
+
+    @tool("write")
+    def project_apply_function_preview(preview_id: str) -> dict[str, Any]:
+        """Make the building function exactly as project_preview_function showed it: its new group
+        addresses, the links and the function, all in one undo step (project_undo) or nothing.
+        ``preview_id`` is the one that preview returned. When the project has changed since so
+        that the preview would show something else, nothing is made: preview it again and show the
+        user the new one. Refused as well when KNX Secure does not allow a link or a device on it
+        is being programmed. Returns {function_id, name, space_id, group_addresses [{role,
+        group_address_id, address, name}], links_added}, plus unsecured_group_address_ids as for
+        project_link_com_object and security_tables_too_small as for project_remove_device. Program
+        the devices to apply the links on the bus."""
+        require_project(ctx)
+
+        def _apply() -> dict[str, Any]:
+            generation, preview = previews.get(preview_id, (None, None))
+            if preview is None or generation != project.download_generation:
+                raise ToolError(
+                    f"no preview {preview_id!r} of this project; call project_preview_function"
+                )
+            with (
+                project.noticing_unsecured() as unsecured,
+                project.noticing_outgrown() as outgrown,
+            ):
+                try:
+                    function_id = project.apply_function_preview(preview)
+                except FunctionPreviewOutdated as exc:
+                    raise ToolError(
+                        "the project has changed since the preview was made; call "
+                        "project_preview_function again and show the user the new preview"
+                    ) from exc
+            del previews[preview_id]
+            function = project.find_function(function_id)
+            assert function is not None
+            return {
+                "function_id": function_id,
+                "name": function.name,
+                "space_id": preview.request.space_id,
+                "group_addresses": [
+                    {
+                        "role": ref.role,
+                        "group_address_id": ref.group_address_id,
+                        "address": ref.text,
+                        "name": ref.name,
+                    }
+                    for ref in function.group_addresses
+                ],
+                "links_added": sum(link.action == "add" for link in preview.links),
+                **unsecured_ids(unsecured),
+                **outgrown_tables(outgrown),
+            }
+
+        return ctx.run_locked(_apply)
 
     # --- group ranges ---------------------------------------------------------
 
