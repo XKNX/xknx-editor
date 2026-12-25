@@ -110,7 +110,6 @@ def _labels(path: Path) -> Path:
     ("export", "extension"),
     [
         (_keyring, ".knxkeys"),
-        (_backup, ".xknx"),
         (_connections, ".xml"),
         (_health, ".csv"),
         (_monitor, ".xml"),
@@ -128,3 +127,24 @@ def test_an_export_replaces_no_file_the_dialog_did_not_ask_about(
     (tmp_path / f"Garage{extension}").unlink(missing_ok=True)
     assert export(tmp_path / "Haus") == tmp_path / "Haus"
     assert old.read_bytes() == b"old"
+
+
+@pytest.mark.parametrize(
+    ("typed", "expected"),
+    [
+        ("Garage", "Garage.xknx"),
+        ("Haus 2.1", "Haus 2.1.xknx"),
+        ("Neu.XKNX", "Neu.XKNX"),
+        # The dialog asked about replacing this one.
+        ("Haus 2.0.xknx", "Haus 2.0.xknx"),
+        # Not about these.
+        ("Haus 2.0", "Haus 2.0 (2).xknx"),
+        ("Haus", "Haus (3).xknx"),
+    ],
+)
+def test_an_exported_backup_is_a_project_file_and_replaces_none_unasked(
+    tmp_path: Path, typed: str, expected: str
+) -> None:
+    for name in ("Haus 2.0", "Haus", "Haus (2)"):
+        (tmp_path / f"{name}.xknx").write_bytes(b"old")
+    assert _backup(tmp_path / typed) == tmp_path / expected

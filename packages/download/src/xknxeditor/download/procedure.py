@@ -2239,9 +2239,10 @@ class LoadProcedureRunner:
         Inline data is written as it is; without it, the image (and captured) bytes within
         Size (see :meth:`_memory_write_runs`). A write in
         the user memory (``AddressSpace="User"``) takes the A_UserMemory services, one in a
-        coupler's filter table (``AddressSpace="LcFilter"``) the A_FilterTable services.
+        coupler's filter table (``AddressSpace="LcFilter"``) the services of
+        :meth:`.DeviceProgrammer.write_filter_table`.
         """
-        programmer = await self._memory_programmer()
+        programmer = await self._memory_programmer(user=_user_memory(control))
         runs = self._memory_write_runs(control)
         if runs is None:
             raise ImageError(
@@ -2444,9 +2445,19 @@ class LoadProcedureRunner:
             resources is not None and resources.feature(MaskFeature.VERIFY_MODE)
         )
 
-    async def _memory_programmer(self) -> DeviceProgrammer:
+    async def _memory_programmer(self, *, user: bool = False) -> DeviceProgrammer:
+        """The programmer for a memory write (``user``: in the user memory), with the verify
+        mode on where the device is to use it.
+
+        ETS leaves it off for a device that takes the extended memory services, as their
+        response already confirms each write. The user memory has no such service, and a
+        device that falls back to the standard ones gets it then (see
+        ``DeviceProgrammer.verify_mode_after_fallback``)."""
         programmer = await self._bus()
-        if self._uses_auto_verify():
+        programmer.verify_mode_after_fallback = self._uses_auto_verify()
+        if programmer.verify_mode_after_fallback and (
+            user or not programmer.extended_memory
+        ):
             await programmer.enable_memory_auto_verify()
         return programmer
 

@@ -456,7 +456,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ]
 
     def _configured() -> list[dict[str, str]]:
-        from editor_gui.plugins.connection.configured_ui import connection_label
+        from editor_gui.plugins.connection.controller import connection_label
 
         return [
             {"parameter": c.to_parameter(), "text": connection_label(c)}

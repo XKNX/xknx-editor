@@ -6123,6 +6123,9 @@ msgstr "Die Änderung wurde nicht gespeichert: Ein anderes Programm verwendet di
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Die Änderung wurde nicht gespeichert: Die Projektdatei {path} konnte nicht geschrieben werden. Prüfen Sie das Laufwerk und versuchen Sie es erneut oder speichern Sie das Projekt mit {save_as} an einem anderen Ort."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Die Projektdatei {path} ist nicht erreichbar. Schließen Sie das Laufwerk wieder an und öffnen Sie dann das Projekt erneut."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Die Änderung wurde nicht gespeichert: Ein anderer Editor hat das Projekt {path} geändert, seit es hier geöffnet wurde. Öffnen Sie das Projekt erneut, um mit dem aktuellen Stand weiterzuarbeiten."
 

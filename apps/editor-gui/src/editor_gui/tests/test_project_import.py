@@ -581,7 +581,8 @@ def test_an_existing_target_is_replaced_only_when_the_user_says_so(
 
 
 def test_the_original_file_is_not_replaced(app: _ImportApp, tmp_path: Path) -> None:
-    source = _archive(tmp_path)
+    # An archive with the extension of a project, else the project gets a name of its own.
+    source = _archive(tmp_path).rename(tmp_path / "archive.xknx")
     before = source.read_bytes()
     app.start(source, source)
     assert app.press(S.BTN_OVERWRITE)
@@ -590,6 +591,17 @@ def test_the_original_file_is_not_replaced(app: _ImportApp, tmp_path: Path) -> N
     assert "Choose another name." in told
     assert source.read_bytes() == before
     app.assert_nothing_changed()
+
+
+def test_the_name_of_the_original_file_gets_the_extension_of_a_project(
+    app: _ImportApp, tmp_path: Path
+) -> None:
+    source = _archive(tmp_path)
+    before = source.read_bytes()
+    app.start(source, source)
+    app.wait()
+    assert app._project_service.path == tmp_path / f"{source.name}.xknx"
+    assert source.read_bytes() == before
 
 
 def test_a_folder_in_the_place_of_the_target(app: _ImportApp, tmp_path: Path) -> None:

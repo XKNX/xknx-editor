@@ -2043,6 +2043,9 @@ msgstr "Projekt se samodejno shrani ob vsaki spremembi"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekta ni bilo mogoče shraniti kot {path}: {error}. Še vedno je odprt na prejšnjem mestu."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Projekta ni bilo mogoče ustvariti kot {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ni shranjeno kot {path}: projekt je bil medtem zaprt ali pa je bil odprt drug."
 
