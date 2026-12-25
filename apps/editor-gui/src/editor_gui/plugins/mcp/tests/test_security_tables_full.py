@@ -26,7 +26,7 @@ from editor_gui.plugins.project.tests.test_sending_address import (
 )
 from xknxeditor.prod.application import pin_program
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 _FULL = r"The security tables of 1\.1\.\d+ .* (cannot hold this link|have no room)"
 
@@ -44,7 +44,6 @@ def _server(tmp_path: Path, proj: ProjectService) -> Any:
     ctx = _build_ctx(folder)
     ctx.api.project = proj
     ctx.api.catalog = proj._catalog  # pyright: ignore[reportPrivateUsage]
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     return build_server(ctx)
 
 

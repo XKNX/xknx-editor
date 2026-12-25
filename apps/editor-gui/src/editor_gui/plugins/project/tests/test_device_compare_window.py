@@ -71,15 +71,11 @@ class _Bench:
     ctx: McpContext
     a: int
     b: int
+    panel: DeviceComparePanel
 
     @property
     def proj(self) -> ProjectService:
         return self.ctx.api.project
-
-    @property
-    def panel(self) -> DeviceComparePanel:
-        assert self.ctx.project_plugin is not None
-        return self.ctx.project_plugin._compare_panel  # pyright: ignore[reportPrivateUsage]
 
     def device(self, node: int) -> Any:
         device = self.proj.find_device_by_node_id(node)
@@ -130,13 +126,13 @@ def bench(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Bench]:
     )
     assert first is not None
     (second,) = project.clone_device(first)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     context = imgui.create_context()
     io = imgui.get_io()
     io.set_ini_filename("")
     io.display_size = imgui.ImVec2(1000, 800)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
-    yield _Bench(ctx, first, second)
+    yield _Bench(ctx, first, second, plugin._compare_panel)  # pyright: ignore[reportPrivateUsage]
     imgui.destroy_context(context)
     project.close()
 

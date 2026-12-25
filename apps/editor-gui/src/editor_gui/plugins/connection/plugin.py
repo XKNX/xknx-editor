@@ -5,15 +5,10 @@ from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
-from xknx.exceptions import (
-    CommunicationError,
-    ConfirmationError,
-    CouldNotParseAddress,
-)
+from xknx.exceptions import ConfirmationError
 from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 from xknx.knxip.knxip_enum import KNXMedium
-from xknx.telegram import IndividualAddress
 
 from editor_gui import host
 from editor_gui.color import color_u32
@@ -48,10 +43,7 @@ from editor_gui.plugins.connection.discovery import (
 )
 from editor_gui.plugins.connection.ip_server import (
     IpServerSettings,
-    OpenTunnel,
     parse_tunnel_addresses,
-    suggest_tunnel_addresses,
-    valid_port,
 )
 from editor_gui.plugins.connection.local_network import local_network_hint
 from editor_gui.plugins.connection.service import (
@@ -66,12 +58,10 @@ from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.session import default_transport as default_transport
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
-    ObservableUSBInterfaceThreaded,
     UsbTarget,
     emi_type_name,
     mask_version_text,
     medium_name,
-    parse_rf_domain_address,
     rf_domain_address_text,
     supported_emi_type_names,
     usb_device_name,
@@ -217,22 +207,12 @@ class ConnectionPlugin(ConnectionSession):
         super().__init__(api)
         api.connection.set_logger(Logger(api.log, "connection"))
 
-        # The USB Interface dialog, its address field and the result of the last check.
+        # The USB Interface dialog and its address fields.
         self._usb_interface_open = False
         self._usb_interface_shown = False
         self._usb_address_text = ""
-        self._usb_address_checking = False
-        self._usb_address_error: str | None = None
-        self._usb_address_free: tuple[str, bool] | None = None
-        # The same for the domain address of a KNX RF interface (set_usb_interface_domain_address).
         self._usb_domain_text = ""
-        self._usb_domain_error: str | None = None
-        # Local device access (Settings > Connection, the Gateway menu, the USB Interface
-        # dialog): a USB connection reaches the interface's own device through its cEMI
-        # Transport Layer instead of the bus; whether the dialog switches it, and why it failed.
-        self._usb_local_error: str | None = None
         # KNXnet/IP server fields in the USB Interface dialog until applied.
-        self._ip_busy = False
         self._ip_port_text = ""
         self._ip_addresses_text = ""
         self._ip_name_text = ""
@@ -394,239 +374,6 @@ class ConnectionPlugin(ConnectionSession):
 
         return operation_status(queue, self._api.connection)
 
-    def _refuse_during_operation(self) -> None:
-        """Raise ``ValueError`` with the reason while closing the connection would cut a bus
-        operation off."""
-        operation = self.operation_on_connection
-        if operation is not None:
-            raise ValueError(S.OPERATION_ON_CONNECTION.format(operation=operation))
-
-    @property
-    def usb_address_busy(self) -> bool:
-        """Whether the connected USB interface's individual address is being set."""
-        return self.controller.usb_address_busy
-
-    def set_usb_interface_address(self, text: str) -> Future[None]:
-        """Set the individual address of the connected KNX USB interface to ``text``: the
-        connection is opened again and sets it on the interface, which keeps it. Nothing is written
-        when the interface has that address already. Raises ``ValueError`` with the reason when it
-        can't start, also while a bus operation uses the connection; the future fails with the
-        reason when the address could not be set, and the interface is then connected again as it
-        is."""
-        return self._start_usb_address_write(text, self._refuse_during_operation)
-
-    def _start_usb_address_write(
-        self, text: str, check: Callable[[], None] = lambda: None
-    ) -> Future[None]:
-        """``set_usb_interface_address``, also as the bus operation that downloads the address to
-        the interface's own device; ``check`` may refuse to open the connection again."""
-        address = _parse_individual_address(text)
-        # the interface refuses these as well, but only after the connection was opened again
-        if not address.is_device:
-            raise ValueError(S.USB_ADDRESS_COUPLER.format(address=address))
-        if address.raw == 0xFFFF:
-            raise ValueError(S.USB_ADDRESS_DEFAULT.format(address=address))
-        if not self.connected or self._usb_target is None:
-            raise ValueError(S.USB_NOT_CONNECTED_HERE)
-        if self._usb_address_busy or self._usb_address_checking:
-            raise ValueError(S.USB_ADDRESS_BUSY)
-        if self._usb_domain_busy:
-            raise ValueError(S.USB_DOMAIN_ADDRESS_BUSY)
-        if self._usb_local_busy:
-            raise ValueError(S.USB_LOCAL_DEVICE_BUSY)
-        self._usb_address_error = None
-        self._usb_address_free = None
-        info = self.usb_info
-        if info is not None and info.individual_address == address:
-            unchanged: Future[None] = Future()
-            unchanged.set_result(None)
-            return unchanged
-        check()
-        self._usb_address_busy = True
-        return asyncio.run_coroutine_threadsafe(
-            self._write_usb_address(self._session, address), self._ensure_async_loop()
-        )
-
-    async def _write_usb_address(
-        self, session: int, address: IndividualAddress
-    ) -> None:
-        """Open the USB connection again with ``address`` set on the interface (see
-        ``_usb_address_to_set``); when that fails, open it again without."""
-        try:
-            self._usb_address_write = address
-            error = await self._reopen_usb_writing(session)
-            if error is None:
-                self._log.info(
-                    "USB interface individual address set", address=str(address)
-                )
-                return
-            self._usb_address_error = S.USB_ADDRESS_FAILED.format(error=error)
-            raise ConnectionError(self._usb_address_error)
-        finally:
-            self._usb_address_write = None
-            self._usb_address_busy = False
-
-    async def _reopen_usb_writing(self, session: int) -> str | None:
-        """Open the USB connection again, writing the individual address ``_usb_address_write``
-        holds on connect; ``None`` when it is connected, else the reason it is not, and then it is
-        opened again as the interface is, without writing."""
-        await self._disconnect_async(reopen=True)
-        self._api.connection.dispatch_link_state(False)
-        self._state = ConnectionState.CONNECTING
-        self._error_message = None
-        try:
-            await self._connect_async(reopen=True)
-        finally:
-            self._usb_address_write = None
-        if self.connected:
-            return None
-        if session == self._session:
-            self._run_async(self._reopen(session))
-        return self._error_message or ""
-
-    def set_usb_local_device(self, local_device: bool) -> Future[None]:
-        """Choose local device access for USB connections (kept as the setting is). While a USB
-        interface is connected the connection is opened again that way; when that fails, it is
-        opened again as it was, the choice unchanged, and the future fails with the reason.
-        Raises ``ValueError`` with the reason when it can't start."""
-        if (
-            self._usb_address_busy
-            or self._usb_address_checking
-            or self._usb_domain_busy
-            or self._usb_local_busy
-        ):
-            raise ValueError(S.USB_LOCAL_DEVICE_BUSY)
-        self._usb_local_error = None
-        info = self.usb_info
-        if (
-            not self.connected
-            or self._usb_target is None
-            or (info is not None and info.transport_layer == local_device)
-        ):
-            if local_device != self._usb_local_device:
-                self._usb_local_device = local_device
-                self._save_current_settings()
-            unchanged: Future[None] = Future()
-            unchanged.set_result(None)
-            return unchanged
-        self._refuse_during_operation()
-        self._usb_local_busy = True
-        return asyncio.run_coroutine_threadsafe(
-            self._switch_usb_local_device(
-                self._session, local_device, self._stopping_identification()
-            ),
-            self._ensure_async_loop(),
-        )
-
-    async def _switch_usb_local_device(
-        self,
-        session: int,
-        local_device: bool,
-        stopping: Coroutine[Any, Any, None] | None = None,
-    ) -> None:
-        """Open the USB connection again with local device access on or off, after ``stopping``;
-        when that fails, open it again as it was."""
-        previous = self._usb_local_device
-        try:
-            if not await self._still_open_after(stopping, session):
-                # Closed meanwhile: the choice counts for the next connection.
-                self._usb_local_device = local_device
-                self._save_current_settings()
-                return
-            self._usb_local_device = local_device
-            error = await self._reopen_usb_writing(session)
-            if error is None:
-                self._save_current_settings()
-                self._log.info("local device access", on=local_device)
-                return
-            # the reopen started on the failure uses the choice as it was
-            self._usb_local_device = previous
-            self._usb_local_error = S.USB_LOCAL_DEVICE_FAILED.format(error=error)
-            raise ConnectionError(self._usb_local_error)
-        finally:
-            self._usb_local_busy = False
-
-    # --- the KNXnet/IP server ---------------------------------------------------
-
-    @property
-    def ip_server_settings(self) -> IpServerSettings:
-        """The settings of the KNXnet/IP server, as kept."""
-        return self._ip_settings
-
-    @property
-    def ip_server_running(self) -> bool:
-        return self._ip_server.running
-
-    @property
-    def ip_server_port(self) -> int | None:
-        """The port the KNXnet/IP server listens on while it runs."""
-        return self._ip_server.port
-
-    @property
-    def ip_server_error(self) -> str | None:
-        """Why the KNXnet/IP server, turned on, does not run (None: it does, or it is off)."""
-        return self._ip_server.error if self._ip_settings.enabled else None
-
-    @property
-    def ip_server_busy(self) -> bool:
-        """Whether the KNXnet/IP server is being started or stopped for new settings."""
-        return self._ip_busy
-
-    def ip_server_tunnels(self) -> list[OpenTunnel]:
-        """The open tunnels of the KNXnet/IP server."""
-        return self._ip_server.tunnels()
-
-    def suggest_ip_server_addresses(self) -> list[str]:
-        """Free addresses of the interface's line for the tunnels (none while its individual
-        address is unknown)."""
-        return suggest_tunnel_addresses(
-            self._interface_address(), self._project_device_at
-        )
-
-    def configure_ip_server(self, settings: IpServerSettings) -> Future[None]:
-        """Keep ``settings`` of the KNXnet/IP server (checked when it is turned on) and, while
-        connected, start it again with them or stop it. Raises ``ValueError`` with the reason
-        when they can't be used; the future fails with the reason when it does not start."""
-        if self._ip_busy:
-            raise ValueError(S.IP_SERVER_BUSY)
-        if settings.enabled:
-            self.check_ip_server_settings(settings)
-        elif not valid_port(settings.port):
-            raise ValueError(S.IP_SERVER_PORT_INVALID.format(port=settings.port))
-        changed = settings != self._ip_settings
-        self._ip_settings = settings
-        if changed:
-            self._save_current_settings()
-            self._log.info(
-                "KNXnet/IP server settings",
-                enabled=settings.enabled,
-                port=settings.port,
-                listen=settings.listen,
-                discovery=settings.discovery,
-                tcp=settings.tcp,
-                tunnel_addresses=" ".join(settings.tunnel_addresses),
-            )
-        if not self.connected or (
-            not changed and settings.enabled == self._ip_server.running
-        ):
-            done: Future[None] = Future()
-            done.set_result(None)
-            return done
-        self._ip_busy = True
-        return asyncio.run_coroutine_threadsafe(
-            self._restart_ip_server(), self._ensure_async_loop()
-        )
-
-    async def _restart_ip_server(self) -> None:
-        """Start the KNXnet/IP server again with its settings, or stop it when it is off."""
-        try:
-            await self._ip_server.stop()
-            await self._start_ip_server(asked_for=True)
-            if self._ip_settings.enabled and not self._ip_server.running:
-                raise ConnectionError(self._ip_server.error or "")
-        finally:
-            self._ip_busy = False
-
     def ip_server_status_text(self) -> str | None:
         """The KNXnet/IP server as the status bar and the Gateway menu show it while it runs."""
         port = self._ip_server.port
@@ -634,102 +381,6 @@ class ConnectionPlugin(ConnectionSession):
             return None
         count = len(self._ip_server.tunnels())
         return S.IP_SERVER_RUNNING(count).format(port=port, count=count)
-
-    @property
-    def usb_domain_address_busy(self) -> bool:
-        """Whether the connected USB interface's domain address is being set."""
-        return self.controller.usb_domain_address_busy
-
-    def set_usb_interface_domain_address(self, text: str) -> Future[None]:
-        """Set the domain address of the connected KNX RF USB interface to ``text`` (as lines show
-        it, ``0001:23456789``) on the open connection; the interface keeps it, and it applies at
-        once. Nothing is written when the interface has that address already. Raises
-        ``ValueError`` with the reason when it can't start; the future fails with the reason when
-        the address could not be set."""
-        try:
-            domain_address = parse_rf_domain_address(text)
-        except ValueError:
-            raise ValueError(
-                S.USB_DOMAIN_ADDRESS_INVALID.format(address=text.strip())
-            ) from None
-        info = self.usb_info
-        if not self.connected or self._usb_target is None or info is None:
-            raise ValueError(S.USB_NOT_CONNECTED_HERE)
-        if info.medium is not KNXMedium.RF:
-            raise ValueError(S.USB_NOT_RF)
-        if self._usb_address_busy or self._usb_address_checking:
-            raise ValueError(S.USB_ADDRESS_BUSY)
-        if self._usb_domain_busy:
-            raise ValueError(S.USB_DOMAIN_ADDRESS_BUSY)
-        if self._usb_local_busy:
-            raise ValueError(S.USB_LOCAL_DEVICE_BUSY)
-        self._usb_domain_error = None
-        if info.rf_domain_address == domain_address:
-            unchanged: Future[None] = Future()
-            unchanged.set_result(None)
-            return unchanged
-        self._usb_domain_busy = True
-        return asyncio.run_coroutine_threadsafe(
-            self._write_usb_domain_address(domain_address), self._ensure_async_loop()
-        )
-
-    async def _write_usb_domain_address(self, domain_address: bytes) -> None:
-        """Write ``domain_address`` to the connected interface; the reason it could not be set is
-        kept for the dialog."""
-        try:
-            interface = self._interface
-            try:
-                if not isinstance(interface, ObservableUSBInterfaceThreaded):
-                    raise CommunicationError(S.USB_NOT_CONNECTED_HERE)
-                await interface.set_rf_domain_address(domain_address)
-            except CommunicationError as err:
-                self._usb_domain_error = S.USB_DOMAIN_ADDRESS_FAILED.format(error=err)
-                raise ConnectionError(self._usb_domain_error) from err
-            self._log.info(
-                "USB interface domain address set",
-                domain_address=rf_domain_address_text(domain_address),
-            )
-        finally:
-            self._usb_domain_busy = False
-
-    def check_usb_interface_address(self, text: str) -> Future[Any]:
-        """Check whether a device on the bus answers at the individual address ``text`` (the
-        "Address Free?" button), over the open connection; the future's result is whether one
-        does. Raises ``ValueError`` with the reason when it can't start."""
-        address = _parse_individual_address(text)
-        if self._usb_address_busy or self._usb_address_checking:
-            raise ValueError(S.USB_ADDRESS_BUSY)
-        if self._usb_local_busy:
-            raise ValueError(S.USB_LOCAL_DEVICE_BUSY)
-        if reason := self._api.connection.local_device_refusal(str(address)):
-            raise ValueError(reason)
-        future = self._api.connection.individual_address_occupied(str(address))
-        if future is None:
-            raise ValueError(S.USB_NOT_CONNECTED_HERE)
-        self._usb_address_checking = True
-        self._usb_address_error = None
-        self._usb_address_free = None
-
-        def checked(done: Future[Any]) -> None:
-            self._usb_address_checking = False
-            try:
-                occupied = bool(done.result())
-            except Exception as err:
-                self._log.warning(
-                    "individual address check failed",
-                    address=str(address),
-                    error=str(err),
-                    shown=SHOWN_IN_WINDOW,
-                )
-                self._usb_address_error = S.USB_ADDRESS_CHECK_FAILED.format(error=err)
-                return
-            self._log.info(
-                "individual address checked", address=str(address), used=occupied
-            )
-            self._usb_address_free = (str(address), not occupied)
-
-        future.add_done_callback(checked)
-        return future
 
     @property
     def shown_target(self) -> str:
@@ -2182,15 +1833,6 @@ class ConnectionPlugin(ConnectionSession):
 
     def on_unload(self) -> None:
         self.shutdown()
-
-
-def _parse_individual_address(text: str) -> IndividualAddress:
-    """``text`` as an individual address (area.line.device). Raises ``ValueError`` with the
-    message shown when it is none."""
-    try:
-        return IndividualAddress(text.strip())
-    except CouldNotParseAddress:
-        raise ValueError(S.USB_ADDRESS_INVALID.format(address=text.strip())) from None
 
 
 def _parses(item: str) -> bool:

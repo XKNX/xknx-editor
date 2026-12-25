@@ -8,7 +8,7 @@ from editor_gui.plugins.project.tests.test_powertool import assert_current_blob,
 from editor_gui.plugins.project.tests.test_powertool_family import CASES, family_project
 from xknxeditor.vendor.powertool import BLOB_NAME
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 
 @pytest.mark.parametrize(("case", "profile"), CASES)
@@ -19,7 +19,6 @@ async def test_family_mcp_edit_export_and_atomic_batch(
     project, node_id = family_project(
         tmp_path, monkeypatch, case, profile, ctx.api.project
     )
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     original = project.device_binary_data(current(project, node_id), "PT2EtsPlugin")
     async with Client(build_server(ctx)) as client:
         capabilities = await _data(

@@ -70,8 +70,7 @@ class _Window:
     def __init__(self, ctx: McpContext, monkeypatch: pytest.MonkeyPatch) -> None:
         self.ctx = ctx
         self.proj: ProjectService = ctx.api.project
-        assert ctx.project_plugin is not None
-        self.plugin = ctx.project_plugin
+        self.plugin = _build_project_plugin(ctx.api)
         self.panel = self.plugin._tools_panel  # pyright: ignore[reportPrivateUsage]
         self.tab = self.panel._copy_tab  # pyright: ignore[reportPrivateUsage]
         self._places: dict[str, imgui.ImVec2] = {}
@@ -188,7 +187,6 @@ def window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Window]
     for co, address in zip(objects, ("1/1/10", "1/2/20"), strict=False):
         ga = project.create_group_address(address, f"Light {address}")
         project.link_com_object_to_ga(co.db_id, ga, is_sending=True)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     context = imgui.create_context()
     io = imgui.get_io()
     io.set_ini_filename("")

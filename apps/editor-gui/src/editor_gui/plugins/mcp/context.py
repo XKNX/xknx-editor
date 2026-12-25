@@ -40,13 +40,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.connection.controller import (
         ConnectionController,
     )
-    from editor_gui.plugins.connection.plugin import ConnectionPlugin
     from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.connection.session import ConnectionSession
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.monitor.service import MonitorService
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.recover.service import RecoverService
     from editor_gui.settings_model import SettingsModel
@@ -149,6 +146,10 @@ class ProjectBusyError(ToolError):
     """Project I/O prevented a request from starting."""
 
 
+class StaleProjectError(ToolError):
+    """The project changed after the client read it."""
+
+
 @dataclass
 class McpContext:
     """The live GUI services the MCP tools drive, plus the main-thread marshaller."""
@@ -157,13 +158,10 @@ class McpContext:
     run_on_ui: Callable[
         ..., Any
     ]  # run_on_ui(fn: Callable[[], T], *, timeout: float = ...) -> T
-    connection_plugin: ConnectionPlugin | None
+    live_connection: ConnectionController | None
     monitor: MonitorService
     keyring: KeyringService
     log: Logger
-    # The project plugin, for button presses;
-    # None where no GUI runs them (tests).
-    project_plugin: ProjectPlugin | None = None
     # The backups of the open project; None where no GUI runs them (tests).
     backups: BackupService | None = None
     # The program's settings, when supplied by the host.
@@ -175,33 +173,51 @@ class McpContext:
     # How clients discover tools: "all", "search" or "catalog" (the setting Tool Discovery).
     tool_discovery: Callable[[], str] = _all_tools
 
-    # In-memory connection state for tests without a connection plugin.
-    connection_session: ConnectionSession | None = None
-
     @property
     def connection(self) -> ConnectionController:
         """The live controller, or an in-memory session when running without a panel."""
-        if self.connection_plugin is not None:
-            return self.connection_plugin.controller
-        if self.connection_session is None:
-            from editor_gui.plugins.connection.session import ConnectionSession
+        if self.live_connection is None:
+            return self._offline_connection
+        return self.live_connection
 
-            try:
-                loop = asyncio.get_running_loop()
-            except RuntimeError:
-                loop = None
-            self.connection_session = ConnectionSession(self.api, loop=loop)
-        return self.connection_session.controller
+    @functools.cached_property
+    def _offline_connection(self) -> ConnectionController:
+        from editor_gui.plugins.connection.session import ConnectionSession
+
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        return ConnectionSession(self.api, loop=loop).controller
 
     def require_live_connection(self) -> ConnectionController:
         """Only the editor owns and shuts down the KNX-Async loop."""
-        return self.require_connection_plugin().controller
-
-    def require_connection_plugin(self) -> ConnectionPlugin:
-        """Return the plugin for operations that need a live editor connection."""
-        if self.connection_plugin is None:
+        if self.live_connection is None:
             raise ToolError("Opening or changing a live connection requires the editor")
-        return self.connection_plugin
+        return self.live_connection
+
+    def run_project_edit(
+        self,
+        edit: Callable[[], dict[str, Any]],
+        expected_project_revision: str | None,
+        *,
+        timeout: float = 30.0,
+    ) -> dict[str, Any]:
+        """Check the client's revision, edit and read the resulting revision under one lock."""
+        project = self.api.project
+
+        def _edit() -> dict[str, Any]:
+            if (
+                expected_project_revision is not None
+                and expected_project_revision != project.project_revision
+            ):
+                raise StaleProjectError(
+                    "The project changed since you read it. Read it again, then retry."
+                )
+            result = edit()
+            return {**result, "project_revision": project.project_revision}
+
+        return self.run_locked(_edit, timeout=timeout)
 
     def run_locked(self, fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         """Run ``fn`` on the UI thread while holding the shared project/catalog lock non-blocking.

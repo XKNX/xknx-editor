@@ -1074,6 +1074,5 @@ def test_project_plugin_wires_the_operations_service(tmp_path: Path) -> None:
     api = _build_ctx(tmp_path).api
     operations = api.operations = OperationsService(api)
     plugin = ProjectPlugin(api)
-    assert operations.running_script == plugin._button_runner.running_on  # pyright: ignore[reportPrivateUsage]
     assert operations.ask_certificate == plugin._ask_certificate  # pyright: ignore[reportPrivateUsage]
     assert operations.on_eval_done == plugin._on_eval_done  # pyright: ignore[reportPrivateUsage]

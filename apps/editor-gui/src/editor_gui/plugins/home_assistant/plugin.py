@@ -14,7 +14,7 @@ from imgui_bundle import imgui
 
 from editor_gui import host
 from editor_gui.local_time import date_text, iso_date_text, parse_stamp, stamp_text
-from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.base import PanelDefinition, PluginAPI
 from editor_gui.plugins.home_assistant.areas import AreaRow, AreaState
 from editor_gui.plugins.home_assistant.service import (
     HISTORY_HOURS,
@@ -23,7 +23,7 @@ from editor_gui.plugins.home_assistant.service import (
     LinkState,
 )
 from editor_gui.plugins.home_assistant.strings import S
-from editor_gui.plugins.home_assistant.telegrams import link_info, telegram_frame
+from editor_gui.runtime.wiring import build_home_assistant
 from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
@@ -40,13 +40,10 @@ from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.proj.core.addressing import format_ga
 
 if TYPE_CHECKING:
-    from editor_gui.plugins.monitor.service import MonitorService
     from editor_gui.plugins.project.service import (
         BusInterfaceInfo,
-        ProjectService,
         SuggestedGroupAddresses,
     )
-    from editor_gui.web.host_link import HostLink
 
 # The Home Assistant page of the Settings window.
 SETTINGS_PAGE = "home_assistant"
@@ -56,36 +53,16 @@ def _question_title() -> str:
     return f"{S.QUESTION_TITLE}###home_assistant_question"
 
 
-def _host_link() -> HostLink | None:
-    from editor_gui import web
-
-    hub = web.active_hub
-    return hub.host_link if hub is not None else None
-
-
 class HomeAssistantPlugin:
     name = "home_assistant"
 
     def __init__(
         self,
         api: PluginAPI,
-        project: ProjectService,
-        monitor: MonitorService | None = None,
+        service: HomeAssistantService | None = None,
     ) -> None:
-        """``monitor``: the Group Monitor and latest values Home Assistant's telegrams go to."""
         self._api = api
-        self._service = HomeAssistantService(project, _host_link)
-        project.subscribe("closing", self._service.cancel_build)
-        self._service.set_logger(Logger(api.log, "home_assistant"))
-        self._monitor = monitor
-        self._service.on_telegram = self._take_telegram
-        self._service.on_history = self._take_history
-        if monitor is not None:
-            # Without a connection of its own the editor sends over Home Assistant's.
-            monitor.send_elsewhere = self._service.send_group
-            monitor.elsewhere_available = lambda: (
-                self.active and self._service.can_send_group
-            )
+        self._service = service or build_home_assistant(api)
         # Connects the editor's own connection like Home Assistant's: (transport, address).
         # Set by the app.
         self.connect_like: Callable[[str, str], None] | None = None
@@ -120,16 +97,9 @@ class HomeAssistantPlugin:
         # The keys dialog waits for the answer to the keys it sent, and Home Assistant took them.
         self._keys_sent = False
         self._keys_taken = False
-        self._project = project
+        self._project = api.project
         # Opens a page of the Settings window (set by the app).
         self.open_settings: Callable[[str], None] | None = None
-
-    def _take_telegram(self, telegram: dict[str, Any], log: bool) -> None:
-        frame = telegram_frame(telegram)
-        if frame is not None and self._monitor is not None:
-            raw, when = frame
-            link = link_info(self._service.connection)
-            self._monitor.on_foreign_cemi(raw, when, link, log=log)
 
     def _tell(self, text: str) -> None:
         if self._api.notify is not None:
@@ -147,14 +117,6 @@ class HomeAssistantPlugin:
         self._areas_chosen.clear()
         if self._api.notify is not None:
             self._api.notify(S.AREAS_APPLIED.format(count=changed))
-
-    def _take_history(self, telegrams: list[dict[str, Any]]) -> None:
-        if self._monitor is None:
-            return
-        frames = [frame for t in telegrams if (frame := telegram_frame(t)) is not None]
-        count = self._monitor.load_foreign(frames, link_info(self._service.connection))
-        if self._api.notify is not None:
-            self._api.notify(S.HISTORY_LOADED(count).format(count=count))
 
     @property
     def service(self) -> HomeAssistantService:
@@ -180,11 +142,6 @@ class HomeAssistantPlugin:
 
     def on_unload(self) -> None:
         self._service.cancel_build()
-
-    def poll(self) -> None:
-        """Each frame: the integration's messages, and a changed project sent."""
-        if self.active:
-            self._service.poll()
 
     # --- UI ---
 

@@ -52,8 +52,8 @@ def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
         ConfiguredConnection("Other", _IP, 3700),
     )
     ctx.api.connection.link_info = LinkInfo("Open", _IP, 3671, "IpTunneling", "Udp")
-    ctx.connection_plugin = conn
-    return ctx
+    ctx.live_connection = conn.controller
+    return SimpleNamespace(ctx=ctx, conn=conn)
 
 
 @pytest.mark.parametrize(
@@ -68,11 +68,11 @@ def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
 async def test_repeat_connect_keeps_the_open_interface(
     editor: Any, tool: str, args: dict[str, Any]
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     if tool == "connection_connect_usb":
         conn._usb_target = UsbTarget.of(_DEVICE)
-        editor.api.connection.link_info = LinkInfo("USB", "", 0, "Usb")
-    async with Client(build_server(editor)) as client:
+        editor.ctx.api.connection.link_info = LinkInfo("USB", "", 0, "Usb")
+    async with Client(build_server(editor.ctx)) as client:
         assert await _data(client, tool, **args) == _CONNECTED
         if tool == "connection_connect_usb":
             assert await _data(client, tool) == _CONNECTED
@@ -93,8 +93,8 @@ async def test_repeat_connect_keeps_the_open_interface(
 async def test_connect_refuses_a_different_target(
     editor: Any, tool: str, args: dict[str, Any]
 ) -> None:
-    conn = editor.connection_plugin
-    async with Client(build_server(editor)) as client:
+    conn = editor.conn
+    async with Client(build_server(editor.ctx)) as client:
         if tool == "connection_connect":
             await _data(client, "connection_configure", controller_ip=_OTHER)
         if args.get("ip") == _IP:
@@ -103,7 +103,7 @@ async def test_connect_refuses_a_different_target(
             await client.call_tool(tool, args)
         if tool == "connection_connect_usb":
             conn._usb_target = UsbTarget.of(_DEVICE)
-            editor.api.connection.link_info = LinkInfo("USB", "", 0, "Usb")
+            editor.ctx.api.connection.link_info = LinkInfo("USB", "", 0, "Usb")
             with pytest.raises(ToolError, match="connection_disconnect"):
                 await client.call_tool(tool, {"serial_number": "other"})
     assert conn._session == 0
@@ -116,7 +116,7 @@ def _finish_after_start(editor: Any, finish: Callable[[], None]) -> None:
             finish()
         return result
 
-    editor.run_on_ui = run_on_ui
+    editor.ctx.run_on_ui = run_on_ui
 
 
 @pytest.mark.parametrize(
@@ -137,18 +137,18 @@ async def test_connect_during_startup_or_disconnect(
     tool: str,
     args: dict[str, Any],
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._state = state
-    editor.api.connection.link_info = None
+    editor.ctx.api.connection.link_info = None
 
     def finish() -> None:
         if tool == "connection_connect_usb":
             conn._usb_target = UsbTarget.of(_DEVICE)
-        editor.api.connection.link_info = conn._link_info()
+        editor.ctx.api.connection.link_info = conn._link_info()
         conn._state = ConnectionState.CONNECTED
 
     _finish_after_start(editor, finish)
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         if state == ConnectionState.DISCONNECTING:
             with pytest.raises(
                 ToolError,
@@ -172,20 +172,20 @@ async def test_connect_during_startup_or_disconnect(
 async def test_startup_failure_different_gateway_or_timeout(
     editor: Any, outcome: ConnectionState, message: str
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._state = ConnectionState.CONNECTING
-    editor.api.connection.link_info = None
+    editor.ctx.api.connection.link_info = None
 
     def finish() -> None:
         if outcome == ConnectionState.CONNECTED:
-            editor.api.connection.link_info = LinkInfo(
+            editor.ctx.api.connection.link_info = LinkInfo(
                 "Other", _OTHER, 3671, "IpTunneling", "Udp"
             )
         conn._state = outcome
 
     _finish_after_start(editor, finish)
     timeout = 0 if outcome == ConnectionState.CONNECTING else 1
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         with pytest.raises(ToolError, match=message):
             await client.call_tool("connection_connect", {"timeout": timeout})
     assert conn.state == outcome
@@ -196,13 +196,13 @@ async def test_startup_failure_different_gateway_or_timeout(
 async def test_connect_after_configuring_a_different_link(
     editor: Any, active: str
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     if active == "usb":
         conn._usb_target = UsbTarget.of(_DEVICE)
     elif active == "routing":
         conn._connection_type = ConnectionType.ROUTING
-    link = editor.api.connection.link_info = conn._link_info()
-    async with Client(build_server(editor)) as client:
+    link = editor.ctx.api.connection.link_info = conn._link_info()
+    async with Client(build_server(editor.ctx)) as client:
         assert await _data(client, "connection_connect") == _CONNECTED
         await _data(
             client,
@@ -212,7 +212,7 @@ async def test_connect_after_configuring_a_different_link(
         )
         with pytest.raises(ToolError, match="disconnect first"):
             await client.call_tool("connection_connect", {})
-    assert editor.api.connection.link_info == link
+    assert editor.ctx.api.connection.link_info == link
     if active == "usb":
         assert conn.usb_target == UsbTarget.of(_DEVICE)
 
@@ -221,7 +221,7 @@ async def test_connect_after_configuring_a_different_link(
 async def test_gateway_refuses_a_different_transport(
     editor: Any, transport: str
 ) -> None:
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         assert (
             await _data(
                 client,
@@ -238,10 +238,10 @@ async def test_gateway_refuses_a_different_transport(
 
 
 async def test_routing_needs_a_known_gateway(editor: Any) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._connection_type = ConnectionType.ROUTING
-    editor.api.connection.link_info = conn._link_info()
-    async with Client(build_server(editor)) as client:
+    editor.ctx.api.connection.link_info = conn._link_info()
+    async with Client(build_server(editor.ctx)) as client:
         with pytest.raises(ToolError, match="disconnect first"):
             await client.call_tool("connection_connect_gateway", {"ip": _IP})
         conn._gateway_info = conn._gateways[0]
@@ -259,21 +259,21 @@ async def test_routing_needs_a_known_gateway(editor: Any) -> None:
 
 
 async def test_configured_connection_checks_the_protocol(editor: Any) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._configured = (ConfiguredConnection("TCP", _IP, protocol="Tcp"),)
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         with pytest.raises(ToolError, match="disconnect first"):
             await client.call_tool("connection_connect_configured", {"index": 0})
 
 
 async def test_auto_reuses_tcp_after_gateway_disappears_from_scan(editor: Any) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._gateways[0].supports_tunnelling_tcp = True
     conn._connection_type = conn.tunnel_type_of(conn.configured_connections[0])
-    editor.api.connection.link_info = conn._link_info()
-    assert editor.api.connection.link_info.protocol == "Tcp"
+    editor.ctx.api.connection.link_info = conn._link_info()
+    assert editor.ctx.api.connection.link_info.protocol == "Tcp"
     conn._gateways = []
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         assert (
             await _data(client, "connection_connect_configured", index=0) == _CONNECTED
         )
@@ -283,7 +283,7 @@ async def test_auto_reuses_tcp_after_gateway_disappears_from_scan(editor: Any) -
 async def test_configured_tunnel_reuses_secure_link_despite_stale_scan(
     editor: Any,
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._configured = (ConfiguredConnection("TCP", _IP, protocol="Tcp"),)
     conn._connection_type = ConnectionType.TUNNELING_TCP
     conn._config = ConnectionConfig(
@@ -292,9 +292,9 @@ async def test_configured_tunnel_reuses_secure_link_despite_stale_scan(
     conn._gateway_info = SimpleNamespace(
         name="Gateway", tunnelling_requires_secure=True
     )
-    editor.api.connection.link_info = conn._link_info()
+    editor.ctx.api.connection.link_info = conn._link_info()
     assert conn._gateways[0].tunnelling_requires_secure is False
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         assert (
             await _data(client, "connection_connect_configured", index=0) == _CONNECTED
         )
@@ -304,13 +304,13 @@ async def test_configured_tunnel_reuses_secure_link_despite_stale_scan(
 async def test_configure_replaces_saved_usb_while_disconnected(
     editor: Any,
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._state = ConnectionState.DISCONNECTED
-    editor.api.connection.link_info = None
+    editor.ctx.api.connection.link_info = None
     conn._usb_target = UsbTarget.of(_DEVICE)
     conn._save_current_settings()
     assert app_settings.load_settings("connection")["usb_interface"] is not None
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         result = await _data(client, "connection_configure", controller_ip=_OTHER)
     assert result["connection_type"] == "tunneling"
     assert conn.usb_target is None
@@ -337,11 +337,11 @@ async def test_configure_replaces_saved_usb_while_disconnected(
 async def test_connect_opens_the_configured_transport(
     editor: Any, args: dict[str, Any], connection_type: ConnectionType
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._state = ConnectionState.DISCONNECTED
     # Routing needs no gateway address.
     conn._controller_ip = ""
-    editor.api.connection.link_info = None
+    editor.ctx.api.connection.link_info = None
     opened: list[ConnectionType] = []
 
     def open_connection(coro: Any) -> None:
@@ -350,16 +350,16 @@ async def test_connect_opens_the_configured_transport(
         conn._state = ConnectionState.CONNECTED
 
     conn._run_async = open_connection
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         await _data(client, "connection_configure", **args)
         assert await _data(client, "connection_connect") == _CONNECTED
     assert opened == [connection_type]
 
 
 async def test_retry_and_disconnect_configured_connection(editor: Any) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._state = ConnectionState.DISCONNECTED
-    editor.api.connection.link_info = None
+    editor.ctx.api.connection.link_info = None
     attempts: list[str] = []
 
     def finish(coro: Any) -> None:
@@ -374,7 +374,7 @@ async def test_retry_and_disconnect_configured_connection(editor: Any) -> None:
         )
 
     conn._run_async = finish
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         with pytest.raises(ToolError, match="connect failed"):
             await client.call_tool("connection_connect_configured", {"name": "Other"})
         assert await _data(client, "connection_retry") == _CONNECTED
@@ -383,15 +383,15 @@ async def test_retry_and_disconnect_configured_connection(editor: Any) -> None:
     assert attempts == [f"{_IP}:3700"] * 2
 
 
-def test_connection_follows_the_plugin(editor: Any) -> None:
-    plugin = editor.connection_plugin
-    assert editor.connection is plugin.controller
-    editor.connection_plugin = None
-    session = editor.connection
+def test_connection_follows_the_live_controller(editor: Any) -> None:
+    plugin = editor.conn
+    assert editor.ctx.connection is plugin.controller
+    editor.ctx.live_connection = None
+    session = editor.ctx.connection
     assert session is not plugin.controller
-    assert editor.connection is session
-    editor.connection_plugin = plugin
-    assert editor.connection is plugin.controller
+    assert editor.ctx.connection is session
+    editor.ctx.live_connection = plugin.controller
+    assert editor.ctx.connection is plugin.controller
 
 
 def test_connect_without_a_window(

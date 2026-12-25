@@ -56,7 +56,6 @@ async def _devices(client: Client, tmp_path: Path, *addresses: str) -> list[int]
 def _setup(tmp_path: Path) -> tuple[Any, Any, ProjectPlugin, dict[int, Future[Any]]]:
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     started: dict[int, Future[Any]] = {}
 
     def start(item: QueueItem) -> Future[Any]:
@@ -469,7 +468,6 @@ async def test_the_refusal_of_an_address_reads_as_in_the_operations_panel(
     monkeypatch.setattr(strings, "_current_locale", "de")
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     # The queue the window shows, with its own texts; only the bus is replaced.
     queue = plugin.program_queue
     failed: Future[Any] = Future()
@@ -587,7 +585,6 @@ async def test_feedback_links_report_a_failed_operation(tmp_path: Path) -> None:
 
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     async with Client(build_server(ctx)) as client:
         assert "log" not in await _data(client, "feedback_links")
         (node_id,) = await _devices(client, tmp_path, "1.1.5")

@@ -21,7 +21,6 @@ class _Connected:
     """A connection to a gateway that offers TCP and UDP tunnelling."""
 
     def __init__(self) -> None:
-        self.controller = self
         self.state = ConnectionState.CONNECTED
         self.connected = True
         self.controller_ip = "192.168.1.10"
@@ -60,7 +59,7 @@ class _Connected:
 
 def _server(tmp_path: Path, conn: Any) -> Any:
     ctx = _build_ctx(tmp_path)
-    ctx.connection_plugin = conn
+    ctx.live_connection = conn
     ctx.api.connection.state = conn.state
     return build_server(ctx)
 

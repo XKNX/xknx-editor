@@ -12,7 +12,9 @@ from fastmcp import Client
 from xknx.knxip.knxip_enum import KNXMedium
 from xknx.telegram import IndividualAddress
 
+from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.ip_server import IpServerSettings, OpenTunnel
+from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_usb import (
@@ -38,10 +40,9 @@ _DEVICE = USBDeviceInfo(
 
 
 class _UsbConnection:
-    """A connection plugin with one KNX USB interface plugged in."""
+    """A controller with one KNX USB interface plugged in."""
 
     def __init__(self) -> None:
-        self.controller = self
         self.service = ConnectionService()
         self.connected = False
         self.controller_ip = "192.168.1.1"
@@ -89,7 +90,7 @@ class _UsbConnection:
 
 def _server(tmp_path: Path, conn: Any) -> Any:
     ctx = _build_ctx(tmp_path)
-    ctx.connection_plugin = conn
+    ctx.live_connection = conn
     ctx.api.connection = conn.service
     return build_server(ctx)
 
@@ -522,3 +523,50 @@ async def test_the_knxnet_ip_server(tmp_path: Path) -> None:
             "individual_address": "1.0.240",
         }
     ]
+
+
+async def test_usb_tools_share_the_editors_controller(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    ctx = _build_ctx(tmp_path)
+    plugin: Any = ConnectionPlugin(ctx.api)
+    ctx.live_connection = plugin.controller
+    plugin._usb_target = UsbTarget.of(_DEVICE)
+    plugin._usb_info = USBInterfaceInfo(
+        device=_DEVICE,
+        individual_address=IndividualAddress("1.0.2"),
+        max_apdu_length=55,
+        supported_emi_types=SupportedEMIType.CEMI,
+        bus_connected=True,
+        medium=KNXMedium.RF,
+        rf_domain_address=bytes.fromhex("00fa12345678"),
+    )
+    ctx.api.connection.state = ConnectionState.CONNECTED
+    occupied: Future[bool] = Future()
+    occupied.set_result(False)
+    monkeypatch.setattr(
+        ctx.api.connection, "individual_address_occupied", lambda _: occupied
+    )
+    async with Client(build_server(ctx)) as client:
+        # Applying the current addresses needs no hardware.
+        result = await _data(
+            client, "connection_set_usb_interface_address", individual_address="1.0.2"
+        )
+        assert result["usb_interface"]["individual_address"] == "1.0.2"
+        result = await _data(
+            client,
+            "connection_set_usb_interface_domain_address",
+            domain_address="00FA:12345678",
+        )
+        assert result["rf_domain_address"] == "00FA:12345678"
+        result = await _data(
+            client, "connection_check_individual_address", individual_address="1.0.3"
+        )
+        assert result["free"] and plugin._usb_address_free == ("1.0.3", True)
+        ctx.api.connection.state = ConnectionState.DISCONNECTED
+        await _data(client, "connection_set_usb_local_device", local_device=True)
+        assert plugin.usb_local_device
+        await _data(client, "connection_set_ip_server", enabled=False, port=3672)
+        state = await _data(client, "connection_ip_server")
+        assert state["settings"]["port"] == plugin.ip_server_settings.port == 3672

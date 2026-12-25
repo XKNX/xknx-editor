@@ -19,9 +19,12 @@ from editor_gui.host import HostOptions
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.home_assistant import plugin as plugin_module
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
-from editor_gui.plugins.home_assistant.service import CREATED_BY, LinkState
+from editor_gui.plugins.home_assistant.service import (
+    CREATED_BY,
+    HomeAssistantService,
+    LinkState,
+)
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.plugins.home_assistant.tests.screen import Screen
 from editor_gui.plugins.home_assistant.tests.test_service import _Link  # pyright: ignore[reportPrivateUsage]
@@ -40,21 +43,25 @@ class _Env:
     def __init__(self, monkeypatch: pytest.MonkeyPatch, folder: Path) -> None:
         monkeypatch.setattr(app_settings, "config_dir", lambda: folder)
         self.link = _Link()
-        monkeypatch.setattr(plugin_module, "_host_link", lambda: self.link)
         self.project = ProjectService(CatalogService(folder / "c.xknxcatalog"))
         self.project.set_logger(Logger(LogService(), "project"))
         self.project.new(folder / "p.xknx")
         self.told: list[str] = []
         self.connection = SimpleNamespace(xknx=None)
         api = SimpleNamespace(
-            log=LogService(), notify=self.told.append, connection=self.connection
+            project=self.project,
+            log=LogService(),
+            notify=self.told.append,
+            connection=self.connection,
         )
-        self.plugin = HomeAssistantPlugin(cast("Any", api), self.project)
-        self.service = self.plugin.service
         # Built at once, and without the devices' programs.
-        private = cast("Any", self.service)
-        private._start_worker = lambda run: run()
-        private._capture = lambda _project: self._build
+        self.service = HomeAssistantService(
+            self.project,
+            lambda: cast("Any", self.link),
+            start_worker=lambda run: run(),
+            capture=lambda _project: self._build,
+        )
+        self.plugin = HomeAssistantPlugin(cast("Any", api), self.service)
         self.screen = Screen(monkeypatch, self.plugin)
         guid = self.service.project_guid()
         assert guid is not None

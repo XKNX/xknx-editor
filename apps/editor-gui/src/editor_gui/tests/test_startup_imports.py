@@ -113,6 +113,7 @@ from editor_gui.main import KnxGuiApp
 
 with patch("editor_gui.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
+assert app._home_assistant_plugin.service is app._runtime.home_assistant
 assert app._monitor_plugin.service is app._runtime.monitor
 assert app._runtime.master_loader is not None
 assert app._frame_work == app._runtime.frame_work()

@@ -14,7 +14,7 @@ from fastmcp import Client
 from editor_gui.plugins.mcp.server import build_server
 
 from .test_configured_connections import _ctx
-from .test_server import _FIXTURE, _build, _build_ctx, _build_project_plugin, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _data
 
 _NONE = 987654
 
@@ -148,7 +148,11 @@ async def test_the_history_is_left_at_its_start_and_at_an_entry(tmp_path: Path) 
         entry = (await _data(client, "project_history"))["items"][0]["id"]
         for event_id, there in ((0, False), (entry, True), (entry, True)):
             result = await _data(client, "project_jump_to", event_id=event_id)
-            assert result == {"status": "jumped", "event_id": str(event_id)}
+            assert result == {
+                "status": "jumped",
+                "event_id": str(event_id),
+                "project_revision": project.project_revision,
+            }
             assert any(a.area_number == 7 for a in project.get_areas()) is there
 
 
@@ -186,7 +190,6 @@ async def test_a_batch_tells_a_flag_it_cannot_set(
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_a_shift_moves_none_when_one_does_not_exist(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:
         await _new(client, tmp_path)

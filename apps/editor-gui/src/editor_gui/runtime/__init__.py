@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple
 
+from editor_gui import host
 from editor_gui.cache import product_cache_dir
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.master_data import MasterDataInfo, MasterDataLoader, load_master
@@ -13,13 +14,19 @@ from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health.service import HealthService
+from editor_gui.plugins.home_assistant.service import HomeAssistantService
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.monitor.service import MonitorService
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.recover.service import RecoverService
-from editor_gui.runtime.wiring import build_monitor, use_project_lookups
+from editor_gui.runtime.wiring import (
+    build_home_assistant,
+    build_monitor,
+    use_health_senders,
+    use_project_lookups,
+)
 from editor_gui.settings import config_dir
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import ProjectWriteError
@@ -52,6 +59,7 @@ class FrameWork(NamedTuple):
     begin: Callable[[], None]
     requests: Callable[[], None]
     master: Callable[[], None]
+    home_assistant: Callable[[], None]
     project: Callable[[], None]
     monitor: Callable[[], None]
     backups: Callable[[], None]
@@ -72,6 +80,7 @@ class Runtime:
     health: HealthService
     recover: RecoverService
     monitor: MonitorService
+    home_assistant: HomeAssistantService
     backups: BackupService
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
@@ -88,6 +97,7 @@ class Runtime:
             self.project.release_unused_dynamic_ui,
             self.executor.drain,
             self._poll_master,
+            self._poll_home_assistant,
             self._apply_project_results,
             self.monitor.project_log.autosave_tick,
             self.backups.tick,
@@ -97,6 +107,10 @@ class Runtime:
     def _poll_master(self) -> None:
         if self.master_loader is not None:
             self.master_loader.poll()
+
+    def _poll_home_assistant(self) -> None:
+        if host.home_assistant():
+            self.home_assistant.poll()
 
     def _apply_project_results(self) -> None:
         self.project.take_rechecked_devices()
@@ -160,6 +174,11 @@ def build_runtime(
     api.operations = OperationsService(api)
     recover = RecoverService(api)
     recover.set_logger(Logger(log, "recover"))
+    backups = BackupService(project, catalog.io_lock, Logger(log, "backups"))
+    monitor = build_monitor(api)
+    home_assistant = build_home_assistant(api, monitor)
+    health = HealthService(project)
+    use_health_senders(health, monitor, home_assistant)
     runtime = Runtime(
         api=api,
         executor=executor,
@@ -169,9 +188,10 @@ def build_runtime(
         log=log,
         keyring=keyring,
         recover=recover,
-        health=HealthService(project),
-        backups=BackupService(project, catalog.io_lock, Logger(log, "backups")),
-        monitor=build_monitor(api),
+        health=health,
+        backups=backups,
+        monitor=monitor,
+        home_assistant=home_assistant,
     )
     if master is not None:
         connection.master = master

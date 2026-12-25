@@ -25,10 +25,8 @@ async def _error(client: Client, tool: str, match: str, **args: Any) -> None:
         await client.call_tool(tool, args)
 
 
-def _server(tmp_path: Path, *, with_plugin: bool = True) -> tuple[Any, Any]:
+def _server(tmp_path: Path) -> tuple[Any, Any]:
     ctx = _build_ctx(tmp_path)
-    if with_plugin:
-        ctx.project_plugin = _build_project_plugin(ctx.api)
     return build_server(ctx), ctx.api.project
 
 
@@ -50,7 +48,7 @@ async def _device(client: Client, address: str | None = None) -> int:
 
 
 async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.10")
@@ -119,7 +117,7 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
 
 
 async def test_replace_says_why_nothing_was_changed(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.10")
@@ -146,7 +144,7 @@ async def test_replace_says_why_nothing_was_changed(tmp_path: Path) -> None:
 
 
 async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         template = await _device(client, "1.1.20")
@@ -219,7 +217,7 @@ async def test_change_application_returns_what_was_removed(tmp_path: Path) -> No
 
 
 async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         source = await _device(client, "1.1.10")
@@ -327,7 +325,7 @@ async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
 async def test_extended_copy_of_building_parts_lines_and_group_addresses(
     tmp_path: Path,
 ) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.10")
@@ -400,7 +398,7 @@ async def test_extended_copy_of_building_parts_lines_and_group_addresses(
 
 
 async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         ga = (await _data(client, "project_create_group_address", address="1/1/1"))[
@@ -473,7 +471,7 @@ async def test_group_addresses_shift_create_and_mass_link(tmp_path: Path) -> Non
 
 
 async def test_mass_link_reports_pairs_linked_already(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         nodes = [await _device(client) for _ in range(3)]
@@ -509,7 +507,7 @@ async def test_mass_link_reports_pairs_linked_already(tmp_path: Path) -> None:
 
 
 async def test_mass_link_rolls_back_on_locked_target(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         source = await _device(client)
@@ -614,7 +612,7 @@ async def test_history_steps_name_what_the_editor_shows(tmp_path: Path) -> None:
 
 
 async def test_compare_projects_lists_what_changed_in_a_device(tmp_path: Path) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "old.xknx"))
         node_id = await _device(client, "1.1.40")
@@ -663,7 +661,7 @@ async def test_compare_projects_lists_what_changed_in_a_device(tmp_path: Path) -
 
 
 async def test_compare_projects(tmp_path: Path) -> None:
-    mcp, _project = _server(tmp_path, with_plugin=False)
+    mcp, _project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         await _device(client, "1.1.40")
@@ -680,7 +678,7 @@ async def test_compare_projects(tmp_path: Path) -> None:
 async def test_compare_projects_only_reads_a_file_of_an_older_editor(
     tmp_path: Path,
 ) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     other = tmp_path / "old.xknx"
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(other))
@@ -751,7 +749,7 @@ async def test_generic_plugin_parameters(
         modified="",
         last_download="2025-01-02T03:04:05",
     )
-    mcp, _project = _server(tmp_path, with_plugin=False)
+    mcp, _project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client, "1.1.20")
@@ -856,7 +854,7 @@ async def test_generic_plugin_compare(
 
     views = {"1.1.20": view("dm_Yes"), "1.1.21": view("dm_No", extra=True)}
     flags: list[bool] = []
-    mcp, _project = _server(tmp_path, with_plugin=False)
+    mcp, _project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         first = await _device(client, "1.1.20")
@@ -934,7 +932,7 @@ async def test_plugin_parameters(
 ) -> None:
     from editor_gui import plugin_params
 
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client)
@@ -1005,7 +1003,7 @@ async def test_plugin_parameter_item_name_is_exposed_and_searchable(
     # expose ``group`` and search it, so a client can still find a row by the item's name.
     from editor_gui import plugin_params
 
-    mcp, _project = _server(tmp_path, with_plugin=False)
+    mcp, _project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client)
@@ -1050,7 +1048,7 @@ async def test_triton_display_setup_edit_and_mcp(
     from editor_gui import plugin_params
     from xknxeditor.vendor.triton import DeviceType, from_json_bytes
 
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client)
@@ -1336,7 +1334,7 @@ async def test_setup_triton_display_rejects_unknown_type(tmp_path: Path) -> None
 async def test_add_plugin_item_checks_device_without_the_project_plugin(
     tmp_path: Path,
 ) -> None:
-    mcp, _project = _server(tmp_path, with_plugin=False)
+    mcp, _project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         await _error(
@@ -1354,7 +1352,6 @@ async def test_triton_setup_long_name_is_refused_not_crashing(tmp_path: Path) ->
 
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     project = ctx.api.project
     refused: list[str] = []
     ctx.api.warn = lambda msg: refused.append(msg)
@@ -1405,7 +1402,6 @@ async def test_triton_import_dropped_when_project_swapped(
 
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "a.xknx"))
@@ -1432,7 +1428,6 @@ async def test_triton_first_edit_atomic_and_undoable(tmp_path: Path) -> None:
 
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
-    ctx.project_plugin = plugin
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
@@ -1645,7 +1640,7 @@ async def test_triton_import_skips_ambiguous_project_address(
 async def test_shift_refuses_the_whole_selection_while_programming(
     tmp_path: Path,
 ) -> None:
-    mcp, project = _server(tmp_path, with_plugin=False)
+    mcp, project = _server(tmp_path)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         first = await _device(client, "1.1.10")
