@@ -812,9 +812,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a two-level project). ``objects`` are those of the actuator and the push buttons, each with
         ``com_object_ref_id`` (from project_list_com_objects) and ``node_id`` OR ``device_address``.
         Flags, datapoint type and channel tell whether an object is for the command (SwitchOnOff)
-        or the state (InfoOnOff). Where they fit both (push buttons that can be read or
-        also listen, objects without a datapoint type), its role is null: ask the user and pass ``role`` with it. The
-        state is optional. A role reuses the group address its objects are linked with.
+        or the state (InfoOnOff). Where they fit both (push buttons that can be read or also
+        listen, objects without a datapoint type), its role is null: ask the user and pass ``role``
+        with it. The state is optional. A role reuses the group address its objects are linked with.
 
         Returns {function_type, name, space_id, space_name, group_range_id, can_apply, objects,
         group_addresses, links, points}:
@@ -830,9 +830,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         points: {code, message, blocking, objects, group_addresses}. can_apply is false when one
         is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
         several_addresses, several_states, same_address, sends_elsewhere, in_function,
-        no_free_address, state_not_sent (for a new address). To know only: central_address, other_type, linked_elsewhere,
-        shared_state (check that the reused address is one for a state),
-        different_types, name_in_use, nothing_switched, no_command_sent, no_state.
+        no_free_address, state_not_sent (for a new address). To know only: central_address,
+        other_type, linked_elsewhere, shared_state (check that the reused address is one for a
+        state), different_types, name_in_use, nothing_switched, no_command_sent, no_state.
         KNX Secure is not checked."""
         require_project(ctx)
 
