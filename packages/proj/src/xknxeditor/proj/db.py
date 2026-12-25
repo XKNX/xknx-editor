@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from sqlalchemy import JSON, create_engine, event, inspect, text
-from sqlalchemy.engine import Connection, Engine, ExceptionContext
+from sqlalchemy.engine import URL, Connection, Engine, ExceptionContext, make_url
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.schema import Column
 
@@ -126,9 +126,9 @@ def explain_write_errors(
         return ProjectWriteError(problem, text(problem, path))
 
 
-def _sqlite_file(url: str) -> str:
-    """The on-disk path from a ``sqlite:///<path>`` URL (for error messages)."""
-    return url[len("sqlite:///") :] if url.startswith("sqlite:///") else url
+def _sqlite_file(url: str | URL) -> str:
+    """The on-disk path of a SQLite URL (for error messages)."""
+    return make_url(url).database or str(url)
 
 
 def _begin_write(conn: Connection) -> None:
@@ -412,9 +412,10 @@ def _merge_duplicate_com_objects(conn: Any) -> int:
     return removed
 
 
-def url_for(path: Path) -> str:
-    """SQLAlchemy URL for a project file at ``path``."""
-    return f"sqlite:///{path}"
+def url_for(path: Path) -> URL:
+    """SQLAlchemy URL for a project file at ``path``. Not made as text, where ``%20`` means a
+    space and ``?`` ends the path."""
+    return URL.create("sqlite", database=str(path))
 
 
 def _json_default(default: Any) -> str:
@@ -594,7 +595,7 @@ class _FrameDbProfiler:
 frame_db_profiler = _FrameDbProfiler()
 
 
-def make_engine(url: str) -> Engine:
+def make_engine(url: str | URL) -> Engine:
     """Build a configured SQLAlchemy engine (SQLite pragmas + schema auto-create/migrate).
 
     The caller owns it. Existing files are migrated additively to the current model (see module doc).
