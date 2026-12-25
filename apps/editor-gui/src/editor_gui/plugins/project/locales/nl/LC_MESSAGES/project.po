@@ -6587,3 +6587,6 @@ msgstr "Er is geen groepsobject gekozen dat de status meldt, zoals dat van een a
 
 msgid "{name} Status"
 msgstr "{name} status"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

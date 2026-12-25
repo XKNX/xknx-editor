@@ -19,6 +19,7 @@ import json
 import sqlite3
 from collections.abc import Callable, Collection, Generator, Iterable, Sequence
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, NamedTuple, cast
@@ -82,6 +83,7 @@ from xknxeditor.proj.models import (
     ComObjectLink,
     Device,
     DeviceBinaryData,
+    HistoryOrigin,
     ModuleInstance,
     Parameter,
     Project,
@@ -219,6 +221,9 @@ class StepRefused(Exception):
     ``ValueError``, which an edit raises for a value it cannot take."""
 
 
+history_origin: ContextVar[HistoryOrigin] = ContextVar("history_origin", default="user")
+
+
 @dataclass(frozen=True)
 class HistoryEntry:
     id: int
@@ -227,6 +232,7 @@ class HistoryEntry:
     reverted: bool
     # When the event was made (UTC).
     timestamp: datetime | None = None
+    origin: HistoryOrigin = "user"
 
 
 def _stored(data: dict[str, Any]) -> str:
@@ -240,6 +246,7 @@ def _entry(model: EventModel) -> HistoryEntry:
         event_type=model.type,
         data=model.data,
         reverted=model.reverted,
+        origin=model.origin,
         # SQLite keeps no time zone; the store writes UTC.
         timestamp=model.timestamp.replace(tzinfo=UTC)
         if model.timestamp.tzinfo is None
@@ -676,6 +683,7 @@ class EventStore:
             model = EventModel(
                 type=event.event_type,
                 data=event_data(event),
+                origin=history_origin.get(),
                 timestamp=datetime.now(UTC),
                 reverted=False,
             )
@@ -739,6 +747,9 @@ class EventStore:
                 type=composite.event_type,
                 data=composite.to_dict(),
                 timestamp=models[-1].timestamp,
+                origin="mcp"
+                if any(model.origin == "mcp" for model in models)
+                else "user",
                 reverted=False,
             )
             self._session.add(grouped)
@@ -811,6 +822,7 @@ class EventStore:
                     type=entry.event_type,
                     data=entry.data,
                     timestamp=entry.timestamp,
+                    origin=entry.origin,
                     reverted=True,
                 )
                 for entry in branch
@@ -901,7 +913,7 @@ class EventStore:
             self.redo()
 
     def history(self) -> list[HistoryEntry]:
-        """Every event newest-first as (id, command name, payload, reverted, time in UTC);
+        """Every event newest-first as (id, command name, payload, reverted, time in UTC, origin);
         labelling is left to the caller (a UI concern)."""
         models = (
             self._session.execute(select(EventModel).order_by(EventModel.id.desc()))

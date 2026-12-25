@@ -6466,3 +6466,6 @@ msgstr "未选择反馈状态的组对象，例如执行器的组对象。"
 
 msgid "{name} Status"
 msgstr "{name} 状态"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

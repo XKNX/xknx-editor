@@ -6804,6 +6804,10 @@ class ProjectStrings:
         return _("Select another step in the list to bring the project back to it")
 
     @property
+    def HISTORY_MCP(self) -> str:
+        return _("[MCP] {label}")
+
+    @property
     def HISTORY_CURRENT(self) -> str:
         return _("Current state of the project")
 

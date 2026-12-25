@@ -6684,3 +6684,6 @@ msgstr "Kein Kommunikationsobjekt gewählt, das den Status meldet, etwa das eine
 
 msgid "{name} Status"
 msgstr "{name} Status"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

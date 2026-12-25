@@ -6641,3 +6641,6 @@ msgstr "Não foi escolhido nenhum objeto de grupo que comunique o estado, p. ex.
 
 msgid "{name} Status"
 msgstr "{name} estado"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

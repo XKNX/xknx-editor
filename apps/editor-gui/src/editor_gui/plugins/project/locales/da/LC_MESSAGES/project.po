@@ -6553,3 +6553,6 @@ msgstr "Der er ikke valgt et gruppeobjekt, der melder status, f.eks. på en aktu
 
 msgid "{name} Status"
 msgstr "{name} status"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"
