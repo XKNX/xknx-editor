@@ -520,3 +520,54 @@ msgstr "Κάντε κλικ για να αφαιρέσετε αυτό το φί�
 
 msgid "Remove Address Filters"
 msgstr "Αφαίρεση Φίλτρων Διευθύνσεων"
+
+msgid "Not valid"
+msgstr "Μη έγκυρο"
+
+msgid "Forced: {value}"
+msgstr "Εξαναγκασμένο: {value}"
+
+msgid "Not forced"
+msgstr "Μη εξαναγκασμένο"
+
+msgid "Increase"
+msgstr "Αύξηση"
+
+msgid "Decrease"
+msgstr "Μείωση"
+
+msgid "Up"
+msgstr "Πάνω"
+
+msgid "Down"
+msgstr "Κάτω"
+
+msgid "Scene {number}"
+msgstr "Σκηνή {number}"
+
+msgid "Learn scene {number}"
+msgstr "Εκμάθηση σκηνής {number}"
+
+msgid "Fault"
+msgstr "Βλάβη"
+
+msgid "Monday"
+msgstr "Δευτέρα"
+
+msgid "Tuesday"
+msgstr "Τρίτη"
+
+msgid "Wednesday"
+msgstr "Τετάρτη"
+
+msgid "Thursday"
+msgstr "Πέμπτη"
+
+msgid "Friday"
+msgstr "Παρασκευή"
+
+msgid "Saturday"
+msgstr "Σάββατο"
+
+msgid "Sunday"
+msgstr "Κυριακή"
