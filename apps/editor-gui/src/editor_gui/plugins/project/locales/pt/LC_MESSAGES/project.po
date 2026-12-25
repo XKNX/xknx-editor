@@ -3708,6 +3708,18 @@ msgstr[2] "{count} entradas omitidas, porque os seus endereços não são válid
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Mais de uma vez no ficheiro (as entradas posteriores sobrescrevem as anteriores): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Colunas do ficheiro que não foram importadas: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Não importados, por não serem tipos de dados: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Não foram encontrados endereços de grupo no ficheiro. Se a primeira linha tiver os cabeçalhos \"{name}\" e \"{address}\" e, opcionalmente, \"{description}\" e \"{data_type}\", as colunas podem estar em qualquer ordem."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "\"{value}\" está no lugar da coluna \"{column}\". O ficheiro precisa destas colunas por esta ordem: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ {count} mais"
 

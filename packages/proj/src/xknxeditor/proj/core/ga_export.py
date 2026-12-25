@@ -14,17 +14,21 @@ an open project does.
 
 :func:`read_group_address_file` also reads the CSV exports (tab, semicolon or comma
 separated; the 9-column form with central, unfiltered, description, datapoint type and
-security, and the 4-column form with names and address only).
+security, and the 4-column form with names and address only), and a table with a header line
+that names its columns (see :func:`read_ga_csv`).
 """
 
 import csv
 import io
 import logging
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 from sqlalchemy.engine import Engine
@@ -65,6 +69,34 @@ class GroupAddressStyleMismatch(ValueError):
         self.project_style = project_style
 
 
+# What a column of a CSV can hold. A header line can name the first four.
+CsvColumn = Literal[
+    "name",
+    "address",
+    "description",
+    "datapoint_type",
+    "central",
+    "unfiltered",
+    "security",
+]
+# The words that name a column in a header line, in any language.
+CsvHeadings = Mapping[CsvColumn, Collection[str]]
+
+
+class GaCsvNoAddresses(ValueError):
+    """A CSV without any group address where the file should have them."""
+
+
+class GaCsvMisfit(ValueError):
+    """A CSV read by the position of its columns has something else in the place of ``column``:
+    ``value``, the first cell that does not fit."""
+
+    def __init__(self, column: CsvColumn, value: str) -> None:
+        super().__init__(f"{value!r} is in the place of the column {column}")
+        self.column: CsvColumn = column
+        self.value = value
+
+
 @dataclass(frozen=True)
 class GaRange:
     """A ``<GroupRange>`` folder: its name, address window and nested child ranges, its
@@ -100,24 +132,31 @@ class GaAddress:
 class GaExport:
     """A parsed GA export: the detected style plus the range tree and flat address list.
     ``invalid`` are the addresses, as written in the file, of the entries left out because
-    their address is not valid."""
+    their address is not valid. ``left_out`` are the headings of the columns of a CSV that were
+    not taken over (``#5`` for the fifth column when it has none), ``unknown_types`` the texts
+    that are no datapoint type, so that their addresses have none from the file."""
 
     style: GroupAddressStyle
     ranges: tuple[GaRange, ...] = ()
     addresses: tuple[GaAddress, ...] = field(default=())
     invalid: tuple[str, ...] = ()
+    left_out: tuple[str, ...] = ()
+    unknown_types: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class NewGaProject:
     """What :func:`import_ga_export` made: the project's id and its number of group addresses,
     the addresses as written in the file that were left out because they are not valid, and those
-    that are in the file more than once."""
+    that are in the file more than once. ``left_out`` and ``unknown_types`` as in
+    :class:`GaExport`."""
 
     project_id: str
     added: int
     invalid: tuple[str, ...] = ()
     repeated: tuple[str, ...] = ()
+    left_out: tuple[str, ...] = ()
+    unknown_types: tuple[str, ...] = ()
 
 
 def repeated_addresses(export: GaExport) -> list[str]:
@@ -155,28 +194,59 @@ def read_ga_export(path: Path | str) -> GaExport:
     ranges = tuple(_read_range(child) for child in root.findall(_RANGE_TAG))
     addresses, invalid = _read_addresses(root, style)
     return GaExport(
-        style=style, ranges=ranges, addresses=tuple(addresses), invalid=tuple(invalid)
+        style=style,
+        ranges=ranges,
+        addresses=tuple(addresses),
+        invalid=tuple(invalid),
+        unknown_types=_unknown_types(
+            elem.get("DPTs") or "" for elem in root.iter(_ADDRESS_TAG)
+        ),
     )
 
 
-def read_group_address_file(path: Path | str) -> GaExport:
-    """Read a group address export, XML or CSV, into its style, range tree and addresses."""
+def read_group_address_file(
+    path: Path | str, headings: CsvHeadings | None = None
+) -> GaExport:
+    """Read a group address export, XML or CSV, into its style, range tree and addresses.
+    ``headings`` as for :func:`read_ga_csv`."""
     if is_ga_export(path):
         return read_ga_export(path)
-    return read_ga_csv(path)
+    return read_ga_csv(path, headings)
 
 
-def read_ga_csv(path: Path | str) -> GaExport:
+def read_ga_csv(path: Path | str, headings: CsvHeadings | None = None) -> GaExport:
     """Parse a CSV group address export in any of its layouts (see :data:`CSV_LAYOUTS`).
 
     A row whose address ends in ``-`` is a main (``1/-/-``) or middle group (``1/2/-``);
-    the others are group addresses. A header line is skipped. Raises ``ValueError`` for a
-    file without any group address.
+    the others are group addresses.
+
+    When the header line clearly names a column with the names and one with the addresses, and
+    they are not where the layout of the file has them, the columns are read by their headings:
+    address, name, description and datapoint type. ``headings`` are the words for them besides
+    those of the exports. Every other file is read by the position of its columns, and its header
+    line, if any, is skipped.
+
+    Raises :class:`GaCsvNoAddresses` for a file without any group address, and
+    :class:`GaCsvMisfit` when it is read by position and the content does not fit.
     """
-    rows, invalid = _csv_canonical_rows(_csv_rows(Path(path).read_bytes()))
+    table = _csv_rows(Path(path).read_bytes())
+    layouts, layout = _csv_layouts(table)
+    header = _csv_header(table, headings or {})
+    if header.is_clear and not header.fits(layout):
+        rows, invalid = _csv_rows_by_heading(table, header)
+        left_out = header.others(table)
+    else:
+        rows, invalid = _csv_canonical_rows(table, layouts, layout)
+        data = [
+            row
+            for row, row_layout in zip(table, layouts, strict=True)
+            if row_layout == layout
+        ]
+        _check_csv_content(rows, data, layout, header)
+        left_out = _csv_unused_columns(rows, data, layout, header)
     addresses_text = [row[3] for row in rows if not row[3].endswith("-")]
     if not addresses_text:
-        raise ValueError(f"{path} contains no group addresses")
+        raise GaCsvNoAddresses(f"{path} contains no group addresses")
     slashes = max(text.count("/") for text in addresses_text)
     style = (
         GroupAddressStyle.THREE_LEVEL
@@ -260,6 +330,10 @@ def read_ga_csv(path: Path | str) -> GaExport:
         ranges=tuple(ranges),
         addresses=tuple(addresses),
         invalid=tuple(invalid),
+        left_out=tuple(left_out),
+        unknown_types=_unknown_types(
+            row[7] for row in rows if not row[3].endswith("-")
+        ),
     )
 
 
@@ -286,6 +360,223 @@ _CSV_HEADERS = {
     "3/3": ["Main", "Middle", "Sub", "Main", "Middle", "Sub"],
 }
 _CSV_TAIL = ["Central", "Unfiltered", "Description", "DatapointType", "Security"]
+_CSV_TAIL_COLUMNS: tuple[CsvColumn, ...] = (
+    "central",
+    "unfiltered",
+    "description",
+    "datapoint_type",
+    "security",
+)
+# The number of columns before them, the column of an address's name, and that of the address
+# with the number of columns it takes.
+_CSV_WIDTHS = {"3/1": 4, "1/3": 4, "1/1": 2, "3/3": 6}
+_CSV_PLACES = {"3/1": (2, 3, 1), "1/3": (0, 1, 3), "1/1": (0, 1, 1), "3/3": (2, 3, 3)}
+# The headings of the exports that name a column on their own.
+_CSV_OWN_HEADINGS: CsvHeadings = {
+    "name": ("Group name",),
+    "address": ("Address",),
+    "description": ("Description",),
+    "datapoint_type": ("DatapointType",),
+}
+
+
+def fold_heading(text: str) -> str:
+    """``text`` as headings are compared: without capitals, accents (many languages leave them
+    out in capitals) and spaces around it."""
+    # The Turkish dotless i is no i with a mark, but its capital is a plain I.
+    plain = unicodedata.normalize(
+        "NFKD", text.casefold().replace("\N{LATIN SMALL LETTER DOTLESS I}", "i")
+    )
+    return " ".join("".join(c for c in plain if not unicodedata.combining(c)).split())
+
+
+@dataclass(frozen=True)
+class _CsvHeader:
+    """The header line of a CSV: the row it is in, its headings, and what each of them that is a
+    known word can mean."""
+
+    row: int = -1
+    cells: tuple[str, ...] = ()
+    meanings: Mapping[int, frozenset[CsvColumn]] = field(
+        default_factory=dict[int, frozenset[CsvColumn]]
+    )
+
+    @property
+    def columns(self) -> dict[CsvColumn, int]:
+        """Where each named column is, when no heading is there twice or means two things."""
+        columns: dict[CsvColumn, int] = {}
+        for at, meant in self.meanings.items():
+            for column in meant:
+                if len(meant) > 1 or column in columns:
+                    return {}
+                columns[column] = at
+        return columns
+
+    @property
+    def is_clear(self) -> bool:
+        return {"name", "address"} <= self.columns.keys()
+
+    def fits(self, layout: str | None) -> bool:
+        """Whether a clear header has the name and the address where ``layout`` has them."""
+        if layout is None:
+            return False
+        name, address, width = _CSV_PLACES[layout]
+        return (
+            (self.columns["name"], self.columns["address"]) == (name, address)
+            # One address over several columns: only the first one has a heading.
+            and not any(self.cells[address + 1 : address + width])
+        )
+
+    def label(self, column: int) -> str:
+        heading = self.cells[column] if column < len(self.cells) else ""
+        return heading or f"#{column + 1}"
+
+    def others(self, table: list[list[str]]) -> list[str]:
+        """The columns with content that the headings do not name."""
+        known = set(self.columns.values())
+        return [
+            self.label(at)
+            for at in _csv_filled(table[self.row + 1 :])
+            if at not in known
+        ]
+
+
+def _csv_header(table: list[list[str]], headings: CsvHeadings) -> _CsvHeader:
+    """The first row with content, unless it is a data row."""
+    words: dict[str, set[CsvColumn]] = {}
+    for source in (_CSV_OWN_HEADINGS, headings):
+        for column, texts in source.items():
+            for text in texts:
+                words.setdefault(fold_heading(text), set()).add(column)
+    for number, row in enumerate(table):
+        if not any(cell.strip() for cell in row):
+            continue
+        if _csv_layout_of(row) is not None:
+            break
+        folded = [fold_heading(cell) for cell in row]
+        return _CsvHeader(
+            number,
+            tuple(cell.strip() for cell in row),
+            {
+                at: frozenset(words[word])
+                for at, word in enumerate(folded)
+                if word in words
+            },
+        )
+    return _CsvHeader()
+
+
+def _csv_filled(rows: list[list[str]]) -> list[int]:
+    """The columns that have content in any of ``rows``."""
+    return sorted({at for row in rows for at, cell in enumerate(row) if cell.strip()})
+
+
+def _csv_rows_by_heading(
+    table: list[list[str]], header: _CsvHeader
+) -> tuple[list[list[str]], list[str]]:
+    """As :func:`_csv_canonical_rows`, with the columns where ``header`` names them. A row without
+    an address is named by its name."""
+    canonical: list[list[str]] = []
+    invalid: list[str] = []
+    columns = header.columns
+    for row in table[header.row + 1 :]:
+        cells = {
+            column: row[at].strip() if at < len(row) else ""
+            for column, at in columns.items()
+        }
+        name, text = cells["name"], cells["address"]
+        if _CSV_ADDRESS.match(text):
+            canonical.append(
+                [
+                    *_csv_names(name, text),
+                    text,
+                    "",
+                    "",
+                    cells.get("description", ""),
+                    cells.get("datapoint_type", ""),
+                    "",
+                ]
+            )
+        elif text or name:
+            invalid.append(text or name)
+    return canonical, invalid
+
+
+def _csv_names(name: str, text: str) -> list[str]:
+    """``name`` as main, middle or address name, whichever the address ``text`` is of."""
+    levels = text.split("/")
+    if levels[-1] != "-":
+        return ["", "", name]
+    if levels[1] == "-":
+        return [name, "", ""]
+    return ["", name, ""]
+
+
+def _check_csv_content(
+    rows: list[list[str]],
+    data: list[list[str]],
+    layout: str | None,
+    header: _CsvHeader,
+) -> None:
+    """Raise :class:`GaCsvMisfit` when the content of a file read by position does not fit: a text
+    where a yes or no belongs, or a description or datapoint type, by its heading, in the place of
+    another column. ``rows`` are the canonical ones of ``data``."""
+    if layout is None:
+        return
+    for row in rows:
+        if row[3].endswith("-"):
+            continue
+        flags: dict[CsvColumn, str] = {"central": row[4], "unfiltered": row[5]}
+        for column, value in flags.items():
+            if value and value.lower() not in _YES | _NO:
+                raise GaCsvMisfit(column, value)
+    width = _CSV_WIDTHS[layout]
+    name = _CSV_PLACES[layout][0]
+    names: tuple[CsvColumn, ...] = ("name",)
+    addresses: tuple[CsvColumn, ...] = ("address",)
+    places: tuple[CsvColumn, ...] = (
+        *(names * (name + 1)),
+        *(addresses * (width - name - 1)),
+        *_CSV_TAIL_COLUMNS,
+    )
+    for at, meant in header.meanings.items():
+        if at >= len(places) or places[at] in meant:
+            continue
+        if not meant & {"description", "datapoint_type"}:
+            continue
+        for row in data:
+            if at < len(row) and row[at].strip():
+                raise GaCsvMisfit(places[at], row[at].strip())
+
+
+def _csv_unused_columns(
+    rows: list[list[str]],
+    data: list[list[str]],
+    layout: str | None,
+    header: _CsvHeader,
+) -> list[str]:
+    """The columns of a file read by position with a heading and content that the layout has no use
+    for. ``rows`` are the canonical ones of ``data``."""
+    if layout is None:
+        return []
+    width = _CSV_WIDTHS[layout]
+    security = width + len(_CSV_TAIL) - 1
+    unused = {at for at in _csv_filled(data) if at > security}
+    if any(row[8] and row[8].capitalize() not in _SECURITY_MODES for row in rows):
+        unused.add(security)
+    if header.is_clear and layout.startswith("3/"):
+        # The names of the groups, in a row of an address that has a name of its own.
+        named = [
+            cells[:2]
+            for cells, row in zip(data, rows, strict=True)
+            if row[2] and not row[3].endswith("-")
+        ]
+        unused.update(_csv_filled(named))
+    return [
+        header.cells[at]
+        for at in sorted(unused)
+        if at < len(header.cells) and header.cells[at]
+    ]
 
 
 def _csv_layout_of(row: list[str]) -> str | None:
@@ -312,12 +603,8 @@ def _csv_layout_of(row: list[str]) -> str | None:
     return None
 
 
-def _csv_canonical_rows(rows: list[list[str]]) -> tuple[list[list[str]], list[str]]:
-    """The data rows as ``main name, middle name, address name, address text, central,
-    unfiltered, description, datapoint type, security`` whatever the file's layout.
-
-    Also the addresses of the rows that do not fit this layout. Rows without a digit there
-    are a header or empty."""
+def _csv_layouts(rows: list[list[str]]) -> tuple[list[str | None], str | None]:
+    """The layout of each row, and that of the file: the one most rows have."""
     layouts = [_csv_layout_of(row) for row in rows]
     # Free style in layout 1/1: its empty flags look like the empty levels of 1/3. Other
     # layouts can have 7 columns too, but then some row has numbers or an address there, or
@@ -341,10 +628,20 @@ def _csv_canonical_rows(rows: list[list[str]]) -> tuple[list[list[str]], list[st
             for row, layout in zip(rows, layouts, strict=True)
         ]
     found = [layout for layout in layouts if layout is not None]
-    if not found:
+    return layouts, max(CSV_LAYOUTS, key=found.count) if found else None
+
+
+def _csv_canonical_rows(
+    rows: list[list[str]], layouts: list[str | None], layout: str | None
+) -> tuple[list[list[str]], list[str]]:
+    """The data rows as ``main name, middle name, address name, address text, central,
+    unfiltered, description, datapoint type, security`` whatever the file's ``layout``.
+
+    Also the addresses of the rows that do not fit this layout. Rows without a digit there
+    are a header or empty."""
+    if layout is None:
         return [], []
-    layout = max(CSV_LAYOUTS, key=found.count)
-    width = {"3/1": 4, "1/3": 4, "1/1": 2, "3/3": 6}[layout]
+    width = _CSV_WIDTHS[layout]
     first = width - (3 if layout.endswith("/3") else 1)
     others = [
         "/".join(cell.strip() for cell in row[first:width])
@@ -371,17 +668,7 @@ def _csv_canonical_rows(rows: list[list[str]]) -> tuple[list[list[str]], list[st
             text = parts[0]
         else:
             text = "/".join(parts + ["-"] * (levels - len(parts)))
-        if layout.startswith("3/"):
-            names = cells[:3]
-        else:
-            levels_of = text.split("/")
-            names = ["", "", ""]
-            if levels_of[-1] != "-":
-                names[2] = cells[0]
-            elif levels_of[1] == "-":
-                names[0] = cells[0]
-            else:
-                names[1] = cells[0]
+        names = cells[:3] if layout.startswith("3/") else _csv_names(cells[0], text)
         canonical.append([*names, text, *(cells[width:] + [""] * 5)[:5]])
     return canonical, invalid
 
@@ -414,12 +701,17 @@ def _security(text: str | None) -> str | None:
     return value if value in ("On", "Off") else None
 
 
+_SECURITY_MODES = ("Auto", "On", "Off")
+_YES = {"1", "true", "yes", "x", "ja", "on"}
+_NO = {"0", "false", "no", "nein", "off"}
+
+
 def _flag(text: str) -> bool | None:
     """A yes/no column; ``None`` when empty."""
     value = text.strip().lower()
     if not value:
         return None
-    return value in ("1", "true", "yes", "x", "ja", "on")
+    return value in _YES
 
 
 def import_ga_export(
@@ -429,6 +721,7 @@ def import_ga_export(
     project_id: str | None = None,
     project_name: str | None = None,
     range_names: RangeNames | None = None,
+    headings: CsvHeadings | None = None,
 ) -> NewGaProject:
     """Parse ``source`` (a GA export) and write it as a new project at ``dest``.
 
@@ -439,9 +732,10 @@ def import_ga_export(
 
     The groups are the ones the import into an open project makes: an address the file has no
     group for gets the default ones, named by ``range_names``. Of an address that is in the file
-    more than once, later entries overwrite the values of earlier ones.
+    more than once, later entries overwrite the values of earlier ones. ``headings`` as for
+    :func:`read_ga_csv`.
     """
-    export = read_group_address_file(source)
+    export = read_group_address_file(source, headings)
     pid = project_id or f"P-{uuid4().hex[:4].upper()}"
     dest_path = Path(dest)
     dest_path.unlink(missing_ok=True)
@@ -485,7 +779,12 @@ def import_ga_export(
         dest,
     )
     return NewGaProject(
-        pid, len(added), export.invalid, tuple(repeated_addresses(export))
+        pid,
+        len(added),
+        export.invalid,
+        tuple(repeated_addresses(export)),
+        export.left_out,
+        export.unknown_types,
     )
 
 
@@ -824,10 +1123,22 @@ def _read_addresses(
     return addresses, invalid
 
 
+def _unknown_types(tokens: Iterable[str]) -> tuple[str, ...]:
+    """Each of ``tokens`` that is no datapoint type, once."""
+    unknown: dict[str, None] = {}
+    for token in dict.fromkeys(tokens):
+        try:
+            normalize_datapoint_type(token)
+        except ValueError:
+            unknown[token] = None
+    return tuple(unknown)
+
+
 def _normalize_dpt(token: str | None) -> str | None:
-    """ETS export tokens pass straight through; a malformed one is dropped, not fatal."""
+    """ETS export tokens pass straight through; a malformed one is dropped, not fatal (the
+    caller tells the user, see :attr:`GaExport.unknown_types`)."""
     try:
         return normalize_datapoint_type(token)
     except ValueError:
-        logger.warning("ga-export: dropping unrecognized datapoint type %r", token)
+        logger.debug("ga-export: dropping unrecognized datapoint type %r", token)
         return None

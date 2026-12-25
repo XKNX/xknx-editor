@@ -182,6 +182,7 @@ if TYPE_CHECKING:
     from xknxeditor.download.scope import DownloadScope
     from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.ui import UiButton
+    from xknxeditor.proj.core.ga_export import NewGaProject
     from xknxeditor.proj.core.service import SpaceInfo
 
 
@@ -4429,11 +4430,9 @@ class ProjectPlugin:
         """Ask for a group address file and import it into the open project."""
         self._group_addresses_panel.start_import()
 
-    def show_group_address_project_result(
-        self, added: int, invalid: Sequence[str], repeated: Sequence[str]
-    ) -> None:
+    def show_group_address_project_result(self, made: "NewGaProject") -> None:
         """Tell what a group address file opened as a new project gave."""
-        self._group_addresses_panel.show_new_project_result(added, invalid, repeated)
+        self._group_addresses_panel.show_new_project_result(made)
 
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()

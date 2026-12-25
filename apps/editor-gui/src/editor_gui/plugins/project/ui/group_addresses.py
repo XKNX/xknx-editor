@@ -16,6 +16,7 @@ from imgui_bundle.imgui import internal
 from editor_gui import file_dialogs
 from editor_gui.color import themed
 from editor_gui.device import com_object_display_name
+from editor_gui.plugins.project.group_address_files import GroupAddressImport
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -115,6 +116,7 @@ if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugins.project.service import Assignment
     from editor_gui.plugins.project.service_mixins.group_links import GroupAddressUse
+    from xknxeditor.proj.core.ga_export import NewGaProject
     from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 
@@ -126,8 +128,8 @@ _MAIN_GROUPS = 32
 _MIDDLE_GROUPS = 8
 # How many addresses a new Free style range at the top spans.
 _FREE_RANGE_CAPACITY = 1024
-# How many addresses a line of the import's result lists.
-_IMPORT_ADDRESS_LIMIT = 10
+# How many addresses, columns or data types a line of the import's result lists.
+_IMPORT_LIST_LIMIT = 10
 
 # Accent colour for the last value a group address was seen carrying on the bus, as (on dark
 # themes, on light themes).
@@ -308,8 +310,7 @@ class GroupAddressesPanel:
         on_select_device_id: Callable[[int], None] | None = None,
         on_select_element: Callable[[str, int], None] = lambda _k, _i: None,
         bus: GroupValueBus | None = None,
-        on_import: Callable[[Path], tuple[int, int, int, list[str], list[str]]]
-        | None = None,
+        on_import: Callable[[Path], GroupAddressImport] | None = None,
         on_export: Callable[[], None] | None = None,
         get_latest_value: Callable[[str, str | None], tuple[str, str, float] | None]
         | None = None,
@@ -762,7 +763,7 @@ class GroupAddressesPanel:
         from xknxeditor.proj.core.ga_export import GroupAddressStyleMismatch
 
         try:
-            added, updated, skipped, invalid, repeated = self._on_import(Path(paths[0]))
+            result = self._on_import(Path(paths[0]))
         except GroupAddressStyleMismatch as exc:
             self._import_message = S.GA_IMPORT_STYLE_MISMATCH.format(
                 file=_style_text(exc.file_style),
@@ -771,6 +772,7 @@ class GroupAddressesPanel:
         except ValueError as exc:
             self._import_message = S.GA_IMPORT_FAILED.format(error=exc)
         else:
+            added, updated, skipped = result.added, result.updated, result.skipped
             added_text = S.GA_IMPORT_ADDED(added).format(count=added)
             updated_text = S.GA_IMPORT_UPDATED(updated).format(count=updated)
             self._import_message = f"{added_text}, {updated_text}."
@@ -778,16 +780,20 @@ class GroupAddressesPanel:
                 self._import_message += "\n" + S.GA_IMPORT_SKIPPED(skipped).format(
                     count=skipped
                 )
-            self._import_message += _left_out_text(invalid, repeated)
+            self._import_message += _left_out_text(
+                result.invalid,
+                result.repeated,
+                result.left_out_columns,
+                result.unknown_types,
+            )
         self._open_import_result = True
 
-    def show_new_project_result(
-        self, added: int, invalid: Sequence[str], repeated: Sequence[str]
-    ) -> None:
-        """Tell what a group address file opened as a new project gave: the number of addresses
-        ``added``, those left out as they are not valid, and those in it more than once."""
-        added_text = S.GA_IMPORT_ADDED(added).format(count=added)
-        self._import_message = f"{added_text}." + _left_out_text(invalid, repeated)
+    def show_new_project_result(self, made: "NewGaProject") -> None:
+        """Tell what a group address file opened as a new project gave."""
+        added_text = S.GA_IMPORT_ADDED(made.added).format(count=made.added)
+        self._import_message = f"{added_text}." + _left_out_text(
+            made.invalid, made.repeated, made.left_out, made.unknown_types
+        )
         self._open_import_result = True
 
     def _render_import_result(self) -> None:
@@ -1955,20 +1961,32 @@ def _style_text(style: "GroupAddressStyle") -> str:
     }[style]
 
 
-def _left_out_text(invalid: Sequence[str], repeated: Sequence[str]) -> str:
-    """The lines of an import's result on the addresses that are not valid or repeated."""
+def _left_out_text(
+    invalid: Sequence[str],
+    repeated: Sequence[str],
+    columns: Sequence[str],
+    unknown_types: Sequence[str],
+) -> str:
+    """The lines of an import's result on the addresses that are not valid or repeated, and on the
+    columns and data types that were not taken over."""
     text = ""
     if invalid:
         text += "\n" + S.GA_IMPORT_INVALID(len(invalid)).format(
-            count=len(invalid), addresses=_address_list(invalid)
+            count=len(invalid), addresses=_first_of(invalid)
         )
     if repeated:
-        text += "\n" + S.GA_IMPORT_REPEATED.format(addresses=_address_list(repeated))
+        text += "\n" + S.GA_IMPORT_REPEATED.format(addresses=_first_of(repeated))
+    if columns:
+        text += "\n" + S.GA_IMPORT_LEFT_OUT_COLUMNS.format(columns=_first_of(columns))
+    if unknown_types:
+        text += "\n" + S.GA_IMPORT_UNKNOWN_TYPES.format(
+            data_types=_first_of(unknown_types)
+        )
     return text
 
 
-def _address_list(addresses: Sequence[str]) -> str:
-    """The first of ``addresses`` and how many more there are."""
-    text = ", ".join(addresses[:_IMPORT_ADDRESS_LIMIT])
-    more = len(addresses) - _IMPORT_ADDRESS_LIMIT
+def _first_of(entries: Sequence[str]) -> str:
+    """The first of ``entries`` and how many more there are."""
+    text = ", ".join(entries[:_IMPORT_LIST_LIMIT])
+    more = len(entries) - _IMPORT_LIST_LIMIT
     return f"{text} {S.GA_IMPORT_MORE.format(count=more)}" if more > 0 else text

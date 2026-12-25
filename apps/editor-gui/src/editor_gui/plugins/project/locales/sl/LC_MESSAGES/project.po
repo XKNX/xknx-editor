@@ -3793,6 +3793,18 @@ msgstr[3] "{count} vnosov izpuščenih, ker njihovi naslovi niso veljavni: {addr
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Večkrat v datoteki (poznejši vnosi prepišejo prejšnje): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Stolpci datoteke, ki niso bili prevzeti: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Ni prevzeto, ker niso podatkovni tipi: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "V njej ni bilo najdenih skupinskih naslovov. Če ima prva vrstica naslova stolpcev »{name}« in »{address}« ter po želji »{description}« in »{data_type}«, so stolpci lahko v poljubnem vrstnem redu."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "»{value}« je na mestu stolpca »{column}«. Datoteka potrebuje te stolpce v tem vrstnem redu: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ še {count}"
 

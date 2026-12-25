@@ -3707,6 +3707,18 @@ msgstr[2] "Пропущено {count} записів через неприпус
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Кілька разів у файлі (пізніші записи перезаписують попередні): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Стовпці файлу, які не було імпортовано: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Не імпортовано, оскільки це не типи даних: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Групових адрес у ньому не знайдено. Якщо в першому рядку є заголовки «{name}» і «{address}», а за бажання також «{description}» і «{data_type}», порядок стовпців може бути довільним."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "«{value}» стоїть на місці стовпця «{column}». У файлі мають бути ці стовпці в такому порядку: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ ще {count}"
 

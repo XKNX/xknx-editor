@@ -3648,6 +3648,18 @@ msgstr[1] "{count} merkintää jätettiin pois, koska niiden osoitteet eivät ol
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Tiedostossa useammin kuin kerran (myöhemmät merkinnät korvaavat aiemmat): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Tiedoston sarakkeet, joita ei tuotu: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Ei tuotu, koska ne eivät ole tietotyyppejä: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Siitä ei löytynyt ryhmäosoitteita. Kun ensimmäisellä rivillä on otsikot ”{name}” ja ”{address}” sekä halutessasi ”{description}” ja ”{data_type}”, sarakkeet voivat olla missä tahansa järjestyksessä."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "”{value}” on sarakkeen ”{column}” paikalla. Tiedostossa on oltava nämä sarakkeet tässä järjestyksessä: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ {count} lisää"
 

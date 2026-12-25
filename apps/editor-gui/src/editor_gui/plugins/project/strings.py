@@ -7740,6 +7740,45 @@ class ProjectStrings:
             "More than once in the file (later entries overwrite earlier ones): {addresses}"
         )
 
+    # The columns of a table that the import has no use for.
+    @property
+    def GA_IMPORT_LEFT_OUT_COLUMNS(self) -> str:
+        return _("Columns of the file that were not taken over: {columns}")
+
+    @property
+    def GA_IMPORT_UNKNOWN_TYPES(self) -> str:
+        return _("Not taken over, as they are no data types: {data_types}")
+
+    # {name} etc. are the headings of the columns.
+    @property
+    def GA_IMPORT_NO_ADDRESSES(self) -> str:
+        return _(
+            "No group addresses were found in it. When its first line has the headings "
+            '"{name}" and "{address}", and if you like "{description}" and "{data_type}", '
+            "the columns can be in any order."
+        )
+
+    # {value} is the text of a cell, {columns} the headings in their order.
+    @property
+    def GA_IMPORT_MISFIT(self) -> str:
+        return _(
+            '"{value}" is in the place of the column "{column}". The file needs these '
+            "columns in this order: {columns}."
+        )
+
+    # The columns of a table with group addresses; also words an import looks for.
+    @property
+    def GA_CSV_NAME(self) -> str:
+        return _("Name")
+
+    @property
+    def GA_CSV_DESCRIPTION(self) -> str:
+        return _("Description")
+
+    @property
+    def GA_UNFILTERED(self) -> str:
+        return _("Unfiltered")
+
     @property
     def GA_IMPORT_MORE(self) -> str:
         return _("+ {count} more")

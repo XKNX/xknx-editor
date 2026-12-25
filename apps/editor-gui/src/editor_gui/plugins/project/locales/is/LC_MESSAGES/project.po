@@ -3674,6 +3674,18 @@ msgstr[1] "{count} færslum sleppt því vistföng þeirra eru ekki gild: {addre
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Oftar en einu sinni í skránni (síðari færslur skrifa yfir fyrri): {addresses}"
 
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Dálkar skrárinnar sem voru ekki teknir með: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Ekki tekið með þar sem það eru ekki gagnagerðir: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Engin hópvistföng fundust í henni. Ef fyrsta línan hefur fyrirsagnirnar „{name}“ og „{address}“ og ef vill „{description}“ og „{data_type}“ mega dálkarnir vera í hvaða röð sem er."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "„{value}“ er á stað dálksins „{column}“. Skráin þarf þessa dálka í þessari röð: {columns}."
+
 msgid "+ {count} more"
 msgstr "+ {count} í viðbót"
 
