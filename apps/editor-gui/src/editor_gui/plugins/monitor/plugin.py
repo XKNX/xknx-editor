@@ -20,18 +20,21 @@ from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from editor_gui.regional import regional_format
-from editor_gui.runtime.wiring import build_monitor
 from editor_gui.settings_model import Setting
 
 
 class MonitorPlugin:
     name = "monitor"
 
-    def __init__(self, api: PluginAPI, service: MonitorService | None = None) -> None:
+    def __init__(
+        self,
+        api: PluginAPI,
+        service: MonitorService,
+        project_log: persistence.ProjectLog,
+    ) -> None:
         self._api = api
-        self._service = service if service is not None else build_monitor(api)
-        assert self._service.project_log is not None
-        self._project_log = self._service.project_log
+        self._service = service
+        self._project_log = project_log
         self._index = ProjectIndex()
         # The project and the formats the index is of.
         self._index_of: tuple[object, ...] | None = None

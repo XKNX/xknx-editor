@@ -50,7 +50,7 @@ def use_project_lookups(
     )
 
 
-def build_monitor(api: PluginAPI) -> MonitorService:
+def build_monitor(api: PluginAPI) -> tuple[MonitorService, ProjectLog]:
     """Start recording before the connection can open."""
     connection = api.connection
     frames.secure_group_keys = connection.secure_group_keys
@@ -70,7 +70,7 @@ def build_monitor(api: PluginAPI) -> MonitorService:
             if isinstance(value, int) and value >= 0:
                 service.set_max_records(kind, value)
     service.on_max_records_changed = _save_max_records
-    service.project_log = ProjectLog(
+    project_log = ProjectLog(
         api, service.channel(MonitorKind.GROUP).log, logger, settings
     )
     api.project.subscribe("closing", service.clear_address_filters)
@@ -82,7 +82,7 @@ def build_monitor(api: PluginAPI) -> MonitorService:
     connection.add_busmonitor_listener(service.on_busmonitor_cemi)
     connection.add_busmonitor_state_listener(service.on_busmonitor_state)
 
-    return service
+    return service, project_log
 
 
 def _save_max_records(kind: MonitorKind, value: int) -> None:

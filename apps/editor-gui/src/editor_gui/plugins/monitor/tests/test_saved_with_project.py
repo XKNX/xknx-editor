@@ -7,13 +7,14 @@ import math
 from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import cast
 from unittest.mock import MagicMock
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui import settings
+from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.monitor import persistence, table
 from editor_gui.plugins.monitor.plugin import MonitorPlugin
@@ -22,6 +23,7 @@ from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.xmlio import export_xml
+from editor_gui.runtime.wiring import build_monitor
 
 _RAW = bytes.fromhex("2900BCE0102F1820010081")
 
@@ -57,9 +59,9 @@ class Editor:
             log=MagicMock(),
             tell_refused=self.told.append,
         )
-        self.plugin = MonitorPlugin(cast(Any, api))
-        self.recording = self.plugin.service.project_log
-        assert self.recording is not None
+        plugin_api = cast(PluginAPI, api)
+        service, self.recording = build_monitor(plugin_api)
+        self.plugin = MonitorPlugin(plugin_api, service, self.recording)
         self.recording.set_persist(persist)
         self.log = self.plugin.service.channel(MonitorKind.GROUP).log
         self.file = persistence.group_file("guid-a", "House")

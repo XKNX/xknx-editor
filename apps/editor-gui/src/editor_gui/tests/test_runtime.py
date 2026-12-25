@@ -59,7 +59,7 @@ def test_one_tick_per_frame_in_service_order(
         "services.project.load_applications_ahead",
         "_connection_plugin.tick",
         "_project_plugin.render_overlays",
-        "services.monitor.project_log.autosave_tick",
+        "services.monitor_log.autosave_tick",
         "services.backups.tick",
         "_backups_plugin.render_window",
         "services.recover.poll",
@@ -107,6 +107,7 @@ def test_every_frame_tells_whether_the_mac_stays_awake(
 def test_closing_the_runtime_stops_filling_the_catalog(app: MagicMock) -> None:
     app._runtime.close()
     app.services.api.catalog.stop_filling.assert_called_once_with()
+    app.services.monitor_log.close.assert_called_once_with()
     app.services.project.close.assert_called_once_with()
 
 
