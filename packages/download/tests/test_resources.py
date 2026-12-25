@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from xknxeditor.download.resources import MaskResources, mask_resources
 from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAddrSpace
 from xknxeditor.namespaces.intermediate.resource_location_t import ResourceLocation
@@ -159,6 +161,28 @@ def test_property_mapped_lsms_distinguishes_m112_masks() -> None:
     assert not property_mapped_lsms("MV-0701")
     assert not property_mapped_lsms("MV-0700")
     assert not property_mapped_lsms("MV-FFFF-unknown")
+
+
+@pytest.mark.parametrize("mask", ["MV-0705", "MV-5705"])
+def test_the_second_program_is_a_load_state_machine_of_a_property_mapped_m112(
+    mask: str,
+) -> None:
+    from xknxeditor.download.resources import bundled_mask_resources
+
+    resources = bundled_mask_resources(mask)
+    assert resources is not None
+    # Object 4 holds the second (PEI) program, the application's objects start at 5.
+    assert resources.m112_second_program() == 4
+    assert [i for i in range(1, 7) if resources.omits_load_event(i)] == [5]
+
+
+@pytest.mark.parametrize("mask", ["MV-0701", "MV-07B0", "MV-0912"])
+def test_other_masks_name_no_second_program_of_an_m112(mask: str) -> None:
+    from xknxeditor.download.resources import bundled_mask_resources
+
+    resources = bundled_mask_resources(mask)
+    assert resources is not None
+    assert resources.m112_second_program() is None
 
 
 def test_flavours_select_the_table_and_load_control_realisation() -> None:

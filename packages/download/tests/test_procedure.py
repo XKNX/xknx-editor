@@ -53,6 +53,7 @@ from xknxeditor.download.procedure import (
 from xknxeditor.download.programmer import ApduRestriction, DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.namespaces.intermediate.ld_ctrl_abs_segment_t import LdCtrlAbsSegment
+from xknxeditor.namespaces.intermediate.ld_ctrl_base_t_on_error import LdCtrlBaseOnError
 from xknxeditor.namespaces.intermediate.ld_ctrl_clear_lcfilter_table_t import (
     LdCtrlClearLcfilterTable,
 )
@@ -61,6 +62,7 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_declare_prop_desc_t import (
     LdCtrlDeclarePropDesc,
 )
 from xknxeditor.namespaces.intermediate.ld_ctrl_disconnect_t import LdCtrlDisconnect
+from xknxeditor.namespaces.intermediate.ld_ctrl_error_cause_t import LdCtrlErrorCause
 from xknxeditor.namespaces.intermediate.ld_ctrl_invoke_function_prop_t import (
     LdCtrlInvokeFunctionProp,
 )
@@ -2167,6 +2169,72 @@ async def test_m112_pei_task_segment_skips_missing_status() -> None:
         for payload in device.sent
         if isinstance(payload, MemoryRead) and payload.address == 0xB6EE
     ]
+
+
+def _unloads_of_the_mask(mask_version: str) -> Application:
+    """An application of ``mask_version`` with the steps of that mask's Unload procedure."""
+    application = _m112_application(
+        *(LdCtrlUnload(lsm_idx=index) for index in (1, 2, 3, 4)),
+        LdCtrlLoad(lsm_idx=5),
+    )
+    application.program.mask_version = mask_version
+    return application
+
+
+def _load_events(device: FakeDevice) -> list[tuple[int, bytes]]:
+    return [
+        (payload.object_index, bytes(payload.data[:1]))
+        for payload in device.sent
+        if isinstance(payload, PropertyValueWrite) and payload.property_id == 5
+    ]
+
+
+async def test_an_unload_takes_the_second_program_of_a_property_mapped_m112() -> None:
+    """ETS unloads object 4 too, also when the product has no second program. Object 5 is the
+    application's, not a load state machine."""
+    runner, device = _runner(_unloads_of_the_mask("MV-0705"), _empty_image())
+    device.load_states = dict.fromkeys((1, 2, 3, 4), LoadState.LOADED)
+
+    await runner.run()
+
+    assert _load_events(device) == [(index, b"\x04") for index in (1, 2, 3, 4)]
+    assert set(device.load_states.values()) == {LoadState.UNLOADED}
+
+
+async def test_an_unload_goes_on_without_an_object_for_the_second_program() -> None:
+    runner, device = _runner(_unloads_of_the_mask("MV-0705"), _empty_image())
+    device.absent_objects = {4}
+
+    await runner.run()
+
+    assert [device.load_states[index] for index in (1, 2, 3)] == [
+        LoadState.UNLOADED
+    ] * 3
+
+
+async def test_the_products_own_error_handling_goes_first() -> None:
+    application = _unloads_of_the_mask("MV-0705")
+    unload = next(
+        control
+        for control in application.load_procedures.load_procedure[0].choice  # type: ignore[union-attr]
+        if isinstance(control, LdCtrlUnload) and control.lsm_idx == 4
+    )
+    unload.on_error = [
+        LdCtrlBaseOnError(cause=LdCtrlErrorCause.RESOURCE_NOT_FOUND, ignore=False)
+    ]
+    runner, device = _runner(application, _empty_image())
+    device.absent_objects = {4}
+
+    with pytest.raises(PropertyAccessRejected):
+        await runner.run()
+
+
+async def test_an_unload_the_application_refuses_still_fails() -> None:
+    runner, device = _runner(_unloads_of_the_mask("MV-0705"), _empty_image())
+    device.absent_objects = {3}
+
+    with pytest.raises(PropertyAccessRejected):
+        await runner.run()
 
 
 async def test_m112_task_segment_keeps_manufacturer() -> None:
