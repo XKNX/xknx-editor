@@ -17,6 +17,8 @@ _EXCEPTIONS = {
     ("editor_gui.plugins.project.preflight_text", "editor_gui.widgets.strings"),
     # priority_text uses the group object widget's translated priority names.
     ("editor_gui.device", "editor_gui.widgets.strings"),
+    # Bulk edits tell that a name was cut like the name fields do.
+    ("editor_gui.plugins.project.bulk_edits", "editor_gui.widgets.strings"),
 }
 
 # UI modules outside the dedicated UI packages.
