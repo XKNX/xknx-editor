@@ -245,7 +245,7 @@ class FrameMixin(Declared):
         else:
             self._status_part(S.STATUS_NO_PROJECT)
 
-        if self._mcp_plugin.is_running:
+        if self._runtime.mcp.is_running:
             self._status_part(S.STATUS_MCP_RUNNING, status_color("success"))
         self._home_assistant_plugin.render_status(self._status_part)
 
