@@ -63,6 +63,7 @@ from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.runtime.wiring import use_health_senders
 from editor_gui.settings import export_schema, load_settings
 from editor_gui.settings_model import SettingsPage
 from editor_gui.settings_window import SettingsWindow
@@ -541,27 +542,19 @@ class WiringMixin(Declared):
         self._project_service.subscribe(
             "closing", self._monitor_plugin.service.clear_address_filters
         )
-        self._keyring_plugin = KeyringPlugin(self._plugin_api)
-
-        self._connection_service.keyring = self._keyring_plugin.service
-        self._project_service.keyring = self._keyring_plugin.service
+        self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
-        self._recover_plugin = RecoverPlugin(self._plugin_api)
+        self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
         self._home_assistant_plugin = HomeAssistantPlugin(
             self._plugin_api, self._project_service, self._monitor_plugin.service
         )
-        self._health_plugin = HealthPlugin(self._plugin_api)
-        # A group address Home Assistant sends to has a sender.
-        self._health_plugin.service.external_senders = (
-            self._home_assistant_plugin.service.senders
+        self._health_plugin = HealthPlugin(self._plugin_api, rt.health)
+        use_health_senders(
+            rt.health, self._monitor_plugin.service, self._home_assistant_plugin.service
         )
-        # One it uses is marked as used in the Group Addresses tree, also without a link.
+        # Mark addresses used by Home Assistant in the tree even without a link.
         self._project_service.home_assistant_uses = (
             self._home_assistant_plugin.service.uses
-        )
-        # A group address the Group Monitor saw written from outside the project has a sender too.
-        self._health_plugin.service.bus_writers = (
-            self._monitor_plugin.service.group_writers
         )
         self._cockpit_plugin = CockpitPlugin(self._plugin_api)
         self._bus_diagram_plugin = BusDiagramPlugin(self._plugin_api)
@@ -635,6 +628,7 @@ class WiringMixin(Declared):
 
         self._backups_plugin = BackupsPlugin(
             self._plugin_api,
+            service=rt.backups,
             open_folder=self._open_folder,
             open_project=self._do_open_project,
             compare=self._project_plugin.open_project_diff,

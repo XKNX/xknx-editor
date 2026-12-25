@@ -9,8 +9,10 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_gui.plugins.mcp.server import build_server
+
 from .test_segments import _line
-from .test_server import _FIXTURE, _build, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _data
 
 
 async def _refused(client: Client, tool: str, match: str, **args: Any) -> None:
@@ -115,7 +117,9 @@ async def test_segments_and_security_are_refused_with_the_reason(
 
 
 async def test_operations_need_the_operations_panel(tmp_path: Path) -> None:
-    mcp, _project = _build(tmp_path)
+    ctx = _build_ctx(tmp_path)
+    ctx.api.operations = None
+    mcp = build_server(ctx)
     async with Client(mcp) as client:
         await _refused(
             client, "connection_operations", "Operations panel is not available"

@@ -9,7 +9,6 @@ from fastmcp import Client
 
 from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.recover.service import RecoverService
 
 from .test_connection_usb import _UsbConnection
 from .test_server import _build_ctx, _data
@@ -30,7 +29,7 @@ async def test_every_status_tool_reports_it(tmp_path: Path) -> None:
     conn: Any = _UsbConnection()
     ctx.connection_plugin = conn
     ctx.api.connection = conn.service
-    ctx.recover = RecoverService(ctx.api)
+    assert ctx.recover is not None
     async with Client(build_server(ctx)) as client:
         assert await _reported(client) == (False, False, False)
         result = await _data(client, "connection_connect_usb", timeout=1)
