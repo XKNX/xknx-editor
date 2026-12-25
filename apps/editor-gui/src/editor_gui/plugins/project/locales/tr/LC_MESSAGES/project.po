@@ -1003,6 +1003,9 @@ msgstr "Uygulama Program Sürümünü Güncelle"
 msgid "Update"
 msgstr "Güncelle"
 
+msgid "Copying…"
+msgstr "Kopyalanıyor…"
+
 msgid "Pasting…"
 msgstr "Yapıştırılıyor…"
 

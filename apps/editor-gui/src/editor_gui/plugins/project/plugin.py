@@ -101,6 +101,7 @@ from editor_gui.plugins.project.ui.device_certificate import (
 )
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
+from editor_gui.plugins.project.ui.extended_copy import OnCopied
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
@@ -1441,23 +1442,41 @@ class ProjectPlugin:
         else:
             work()
 
-    def _edit_shortly(self, text: str, edit: Callable[[], None]) -> None:
+    def _edit_shortly(
+        self,
+        text: str,
+        edit: Callable[[], None],
+        over: Callable[[], None] | None = None,
+    ) -> None:
         """Make ``edit`` on a worker, which shows its progress when it takes a while (directly
         without one). It holds the project, and what the views show is read there too. Nothing
-        when another project is open by then: the ids mean other elements there."""
+        when another project is open by then: the ids mean other elements there. ``over`` is
+        called on the UI thread afterwards, also when ``edit`` failed, but not when another
+        project is open by then."""
         project = self._api.project
         session = project.download_generation
 
+        def ended() -> None:
+            if over is not None and project.download_generation == session:
+                over()
+
         def work() -> None:
-            with project.io_lock:
-                if project.download_generation == session:
-                    edit()
-                    project.prepare_views()
+            try:
+                with project.io_lock:
+                    if project.download_generation == session:
+                        edit()
+                        project.prepare_views()
+            finally:
+                if over is not None:
+                    self._on_main(ended)
 
         if self._api.run_short is not None:
             self._api.run_short(text, work)
-        else:
+            return
+        try:
             edit()
+        finally:
+            ended()
 
     def _update_application(self, device: "Device") -> None:
         """Update the device to the local application version that replaces its own ("Update
@@ -2717,12 +2736,24 @@ class ProjectPlugin:
         return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
     def _on_extended_copy(
-        self, ids: list[int], options: ExtendedCopyOptions, accept_losses: bool
-    ) -> tuple[int, list[str]]:
-        before = self._node_ids()
-        count, notes = self.tools_extended_copy(ids, options, accept_losses)
-        text = self._new_ip_text(before) if count else ""
-        return count, [*notes, text] if text else notes
+        self,
+        ids: list[int],
+        options: ExtendedCopyOptions,
+        accept_losses: bool,
+        on_copied: OnCopied,
+    ) -> None:
+        """:meth:`tools_extended_copy` for the window, on a worker; ``on_copied`` gets the result
+        on the UI thread (None: it failed), also with the new IP addresses."""
+        result: LinkResult | None = None
+
+        def copy() -> None:
+            nonlocal result
+            before = self._node_ids()
+            count, notes = self.tools_extended_copy(ids, options, accept_losses)
+            text = self._new_ip_text(before) if count else ""
+            result = count, [*notes, text] if text else notes
+
+        self._edit_shortly(S.COPYING, copy, lambda: on_copied(result))
 
     def _on_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions

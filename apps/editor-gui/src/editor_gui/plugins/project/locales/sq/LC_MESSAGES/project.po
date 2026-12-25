@@ -1003,6 +1003,9 @@ msgstr "Përditëso versionin e programit aplikativ"
 msgid "Update"
 msgstr "Përditëso"
 
+msgid "Copying…"
+msgstr "Po kopjohet…"
+
 msgid "Pasting…"
 msgstr "Po ngjitet…"
 

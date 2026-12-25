@@ -1003,6 +1003,9 @@ msgstr "Обновление версии прикладной программ�
 msgid "Update"
 msgstr "Обновить"
 
+msgid "Copying…"
+msgstr "Копирование…"
+
 msgid "Pasting…"
 msgstr "Вставка…"
 

@@ -1003,6 +1003,9 @@ msgstr "Opdater applikationsprogramversionen"
 msgid "Update"
 msgstr "Opdater"
 
+msgid "Copying…"
+msgstr "Kopierer…"
+
 msgid "Pasting…"
 msgstr "Sætter ind…"
 

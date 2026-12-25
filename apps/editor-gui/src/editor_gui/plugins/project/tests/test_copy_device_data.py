@@ -398,10 +398,14 @@ def test_the_new_fixed_addresses_are_told(proj: ProjectService) -> None:
     assert list(proj.new_ip_addresses(before).values()) == ["10.0.0.9", "10.0.0.10"]
 
     before = {d.node_id for d in proj.devices}
-    count, notes = plugin._on_extended_copy(
-        [source], ExtendedCopyOptions(source=SourceKind.DEVICES), False
+    results: list[object] = []
+    plugin._on_extended_copy(
+        [source],
+        ExtendedCopyOptions(source=SourceKind.DEVICES),
+        False,
+        results.append,
     )
-    assert (count, notes) == (1, [_new_ips(proj, before)])
+    assert results == [(1, [_new_ips(proj, before)])]
 
     # Of many only the first are named.
     before = {d.node_id for d in proj.devices}

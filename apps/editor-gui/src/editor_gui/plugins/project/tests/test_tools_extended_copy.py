@@ -21,6 +21,7 @@ from editor_gui.plugins.project.extended_copy import (
     SourceKind,
 )
 from editor_gui.plugins.project.ui import extended_copy as tab_module
+from editor_gui.plugins.project.ui.extended_copy import OnCopied
 from editor_gui.plugins.project.ui.tools import ToolsPanel
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -67,10 +68,14 @@ class _Calls:
         self.loaded = ExtendedCopyOptions()
 
     def copy(
-        self, node_ids: list[int], options: ExtendedCopyOptions, accept: bool
-    ) -> tuple[int, list[str]]:
+        self,
+        node_ids: list[int],
+        options: ExtendedCopyOptions,
+        accept: bool,
+        on_copied: OnCopied,
+    ) -> None:
         self.copies.append((node_ids, options, accept))
-        return options.count, []
+        on_copied((options.count, []))
 
     def preview(
         self, _node_ids: list[int], _options: ExtendedCopyOptions
@@ -275,7 +280,7 @@ def test_a_copy_that_loses_something_asks_first(
     tab.selected.add(1)
     tab.options = ExtendedCopyOptions(associations=General.CREATE)
 
-    assert tab.copy([1]) is None
+    tab.copy([1])
     assert calls.copies == []
     asked: list[str] = []
     monkeypatch.setattr(
@@ -299,7 +304,8 @@ def test_a_copy_that_creates_everything_runs_at_once() -> None:
     _frame(panel)
     tab.options = ExtendedCopyOptions(count=2, target_id=5)
 
-    assert tab.copy([1]) == "Created 2 copies"
+    tab.copy([1])
+    assert panel._status == "Created 2 copies"  # pyright: ignore[reportPrivateUsage]
     assert calls.copies == [([1], tab.options, False)]
     assert calls.saved == [tab.options]
 
@@ -363,7 +369,8 @@ def test_building_parts_get_their_pages_and_targets(
         "Keep central",
     } <= set(recorded.checkboxes)
     assert tab.source_ids([]) == [8]
-    assert tab.copy([8]) == "Created 1 copy"
+    tab.copy([8])
+    assert panel._status == "Created 1 copy"  # pyright: ignore[reportPrivateUsage]
     assert calls.copies[0][1].source is SourceKind.BUILDING_PARTS
 
 

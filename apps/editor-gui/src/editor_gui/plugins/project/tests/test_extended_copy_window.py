@@ -1,10 +1,12 @@
 """The Extended Copy tab of the Tools window, wired as in the editor, over a real project and with
 real mouse and keyboard input: what is chosen there is what the preview shows, what a click on the
 button copies and what the MCP tool copies with the same options; the preview goes when the project
-changes, and a question about losses is asked again when they are others by then."""
+changes, and a question about losses is asked again when they are others by then. The copy is made
+on a worker, with what was chosen at the click, and tells its result afterwards."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -13,6 +15,7 @@ import pytest
 from fastmcp import Client
 from imgui_bundle import imgui
 
+from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tests.test_server import (
@@ -28,7 +31,7 @@ from editor_gui.plugins.project.extended_copy import (
     PageOptions,
     SourceKind,
 )
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import extended_copy as tab_module
 from editor_gui.plugins.project.ui import tools
@@ -463,3 +466,187 @@ def test_a_value_out_of_range_becomes_the_nearest_one(
     window.click(S.COPY_DEVICES)
     window.type(f"{S.COPY_VALUE}##value", typed)
     assert window.tab.options.devices.value == kept
+
+
+class _Worker:
+    """Edits wait here until the test runs them on another thread; what they hand over to the
+    window's thread waits for :meth:`finish`."""
+
+    def __init__(self, window: _Window) -> None:
+        self.waiting: list[tuple[str, Callable[[], None]]] = []
+        self._window = window
+        self._queue = MainThreadExecutor()
+        api = window.ctx.api
+        api.main_thread = self._queue
+        api.run_short = lambda text, work: self.waiting.append((text, work))
+
+    def work(self) -> str:
+        """Run the edit that waits; its progress text."""
+        ((text, work),) = self.waiting
+        self.waiting.clear()
+        failed: list[BaseException] = []
+
+        def run() -> None:
+            try:
+                work()
+            except BaseException as error:
+                failed.append(error)
+
+        thread = threading.Thread(target=run)
+        thread.start()
+        thread.join(60)
+        assert not thread.is_alive() and failed == []
+        return text
+
+    def finish(self) -> None:
+        self._queue.drain()
+        self._window.frames(2)
+
+
+@pytest.fixture
+def worker(window: _Window) -> _Worker:
+    return _Worker(window)
+
+
+def test_the_copy_is_what_was_chosen_at_the_click(
+    window: _Window, worker: _Worker
+) -> None:
+    proj = window.proj
+    node = _choose_device(window)
+    window.type("##copy_count", "2")
+    before, steps = _project(proj), len(proj.history())
+    options = window.tab.options
+    window.click(S.TOOLS_COPY_RUN)
+    assert _project(proj) == before and window.status == ""
+    # Chosen for the next copy, while this one waits for its turn.
+    window.type("##copy_count", "5")
+    window.click(f"##cp{node}")
+    assert window.tab.selected == set()
+    assert worker.work() == S.COPYING
+    # The worker has read what the views show, but its result waits for the window's thread.
+    assert window.status == ""
+    worker.finish()
+    assert window.status == "Created 2 copies"
+    assert window.tab.options.count == 5
+    copied = _project(proj)
+    assert [d[:2] for d in copied[0]] == [
+        ("1.1.1", "Button"),
+        ("1.1.2", "Button"),
+        ("1.1.3", "Button"),
+    ]
+    assert window.plugin.extended_copy_options().devices == options.devices
+    assert len(proj.history()) == steps + 1
+    assert proj.undo() and _project(proj) == before
+    assert proj.redo() and _project(proj) == copied
+
+
+def test_the_options_of_the_click_are_remembered(
+    window: _Window, worker: _Worker
+) -> None:
+    _choose_device(window)
+    chosen = ExtendedCopyOptions(associations=General.CREATE)
+    window.tab.options = chosen
+    window.click(S.TOOLS_COPY_RUN)
+    window.tab.options = ExtendedCopyOptions(associations=General.LOSE)
+    assert window.plugin.extended_copy_options().associations is General.KEEP
+    worker.work()
+    worker.finish()
+    assert window.plugin.extended_copy_options().associations is General.CREATE
+
+
+def test_a_second_click_does_not_copy_twice(
+    window: _Window, worker: _Worker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    node = _choose_device(window)
+    window.click(S.TOOLS_COPY_RUN)
+    with monkeypatch.context() as patched:
+        # The button is grayed out meanwhile.
+        clicked: list[list[int]] = []
+        patched.setattr(window.tab, "copy", clicked.append)
+        window.click(S.TOOLS_COPY_RUN)
+        assert clicked == []
+    window.tab.copy([node])
+    assert len(worker.waiting) == 1
+    worker.work()
+    # Its result is not there yet.
+    window.click(S.TOOLS_COPY_RUN)
+    assert worker.waiting == []
+    worker.finish()
+    assert len(window.proj.devices) == 2
+    window.click(S.TOOLS_COPY_RUN)
+    assert len(worker.waiting) == 1
+    worker.work()
+    worker.finish()
+    assert len(window.proj.devices) == 3
+
+
+def test_yes_to_the_question_copies_on_the_worker_too(
+    window: _Window, worker: _Worker
+) -> None:
+    _full_group(window)
+    before = _project(window.proj)
+    window.click(S.TOOLS_COPY_RUN)
+    assert worker.waiting == []
+    window.click(S.BTN_YES)
+    assert _project(window.proj) == before
+    worker.work()
+    worker.finish()
+    assert window.status == "Created 1 copy"
+    assert len(window.proj.devices) == 2
+
+
+def test_the_preview_and_the_options_stay_when_a_copy_is_refused(
+    window: _Window, worker: _Worker, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj = window.proj
+    _choose_device(window)
+    window.tab.options = chosen = ExtendedCopyOptions(associations=General.CREATE)
+    window.click(S.COPY_PREVIEW)
+    before, steps = _project(proj), len(proj.history())
+
+    def refuse(*_args: Any, **_kwargs: Any) -> list[int]:
+        raise SecurityTablesFull("no room")
+
+    with monkeypatch.context() as patched:
+        patched.setattr(proj, "extended_copy", refuse)
+        window.click(S.TOOLS_COPY_RUN)
+        worker.work()
+        worker.finish()
+    assert window.status == "Created 0 copies  no room"
+    assert window.tab.preview is not None and window.tab.options == chosen
+    assert window.plugin.extended_copy_options().associations is General.KEEP
+    assert _project(proj) == before and len(proj.history()) == steps
+    window.click(S.TOOLS_COPY_RUN)
+    worker.work()
+    worker.finish()
+    assert window.status == "Created 1 copy" and window.tab.preview is None
+
+
+@pytest.mark.parametrize("opened", ["before the copy", "before its result"])
+def test_another_project_gets_neither_the_copy_nor_its_result(
+    window: _Window, worker: _Worker, tmp_path: Path, opened: str
+) -> None:
+    proj = window.proj
+    _choose_device(window)
+    window.tab.options = ExtendedCopyOptions(associations=General.CREATE)
+    window.click(S.TOOLS_COPY_RUN)
+    copies = 1
+    if opened == "before its result":
+        worker.work()
+        copies = 2
+    proj.close()
+    # The same ids mean the same devices here: only the session tells them apart.
+    proj.open(tmp_path / "p.xknx")
+    if opened == "before the copy":
+        worker.work()
+    worker.finish()
+    assert len(proj.devices) == copies
+    assert window.status == ""
+    assert window.plugin.extended_copy_options().associations is General.KEEP
+    # A copy can be made there.
+    _choose_device(window)
+    window.click(S.TOOLS_COPY_RUN)
+    worker.work()
+    worker.finish()
+    assert window.status == "Created 1 copy"
+    assert len(proj.devices) == copies + 1

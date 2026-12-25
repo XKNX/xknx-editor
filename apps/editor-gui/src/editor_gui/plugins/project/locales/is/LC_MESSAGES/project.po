@@ -1202,6 +1202,9 @@ msgstr "Heiti rása ({count})"
 msgid "Updating the application program failed"
 msgstr "Ekki tókst að uppfæra verkforritið"
 
+msgid "Copying…"
+msgstr "Afrita…"
+
 msgid "Pasting…"
 msgstr "Lími…"
 
