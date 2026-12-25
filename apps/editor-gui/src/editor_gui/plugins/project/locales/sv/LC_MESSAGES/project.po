@@ -6400,3 +6400,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} gruppobjekt utelämnades eftersom dess flagga är låst."
 msgstr[1] "{count} gruppobjekt utelämnades eftersom deras flagga är låst."
+
+msgid "Light from Group Objects…"
+msgstr "Skapa lampa från gruppobjekt…"
+
+msgid "Light from Group Objects"
+msgstr "Skapa lampa från gruppobjekt"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Välj gruppobjekten för aktorn och tryckknapparna. Nedan visas vad som skapas."
+
+msgid "Add a group for the group addresses first."
+msgstr "Lägg först till en grupp för gruppadresserna."
+
+msgid "Group for New Addresses"
+msgstr "Grupp för nya adresser"
+
+msgid "Name of the State Address"
+msgstr "Statusadressens namn"
+
+msgid "Filter group objects…"
+msgstr "Filtrera gruppobjekt…"
+
+msgid "Chosen Group Objects"
+msgstr "Valda gruppobjekt"
+
+msgid "No group object is chosen yet."
+msgstr "Inget gruppobjekt är valt ännu."
+
+msgid "Used For"
+msgstr "Används för"
+
+msgid "Reason"
+msgstr "Anledning"
+
+msgid "(choose)"
+msgstr "(välj)"
+
+msgid "New"
+msgstr "Ny"
+
+msgid "Already there"
+msgstr "Finns redan"
+
+msgid "{address} (new link)"
+msgstr "{address} (ny koppling)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (redan kopplad)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (sänder på den från och med nu)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Projektet har ändrats. Kontrollera vad som skapas innan du fortsätter."
+
+msgid "Switching"
+msgstr "Till/från"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Chosen by you"
+msgstr "Valt av dig"
+
+msgid "Data type of a state"
+msgstr "Datatyp för en status"
+
+msgid "Receives the command, on an actuator"
+msgstr "Tar emot kommandot (aktor)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Rapporterar status (aktor)"
+
+msgid "Sends the command, on a push button"
+msgstr "Sänder kommandot (tryckknapp)"
+
+msgid "Shows the state, on a push button"
+msgstr "Visar status (tryckknapp)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Välj vad det används för: flaggorna och datatypen visar inte om det är för till/från eller för status."
+
+msgid "Not a group object of one bit."
+msgstr "Inte ett gruppobjekt på en bit."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Med de här flaggorna kan det varken sända eller ta emot."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Flera gruppadresser passar: välj en."
+
+msgid "The group address is in a function already."
+msgstr "Gruppadressen finns redan i en funktion."
+
+msgid "The project has a group address of this name already."
+msgstr "Projektet har redan en gruppadress med det här namnet."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Det sänder nu på en annan gruppadress och skulle sedan bara lyssna på den, inte sända."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Det förblir även kopplat till andra gruppadresser."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "En central gruppadress eller en som styr många: används inte för den här lampan."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Gruppadressens datatyp passar inte: används inte för den här lampan."
+
+msgid "Switching and state have the same group address."
+msgstr "Till/från och status har samma gruppadress."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Mer än ett gruppobjekt skulle rapportera status på samma gruppadress."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Även andra gruppobjekt är kopplade till den här gruppadressen: kontrollera att det är adressen för status."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Dess datatyp skiljer sig från gruppadressens."
+
+msgid "No group object for switching is chosen."
+msgstr "Inget gruppobjekt för till/från är valt."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Inget gruppobjekt som tar emot kommandot är valt, t.ex. på en aktor."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Inget gruppobjekt som sänder kommandot är valt, t.ex. på en tryckknapp."
+
+msgid "No group object for the state is chosen."
+msgstr "Inget gruppobjekt för status är valt."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Inget gruppobjekt som rapporterar status är valt, t.ex. på en aktor."
+
+msgid "{name} Status"
+msgstr "{name} status"

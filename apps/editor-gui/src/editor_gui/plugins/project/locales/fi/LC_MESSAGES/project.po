@@ -6400,3 +6400,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} ryhmäobjekti ohitettiin, koska sen merkki on lukittu."
 msgstr[1] "{count} ryhmäobjektia ohitettiin, koska niiden merkki on lukittu."
+
+msgid "Light from Group Objects…"
+msgstr "Valo ryhmäobjekteista…"
+
+msgid "Light from Group Objects"
+msgstr "Valo ryhmäobjekteista"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Valitse toimilaitteen ja painikkeiden ryhmäobjektit. Luotavat kohteet näkyvät alla."
+
+msgid "Add a group for the group addresses first."
+msgstr "Lisää ensin ryhmä ryhmäosoitteille."
+
+msgid "Group for New Addresses"
+msgstr "Uusien osoitteiden ryhmä"
+
+msgid "Name of the State Address"
+msgstr "Tilaosoitteen nimi"
+
+msgid "Filter group objects…"
+msgstr "Suodata ryhmäobjekteja…"
+
+msgid "Chosen Group Objects"
+msgstr "Valitut ryhmäobjektit"
+
+msgid "No group object is chosen yet."
+msgstr "Ryhmäobjekteja ei ole vielä valittu."
+
+msgid "Used For"
+msgstr "Käyttötarkoitus"
+
+msgid "Reason"
+msgstr "Peruste"
+
+msgid "(choose)"
+msgstr "(valitse)"
+
+msgid "New"
+msgstr "Uusi"
+
+msgid "Already there"
+msgstr "Jo olemassa"
+
+msgid "{address} (new link)"
+msgstr "{address} (uusi linkki)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (jo linkitetty)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (lähettää jatkossa siihen)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Projekti on muuttunut. Tarkista luotavat kohteet, ennen kuin jatkat."
+
+msgid "Switching"
+msgstr "Kytkentä"
+
+msgid "State"
+msgstr "Tila"
+
+msgid "Chosen by you"
+msgstr "Sinun valitsemasi"
+
+msgid "Data type of a state"
+msgstr "Tilan tietotyyppi"
+
+msgid "Receives the command, on an actuator"
+msgstr "Vastaanottaa komennon, toimilaitteessa"
+
+msgid "Tells the state, on an actuator"
+msgstr "Ilmoittaa tilan, toimilaitteessa"
+
+msgid "Sends the command, on a push button"
+msgstr "Lähettää komennon, painikkeessa"
+
+msgid "Shows the state, on a push button"
+msgstr "Näyttää tilan, painikkeessa"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Valitse käyttötarkoitus: merkit ja tietotyyppi eivät kerro, onko se kytkentää vai tilaa varten."
+
+msgid "Not a group object of one bit."
+msgstr "Ei 1-bittinen ryhmäobjekti."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Merkkiensä vuoksi se ei voi lähettää eikä vastaanottaa."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Useita sopivia ryhmäosoitteita: valitse yksi."
+
+msgid "The group address is in a function already."
+msgstr "Ryhmäosoite on jo jossakin toiminnossa."
+
+msgid "The project has a group address of this name already."
+msgstr "Projektissa on jo tämänniminen ryhmäosoite."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Se lähettää nyt toiseen ryhmäosoitteeseen ja tämän jälkeen vain kuuntelisi sitä."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Se pysyy linkitettynä myös muihin ryhmäosoitteisiin."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Keskitetty ryhmäosoite tai osoite, joka kytkee monta kohdetta: ei käytetä tähän valoon."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Ryhmäosoitteen tietotyyppi ei sovi: ei käytetä tähän valoon."
+
+msgid "Switching and state have the same group address."
+msgstr "Kytkennällä ja tilalla on sama ryhmäosoite."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Useampi kuin yksi ryhmäobjekti ilmoittaisi tilan samaan ryhmäosoitteeseen."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Tähän ryhmäosoitteeseen on linkitetty muitakin ryhmäobjekteja: tarkista, että se on oikea osoite tilalle."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Sen tietotyyppi poikkeaa ryhmäosoitteen tietotyypistä."
+
+msgid "No group object for switching is chosen."
+msgstr "Kytkennän ryhmäobjektia ei ole valittu."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Komennon vastaanottavaa ryhmäobjektia, esim. toimilaitteen, ei ole valittu."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Komennon lähettävää ryhmäobjektia, esim. painikkeen, ei ole valittu."
+
+msgid "No group object for the state is chosen."
+msgstr "Tilan ryhmäobjektia ei ole valittu."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Tilan ilmoittavaa ryhmäobjektia, esim. toimilaitteen, ei ole valittu."
+
+msgid "{name} Status"
+msgstr "{name} tila"

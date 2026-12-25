@@ -6531,3 +6531,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} Kommunikationsobjekt wurde ausgelassen, da sein Flag gesperrt ist."
 msgstr[1] "{count} Kommunikationsobjekte wurden ausgelassen, da ihr Flag gesperrt ist."
+
+msgid "Light from Group Objects…"
+msgstr "Licht aus Kommunikationsobjekten…"
+
+msgid "Light from Group Objects"
+msgstr "Licht aus Kommunikationsobjekten"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Wählen Sie die Kommunikationsobjekte des Aktors und der Taster. Was angelegt wird, steht darunter."
+
+msgid "Add a group for the group addresses first."
+msgstr "Legen Sie zuerst eine Gruppe für die Gruppenadressen an."
+
+msgid "Group for New Addresses"
+msgstr "Gruppe für neue Adressen"
+
+msgid "Name of the State Address"
+msgstr "Name der Statusadresse"
+
+msgid "Filter group objects…"
+msgstr "Kommunikationsobjekte filtern…"
+
+msgid "Chosen Group Objects"
+msgstr "Gewählte Kommunikationsobjekte"
+
+msgid "No group object is chosen yet."
+msgstr "Noch kein Kommunikationsobjekt gewählt."
+
+msgid "Used For"
+msgstr "Verwendet für"
+
+msgid "Reason"
+msgstr "Grund"
+
+msgid "(choose)"
+msgstr "(wählen)"
+
+msgid "New"
+msgstr "Neu"
+
+msgid "Already there"
+msgstr "Schon vorhanden"
+
+msgid "{address} (new link)"
+msgstr "{address} (neue Verknüpfung)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (schon verknüpft)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (sendet künftig darauf)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Das Projekt hat sich geändert. Prüfen Sie, was angelegt wird, bevor Sie fortfahren."
+
+msgid "Switching"
+msgstr "Schalten"
+
+msgid "State"
+msgstr "Status"
+
+msgid "Chosen by you"
+msgstr "Von Ihnen gewählt"
+
+msgid "Data type of a state"
+msgstr "Datentyp eines Status"
+
+msgid "Receives the command, on an actuator"
+msgstr "Empfängt den Befehl, an einem Aktor"
+
+msgid "Tells the state, on an actuator"
+msgstr "Meldet den Status, an einem Aktor"
+
+msgid "Sends the command, on a push button"
+msgstr "Sendet den Befehl, an einem Taster"
+
+msgid "Shows the state, on a push button"
+msgstr "Zeigt den Status, an einem Taster"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Wählen Sie, wofür es verwendet wird: Flags und Datentyp zeigen nicht, ob es zum Schalten oder für den Status ist."
+
+msgid "Not a group object of one bit."
+msgstr "Kein Kommunikationsobjekt mit einem Bit."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Nach seinen Flags kann es weder senden noch empfangen."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Mehrere Gruppenadressen passen: Wählen Sie eine."
+
+msgid "The group address is in a function already."
+msgstr "Die Gruppenadresse ist schon in einer Funktion."
+
+msgid "The project has a group address of this name already."
+msgstr "Das Projekt hat schon eine Gruppenadresse mit diesem Namen."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Es sendet jetzt auf einer anderen Gruppenadresse und würde diese dann nur noch hören."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Es bleibt auch mit anderen Gruppenadressen verknüpft."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Eine zentrale Gruppenadresse oder eine, die viele schaltet: für dieses Licht nicht verwendet."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Der Datentyp der Gruppenadresse passt nicht: für dieses Licht nicht verwendet."
+
+msgid "Switching and state have the same group address."
+msgstr "Schalten und Status haben dieselbe Gruppenadresse."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Mehr als ein Kommunikationsobjekt würde den Status auf einer Gruppenadresse melden."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Auch andere Kommunikationsobjekte sind mit dieser Gruppenadresse verknüpft: Prüfen Sie, ob es die für den Status ist."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Sein Datentyp weicht von dem der Gruppenadresse ab."
+
+msgid "No group object for switching is chosen."
+msgstr "Kein Kommunikationsobjekt zum Schalten gewählt."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Kein Kommunikationsobjekt gewählt, das geschaltet wird, etwa das eines Aktors."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Kein Kommunikationsobjekt gewählt, das den Befehl sendet, etwa das eines Tasters."
+
+msgid "No group object for the state is chosen."
+msgstr "Kein Kommunikationsobjekt für den Status gewählt."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Kein Kommunikationsobjekt gewählt, das den Status meldet, etwa das eines Aktors."
+
+msgid "{name} Status"
+msgstr "{name} Status"

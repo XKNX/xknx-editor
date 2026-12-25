@@ -1216,6 +1216,12 @@ msgstr "Desconectado. A reconectar…"
 msgid "Access denied. Please sign in again."
 msgstr "Acesso negado. Inicie sessão novamente."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "O navegador deixou de mostrar o editor. Recarregue a página se ele não voltar a aparecer sozinho."
+
+msgid "Reload Page"
+msgstr "Recarregar a Página"
+
 msgid "Upload from This Computer…"
 msgstr "Carregar deste Computador…"
 
@@ -1952,3 +1958,6 @@ msgstr "Não foi exportado para {path}: entretanto, o projeto foi fechado ou foi
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} não confirmou que o seu LED de programação está apagado. Se sair agora, pode ficar aceso e o dispositivo pode ficar com o próximo endereço individual atribuído."
+
+msgid "Problems at the Last Exit"
+msgstr "Problemas ao Sair da Última Vez"

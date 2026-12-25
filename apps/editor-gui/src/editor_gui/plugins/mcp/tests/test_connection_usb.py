@@ -41,6 +41,7 @@ class _UsbConnection:
     """A connection plugin with one KNX USB interface plugged in."""
 
     def __init__(self) -> None:
+        self.controller = self
         self.service = ConnectionService()
         self.connected = False
         self.controller_ip = "192.168.1.1"
@@ -434,7 +435,6 @@ async def test_no_group_telegrams_through_local_device_access(tmp_path: Path) ->
     from editor_gui.plugins.connection.service import LocalDevice
 
     ctx = _build_ctx(tmp_path)
-    ctx.connection_plugin = _UsbConnection()
     ctx.api.connection.set_connection(XKNX(), None)
     ctx.api.connection.local_device = LocalDevice("1.0.2")
     async with Client(build_server(ctx)) as client:

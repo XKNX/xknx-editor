@@ -39,6 +39,7 @@ from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -760,6 +761,8 @@ class DaliCommissioningPanel:
         channel = self._current_channel(key)
         state = self._state(key, channel)
         title = f"{S.DALI_CONFIRM_TITLE}###dali_confirm_{self._project_generation}_{key}_{channel}"
+        if closed_by_error(title):
+            state.pending = ""
         if state.pending:
             imgui.open_popup(title)
         if begin_dialog(title, width=QUESTION_WIDTH):

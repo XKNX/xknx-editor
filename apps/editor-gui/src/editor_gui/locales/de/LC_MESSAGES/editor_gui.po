@@ -1240,6 +1240,12 @@ msgstr "Verbindung getrennt. Neu verbinden…"
 msgid "Access denied. Please sign in again."
 msgstr "Zugriff verweigert. Bitte erneut anmelden."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Der Browser zeigt den Editor nicht mehr an. Laden Sie die Seite neu, wenn er nicht von selbst wiederkommt."
+
+msgid "Reload Page"
+msgstr "Seite neu laden"
+
 msgid "Upload from This Computer…"
 msgstr "Von diesem Computer hochladen…"
 
@@ -2083,3 +2089,6 @@ msgstr "Nicht nach {path} exportiert: Das Projekt wurde inzwischen geschlossen o
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Wenn Sie jetzt beenden, leuchtet sie womöglich weiter, und das Gerät übernimmt vielleicht die nächste physikalische Adresse, die vergeben wird."
+
+msgid "Problems at the Last Exit"
+msgstr "Probleme beim letzten Beenden"

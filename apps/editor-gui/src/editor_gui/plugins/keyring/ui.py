@@ -15,6 +15,7 @@ from editor_gui.plugins.keyring.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
     focus_when_appearing,
@@ -91,6 +92,11 @@ class KeyringPanel:
 
         Call every frame (from the app's overlay pass)."""
         self._poll_dialog()
+        if closed_by_error(S.KEYRING_IMPORT):
+            self._pending_path = None
+            self._password = ""
+            self._error = None
+            self._prompt_open = False
         if self._pending_path is None:
             return
         if not self._prompt_open:
@@ -164,6 +170,11 @@ class KeyringPanel:
 
         Call every frame (from the app's overlay pass)."""
         self._poll_save_dialog()
+        if closed_by_error(S.KEYRING_EXPORT):
+            self._pending_export_path = None
+            self._export_password = ""
+            self._export_error = None
+            self._export_prompt_open = False
         if self._pending_export_path is None:
             return
         if not self._export_prompt_open:
