@@ -4340,7 +4340,7 @@ class ProjectService:
             self._backbone_key_changed(state, devices)
         installation.extra_attributes = attributes
         stamp_project(state.session)
-        state.session.commit()
+        state.store.commit_history()
         if mode == "On":
             self.ensure_backbone_key(project_id, devices)
 

@@ -475,11 +475,13 @@ class EventStore:
 
     @property
     def history_steps(self) -> int:
-        """Number of history changes committed since this store opened, including undo and redo."""
+        """Number of edits committed since this store opened, including undo and redo and the
+        edits that are no undo step."""
         return self._history_steps
 
     def commit_history(self) -> None:
-        """:meth:`commit` a change of the history or of the project's password."""
+        """:meth:`commit` a change of the history or of the project's password, or an edit that
+        is no undo step."""
         self._session.flush()
         left = self._history_state()
         self.commit()
