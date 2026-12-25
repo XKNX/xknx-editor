@@ -196,6 +196,12 @@ class McpContext:
             raise ToolError("Opening or changing a live connection requires the editor")
         return self.live_connection
 
+    def with_live_connection(
+        self, fn: Callable[[ConnectionController], T]
+    ) -> Callable[[], T]:
+        """Require the editor's controller when the UI callback runs."""
+        return lambda: fn(self.require_live_connection())
+
     def run_project_edit(
         self,
         edit: Callable[[], dict[str, Any]],

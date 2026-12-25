@@ -42,6 +42,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device
     from editor_gui.plugin_providers import PluginCapabilities
+    from editor_gui.plugins.connection.controller import ConnectionController
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.preflight_names import Differences, TestedProject
     from editor_gui.plugins.project.program_queue import DownloadTarget, QueueItem
@@ -1041,8 +1042,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "tunneling_tcp or routing"
             )
 
-        def start() -> None:
-            if not ctx.require_live_connection().connect_to_gateway_by_ip(ip, parsed):
+        @ctx.with_live_connection
+        def start(controller: ConnectionController) -> None:
+            if not controller.connect_to_gateway_by_ip(ip, parsed):
                 raise ToolError(
                     f"no scanned gateway with ip {ip!r}; run connection_scan first"
                 )
@@ -1085,8 +1087,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         checkbox does."""
         serial = serial_number.strip()
 
-        def start() -> None:
-            if not ctx.require_live_connection().connect_to_usb_by_serial(
+        @ctx.with_live_connection
+        def start(controller: ConnectionController) -> None:
+            if not controller.connect_to_usb_by_serial(
                 serial, local_device=local_device
             ):
                 raise ToolError(
@@ -1112,6 +1115,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return start_connect(ctx, timeout, start, matches)
 
+    def _start_usb_operation[T](
+        start: Callable[[ConnectionController], Future[T]],
+    ) -> Future[T]:
+        try:
+            return ctx.run_on_ui(ctx.with_live_connection(start))
+        except ValueError as err:
+            raise ToolError(str(err)) from err
+
     @tool("write", open_world=True)
     def connection_set_usb_interface_address(
         individual_address: str, timeout: float = 30.0
@@ -1125,14 +1136,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         coupler's (device address 0) or the default 15.15.255, no USB interface is connected,
         or the interface did not take it (then it is connected again with its address as it
         was, or with the one the error names when only part of it was written)."""
-        try:
-            future = ctx.run_on_ui(
-                lambda: ctx.require_live_connection().set_usb_interface_address(
-                    individual_address
-                )
-            )
-        except ValueError as err:
-            raise ToolError(str(err)) from err
+        future = _start_usb_operation(
+            lambda controller: controller.set_usb_interface_address(individual_address)
+        )
         try:
             future.result(timeout)
         except TimeoutError as err:
@@ -1160,14 +1166,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_status. Fails with the reason when it is no domain address, no USB interface
         or one that is not a KNX RF interface is connected, or the interface did not take it
         (then it is connected again with its domain address as it was)."""
-        try:
-            future = ctx.run_on_ui(
-                lambda: ctx.require_live_connection().set_usb_interface_domain_address(
-                    domain_address
-                )
+        future = _start_usb_operation(
+            lambda controller: controller.set_usb_interface_domain_address(
+                domain_address
             )
-        except ValueError as err:
-            raise ToolError(str(err)) from err
+        )
         try:
             future.result(timeout)
         except TimeoutError as err:
@@ -1191,14 +1194,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Gateway menu > USB Interface… does: a connection and a device descriptor read
         to it (NM_IndividualAddress_Check). Returns ``{individual_address, free}``; ``free`` is
         true when no device acknowledged: one that acknowledges, but does not answer, is there."""
-        try:
-            future = ctx.run_on_ui(
-                lambda: ctx.require_live_connection().check_usb_interface_address(
-                    individual_address
-                )
+        future = _start_usb_operation(
+            lambda controller: controller.check_usb_interface_address(
+                individual_address
             )
-        except ValueError as err:
-            raise ToolError(str(err)) from err
+        )
         try:
             occupied = bool(future.result(timeout))
         except TimeoutError as err:
@@ -1219,12 +1219,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         as it was and the choice stays. Waits for the result and returns ``{local_device,
         usb_interface}``, the latter as in connection_status. Fails with the reason (e.g. the
         interface does not support the cEMI transport layer)."""
-        try:
-            future = ctx.run_on_ui(
-                lambda: ctx.require_live_connection().set_usb_local_device(local_device)
-            )
-        except ValueError as err:
-            raise ToolError(str(err)) from err
+        future = _start_usb_operation(
+            lambda controller: controller.set_usb_local_device(local_device)
+        )
         try:
             future.result(timeout)
         except TimeoutError as err:
@@ -1240,8 +1237,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
         )
 
-    def _ip_server_state() -> dict[str, Any]:
-        controller = ctx.require_live_connection()
+    @ctx.with_live_connection
+    def _ip_server_state(controller: ConnectionController) -> dict[str, Any]:
         settings = controller.ip_server_settings
         return {
             "settings": {
@@ -1307,8 +1304,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         for settings that can't be used, or when it does not start (e.g. the port is in use)."""
         from dataclasses import replace
 
-        def configure() -> Future[None]:
-            controller = ctx.require_live_connection()
+        @ctx.with_live_connection
+        def configure(controller: ConnectionController) -> Future[None]:
             current = controller.ip_server_settings
             settings = replace(
                 current,

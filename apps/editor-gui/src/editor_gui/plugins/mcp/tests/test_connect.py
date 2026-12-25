@@ -383,6 +383,18 @@ async def test_retry_and_disconnect_configured_connection(editor: Any) -> None:
     assert attempts == [f"{_IP}:3700"] * 2
 
 
+async def test_only_starting_a_connection_requires_the_editor(editor: Any) -> None:
+    async with Client(build_server(editor.ctx)) as client:
+        editor.ctx.live_connection = None
+        assert await _data(client, "connection_connect_gateway", ip=_IP) == _CONNECTED
+        editor.conn._state = ConnectionState.DISCONNECTED
+        with pytest.raises(
+            ToolError, match="Opening or changing a live connection requires the editor"
+        ):
+            await client.call_tool("connection_connect_gateway", {"ip": _IP})
+    assert editor.conn._session == 0
+
+
 def test_connection_follows_the_live_controller(editor: Any) -> None:
     plugin = editor.conn
     assert editor.ctx.connection is plugin.controller

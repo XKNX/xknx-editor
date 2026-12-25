@@ -265,6 +265,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return start_connect(
             ctx,
             timeout,
-            lambda: ctx.require_live_connection().connect_to_configured(selected()),
+            ctx.with_live_connection(
+                lambda controller: controller.connect_to_configured(selected())
+            ),
             lambda: conn.matches_configured(selected()),
         )
