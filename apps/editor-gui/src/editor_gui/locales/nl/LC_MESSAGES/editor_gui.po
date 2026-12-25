@@ -1146,6 +1146,12 @@ msgstr "Verbinding verbroken. Opnieuw verbinden…"
 msgid "Access denied. Please sign in again."
 msgstr "Toegang geweigerd. Meld u opnieuw aan."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "De browser toont de editor niet meer. Laad de pagina opnieuw als de editor niet vanzelf terugkomt."
+
+msgid "Reload Page"
+msgstr "Pagina opnieuw laden"
+
 msgid "Upload from This Computer…"
 msgstr "Uploaden vanaf deze computer…"
 

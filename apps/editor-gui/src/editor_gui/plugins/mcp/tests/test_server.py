@@ -86,6 +86,7 @@ def _build_ctx(tmp_path: Path) -> McpContext:
     monitor.set_logger(Logger(log, "monitor"))
     keyring = KeyringService()
     keyring.set_logger(Logger(log, "keyring"))
+    connection.keyring = project.keyring = keyring
 
     api = PluginAPI(
         api_version=API_VERSION,
@@ -106,6 +107,13 @@ def _build_ctx(tmp_path: Path) -> McpContext:
         keyring=keyring,
         log=Logger(log, "mcp"),
     )
+
+
+def test_connection_uses_the_mcp_keyring(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    key = bytes(range(16))
+    with patch.object(ctx.keyring, "backbone_key", return_value=key):
+        assert ctx.api.connection.secure_backbone() == (key, 2000)
 
 
 def _build(tmp_path: Path) -> tuple[Any, ProjectService]:

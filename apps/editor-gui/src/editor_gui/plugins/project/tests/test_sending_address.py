@@ -3,6 +3,7 @@ step, checked like a new link, and the download writes it into the device."""
 
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -333,6 +334,21 @@ def test_a_full_security_table_refuses_the_first_link_of_an_object(
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     assert _senders(proj, co_id) == [shared]
     assert _security_table(proj, receiver) == (2, 2)
+
+
+def test_the_project_can_be_copied_after_a_refused_link(
+    proj: ProjectService, full_receiver: tuple[int, int, int], tmp_path: Path
+) -> None:
+    """A backup is made of such a copy when the project's file is not in its place."""
+    _receiver, shared, co_id = full_receiver
+    assert proj.link_com_object_to_ga(co_id, shared) is None
+    assert proj._pid is not None  # pyright: ignore[reportPrivateUsage]
+    state = proj._svc._state(proj._pid)  # pyright: ignore[reportPrivateUsage]
+    connection = state.session.connection().connection.driver_connection
+    assert isinstance(connection, sqlite3.Connection)
+    # The copy would wait for its end forever.
+    assert not connection.in_transaction
+    proj.copy_to(tmp_path / "copy.xknx")
 
 
 def test_a_full_security_table_refuses_a_further_link_only_if_it_sends(

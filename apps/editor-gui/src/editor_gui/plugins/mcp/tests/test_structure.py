@@ -183,7 +183,7 @@ async def test_building_functions_and_their_group_addresses(tmp_path: Path) -> N
             "project_add_function_group_address",
             function_id=function_id,
             group_address_id=ga_id,
-            role="Switch",
+            role="SwitchOnOff",
         )
 
         def _function(spaces: list[dict[str, Any]]) -> dict[str, Any] | None:
@@ -1078,12 +1078,12 @@ async def test_a_function_gets_new_group_addresses_linked(tmp_path: Path) -> Non
             group_range_id=middle,
             count=2,
             function_id=function_id,
-            role="Switch",
+            role="SwitchOnOff",
         )
         spaces = (await _data(client, "project_spaces"))["items"]
         (function,) = spaces[0]["functions"]
         assert [(g["text"], g["role"]) for g in function["group_addresses"]] == [
-            (address, "Switch") for address in added["addresses"]
+            (address, "SwitchOnOff") for address in added["addresses"]
         ]
         assert {g["name"] for g in function["group_addresses"]} == {
             PROJECT_S.GA_DEFAULT_GROUP_ADDRESS
@@ -1098,6 +1098,96 @@ async def test_a_function_gets_new_group_addresses_linked(tmp_path: Path) -> Non
             "no function with id 999",
             group_range_id=middle,
             function_id=999,
+        )
+
+
+async def test_a_function_takes_the_roles_of_its_type(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        building = (await _data(client, "project_spaces"))["items"][0]["id"]
+        light, custom = [
+            (
+                await _data(
+                    client,
+                    "project_create_function",
+                    space_id=building,
+                    function_type=function_type,
+                )
+            )["function_id"]
+            for function_type in ("FT-1", "FT-0")
+        ]
+        await _data(client, "project_create_group_address", address="1/2/5")
+        ranges = (await _data(client, "project_list_group_ranges"))["items"]
+        middle = next(r["id"] for r in ranges if r["address"] == "1/2")
+        before = project.cursor
+        for tool, args in (
+            ("project_add_function_group_address", {"group_address": "1/2/5"}),
+            ("project_add_group_addresses", {"group_range_id": middle}),
+            (
+                "project_add_group_addresses",
+                {"group_range_id": middle, "dpt": "1.001"},
+            ),
+        ):
+            await _error(
+                client,
+                tool,
+                "its roles are SwitchOnOff, InfoOnOff",
+                function_id=light,
+                role="Status",
+                **args,
+            )
+            assert project.cursor == before
+            # A custom function has none of its own, and without one it follows from the type.
+            await _data(client, tool, function_id=custom, role="Status", **args)
+            await _data(client, tool, function_id=light, **args)
+            before = project.cursor
+
+
+async def test_new_group_addresses_get_the_datapoint_type_of_their_role(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        building = (await _data(client, "project_spaces"))["items"][0]["id"]
+        light = (
+            await _data(
+                client,
+                "project_create_function",
+                space_id=building,
+                function_type="FT-6",
+            )
+        )["function_id"]
+        await _data(client, "project_create_group_address", address="1/2/5")
+        ranges = (await _data(client, "project_list_group_ranges"))["items"]
+        middle = next(r["id"] for r in ranges if r["address"] == "1/2")
+
+        async def added(**args: Any) -> str | None:
+            before = project.cursor
+            result = await _data(
+                client, "project_add_group_addresses", group_range_id=middle, **args
+            )
+            found = await _data(
+                client,
+                "project_get_group_address",
+                group_address_id=result["group_address_ids"][0],
+            )
+            await _data(client, "project_undo")
+            assert project.cursor == before  # one step, with the type and the link
+            return found["datapoint_type"]
+
+        assert await added() is None
+        assert await added(function_id=light) is None
+        assert await added(function_id=light, role="DimmingControl") == "DPST-3-7"
+        assert await added(function_id=light, role="DimmingControl", dpt="3") == "DPT-3"
+        assert await added(dpt="5.001", count=2) == "DPST-5-1"
+        await _error(
+            client,
+            "project_add_group_addresses",
+            "unrecognized datapoint type",
+            group_range_id=middle,
+            dpt="x.y",
         )
 
 

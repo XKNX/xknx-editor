@@ -16,8 +16,8 @@ channel that could also be something else, gives no function.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Collection, Iterable
-from dataclasses import dataclass, field
+from collections.abc import Collection, Iterable, Sequence
+from dataclasses import dataclass, field, replace
 from itertools import pairwise
 
 # KNX FunctionType codes (verified against knx_master.xml, matching the GUI type picker).
@@ -264,6 +264,107 @@ def _channel(
             device_id, channel_id, FT_SWITCH, [("SwitchOnOff", switch[0])], states
         )
     return None
+
+
+def _first_command(objects: Iterable[LinkedObject]) -> LinkedObject | None:
+    """The object of a channel that comes first of those for commands."""
+    return next(
+        (
+            o
+            for o in sorted(objects, key=lambda o: o.order)
+            if (o.sends or o.only_receives) and o.has_type(_COMMANDS)
+        ),
+        None,
+    )
+
+
+def actuator_roles(
+    objects: Sequence[LinkedObject], chosen: Collection[int]
+) -> dict[int, str]:
+    """The roles of the ``chosen`` ones (by their place) among ``objects``, all of one channel, as
+    if they were linked and the others not. Without what is not clear, so empty when the channel
+    may not be an actuator's: one that tells no state and has only what an LED has as well (it is
+    switched, and listens) could be that of a push button."""
+    if not any(
+        (o.only_receives and o.has_type(_ACTUATOR))
+        or (o.sends and not o.write and o.has_type(_SWITCH_STATE))
+        for o in objects
+    ):
+        return {}
+
+    def as_linked(index: int, obj: LinkedObject) -> LinkedObject:
+        if index not in chosen:
+            return replace(obj, links=())
+        first = next((dpt for _ga, dpt, sends in obj.links if sends), None)
+        return replace(obj, links=((index, first, True),))
+
+    ordered = sorted(
+        (as_linked(index, obj) for index, obj in enumerate(objects)),
+        key=lambda o: o.order,
+    )
+    channel = _channel(objects[0].device_id, "", ordered)
+    if channel is None:
+        return {}
+    roles = {index: role for role, index in channel.states}
+    for role, obj in channel.commands:
+        # One that comes after another of its type may be for something else, a lock mostly.
+        first = next(
+            (o for o in ordered if o.only_receives and o.has_type(_SENT_FOR[role])),
+            None,
+        )
+        if first is obj:
+            roles[obj.links[0][0]] = role
+    return roles
+
+
+def is_switch(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of a switching command (a state may have it too)."""
+    return obj.has_type(_SWITCH)
+
+
+def is_switch_state(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of a state and of no command."""
+    return obj.has_type(_SWITCH_STATE - _SWITCH)
+
+
+def sends_switch(obj: LinkedObject, others: Collection[LinkedObject]) -> bool:
+    """Whether it sends the switching command, as a push button does, and not a state: it cannot
+    be read, or listens as well. ``others`` are those of its channel; it does not come after a
+    command that receives (then it is an alarm, or an actuator's state). For an object in no
+    channel they are all of the device, and none of them receives a command.
+
+    One that listens as well may also be what shows the state (an LED, or what tells the push
+    button what to send next). It is clear when it comes first and another one shows the state."""
+    if not (obj.sends and is_switch(obj) and (obj.write or obj.read is False)):
+        return False
+    # What receives a command, or may: old actuators have objects without an exact type.
+    listening = [
+        o
+        for o in others
+        if o.only_receives
+        and (o.has_type(_COMMANDS) or parse_dpt(o.datapoint_type) in (None, (1, None)))
+    ]
+    if obj.channel_id is None:
+        return not (listening or obj.write)
+    if any(o.order < obj.order for o in listening):
+        return False
+    if obj.write:
+        shown = any(o.has_type(_COMMANDS) for o in listening)
+        return shown and _first_command(others) is obj
+    return True
+
+
+def shows_state(obj: LinkedObject, channel: Collection[LinkedObject]) -> bool:
+    """Whether it shows the state of what its ``channel``, that of a push button, switches. Not
+    clear when more than one could: the other one may be a lock."""
+    first = _first_command(channel)
+    return (
+        obj.channel_id is not None
+        and first is not None
+        and sends_switch(first, channel)
+        and [o for o in channel if o.only_receives and o.has_type(_SWITCH_STATE)]
+        == [obj]
+    )
 
 
 def may_be_load(obj: LinkedObject) -> bool:

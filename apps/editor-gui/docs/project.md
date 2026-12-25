@@ -118,6 +118,10 @@ in `service_mixins/smarttouch.py`. The other modules in that directory cover:
 - `group_addresses.py` — group addresses and ranges, moves, datapoint types, security and imports
 - `com_objects.py` — com object flags, datapoint types, priority, descriptions and group address links
 - `buildings.py` — functions, spaces, trades, element details and backbone settings
+- `devices.py` — adding, cloning and removing devices, copying configurations and setting addresses
+- `parameters.py` — parameter edits, calculations and script changes
+- `device_views.py` and `device_compute.py` — building, restoring and rechecking devices
+- `views.py` — device product details and copied configurations
 
 The GUI and MCP call these methods on the same service.
 
