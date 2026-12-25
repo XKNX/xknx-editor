@@ -302,10 +302,6 @@ class SettingsPagesMixin(Declared):
         params = hello_imgui.get_runner_params()
         font_scale = FontScaleSlider()
 
-        def set_language(code: object) -> None:
-            # Asked only in the Settings window; through MCP the product language stays.
-            self._choose_language(str(code), ask=self._settings_window.is_open())
-
         def set_product_language(code: object) -> None:
             if str(code) != product_language():
                 self._switch_product_language(str(code))
@@ -322,7 +318,8 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTING_LANGUAGE,
                 "choice",
                 get=get_locale,
-                set=set_language,
+                set=lambda code: self._choose_language(str(code), ask=False),
+                on_select=self._choose_language,
                 choices=_language_items,
             ),
             Setting(
