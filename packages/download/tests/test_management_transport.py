@@ -15,6 +15,7 @@ from xknx.exceptions import (
     ConfirmationError,
     ManagementConnectionError,
     ManagementConnectionRefused,
+    ManagementConnectionTimeout,
 )
 from xknx.management import management
 from xknx.management.management import P2PConnection
@@ -741,4 +742,38 @@ async def test_memory_failure_allows_smaller_blocks_on_a_fresh_connection(
     await programmer.write_memory(_WRITE.address, _WRITE.data)
     assert counts[-2:] == [12, 1]
     assert peer.sequences == [0, *([1] * repetitions), 0, 1, 2]
+    await manager.close()
+
+
+@pytest.mark.parametrize(
+    ("failure", "kind"),
+    [
+        ("silent", ManagementAckTimeout),
+        ("no answer", ManagementConnectionTimeout),
+        ("ended", ConnectionEndedUnanswered),
+        ("refused frame", FrameNotSent),
+    ],
+)
+async def test_a_failed_property_write_keeps_the_kind_of_error(
+    failure: str, kind: type[ManagementConnectionError]
+) -> None:
+    peer = _Peer()
+
+    def respond(telegram: Telegram) -> None:
+        if failure == "refused frame":
+            raise CommunicationError("interface unavailable")
+        if failure != "silent":
+            peer.ack(telegram)
+        if failure == "ended":
+            peer.receive(tpci.TDisconnect())
+
+    peer.on_data = respond
+    manager = XknxConnectionManager(peer.xknx, _ADDRESS)
+    programmer = DeviceProgrammer(await manager.open())
+    with pytest.raises(
+        ManagementConnectionError,
+        match=r"while writing object 1 property 60 \(1 byte\(s\), 1 element\(s\)\)",
+    ) as caught:
+        await programmer.write_property(1, 60, b"\1")
+    assert type(caught.value) is kind
     await manager.close()

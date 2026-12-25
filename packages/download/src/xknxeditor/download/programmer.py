@@ -1113,18 +1113,6 @@ class DeviceProgrammer:
                 )
             )
 
-    def _connection_failure(
-        self, exc: ManagementConnectionError, operation: str
-    ) -> ManagementConnectionError:
-        """Re-cast a transport failure to name the operation and target in flight.
-
-        xknx reports a lost acknowledgement without saying which point-to-point
-        operation it belonged to; this keeps that detail in the surfaced error.
-        """
-        return ManagementConnectionError(
-            f"{exc} while {operation} [{self.diagnostic_context}]"
-        )
-
     async def _retry_transient(self, send: Callable[[], Awaitable[_T]]) -> _T:
         """Retry a missing response for operations whose repetition is safe."""
         for attempt in range(_TRANSIENT_RETRIES + 1):
@@ -1351,12 +1339,13 @@ class DeviceProgrammer:
         A System B Group Object Association Table is format 0 (one octet each,
         PDT_GENERIC_02) or format 1 (two octets each, PDT_GENERIC_04); the device
         tells which through the description of its PID_TABLE (KNX 3/5/1 4.17.5.2.5).
-        Raises :class:`ImageError` with what the device answered when it does not tell.
+        Raises :class:`ImageError` with what the device answered when it does not tell, and the
+        connection's error when it does not answer.
         """
         object_type = int(ASSOCIATION_TABLE_OBJECT_TYPE)
         try:
             index = await self.locate_object(ASSOCIATION_TABLE_OBJECT_TYPE)
-        except (DownloadError, ManagementConnectionError) as exc:
+        except DownloadError as exc:
             raise ImageError(
                 f"could not locate the association table object (interface object type "
                 f"{object_type}): {str(exc) or type(exc).__name__}"
@@ -1366,7 +1355,7 @@ class DeviceProgrammer:
             width, count = await self._read_property_layout(
                 index, PID_TABLE, association_format=True
             )
-        except (DownloadError, ManagementConnectionError) as exc:
+        except DownloadError as exc:
             raise ImageError(
                 f"no usable description of PID_TABLE ({pid}) of the association table "
                 f"(object {index}), format 0 needs type PDT_GENERIC_02 (18) and format 1 "
@@ -1384,10 +1373,11 @@ class DeviceProgrammer:
         return wide
 
     async def read_association_table_wide(self) -> bool | None:
-        """:meth:`read_association_table_format`, ``None`` when the device does not tell."""
+        """:meth:`read_association_table_format`, ``None`` when the device does not tell or does
+        not answer."""
         try:
             return await self.read_association_table_format()
-        except ImageError as exc:
+        except (ImageError, ManagementConnectionError) as exc:
             logger.debug("association table format not readable: %s", exc)
             return None
 
@@ -1528,11 +1518,13 @@ class DeviceProgrammer:
             else:
                 telegram = await self.connection.request(request, PropertyValueResponse)
         except ManagementConnectionError as exc:
-            raise self._connection_failure(
-                exc,
-                f"writing object {object_index} property {property_id} "
-                f"({len(data)} byte(s), {count} element(s))",
-            ) from exc
+            # Name the operation, which xknx does not. The error stays the same object: its type
+            # tells what went wrong.
+            exc.args = (
+                f"{exc} while writing object {object_index} property {property_id} "
+                f"({len(data)} byte(s), {count} element(s)) [{self.diagnostic_context}]",
+            )
+            raise
         self._log_property_response(telegram.payload, "write")
         response = _validate_property_response(
             telegram.payload,

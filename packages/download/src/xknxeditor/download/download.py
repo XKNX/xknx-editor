@@ -476,8 +476,9 @@ async def _device_association_format(
     """``image`` with its association table in the format the device reports.
 
     When the device does not tell the format, ``strict`` raises :class:`ImageError`: the
-    table would otherwise be written in a guessed format the device may read wrong. A
-    read-only preview passes ``strict=False`` and keeps the image's format."""
+    table would otherwise be written in a guessed format the device may read wrong. When it
+    does not answer, the connection's error is raised. A read-only preview passes
+    ``strict=False`` and keeps the image's format in both cases."""
     segment = image.relative_segment(ResourceObjectType.OBJECT_ASSOCIATION_TABLE)
     # An empty table is the same in both formats.
     if scope not in _TABLE_SCOPES or segment is None or not segment.associations:
@@ -486,21 +487,29 @@ async def _device_association_format(
 
     manager = _connection_manager(xknx, address, security)
     try:
-        connection = await manager.open()
-        wide = await DeviceProgrammer(connection).read_association_table_format()
-    except ImageError as exc:
-        if strict:
+        programmer = DeviceProgrammer(await manager.open())
+        try:
+            wide = await programmer.read_association_table_format()
+        except (ImageError, ManagementConnectionError) as exc:
+            if not strict:
+                logger.warning(
+                    "preflight: cannot tell which association table format %s uses, the "
+                    "preview keeps the image's format: %s",
+                    address,
+                    exc,
+                )
+                return image
+            if isinstance(exc, ManagementConnectionError):
+                logger.warning(
+                    "download: cannot tell which association table format %s uses: %s",
+                    address,
+                    exc,
+                )
+                raise
             raise ImageError(
                 f"Cannot tell which association table format {address} uses, so its "
                 f"group links are not written: {exc}"
             ) from exc
-        logger.warning(
-            "preflight: cannot tell which association table format %s uses, the "
-            "preview keeps the image's format: %s",
-            address,
-            exc,
-        )
-        return image
     finally:
         await manager.close()
     logger.debug("download: device association table format %d", 1 if wide else 0)
