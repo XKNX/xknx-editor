@@ -29,7 +29,7 @@ from xknxeditor.download.errors import MasterResetRefused, RestartUnconfirmed
 from xknxeditor.download.master_reset import MasterResetResult
 from xknxeditor.proj.core.medium import MEDIUM_RF
 
-from .test_server import _FIXTURE, _build, _build_ctx, _build_project_plugin, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _data
 
 _needs_fixture = pytest.mark.skipif(
     not _FIXTURE.exists(), reason="knxprod fixture missing"
@@ -1232,7 +1232,6 @@ async def test_free_style_ranges_move_into_ranges_and_to_the_top(
 @_needs_fixture
 async def test_copies_tell_which_plug_in_data_they_do_not_have(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     mcp, project = build_server(ctx), ctx.api.project
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))

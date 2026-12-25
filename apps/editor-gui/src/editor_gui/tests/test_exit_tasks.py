@@ -508,7 +508,10 @@ def test_exit_anyway_ends_a_project_import_without_half_a_project(
         raise ImportCancelled
 
     app._project_service = cast(
-        Any, SimpleNamespace(import_knxproj=import_knxproj, io_lock=threading.RLock())
+        Any,
+        SimpleNamespace(
+            import_knxproj=import_knxproj, switching_project=threading.RLock
+        ),
     )
     app._import_knxproj_source = str(tmp_path / "House.knxproj")
     app._import_knxproj_dest = str(tmp_path / "House.xknx")

@@ -44,8 +44,8 @@ def editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
         coro.close()
 
     conn._run_async = run
-    ctx.connection_plugin = conn
-    return ctx
+    ctx.live_connection = conn.controller
+    return SimpleNamespace(ctx=ctx, conn=conn)
 
 
 def _stored() -> dict[str, Any]:
@@ -53,17 +53,17 @@ def _stored() -> dict[str, Any]:
 
 
 def test_the_first_start_suggests_no_gateway_address(editor: Any) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     settings = {s.key: s for s in conn.settings()}
     assert settings["gateway_ip"].get() == ""
     settings["use_serial_number"].set(False)
     assert _stored()["controller_ip"] == ""
-    assert ConnectionPlugin(editor.api).controller_ip == ""
+    assert ConnectionPlugin(editor.ctx.api).controller_ip == ""
 
 
 def test_an_address_entered_before_is_kept(editor: Any) -> None:
-    editor.connection_plugin.configure("10.0.0.5", "", False)
-    assert ConnectionPlugin(editor.api).controller_ip == "10.0.0.5"
+    editor.conn.configure("10.0.0.5", "", False)
+    assert ConnectionPlugin(editor.ctx.api).controller_ip == "10.0.0.5"
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def context() -> Iterator[None]:
 def test_the_gateway_menu_connects_only_to_an_address(
     editor: Any, monkeypatch: pytest.MonkeyPatch, address: str, enabled: bool
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._controller_ip = address
     conn._scanning = True
     items: dict[str, bool] = {}
@@ -105,7 +105,7 @@ def test_the_gateway_menu_connects_only_to_an_address(
 
 
 def test_connecting_without_an_address_opens_nothing(editor: Any) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn.connect()
     assert conn.state is ConnectionState.DISCONNECTED
     assert conn.started == []
@@ -134,7 +134,7 @@ async def test_the_connection_after_the_bus_monitor_needs_an_address(
     editor: Any, network: list[str], address: str
 ) -> None:
     # The type can change while the bus monitor runs, e.g. from USB to tunneling.
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._controller_ip = address
     await conn._restore_connection()
     assert network == ([address] * 2 if address else [])
@@ -150,7 +150,7 @@ async def test_reopening_without_an_address_ends(
         pytest.fail("tried again")
 
     monkeypatch.setattr(plugin_module.asyncio, "sleep", sleep)
-    conn = editor.connection_plugin
+    conn = editor.conn
     await conn._reopen(conn._session)
     assert conn.state is ConnectionState.DISCONNECTED
     assert network == []
@@ -158,14 +158,14 @@ async def test_reopening_without_an_address_ends(
 
 @pytest.mark.parametrize("usb", [False, True])
 def test_the_bus_monitor_without_an_address_says_so(editor: Any, usb: bool) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     if usb:
         # Tunneling was set while the USB interface is open: the bus monitor would use it.
         conn._usb_target = UsbTarget.of(_DEVICE)
         conn._state = ConnectionState.CONNECTED
         conn.configure("", "", False)
     conn.start_busmonitor()
-    service = editor.api.connection
+    service = editor.ctx.api.connection
     assert service.busmonitor_state is BusmonitorState.OFF
     panel = SimpleNamespace(_connection=service)
     text = TelegramView._busmon_error_text(cast(Any, panel))
@@ -178,7 +178,7 @@ def test_the_bus_monitor_without_an_address_says_so(editor: Any, usb: bool) -> N
 def test_the_select_connection_dialog_connects_only_to_an_address(
     editor: Any, monkeypatch: pytest.MonkeyPatch, address: str, enabled: bool
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     conn._controller_ip = address
     conn._scanning = True
     conn._select_failures = []
@@ -204,7 +204,7 @@ def test_the_select_connection_dialog_connects_only_to_an_address(
 def test_tunneling_after_routing_goes_to_the_same_gateway(
     editor: Any, through: str
 ) -> None:
-    conn = editor.connection_plugin
+    conn = editor.conn
     gateway = GatewayDescriptor(
         "10.0.0.7", 3700, supports_routing=True, supports_tunnelling_tcp=True
     )
@@ -221,8 +221,8 @@ def test_tunneling_after_routing_goes_to_the_same_gateway(
 async def test_mcp_connect_without_an_address_names_the_tools_to_use(
     editor: Any,
 ) -> None:
-    async with Client(build_server(editor)) as client:
+    async with Client(build_server(editor.ctx)) as client:
         assert (await _data(client, "connection_status"))["controller_ip"] == ""
         with pytest.raises(ToolError, match="connection_configure"):
             await _data(client, "connection_connect")
-    assert editor.connection_plugin.started == []
+    assert editor.conn.started == []

@@ -7405,6 +7405,12 @@ class ProjectService:
     def can_redo(self, project_id: str) -> bool:
         return self._state(project_id).store.can_redo()
 
+    def set_history_listener(
+        self, project_id: str, changed: Callable[[], None]
+    ) -> None:
+        """Signal after each committed history change, including undo and redo."""
+        self._state(project_id).store.on_history_change = changed
+
     def history_steps(self, project_id: str) -> int:
         return self._state(project_id).store.history_steps
 

@@ -6636,3 +6636,6 @@ msgstr "Не выбран групповой объект, сообщающий 
 
 msgid "{name} Status"
 msgstr "{name} состояние"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

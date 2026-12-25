@@ -6744,3 +6744,6 @@ msgstr "Izbran ni noben komunikacijski objekt, ki sporoča stanje, na primer obj
 
 msgid "{name} Status"
 msgstr "{name} stanje"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

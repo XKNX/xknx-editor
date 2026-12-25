@@ -6553,3 +6553,6 @@ msgstr "Inget gruppobjekt som rapporterar status är valt, t.ex. på en aktor."
 
 msgid "{name} Status"
 msgstr "{name} status"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

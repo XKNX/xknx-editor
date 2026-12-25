@@ -18,7 +18,7 @@ from editor_gui.plugins.project.tests.test_powertool_dpts import stored_project
 from editor_gui.plugins.project.tests.test_powertool_samples import flag_project
 from xknxeditor.vendor.powertool import BLOB_NAME
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 
 async def test_stored_units_and_object_types_match_gui_without_conversion(
@@ -75,7 +75,6 @@ async def test_first_conversion_keeps_effective_flags_via_batch(
     project, nid, original = flag_project(
         tmp_path, monkeypatch, None, False, service=ctx.api.project
     )
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     device = current(project, nid)
     links = project.group_communication_for(device).links
     params = {"device_address": "1.1.1"}
@@ -108,7 +107,6 @@ async def test_mcp_imports_stored_blob_and_batch_rolls_back(tmp_path, monkeypatc
         ctx.api.project,
         case="matrix/01-00018-App_DimmenWippeTBA",
     )
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     links = project.group_communication_for(current(project, nid)).links
     async with Client(build_server(ctx)) as client:
         rows = await _data(client, "project_plugin_parameters", device_address="1.1.1")
@@ -169,7 +167,6 @@ async def test_corrupt_original_reports_actionable_error_and_normalized_edit(
 ):
     ctx = _build_ctx(tmp_path)
     project, nid = native_project(tmp_path, monkeypatch, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     project.persist_device_blob(current(project, nid), "PT2EtsPlugin", b"\x00invalid")
     async with Client(build_server(ctx)) as client:
         with pytest.raises(Exception, match="Invalid or oversized PowerTool blob"):
@@ -196,7 +193,6 @@ async def test_mcp_edits_saved_config_directly_and_batch_undoes_conversion(
 ):
     ctx = _build_ctx(tmp_path)
     project, nid = native_project(tmp_path, monkeypatch, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     original = original_blob()
     project.persist_device_blob(current(project, nid), "PT2EtsPlugin", original)
     before = project.cursor
@@ -262,7 +258,6 @@ async def test_mcp_rtc_pages_raw_values_and_search_match_gui(tmp_path, monkeypat
 
     ctx = _build_ctx(tmp_path)
     project, nid = native_project(tmp_path, monkeypatch, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     data = host_blob()
     project.persist_device_blob(current(project, nid), "PT2EtsPlugin", data)
     gui = read_original(data)

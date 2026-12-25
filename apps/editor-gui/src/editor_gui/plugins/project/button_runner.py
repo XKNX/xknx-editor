@@ -8,10 +8,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from imgui_bundle import imgui
-
 from editor_gui.plugins.project.strings import S
-from editor_gui.widgets.dialog import begin_dialog, closed_by_error, end_dialog
 from xknxeditor.prod.script import AbortToken, ScriptAborted, ScriptError
 from xknxeditor.prod.script.button import run_offline_button
 from xknxeditor.prod.script.worker import default_worker
@@ -22,8 +19,6 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
     from xknxeditor.prod.parser_v2.ui import UiButton
-
-_POPUP_ID = "###button_script_running"
 
 
 @dataclass
@@ -38,7 +33,7 @@ class ButtonOutcome:
 
 
 @dataclass
-class _Run:
+class ButtonRun:
     device: Device
     button: UiButton
     future: Future[ChangeSet]
@@ -61,12 +56,11 @@ class ButtonRunner:
     """One offline handler at a time; the GUI is blocked by a modal until it finishes."""
 
     WAIT = 0.2
-    FORCE_STOP_AFTER = 10.0
 
     def __init__(self, project: ProjectService, log: Logger) -> None:
         self._project = project
         self._log = log
-        self._run: _Run | None = None
+        self._run: ButtonRun | None = None
 
     @property
     def busy(self) -> bool:
@@ -102,7 +96,7 @@ class ButtonRunner:
         future = default_worker().submit(
             lambda: run_offline_button(ui, button, abort=abort, on_log=script_log)
         )
-        self._run = _Run(
+        self._run = ButtonRun(
             device,
             button,
             future,
@@ -168,27 +162,6 @@ class ButtonRunner:
             return
         run.end(changes, None)
 
-    def render(self) -> None:
-        run = self._run
-        if run is None:
-            return
-        title = f"{S.SCRIPT_OPERATION}{_POPUP_ID}"
-        if closed_by_error(title):
-            run.hidden = True
-        if run.hidden:
-            self.poll()
-            return
-        if not imgui.is_popup_open(title):
-            imgui.open_popup(title)
-        if begin_dialog(title, flags=imgui.WindowFlags_.no_move):
-            imgui.text(S.SCRIPT_RUNNING)
-            if time.monotonic() - run.started >= self.FORCE_STOP_AFTER:
-                imgui.text_disabled(S.SCRIPT_NOT_RESPONDING)
-                if imgui.button(S.SCRIPT_FORCE_STOP):
-                    run.abort.request()
-            if not run.future.done():
-                end_dialog()
-                return
-            imgui.close_current_popup()
-            end_dialog()
-        self.poll()
+    @property
+    def current(self) -> ButtonRun | None:
+        return self._run

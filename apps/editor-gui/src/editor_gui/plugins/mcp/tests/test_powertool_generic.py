@@ -8,13 +8,12 @@ from editor_gui.plugins.project.tests.test_powertool_generic import generic_proj
 from xknxeditor.vendor.powertool.family import FamilyEvaluation
 from xknxeditor.vendor.powertool.native import load
 
-from .test_server import _build_ctx, _build_project_plugin, _data
+from .test_server import _build_ctx, _data
 
 
 async def test_panel_configuration_batch_and_undo(tmp_path, monkeypatch):
     ctx = _build_ctx(tmp_path)
     project, node = generic_project(tmp_path, monkeypatch, service=ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_setup_plugin", device_address="1.1.1")
         original = (await _data(client, "project_export_plugin_config", node_id=node))[

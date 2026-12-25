@@ -6642,3 +6642,6 @@ msgstr "Aucun objet de groupe qui signale l'état n'est choisi, par exemple celu
 
 msgid "{name} Status"
 msgstr "{name} état"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

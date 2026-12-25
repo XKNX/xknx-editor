@@ -205,7 +205,7 @@ class _Window:
                 loop.call_soon_threadsafe(run, coro)
 
         conn._run_async = run
-        self.ctx.connection_plugin = conn
+        self.ctx.live_connection = conn.controller
         return conn
 
     def draw(self, frames: int = 2) -> str:

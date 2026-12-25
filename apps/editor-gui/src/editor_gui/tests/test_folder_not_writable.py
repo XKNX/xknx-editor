@@ -4,6 +4,7 @@ write a local copy back. For a new project or an import it offers another folder
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -51,6 +52,7 @@ class _App:
         parts: dict[str, Any] = {
             "_log": Logger(LogService(), "app"),
             "_project_service": SimpleNamespace(
+                switching_project=nullcontext,
                 new=lambda *_, **__: self.ran.append("new"),
                 open=lambda *_, **__: self.ran.append("open"),
                 location_needs_local_copy=lambda _path: True,

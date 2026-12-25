@@ -11,7 +11,7 @@ other tables are the live state.
 """
 
 import datetime
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import (
     JSON,
@@ -969,6 +969,9 @@ class DeviceExportInputSnapshot(Base):
     data: Mapped[str] = mapped_column(Text, nullable=False)
 
 
+HistoryOrigin = Literal["user", "mcp"]
+
+
 class Event(Base):
     """The undo/redo history; ``data`` is the serialized command payload including before-values."""
 
@@ -979,3 +982,6 @@ class Event(Base):
     data: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
     timestamp: Mapped[datetime.datetime] = mapped_column(DateTime, nullable=False)
     reverted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    origin: Mapped[HistoryOrigin] = mapped_column(
+        String, default="user", server_default="user"
+    )

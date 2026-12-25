@@ -127,7 +127,7 @@ class _Editor:
         self.service = self.ctx.api.connection
         self.monitor = self.ctx.monitor
         self.conn = cast(Any, ConnectionPlugin(self.ctx.api))
-        self.ctx.connection_plugin = self.conn
+        self.ctx.live_connection = self.conn.controller
         self.conn._controller_ip = _IP
         self.loop = self.conn._ensure_async_loop()
 

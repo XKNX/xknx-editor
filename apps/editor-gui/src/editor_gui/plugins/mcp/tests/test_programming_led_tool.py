@@ -34,7 +34,7 @@ class _McpEditor(LedEditor):
         context = McpContext(
             api=self.api,
             run_on_ui=lambda fn, **_: self.main.run(fn, timeout=_WAIT),
-            connection_plugin=self.plugin,
+            live_connection=self.plugin.controller,
             monitor=cast(Any, None),
             keyring=cast(Any, None),
             log=Logger(self.log, "mcp"),

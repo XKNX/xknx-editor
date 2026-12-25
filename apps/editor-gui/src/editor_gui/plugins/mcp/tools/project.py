@@ -108,6 +108,8 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
 
+PROJECT_URI = "xknx://editor/project"
+
 # Slow, file/parse-heavy operations get a generous main-thread budget (they briefly hold the frame).
 _SLOW = 300.0
 # The most spaces or trades one add creates, as the Add dialog's Count allows.
@@ -1842,12 +1844,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- lifecycle --------------------------------------------------------
 
+    @mcp.resource(PROJECT_URI, mime_type="application/json")
+    def current_project() -> dict[str, Any]:
+        """The open project as {open, name (null when closed), project_revision}.
+        Subscribe to this URI, then read it now and after each update."""
+        return ctx.run_locked(
+            lambda: {
+                "open": project.is_open,
+                "name": project.project_name,
+                "project_revision": project.project_revision,
+            }
+        )
+
     @tool("read")
     def project_status() -> dict[str, Any]:
         """Return {open, path, untitled, read_only, local_copy, project_revision}, with the editor-host
         path or null when no project is open.
         ``project_revision`` is an opaque string that changes with every edit, undo, redo or project
-        switch made by the editor or any client.
+        switch made by the editor or any client. Subscribe to xknx://editor/project for updates.
         ``untitled``: the project has no name or place chosen by the user yet; its
         file is in the editor's data folder until the user picks one with File > Save As….
         ``read_only`` tells why every change would fail when the project file was write-protected
@@ -6014,23 +6028,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     # --- undo / redo / history --------------------------------------------
 
     @tool("write")
-    def project_undo() -> dict[str, bool]:
-        """Undo the last undoable project edit. Returns {undone: bool}. Steps go back in
+    def project_undo(expected_project_revision: str | None = None) -> dict[str, Any]:
+        """Undo the last undoable project edit. Returns {undone: bool, project_revision}
+        with the revision after the call. Pass project_status's ``project_revision`` as
+        ``expected_project_revision`` to refuse if the project has changed. Steps go back in
         order, the newest first (project_jump_to goes back several at once): to take back an older
         one and keep what came after it, set its old values again. Bus programming, address
         assignment, and file replacements are outside project history and are not reverted."""
-        return {"undone": ctx.run_locked(project.undo)}
+        return ctx.run_project_edit(
+            lambda: {"undone": project.undo()}, expected_project_revision
+        )
 
     @tool("write")
-    def project_redo() -> dict[str, bool]:
-        """Redo the last undone project edit. Returns {redone: bool}."""
-        return {"redone": ctx.run_locked(project.redo)}
+    def project_redo(expected_project_revision: str | None = None) -> dict[str, Any]:
+        """Redo the last undone project edit. Returns {redone: bool, project_revision}
+        with the revision after the call. Pass project_status's ``project_revision`` as
+        ``expected_project_revision`` to refuse if the project has changed."""
+        return ctx.run_project_edit(
+            lambda: {"redone": project.redo()}, expected_project_revision
+        )
 
     @tool("read")
     def project_history(since: str | None = None) -> dict[str, Any]:
         """Project edit history, newest first. Returns {items, count}; each item has {id, label,
-        reverted, timestamp}: ``timestamp`` is when the step was made (ISO 8601 UTC, e.g.
-        "2026-10-27T09:12:03Z"). ``since`` (ISO 8601; without a time zone it is UTC) keeps only
+        reverted, origin, timestamp}. ``origin`` is "mcp" for steps made inside an MCP tool call or
+        "user" for other edits, including older steps without a recorded origin.
+        ``timestamp`` is when the step was made (ISO 8601 UTC, e.g. "2026-10-27T09:12:03Z").
+        ``since`` (ISO 8601; without a time zone it is UTC) keeps only
         the steps made at or after it. Pass an item's ``id`` as project_jump_to's ``event_id``."""
         from datetime import UTC, datetime
 
@@ -6060,6 +6084,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     {
                         "id": e.id,
                         "label": e.display_text,
+                        "origin": e.origin,
                         "reverted": e.reverted,
                         "timestamp": _stamp(e.timestamp),
                     }
@@ -6117,10 +6142,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_read)
 
     @tool("write")
-    def project_jump_to(event_id: int) -> dict[str, str]:
+    def project_jump_to(
+        event_id: int, expected_project_revision: str | None = None
+    ) -> dict[str, str]:
         """Move the project undo/redo cursor to a history entry, passing id from project_history as
         event_id, or 0 to undo every step. This reverts or reapplies project edits; bus changes and
-        file replacements are outside this history. Returns {status: "jumped", event_id}, with event_id as a string."""
+        file replacements are outside this history. Pass project_status's ``project_revision`` as
+        ``expected_project_revision`` to refuse if the project has changed.
+        Returns {status: "jumped", event_id, project_revision} with event_id as a string
+        and the revision after the jump."""
         require_project(ctx)
 
         def _jump() -> dict[str, str]:
@@ -6131,4 +6161,4 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             project.jump_to(event_id)
             return {"status": "jumped", "event_id": str(event_id)}
 
-        return ctx.run_locked(_jump)
+        return ctx.run_project_edit(_jump, expected_project_revision)

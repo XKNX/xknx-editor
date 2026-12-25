@@ -6581,3 +6581,6 @@ msgstr "Nincs kiválasztva olyan kommunikációs objektum, amely jelzi az állap
 
 msgid "{name} Status"
 msgstr "{name} állapot"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

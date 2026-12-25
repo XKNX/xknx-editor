@@ -38,7 +38,6 @@ class _App:
             _idle_frames=0,
             _log=SimpleNamespace(debug=lambda *_a, **_k: None),
             _begin_progress=lambda _text: None,
-            _home_assistant_plugin=SimpleNamespace(poll=lambda: None),
             _catalog_plugin=SimpleNamespace(poll=self._catalog),
             _render_menu_separator=lambda: None,
             _render_menus=lambda: None,
@@ -49,7 +48,9 @@ class _App:
         )
 
         self.app._frame_work = SimpleNamespace(
-            requests=self.app._ui_executor.drain, master=lambda: None
+            requests=self.app._ui_executor.drain,
+            master=lambda: None,
+            home_assistant=lambda: None,
         )
 
     def _catalog(self) -> None:

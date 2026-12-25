@@ -422,18 +422,16 @@ def test_the_same_time_is_the_same_version_however_it_is_written(
 def screen(
     start: Callable[[], _Editor],
     copies: tuple[Path, Path],
-    home_assistant: _HomeAssistant,
     monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[Screen]:
     editor = start()
-    monkeypatch.setattr(plugin_module, "_host_link", lambda: home_assistant)
     api = SimpleNamespace(
+        project=editor.project,
         log=LogService(),
         notify=lambda _text: None,
         connection=SimpleNamespace(xknx=None),
     )
-    plugin = HomeAssistantPlugin(cast("Any", api), editor.project)
-    cast("Any", plugin)._service = editor.service
+    plugin = HomeAssistantPlugin(cast("Any", api), editor.service)
     context = imgui.create_context()
     io = imgui.get_io()
     io.set_ini_filename("")

@@ -6635,3 +6635,6 @@ msgstr "Není vybrán žádný skupinový objekt, který hlásí stav, např. ob
 
 msgid "{name} Status"
 msgstr "{name} stav"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

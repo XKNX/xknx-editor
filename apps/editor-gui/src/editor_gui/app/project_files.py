@@ -331,7 +331,7 @@ class ProjectFilesMixin(Declared):
         service = self._project_service
         # An import or open in the background may switch the project while this waits for the
         # lock: only the project that is saved here is removed from its old place.
-        with self._catalog_service.io_lock:
+        with service.switching_project():
             if service.download_generation != session:
                 self._refuse_save_as(path)
                 return
