@@ -50,7 +50,12 @@ from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.tables import (
     begin_data_table,
@@ -1666,7 +1671,7 @@ class GiraDaliPanel:
             if pending:
                 if open_confirm:
                     imgui.open_popup(S.DALI_CONFIRM_TITLE)
-                if begin_dialog(S.DALI_CONFIRM_TITLE, width=420.0):
+                if begin_dialog(S.DALI_CONFIRM_TITLE, width=QUESTION_WIDTH):
                     if project_id_mismatch and pending != "search_new":
                         imgui.push_style_color(imgui.Col_.text, status_color("warning"))
                         imgui.text_wrapped(S.GIRA_DALI_PROJECT_ID_MISMATCH)

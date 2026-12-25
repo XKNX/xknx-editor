@@ -97,6 +97,7 @@ from xknxeditor.proj.core.knxproj_signing import (
     SignatureAudit,
     audit_and_sign_folders,
     nls_directory_signature,
+    signing_key_is_placeholder,
 )
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
@@ -237,8 +238,10 @@ class ExportResult:
     The remaining fields describe the archive just written, for a success summary: ``file_size``
     (bytes on disk), ``device_count``/``building_count``/``group_address_count`` (project contents),
     ``manufacturer_count`` (``M-`` folders bundled), ``signed`` (the project folder carries a
-    signature that can be verified; false when it is one of ``unverifiable_folders``) and
-    ``certificate`` (a MyKnx project certificate was embedded). ``project_name`` is the exported ProjectInformation name and ``master_version``
+    signature that can be verified; false when it is one of ``unverifiable_folders``),
+    ``placeholder_key`` (no signing key was set, so the signatures were made with the built-in
+    placeholder and ETS rejects the archive) and ``certificate`` (a MyKnx project certificate was
+    embedded). ``project_name`` is the exported ProjectInformation name and ``master_version``
     the KNX master-data version written. ``area_count``/``line_count`` describe the topology,
     ``com_object_link_count`` the group-object links written, ``floor_count``/``room_count`` the
     location spaces below buildings, and ``function_count`` the building functions.
@@ -261,6 +264,7 @@ class ExportResult:
     group_address_count: int = 0
     manufacturer_count: int = 0
     signed: bool = False
+    placeholder_key: bool = False
     certificate: bool = False
     project_name: str = ""
     master_version: int = 0
@@ -1128,6 +1132,7 @@ def export_knxproj(
             project_name_out = project.name
             too_long = long_texts(session, project, segments=schema in _SEGMENT_SCHEMAS)
             created_by, tool_version = _SCHEMA_TOOLS[schema]
+            placeholder_key = signing_key_is_placeholder()
             audit, missing_refs, signed, certificate = _Writer(
                 ns,
                 created_by,
@@ -1225,6 +1230,7 @@ def export_knxproj(
         group_address_count=group_address_count,
         manufacturer_count=manufacturer_count,
         signed=signed,
+        placeholder_key=placeholder_key,
         certificate=certificate,
         project_name=project_name_out,
         master_version=(

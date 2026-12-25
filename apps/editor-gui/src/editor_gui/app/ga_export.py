@@ -10,7 +10,12 @@ from editor_gui.app._declared import Declared
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox, radio_button
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from xknxeditor.prod.errors import ImportCancelled
 from xknxeditor.proj import ProjectStorageError
 from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS, GaCsvExport
@@ -133,7 +138,7 @@ class GaExportMixin(Declared):
         if self._ga_export_empty_requested:
             imgui.open_popup(title)
             self._ga_export_empty_requested = False
-        if not begin_dialog(title, width=420.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         imgui.text_wrapped(S.GA_EXPORT_EMPTY)
         if dialog_buttons(S.BTN_OK) == 0:

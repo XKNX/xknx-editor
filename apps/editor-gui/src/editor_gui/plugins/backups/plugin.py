@@ -29,6 +29,7 @@ from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     dialog_buttons,
     end_dialog,
@@ -624,7 +625,7 @@ class BackupsPlugin:
         end_dialog()
 
     def _render_restore(self, title: str) -> None:
-        if not begin_dialog(title, width=460.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         backup = self._target
         if backup is not None:
@@ -665,7 +666,7 @@ class BackupsPlugin:
         end_dialog()
 
     def _render_delete(self, title: str) -> None:
-        if not begin_dialog(title, width=420.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         backup = self._target
         if backup is not None:
@@ -683,7 +684,7 @@ class BackupsPlugin:
         end_dialog()
 
     def _render_damaged(self, title: str) -> None:
-        if not begin_dialog(title, width=480.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         if self._damaged is not None:
             path, text, backup = self._damaged
@@ -701,7 +702,7 @@ class BackupsPlugin:
 
     def _render_creating(self, title: str) -> None:
         """How far the backup asked for is, then whether it was made, until confirmed."""
-        if not begin_dialog(title, width=460.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         job = self._creating
         done = job is None or job.future.done()
@@ -725,7 +726,7 @@ class BackupsPlugin:
         end_dialog()
 
     def _render_message(self, title: str) -> None:
-        if not begin_dialog(title, width=420.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         imgui.text_wrapped(self._message)
         if dialog_buttons(S.BTN_OK) == 0:

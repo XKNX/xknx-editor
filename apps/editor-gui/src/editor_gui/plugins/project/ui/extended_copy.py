@@ -36,7 +36,12 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_beside_field
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.tables import begin_data_table, headers_row
 from editor_gui.widgets.tree import collapsing_header
@@ -676,7 +681,7 @@ class ExtendedCopyTab:
         if self._open_confirm:
             imgui.open_popup(title)
             self._open_confirm = False
-        if not begin_dialog(title, width=420.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return None
         imgui.push_text_wrap_pos(0.0)
         imgui.text_wrapped(self._confirm_text)

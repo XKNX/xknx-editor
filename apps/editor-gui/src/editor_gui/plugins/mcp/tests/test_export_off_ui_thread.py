@@ -262,6 +262,9 @@ async def test_the_export_is_that_of_the_open_project(
             "license": "Owner",
             "devices": 1,
         }
+    else:
+        # No signing key is set in the tests.
+        expected["signed"] = False
     assert answer == expected
 
 

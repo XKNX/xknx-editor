@@ -13,7 +13,12 @@ from editor_gui.plugins.project.ui.group_address_selection import (
     places_of,
     shown_addresses,
 )
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpt_select import dpt_combo
 
 if TYPE_CHECKING:
@@ -51,7 +56,7 @@ class _Question:
         if self._open:
             imgui.open_popup(title)
             self._open = False
-        if not begin_dialog(title, width=420.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return []
         if not self._places:
             imgui.close_current_popup()

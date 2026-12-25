@@ -1841,8 +1841,11 @@ msgstr "Dosya iletişim kutusu açılamıyor. Gerekli programlar bulunamadı:\n{
 msgid "No Signing Key"
 msgstr "İmzalama anahtarı yok"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Geçerli bir imzalama anahtarı ayarlanmadı; bu nedenle dışa aktarılan .knxproj geçerli bir imzaya sahip olmayacak ve ETS içe aktarırken onu reddedecek. İmzalama menüsünden bir imzalama anahtarı ayarlayın veya geçerli imza olmadan dışa aktarın."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Ayarlanmış bir imzalama anahtarı yok, bu yüzden ETS dışa aktarılan dosyayı reddeder. ETS proje dosyalarını bu anahtarla denetler; düzenleyici anahtarı kendi ETS kurulumunuzdan okuyabilir. Şimdi ya da daha sonra {place} altında ayarlayın. Anahtar olmadan da düzenleyici dosyayı açabilir."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS bu dosyayı reddeder: Dosyanın bir imzalama anahtarıyla imzalanması gerekir ve dışa aktarma sırasında ayarlanmış bir anahtar yoktu. Düzenleyici dosyayı yine de açabilir. ETS için anahtarı {place} altında ayarlayın ve projeyi yeniden dışa aktarın."
 
 msgid "Export Anyway"
 msgstr "Yine de dışa aktar"

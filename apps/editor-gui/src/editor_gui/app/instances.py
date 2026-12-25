@@ -23,7 +23,12 @@ from editor_gui.plugins.project.program_queue import operations_pending
 from editor_gui.plugins.project.ui.program_queue import operation_status
 from editor_gui.running_tasks import RunningTask
 from editor_gui.strings import S
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.spinner import busy_bar
 from editor_gui.window_title import bring_to_front, wake
 
@@ -453,7 +458,7 @@ class InstancesMixin(Declared):
                 )
         if (self._exit_requested or ending) and _in_topmost_dialog(_EXIT_QUESTION):
             imgui.open_popup(title)
-        if not begin_dialog(title, width=480.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         if ending:
             imgui.text_wrapped(S.EXIT_ENDING_TEXT)

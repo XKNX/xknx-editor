@@ -1864,8 +1864,11 @@ msgstr "No se puede abrir el diálogo de archivos. No se encontraron los program
 msgid "No Signing Key"
 msgstr "Sin clave de firma"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "No hay una clave de firma válida, por lo que el .knxproj exportado no tendrá una firma válida y ETS lo rechazará al importar. Configure una clave de firma en el menú Firma, o exporte sin una firma válida."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "No hay ninguna clave de firma configurada, por lo que ETS rechazará el archivo exportado. ETS comprueba los archivos de proyecto con esta clave; el editor puede leerla de su propia instalación de ETS. Configúrela ahora o más tarde en {place}. Sin ella, el editor puede abrir el archivo igualmente."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS rechazará este archivo: debe estar firmado con una clave de firma y no había ninguna configurada al exportar. El editor puede abrirlo igualmente. Para ETS, configure la clave en {place} y vuelva a exportar el proyecto."
 
 msgid "Export Anyway"
 msgstr "Exportar de todos modos"

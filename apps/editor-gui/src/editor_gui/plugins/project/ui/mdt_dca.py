@@ -16,7 +16,12 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, wrapped_checkbox
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tree import collapsing_header
@@ -271,7 +276,7 @@ class MdtDcaPanel:
         title = f"{S.MDT_READ_SYMBOLS}###mdt_read_symbols_{device.node_id}"
         if state.confirm_read and not imgui.is_popup_open(title):
             imgui.open_popup(title)
-        if begin_dialog(title, width=480):
+        if begin_dialog(title, width=QUESTION_WIDTH):
             identity = (
                 device.individual_address or "",
                 device.app.id if device.app else "",
@@ -635,7 +640,7 @@ class MdtDcaPanel:
         title = S.MDT_PROGRAM_SYMBOLS + "###mdt_symbols_confirm"
         if state.pending_revision is not None:
             imgui.open_popup(title)
-        if begin_dialog(title):
+        if begin_dialog(title, width=QUESTION_WIDTH):
             imgui.text_wrapped(
                 S.MDT_PROGRAM_ALL_CONFIRM
                 if state.include_defaults

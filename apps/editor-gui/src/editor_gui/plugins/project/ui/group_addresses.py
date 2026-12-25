@@ -71,6 +71,7 @@ from editor_gui.widgets.description import (
     shows_description_icon,
 )
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
     dialog_buttons,
@@ -751,7 +752,7 @@ class GroupAddressesPanel:
         self._open_import_result = True
 
     def _render_import_result(self) -> None:
-        if not begin_dialog(S.GA_IMPORT_TITLE, width=420.0):
+        if not begin_dialog(S.GA_IMPORT_TITLE, width=QUESTION_WIDTH):
             return
         imgui.text_wrapped(self._import_message)
         if dialog_buttons(S.BTN_OK) == 0:
@@ -1741,7 +1742,7 @@ class GroupAddressesPanel:
     def _render_delete_range_popup(self) -> None:
         if self._on_remove_range is None:
             return
-        if not begin_dialog(S.GA_FOLDER_DELETE, width=420.0):
+        if not begin_dialog(S.GA_FOLDER_DELETE, width=QUESTION_WIDTH):
             return
         if self._range_deleted(self._popup_range_id):
             # Deleted elsewhere (over MCP) while the question was open.

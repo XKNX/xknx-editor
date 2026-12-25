@@ -16,7 +16,12 @@ from editor_gui.plugins.project.ui.paste_special import (
     delete_pressed,
     render_delete_item,
 )
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.project_session import Reading
 from editor_gui.widgets.strings import S as WIDGET_S
@@ -146,7 +151,7 @@ class RemoveLinksQuestion:
         if self._open:
             imgui.open_popup(S.GA_LINKS_REMOVE_TITLE)
             self._open = False
-        if not begin_dialog(S.GA_LINKS_REMOVE_TITLE, width=420.0):
+        if not begin_dialog(S.GA_LINKS_REMOVE_TITLE, width=QUESTION_WIDTH):
             return
         if not self._links:
             imgui.close_current_popup()
