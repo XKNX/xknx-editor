@@ -12,6 +12,7 @@ from xknx.io.connection import ConnectionType
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.configured import ConfiguredConnection
+from editor_gui.plugins.connection.discovery import OLD_PLACEHOLDER_IP
 from editor_gui.plugins.connection.ip_server import IpServerSettings
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.session import ConnectionSession
@@ -55,6 +56,59 @@ def test_unknown_settings_use_defaults(
         '{"connection_type":"unknown","old_key":42}', encoding="utf-8"
     )
     assert settings_store.load() == ConnectionSettings()
+
+
+_OLD = "192.0.2.1"
+_OTHER = "192.0.2.2"
+
+
+@pytest.mark.parametrize(
+    ("controller_ip", "clicked", "connection_type", "last"),
+    [
+        (_OLD, _OLD, "TUNNELING_TCP", _OLD),
+        (f"{_OLD}:3700", _OLD, "TUNNELING", f"{_OLD}:3700"),
+        # Typed or configured after another one was clicked, or without any.
+        (f"{_OTHER}:3700", _OLD, "TUNNELING", f"{_OTHER}:3700"),
+        (_OTHER, None, "TUNNELING", _OTHER),
+        # Routing leaves the address as it was.
+        (_OTHER, _OLD, "ROUTING", _OLD),
+        # Nobody entered the address earlier versions filled in.
+        (OLD_PLACEHOLDER_IP, None, "TUNNELING", None),
+        (OLD_PLACEHOLDER_IP, _OLD, "TUNNELING", _OLD),
+        (OLD_PLACEHOLDER_IP, OLD_PLACEHOLDER_IP, "TUNNELING", OLD_PLACEHOLDER_IP),
+        ("", None, "TUNNELING", None),
+    ],
+)
+def test_the_interface_used_last_is_read_from_older_settings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    controller_ip: str,
+    clicked: str | None,
+    connection_type: str,
+    last: str | None,
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    stored = {
+        "controller_ip": controller_ip,
+        "preferred_gateway_ip": clicked,
+        "connection_type": ConnectionType[connection_type].value,
+    }
+    (tmp_path / "connection.json").write_text(json.dumps(stored), encoding="utf-8")
+    assert settings_store.load().preferred_gateway_ip == last
+
+
+def test_the_interface_used_last_is_kept_with_its_port(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    # The address was only edited, not used.
+    settings = ConnectionSettings(
+        controller_ip="192.0.2", preferred_gateway_ip=f"{_OLD}:3700"
+    )
+    settings_store.save(settings)
+    assert settings_store.load() == settings
+    # An older version finds the address alone, as it wrote it.
+    assert app_settings.load_settings("connection")["preferred_gateway_ip"] == _OLD
 
 
 @pytest.mark.parametrize("text", ["{", "[]", ""])
@@ -134,14 +188,18 @@ def test_session_loads_and_saves_without_a_window(
     assert api.connection.block_bus_writes
 
     session.controller.configure("192.0.2.2", "", routing=False)
-    assert settings_store.load() == replace(saved, controller_ip="192.0.2.2")
+    assert settings_store.load() == replace(
+        saved, controller_ip="192.0.2.2", preferred_gateway_ip="192.0.2.2"
+    )
 
 
 def test_offline_session_keeps_changes_in_memory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    saved = ConnectionSettings(controller_ip="192.0.2.1")
+    saved = ConnectionSettings(
+        controller_ip="192.0.2.1", preferred_gateway_ip="192.0.2.1"
+    )
     settings_store.save(saved)
     api = MagicMock()
     api.connection = ConnectionService()

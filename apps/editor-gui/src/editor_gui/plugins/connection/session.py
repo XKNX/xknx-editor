@@ -45,13 +45,16 @@ from editor_gui.plugins.connection.connect_errors import connect_failure_reason
 from editor_gui.plugins.connection.controller import (
     TUNNEL_TYPES,
     ConnectionController,
-    join_endpoint,
     parse_connection_type,
 )
 from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
 )
-from editor_gui.plugins.connection.discovery import find_by_serial
+from editor_gui.plugins.connection.discovery import (
+    default_transport,
+    find_by_serial,
+    join_endpoint,
+)
 from editor_gui.plugins.connection.interface import (
     ObservableKNXIPInterfaceThreaded,
     interface_apdu_limit,
@@ -125,16 +128,6 @@ class MissingCredentialsError(ConnectionError):
         self.gateway = gateway
 
 
-def default_transport(gateway: GatewayDescriptor) -> ConnectionType:
-    """The connection type to use for ``gateway`` when none is chosen: TCP tunnelling when it is
-    offered (ETS prefers it for v2 interfaces), else UDP tunnelling, else routing."""
-    if gateway.supports_tunnelling_tcp:
-        return ConnectionType.TUNNELING_TCP
-    if gateway.supports_tunnelling:
-        return ConnectionType.TUNNELING
-    return ConnectionType.ROUTING
-
-
 # The connection settings a connection through another interface replaces while it is open:
 # the gateway's address, the connection type, the scanned gateway, the routing multicast group
 # and the USB interface.
@@ -191,6 +184,7 @@ class ConnectionSession:
     _project_bus_seen: tuple[int, int] | None = None
     _project_bus: tuple[str, ConnectionType] | None = None
     _project_restore: _KeptSettings | None = None
+    _start_restore: _KeptSettings | None = None
     _opening: asyncio.Task[None] | None = None
     _busmonitor_task: asyncio.Task[None] | None = None
     _busmonitor_restores = True
@@ -212,7 +206,8 @@ class ConnectionSession:
         self._controller_ip: str = _DEFAULT_CONTROLLER_IP
         self._connection_type: ConnectionType = ConnectionType.TUNNELING
         self._multicast_group: str = DEFAULT_MCAST_GRP
-        # The gateway the user last connected to; preferred on startup auto-connect.
+        # The gateway the user chose last (``host`` or ``host:port``); preferred on startup
+        # auto-connect.
         self._preferred_gateway_ip: str | None = None
         # The KNX USB interface connected through instead of a gateway (None: a gateway).
         self._usb_target: UsbTarget | None = None
@@ -408,8 +403,9 @@ class ConnectionSession:
 
     def _save_current_settings(self) -> None:
         # The settings of their own, not those a connection through the project's Bus
-        # Connection or one opened for operations puts in place while it is open.
-        kept = self._project_restore or self._operation_restore
+        # Connection or one opened for operations puts in place while it is open, nor those of
+        # an interface the start took because the one chosen last did not answer.
+        kept = self._start_restore or self._project_restore or self._operation_restore
         if kept is not None:
             controller_ip, connection_type, _gateway, multicast_group, usb_target = kept
         else:
@@ -456,6 +452,7 @@ class ConnectionSession:
                 return
             if not self._usb_devices:
                 return
+            self._take_back_chosen_settings()
             self._usb_target = UsbTarget.of(self._usb_devices[0])
             self.save_settings()
             return
@@ -468,7 +465,7 @@ class ConnectionSession:
             self._usb_target = None
         elif connection_type == self._connection_type:
             return
-        self._connection_type = connection_type
+        self._choose_connection_type(connection_type)
         self.save_settings()
         self._reopen_with_settings()
 
@@ -527,10 +524,12 @@ class ConnectionSession:
                 self._project_restore = changed
             else:
                 self._operation_restore = changed
+            self._note_chosen(address, kept[1])
             self.save_settings()
             return
         self._controller_ip = address
         self._selected_gateway = None
+        self.note_chosen_interface()
         self.save_settings()
         if self._connection_type != ConnectionType.ROUTING:
             self._reopen_with_settings()
@@ -589,8 +588,13 @@ class ConnectionSession:
 
         return submit
 
-    def start_gateway(self, gateway: GatewayDescriptor) -> None:
-        self.connect_to_gateway(gateway, startup=True)
+    def start_gateway(
+        self, gateway: GatewayDescriptor, transport: ConnectionType | None = None
+    ) -> None:
+        if transport is None or transport == default_transport(gateway):
+            self.connect_to_gateway(gateway, startup=True)
+        else:
+            self.connect_to_gateway(gateway, connection_type=transport, startup=True)
 
     def start_ip(self) -> None:
         self.connect(startup=True)
@@ -1050,6 +1054,8 @@ class ConnectionSession:
             startup or self._connection_type != ConnectionType.ROUTING
         ):
             self._connection_type = ConnectionType.TUNNELING
+        if not startup:
+            self.note_chosen_interface()
         self._selected_gateway = None
         self._usb_target = None
         self._session += 1
@@ -1076,6 +1082,12 @@ class ConnectionSession:
         if self._busmonitor_blocks("connect"):
             return
         self._chosen_connection(startup)
+        endpoint = join_endpoint(gateway.ip_addr, gateway.port)
+        if startup and self._preferred_gateway_ip not in (None, endpoint):
+            self._keep_chosen_settings()
+        else:
+            self._start_restore = None
+            self._preferred_gateway_ip = endpoint
         self._connection_type = connection_type or default_transport(gateway)
         if self._connection_type == ConnectionType.ROUTING:
             self._multicast_group = gateway.multicast_address or DEFAULT_MCAST_GRP
@@ -1084,9 +1096,8 @@ class ConnectionSession:
             self._connection_type != ConnectionType.ROUTING
             or not self._controller_ip.strip()
         ):
-            self._controller_ip = join_endpoint(gateway.ip_addr, gateway.port)
+            self._controller_ip = endpoint
         self._selected_gateway = gateway
-        self._preferred_gateway_ip = gateway.ip_addr
         self._usb_target = None
         self._session += 1
         self._retry_on_credentials = False
@@ -1112,6 +1123,7 @@ class ConnectionSession:
         if self._busmonitor_blocks("connect"):
             return
         self._chosen_connection(startup)
+        self._take_back_chosen_settings()
         self._usb_target = (
             device if isinstance(device, UsbTarget) else UsbTarget.of(device)
         )
@@ -1202,6 +1214,12 @@ class ConnectionSession:
         self._connection_type = connection_type
         self._multicast_group = attempt.multicast_group
         self._usb_target = attempt.usb_target
+        if (
+            self._start_restore is None
+            and not attempt.of_project
+            and attempt.usb_target is None
+        ):
+            self.note_chosen_interface()
         self._selected_gateway = self._found_again(attempt.gateway)
         self._session += 1
         self._retry_on_credentials = False
@@ -1746,7 +1764,7 @@ class ConnectionSession:
         if not interrupt and self._operation_blocks("switch connection type"):
             return
         stopping = self._stopping_identification()
-        self._connection_type = connection_type
+        self._choose_connection_type(connection_type)
         self.save_settings()
         self._session += 1
         self._state = ConnectionState.CONNECTING
@@ -3184,6 +3202,50 @@ class ConnectionSession:
             self._project_restore = None
             if self._startup_searching:
                 self._chosen_during_startup = True
+
+    # --- the interface the user chose last --------------------------------------------------
+
+    def note_chosen_interface(self) -> None:
+        """The user chose the interface set: the next start connects to it. An address set while
+        routing is used is only for a later change to tunnelling."""
+        self._note_chosen(self._controller_ip, self._connection_type)
+
+    def _note_chosen(self, address: str, connection_type: ConnectionType) -> None:
+        self._start_restore = None
+        if connection_type in TUNNEL_TYPES and address.strip():
+            self._preferred_gateway_ip = address.strip()
+
+    def _choose_connection_type(self, connection_type: ConnectionType) -> None:
+        """Use ``connection_type``, also for the interface chosen last while the start has taken
+        another one."""
+        self._connection_type = connection_type
+        kept = self._start_restore
+        if kept is not None:
+            self._start_restore = (kept[0], connection_type, *kept[2:])
+
+    def _keep_chosen_settings(self) -> None:
+        """The start connects to another interface than the one chosen last, which did not
+        answer: what the user chose stays saved."""
+        if self._start_restore is None:
+            self._start_restore = (
+                self._controller_ip,
+                self._connection_type,
+                self._selected_gateway,
+                self._multicast_group,
+                self._usb_target,
+            )
+
+    def _take_back_chosen_settings(self) -> None:
+        """The settings the user chose, in place of those of an interface the start took."""
+        restore, self._start_restore = self._start_restore, None
+        if restore is not None:
+            (
+                self._controller_ip,
+                self._connection_type,
+                self._selected_gateway,
+                self._multicast_group,
+                self._usb_target,
+            ) = restore
 
     def _apply_block_bus_writes(self) -> None:
         blocked = self._block_bus_writes_setting or self.block_bus_writes_forced

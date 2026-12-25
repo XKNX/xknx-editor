@@ -1472,6 +1472,305 @@ async def test_after_a_disconnect_the_project_does_not_connect_again(
     assert started.network.starting == [_B]
 
 
+# --- the interface used last at the start ----------------------------------------------------
+
+_UDP, _TCP = ConnectionType.TUNNELING, ConnectionType.TUNNELING_TCP
+
+
+def _at_port(ip: str, port: int) -> GatewayDescriptor:
+    gateway = _gateway(ip)
+    gateway.port = port
+    return gateway
+
+
+async def _next_start(window: _Window) -> Any:
+    """End the editor and start it anew with what it saved; the configuration of the interface
+    the start connects to."""
+    await window.close()
+    window.conn = window.start()
+    window.conn._connect_at_startup = True
+    before = len(window.network.links)
+    window.conn.autostart()
+    await until(lambda: len(window.network.links) > before)
+    await window.settled()
+    assert window.conn.state is ConnectionState.CONNECTED
+    return window.network.links[-1].config
+
+
+def _where(config: Any) -> tuple[str, int, ConnectionType]:
+    return config.gateway_ip, config.gateway_port, config.connection_type
+
+
+async def _use(window: _Window, how: str, connection_type: ConnectionType) -> None:
+    """Connect to ``_B`` at port 3700 as the user can, after ``_A`` was clicked before."""
+    await window.open_menu()
+    await window.connect(_A)
+    window.click(S.MENU_DISCONNECT)
+    await window.settled()
+    await window.open_menu()
+    if how == "clicked":
+        window.pick(_B, connection_type)
+    elif how == "typed":
+        window.conn.target_ip = f"{_B}:3700"
+        window.radios.add("##manual_tcp" if connection_type is _TCP else "##manual_udp")
+        window.draw(1)
+        window.click(S.MENU_CONNECT)
+    elif how == "configured":
+        protocol = "Tcp" if connection_type is _TCP else "Udp"
+        window.conn.connect_to_configured(
+            ConfiguredConnection("Own", _B, 3700, protocol)
+        )
+    else:  # the settings, with the connection to _A open
+        await window.connect(_A)
+        window.conn.set_connection_type_name(
+            "tunneling_tcp" if connection_type is _TCP else "tunneling"
+        )
+        window.conn.set_controller_ip(f"{_B}:3700")
+        await until(lambda: window.network.open == [_B])
+    await window.settled()
+    assert window.network.open == [_B]
+
+
+@pytest.mark.parametrize("connection_type", [_UDP, _TCP], ids=["udp", "tcp"])
+@pytest.mark.parametrize("how", ["clicked", "typed", "configured", "settings"])
+async def test_the_start_takes_the_interface_used_last(
+    window: _Window, how: str, connection_type: ConnectionType
+) -> None:
+    window.network.gateways = [_gateway(_A), _at_port(_B, 3700)]
+    await _use(window, how, connection_type)
+    assert _where(await _next_start(window)) == (_B, 3700, connection_type)
+    # And the start after that one too.
+    assert _where(await _next_start(window)) == (_B, 3700, connection_type)
+
+
+async def test_the_start_takes_the_server_used_last_of_two_at_one_address(
+    window: _Window,
+) -> None:
+    window.network.gateways = [_gateway(_B), _at_port(_B, 3700)]
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, 3700, "Tcp"))
+    await window.settled()
+    assert _where(await _next_start(window)) == (_B, 3700, _TCP)
+
+
+async def test_the_start_keeps_the_port_when_the_search_tells_another(
+    window: _Window,
+) -> None:
+    """The address is reached through another port than the interface names itself."""
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, 3700, "Udp"))
+    await window.settled()
+    assert _where(await _next_start(window)) == (_B, 3700, _UDP)
+
+
+@pytest.mark.parametrize("known", [True, False])
+async def test_the_start_finds_an_interface_used_by_its_host_name(
+    window: _Window, monkeypatch: pytest.MonkeyPatch, known: bool
+) -> None:
+    async def addresses(host: str) -> list[str]:
+        assert host == "knx.example"
+        return [_B] if known else []
+
+    monkeypatch.setattr(controller, "host_addresses", addresses)
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    window.conn.connect_to_configured(
+        ConfiguredConnection("Own", "knx.example", 3671, "Tcp")
+    )
+    await window.settled()
+    config = await _next_start(window)
+    assert config.gateway_ip == ("knx.example" if known else _A)
+    saved = app_settings.load_settings("connection")
+    assert saved["controller_ip"] == "knx.example"
+
+
+async def test_a_choice_while_the_host_name_is_looked_up_wins(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked, answer = asyncio.Event(), asyncio.Event()
+
+    async def addresses(_host: str) -> list[str]:
+        asked.set()
+        await answer.wait()
+        return [_B]
+
+    monkeypatch.setattr(controller, "host_addresses", addresses)
+    window.network.gateways = [_gateway(_B)]
+    window.conn._preferred_gateway_ip = "knx.example"
+    window.conn._connect_at_startup = True
+    window.conn.autostart()
+    await asked.wait()
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _A, 3671, "Tcp"))
+    answer.set()
+    await until(lambda: not window.conn.scanning)
+    await window.settled()
+    assert window.network.starting == [_A]
+
+
+@pytest.mark.parametrize(
+    ("chosen", "offers"), [(_UDP, "tcp"), (_TCP, "udp")], ids=["udp", "tcp"]
+)
+@pytest.mark.parametrize("port", [3671, 3700], ids=["port found", "other port"])
+async def test_the_start_takes_another_type_when_the_one_chosen_is_not_offered(
+    window: _Window, chosen: ConnectionType, offers: str, port: int
+) -> None:
+    window.network.gateways = [_gateway(_B)]
+    protocol = "Tcp" if chosen is _TCP else "Udp"
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, port, protocol))
+    await window.settled()
+    gateway = _gateway(_B)
+    gateway.supports_tunnelling = offers == "udp"
+    gateway.supports_tunnelling_tcp = offers == "tcp"
+    window.network.gateways = [gateway]
+    other = _UDP if chosen is _TCP else _TCP
+    assert _where(await _next_start(window)) == (_B, port, other)
+
+
+async def test_an_interface_the_start_chose_does_not_replace_the_users(
+    window: _Window,
+) -> None:
+    window.network.gateways = [_gateway(_A), _at_port(_B, 3700)]
+    await _use(window, "configured", _UDP)
+    # Away for one start: the first one found is taken, and the editor saves other settings.
+    window.network.gateways = [_gateway(_A)]
+    assert _where(await _next_start(window)) == (_A, 3671, _TCP)
+    window.conn.set_use_serial_number(False)
+    saved = app_settings.load_settings("connection")
+    assert saved["controller_ip"] == f"{_B}:3700"
+    assert saved["connection_type"] == _UDP.value
+    window.network.gateways = [_gateway(_A), _at_port(_B, 3700)]
+    assert _where(await _next_start(window)) == (_B, 3700, _UDP)
+
+
+async def test_trying_the_starts_choice_again_does_not_replace_the_users(
+    window: _Window,
+) -> None:
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    await window.open_menu()
+    await window.connect(_B)
+    window.network.gateways = [_gateway(_A)]
+    await _next_start(window)
+    window.conn.disconnect()
+    await window.settled()
+    window.network.fail(_A, _refused(OSError()))
+    window.conn._run_async(window.conn._connect_async())
+    await until(lambda: window.conn.state is ConnectionState.ERROR)
+    window.network.steps.clear()
+    window.retry()
+    await window.settled()
+    assert window.network.open == [_A]
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    assert _where(await _next_start(window))[0] == _B
+
+
+@pytest.mark.parametrize("how", ["connect", "address", "configure"])
+async def test_what_the_user_chooses_after_the_starts_choice_is_kept(
+    window: _Window, how: str
+) -> None:
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, 3671, "Tcp"))
+    await window.settled()
+    window.network.gateways = [_gateway(_A)]
+    await _next_start(window)
+    third = "192.0.2.30"
+    if how == "connect":
+        # The interface the start took, now chosen by the user.
+        window.click(S.MENU_DISCONNECT)
+        await window.settled()
+        await window.open_menu()
+        await window.connect(_A)
+        chosen = _A
+    else:
+        chosen = third
+        if how == "address":
+            window.conn.set_controller_ip(third)
+        else:
+            window.conn.configure(third, "", False)
+        await window.settled()
+    window.network.gateways = [_gateway(_B), _gateway(_A), _gateway(third)]
+    assert _where(await _next_start(window))[0] == chosen
+
+
+async def test_the_type_chosen_on_the_starts_choice_is_kept(window: _Window) -> None:
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, 3671, "Tcp"))
+    await window.settled()
+    window.network.gateways = [_gateway(_A)]
+    await _next_start(window)
+    window.conn.switch_connection_type(_UDP)
+    await window.settled()
+    assert _where(window.network.links[-1].config) == (_A, 3671, _UDP)
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    assert _where(await _next_start(window)) == (_B, 3671, _UDP)
+
+
+async def test_a_usb_interface_chosen_after_the_starts_choice_is_used_last(
+    window: _Window,
+) -> None:
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    window.network.usb = [_DEVICE]
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, 3671, "Tcp"))
+    await window.settled()
+    window.network.gateways = [_gateway(_A)]
+    await _next_start(window)
+    window.conn.disconnect()
+    await window.settled()
+    window.conn.set_connection_type_name("usb")
+    saved = app_settings.load_settings("connection")
+    assert saved["usb_interface"] is not None
+    assert saved["controller_ip"] == _B
+    await _next_start(window)
+    assert window.network.open == [_USB_NAME]
+
+
+async def test_the_projects_connection_after_the_starts_choice_keeps_the_users(
+    started: _Start,
+) -> None:
+    """The start took ``_A``, the project then ``_B``: the interface chosen last stays."""
+    chosen = "192.0.2.30"
+    started.conn.connect_to_configured(ConfiguredConnection("Own", chosen, 3671, "Udp"))
+    await started.window.settled()
+    await started.window.close()
+    started.restart()
+    await started.begin()
+    await started.end_search()
+    assert started.network.open == [_A]
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+    await started.window.settled()
+    started.conn.save_settings()
+    saved = app_settings.load_settings("connection")
+    assert (saved["controller_ip"], saved["connection_type"]) == (chosen, _UDP.value)
+    assert saved["last_interface"] == chosen
+
+
+async def test_the_menu_marks_the_interface_used_last(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    window.network.gateways = [_gateway(_A), _at_port(_B, 3700)]
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, 3700, "Udp"))
+    await window.settled()
+    window.click(S.MENU_DISCONNECT)
+    await window.settled()
+    marked: set[str] = set()
+    real = plugin_module.radio_button
+
+    def radio_button(label: str, active: bool) -> bool:
+        if active and "##gw_" in label:
+            marked.add(label[label.index("##") :])
+        return real(label, active)
+
+    monkeypatch.setattr(plugin_module, "radio_button", radio_button)
+    window.conn.scan()
+    await window.open_menu()
+    assert marked == {f"##gw_{_B}_{_UDP.name}"}
+
+
+async def test_a_first_start_keeps_the_interface_it_found(window: _Window) -> None:
+    window.network.gateways = [_gateway(_A)]
+    await _next_start(window)
+    window.network.gateways = [_gateway(_B), _gateway(_A)]
+    assert _where(await _next_start(window)) == (_A, 3671, _TCP)
+
+
 # --- another project -------------------------------------------------------------------------
 
 
