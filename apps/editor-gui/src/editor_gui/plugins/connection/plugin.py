@@ -10,11 +10,10 @@ from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 from xknx.knxip.knxip_enum import KNXMedium
 
-from editor_gui import host
 from editor_gui.color import color_u32
 from editor_gui.device_info import application_version_text
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
-from editor_gui.plugins.connection import bus_settings, settings_store
+from editor_gui.plugins.connection import bus_settings
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
     parse_fields,
@@ -29,11 +28,13 @@ from editor_gui.plugins.connection.controller import (
     gateway_label,
     gateway_services,
     join_endpoint,
-    parse_connection_type,
     usb_target_label,
 )
 from editor_gui.plugins.connection.controller import (
     connection_type_name as connection_type_name,
+)
+from editor_gui.plugins.connection.controller import (
+    parse_connection_type as parse_connection_type,
 )
 from editor_gui.plugins.connection.controller import (
     split_endpoint as split_endpoint,
@@ -58,7 +59,6 @@ from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.session import default_transport as default_transport
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
-    UsbTarget,
     emi_type_name,
     mask_version_text,
     medium_name,
@@ -70,7 +70,6 @@ from editor_gui.plugins.connection.write_guard import (
     parse_protected,
     parse_protected_entry,
     protected_patterns,
-    set_protected,
 )
 from editor_gui.plugins.connection.xknx_usb import (
     USBDeviceInfo,
@@ -106,7 +105,6 @@ from editor_gui.widgets.text_util import (
     text_clipped_tooltip,
 )
 from editor_gui.widgets.tree import collapsing_header
-from xknxeditor.download.timeouts import bus_timeouts, set_bus_timeouts
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.proj.core.medium import MEDIUM_RF, format_domain_address
 
@@ -198,14 +196,20 @@ class _OperationConnector:
 
 class ConnectionPlugin(ConnectionSession):
     name = "connection"
+    _persist_settings = True
     _configured_dialog: ConfiguredConnectionsDialog | None = None
     # The project the dialog was opened for (its session, see ProjectService.download_generation).
     _configured_project = -1
     _configured_in_settings = False
 
     def __init__(self, api: PluginAPI) -> None:
-        super().__init__(api)
         api.connection.set_logger(Logger(api.log, "connection"))
+        super().__init__(
+            api,
+            persist_settings=self._persist_settings,
+            select_connection=self._open_select_connection,
+            operation_status=self._operation_status,
+        )
 
         # The USB Interface dialog and its address fields.
         self._usb_interface_open = False
@@ -223,7 +227,6 @@ class ConnectionPlugin(ConnectionSession):
         # Protected Group Addresses as typed in the Settings window, until applied.
         self._protected_draft: str | None = None
         self._panels: list[PanelDefinition] = []
-        self._load_saved_settings()
         api.connection.set_busmonitor_controller(
             start=self.start_busmonitor,
             stop=self.stop_busmonitor,
@@ -264,9 +267,6 @@ class ConnectionPlugin(ConnectionSession):
         )
         self._configured_in_settings = False
         api.connection.operation_connector = _OperationConnector(self)
-
-    def save_settings(self) -> None:
-        self._save_current_settings()
 
     def discovery_runner(self) -> Callable[[Coroutine[Any, Any, None]], None]:
         return self._run_async
@@ -314,60 +314,6 @@ class ConnectionPlugin(ConnectionSession):
             self._api.tell_refused(S.CONFIGURED_PROJECT_CHANGED)
             return
         self.set_project_connection(project)
-
-    def _load_saved_settings(self) -> None:
-        settings = settings_store.load()
-        self._controller_ip = settings.controller_ip
-        self._multicast_group = settings.multicast_group
-        self._connection_type = settings.connection_type
-        self._preferred_gateway_ip = settings.preferred_gateway_ip
-        self._usb_target = settings.usb_target
-        self._usb_addresses = settings.usb_addresses
-        self._usb_local_device = settings.usb_local_device
-        self._ip_settings = settings.ip_settings
-        self._api.connection.use_serial_number = settings.use_serial_number
-        self._connect_at_startup = settings.connect_at_startup
-        if self._connect_at_startup is None and host.home_assistant():
-            self._connect_at_startup = True  # not asked there
-        self._use_project_bus = settings.use_project_bus
-        self._configured = settings.configured
-        self._block_bus_writes_setting = settings.block_bus_writes
-        self._apply_block_bus_writes()
-        self._load_protected(settings.protected_group_addresses)
-        set_bus_timeouts(settings.timeouts)
-
-    def _save_current_settings(self) -> None:
-        # The settings of their own, not those a connection through the project's Bus
-        # Connection or one opened for operations puts in place while it is open.
-        kept = self._project_restore or self._operation_restore
-        if kept is not None:
-            controller_ip, connection_type, _gateway, multicast_group, usb_target = kept
-        else:
-            controller_ip, connection_type, multicast_group, usb_target = (
-                self._controller_ip,
-                self._connection_type,
-                self._multicast_group,
-                None if self._ip_after_usb else self._usb_target,
-            )
-        settings_store.save(
-            settings_store.ConnectionSettings(
-                controller_ip=controller_ip,
-                multicast_group=multicast_group,
-                connection_type=connection_type,
-                preferred_gateway_ip=self._preferred_gateway_ip,
-                usb_target=usb_target,
-                usb_addresses=self._usb_addresses,
-                usb_local_device=self._usb_local_device,
-                ip_settings=self._ip_settings,
-                use_serial_number=self._api.connection.use_serial_number,
-                connect_at_startup=self._connect_at_startup,
-                use_project_bus=self._use_project_bus,
-                configured=self._configured,
-                block_bus_writes=self._block_bus_writes_setting,
-                protected_group_addresses=" ".join(protected_patterns()),
-                timeouts=bus_timeouts(),
-            )
-        )
 
     def _operation_status(self, queue: "ProgramQueue") -> str:
         from editor_gui.plugins.project.ui.program_queue import operation_status
@@ -1463,9 +1409,7 @@ class ConnectionPlugin(ConnectionSession):
                 lambda: S.SETTING_PROTECTED_GAS,
                 "custom",
                 get=lambda: " ".join(protected_patterns()),
-                set=lambda value: bus_settings.apply_protected(
-                    value, self._log, self._save_current_settings
-                ),
+                set=self._set_protected,
                 hint=lambda: S.SETTING_PROTECTED_GAS_HINT,
                 render=self._render_protected,
                 # An MCP client may add to the list, never take anything out of it.
@@ -1480,19 +1424,19 @@ class ConnectionPlugin(ConnectionSession):
                 hint=lambda: S.SETTING_USE_SERIAL_NUMBER_HINT,
             ),
             bus_settings.timeout_setting(
-                self._save_current_settings,
+                self.save_settings,
                 "confirmation",
                 lambda: S.SETTING_CONFIRMATION_TIMEOUT,
                 lambda: S.SETTING_CONFIRMATION_TIMEOUT_HINT,
             ),
             bus_settings.timeout_setting(
-                self._save_current_settings,
+                self.save_settings,
                 "acknowledgement",
                 lambda: S.SETTING_ACKNOWLEDGEMENT_TIMEOUT,
                 lambda: S.SETTING_ACKNOWLEDGEMENT_TIMEOUT_HINT,
             ),
             bus_settings.timeout_setting(
-                self._save_current_settings,
+                self.save_settings,
                 "response",
                 lambda: S.SETTING_RESPONSE_TIMEOUT,
                 lambda: S.SETTING_RESPONSE_TIMEOUT_HINT,
@@ -1516,11 +1460,6 @@ class ConnectionPlugin(ConnectionSession):
         if self._configured_in_settings:
             self._render_configured_dialog()
 
-    @property
-    def _connection_open(self) -> bool:
-        """See :attr:`ConnectionController.connection_open`."""
-        return self.controller.connection_open
-
     def _connection_type_choices(self) -> list[tuple[str, str]]:
         """The transports the Connection Type setting offers: the gateway's, and "USB" while a
         KNX USB interface is stored or was found (not while a gateway connection is open, which
@@ -1534,119 +1473,6 @@ class ConnectionPlugin(ConnectionSession):
         if usb_known and not (self._connection_open and self._usb_target is None):
             choices.append(("usb", S.CONN_TYPE_USB))
         return choices
-
-    def _set_connection_type_name(self, value: object) -> None:
-        """Set the stored transport from an MCP name ("tunneling"/"tunneling_tcp"/"routing" or
-        "usb": the stored KNX USB interface, else the first one found). An open gateway connection
-        opens anew with it (see ``_reopen_with_settings``); the USB interface takes effect on the
-        next connect. Nothing changes while the connection is open through another kind of
-        interface."""
-        name = str(value).strip().lower()
-        if name == "usb":
-            if self._usb_target is not None or self._connection_open:
-                return
-            if not self._usb_devices:
-                return
-            self._usb_target = UsbTarget.of(self._usb_devices[0])
-            self._save_current_settings()
-            return
-        connection_type = parse_connection_type(name)
-        if connection_type is None:
-            return
-        if self._usb_target is not None:
-            if self._connection_open:
-                return
-            self._usb_target = None
-        elif connection_type == self._connection_type:
-            return
-        self._connection_type = connection_type
-        self._save_current_settings()
-        self._reopen_with_settings()
-
-    def _usb_interface_targets(self) -> list[UsbTarget]:
-        """The KNX USB interfaces the USB Interface setting offers: the stored one, then those the
-        last scan found."""
-        targets: list[UsbTarget] = []
-        if self._usb_target is not None:
-            targets.append(self._usb_target)
-        for device in self._usb_devices:
-            target = UsbTarget.of(device)
-            if all(target.key != known.key for known in targets):
-                targets.append(target)
-        return targets
-
-    def _set_usb_interface_key(self, value: object) -> None:
-        """Store the KNX USB interface with the key ``value`` (see ``UsbTarget.key``) for the
-        next connect; nothing changes while a connection is open."""
-        if self._connection_open:
-            return
-        key = str(value).strip()
-        target = next(
-            (t for t in self._usb_interface_targets() if t.key == key),
-            None,
-        )
-        if target is not None and target != self._usb_target:
-            self._usb_target = target
-            self._save_current_settings()
-
-    def _set_usb_local_device(self, value: object) -> None:
-        """Store the choice of local device access for the next connect; nothing changes while
-        a connection is open (the USB Interface dialog switches that one)."""
-        if self._connection_open or bool(value) == self._usb_local_device:
-            return
-        self._usb_local_device = bool(value)
-        self._save_current_settings()
-
-    def _gateway_ip_setting(self) -> str:
-        """The gateway's address as set here (not the one of the project's Bus Connection or of a
-        connection opened for operations, in use for a while)."""
-        kept = self._project_restore or self._operation_restore
-        return kept[0] if kept is not None else self._controller_ip
-
-    def _set_controller_ip(self, value: object) -> None:
-        """Set the gateway's address; an open tunnelling connection opens anew with it (see
-        ``_reopen_with_settings``). While the project's Bus Connection or a connection opened for
-        operations is in use, the address is kept for afterwards."""
-        address = str(value).strip()
-        if not address or address == self._gateway_ip_setting():
-            return
-        self._discovery_session += 1
-        kept = self._project_restore or self._operation_restore
-        if kept is not None:
-            changed = (address, *kept[1:])
-            if self._project_restore is not None:
-                self._project_restore = changed
-            else:
-                self._operation_restore = changed
-            self._save_current_settings()
-            return
-        self._controller_ip = address
-        self._selected_gateway = None
-        self._save_current_settings()
-        if self._connection_type != ConnectionType.ROUTING:
-            self._reopen_with_settings()
-
-    def block_bus_writes_this_start(self) -> None:
-        """``--no-bus-writes``: Block Bus Writes stays on until the editor ends, whatever the
-        setting says (the setting itself is kept as it is)."""
-        self._block_bus_writes_forced = True
-        self._apply_block_bus_writes()
-
-    def _load_protected(self, text: str) -> None:
-        """The saved list; an entry that is no group address (saved by an older version) is
-        left out and logged."""
-        kept: list[str] = []
-        for item in text.replace(",", " ").split():
-            try:
-                kept.append(parse_protected_entry(item).text)
-            except ValueError:
-                self.tell(
-                    self._log.warning,
-                    "protected group address left out",
-                    S.PROTECTED_LEFT_OUT.format(entry=item),
-                    entry=item,
-                )
-        set_protected(kept)
 
     def _render_protected(self) -> None:
         """The list as a text field with Apply: an entry that is no group address or group is
@@ -1669,26 +1495,11 @@ class ConnectionPlugin(ConnectionSession):
         same_line_if_fits(button_width(S.SETTING_PROTECTED_GAS_APPLY))
         imgui.begin_disabled(bool(error) or patterns == protected_patterns())
         if imgui.button(f"{S.SETTING_PROTECTED_GAS_APPLY}##protected_gas_apply"):
-            bus_settings.apply_protected(draft, self._log, self._save_current_settings)
+            self._set_protected(draft)
             self._protected_draft = None
         imgui.end_disabled()
         if error:
             imgui.text_colored(status_color("error"), error)
-
-    def _set_block_bus_writes(self, value: object) -> None:
-        self._block_bus_writes_setting = bool(value)
-        self._save_current_settings()
-        self._apply_block_bus_writes()
-
-    def _set_connect_at_startup(self, value: object) -> None:
-        # Answers the first start's question too.
-        self._startup_question_due = False
-        self._connect_at_startup = bool(value)
-        self._save_current_settings()
-
-    def _set_use_serial_number(self, value: object) -> None:
-        self._api.connection.use_serial_number = bool(value)
-        self._save_current_settings()
 
     def _render_gateway_picker(self) -> None:
         if imgui.is_window_appearing() and not self._scanning:

@@ -278,6 +278,7 @@ def test_the_connection_goes_to_the_port_of_the_interface() -> None:
 
 def _plugin(bus: tuple[str, str] | None) -> Any:
     plugin = cast(Any, object.__new__(ConnectionPlugin))
+    plugin._select_connection = plugin._open_select_connection
     plugin._usb_target = None
     plugin._usb_addresses = {}
     plugin._usb_info = None
