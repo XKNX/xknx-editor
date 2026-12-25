@@ -87,6 +87,7 @@ def _build_ctx(tmp_path: Path) -> McpContext:
         run_on_ui=run_on_ui,
         live_connection=None,
         monitor=rt.monitor,
+        home_assistant=rt.home_assistant,
         keyring=rt.keyring,
         backups=rt.backups,
         recover=rt.recover,
