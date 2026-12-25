@@ -231,6 +231,18 @@ _CATALOG_DESCRIPTION = (
 )
 
 
+def _marker(tool: Tool) -> str:
+    """What a tool does, as the catalog marks it (see :data:`_CATALOG_DESCRIPTION`)."""
+    annotations = tool.annotations
+    if annotations and annotations.read_only_hint:
+        marker = "R"
+    elif annotations and annotations.destructive_hint:
+        marker = "D"
+    else:
+        marker = "W"
+    return f"{marker},O" if annotations and annotations.open_world_hint else marker
+
+
 def _purpose(tool: Tool) -> str:
     """The first sentence of a tool's description, without markup and a warning in front."""
     description = " ".join((tool.description or "").split())
@@ -239,7 +251,9 @@ def _purpose(tool: Tool) -> str:
     prefix, separator, rest = description.partition(": ")
     if separator and prefix.split(",", 1)[0].isupper():
         description = rest
-    purpose = re.split(r"(?<=[.!?])\s+", description, maxsplit=1)[0]
+    purpose = re.split(r"(?<=[.!?])(?<!e\.g\.)(?<!i\.e\.)\s+", description, maxsplit=1)[
+        0
+    ]
     return shorten(purpose, width=120, placeholder="...")
 
 
@@ -255,17 +269,42 @@ def _tool_inventory(tools: Sequence[Tool], domain: str | None = None) -> str:
         if tool_domain != previous_domain:
             lines.extend(("", f"{tool_domain}:"))
             previous_domain = tool_domain
-        annotations = tool.annotations
-        if annotations and annotations.read_only_hint:
-            marker = "R"
-        elif annotations and annotations.destructive_hint:
-            marker = "D"
-        else:
-            marker = "W"
-        if annotations and annotations.open_world_hint:
-            marker += ",O"
-        lines.append(f"{tool.name} [{marker}] - {_purpose(tool)}")
+        lines.append(f"{tool.name} [{_marker(tool)}] - {_purpose(tool)}")
     return "\n".join(lines)
+
+
+#: Words of a request that say nothing about the tool, and others for the one in the names.
+_FILLERS = frozenset(
+    [
+        "a",
+        "all",
+        "an",
+        "and",
+        "for",
+        "from",
+        "in",
+        "into",
+        "my",
+        "of",
+        "on",
+        "the",
+        "to",
+        "with",
+    ]
+)
+_SYNONYMS = {"delete": "remove", "erase": "remove", "download": "program"}
+
+
+def _meaning(tokens: Sequence[str]) -> set[str]:
+    """The words of a request or a tool's name to compare: singular, with one word for the same."""
+    words = {
+        token.removesuffix("es" if token.endswith("sses") else "s")
+        if len(token) > 3 and not token.endswith("ss")
+        else token
+        for token in tokens
+        if token not in _FILLERS
+    }
+    return {_SYNONYMS.get(word, word) for word in words}
 
 
 def _name_tokens(name: str) -> list[str]:
@@ -281,9 +320,9 @@ class ToolSearch(BM25SearchTransform):
     callable, directly or through ``call_tool``. Asked on every request, so a change counts
     without restarting the server; a client sees it once it reads the tool list again.
 
-    Search returns only the matching tool for an exact name. Otherwise it puts name matches
-    before the BM25 ranking, so a query whose words are all in a tool's name, e.g. "program device"
-    for ``connection_program_device``, always finds it. The first :data:`COMPLETE_RESULTS` come
+    Search returns only the matching tools for exact names. Otherwise it puts name matches
+    before the BM25 ranking, so a query whose words are all in a tool's name, e.g. "delete devices"
+    for ``project_remove_device``, always finds it. The first :data:`COMPLETE_RESULTS` come
     with their description and schema, the others with their purpose.
     """
 
@@ -328,10 +367,12 @@ class ToolSearch(BM25SearchTransform):
     def _make_search_tool(self) -> Tool:
         tool = super()._make_search_tool()
         tool.description = (
-            "Search for tools by a few keywords or by name. Returns up to "
-            f"{SEARCH_RESULTS} tools, best match first: the first {COMPLETE_RESULTS} with their "
-            "full description and input schema, the others with only their purpose. Search for "
-            "the exact name of one of those before calling it."
+            "Search for tools by a few keywords in English, or by their exact names (up to "
+            f"{COMPLETE_RESULTS}). Returns up to {SEARCH_RESULTS} tools, best match first: the "
+            f"first {COMPLETE_RESULTS} with their full description and input schema, the others "
+            "with only their purpose and effect (R=read-only, W=write, D=destructive; O=bus, "
+            "network or internet access). Search for the exact name of one of those before calling "
+            "it."
         )
         tool.annotations = tool_annotations("read")
         return tool
@@ -340,24 +381,31 @@ class ToolSearch(BM25SearchTransform):
         return [
             *serialize_tools_for_output_json(tools[:COMPLETE_RESULTS]),
             *(
-                {"name": tool.name, "purpose": _purpose(tool)}
+                {
+                    "name": tool.name,
+                    "effect": _marker(tool),
+                    "purpose": _purpose(tool),
+                }
                 for tool in tools[COMPLETE_RESULTS:]
             ),
         ]
 
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
-        """Return only an exact name match; otherwise rank name matches before BM25,
-        de-duplicated and capped at :data:`SEARCH_RESULTS`."""
+        """Return only the tools the query names exactly; otherwise rank name matches before
+        BM25, de-duplicated and capped at :data:`SEARCH_RESULTS`."""
+        names = {tool.name: tool for tool in tools}
+        asked = re.findall(r"\w+", query)
+        if asked and all(name in names for name in asked):
+            return [names[name] for name in dict.fromkeys(asked)][: self._max_results]
         query_tokens = _name_tokens(query)
         by_name: list[Tool] = []
-        if query_tokens:
-            wanted = set(query_tokens)
+        if wanted := _meaning(query_tokens):
             joined = "_".join(query_tokens)
             for tool in tools:
                 tokens = _name_tokens(tool.name)
                 if "_".join(tokens) == joined:
                     return [tool]
-                if wanted <= set(tokens):
+                if wanted <= _meaning(tokens):
                     by_name.append(tool)
             # Fewer name tokens = a closer match for the query's words.
             by_name.sort(key=lambda tool: (len(_name_tokens(tool.name)), tool.name))

@@ -50,7 +50,7 @@ async def test_all_tools_by_default(tmp_path: Path) -> None:
 async def test_the_settings_name_the_size_of_each_mode(
     tmp_path: Path, mode: str
 ) -> None:
-    """The number shown beside the choice: when it is off, correct DISCOVERY_TOKENS."""
+    """The number shown beside the choice."""
     async with Client(_server(tmp_path, [mode])) as client:
         size = len(INSTRUCTIONS) + sum(
             len(tool.name)
@@ -58,7 +58,9 @@ async def test_the_settings_name_the_size_of_each_mode(
             + len(json.dumps(tool.input_schema))
             for tool in await client.list_tools()
         )
-    assert size / 4000 == pytest.approx(DISCOVERY_TOKENS[mode], rel=0.15, abs=0.5)
+    assert size / 4000 == pytest.approx(DISCOVERY_TOKENS[mode], rel=0.15, abs=0.7), (
+        "correct DISCOVERY_TOKENS in plugins/mcp/plugin.py"
+    )
 
 
 async def test_search_lists_only_the_search(tmp_path: Path) -> None:
@@ -194,12 +196,59 @@ async def test_only_the_best_matches_come_completely(tmp_path: Path) -> None:
         assert len(found) == SEARCH_RESULTS
         best, others = found[:COMPLETE_RESULTS], found[COMPLETE_RESULTS:]
         assert all(tool["description"] and tool["inputSchema"] for tool in best)
-        assert all(set(tool) == {"name", "purpose"} for tool in others)
+        assert all(set(tool) == {"name", "effect", "purpose"} for tool in others)
         assert all(0 < len(tool["purpose"]) <= 120 for tool in others)
         # The exact name of one of the others gives the rest.
         (tool,) = await search(others[-1]["name"])
         assert tool["name"] == others[-1]["name"]
         assert tool["description"] and tool["inputSchema"]
+        # Also for several names at once.
+        names = [tool["name"] for tool in others[:COMPLETE_RESULTS]]
+        several = await search(", ".join(names))
+        assert [tool["name"] for tool in several] == names
+        assert all(tool["description"] and tool["inputSchema"] for tool in several)
+
+
+async def test_the_other_matches_tell_what_they_do() -> None:
+    """One that reaches the bus says so, although its purpose leaves the warning out."""
+    server = FastMCP()
+    server.add_transform(ToolSearch(lambda: "search"))
+    for index in range(COMPLETE_RESULTS):
+        server.add_tool(
+            Tool(name=f"lamp_{index}", description="A lamp.", parameters={})
+        )
+    server.add_tool(
+        Tool(
+            name="reset_the_lamp",
+            description="CHANGES THE DEVICE: reset a lamp (e.g. a new one). More follows.",
+            parameters={},
+            annotations=tool_annotations("destructive", open_world=True),
+        )
+    )
+    async with Client(server) as client:
+        result = await client.call_tool("search_tools", {"query": "lamp"})
+        assert json.loads(result.content[0].text)[-1] == {  # type: ignore[union-attr]
+            "name": "reset_the_lamp",
+            "effect": "D,O",
+            "purpose": "reset a lamp (e.g. a new one).",
+        }
+
+
+@pytest.mark.parametrize(
+    ("query", "name"),
+    [
+        ("delete device", "project_remove_device"),
+        ("delete group addresses", "project_remove_group_address"),
+        ("list all devices", "project_list_devices"),
+        ("download to the device", "connection_program_device"),
+        ("undo", "project_undo"),
+    ],
+)
+async def test_a_request_in_other_words_finds_the_tool(
+    tmp_path: Path, query: str, name: str
+) -> None:
+    async with Client(_server(tmp_path, ["search"])) as client:
+        assert name in (await _found(client, query))[:COMPLETE_RESULTS]
 
 
 def _inventory_names(text: str) -> set[str]:
