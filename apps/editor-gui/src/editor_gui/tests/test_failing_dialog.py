@@ -26,6 +26,7 @@ from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
 from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
+from editor_gui.plugins.project.ui.light_from_objects import LightFromObjects
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
 from editor_gui.plugins.project.ui.tunnel_group_addresses import TunnelGroupAddresses
@@ -331,6 +332,12 @@ def _button_script() -> Callable[[], None]:
     return runner.render
 
 
+def _light() -> Callable[[], None]:
+    light = LightFromObjects(MagicMock(), MagicMock())
+    light.open(1)
+    return lambda: light.render([], False)
+
+
 _ASKED = [
     _language,
     _overwrite,
@@ -351,6 +358,7 @@ _ASKED = [
     _siemens,
     _group_address_import,
     _button_script,
+    _light,
 ]
 
 
