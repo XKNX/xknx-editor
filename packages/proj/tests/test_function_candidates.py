@@ -34,7 +34,7 @@ _STYLE = GroupAddressStyle.THREE_LEVEL
 
 SWITCH, STATE = "DPST-1-1", "DPST-1-11"
 DIM, PERCENT = "DPST-3-7", "DPST-5-1"
-MOVE, STEP = "DPST-1-8", "DPST-1-7"
+MOVE, STEP, START_STOP = "DPST-1-8", "DPST-1-7", "DPST-1-10"
 
 # Usual flags: the objects of an actuator for the command and the state, and of a push button (one
 # that can be read has the flags of a state).
@@ -264,6 +264,24 @@ def test_a_blind() -> None:
     assert _found(_object(1, "DPST-3-8", COMMAND)) == [(FT_BLIND, {1: ""})]
 
 
+def test_the_stop_of_a_blind_is_not_what_starts_a_reference_run() -> None:
+    """An actuator may have an object of the type start/stop that measures the travel time."""
+    up_down = _object(1, MOVE, COMMAND, order=0)
+    start_run = _object(3, START_STOP, COMMAND, order=2)
+    # The group address of the stop has the type of the up/down command, by mistake.
+    stop = _object(2, STEP, COMMAND, order=1, ga_dpt=MOVE)
+    assert _found(up_down, stop, start_run) == [
+        (FT_BLIND, {1: "MoveUpDown", 2: "StopStepUpDown"})
+    ]
+    # Without a stop that is one for sure, none.
+    for other in (
+        _object(None, STEP, COMMAND, order=1),
+        _object(2, "DPST-1-17", COMMAND, order=1),
+        _object(2, STEP, TOGGLE, order=1),
+    ):
+        assert _found(up_down, other, start_run) == [(FT_BLIND, {1: "MoveUpDown"})]
+
+
 @pytest.mark.parametrize(
     "objects",
     [
@@ -465,6 +483,76 @@ def test_an_address_marked_as_central_is_left_out() -> None:
     both = _object((99, 1), SWITCH, COMMAND)
     assert [load.commands for load in detect_loads([both], central={99})] == [{1}]
     assert detect_loads([_object(99, SWITCH, COMMAND)], central={99}) == []
+
+
+def _linked_to(*gas: tuple[int, str | None]) -> LinkedObject:
+    """The switching object of an actuator, linked with group addresses of these types."""
+    links = tuple((ga, dpt, i == 0) for i, (ga, dpt) in enumerate(gas))
+    return replace(_object(None, SWITCH, COMMAND), links=links)
+
+
+def test_an_unused_address_does_not_stand_in_for_that_of_the_push_button() -> None:
+    """An object may also listen to a group address nothing sends on, kept for later."""
+    for dpt in (None, "DPT-1", SWITCH):
+        light = _linked_to((8, SWITCH), (1, dpt))
+        for flags in (BUTTON, TOGGLE):
+            button = _object(1, SWITCH, flags, device=2)
+            assert _found(light, button) == [(FT_SWITCH, {1: "SwitchOnOff"})]
+    # A stop that is sent as open/close.
+    stop = replace(
+        _object(None, STEP, COMMAND, order=1),
+        links=((8, STEP, True), (2, "DPST-1-9", False)),
+    )
+    assert _found(
+        _object(1, MOVE, COMMAND), stop, _object(2, "DPST-1-9", BUTTON, device=2)
+    ) == [(FT_BLIND, {1: "MoveUpDown", 2: "StopStepUpDown"})]
+
+
+@pytest.mark.parametrize(
+    ("other_type", "objects"),
+    [
+        pytest.param(SWITCH, [], id="nothing sends"),
+        pytest.param(
+            "DPST-1-5", [_object(9, "DPST-1-5", BUTTON, device=2)], id="wind alarm"
+        ),
+        pytest.param(
+            SWITCH, [_object(9, SWITCH, TELLS, device=2)], id="state of another device"
+        ),
+        pytest.param(
+            SWITCH,
+            [
+                _object(9, SWITCH, BUTTON, device=2),
+                _object(9, "DPT-1", COMMAND, device=3),
+            ],
+            id="switches something else too",
+        ),
+    ],
+)
+def test_the_first_address_stays_when_the_other_is_not_that_of_the_light(
+    other_type: str, objects: list[LinkedObject]
+) -> None:
+    """Nothing in the project sends on the first one, as when a visualisation outside it does."""
+    assert _found(_linked_to((1, SWITCH), (9, other_type)), *objects) == [
+        (FT_SWITCH, {1: "SwitchOnOff"})
+    ]
+
+
+def test_channels_switched_together_choose_the_same_address() -> None:
+    """Also when one of them tells its state on one of the addresses."""
+    assert _found(
+        _object((8, 1), SWITCH, COMMAND, channel="A"),
+        _object(3, SWITCH, TELLS, channel="A", order=1),
+        _object((8, 1), SWITCH, COMMAND, channel="B"),
+        _object(1, SWITCH, TELLS, channel="B", order=1),
+    ) == [(FT_SWITCH, {8: "SwitchOnOff", 3: "InfoOnOff"})]
+
+
+def test_the_own_address_counts_before_that_of_a_group_a_push_button_sends_on() -> None:
+    assert _found(
+        _object((1, 9), SWITCH, COMMAND),
+        _object((2, 9), SWITCH, COMMAND, channel="CH-2"),
+        _object(9, SWITCH, BUTTON, device=2),
+    ) == [(FT_SWITCH, {1: "SwitchOnOff"}), (FT_SWITCH, {2: "SwitchOnOff"})]
 
 
 def test_channels_switched_together_are_one_light() -> None:

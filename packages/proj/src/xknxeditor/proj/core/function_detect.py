@@ -30,10 +30,13 @@ _SWITCH = frozenset({(1, 1)})
 _DIM = frozenset({(3, 7)})
 _VALUE = frozenset({(5, 1)})
 _MOVE = frozenset({(1, 8)})
-_STEP = frozenset({(1, 7), (1, 10)})
+_STEP = frozenset({(1, 7)})
+_START_STOP = frozenset({(1, 10)})
 _BLIND_CONTROL = frozenset({(3, 8)})
+# Open/close, as some push buttons stop a blind or turn its slats.
+_OPEN_CLOSE = frozenset({(1, 9)})
 # Those only an actuator receives: they have no state of the same type.
-_ACTUATOR = _DIM | _MOVE | _STEP | _BLIND_CONTROL
+_ACTUATOR = _DIM | _MOVE | _STEP | _START_STOP | _BLIND_CONTROL
 _COMMANDS = _SWITCH | _VALUE | _ACTUATOR
 # The state of a switched output: "switch" or "state".
 _SWITCH_STATE = frozenset({(1, 1), (1, 11)})
@@ -165,6 +168,14 @@ def _channel(
         """The first one, if it is linked: the next ones are for a colour (temperature)."""
         return linked(found[:1])
 
+    # What stops the blind or turns its slats, by the object's own type: its group address may have
+    # a wrong one. One of the type start/stop may start a run that measures the travel time.
+    steps = [
+        o
+        for o in objects
+        if o.only_receives
+        and (parse_dpt(o.datapoint_type) in _STEP or o.has_type(_STEP))
+    ]
     switch = linked(received(_SWITCH))
     value = main(received(_VALUE))
     move, control = linked(received(_MOVE)), linked(received(_BLIND_CONTROL))
@@ -191,7 +202,7 @@ def _channel(
             [
                 *(("MoveUpDown", o) for o in move),
                 *(("", o) for o in control),
-                *(("StopStepUpDown", o) for o in linked(received(_STEP))),
+                *(("StopStepUpDown", o) for o in linked(steps)),
             ],
             [
                 (role, ga)
@@ -254,6 +265,7 @@ def detect_loads(
     those without links. ``central`` are the group addresses
     marked as central ones. Objects in no channel are left out: they are those of the whole
     device, and nothing says which of them belong together."""
+    objects = list(objects)
     grouped: dict[tuple[int, str], list[LinkedObject]] = {}
     for obj in objects:
         if obj.channel_id is not None:
@@ -284,15 +296,42 @@ def detect_loads(
                 for ga, _dpt, _sends in obj.links:
                     actuators.setdefault(ga, set()).add(index)
 
+    # The group addresses a push button or the like commands on: not those that tell a state.
+    sent: set[int] = set()
+    # The channels (or devices, for objects in none) that only listen to each group address.
+    listeners: dict[int, set[tuple[int, str | None]]] = {}
+    actuator_channels = {(c.device_id, c.channel_id) for c in channels}
+    for obj in objects:
+        place = (obj.device_id, obj.channel_id)
+        if obj.only_receives:
+            for ga, _dpt, _sends in obj.links:
+                listeners.setdefault(ga, set()).add(place)
+        elif obj.sends and place not in actuator_channels:
+            address = obj.sending_address
+            if address is not None and (obj.write or obj.read is False):
+                sent.add(address)
+
+    def in_use(ga: int, dpt: str | None) -> bool:
+        """Whether a push button commands this one channel on ``ga``, and nothing else."""
+        known = parse_dpt(dpt)
+        return (
+            ga in sent
+            and len(listeners.get(ga, ())) == 1
+            and (known is None or known[1] is None or known in _COMMANDS | _OPEN_CLOSE)
+        )
+
     def own_address(obj: LinkedObject) -> int | None:
         """The group address of the load itself among those the object listens to: the one that
-        commands the fewest channels, the first of equal ones."""
+        commands the fewest channels. Of equal ones the first that a push button uses for this
+        channel alone, since another may be unused, or else the first."""
         own = [
-            ga
-            for ga, _dpt, _sends in sorted(obj.links, key=lambda link: not link[2])
+            (ga, dpt)
+            for ga, dpt, _sends in sorted(obj.links, key=lambda link: not link[2])
             if ga not in central and commanded[ga] < CENTRAL_MIN_CHANNELS
         ]
-        return min(own, key=lambda ga: commanded[ga], default=None)
+        if not own:
+            return None
+        return min(own, key=lambda link: (commanded[link[0]], not in_use(*link)))[0]
 
     loads: dict[int, DetectedLoad] = {}
     for index, channel in enumerate(channels):
