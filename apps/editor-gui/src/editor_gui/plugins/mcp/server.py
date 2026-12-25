@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Annotated, Any
 from fastmcp import Context, FastMCP
 from fastmcp.server.transforms import GetToolNext
 from fastmcp.server.transforms.search import BM25SearchTransform
+from fastmcp.server.transforms.search.base import serialize_tools_for_output_json
 from fastmcp.skills.provider import SkillsDirectoryProvider
 from fastmcp.tools.base import Tool
 from fastmcp.utilities.versions import VersionSpec
@@ -81,7 +82,8 @@ INSTRUCTIONS = (
     "setting Tool Discovery is Search), find the tools named below with search_tools (a few "
     "keywords or a tool name) and run them with call_tool(name, arguments). Query in English — tool "
     "names and descriptions are English — or pass an exact tool name; a name (or every word of it) "
-    "is matched before the keyword ranking. When tools_catalog is listed (Tool catalog mode), read its description "
+    "is matched before the keyword ranking. Only the first matches come with their full description "
+    "and input schema: search for the exact name of another one before you call it. When tools_catalog is listed (Tool catalog mode), read its description "
     "or call it to see every tool's name, purpose and effect; use search_tools for its full "
     "description and input schema, then call_tool to run it.\n"
     "\n"
@@ -89,7 +91,8 @@ INSTRUCTIONS = (
     "- An individual address (e.g. 1.1.5) is a device's PHYSICAL address; a group address / GA (e.g. "
     "1/2/3) is a LOGICAL signal. A device talks by linking a communication object (com-object) to a "
     "GA. Two com-objects on the same GA must share a compatible DPT (datapoint type).\n"
-    "- Ordinary project edits are offline and undoable (project_undo / project_redo); "
+    "- Ordinary project edits are offline, saved to the project file right away (there is no save) "
+    "and undoable (project_undo / project_redo); "
     "project_compact(dry_run=false) is NOT undoable. Programming (connection_program_device), "
     "address assignment, and monitor writes act on the REAL bus and are never reversed by undo.\n"
     "- project_set_individual_address edits the desired address in the PROJECT; "
@@ -102,6 +105,9 @@ INSTRUCTIONS = (
     "group addresses follow the ranges and naming the project already uses (project_list_group_ranges, "
     "project_list_group_addresses); when the project has none yet, ask the user which structure to "
     "use instead of inventing one.\n"
+    "- A building function (a light, a blind, …) in a room groups the group addresses of one load, "
+    "each with its role; project_spaces lists them. Once the devices are linked, "
+    "project_suggest_functions finds the lights and blinds to create.\n"
     "\n"
     "IDENTIFIERS (source of truth → where to get it):\n"
     "- node_id (int): a device — from project_list_devices. Distinct from the individual address "
@@ -190,6 +196,11 @@ INSTRUCTIONS = (
     "updating — a moved or reinstantiated object loses its old links. Then verify the resulting "
     "objects and links on both ends.\n"
     "\n"
+    "CHECKING A PROJECT: start with project_health (wrong or unfinished parts); "
+    "project_list_group_addresses(without_link=true) lists unused group addresses. An output "
+    "whose transmit flag was switched off, or one that sends to an address nothing listens on, may "
+    "have no finding: see the flags and links in project_list_com_objects.\n"
+    "\n"
     "INSPECT FULLY BEFORE JUDGING: to state what a device is or how it behaves, read its human "
     "metadata first — `name` and `description` (project_get_device) and the names of its linked "
     "group addresses — then the complete relevant parameter set (project_parameter_tree — the whole "
@@ -217,14 +228,42 @@ INSTRUCTIONS = (
 #: The tools a client sees beside ``search_tools`` and ``call_tool`` when it searches for the
 #: rest (the setting Tool Discovery): ``status`` is the first call the instructions ask for.
 PINNED_TOOLS = ("status",)
-#: How many tools one search returns.
+#: How many tools one search returns, and how many of them completely: the descriptions of all
+#: would be most of what an AI model reads during a task.
 SEARCH_RESULTS = 8
+COMPLETE_RESULTS = 3
 
 _CATALOG_DESCRIPTION = (
     "List every tool by domain. Pass domain to filter by name prefix (e.g. project or catalog_). "
     "Use search_tools with a tool name for its full description and schema, then call_tool.\n"
     "Markers: R=read-only, W=write, D=destructive; O=bus, network or internet access."
 )
+
+
+def _marker(tool: Tool) -> str:
+    """What a tool does, as the catalog marks it (see :data:`_CATALOG_DESCRIPTION`)."""
+    annotations = tool.annotations
+    if annotations and annotations.read_only_hint:
+        marker = "R"
+    elif annotations and annotations.destructive_hint:
+        marker = "D"
+    else:
+        marker = "W"
+    return f"{marker},O" if annotations and annotations.open_world_hint else marker
+
+
+def _purpose(tool: Tool) -> str:
+    """The first sentence of a tool's description, without markup and a warning in front."""
+    description = " ".join((tool.description or "").split())
+    description = re.sub(r"(?<!\w)(_+)(.+?)\1(?!\w)", r"\2", description)
+    description = description.replace("`", "").replace("*", "")
+    prefix, separator, rest = description.partition(": ")
+    if separator and prefix.split(",", 1)[0].isupper():
+        description = rest
+    purpose = re.split(r"(?<=[.!?])(?<!e\.g\.)(?<!i\.e\.)\s+", description, maxsplit=1)[
+        0
+    ]
+    return shorten(purpose, width=120, placeholder="...")
 
 
 def _tool_inventory(tools: Sequence[Tool], domain: str | None = None) -> str:
@@ -239,25 +278,42 @@ def _tool_inventory(tools: Sequence[Tool], domain: str | None = None) -> str:
         if tool_domain != previous_domain:
             lines.extend(("", f"{tool_domain}:"))
             previous_domain = tool_domain
-        annotations = tool.annotations
-        if annotations and annotations.read_only_hint:
-            marker = "R"
-        elif annotations and annotations.destructive_hint:
-            marker = "D"
-        else:
-            marker = "W"
-        if annotations and annotations.open_world_hint:
-            marker += ",O"
-        description = " ".join((tool.description or "").split())
-        description = re.sub(r"(?<!\w)(_+)(.+?)\1(?!\w)", r"\2", description)
-        description = description.replace("`", "").replace("*", "")
-        prefix, separator, rest = description.partition(": ")
-        if separator and prefix.split(",", 1)[0].isupper():
-            description = rest
-        purpose = re.split(r"(?<=[.!?])\s+", description, maxsplit=1)[0]
-        purpose = shorten(purpose, width=120, placeholder="...")
-        lines.append(f"{tool.name} [{marker}] - {purpose}")
+        lines.append(f"{tool.name} [{_marker(tool)}] - {_purpose(tool)}")
     return "\n".join(lines)
+
+
+#: Words of a request that say nothing about the tool, and others for the one in the names.
+_FILLERS = frozenset(
+    [
+        "a",
+        "all",
+        "an",
+        "and",
+        "for",
+        "from",
+        "in",
+        "into",
+        "my",
+        "of",
+        "on",
+        "the",
+        "to",
+        "with",
+    ]
+)
+_SYNONYMS = {"delete": "remove", "erase": "remove", "download": "program"}
+
+
+def _meaning(tokens: Sequence[str]) -> set[str]:
+    """The words of a request or a tool's name to compare: singular, with one word for the same."""
+    words = {
+        token.removesuffix("es" if token.endswith("sses") else "s")
+        if len(token) > 3 and not token.endswith("ss")
+        else token
+        for token in tokens
+        if token not in _FILLERS
+    }
+    return {_SYNONYMS.get(word, word) for word in words}
 
 
 def _name_tokens(name: str) -> list[str]:
@@ -273,9 +329,10 @@ class ToolSearch(BM25SearchTransform):
     callable, directly or through ``call_tool``. Asked on every request, so a change counts
     without restarting the server; a client sees it once it reads the tool list again.
 
-    Search returns only the matching tool for an exact name. Otherwise it puts name matches
-    before the BM25 ranking, so a query whose words are all in a tool's name, e.g. "program device"
-    for ``connection_program_device``, always finds it.
+    Search returns only the matching tools for exact names. Otherwise it puts name matches
+    before the BM25 ranking, so a query whose words are all in a tool's name, e.g. "delete devices"
+    for ``project_remove_device``, always finds it. The first :data:`COMPLETE_RESULTS` come
+    with their description and schema, the others with their purpose.
     """
 
     def __init__(self, mode: Callable[[], str]) -> None:
@@ -318,22 +375,46 @@ class ToolSearch(BM25SearchTransform):
 
     def _make_search_tool(self) -> Tool:
         tool = super()._make_search_tool()
+        tool.description = (
+            "Search for tools by a few keywords in English, or by their exact names (up to "
+            f"{COMPLETE_RESULTS}). Returns up to {SEARCH_RESULTS} tools, best match first: the "
+            f"first {COMPLETE_RESULTS} with their full description and input schema, the others "
+            "with only their purpose and effect (R=read-only, W=write, D=destructive; O=bus, "
+            "network or internet access). Search for the exact name of one of those before calling "
+            "it."
+        )
         tool.annotations = tool_annotations("read")
         return tool
 
+    async def _render_results(self, tools: Sequence[Tool]) -> list[dict[str, Any]]:
+        return [
+            *serialize_tools_for_output_json(tools[:COMPLETE_RESULTS]),
+            *(
+                {
+                    "name": tool.name,
+                    "effect": _marker(tool),
+                    "purpose": _purpose(tool),
+                }
+                for tool in tools[COMPLETE_RESULTS:]
+            ),
+        ]
+
     async def _search(self, tools: Sequence[Tool], query: str) -> Sequence[Tool]:
-        """Return only an exact name match; otherwise rank name matches before BM25,
-        de-duplicated and capped at :data:`SEARCH_RESULTS`."""
+        """Return only the tools the query names exactly; otherwise rank name matches before
+        BM25, de-duplicated and capped at :data:`SEARCH_RESULTS`."""
+        names = {tool.name: tool for tool in tools}
+        asked = re.findall(r"\w+", query)
+        if asked and all(name in names for name in asked):
+            return [names[name] for name in dict.fromkeys(asked)][: self._max_results]
         query_tokens = _name_tokens(query)
         by_name: list[Tool] = []
-        if query_tokens:
-            wanted = set(query_tokens)
+        if wanted := _meaning(query_tokens):
             joined = "_".join(query_tokens)
             for tool in tools:
                 tokens = _name_tokens(tool.name)
                 if "_".join(tokens) == joined:
                     return [tool]
-                if wanted <= set(tokens):
+                if wanted <= _meaning(tokens):
                     by_name.append(tool)
             # Fewer name tokens = a closer match for the query's words.
             by_name.sort(key=lambda tool: (len(_name_tokens(tool.name)), tool.name))

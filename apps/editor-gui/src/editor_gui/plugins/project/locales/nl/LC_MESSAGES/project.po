@@ -868,6 +868,9 @@ msgstr "Namen van kanalen ({count})"
 msgid "Updating the application program failed"
 msgstr "Bijwerken van het applicatieprogramma mislukt"
 
+msgid "Copying…"
+msgstr "Bezig met kopiëren…"
+
 msgid "Pasting…"
 msgstr "Bezig met plakken…"
 

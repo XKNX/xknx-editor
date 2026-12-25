@@ -6,6 +6,7 @@ import time
 from bisect import bisect_right
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any, NamedTuple, Protocol
 
 from imgui_bundle import imgui
@@ -24,6 +25,7 @@ from editor_gui.device import (
     priority_text,
 )
 from editor_gui.dpt import dpt_from_token
+from editor_gui.widgets import text_layout
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
@@ -279,6 +281,72 @@ def _text_beside() -> None:
     """Texts after a link button on its line start at its top, so that they sit in its middle
     (a button would put them a frame padding lower)."""
     internal.get_current_window().dc.prev_line_text_base_offset = 0.0
+
+
+# How often a text is wrapped narrower at most until its lines fit as drawn, each time by twice as
+# much: a cell narrower than a letter never holds one.
+_WRAP_TRIES = 8
+
+
+# The current font, its size and the scaling, as far as they tell how wide a text is.
+_Font = tuple[str, float, float]
+
+
+def _current_font() -> _Font:
+    return imgui.get_font().get_debug_name(), text_layout.font_size(), px(1.0)
+
+
+@lru_cache(maxsize=8192)
+def _wrapped(text: str, width: float, _font: _Font) -> tuple[str, float]:
+    """``text`` with a line feed wherever a cell ``width`` wide needs one, and its width on one
+    line, both in the current font. Kept until the text, the width or the font changes: every row
+    of the table is drawn in each frame."""
+    whole = imgui.calc_text_size(text).x
+    if whole <= width:
+        return text, whole
+    # The lines are measured with kerning but drawn without, which can be a little wider.
+    room = width
+    lines = text
+    for attempt in range(_WRAP_TRIES):
+        lines = "\n".join(text_layout.wrap(text, room))
+        over = imgui.calc_text_size(lines).x - width
+        if over <= 0:
+            break
+        room -= over * 2**attempt
+    return lines, whole
+
+
+def _needs_width(left: float, width: float) -> None:
+    """Text from ``left`` on the screen would take ``width`` without being wrapped: what "Size
+    Column to Fit" makes the column."""
+    window = internal.get_current_window()
+    window.dc.cursor_max_pos.x = max(window.dc.cursor_max_pos.x, left + width)
+
+
+def _cell_text(text: str, font: _Font, color: imgui.ImVec4 | None = None) -> None:
+    """``text`` in the current ``font``, wrapped at the right edge of the table cell from the
+    cursor, as one item."""
+    lines, whole = _wrapped(text, imgui.get_content_region_avail().x, font)
+    if color is not None:
+        imgui.text_colored(color, lines)
+    else:
+        imgui.text(lines)
+    if lines is not text:
+        _needs_width(imgui.get_item_rect_min().x, whole)
+
+
+def _place_value(text: str, value: str) -> None:
+    """Move the cursor to where the last ``value`` of a group address goes: beside its ``text``,
+    the item just drawn, or right below it where the two do not fit on one line of the cell."""
+    low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+    imgui.same_line()
+    width = imgui.calc_text_size(value).x
+    one_line = high.y - low.y < 2 * imgui.get_text_line_height()
+    if one_line and width <= imgui.get_content_region_avail().x:
+        return
+    spacing = imgui.get_style().item_spacing.x
+    _needs_width(low.x, imgui.calc_text_size(text).x + spacing + width)
+    imgui.set_cursor_screen_pos(imgui.ImVec2(low.x, high.y))
 
 
 def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
@@ -581,22 +649,18 @@ class GroupObjectsTable:
             for attr, _letter, _name in FLAG_LABELS
         ]
         # The stretching columns share the rest; narrower than this the table scrolls sideways.
+        # In the default layout on a screen 1440 wide it does, with the columns up to the group
+        # addresses in view, so that no text ends out of sight: also in a language with long
+        # labels, which do not widen them.
         stretching = [
-            (S.GROUP_OBJECTS_COL_NAME, 0.279, 180.0),
-            (S.GROUP_OBJECTS_COL_DPT, 0.159, 110.0),
-            (S.GROUP_OBJECTS_COL_LENGTH, 0.040, 60.0),
-            (S.GROUP_OBJECTS_COL_PRIO, 0.080, 70.0),
-            (S.GROUP_OBJECTS_COL_GROUP_ADDRESSES, 0.441, 180.0),
+            (S.GROUP_OBJECTS_COL_NAME, 0.330, 172.0),
+            (S.GROUP_OBJECTS_COL_DPT, 0.176, 92.0),
+            (S.GROUP_OBJECTS_COL_LENGTH, 0.050, 26.0),
+            (S.GROUP_OBJECTS_COL_PRIO, 0.092, 48.0),
+            (S.GROUP_OBJECTS_COL_GROUP_ADDRESSES, 0.352, 184.0),
         ]
         needed = columns_width(
-            [
-                px(59.0),
-                *(
-                    max(px(minimum), imgui.calc_text_size(label).x)
-                    for label, _weight, minimum in stretching
-                ),
-                *flag_widths,
-            ]
+            [px(59.0), *(px(minimum) for _, _, minimum in stretching), *flag_widths]
         )
         # One shared layout for every device (not per node id), so a column width the user sets is
         # the default for the whole window, not just the device it was set on.
@@ -621,8 +685,9 @@ class GroupObjectsTable:
             drop = None
         # Where on the screen each row starts, noted only while something is dragged.
         tops: list[float] = []
+        font = _current_font()
         for com_obj in com_objects:
-            self._render_row(device, com_obj, get_links, get_all_group_addresses)
+            self._render_row(device, com_obj, get_links, get_all_group_addresses, font)
             if drop is not None:
                 tops.append(internal.get_current_table().row_pos_y1)
         table = internal.get_current_table()
@@ -1009,6 +1074,7 @@ class GroupObjectsTable:
         com_object: ComObject,
         get_links: GroupLinkResolver,
         get_all_group_addresses: GroupAddressCatalog,
+        font: _Font,
     ) -> None:
         row_id = f"{device.node_id}_{com_object.id}"
         imgui.table_next_row()
@@ -1028,7 +1094,7 @@ class GroupObjectsTable:
         imgui.text_disabled(str(com_object.number))
 
         imgui.table_set_column_index(1)
-        imgui.text(com_object_display_name(com_object))
+        _cell_text(com_object_display_name(com_object), font)
         # The per-instance @Description (free-text note) has no column of its own; show it on hover.
         if com_object.description and imgui.is_item_hovered():
             imgui.set_tooltip(com_object.description)
@@ -1071,11 +1137,8 @@ class GroupObjectsTable:
                 self._on_unlink(assignment_id)
             _text_beside()
             imgui.same_line()
-            if is_sending:
-                # The sending group address is emphasised.
-                imgui.text_colored(sending_green(), text)
-            else:
-                imgui.text(text)
+            # The sending group address is emphasised.
+            _cell_text(text, font, sending_green() if is_sending else None)
             if imgui.is_item_hovered():
                 if self._on_navigate_ga is not None:
                     imgui.set_mouse_cursor(imgui.MouseCursor_.hand)
@@ -1091,9 +1154,9 @@ class GroupObjectsTable:
             if live is not None:
                 value_text, value_time, at = live
                 current = newest is None or at >= newest
-                imgui.same_line()
-                imgui.text_colored(
-                    value_color if current else _dim(value_color), value_text
+                _place_value(text, value_text)
+                _cell_text(
+                    value_text, font, value_color if current else _dim(value_color)
                 )
                 if imgui.is_item_hovered():
                     # Direction from the object's flags (what it does), not the sending-GA role;

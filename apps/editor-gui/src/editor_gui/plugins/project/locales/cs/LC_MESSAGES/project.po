@@ -1003,6 +1003,9 @@ msgstr "Aktualizovat verzi aplikačního programu"
 msgid "Update"
 msgstr "Aktualizovat"
 
+msgid "Copying…"
+msgstr "Kopírování…"
+
 msgid "Pasting…"
 msgstr "Vkládání…"
 

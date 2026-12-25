@@ -22,6 +22,7 @@ from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
     Name,
     NumberAllocation,
+    check_datapoint_type,
     com_object_hidden,
     require_device,
     require_group_address_id,
@@ -39,6 +40,7 @@ from editor_gui.plugins.project.service_mixins.security import SecurityTablesFul
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.proj.core.function_preview import ChosenObject
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import (
     AddressPool,
@@ -124,6 +126,21 @@ def _used_addresses(project: ProjectService) -> set[int]:
         used.update(ga.address for ga in node.group_addresses)
         stack.extend(node.children)
     return used
+
+
+def _role_type(function_type: str, role: str) -> str | None:
+    """The datapoint type of ``role`` in a building function of this type, None without a role
+    and for a type without roles of its own (custom), where it is free text. Raises a ToolError
+    for one the type does not have."""
+    points = dict(FUNCTION_POINTS.get(function_type, ()))
+    if not role or not points:
+        return None
+    if role not in points:
+        raise ToolError(
+            f"{role!r} is no role of a function of the type {function_type}; its roles are "
+            f"{', '.join(points)}"
+        )
+    return points[role]
 
 
 def _functions(project: ProjectService) -> dict[int, Any]:
@@ -485,6 +502,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         switchable light (default), FT-6 dimmable light, FT-7 sun protection, FT-8 heating
         (switching), FT-9 heating (continuous), FT-10 socket. Without a ``name`` a function is
         named after its type ("New function" for a custom one), in the editor's language.
+        project_add_function_group_address gives it its group addresses, with the role of each.
         Undoable with project_undo. Returns {function_id, function_ids, space_id, name,
         function_type}: function_id is the first one; the functions show in project_spaces."""
         require_project(ctx)
@@ -583,8 +601,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_address: str | None = None,
         role: Name = "",
     ) -> dict[str, Any]:
-        """Add a group address to a building function (id from project_spaces), with an optional
-        free-text ``role``. Identify the group address by ``group_address_id`` (id from
+        """Add a group address to a building function (id from project_spaces), with its
+        ``role`` in the function, which tells ETS and Home Assistant what it is for. FT-1 and
+        FT-10: SwitchOnOff, InfoOnOff (the status). FT-6: also DimmingControl, DimmingValue,
+        InfoDimmingValue. FT-7: MoveUpDown, StopStepUpDown, WindAlarm, RainAlarm,
+        CurrentAbsolutePositionBlindsPercentage, CurrentAbsolutePositionSlatPercentage. FT-8 and
+        FT-9: TempRoom, TempRoomSetpoint, HVACMode, WindowStatus and ValveSwitch (FT-8) or
+        ValvePosition (FT-9). Another role is refused; FT-0 (custom) takes any text. Without a
+        role none is stored: an export and Home Assistant then go by the datapoint type of the
+        group address and the order they were added in. Identify the group address by ``group_address_id`` (id from
         project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in the
         project's style); pass exactly one. Undoable with project_undo. Returns {link_id,
         function_id, group_address_id, role}; pass link_id to
@@ -592,7 +617,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _add() -> dict[str, Any]:
-            _require_function(function_id)
+            _role_type(_require_function(function_id).function_type, role)
             ga_id = require_group_address_id(project, group_address_id, group_address)
             if project.get_group_address(ga_id) is None:
                 raise ToolError(f"no group address with id {ga_id}")
@@ -1134,6 +1159,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         start_with: int = 0,
         function_id: int | None = None,
         role: Name = "",
+        dpt: str | None = None,
     ) -> dict[str, Any]:
         """Add ``count`` group addresses (1 to 100, one undo step) to a middle group (a main
         group in two-level style, any group range in the Free style; ``group_range_id`` from
@@ -1143,8 +1169,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         after the highest, "start_with" the first free from ``start_with`` on (both then the
         lowest free), counted within the group (10 in 1/2 is 1/2/10; in the Free style the address itself); the address
         0/0/0 is never given. With ``function_id`` (a building function, from project_spaces)
-        each new group address is linked with that function, with ``role``, in the same undo
-        step, as the function's "Add Group Addresses…" does. Undoable with project_undo.
+        each new group address is linked with that function, with ``role`` (as for
+        project_add_function_group_address), in the same undo step, as the function's "Add Group
+        Addresses…" does. ``dpt`` sets their datapoint type, as in project_create_group_address;
+        without it they get that of the ``role``, or none. Undoable with project_undo.
         Returns {group_address_ids, addresses}: the printed addresses."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
@@ -1163,8 +1191,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"no group with id {group_range_id} that holds group addresses"
                 )
             node = group.node
-            if function_id is not None and function_id not in _functions(project):
-                raise ToolError(f"no function with id {function_id}")
+            role_type = None
+            if function_id is not None:
+                function = _functions(project).get(function_id)
+                if function is None:
+                    raise ToolError(f"no function with id {function_id}")
+                role_type = _role_type(function.function_type, role)
+            datapoint_type = dpt or role_type
+            try:
+                check_datapoint_type(ctx, datapoint_type)
+            except ValueError as error:
+                raise ToolError(str(error)) from error
             pool = AddressPool(
                 node.range_start,
                 node.range_end,
@@ -1196,6 +1233,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         raise ToolError(str(error)) from error
                     if ga_id is None:
                         raise ToolError(f"could not create group address {text}")
+                    if datapoint_type:
+                        project.set_group_address_dpt(ga_id, datapoint_type)
                     if function_id is not None:
                         project.add_function_group_address(function_id, ga_id, role)
                     ids.append(ga_id)

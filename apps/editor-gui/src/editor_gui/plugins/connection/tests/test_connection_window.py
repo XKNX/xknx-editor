@@ -476,6 +476,7 @@ def _keyring(host: str) -> Any:
         ip_secrets=lambda address: secrets if address == host else None,
         data_secure_tables=lambda: None,
         backbone_key=lambda: None,
+        changes=1,
     )
 
 

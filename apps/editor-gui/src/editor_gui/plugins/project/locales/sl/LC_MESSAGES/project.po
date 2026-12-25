@@ -1209,6 +1209,9 @@ msgstr "Imena kanalov ({count})"
 msgid "Updating the application program failed"
 msgstr "Posodobitev aplikacijskega programa ni uspela"
 
+msgid "Copying…"
+msgstr "Kopiranje…"
+
 msgid "Pasting…"
 msgstr "Lepljenje…"
 

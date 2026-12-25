@@ -1003,6 +1003,9 @@ msgstr "更新应用程序版本"
 msgid "Update"
 msgstr "更新"
 
+msgid "Copying…"
+msgstr "正在复制…"
+
 msgid "Pasting…"
 msgstr "正在粘贴…"
 

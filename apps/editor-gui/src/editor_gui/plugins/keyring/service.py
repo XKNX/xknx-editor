@@ -52,6 +52,7 @@ class KeyringService:
         # The keyring's date as its file has it, which its secrets are encrypted with; the model
         # may write the same time in another form ("Z" for "+00:00").
         self._created: str | None = None
+        self._changes = 0
 
     def set_logger(self, log: Logger) -> None:
         self._log = log
@@ -65,6 +66,11 @@ class KeyringService:
     def decrypted(self) -> DecryptedKeyring | None:
         """The decrypted key material, or ``None`` when no keyring is loaded."""
         return self._decrypted
+
+    @property
+    def changes(self) -> int:
+        """How often a keyring was loaded or cleared."""
+        return self._changes
 
     @property
     def path(self) -> Path | None:
@@ -91,6 +97,7 @@ class KeyringService:
         self._decrypted = decrypted
         self._password = password
         self._path = path
+        self._changes += 1
         self._log.info("keyring loaded", path=str(path))
 
     def export(
@@ -119,6 +126,7 @@ class KeyringService:
         self._password = None
         self._path = None
         self._created = None
+        self._changes += 1
 
     def device_security(self, individual_address: str) -> DeviceSecurity | None:
         """KNX Data Secure Tool-Key material for ``individual_address`` from the loaded keyring, or

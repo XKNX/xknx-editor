@@ -873,6 +873,19 @@ class SecurityMixin(Declared):
             return 0xFFFFFFFF
         return self._svc.bcu_key(self._pid)
 
+    @io_guarded(lambda: None)
+    def data_secure_stamp(self) -> tuple[int, ...] | None:
+        """Another one whenever :meth:`data_secure_tables` may give other tables; None while
+        another thread has the project."""
+        if self._pid is None:
+            return (self.generation,)
+        return (
+            self.generation,
+            *self._products_for_security(self._pid),
+            self._svc.data_secure_writes(self._pid),
+            self._sender_changes,
+        )
+
     def data_secure_tables(
         self, local_address: int | None = None, rf_domain_address: int | None = None
     ) -> tuple[dict[int, bytes], dict[int, int], set[int]] | None:
@@ -887,6 +900,7 @@ class SecurityMixin(Declared):
         if self._pid is None:
             return None
         with self._io_lock:
+            self._products_for_security(self._pid)
             try:
                 keys, secured = self._svc.connection_group_security(
                     self._pid, local_address, rf_domain_address

@@ -172,12 +172,14 @@ def changed_addresses(
 
 class AddressWrites:
     """Counts the writes to a project's database that can change the list of its group
-    addresses (see :func:`changes_addresses`), and the transactions taken back. ``changed`` are
+    addresses (see :func:`changes_addresses`), and the transactions taken back. ``objects`` counts
+    the other writes to group objects, as of the flags that say whether one sends. ``changed`` are
     the ids of the group addresses changed since the list was read (see
     :func:`changed_addresses`), None when it can be any."""
 
     def __init__(self, engine: Engine) -> None:
         self.count = 0
+        self.objects = 0
         self.changed: set[int] | None = None
         event.listen(engine, "before_cursor_execute", self._execute)
         event.listen(engine, "rollback", self._rollback)
@@ -193,6 +195,9 @@ class AddressWrites:
         executemany: bool,
     ) -> None:
         if not changes_addresses(statement):
+            written = _WRITTEN.match(statement)
+            if written is not None and written[1] == "com_objects":
+                self.objects += 1
             return
         self.count += 1
         if self.changed is not None:

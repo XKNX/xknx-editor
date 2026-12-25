@@ -519,9 +519,8 @@ class ConnectionPlugin:
         # probed and its result (True/False, or None while unknown / still checking).
         self._manual_probe_ip = ""
         self._manual_tcp: bool | None = None
-        # The project (its generation) and its revision the connection's Data Secure tables were
-        # built from: every project starts at revision 0.
-        self._data_secure_seen = (-1, -1)
+        # What the connection's Data Secure tables were built from (see _data_secure_stamp).
+        self._data_secure_seen: tuple[int, ...] | None = None
         self._scanning = False
         # One-shot re-scan after autostart found nothing: on macOS the first discovery triggers the
         # "Local Network" permission prompt and returns no gateways; a delayed retry picks them up
@@ -1895,12 +1894,12 @@ class ConnectionPlugin:
             rf_domain_address = (
                 int.from_bytes(rf_domain, "big") if rf_domain is not None else None
             )
-            project = self._api.project
-            # Read before the tables: a project opened meanwhile has them built again.
-            seen, data_secure = await self._on_main_thread(
-                lambda: (
-                    (project.generation, project.revision),
-                    self._api.connection.data_secure(local_address, rf_domain_address),
+            # A project opened after it has the tables built again.
+            data_secure, seen = await self._on_main_thread(
+                lambda: self._build_data_secure(
+                    lambda: self._api.connection.data_secure(
+                        local_address, rf_domain_address
+                    )
                 )
             )
             self._xknx.cemi_handler.data_secure = data_secure
@@ -2322,21 +2321,51 @@ class ConnectionPlugin:
         self._error_message = None
         self._run_async(self._connect_async())
 
+    def _data_secure_stamp(self) -> tuple[int, ...] | None:
+        """What the Data Secure tables of the open connection depend on: the project and the
+        loaded keyring; None while another thread has the project."""
+        project = self._api.project.data_secure_stamp()
+        keyring = self._api.connection.keyring
+        if project is None:
+            return None
+        return (*project, keyring.changes if keyring is not None else 0)
+
+    def _build_data_secure[T](
+        self, build: Callable[[], T]
+    ) -> tuple[T, tuple[int, ...] | None]:
+        """What ``build`` gives for the Data Secure tables, with the stamp they stand for. It is
+        taken after them, as they store the key a secured group address does not have yet; the
+        keyring can be loaded by another thread meanwhile."""
+        before = self._data_secure_stamp()
+        with self._api.project.reading() as held:
+            tables = build()
+            after = self._data_secure_stamp() if held else None
+        if before is None or after is None:
+            return tables, None
+        return tables, (*after[:-1], before[-1])
+
     def _refresh_data_secure(self) -> None:
-        """Hand the open connection the current Data Secure tables after a project change or
-        with another project."""
-        project = self._api.project
-        seen = (project.generation, project.revision)
-        if self._xknx is None or seen == self._data_secure_seen:
-            return
-        if self._api.connection.busy_operation is not None:
+        """Hand the open connection the current Data Secure tables with another project or
+        keyring, or after an edit that can change them: building them reads much of the project,
+        too much for every edit."""
+        if self._xknx is None:
             return
         # Not while a background task holds the project (an open, a language switch): reading the
         # tables would wait for it on the UI thread. A frame after it tries again.
-        if project.loading:
+        seen = self._data_secure_stamp()
+        if seen is None or seen == self._data_secure_seen:
+            return
+        if self._api.connection.busy_operation is not None:
             return
         self._data_secure_seen = seen
-        self._api.connection.refresh_data_secure()
+        try:
+            _, seen = self._build_data_secure(self._api.connection.refresh_data_secure)
+        except Exception:
+            # Not again in every frame, which would leave out what is drawn after this: the next
+            # edit that matters tries again. What failed may have counted as a write.
+            self._data_secure_seen = self._data_secure_stamp()
+            raise
+        self._data_secure_seen = seen
 
     # --- connections for online operations --------------------------------------------
 
