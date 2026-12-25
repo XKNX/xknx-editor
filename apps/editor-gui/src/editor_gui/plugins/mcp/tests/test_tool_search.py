@@ -11,7 +11,9 @@ from fastmcp import Client, FastMCP
 from fastmcp.tools.base import Tool
 
 from editor_gui.plugins.mcp.context import tool_annotations
+from editor_gui.plugins.mcp.plugin import DISCOVERY_TOKENS
 from editor_gui.plugins.mcp.server import (
+    INSTRUCTIONS,
     PINNED_TOOLS,
     SEARCH_RESULTS,
     ToolSearch,
@@ -40,6 +42,21 @@ async def test_all_tools_by_default(tmp_path: Path) -> None:
         names = {tool.name for tool in await client.list_tools()}
     assert len(names) > 100
     assert not {"search_tools", "call_tool", "tools_catalog"} & names
+
+
+@pytest.mark.parametrize("mode", list(DISCOVERY_TOKENS))
+async def test_the_settings_name_the_size_of_each_mode(
+    tmp_path: Path, mode: str
+) -> None:
+    """The number shown beside the choice: when it is off, correct DISCOVERY_TOKENS."""
+    async with Client(_server(tmp_path, [mode])) as client:
+        size = len(INSTRUCTIONS) + sum(
+            len(tool.name)
+            + len(tool.description or "")
+            + len(json.dumps(tool.input_schema))
+            for tool in await client.list_tools()
+        )
+    assert size / 4000 == pytest.approx(DISCOVERY_TOKENS[mode], rel=0.15, abs=0.5)
 
 
 async def test_search_lists_only_the_search(tmp_path: Path) -> None:
