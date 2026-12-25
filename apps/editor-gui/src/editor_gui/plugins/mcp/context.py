@@ -43,7 +43,6 @@ if TYPE_CHECKING:
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.monitor.service import MonitorService
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.recover.service import RecoverService
     from editor_gui.settings_model import SettingsModel
@@ -158,9 +157,6 @@ class McpContext:
     monitor: MonitorService
     keyring: KeyringService
     log: Logger
-    # The project plugin, for button presses;
-    # None where no GUI runs them (tests).
-    project_plugin: ProjectPlugin | None = None
     # The backups of the open project; None where no GUI runs them (tests).
     backups: BackupService | None = None
     # The program's settings, when supplied by the host.

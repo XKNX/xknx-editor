@@ -14,7 +14,7 @@ from fastmcp import Client
 from editor_gui.plugins.mcp.server import build_server
 
 from .test_configured_connections import _ctx
-from .test_server import _FIXTURE, _build, _build_ctx, _build_project_plugin, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _data
 
 _NONE = 987654
 
@@ -186,7 +186,6 @@ async def test_a_batch_tells_a_flag_it_cannot_set(
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_a_shift_moves_none_when_one_does_not_exist(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:
         await _new(client, tmp_path)

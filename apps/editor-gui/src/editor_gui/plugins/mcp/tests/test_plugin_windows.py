@@ -71,7 +71,7 @@ class Setup:
     plugin: Any = field(init=False)
 
     def __post_init__(self) -> None:
-        self.plugin = self.ctx.project_plugin = _build_project_plugin(self.ctx.api)
+        self.plugin = _build_project_plugin(self.ctx.api)
 
     @property
     def device(self) -> Any:

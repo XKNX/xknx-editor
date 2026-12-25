@@ -68,7 +68,7 @@ async def test_blob_edits_refresh_gui_and_mcp(
 ):
     ctx = _build_ctx(tmp_path)
     project, node_id = native_project(tmp_path, monkeypatch, ctx.api.project)
-    plugin = ctx.project_plugin = _build_project_plugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     mapping = plugin_params.PluginMapping((), "DALI", (), blob_reader=reader)
     monkeypatch.setattr(plugin_params, "mapping_for_device", lambda _: mapping)
     original = (FIXTURES / filename).read_bytes()

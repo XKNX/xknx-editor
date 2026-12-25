@@ -23,6 +23,7 @@ from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult
 from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.connection.service import refusals_shown
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
+from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
 from editor_gui.plugins.project.device_info_view import device_info_sections
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
@@ -192,7 +193,7 @@ class OperationsService:
         self._api = api
         # What waits for the project (see _when_project_free).
         self._waiting: deque[Callable[[], None]] = deque()
-        self.running_script: Callable[[int], bool] = lambda _: False
+        self.button_runner = ButtonRunner(api.project, Logger(api.log, "project"))
         self._generic_memory_items: dict[
             int, tuple[tuple[int, str, str | None], QueueItem]
         ] = {}
@@ -212,7 +213,7 @@ class OperationsService:
             cancel=api.connection.cancel_operation,
             generation=lambda: api.project.download_generation,
             refused=api.tell_refused,
-            running_script=lambda node: self.running_script(node),
+            running_script=self.button_runner.running_on,
             submit=api.main_thread.submit if api.main_thread is not None else None,
             connection=self._connection_label,
             on_finished=self._on_operation_finished,
@@ -316,7 +317,29 @@ class OperationsService:
     def cancel(self, item: QueueItem) -> None:
         self.program_queue.cancel_item(item)
 
-    def log_button(self, button: "UiButton", origin: str | None) -> None:
+    def press_button(
+        self, device: "Device", button: "UiButton", *, origin: str | None = None
+    ) -> "Future[ButtonOutcome] | QueueItem | None":
+        """Press ``button`` of ``device`` as a click in the parameter view does (``origin``: who
+        pressed it when not the editor's own UI, e.g. an MCP client). An offline handler runs
+        right away: returns a future resolved with its outcome, or None when it could not start
+        (another handler runs). An online handler is queued as a "Parameter Script" operation:
+        returns its queue item, whose ``ended`` future resolves once it has ended."""
+        from concurrent.futures import Future
+
+        if button.online is not None:
+            return self.enqueue_button(device, button, origin=origin)
+        self._log_button(button, origin)
+        if reason := self._api.project.programming_conflict(device.node_id):
+            if origin is not None:
+                raise ValueError(reason)
+            self._api.tell_refused(reason)
+            return None
+        outcome: Future[ButtonOutcome] = Future()
+        started = self.button_runner.start(device, button, ended=outcome)
+        return outcome if started else None
+
+    def _log_button(self, button: "UiButton", origin: str | None) -> None:
         self._api.log.info(
             "button clicked",
             plugin="project",
@@ -331,7 +354,7 @@ class OperationsService:
         """Queue an online parameter script, with a completion future for external callers."""
         from concurrent.futures import Future
 
-        self.log_button(button, origin)
+        self._log_button(button, origin)
         item = QueueItem(
             node_id=device.node_id,
             address=device.individual_address or "",

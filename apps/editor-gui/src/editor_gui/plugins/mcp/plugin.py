@@ -30,7 +30,6 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.mcp.context import McpContext
     from editor_gui.plugins.monitor.service import MonitorService
-    from editor_gui.plugins.project.plugin import ProjectPlugin
     from editor_gui.plugins.recover.service import RecoverService
     from editor_gui.settings_model import SettingsModel
 
@@ -148,7 +147,6 @@ class McpServerPlugin:
         live_connection: ConnectionController | None,
         monitor: MonitorService,
         keyring: KeyringService,
-        project_plugin: ProjectPlugin | None = None,
         backups: BackupService | None = None,
         settings: SettingsModel | None = None,
         recover: RecoverService | None = None,
@@ -164,7 +162,6 @@ class McpServerPlugin:
             "monitor": monitor,
             "keyring": keyring,
             "log": self._log,
-            "project_plugin": project_plugin,
             "backups": backups,
             "settings": settings,
             "recover": recover,
