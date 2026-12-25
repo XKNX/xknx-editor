@@ -5,7 +5,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any, cast
 
-from editor_gui.plugins.project.service import _module_instance_changes
+from editor_gui.plugins.project.service_mixins.device_compute import (
+    _module_instance_changes,
+)
 from xknxeditor.namespaces.intermediate.module_instance_t import ModuleInstance
 
 APP = "M-0004_A-D164-21-815F-O000A"
