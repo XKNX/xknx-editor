@@ -103,7 +103,7 @@ Load control:
   ``(lsm << 4) | opcode``. An additional record inserts a reserved 0 after the
   segment type. It is written only when ``PropertyMappedLsms`` is 0. When the
   feature is 1 the events are property writes to the LSM index, and an index
-  with no LoadStatus (PEI on MV-0705) is not sent.
+  the device has no load state machine for (5 on MV-0705) is not sent.
 
 A mask can carry two ``HawkConfigurationData`` blocks. The one with
 ``LegacyVersion`` unset is the mask. The other is an older view of the same
@@ -335,12 +335,14 @@ class MaskResources:
         return self.memory_address(name)
 
     def omits_load_event(self, index: int) -> bool:
-        """Whether a property-mapped ``LoadControl_M112`` mask has no status for ``index``.
+        """Whether a property-mapped ``LoadControl_M112`` mask has no load state machine
+        ``index``.
 
         MV-0705's procedure still lists an LSM 5 task segment and load after
-        restart. The mask publishes no PEI LoadStatus, and ETS does not send
-        those events. The LSM index is used as the object index, which on this
-        mask is the first application object; it rejects property 5.
+        restart, and ETS does not send those events. The LSM index is used as the
+        object index, which on this mask is the first application object; it rejects
+        property 5. The second (PEI) program is LSM 4 there: the mask publishes no
+        LoadStatus for it either, but its object, and ETS unloads it.
 
         Also true for a load state machine only the image has (see :meth:`lsm_object`).
         """
@@ -353,10 +355,23 @@ class MaskResources:
             flavour = self.flavour(ResourceName.GROUP_ADDRESS_TABLE_LOAD_CONTROL)
         if flavour is not ResourceFlavour.LOAD_CONTROL_M112:
             return False
+        if index == self.m112_second_program():
+            return False
         name = _LSM_STATUS_RESOURCES.get(index)
         if name is None:
             return False
         return self.location(name) is None
+
+    def m112_second_program(self) -> int | None:
+        """The object of the second (PEI) program on a property-mapped ``LoadControl_M112``
+        mask, which is also its load state machine; ``None`` on other masks."""
+        if (
+            self.feature(MaskFeature.PROPERTY_MAPPED_LSMS) != 1
+            or self.memory_mapped_lsm() is None
+        ):
+            return None
+        program = self.property_ref(ResourceName.PEIPROG_ID)
+        return None if program is None else program[0]
 
     def lsm_object(self, index: int) -> int:
         """The device's interface object of the load state machine a load procedure

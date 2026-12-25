@@ -1006,8 +1006,18 @@ class LoadProcedureRunner:
                 for (control_filter, original), mapped in self._error_mappings.items()
                 if control_filter in (0, code) and original == error.error_code
             ),
-            error.error_code,
+            None,
         )
+        if mapped is None:
+            if self._unloads_m112_second_program(control):
+                # A device without an object for a second program has none to unload.
+                logger.info(
+                    "continuing without a second program: %s error=%s",
+                    self._diagnostic_context(),
+                    error,
+                )
+                return True
+            return False
         if mapped & _ERROR_FLAG:
             error.error_code = mapped
             return False
@@ -1017,6 +1027,15 @@ class LoadProcedureRunner:
             error,
         )
         return True
+
+    def _unloads_m112_second_program(self, control: object) -> bool:
+        resources = bundled_mask_resources(device_mask_version(self.application))
+        return (
+            isinstance(control, LdCtrlUnload)
+            and resources is not None
+            and control.lsm_idx is not None
+            and control.lsm_idx == resources.m112_second_program()
+        )
 
     async def preflight(
         self,

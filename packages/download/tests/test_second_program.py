@@ -12,9 +12,11 @@ from xknx import XKNX
 from xknx.telegram.apci import PropertyValueWrite
 from xsdata.formats.dataclass.parsers import XmlParser
 
-from xknxeditor.download.image import with_second_program
-from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.image import DownloadImage, with_second_program
+from xknxeditor.download.load_state import PID_LOAD_STATE_CONTROL, LoadState
 from xknxeditor.download.merge import resolve_download_controls
+from xknxeditor.download.procedure import LoadProcedureRunner
+from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.namespaces.intermediate.ld_ctrl_load_t import LdCtrlLoad
 from xknxeditor.namespaces.intermediate.load_procedure_style_t import LoadProcedureStyle
@@ -24,6 +26,7 @@ from xknxeditor.namespaces.intermediate.master_data_t import (
 )
 from xknxeditor.prod import Application, MasterData
 
+from .conftest import FakeDevice
 from .test_wire_audit import (
     CaptureDevice,
     capture_application,
@@ -88,9 +91,9 @@ _M112_PEI = """<LoadProcedures><LoadProcedure>
 </LoadProcedure></LoadProcedures>"""
 
 
-def _m112(procedures: str, application_id: str) -> Application:
+def _m112(procedures: str, application_id: str, mask: str = "MV-0701") -> Application:
     app, _ = seeded_application()
-    app.program.mask_version = "MV-0701"
+    app.program.mask_version = mask
     app.program.id = application_id
     app.load_procedure_style = LoadProcedureStyle.PRODUCT_PROCEDURE  # type: ignore[misc]
     app.load_procedures = XmlParser().from_string(procedures, LoadProcedures)  # type: ignore[misc]
@@ -104,18 +107,18 @@ def _steps(controls: list[object]) -> list[str]:
     ]
 
 
-def test_two_programs_with_procedures_of_their_own() -> None:
+def _m112_master(mask: str) -> RawMasterData:
     from xknxeditor.namespaces.intermediate.mask_version_t_management_model import (
         MaskVersionManagementModel,
     )
 
-    master = cast(
+    return cast(
         RawMasterData,
         SimpleNamespace(
             mask_versions=SimpleNamespace(
                 mask_version=[
                     SimpleNamespace(
-                        id="MV-0701",
+                        id=mask,
                         management_model=MaskVersionManagementModel.BIM_M112,
                         hawk_configuration_data=[],
                     )
@@ -123,6 +126,10 @@ def test_two_programs_with_procedures_of_their_own() -> None:
             )
         ),
     )
+
+
+def test_two_programs_with_procedures_of_their_own() -> None:
+    master = _m112_master("MV-0701")
     app = _m112(_M112_APPLICATION, "M-0008_A-C001-02-8C6A")
     pei = _m112(_M112_PEI, "M-0008_A-C001-F1-EC24")
     # The PEI program first, the application's Unloads behind its Unload, one connection.
@@ -158,6 +165,32 @@ def test_two_programs_with_procedures_of_their_own() -> None:
     assert _steps(
         resolve_download_controls(app, master, application2=default_pei)
     ) == _steps(resolve_download_controls(app, master))
+
+
+async def test_a_property_mapped_m112_gets_the_second_program_too() -> None:
+    """On MV-0705 the second program is load state machine 4 as well, driven through
+    property 5 of object 4: a download unloads and loads it like the application."""
+    app = _m112(_M112_APPLICATION, "M-0008_A-C001-02-8C6A", "MV-0705")
+    pei = _m112(_M112_PEI, "M-0008_A-C001-F1-EC24", "MV-0705")
+    device = FakeDevice(descriptor=0x0705)
+    controls = resolve_download_controls(app, _m112_master("MV-0705"), application2=pei)
+
+    await LoadProcedureRunner(
+        app,
+        DownloadImage(segments=(), properties=()),
+        DeviceProgrammer(device),
+        controls=controls,
+        application2=pei,
+    ).run()
+
+    events = [
+        (payload.object_index, payload.data[0])
+        for payload in device.sent
+        if isinstance(payload, PropertyValueWrite)
+        and payload.property_id == PID_LOAD_STATE_CONTROL
+    ]
+    assert events == [(4, 4), (1, 4), (2, 4), (4, 1), (4, 2), (1, 1), (1, 2)]
+    assert device.load_states[4] == LoadState.LOADED
 
 
 def test_the_image_holds_the_second_programs_segments() -> None:
