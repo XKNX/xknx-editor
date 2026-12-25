@@ -76,6 +76,7 @@ class _Object:
 
     com_object_id: int
     device: str
+    address: str
     name: str
     datapoint_type: str
     group_addresses: str
@@ -85,6 +86,11 @@ class _Object:
     @property
     def label(self) -> str:
         return f"{self.device} · {self.name}"
+
+    @property
+    def short_label(self) -> str:
+        """With the address of the device only, so that its name leaves room for the object's."""
+        return f"{self.address or self.device} · {self.name}"
 
 
 class LightFromObjects:
@@ -195,6 +201,7 @@ class LightFromObjects:
                     _Object(
                         co.db_id,
                         label,
+                        device.individual_address,
                         name,
                         dpt,
                         linked,
@@ -490,7 +497,9 @@ class LightFromObjects:
             imgui.table_next_column()
             imgui.align_text_to_frame_padding()
             found = self._objects.get(number)
-            text_clipped_tooltip(found.label if found is not None else "")
+            text_clipped_tooltip(found.short_label if found is not None else "")
+            if found is not None and imgui.is_item_hovered():
+                imgui.set_tooltip(found.label)
             self._render_planned(number, planned.get(number))
             imgui.table_next_column()
             size = imgui.get_frame_height()

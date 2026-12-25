@@ -283,6 +283,18 @@ def test_what_is_gone_is_not_chosen_any_more(user: _User) -> None:
     assert "##light_role" not in user.combos
 
 
+def test_chosen_objects_of_one_device_can_be_told_apart(user: _User) -> None:
+    """A long device name in front would leave no room for the name of the object."""
+    beta = user.project.find_device_by_node_id(user.id("Beta"))
+    assert beta is not None
+    user.start()
+    for number in (0, 1):
+        user.choose(_object(user, "Beta", number))
+    chosen = [t for t in user.lines if t.startswith(f"{beta.individual_address} · ")]
+    assert len(set(chosen)) == 2
+    assert not any("Beta" in t for t in chosen)
+
+
 def test_removing_a_chosen_object_and_cancelling(user: _User) -> None:
     command = _object(user, "Beta", 0)
     user.start()
