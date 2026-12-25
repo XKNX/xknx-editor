@@ -258,3 +258,21 @@ msgstr "Záloha projektu {project} nebola v priečinku záloh {folder} vytvoren�
 
 msgid "Writing the backup took too long"
 msgstr "Zápis zálohy trval príliš dlho"
+
+msgid "Project File"
+msgstr "Súbor projektu"
+
+msgid "Another file"
+msgstr "Iný súbor"
+
+msgid "Not known"
+msgstr "Nie je známe"
+
+msgid "Made from: {path}"
+msgstr "Vytvorené z: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Nie je známe, z ktorého súboru projektu bola táto záloha vytvorená."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Táto záloha bola vytvorená z iného súboru projektu:\n{backup_path}\n\nOtvorený súbor projektu je:\n{open_path}\n\nTo je v poriadku, ak bol projekt premenovaný alebo presunutý, alebo ak bola záloha vytvorená na inom počítači. Ak však pracujete s oboma súbormi, {open} bude potom obsahovať projekt z {backup}."

@@ -258,3 +258,21 @@ msgstr "Não foi criada nenhuma cópia de segurança de {project} na pasta {fold
 
 msgid "Writing the backup took too long"
 msgstr "A escrita da cópia de segurança demorou demasiado"
+
+msgid "Project File"
+msgstr "Ficheiro de projeto"
+
+msgid "Another file"
+msgstr "Outro ficheiro"
+
+msgid "Not known"
+msgstr "Desconhecido"
+
+msgid "Made from: {path}"
+msgstr "Criada a partir de: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Não se sabe a partir de que ficheiro de projeto esta cópia de segurança foi criada."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Esta cópia de segurança foi criada a partir de outro ficheiro de projeto:\n{backup_path}\n\nO ficheiro de projeto aberto é:\n{open_path}\n\nNão há problema se o nome do projeto foi alterado, se o projeto foi movido ou se a cópia de segurança foi criada noutro computador. Mas se trabalha com ambos os ficheiros, {open} passará a conter o projeto de {backup}."

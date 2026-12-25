@@ -258,3 +258,21 @@ msgstr "Det ble ikke opprettet noen sikkerhetskopi av {project} i mappen {folder
 
 msgid "Writing the backup took too long"
 msgstr "Det tok for lang tid å skrive sikkerhetskopien"
+
+msgid "Project File"
+msgstr "Prosjektfil"
+
+msgid "Another file"
+msgstr "Annen fil"
+
+msgid "Not known"
+msgstr "Ikke kjent"
+
+msgid "Made from: {path}"
+msgstr "Opprettet fra: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Det er ikke kjent hvilken prosjektfil denne sikkerhetskopien ble opprettet fra."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Denne sikkerhetskopien ble opprettet fra en annen prosjektfil:\n{backup_path}\n\nDen åpne prosjektfilen er:\n{open_path}\n\nDet er i orden hvis prosjektet har fått nytt navn eller er flyttet, eller hvis sikkerhetskopien ble opprettet på en annen datamaskin. Men hvis du arbeider med begge filene, inneholder {open} deretter prosjektet fra {backup}."

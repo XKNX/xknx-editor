@@ -258,3 +258,21 @@ msgstr "{project} のバックアップをバックアップフォルダー {fol
 
 msgid "Writing the backup took too long"
 msgstr "バックアップの書き込みに時間がかかりすぎました"
+
+msgid "Project File"
+msgstr "プロジェクトファイル"
+
+msgid "Another file"
+msgstr "別のファイル"
+
+msgid "Not known"
+msgstr "不明"
+
+msgid "Made from: {path}"
+msgstr "作成元：{path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "このバックアップがどのプロジェクトファイルから作成されたかは不明です。"
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "このバックアップは別のプロジェクトファイルから作成されました：\n{backup_path}\n\n開いているプロジェクトファイル：\n{open_path}\n\nプロジェクトの名前を変更した場合や移動した場合、または別のコンピューターでバックアップを作成した場合は問題ありません。ただし、両方のファイルで作業している場合、復元後の {open} の内容は {backup} のプロジェクトになります。"

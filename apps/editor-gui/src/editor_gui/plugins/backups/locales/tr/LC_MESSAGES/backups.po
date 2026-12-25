@@ -258,3 +258,21 @@ msgstr "{project} için {folder} yedek klasöründe yedek oluşturulamadı: {err
 
 msgid "Writing the backup took too long"
 msgstr "Yedeğin yazılması çok uzun sürdü"
+
+msgid "Project File"
+msgstr "Proje dosyası"
+
+msgid "Another file"
+msgstr "Başka dosya"
+
+msgid "Not known"
+msgstr "Bilinmiyor"
+
+msgid "Made from: {path}"
+msgstr "Oluşturulduğu dosya: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Bu yedeğin hangi proje dosyasından oluşturulduğu bilinmiyor."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Bu yedek başka bir proje dosyasından oluşturuldu:\n{backup_path}\n\nAçık olan proje dosyası:\n{open_path}\n\nProjenin adı değiştirildiyse, proje taşındıysa veya yedek başka bir bilgisayarda oluşturulduysa bu sorun değildir. Ancak her iki dosyayla da çalışıyorsanız {open} bundan sonra {backup} dosyasındaki projeyi içerir."

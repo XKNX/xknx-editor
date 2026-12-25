@@ -43,6 +43,7 @@ from editor_gui.plugins.backups.store import (
     machine_name,
     move_aside,
     project_folder,
+    same_path,
     set_pinned,
     snapshot,
     user_name,
@@ -626,6 +627,16 @@ class BackupService:
     def backups_of_file(self, path: Path) -> list[Backup]:
         """The backups made from the project file ``path``, the newest first."""
         return backups_of_file(self.root, path)
+
+    def of_open_file(self, backup: Backup) -> bool | None:
+        """Whether ``backup`` was made from the file of the open project (on a network drive: that
+        file, not its local copy); None when the backup does not say from which one. Another file
+        is no mistake: the project can have been renamed, moved or backed up on another
+        computer. The computer is not compared: a container gets a new name with each update."""
+        path = self._project.path
+        if not backup.info.source or path is None:
+            return None
+        return same_path(backup.info.source, str(path))
 
     def export(self, backup: Backup, dest: Path) -> None:
         """Write the project of ``backup`` as a project file ``dest``."""
