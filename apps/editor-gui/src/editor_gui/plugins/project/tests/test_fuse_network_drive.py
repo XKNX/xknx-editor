@@ -8,8 +8,8 @@ from typing import cast
 
 import pytest
 
-from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import project_file
 
 MOUNTINFO = """22 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw
 30 22 0:40 / /mnt/sshfs rw,nosuid,nodev,relatime - fuse.sshfs user@nas:/projects rw,user_id=1000,group_id=1000
@@ -49,7 +49,7 @@ def test_fuse_mount(
         assert file == "/proc/self/mountinfo"
         return io.StringIO(MOUNTINFO)
 
-    monkeypatch.setattr(service_mod, "open", open_mountinfo, raising=False)
+    monkeypatch.setattr(project_file, "open", open_mountinfo, raising=False)
     # Spelled as on Linux, also when the test runs on Windows.
     path = cast("Path", PurePosixPath(folder) / "house.xknx")
     assert ProjectService._is_network_fs_linux(path) is network

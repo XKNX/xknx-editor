@@ -1386,7 +1386,8 @@ async def test_an_untitled_project_is_told_apart(
     """A client can tell that the user has not chosen a file yet; leaving the project asks nothing,
     so no call waits for an answer, and its file stays."""
     monkeypatch.setattr(
-        "editor_gui.plugins.project.service.config_dir", lambda: tmp_path / "data"
+        "editor_gui.plugins.project.service_mixins.project_file.config_dir",
+        lambda: tmp_path / "data",
     )
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:

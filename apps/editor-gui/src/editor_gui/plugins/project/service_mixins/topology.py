@@ -3,7 +3,7 @@ from collections.abc import (
     Collection,
 )
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -21,6 +21,7 @@ from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.project_info import (
     _INSTALLATION,
 )
+from editor_gui.plugins.project.service_mixins.views import RouteCoupler
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import (
     AdditionalAddressError,
@@ -150,23 +151,6 @@ class _Line:
     # Its sub-segments, in their order (the main segment is not among them).
     segments: list[_Segment] = field(default_factory=list[_Segment])
     main_segment_id: int | None = None
-
-
-class RouteCoupler(NamedTuple):
-    """A coupler of the project on the routes to devices (see
-    :meth:`ProjectService.route_couplers`): its individual address, the medium of its primary
-    and of its secondary side (``MT-…``), whether a download makes it block point-to-point and
-    broadcast messages; whether it routes system broadcasts onto IP (a KNXnet/IP router whose
-    application supports it), passes secured system broadcasts (its application is secure
-    enabled), and speaks KNX RF Multi (a TP1/RF Media Coupler)."""
-
-    address: str
-    primary: str
-    secondary: str
-    blocking: bool
-    ip_system_broadcast: bool = False
-    secure_system_broadcast: bool = False
-    rf_multi: bool = False
 
 
 def _program_options(device: Device | None) -> Any:
