@@ -74,6 +74,8 @@ class DeviceInfo:
     address_table_load_state: LoadState | None = None
     association_table_load_state: LoadState | None = None
     group_object_table_load_state: LoadState | None = None
+    # Only of a coupler.
+    filter_table_load_state: LoadState | None = None
     group_objects: list[GroupObjectInfo] = field(default_factory=list[GroupObjectInfo])
     # The group communication tables were read: ``group_objects`` holds every linked object.
     group_objects_read: bool = False
@@ -278,11 +280,11 @@ async def _property(
 
 
 async def _load_state(
-    programmer: DeviceProgrammer, object_type: int
+    programmer: DeviceProgrammer, object_type: int, occurrence: int = 0
 ) -> LoadState | None:
     try:
         return await programmer.read_load_state(
-            await programmer.locate_object(object_type)
+            await programmer.locate_object(object_type, occurrence)
         )
     except (DownloadError, XKNXException):
         return None
@@ -312,14 +314,17 @@ _DEVICE_OBJECT: tuple[tuple[str, int, Callable[[bytes], object]], ...] = (
 )
 
 
-async def _read_application(readout: _Readout, info: DeviceInfo) -> None:
-    """The application program and the load states."""
+async def _read_application(
+    readout: _Readout, info: DeviceInfo, *, coupler: bool
+) -> None:
+    """The application program and the load states, of a ``coupler`` also its filter table's."""
+    from xknxeditor.download.filter_table import filter_table_load_state_occurrence
     from xknxeditor.recover import read_application_id
 
     def load_state(
-        object_type: int,
+        object_type: int, occurrence: int = 0
     ) -> Callable[[DeviceProgrammer], Awaitable[object]]:
-        return lambda programmer: _load_state(programmer, object_type)
+        return lambda programmer: _load_state(programmer, object_type, occurrence)
 
     reads: list[tuple[str, Callable[[DeviceProgrammer], Awaitable[object]]]] = [
         (
@@ -346,6 +351,14 @@ async def _read_application(readout: _Readout, info: DeviceInfo) -> None:
                 ),
             )
         ]
+    router = filter_table_load_state_occurrence(info.mask_version) if coupler else None
+    if router is not None:
+        reads.append(
+            (
+                "filter_table_load_state",
+                load_state(ResourceObjectType.OBJECT_ROUTER, router),
+            )
+        )
     readout.read_again = True
     for name, read in reads:
         setattr(info, name, await readout.value(read))
@@ -418,12 +431,14 @@ async def read_device_info(
     group_communication: bool,
     security: DeviceSecurity | None = None,
     interface_max_apdu: int | None = None,
+    coupler: bool = False,
 ) -> DeviceInfo:
     """Read what a device reports about itself; with ``group_communication`` also its tables.
 
     The tables are located through the application the device reports, as resolved by
     ``resolve_application``. System B devices are read without one when it cannot be resolved.
-    With ``security`` (the device's tool key) every request is sent secured.
+    With ``security`` (the device's tool key) every request is sent secured. A ``coupler`` is also
+    asked for the load state of its filter table.
     """
     from xknx.telegram import IndividualAddress
 
@@ -449,7 +464,7 @@ async def read_device_info(
                 )
                 if value is not None:
                     setattr(info, name, meaning(value))
-        await _read_application(readout, info)
+        await _read_application(readout, info, coupler=coupler)
         if group_communication:
             application = (
                 resolve_application(info.application)

@@ -248,8 +248,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns the ended operation as connection_operations lists it; its ``details`` are the
         readout's sections ("General", "Application Program", "Group Communication"), each
         {section, rows: [{label, value, tone?}]}; ``tone`` is "ok" or "differs" where the value
-        is compared with the project. A "differs" value also says what the project has: another
-        application, another version of the same one, or another serial number (replaced by the
+        is compared with the project. "Application Program" and "Group Communication" have the load
+        state of each part, of a coupler that tells it also "Filter Table Load State": until that is
+        "Loaded", the coupler may pass on no group telegrams between the lines. A "differs" value
+        also says what the project has: another application, another version of the same one, or another serial number (replaced by the
         one read when the device runs the project's application). A group object row is
         labelled "Obj#<number> (<size>, <flags>)" with the device's group addresses as value; an
         object the project links but the device holds no group address for is labelled

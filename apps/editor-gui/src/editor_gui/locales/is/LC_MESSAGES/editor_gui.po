@@ -1158,6 +1158,12 @@ msgstr "Aftengt. Tengist aftur…"
 msgid "Access denied. Please sign in again."
 msgstr "Aðgangi hafnað. Skráðu þig inn aftur."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Vafrinn hætti að birta ritilinn. Hladdu síðunni aftur ef hann birtist ekki af sjálfu sér."
+
+msgid "Reload Page"
+msgstr "Endurhlaða síðu"
+
 msgid "Upload from This Computer…"
 msgstr "Hlaða upp úr þessari tölvu…"
 
@@ -1991,6 +1997,9 @@ msgstr "Verkefnið er vistað sjálfkrafa við hverja breytingu"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Ekki tókst að vista verkefnið sem {path}: {error}. Það er enn opið á sínum stað."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Ekki tókst að búa til verkefnið sem {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ekki vistað sem {path}: verkefninu var lokað eða annað opnað í millitíðinni."
 
@@ -2001,3 +2010,6 @@ msgstr "Ekki flutt út í {path}: verkefninu var lokað eða annað opnað í mi
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef þú hættir núna gæti áfram verið kveikt á því og tækið tekið næsta einstaklingsvistfang sem er úthlutað."
+
+msgid "Problems at the Last Exit"
+msgstr "Vandamál við síðustu lokun"

@@ -1212,6 +1212,12 @@ msgstr "Frånkopplad. Ansluter igen…"
 msgid "Access denied. Please sign in again."
 msgstr "Åtkomst nekad. Logga in igen."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Webbläsaren slutade visa redigeraren. Läs in sidan igen om den inte kommer tillbaka av sig själv."
+
+msgid "Reload Page"
+msgstr "Läs in sidan igen"
+
 msgid "Upload from This Computer…"
 msgstr "Ladda upp från den här datorn…"
 
@@ -1919,6 +1925,9 @@ msgstr "Projektet sparas automatiskt vid varje ändring"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projektet kunde inte sparas som {path}: {error}. Det är fortfarande öppet där det var."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Projektet kunde inte skapas som {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Inte sparat som {path}: projektet stängdes eller ett annat öppnades under tiden."
 
@@ -1929,3 +1938,6 @@ msgstr "Inte exporterat till {path}: projektet stängdes eller ett annat öppnad
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} bekräftade inte att dess programmerings-LED är släckt. Om du avslutar nu kan den fortsätta lysa och apparaten kan ta nästa individuella adress som tilldelas."
+
+msgid "Problems at the Last Exit"
+msgstr "Problem vid senaste avslutningen"

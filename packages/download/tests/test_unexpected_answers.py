@@ -54,9 +54,7 @@ _REQUESTS: dict[str, Callable[[Any], Awaitable[object]]] = {
     "extended description": lambda p: p.read_property_ext_description(17, 1, 5),
     "memory": lambda p: p._read_block(0x4000, 4),
     "extended memory": lambda p: p._read_extended_block(0x4000, 4),
-    "extended memory write": lambda p: p._write_extended_block(
-        0x4000, b"\1", verify=False
-    ),
+    "extended memory write": lambda p: p._write_extended_block(0x4000, b"\1"),
     "filter table": lambda p: p._read_filter_table_block(0x0200, 4),
     "filter table write": lambda p: p._write_filter_table_block(0x0200, b"\1"),
     "function property": lambda p: p.read_function_property(0, 5),
@@ -103,7 +101,7 @@ async def test_an_extended_memory_write_answer_that_does_not_fit(
 ) -> None:
     programmer = cast(Any, DeviceProgrammer(cast(Any, _Device(answer))))
     with pytest.raises(UnexpectedAnswer):
-        await programmer._write_extended_block(0x4000, b"1", verify=False)
+        await programmer._write_extended_block(0x4000, b"1")
 
 
 def _links(count: int) -> list[Association]:

@@ -1216,6 +1216,12 @@ msgstr "Rozłączono. Ponowne łączenie…"
 msgid "Access denied. Please sign in again."
 msgstr "Odmowa dostępu. Należy zalogować się ponownie."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Przeglądarka przestała wyświetlać edytor. Jeśli nie pojawi się ponownie sam, należy odświeżyć stronę."
+
+msgid "Reload Page"
+msgstr "Odśwież stronę"
+
 msgid "Upload from This Computer…"
 msgstr "Prześlij z tego komputera…"
 
@@ -1942,6 +1948,9 @@ msgstr "Projekt jest zapisywany automatycznie przy każdej zmianie"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Nie można zapisać projektu jako {path}: {error}. Projekt jest nadal otwarty w dotychczasowym miejscu."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Nie można utworzyć projektu jako {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nie zapisano jako {path}: projekt został w międzyczasie zamknięty lub otwarto inny."
 
@@ -1952,3 +1961,6 @@ msgstr "Nie wyeksportowano do {path}: projekt został w międzyczasie zamknięty
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła. Jeśli teraz zakończysz program, może nadal świecić, a urządzenie może przejąć następny przydzielany adres indywidualny."
+
+msgid "Problems at the Last Exit"
+msgstr "Problemy podczas ostatniego zamykania"

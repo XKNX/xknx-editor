@@ -435,3 +435,6 @@ msgstr "Obiecte de comunicare: {count}"
 
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Parametrii dispozitivului ascund momentan acest obiect de comunicare."
+
+msgid "“{task}” failed: {error}"
+msgstr "Eroare la „{task}”: {error}"

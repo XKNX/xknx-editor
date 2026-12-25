@@ -65,7 +65,7 @@ from xknxeditor.catalog.core.upload import (
     tidy_store,
     upload_knxprod,
 )
-from xknxeditor.catalog.db import knxprod_dir_for, make_engine
+from xknxeditor.catalog.db import knxprod_dir_for, make_engine, url_for
 from xknxeditor.catalog.models import (
     CatalogSection,
     Hardware,
@@ -86,7 +86,7 @@ class CatalogService:
         self, db_path: str | Path, parse_cache_dir: Path | None = None
     ) -> None:
         db_path = Path(db_path)
-        self._engine = make_engine(f"sqlite:///{db_path}")
+        self._engine = make_engine(url_for(db_path))
         self._knxprod_dir = knxprod_dir_for(db_path)
         # One import at a time: two threads would both add what they have in common.
         self._import_lock = threading.Lock()

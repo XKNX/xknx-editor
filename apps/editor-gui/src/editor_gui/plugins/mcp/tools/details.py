@@ -451,16 +451,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "text": f"{g.name} ({g.ip_addr}:{g.port} Udp - "
                 f"{g.individual_address or ''})".replace(" - )", ")"),
             }
-            for g in ctx.connection_plugin.gateways
+            for g in ctx.connection.gateways
             if g.supports_tunnelling
         ]
 
     def _configured() -> list[dict[str, str]]:
-        from editor_gui.plugins.connection.configured_ui import connection_label
+        from editor_gui.plugins.connection.controller import connection_label
 
         return [
             {"parameter": c.to_parameter(), "text": connection_label(c)}
-            for c in ctx.connection_plugin.configured_connections
+            for c in ctx.connection.configured_connections
         ]
 
     def _backbone_dict() -> dict[str, Any]:

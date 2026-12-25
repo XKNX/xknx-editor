@@ -1166,6 +1166,12 @@ msgstr "Povezava je prekinjena. Vnovično povezovanje…"
 msgid "Access denied. Please sign in again."
 msgstr "Dostop je zavrnjen. Znova se prijavite."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Brskalnik ne prikazuje več urejevalnika. Če se ne prikaže sam, znova naložite stran."
+
+msgid "Reload Page"
+msgstr "Znova naloži stran"
+
 msgid "Upload from This Computer…"
 msgstr "Naloži iz tega računalnika…"
 
@@ -2037,6 +2043,9 @@ msgstr "Projekt se samodejno shrani ob vsaki spremembi"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekta ni bilo mogoče shraniti kot {path}: {error}. Še vedno je odprt na prejšnjem mestu."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Projekta ni bilo mogoče ustvariti kot {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ni shranjeno kot {path}: projekt je bil medtem zaprt ali pa je bil odprt drug."
 
@@ -2047,3 +2056,6 @@ msgstr "Ni izvoženo v {path}: projekt je bil medtem zaprt ali pa je bil odprt d
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zdaj zaprete program, lahko ostane prižgana, naprava pa lahko prevzame naslednji dodeljeni fizični naslov."
+
+msgid "Problems at the Last Exit"
+msgstr "Težave ob zadnjem izhodu"

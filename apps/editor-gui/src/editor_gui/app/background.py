@@ -252,7 +252,8 @@ class BackgroundMixin(Declared):
         The next frames still show the window as it is, with ``text`` as a toast. Then the task
         starts, once the one running now is over, and the window stands still for ``_SHORT_TASK``:
         drawn while the worker holds the project, its views would be empty for a moment. Only a
-        task that takes longer shows the progress modal."""
+        task that takes longer shows the progress modal. An unexpected error is logged, and its
+        toast names the task."""
         toast = self._toasts.add(text, "working", 60.0)
         # Exiting asks about it already.
         started = running_tasks.expect(text)
@@ -267,7 +268,8 @@ class BackgroundMixin(Declared):
                 self._after_bg(lambda: self._show_not_saved(error))
             except Exception as e:
                 logger.exception(
-                    "background task failed", extra={"error": error_text(e)}
+                    "background task failed",
+                    extra={"failed_task": text, "error": error_text(e)},
                 )
 
         def start() -> None:
@@ -333,12 +335,11 @@ class BackgroundMixin(Declared):
 
     def _poll_background(self) -> None:
         """What other threads handed over, and the background work that is due, every frame."""
-        self._ui_executor.drain()
+        self._frame_work.requests()
         if self._short_tasks:
             frame = imgui.get_frame_count()
             for start in [start for due, start in self._short_tasks if due <= frame]:
                 self._short_tasks.popleft()
                 self._after_bg(start)
-        if self._master_loader is not None:
-            self._master_loader.poll()
+        self._frame_work.master()
         self._home_assistant_plugin.poll()

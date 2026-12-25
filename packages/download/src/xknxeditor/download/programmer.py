@@ -161,6 +161,9 @@ ASSOCIATION_TABLE_OBJECT_TYPE = ResourceObjectType.OBJECT_ASSOCIATION_TABLE
 _MAX_OBJECT_INDEX = 255
 # The interface object types by index of every System B mask (MV-x7B0 master data).
 _SYSTEM_B_OBJECT_TYPES = {0: 0, 1: 1, 2: 2, 3: 9, 4: 3, 5: 4}
+# The index of the second application program there. A device without one has no object at it, and
+# its own objects from the next one on (``FirstAppObjectIdx`` of the mask).
+_SECOND_PROGRAM_INDEX = 5
 # Objects past the one-octet index are reachable by object type and instance only, over the
 # extended property services (KNX 3/4/1 4.1, 3/3/7 3.4.5). ``locate_object`` gives such an
 # object an index from here on, which the property methods address over those services.
@@ -360,6 +363,9 @@ class DeviceProgrammer:
         # A failed extended memory service switches to the standard ones for the rest of the
         # connection and is repeated with them (applications that ask for it).
         self.extended_memory_fallback = False
+        # The device is to verify what the standard services write (its verify mode): a
+        # fallback to them switches it on first.
+        self.verify_mode_after_fallback = False
 
     def skip_property_verify_probe(self) -> None:
         """Treat memory auto-verify as off without reading PID 14.
@@ -726,7 +732,8 @@ class DeviceProgrammer:
         standard: Callable[[], Awaitable[_T]],
     ) -> _T:
         """Run ``extended``; when it fails and the device asks for it, switch to the standard
-        services for the rest of the connection and run ``standard`` instead."""
+        services for the rest of the connection, with the verify mode on where the device is
+        to use it (``verify_mode_after_fallback``), and run ``standard`` instead."""
         try:
             return await extended()
         except (DownloadError, ManagementConnectionError) as exc:
@@ -739,6 +746,8 @@ class DeviceProgrammer:
                 exc,
             )
             self.extended_memory = False
+            if self.verify_mode_after_fallback:
+                await self.enable_memory_auto_verify()
             return await standard()
 
     async def read_memory(
@@ -925,7 +934,7 @@ class DeviceProgrammer:
             return
         if self.extended_memory:
             await self._with_fallback(
-                lambda: self._write_extended(address, data, verify=verify),
+                lambda: self._write_extended(address, data),
                 lambda: self._write_standard(address, data, verify=verify),
             )
             return
@@ -998,33 +1007,21 @@ class DeviceProgrammer:
                 return False
         return True
 
-    async def _write_extended(
-        self, address: int, data: bytes, *, verify: bool = False
-    ) -> None:
+    async def _write_extended(self, address: int, data: bytes) -> None:
         """Write with A_MemoryExtended_Write. Each block is confirmed by the device: a return
-        code from 0x80 on is an error; with ``verify`` (or memory auto-verify), a
-        confirmation with a CRC must match the CRC over the block's count, address and
-        data. Nothing is read back."""
+        code from 0x80 on is an error, and a confirmation with a CRC must match the CRC over
+        the block's count, address and data. Nothing is read back."""
         self._validate_memory_range(address, len(data), _EXTENDED_MEMORY_END)
         offset = 0
-        logger.debug(
-            "write_memory (extended): addr=%#08x len=%d verify=%s",
-            address,
-            len(data),
-            verify,
-        )
+        logger.debug("write_memory (extended): addr=%#08x len=%d", address, len(data))
         while offset < len(data):
             block = data[offset : offset + self._extended_chunk_size]
-            await self._write_extended_block(
-                address + offset, block, verify=verify or self.memory_auto_verify
-            )
+            await self._write_extended_block(address + offset, block)
             offset += len(block)
             if self.memory_written is not None:
                 self.memory_written(len(block))
 
-    async def _write_extended_block(
-        self, address: int, block: bytes, *, verify: bool
-    ) -> None:
+    async def _write_extended_block(self, address: int, block: bytes) -> None:
         """Write one block with A_MemoryExtended_Write and check its confirmation."""
         request = MemoryExtendedWrite(address=address, data=block)
         try:
@@ -1048,7 +1045,7 @@ class DeviceProgrammer:
             raise UnexpectedAnswer(
                 f"memory write response address mismatch at {address:#08x}"
             )
-        if verify and response.return_code == _RETURN_CODE_SUCCESS_WITH_CRC:
+        if response.return_code == _RETURN_CODE_SUCCESS_WITH_CRC:
             expected = segment_crc(
                 bytes([len(block)]) + address.to_bytes(3, "big") + block
             )
@@ -1294,10 +1291,16 @@ class DeviceProgrammer:
                     index
                     for index in range(_MAX_OBJECT_INDEX + 1)
                     if self._object_types.get(index) is None
+                    and not self._is_second_program_gap(index)
                 ),
                 None,
             )
-            return end is not None and await self.lacks_property(end, PID_OBJECT_TYPE)
+            if end is None or not await self.lacks_property(end, PID_OBJECT_TYPE):
+                return False
+            # The scan went past it: whether nothing is there, the device tells as well.
+            return not self._is_second_program_gap(
+                _SECOND_PROGRAM_INDEX
+            ) or await self.lacks_property(_SECOND_PROGRAM_INDEX, PID_OBJECT_TYPE)
         return False
 
     async def _read_property_layout(
@@ -1779,8 +1782,21 @@ class DeviceProgrammer:
     async def write_filter_table(
         self, address: int, data: bytes, *, verify: bool = False
     ) -> None:
-        """Write ``data`` to a coupler's filter table at ``address`` with A_FilterTable_Open
-        and then A_FilterTable_Write (see :meth:`read_filter_table`).
+        """Write ``data`` to a coupler's filter table at ``address``: with
+        A_MemoryExtended_Write when the coupler takes it, as ETS does, else with
+        A_FilterTable_Open and then A_FilterTable_Write (see :meth:`read_filter_table`)."""
+        if self.extended_memory:
+            await self._with_fallback(
+                lambda: self._write_extended(address, data),
+                lambda: self._write_filter_table(address, data, verify=verify),
+            )
+            return
+        await self._write_filter_table(address, data, verify=verify)
+
+    async def _write_filter_table(
+        self, address: int, data: bytes, *, verify: bool
+    ) -> None:
+        """Write ``data`` to a coupler's filter table with the A_FilterTable services.
 
         In verify mode (PID14 bit 2) the coupler answers each write with an
         A_FilterTable_Response echoing it, which is consumed and compared. Otherwise
@@ -1958,7 +1974,9 @@ class DeviceProgrammer:
         Each object tells its own type; the device object's ``PID_IO_LIST`` is only used
         from the first object whose type cannot be read on. A list that does not match
         the objects (e.g. one missing an entry) therefore never leads to a wrong object.
-        A System B device whose device object tells neither has the objects of its mask.
+        A System B device whose device object tells neither has the objects of its mask. One
+        without a second application program has nothing at that one's index; its other objects
+        follow all the same.
 
         A device with an object at every one-octet index can hold more than that index
         reaches: an object of the type not found there is then looked for by object type and
@@ -1999,27 +2017,49 @@ class DeviceProgrammer:
         object up to the last index or the last object is one (see :meth:`locate_object`)."""
         ordinal = 0
         for index in range(_MAX_OBJECT_INDEX + 1):
-            if index not in self._object_types:
-                try:
-                    data = await self.read_property(index, PID_OBJECT_TYPE)
-                except (VerificationError, DownloadError):
-                    data = b""
-                if len(data) >= 2:
-                    self._object_types[index] = int.from_bytes(data[:2], "big")
-                else:
-                    # Past the last object, or an object without a readable type.
-                    await self._read_io_list()
-                    if index == 0 and 0 not in self._object_types:
-                        await self._take_mask_object_types()
-                    self._object_types.setdefault(index, None)
+            if index not in self._object_types and not await self._read_object_type(
+                index
+            ):
+                # Past the last object, or an object without a readable type.
+                if (
+                    index == _SECOND_PROGRAM_INDEX
+                    and await self.read_device_descriptor() & 0x0FFF == 0x07B0
+                ):
+                    await self._read_object_type(index + 1)
+                await self._read_io_list()
+                if index == 0 and 0 not in self._object_types:
+                    await self._take_mask_object_types()
+                self._object_types.setdefault(index, None)
             found_type = self._object_types[index]
             if found_type is None:
+                if self._is_second_program_gap(index):
+                    continue
                 break
             if found_type == object_type:
                 if ordinal == occurrence:
                     return index
                 ordinal += 1
         return None
+
+    async def _read_object_type(self, index: int) -> bool:
+        """Read the type of the object at ``index``; ``False`` when it tells none."""
+        try:
+            data = await self.read_property(index, PID_OBJECT_TYPE)
+        except (VerificationError, DownloadError):
+            return False
+        if len(data) < 2:
+            return False
+        self._object_types[index] = int.from_bytes(data[:2], "big")
+        return True
+
+    def _is_second_program_gap(self, index: int) -> bool:
+        """Whether ``index`` is that of a second application program which tells no type, while
+        the objects go on after it: mostly the device has none."""
+        return (
+            index == _SECOND_PROGRAM_INDEX
+            and self._object_types.get(index) is None
+            and self._object_types.get(index + 1) is not None
+        )
 
     async def _take_mask_object_types(self) -> None:
         """Take the object types of a System B mask, whose object indices are fixed.
@@ -2067,9 +2107,16 @@ class DeviceProgrammer:
             logger.debug("io list not readable: %s", exc)
             return
         logger.debug("io list: %s", [f"{t:#06x}" for t in types])
-        for index, listed_type in enumerate(types):
+        listed: list[int | None] = [*types]
+        if self._is_second_program_gap(_SECOND_PROGRAM_INDEX) and types[
+            _SECOND_PROGRAM_INDEX : _SECOND_PROGRAM_INDEX + 1
+        ] == [self._object_types[_SECOND_PROGRAM_INDEX + 1]]:
+            # The list leaves the missing second application program out: the next object's
+            # type follows at once.
+            listed.insert(_SECOND_PROGRAM_INDEX, None)
+        for index, listed_type in enumerate(listed):
             self._object_types.setdefault(index, listed_type)
-        self._object_types.setdefault(len(types), None)
+        self._object_types.setdefault(len(listed), None)
 
     async def read_load_state(self, object_index: int) -> load_state.LoadState:
         """Read the current state of an object's Load State Machine."""

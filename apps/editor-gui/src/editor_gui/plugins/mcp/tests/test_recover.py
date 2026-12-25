@@ -38,7 +38,7 @@ from .test_server import _FIXTURE, _build_ctx, _data
 
 def _server(tmp_path: Path) -> tuple[Any, RecoverService]:
     ctx = _build_ctx(tmp_path)
-    ctx.recover = RecoverService(ctx.api)
+    assert ctx.recover is not None
     return build_server(ctx), ctx.recover
 
 
@@ -152,7 +152,9 @@ async def test_the_search_effort(tmp_path: Path) -> None:
 
 
 async def test_not_available_without_the_window(tmp_path: Path) -> None:
-    mcp = build_server(_build_ctx(tmp_path))
+    ctx = _build_ctx(tmp_path)
+    ctx.recover = None
+    mcp = build_server(ctx)
     async with Client(mcp) as client:
         with pytest.raises(Exception, match="not available"):
             await client.call_tool("recover_status", {})

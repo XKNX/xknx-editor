@@ -17,10 +17,9 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_gui import exit_notes
 from editor_gui import settings as app_settings
 from editor_gui.plugins.backups import settings as backup_settings
-from editor_gui.plugins.backups.service import BackupService
-from editor_gui.plugins.base import Logger
 from editor_gui.plugins.mcp.server import build_server
 
 from .test_server import _build_ctx, _build_project_plugin, _data
@@ -42,10 +41,8 @@ def _config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def _server(tmp_path: Path, *, with_backups: bool = True) -> tuple[Any, Any]:
     ctx = _build_ctx(tmp_path)
     ctx.project_plugin = _build_project_plugin(ctx.api)
-    if with_backups:
-        ctx.backups = BackupService(
-            ctx.api.project, ctx.api.catalog.io_lock, Logger(ctx.api.log, "backups")
-        )
+    if not with_backups:
+        ctx.backups = None
     return build_server(ctx), ctx
 
 
@@ -117,6 +114,12 @@ async def test_backups_are_made_used_and_deleted(tmp_path: Path) -> None:
             await _data(client, "backup_export", path=made["path"], dest=str(dest))
         )["exported"] == str(dest)
         assert dest.exists()
+        # A dot in the name is no extension.
+        named = tmp_path / "Haus 2.0"
+        assert (
+            await _data(client, "backup_export", path=made["path"], dest=str(named))
+        )["exported"] == str(tmp_path / "Haus 2.0.xknx")
+        assert (tmp_path / "Haus 2.0.xknx").exists() and not named.exists()
         await _error(
             client,
             "backup_export",
@@ -390,3 +393,18 @@ async def test_only_backups_of_the_open_project_are_taken(tmp_path: Path) -> Non
             await _error(home.client, tool, "no project is open", path=path)
         await _error(home.client, "backup_create", "no project is open")
         assert home.backup.exists()
+
+
+async def test_status_tells_what_failed_at_the_last_exit(tmp_path: Path) -> None:
+    mcp, _ctx = _server(tmp_path)
+    async with Client(mcp) as client:
+        assert (await _data(client, "status"))["problems_at_last_exit"] == []
+        home = tmp_path / "home.xknx"
+        exit_notes.add("not_written", home, "the drive is away")
+        exit_notes.add("backup", home, "disk full", tmp_path / "nas")
+        written, backup = (await _data(client, "status"))["problems_at_last_exit"]
+        assert str(home) in written and "the drive is away" in written
+        assert str(home) in backup and str(tmp_path / "nas") in backup
+        assert "disk full" in backup
+    # Asking does not confirm it for the user.
+    assert len(exit_notes.load()) == 2

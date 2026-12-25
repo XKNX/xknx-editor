@@ -6,13 +6,20 @@ from pathlib import Path
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import file_dialogs, host, web
+from editor_gui import exit_notes, file_dialogs, host, web
 from editor_gui.app._declared import Declared
+from editor_gui.file_names import with_ending
+from editor_gui.local_time import date_time_text
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
 from editor_gui.settings import load_settings
 from editor_gui.strings import S
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    closed_by_error,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.icon_button import text_with_copy_button
 
 _LINUX_FILE_DIALOG_HELPERS = ("zenity", "kdialog", "matedialog", "qarma")
@@ -76,13 +83,66 @@ class LifecycleMixin(Declared):
                     "MCP server not started: its bearer token in the settings cannot be read"
                 )
         self._session_started = True
+        self._exit_notes = exit_notes.load()
         startup = self.startup_file or self._last_project_to_reopen()
-        if startup is not None:
+        if startup is None:
+            return
+
+        def open_project() -> None:
             self._do_open_project(
                 startup,
                 password_file=self.startup_password_file,
                 password=os.environ.get(PROJECT_PASSWORD_ENV) or None,
             )
+
+        # What failed at the last exit is told first. Not so on a server, where a browser may
+        # connect much later, or never: Home Assistant and MCP clients need the project before.
+        if self._exit_notes and web.active_hub is None:
+            self._open_after_exit_notes = open_project
+        else:
+            open_project()
+
+    def _render_exit_notes_modal(self) -> None:
+        """What failed while the editor ended the last time, until the user confirms it."""
+        title = f"{S.EXIT_NOTES_TITLE}###exit-notes"
+        if closed_by_error(title):
+            # Nobody has read them: they stay stored for the next start.
+            self._exit_notes = []
+            self._after_exit_notes()
+        hub = web.active_hub
+        watched = hub is None or hub.connected
+        if self._exit_notes and watched and not _any_popup_open():
+            # Without what was written back or backed up meanwhile.
+            self._exit_notes = exit_notes.load()
+            if self._exit_notes:
+                imgui.open_popup(title)
+            else:
+                self._after_exit_notes()
+        if not begin_dialog(title, width=560.0):
+            return
+        for index, note in enumerate(self._exit_notes):
+            if index:
+                imgui.separator()
+            if note.when is not None:
+                imgui.text_disabled(date_time_text(note.when))
+            imgui.text_wrapped(exit_notes.text(note))
+        if dialog_buttons(S.BTN_CLOSE) == 0:
+            imgui.close_current_popup()
+            for note in self._exit_notes:
+                exit_notes.seen(note)
+            self._exit_notes = []
+            self._after_exit_notes()
+        end_dialog()
+
+    def _after_exit_notes(self) -> None:
+        """Open the project of this start, unless another one was opened meanwhile (over MCP)."""
+        open_project, self._open_after_exit_notes = self._open_after_exit_notes, None
+        if (
+            open_project is not None
+            and not self._project_service.is_open
+            and self._bg_thread is None
+        ):
+            open_project()
 
     def _can_launch_file_dialog(self, *, show_error: bool = True) -> bool:
         # The browser view draws its own file dialogs; only a desktop on Linux needs a helper.
@@ -161,10 +221,10 @@ class LifecycleMixin(Declared):
             result = self._save_project_dialog.result()
             self._save_project_dialog = None
             if result:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result: self._do_new_project(r),
-                    default_suffix=".xknx",
                 )
 
         if self._save_as_dialog is not None and self._save_as_dialog.ready():
@@ -175,13 +235,13 @@ class LifecycleMixin(Declared):
                 # Not asked first whether to replace a file.
                 self._refuse_save_as(result)
             elif result:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=session: self._run_short(
                         S.PROGRESS_SAVE_AS, lambda: self._do_save_as(r, s)
                     ),
                     save_in_place_ok=True,
-                    default_suffix=".xknx",
                 )
 
         if self._open_project_dialog is not None and self._open_project_dialog.ready():
@@ -241,11 +301,13 @@ class LifecycleMixin(Declared):
                 # Not asked first whether to replace a file.
                 self._refuse_export(result)
             elif result:
+                dest = str(with_ending(result, ".knxproj"))
                 # Ask about MyKnx certificate signing before running the export.
                 self._maybe_overwrite_then(
-                    result,
-                    lambda r=result, s=session: self._begin_export_sign_prompt(r, s),
-                    confirmed=isinstance(dialog, PortalSaveDialog),
+                    dest,
+                    lambda r=dest, s=session: self._begin_export_sign_prompt(r, s),
+                    # The portal asked about the name as it was typed.
+                    confirmed=isinstance(dialog, PortalSaveDialog) and dest == result,
                 )
 
         if (
@@ -258,12 +320,11 @@ class LifecycleMixin(Declared):
             if result and self._project_service.download_generation != session:
                 self._refuse_export(result)
             elif result:
+                as_csv = self._ga_export_options.get("format") == "csv"
+                result = str(with_ending(result, ".csv" if as_csv else ".xml"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=session: self._do_export_ga_export(r, s),
-                    default_suffix=".csv"
-                    if self._ga_export_options.get("format") == "csv"
-                    else ".xml",
                 )
 
         if self._projectstore_dialog is not None and self._projectstore_dialog.ready():
@@ -305,10 +366,10 @@ class LifecycleMixin(Declared):
             source = self._import_knxproj_source
             self._import_knxproj_source = None
             if result and source is not None:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=source: self._do_import_knxproj(s, r),
-                    default_suffix=".xknx",
                 )
 
         if (
@@ -320,18 +381,11 @@ class LifecycleMixin(Declared):
             source = self._import_ga_export_source
             self._import_ga_export_source = None
             if result and source is not None:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=source: self._do_import_ga_export(s, r),
-                    default_suffix=".xknx",
                 )
-
-    def _tick_runtime(self) -> None:
-        # A recovery can finish behind another tab. Apply its results and release the
-        # bus before the programming queue tries to start the next operation.
-        self._recover_plugin.service.poll()
-        self._operations.tick()
-        self._keep_awake.hold(self._operations_pending())
 
     def _start_mcp(self, *, save: bool = True) -> None:
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""

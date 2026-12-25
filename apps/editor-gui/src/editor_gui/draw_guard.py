@@ -10,6 +10,7 @@ from collections.abc import Callable
 
 from imgui_bundle import hello_imgui, imgui
 
+from editor_gui.widgets.dialog import content_failed
 from xknxeditor.proj import ProjectWriteError
 
 # Goes to the app's log (see the logger plugin's service), whose errors show as toasts.
@@ -54,9 +55,11 @@ def guarded(
 ) -> Callable[[], None]:
     """``call`` (drawing a panel, the menus) so that an error in it does not end the app: imgui
     is brought back to the state before it, and the error is logged with its traceback, the same
-    place at most every few seconds. A change that could not be written to the project file goes to
+    place at most every few seconds. In a dialog the error names it, and one that keeps failing is
+    closed (see :func:`content_failed`). A change that could not be written to the project file goes to
     ``not_saved`` instead. ``after_error`` is called after each error."""
-    reported = [-_REPORT_SECONDS]
+    # When an error was last reported, by the dialog it was in (None: in none).
+    reported: dict[str | None, float] = {}
 
     def run() -> None:
         state = imgui.internal.ErrorRecoveryState()
@@ -67,15 +70,19 @@ def guarded(
             # Something left open (a missing end_child) is an error too.
             _recover(state, window, raises=True)
         except Exception as error:
+            dialog = content_failed()
             _recover(state, window)
             now = time.monotonic()
             if isinstance(error, ProjectWriteError) and not_saved is not None:
                 not_saved(error)
-            elif now - reported[0] >= _REPORT_SECONDS:
-                reported[0] = now
+            elif now - reported.get(dialog, -_REPORT_SECONDS) >= _REPORT_SECONDS:
+                reported[dialog] = now
+                text = f"{type(error).__name__}: {error}"
+                if dialog is not None:
+                    text = f'{text} (in the dialog "{dialog}")'
                 logger.exception(
                     "internal error",
-                    extra={"where": where, "error": f"{type(error).__name__}: {error}"},
+                    extra={"where": where, "error": text},
                 )
             if after_error is not None:
                 after_error()

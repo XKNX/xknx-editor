@@ -1212,6 +1212,12 @@ msgstr "Η σύνδεση διακόπηκε. Επανασύνδεση…"
 msgid "Access denied. Please sign in again."
 msgstr "Η πρόσβαση απορρίφθηκε. Συνδεθείτε ξανά."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Το πρόγραμμα περιήγησης σταμάτησε να εμφανίζει τον επεξεργαστή. Φορτώστε ξανά τη σελίδα, αν δεν επανέλθει μόνος του."
+
+msgid "Reload Page"
+msgstr "Επαναφόρτωση Σελίδας"
+
 msgid "Upload from This Computer…"
 msgstr "Αποστολή από Αυτόν τον Υπολογιστή…"
 
@@ -1919,6 +1925,9 @@ msgstr "Το έργο αποθηκεύεται αυτόματα σε κάθε α
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Δεν ήταν δυνατή η αποθήκευση του έργου ως {path}: {error}. Παραμένει ανοιχτό στην προηγούμενη θέση του."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Δεν ήταν δυνατή η δημιουργία του έργου ως {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Δεν αποθηκεύτηκε ως {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."
 
@@ -1929,3 +1938,6 @@ msgstr "Δεν έγινε εξαγωγή σε {path}: το έργο έκλεισ
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε. Αν κάνετε έξοδο τώρα, μπορεί να μείνει αναμμένο και η συσκευή να πάρει την επόμενη ατομική διεύθυνση που θα εκχωρηθεί."
+
+msgid "Problems at the Last Exit"
+msgstr "Προβλήματα κατά τον Τελευταίο Τερματισμό"

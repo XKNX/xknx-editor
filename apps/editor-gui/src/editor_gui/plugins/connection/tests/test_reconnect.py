@@ -197,13 +197,15 @@ async def test_an_outage_after_a_forced_reconnect_has_its_own_grace(
     monkeypatch.setattr(plugin_module, "time", SimpleNamespace(monotonic=lambda: now))
     monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0.01)
     # No search of the network, whatever fails.
-    monkeypatch.setattr(ConnectionPlugin, "_scan_async", MagicMock(side_effect=OSError))
+    monkeypatch.setattr(ConnectionPlugin, "scan", MagicMock(side_effect=OSError))
     server = await _tunnelling_server()
     port = server.port
     plugin = _connectable_plugin()
     connection = plugin._api.connection = ConnectionService()
     connection.set_logger(MagicMock())
     plugin._controller_ip = f"127.0.0.1:{port}"
+    # Each check asks the interface first; one that is gone would be waited for.
+    monkeypatch.setattr(plugin, "_gateway_description", AsyncMock(return_value=None))
     plugin._watching_lost = False
     loop = asyncio.get_running_loop()
     watchdogs: list[Future[None]] = []

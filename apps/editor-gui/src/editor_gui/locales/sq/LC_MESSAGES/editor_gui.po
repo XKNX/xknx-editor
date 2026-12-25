@@ -1212,6 +1212,12 @@ msgstr "Lidhja u shkëput. Po rilidhet…"
 msgid "Access denied. Please sign in again."
 msgstr "Qasja u refuzua. Ju lutemi hyni përsëri."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Shfletuesi nuk e shfaq më editorin. Ringarkoni faqen nëse ai nuk rikthehet vetvetiu."
+
+msgid "Reload Page"
+msgstr "Ringarko faqen"
+
 msgid "Upload from This Computer…"
 msgstr "Ngarko nga ky kompjuter…"
 
@@ -1919,6 +1925,9 @@ msgstr "Projekti ruhet automatikisht me çdo ndryshim"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekti nuk mund të ruhej si {path}: {error}. Ai është ende i hapur aty ku ishte."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Projekti nuk mund të krijohej si {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nuk u ruajt si {path}: ndërkohë projekti u mbyll ose u hap një tjetër."
 
@@ -1929,3 +1938,6 @@ msgstr "Nuk u eksportua te {path}: ndërkohë projekti u mbyll ose u hap një tj
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse dilni tani, ai mund të mbetet i ndezur dhe pajisja mund të marrë adresën tjetër individuale që caktohet."
+
+msgid "Problems at the Last Exit"
+msgstr "Probleme në mbylljen e fundit"

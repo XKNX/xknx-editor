@@ -489,7 +489,8 @@ class TestIdenticalInterfaces:
         other.unplugged.set()
         own.unplugged.set()
         await until(lambda: own.handles == 0)
-        await asyncio.sleep(0.1)
+        # listed once without the other one
+        await until(lambda: not tunnel._other_paths)
         fake_hid.interfaces.pop(b"port-2")
         fake_hid.enumeration = fake_hid.enumeration[:1]
         _replug(fake_hid, b"port-1", b"port-2")

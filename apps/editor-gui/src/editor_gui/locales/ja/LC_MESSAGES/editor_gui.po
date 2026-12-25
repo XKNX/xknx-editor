@@ -1208,6 +1208,12 @@ msgstr "接続が切断されました。再接続中…"
 msgid "Access denied. Please sign in again."
 msgstr "アクセスが拒否されました。もう一度サインインしてください。"
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "ブラウザーがエディターを表示しなくなりました。自動的に元に戻らない場合は、ページを再読み込みしてください。"
+
+msgid "Reload Page"
+msgstr "ページを再読み込み"
+
 msgid "Upload from This Computer…"
 msgstr "このコンピューターからアップロード…"
 
@@ -1896,6 +1902,9 @@ msgstr "プロジェクトは変更のたびに自動的に保存されます"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "プロジェクトを {path} として保存できませんでした: {error}。プロジェクトは元の場所で開いたままです。"
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "プロジェクトを {path} として作成できませんでした: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} として保存しませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
 
@@ -1906,3 +1915,6 @@ msgstr "{path} にエクスポートしませんでした: その間にプロジ
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} はプログラミング LED の消灯を確認しませんでした。今終了すると点灯したままになり、次に割り当てる個別アドレスをこのデバイスが受け取る可能性があります。"
+
+msgid "Problems at the Last Exit"
+msgstr "前回の終了時の問題"

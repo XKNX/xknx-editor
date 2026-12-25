@@ -1,0 +1,1193 @@
+import contextlib
+import datetime
+import hashlib
+import os
+import platform
+import re
+import secrets
+import shutil
+import subprocess
+import threading
+from collections.abc import (
+    Callable,
+    Collection,
+)
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from editor_gui import exit_notes
+from editor_gui.concurrency import (
+    io_guarded,
+)
+from editor_gui.dali_lamps import LampNumbers
+from editor_gui.file_names import with_ending
+from editor_gui.plugins.project.local_copy import (
+    Choice,
+    LocalCopy,
+    OpenProblem,
+    WriteBack,
+    copy_atomic,
+    is_damaged,
+)
+from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.history_labels import (
+    _History,
+)
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    _ProductSecurity,
+)
+from editor_gui.plugins.project.strings import S
+from editor_gui.settings import config_dir
+from editor_gui.strings import S as APP_S
+from xknxeditor.prod.application import unload_idle_applications
+from xknxeditor.prod.errors import ImportCancelled, check_cancelled
+from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
+from xknxeditor.proj import ProjectService as _ProjectService
+from xknxeditor.proj import (
+    ProjectStorageError,
+    WriteProblem,
+    ensure_sqlite_writable,
+)
+from xknxeditor.proj import import_ga_export as _import_ga_export
+from xknxeditor.proj import is_ga_export as _is_ga_export
+from xknxeditor.proj import write_ga_export as _write_ga_export
+from xknxeditor.proj.core.addressing import (
+    GroupAddressStyle,
+)
+from xknxeditor.proj.core.export_inputs import (
+    ExportCacheRows,
+)
+from xknxeditor.proj.core.ga_export import GaCsvExport, NewGaProject
+from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
+from xknxeditor.proj.core.project_secrets import check_project_password
+
+if TYPE_CHECKING:
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+
+__all__ = [
+    "_UNTITLED_NAME",
+    "ProjectFileMixin",
+    "_keep_file",
+    "_keep_source",
+    "_same_file",
+    "_with_save_as",
+    "_write_error_text",
+]
+
+
+# The file of a project not saved under a name yet (see ProjectService.new_untitled).
+_UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
+
+
+def _same_file(a: Path, b: Path) -> bool:
+    """Whether ``a`` and ``b`` name the same file (also in another spelling or case)."""
+    try:
+        return os.path.samefile(a, b)
+    except OSError:
+        return a.resolve(strict=False) == b.resolve(strict=False)
+
+
+def _keep_source(source: Path, dest: Path) -> None:
+    """Refuse to import ``source`` into a project that would take its place."""
+    if _same_file(source, dest):
+        raise ProjectStorageError(
+            "The new project would replace the file it is imported from. Choose another name."
+        )
+
+
+def _keep_file(path: Path, kept: Path) -> None:
+    """Give the file ``path`` the second name ``kept``, so it stays when another file takes its
+    place; a copy where the drive has no such names."""
+    if not path.is_symlink():
+        try:
+            os.link(path, kept)
+            return
+        except OSError:
+            pass
+    shutil.copy2(path, kept, follow_symlinks=False)
+
+
+def _with_save_as(text: str, path: Path | str) -> str:
+    """``text`` with the project file ``path`` and the menu command that saves the project
+    somewhere else."""
+    return text.format(path=path, save_as=f'"{APP_S.MENU_FILE} > {APP_S.MENU_SAVE_AS}"')
+
+
+def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
+    """Why a change was not written to the project file ``path``, and what helps."""
+    text = {
+        WriteProblem.MOVED: S.WRITE_ERROR_MOVED,
+        WriteProblem.READ_ONLY: S.WRITE_ERROR_READ_ONLY,
+        WriteProblem.FULL: S.WRITE_ERROR_FULL,
+        WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
+        WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+        WriteProblem.UNREACHABLE: S.PROJECT_UNREACHABLE,
+        WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
+        WriteProblem.KEY_NOT_STORED: S.WRITE_ERROR_KEY_NOT_STORED,
+    }[problem]
+    return _with_save_as(text, path)
+
+
+class ProjectFileMixin(Declared):
+    def is_open_at(self, path: Path) -> bool:
+        """Whether ``path`` is the file of the open project (or its local copy)."""
+        return any(
+            own is not None and _same_file(path, own)
+            for own in (self._path, self._working_path)
+        )
+
+    def copy_to(self, dest: Path) -> None:
+        """Write the open project as it is now to the new file ``dest``, also when its own file is
+        not in its place any more (raises ``sqlite3.Error`` when that fails). Called where the
+        project may be read."""
+        if self._pid is None:
+            raise ValueError("no project is open")
+        with self._io_lock:
+            self._svc.copy_to(self._pid, dest)
+
+    def _named_file(self, working: Path) -> Path | str:
+        """The open project's file ``working`` as a message names it: a local copy by the project
+        file it belongs to, as the user does not know its own name."""
+        home = self.mirror_home
+        return working if home is None else S.LOCAL_COPY_OF.format(path=home)
+
+    def unwritable_notice(self, path: Path) -> str | None:
+        """What to tell the user when the folder of the project file ``path`` cannot be written,
+        so changes stay in the local copy. ``None`` when a plain file can be written there, as on
+        a drive that only SQLite cannot use."""
+        probe = path.with_name(f".xknx-writeprobe-{secrets.token_hex(8)}.tmp")
+        try:
+            probe.write_bytes(b"x")
+        except OSError:
+            return _with_save_as(S.LOCAL_COPY_STAYS, path.parent)
+        finally:
+            with contextlib.suppress(OSError):
+                probe.unlink(missing_ok=True)
+        return None
+
+    def location_needs_local_copy(self, path: Path) -> bool:
+        """Whether ``path`` is a location SQLite can't run on (network share) and would be mirrored.
+
+        The GUI calls this before open/import to ask the user for consent; the mirroring itself
+        happens inside open/import."""
+        return self._needs_mirror(self.opened_file(path))
+
+    def is_on_network_drive(self, path: Path) -> bool:
+        """Whether ``path`` is on a network drive, as far as the system tells."""
+        return self._is_network_fs(path)
+
+    def opened_file(self, path: Path) -> Path:
+        """The project file :meth:`open` takes for ``path``: the file itself, also without the
+        extension, as earlier versions saved a name with a dot. Else the one with ``.xknx`` added,
+        if there is one (or a local copy of it)."""
+        named = with_ending(path, ".xknx")
+        for file in (path, named):
+            if file.is_file():
+                return file
+        for file in (path, named):
+            if self._mirror_path(file).is_file():
+                return file
+        return path if path.suffix else named
+
+    def can_open(self, path: Path) -> bool:
+        """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
+        it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
+        home = self.opened_file(path)
+        return home.is_file() or self._mirror_path(home).exists()
+
+    def why_not_opened(self, path: Path) -> OpenProblem:
+        """Why opening ``path`` failed, looked up afterwards. For a project on a network drive it
+        is the local copy that was opened, so SQLite never reads the file on the drive here."""
+        home = self.opened_file(path)
+        opened = self._working_for(home)
+        if opened != home and opened.is_file():
+            return "damaged copy" if is_damaged(opened) else "other"
+        if not home.is_file():
+            return "missing"
+        return "damaged" if opened == home and is_damaged(home) else "other"
+
+    # Filesystem types that cannot host a reliable live SQLite db (locking is unreliable → hangs or
+    # corruption), even when a quick write probe happens to succeed.
+    _NETWORK_FS = frozenset(
+        {
+            "smbfs",
+            "cifs",
+            "smb3",
+            "nfs",
+            "nfs4",
+            "afpfs",
+            "webdav",
+            "fusefs.sshfs",
+            "osxfuse",
+            "macfuse",
+            "ftp",
+            # Linux reports a FUSE mount as "fuse." and the name the program gives. "fuse" and
+            # "fuseblk" alone are left out, because local drives such as NTFS use them too.
+            "fuse.sshfs",
+            "fuse.rclone",
+            "fuse.glusterfs",
+            "fuse.curlftpfs",
+            "fuse.s3fs",
+            "fuse.gvfsd-fuse",  # shares opened in the file manager of GNOME
+            "fuse.kio-fuse",  # and of KDE
+        }
+    )
+
+    def _needs_mirror(self, home: Path) -> bool:
+        """True when ``home`` can't host a live SQLite db → work on a local mirror.
+
+        Two independent signals, OR-ed: (1) the location is a network filesystem (SMB/NFS/…), which
+        is unreliable for SQLite even when a write probe passes — this is the important one, because
+        some SMB mounts accept the probe's create+write but then HANG on real locking; (2) the write
+        probe itself fails (read-only dir, or a mount that rejects writes outright)."""
+        net = self._is_network_fs(home)
+        probe_fail = False
+        if not net:
+            try:
+                ensure_sqlite_writable(home)
+            except ProjectStorageError:
+                probe_fail = True
+        result = net or probe_fail
+        log = getattr(self, "_log", None)
+        if log is not None:
+            log.debug(
+                "mirror decision",
+                home=str(home),
+                network_fs=net,
+                probe_failed=probe_fail,
+                needs_mirror=result,
+            )
+        return result
+
+    @classmethod
+    def _is_network_fs(cls, home: Path) -> bool:
+        """Whether ``home`` lives on a network filesystem. Best-effort per OS; on any error returns
+        False (falls back to the write probe)."""
+        try:
+            target = home if home.exists() else home.parent
+            target = target.resolve(strict=False)
+        except OSError:
+            return False
+        system = platform.system()
+        try:
+            if system == "Windows":
+                return cls._is_network_fs_windows(target)
+            if system == "Darwin":
+                return cls._is_network_fs_darwin(target)
+            return cls._is_network_fs_linux(target)
+        except Exception:
+            return False  # detection is best-effort; the write probe is the fallback
+
+    @staticmethod
+    def _is_network_fs_windows(target: Path) -> bool:
+        import ctypes
+
+        if str(target).startswith("\\\\"):  # UNC path (\\server\share)
+            return True
+        drive = os.path.splitdrive(str(target))[0]
+        if not drive:
+            return False
+        DRIVE_REMOTE = 4
+        return ctypes.windll.kernel32.GetDriveTypeW(f"{drive}\\") == DRIVE_REMOTE  # type: ignore[attr-defined]
+
+    @classmethod
+    def _is_network_fs_darwin(cls, target: Path) -> bool:
+        # Parse `mount`: lines look like "//user@host/share on /Volumes/backup (smbfs, nodev, ...)".
+        out = subprocess.run(
+            ["/sbin/mount"], capture_output=True, text=True, timeout=5
+        ).stdout
+        best_mp = ""
+        best_type = ""
+        s = str(target)
+        for line in out.splitlines():
+            if " on " not in line or "(" not in line:
+                continue
+            mp = line.split(" on ", 1)[1].rsplit(" (", 1)[0]
+            fstype = line.rsplit("(", 1)[1].split(",", 1)[0].strip()
+            if (s == mp or s.startswith(mp.rstrip("/") + "/")) and len(mp) >= len(
+                best_mp
+            ):
+                best_mp, best_type = mp, fstype
+        return best_type in cls._NETWORK_FS
+
+    @classmethod
+    def _is_network_fs_linux(cls, target: Path) -> bool:
+        # /proc/self/mountinfo: fstype is after " - "; mountpoint is field 5 (0-based 4).
+        # The kernel writes a space, tab, line feed and backslash in it as \040, \011, \012, \134.
+        best_mp = ""
+        best_type = ""
+        s = str(target)
+        with open("/proc/self/mountinfo", encoding="utf-8") as f:
+            for line in f:
+                left, _, right = line.partition(" - ")
+                fields = left.split()
+                if len(fields) < 5 or not right:
+                    continue
+                mp = re.sub(
+                    r"\\([0-7]{3})", lambda code: chr(int(code[1], 8)), fields[4]
+                )
+                fstype = right.split(maxsplit=1)[0]
+                if (s == mp or s.startswith(mp.rstrip("/") + "/")) and len(mp) >= len(
+                    best_mp
+                ):
+                    best_mp, best_type = mp, fstype
+        return best_type in cls._NETWORK_FS
+
+    @staticmethod
+    def _mirror_dir() -> Path:
+        d = config_dir() / "mirrors"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def _mirror_path(self, home: Path) -> Path:
+        """Deterministic local mirror path for a network ``home`` (full resolved path → no collision
+        between same-named files on different shares)."""
+        key = hashlib.sha1(str(home.resolve(strict=False)).encode("utf-8")).hexdigest()
+        return self._mirror_dir() / f"{key}.xknx"
+
+    _copy_atomic = staticmethod(copy_atomic)
+
+    def _local_copy(self, home: Path, working: Path) -> LocalCopy:
+        return LocalCopy(home, working, self._is_network_fs)
+
+    def _working_for(self, path: Path) -> Path:
+        """The file to open for the project at ``path``: a local copy when ``path`` needs one, and
+        also when an earlier one is all there is or has changes that were never written back."""
+        mirror = self._mirror_path(path)
+        if self._needs_mirror(path) or (
+            mirror.is_file()
+            and (not path.exists() or self._local_copy(path, mirror).unwritten)
+        ):
+            return mirror
+        return path
+
+    def _as_opened(self, path: Path) -> Path:
+        """``path``, or the path of the open project when both name its file on a network drive:
+        its local copy is found by the spelling of the path."""
+        if (
+            self.mirroring_active
+            and self._path is not None
+            and _same_file(path, self._path)
+        ):
+            return self._path
+        return path
+
+    def _make_room(self, home: Path) -> None:
+        """Another project is about to take the place of the one at ``home``: an earlier local copy
+        of it must not shadow the new one."""
+        mirror = self._mirror_path(home)
+        if mirror != self._working_path and (
+            mirror.is_file() or self._needs_mirror(home)
+        ):
+            self._notice_kept(self._local_copy(home, mirror).release())
+
+    def _notice_kept(self, kept: Path | None, damaged_of: Path | None = None) -> None:
+        """Tell where the version of the project not opened is ``kept``. ``damaged_of``: it is the
+        damaged local copy of that file."""
+        if kept is not None and damaged_of is not None:
+            self._log.warning(
+                "the local copy is damaged: opened the file on the network drive",
+                home=str(damaged_of),
+                kept=str(kept),
+                shown=True,
+            )
+            self._notices.append(
+                ("warning", S.LOCAL_COPY_DAMAGED.format(home=damaged_of, path=kept))
+            )
+        elif kept is not None:
+            self._log.info("kept the other version of the project", path=str(kept))
+            self._notices.append(("warning", S.LOCAL_COPY_KEPT.format(path=kept)))
+
+    @property
+    def notices(self) -> list[tuple[str, str]]:
+        """The messages about local copies not shown yet, as (level, text)."""
+        return list(self._notices)
+
+    def take_notices(self) -> list[tuple[str, str]]:
+        """The messages since the last call, as (level, text): about local copies, about group
+        addresses edits put in the clear, and about devices whose security tables are too small
+        after an edit."""
+        taken = self.notices
+        del self._notices[: len(taken)]
+        for text in (self._unsecured_notice(), self._outgrown_notice()):
+            if text is not None:
+                taken.append(("warning", text))
+        return taken
+
+    def _write_back(self, home: Path, working: Path) -> WriteBack:
+        """Write the local copy of a closed project back to ``home``, if it changed and ``home`` is
+        still the file it came from. The copy stays, so nothing is lost otherwise."""
+        try:
+            result = self._local_copy(home, working).write_back()
+        except OSError as e:
+            error = f"{type(e).__name__}: {e}"
+            self._log.error(
+                "could not write the project back to its network location; your changes are "
+                "kept in the local copy",
+                home=str(home),
+                working=str(working),
+                error=error,
+                shown=True,
+            )
+            self._notices.append(
+                ("error", S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e))
+            )
+            self.last_write_back_error = str(e)
+            return "failed"
+        if result == "conflict":
+            self._log.error(
+                "the project was not written back: the file changed meanwhile",
+                home=str(home),
+                working=str(working),
+                shown=True,
+            )
+            self._notices.append(("error", S.LOCAL_COPY_CONFLICT.format(home=home)))
+        else:
+            self._log.info("local copy of the project", home=str(home), result=result)
+            exit_notes.settled(home, backup=False)
+        return result
+
+    def _store_open_edits(self) -> None:
+        """Before the project is closed or copied: listeners of ``storing`` store what the user is
+        still typing. A failure is logged and does not keep the project open."""
+        try:
+            self._emit("storing")
+        except Exception as e:
+            self._log.error(
+                "could not store the text being edited",
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    def _teardown_current(self, *, write_back: bool = True) -> None:
+        """End the active project: close the engine, then (if mirroring) write the local working
+        file back to the network home (see :meth:`_write_back`; not when it is replaced right
+        after or could not be opened, ``write_back`` False). The single place project teardown
+        happens, so every switch (open/new/import) and app exit writes the mirror back.
+
+        Listeners hear ``storing`` first (see :meth:`_store_open_edits`), ``closing`` while the
+        project is still open and ``closed`` (with the working file, complete and no longer
+        written to) once it is closed."""
+        if self._pid is None:
+            return
+        working, home = self._working_path, self._path
+        self._log.debug(
+            "teardown: closing project",
+            home=str(home) if home else None,
+            working=str(working) if working else None,
+            mirroring=working is not None and home is not None and working != home,
+        )
+        self._store_open_edits()
+        self._finish_product_data()
+        self._store_calculated(refresh=False)
+        self._emit("closing")
+        self._svc.close(self._pid)
+        if working is not None:
+            self._emit("closed", working)
+        self.last_write_back = None
+        self.last_write_back_error = ""
+        if write_back and working is not None and home is not None and working != home:
+            self.last_write_back = self._write_back(home, working)
+        self._dali_reports.clear()
+        self.dali_lamps = LampNumbers()
+        self._pid = None
+        self._path = None
+        self._working_path = None
+        self._read_only = False
+        self._told_unwritable = False
+        self._generation += 1
+        self._download_generation = self._generation
+        self._mdt_firmware_reads.clear()
+        self._reset()
+        # The project's applications and devices are no longer used. The applications first: the
+        # collection of the cycles left then does not have to look at them.
+        unload_idle_applications()
+        release_long_lived()
+
+    @staticmethod
+    def _remove_project_file(path: Path) -> None:
+        """Delete a project's SQLite file and its DELETE-mode ``-journal`` sidecar, so a fresh create
+        never seeds into a leftover database (a stale sidecar over a new db also corrupts it)."""
+        path.unlink(missing_ok=True)
+        Path(f"{path}-journal").unlink(missing_ok=True)
+
+    def new(
+        self,
+        path: Path,
+        *,
+        name: str | None = None,
+        group_address_style: GroupAddressStyle = GroupAddressStyle.THREE_LEVEL,
+        building_name: str | None = None,
+    ) -> None:
+        """Create a new project at ``path`` and open it; without ``name`` it is called "New
+        project" in the UI language, without ``building_name`` its building is named after the
+        file. A file at ``path`` is replaced. When the new one cannot be written or put in its
+        place, that file stays as it was and the project open before is open again."""
+        name = name or S.PROJECT_DEFAULT_NAME
+        path = self._as_opened(with_ending(path, ".xknx"))
+        with self._io_lock:
+            working = self._mirror_path(path) if self._needs_mirror(path) else path
+            # Written beside the destination first, as an import: a failure leaves the file there
+            # and the open project as they were.
+            tmp = working.with_name(f"{working.name}.new-{os.getpid()}.tmp")
+            self._remove_project_file(tmp)
+            try:
+                # Not with the service of the open project, whose id the new one could have.
+                creator = _ProjectService()
+                creator.close(
+                    creator.create(
+                        tmp,
+                        name=name,
+                        group_address_style=group_address_style,
+                        # Not left to create(), which would take the name of ``tmp``.
+                        building_name=path.stem
+                        if building_name is None
+                        else building_name,
+                    )
+                )
+                self._place_import(tmp, working, path, None)
+            finally:
+                self._remove_project_file(tmp)
+        self._log.info("project created", path=str(path))
+
+    @staticmethod
+    def _untitled_dir() -> Path:
+        return config_dir() / "untitled"
+
+    @property
+    def is_untitled(self) -> bool:
+        """Whether the open project is one of :meth:`new_untitled`, not saved under a name yet."""
+        return (
+            self._path is not None
+            # Not one the user saved in this folder.
+            and _UNTITLED_NAME.fullmatch(self._path.name) is not None
+            and _same_file(self._path.parent, self._untitled_dir())
+        )
+
+    def new_untitled(self) -> Path:
+        """Create and open a project the user has not named yet; returns its file. It lies in the
+        app's data folder, which no system cleans up like the temporary one; the time in its name
+        tells several apart."""
+        folder = self._untitled_dir()
+        folder.mkdir(parents=True, exist_ok=True)
+        stem = f"untitled-{datetime.datetime.now():%Y-%m-%d-%H%M%S}"
+        path, number = folder / f"{stem}.xknx", 1
+        while True:
+            try:
+                # Taken at once, so two editors never use the same file.
+                path.touch(exist_ok=False)
+                break
+            except FileExistsError:
+                number += 1
+                path = folder / f"{stem}-{number}.xknx"
+        self.new(path, building_name=S.PROJECT_DEFAULT_NAME)
+        return path
+
+    def save_as(self, new_path: Path) -> Path | None:
+        """Save the open project to ``new_path`` and continue there ("Save as").
+
+        The project persists to its .xknx file continuously (event-sourced), so this snapshots the
+        current file to the chosen location and re-opens it there — how an untitled project
+        (:meth:`new_untitled`) gets a real, user-chosen home. It works also when the project's own
+        file was moved or deleted meanwhile. Returns the final path (``.xknx`` suffix ensured), or
+        ``None`` when no project is open. When the new file cannot be written, the project stays
+        open where it is."""
+        if self._pid is None or self._working_path is None:
+            return None
+        new_path = with_ending(new_path, ".xknx")
+        password = self.project_password
+        home = self._path
+        if home is not None and _same_file(new_path, home) and self.file_in_place:
+            # Its own file: already saved, as every change is.
+            return new_path
+        with self._io_lock:
+            # What is stored when a project closes belongs in the copy too.
+            self._store_open_edits()
+            self._finish_product_data()
+            self._store_calculated(refresh=False)
+            working = (
+                self._mirror_path(new_path)
+                if self._needs_mirror(new_path)
+                else new_path
+            )
+            self._make_room(new_path)
+            # The new file is complete before the project closes. Written beside the destination
+            # first, so a failed copy leaves a file there as it was; then it replaces any stale
+            # destination db/mirror (a leftover mirror for this home must not shadow the
+            # just-saved data).
+            tmp = working.with_name(f"{working.name}.save-as-{os.getpid()}.tmp")
+            tmp.unlink(missing_ok=True)
+            try:
+                self._svc.copy_to(self._pid, tmp)
+                if working != new_path:
+                    # Also where the user wants it, at once: a folder that cannot be written
+                    # at all looks like a network location too.
+                    self._copy_atomic(tmp, new_path)
+                os.replace(tmp, working)
+            finally:
+                tmp.unlink(missing_ok=True)
+            Path(f"{working}-journal").unlink(missing_ok=True)
+            # Save As continues the session: the same project with the same IDs.
+            session = self._download_generation
+            navigation = self._navigation
+            selection = (
+                self._selected_node_id,
+                self._selected_node_ids,
+                self._selected_space_id,
+                self._selected_element,
+                self._comment_target,
+            )
+            old = self.mirror_home
+            self._saved_session = session
+            try:
+                if old and self._told_unwritable and self.unwritable_notice(old):
+                    # The user knows that the old file stays as it is. The new one has the changes.
+                    self._teardown_current(write_back=False)
+                self.open(new_path, password, placed=True)
+                self._download_generation = session
+                self._navigation = navigation
+                (
+                    self._selected_node_id,
+                    self._selected_node_ids,
+                    self._selected_space_id,
+                    self._selected_element,
+                    self._comment_target,
+                ) = selection
+            finally:
+                self._saved_session = None
+        self._log.info("project saved as", path=str(new_path))
+        return new_path
+
+    def open(
+        self,
+        path: Path,
+        password: str | None = None,
+        *,
+        on_conflict: Choice | None = None,
+        placed: bool = False,
+    ) -> None:
+        """Open the project at ``path``; a password-protected one needs its ``password`` (raises
+        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept). It is
+        kept too when the file is missing (``FileNotFoundError``).
+
+        For a project on a network drive, the newer one of the file there and its local copy is
+        opened. When both changed, ``on_conflict`` names the one to open, and the other is kept as
+        a file of its own; without it, ``LocalCopyConflict`` is raised, with the open project
+        kept. A damaged local copy is kept as a file of its own too, and the file on the drive
+        opened, when that is intact and has not changed. "network" opens the file on the drive also
+        when only the copy changed. ``placed``: this editor has just put the project there, so its
+        version is the one to open, and its file may not be on the drive before the project is
+        closed."""
+        if placed:
+            on_conflict = "local"
+        # Hold the shared lock for the whole open (incl. the device-view build) so per-frame UI reads
+        # on other threads bail to empty placeholders instead of racing it — lets a background open
+        # run behind a progress spinner. Re-entrant, so our own nested reads still work.
+        path = self.opened_file(path)
+        self._log.debug("project open requested", path=str(path))
+        with self._io_lock:
+            self._log.debug("opening project", path=str(path))
+            # Tear down (and write back) the previous project BEFORE opening the new one. Two
+            # different files can carry the same project-id (P-XXXX); the core keys engines by id,
+            # so opening-before-closing could collide and then close the just-opened project. The
+            # trade-off — a corrupt target leaves nothing open — is acceptable for this fallback.
+            # A missing one is found before that.
+            path = self._as_opened(path)
+            working = self._working_for(path)
+            copy = self._local_copy(path, working) if working != path else None
+            incoming = copy.fetch(on_conflict) if copy is not None else None
+            try:
+                replaces = incoming is not None and incoming.replaces
+                opened = incoming.file if incoming is not None and replaces else working
+                # Check the file and the password before closing the current project, so a mistyped
+                # path or a wrong password keeps it.
+                if not opened.is_file():
+                    raise FileNotFoundError(f"{path} is missing")
+                check_project_password(opened, password)
+                if copy is not None and incoming is not None and not replaces:
+                    self._notice_kept(copy.settle(incoming))
+                self._teardown_current(
+                    write_back=not (replaces and working == self._working_path)
+                )
+                if copy is not None and incoming is not None and replaces:
+                    self._log.info(
+                        "taking the file on the network drive",
+                        home=str(path),
+                        working=str(working),
+                    )
+                    self._notice_kept(
+                        copy.settle(incoming), path if incoming.damaged else None
+                    )
+            finally:
+                if incoming is not None:
+                    incoming.file.unlink(missing_ok=True)
+            named = str(path)
+            if incoming is not None and not replaces:
+                # The file on the drive may be intact.
+                named += " (the editor's local copy of it)"
+            with gc_paused():
+                new_pid = self._svc.open(working, password, copy_of=named)
+                self._pid = new_pid
+                self._generation += 1
+                self._download_generation = self._generation
+                self._path = path
+                self._working_path = working
+                self._read_only = not os.access(working, os.W_OK)
+                self._reset()
+                self._svc.set_security_context(new_pid, _ProductSecurity(self))
+                self._opened_history = self._read_history()
+                if self.mirroring_active:
+                    self._log.info(
+                        "network location: working on a local copy",
+                        home=str(path),
+                        working=str(working),
+                    )
+                self._import_product_data()
+                self._repair_bus_interfaces()
+                self._sync_product_data()
+                self._note_loaded_filter_tables()
+                self._log.info(
+                    "project opened",
+                    path=str(path),
+                    devices=len(self.devices),
+                    group_range_roots=len(self.get_group_range_tree()),
+                )
+                # Only now, as damage further inside the file is found up to here.
+                if copy is not None and copy.home_missing and not placed:
+                    self._notices.append(
+                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
+                    )
+                elif copy is not None and (notice := self.unwritable_notice(path)):
+                    self._notices.append(("warning", notice))
+                    self._told_unwritable = True
+
+    def open_model_snapshot(
+        self, path: Path, password: str | None, calculated_devices: frozenset[int]
+    ) -> None:
+        """Open a private database copy for reading a project model on its owning thread."""
+        self._model_snapshot = True
+        self._pid = self._svc.open(path, password)
+        self._path = self._working_path = path
+        self._reset()
+        self._calculated_anew.update(calculated_devices)
+        self._svc.set_security_context(self._pid, _ProductSecurity(self))
+
+    def close_model_snapshot(self) -> None:
+        """Close the copy without export, backup or product synchronization hooks."""
+        if self._pid is not None:
+            self._svc.close(self._pid)
+            self._pid = None
+            applications = list(self._app_cache.values())
+            self._reset()
+            # Only those of the copy: the open project still uses its own.
+            for app in applications:
+                app.discard()
+
+    @property
+    def model_catalog_stamp(self) -> tuple[int, str]:
+        return self._catalog.generation, self._catalog.product_languages()
+
+    @io_guarded(lambda: None)
+    def capture_model_snapshot(self) -> "ProjectModelSnapshot | None":
+        """Capture the committed project to copy on a worker, without resolving devices."""
+        from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+
+        if self._working_path is None or self.loading:
+            return None
+        # A calculation with unstored values must run again on the committed copy.
+        with self._calculated_lock:
+            calculated = frozenset(
+                self._calculated_anew.difference(self._calculated_pending)
+            )
+        return ProjectModelSnapshot(
+            self._working_path,
+            self.project_password,
+            self._catalog.snapshot_catalog(),
+            self._catalog.product_languages(),
+            calculated,
+        )
+
+    def model_export_cache(self) -> ExportCacheRows:
+        return (
+            self._svc.device_export_input_snapshots(self._pid)
+            if self._pid is not None
+            else {}
+        )
+
+    @io_guarded(lambda: None)
+    def store_model_export_cache(self, rows: ExportCacheRows) -> None:
+        """Keep cache results of a build whose project revision and catalog still match."""
+        if self._pid is not None:
+            try:
+                self._svc.store_device_export_input_snapshots(self._pid, rows)
+            except Exception as exc:
+                self._log.debug("export inputs not cached", error=str(exc))
+
+    def prepare_views(self) -> None:
+        """Read what the views show right after a project opened, on the worker that opened it
+        (behind its progress dialog): the first frame then finds it in the caches instead of
+        reading it while the app does not respond."""
+        if self._pid is None:
+            return
+        with self._io_lock:
+            _ = self.group_addresses
+            _ = self.group_address_style
+            self.device_links()
+            self.device_lines()
+            self.has_project_log()
+            self.get_project_metadata()
+            for device in self.devices:
+                self.get_device_info(device.node_id)
+
+    def import_knxproj(
+        self,
+        source: Path,
+        dest: Path,
+        *,
+        password: str | None = None,
+        project_password: str | None = None,
+        cancel: threading.Event | None = None,
+        committing: Callable[[], None] | None = None,
+    ) -> None:
+        """Import a ``.knxproj`` into a new project at ``dest`` and open it.
+
+        Setting ``cancel`` stops the import with ``ImportCancelled`` up to the moment the new
+        project replaces ``dest``, leaving the open project and ``dest`` unchanged (the catalog keeps
+        the embedded product data only when its import had already finished); ``committing`` is
+        called right before that moment (from then on it runs to the end).
+
+        A ``.knxproj`` bundles the (unencrypted) manufacturer/application data for the products it
+        uses, so we also ingest it into the catalog — without it the device view cannot resolve the
+        applications and would skip every imported device.
+
+        The parse-and-write goes into a sibling temp file the live service never references, so the
+        whole schema build/DDL happens off to the side; only once it is complete do we close any
+        engine on ``dest``, atomically ``os.replace`` the temp into place, and open it. This is what
+        keeps a re-import safe: we never rewrite the file under an open SQLite connection, and the UI
+        keeps reading the previous project (stable, no schema mutation) until the swap."""
+        dest = with_ending(dest, ".xknx")
+        dest = self._as_opened(dest)
+        _keep_source(source, dest)
+        self._log.debug(
+            "knxproj import requested",
+            source=str(source),
+            dest=str(dest),
+            encrypted=password is not None,
+        )
+        # When ``dest`` is a network share, SQLite can't run there, so import into a local mirror and
+        # write it back to ``dest`` on close (see open/_teardown_current). ``ensure_sqlite_writable``
+        # still guards via make_engine if even the local mirror dir were unusable (never, in
+        # practice — it is config_dir()).
+        working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
+        # Hold the shared lock for the whole import so per-frame UI reads on other threads bail to
+        # empty placeholders (see editor_gui.concurrency) instead of racing these writes. This method is
+        # meant to run on a worker thread; the lock is re-entrant, so our own nested reads still work.
+        with self._io_lock:
+            self._log.debug(
+                "importing knxproj",
+                source=str(source),
+                dest=str(dest),
+                encrypted=password is not None,
+            )
+            tmp = working.with_name(f"{working.name}.import-{os.getpid()}.tmp")
+            try:
+                # Parse + write into a sibling temp of the WORKING file (never next to a network
+                # dest). On a wrong password this raises before writing, so the currently-open
+                # project is left untouched.
+                check_cancelled(cancel)
+                # Imported here: the importer pulls in xknxproject, which start-up does not need.
+                from xknxeditor.proj import import_knxproj as _import_knxproj
+
+                # The import creates many objects that stay until its end; the garbage collector
+                # would go through them over and over.
+                with (
+                    self._parsing_products_ahead(source, password, cancel) as products,
+                    gc_paused(),
+                ):
+                    _import_knxproj(
+                        source,
+                        tmp,
+                        password=password,
+                        project_password=project_password,
+                    )
+                    check_cancelled(cancel)
+                    parsed = products()
+                check_cancelled(cancel)
+                self._log.debug(
+                    "knxproj parsed",
+                    source=str(source),
+                    temp=str(tmp),
+                )
+                # Enrich the catalog from the embedded product data only AFTER a successful parse
+                # (the password is validated above), so a wrong password / failed import never
+                # mutates the catalog. Best effort: topology and group addresses load regardless, and
+                # any parser bug on odd product data must not block the project import.
+                unreadable: set[str] = set()
+                try:
+                    added = self._catalog.import_project_products(
+                        source,
+                        cancel=cancel,
+                        progress=self.product_import_progress,
+                        parsed_share=self.product_import_share,
+                        parsed=parsed,
+                        unreadable=unreadable.add,
+                    )
+                    self._log.info("catalog updated from knxproj", added=len(added))
+                except ImportCancelled:
+                    raise
+                except Exception as e:
+                    self._log.warning(
+                        "could not populate catalog from knxproj",
+                        source=str(source),
+                        error=f"{type(e).__name__}: {e}",
+                    )
+                check_cancelled(cancel)
+                if committing is not None:
+                    committing()
+                # The new project is protected with the archive's password, else the one given for it.
+                self._place_import(tmp, working, dest, project_password or password)
+                self._note_unreadable_products(unreadable)
+            finally:
+                # Clean up the temp file if it survived a failure (a successful replace consumed it).
+                Path(tmp).unlink(missing_ok=True)
+            self._note_loaded_filter_tables(imported=True)
+        self._log.info("project imported", source=str(source), path=str(dest))
+
+    def _place_import(
+        self, tmp: Path, working: Path, dest: Path, password: str | None
+    ) -> None:
+        """Put the finished import (or new project) ``tmp`` in the place of ``working``, the file
+        (or local copy) of ``dest``, and open it. When that fails, the file there before is put
+        back and the project open before is opened again."""
+        before, before_password = self._path, self.project_password
+        journal = Path(f"{working}-journal")
+        kept = tmp.with_suffix(".old")
+        kept.unlink(missing_ok=True)
+        # If we are overwriting the working file the live service currently has open, tear it down
+        # first so no engine holds its inode when we replace it (old-inode/new-file +
+        # pooled-connection hazard). A different working file needs no early close: open() tears
+        # down the previous project after the swap.
+        replaces_open = self._working_path is not None and (
+            self._working_path.resolve()
+            # Open from its local copy, which the folder no longer needs.
+            in (working.resolve(), self._mirror_path(dest).resolve())
+        )
+        placed = False
+        generation = self._generation
+        try:
+            if replaces_open:
+                self._teardown_current()
+            generation = self._generation
+            self._make_room(dest)
+            if working.is_file():
+                _keep_file(working, kept)
+            os.replace(tmp, working)
+            placed = True
+            # Move away the journal a crash left for the replaced project, so SQLite can't replay
+            # it into the imported file on open (see _copy_atomic).
+            if journal.exists():
+                os.replace(journal, f"{kept}-journal")
+            self._log.debug("import installed", working=str(working))
+            self.open(dest, password, placed=True)
+        except Exception:
+            if placed:
+                self._undo_import(working, kept, opened=self._generation != generation)
+            else:
+                kept.unlink(missing_ok=True)
+            if before is not None and not self.is_open:
+                self._reopen(before, before_password)
+            raise
+        self._remove_project_file(kept)
+
+    def _undo_import(self, working: Path, kept: Path, *, opened: bool) -> None:
+        """Put the file ``kept`` (None was there without it) back in the place of the import at
+        ``working``, which could not be opened, or was only in part (``opened``)."""
+        try:
+            if opened and self._working_path == working:
+                self.close(write_back=False)
+            Path(f"{working}-journal").unlink(missing_ok=True)
+            if kept.exists():
+                os.replace(kept, working)
+            else:
+                working.unlink(missing_ok=True)
+            kept_journal = Path(f"{kept}-journal")
+            if kept_journal.exists():
+                os.replace(kept_journal, f"{working}-journal")
+        except Exception as e:
+            self._log.error(
+                "could not put back the file the import replaced",
+                path=str(working),
+                kept=str(kept) if kept.exists() else "",
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    def _reopen(self, path: Path, password: str | None) -> None:
+        """Open the project again that was closed for one which could not take its place."""
+        try:
+            self.open(path, password)
+        except Exception as e:
+            self._log.error(
+                "could not open the previous project again",
+                path=str(path),
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    @staticmethod
+    def is_ga_export(path: Path) -> bool:
+        """Whether ``path`` is an ETS group-address export (routed to import_ga_export)."""
+        return _is_ga_export(path)
+
+    def import_ga_export(
+        self,
+        source: Path,
+        dest: Path,
+        *,
+        cancel: threading.Event | None = None,
+        committing: Callable[[], None] | None = None,
+    ) -> NewGaProject:
+        """Import a GA export (XML or CSV) into a new project at ``dest`` and open it. Returns
+        how many addresses were taken over and which were not (see the core).
+
+        A GA export carries only the group-address tree (no devices, topology or product
+        data), so there is no catalog ingest and no password - unlike import_knxproj. The
+        build goes into a sibling temp file and is atomically swapped into place, so the
+        currently-open project keeps reading until the import is complete. ``cancel`` and
+        ``committing`` work as in :meth:`import_knxproj`."""
+        dest = with_ending(dest, ".xknx")
+        dest = self._as_opened(dest)
+        _keep_source(source, dest)
+        working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
+        with self._io_lock:
+            self._log.debug("importing ga export", source=str(source), dest=str(dest))
+            tmp = working.with_name(f"{working.name}.import-{os.getpid()}.tmp")
+            try:
+                # Name the project after the user-chosen dest, not the temp file we build into.
+                check_cancelled(cancel)
+                made = _import_ga_export(
+                    source,
+                    tmp,
+                    project_name=dest.stem,
+                    range_names=self._svc.range_names(),
+                )
+                check_cancelled(cancel)
+                if committing is not None:
+                    committing()
+                self._place_import(tmp, working, dest, None)
+            finally:
+                Path(tmp).unlink(missing_ok=True)
+        self._log.info("ga export imported", source=str(source), path=str(dest))
+        self._log_left_out(source, made.invalid)
+        return made
+
+    def _log_left_out(self, source: Path, invalid: Collection[str]) -> None:
+        """The result dialog names the first addresses left out, the log has all of them."""
+        if invalid:
+            self._log.warning(
+                "group addresses left out, as they are not valid",
+                file=source.name,
+                addresses=", ".join(invalid),
+                shown=True,
+            )
+
+    def export_ga_export(self, dest: Path) -> int:
+        """Write the open project's group-address tree to ``dest`` as a ga-export .xml.
+
+        Reads the working copy (current on disk thanks to the per-change commits), so no
+        save step is needed first. Returns the number of addresses written."""
+        dest = with_ending(dest, ".xml")
+        source = self._working_path
+        if source is None:
+            raise RuntimeError("no project open")
+        with self._io_lock:
+            count = _write_ga_export(source, dest)
+        self._log.info("ga export written", path=str(dest), addresses=count)
+        return count
+
+    def export_ga_csv(
+        self, dest: Path, *, layout: str, separator: str, header: bool
+    ) -> GaCsvExport:
+        """Write the open project's group-address tree to ``dest`` as CSV (see
+        :func:`write_ga_csv`). Returns the number of addresses written, and of the addresses and
+        groups that lost characters."""
+        dest = with_ending(dest, ".csv")
+        source = self._working_path
+        if source is None:
+            raise RuntimeError("no project open")
+        with self._io_lock:
+            written = _write_ga_csv(
+                source, dest, layout=layout, separator=separator, header=header
+            )
+        self._log.info("ga csv written", path=str(dest), addresses=written.addresses)
+        if written.lossy_addresses or written.lossy_groups:
+            # The caller tells the user.
+            self._log.warning(
+                "ga csv: characters outside Windows-1252 became question marks",
+                path=str(dest),
+                addresses=written.lossy_addresses,
+                groups=written.lossy_groups,
+                shown="toast",
+            )
+        return written
+
+    def close(self, *, write_back: bool = True) -> None:
+        """Close the open project. ``write_back`` False: its local copy is not written to the
+        network drive, as after a failed open, where the copy may be damaged."""
+        if self._pid is not None:
+            with self._io_lock:
+                # Teardown writes the local working file back to a network home (if mirroring).
+                self._teardown_current(write_back=write_back)
+                self._opened_history = _History({}, {})
+                self._log.info("project closed")
+
+    def replace_with(self, source: Path, password: str | None) -> None:
+        """Replace the open project by the project file ``source`` (a restored backup) at the
+        same location, and open it: with ``password`` when it is protected (raises
+        ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes). When
+        ``source`` cannot be written there, the project as it was is opened again. The selected
+        device stays selected when it is the same one there."""
+        if self._pid is None or self._path is None or self._working_path is None:
+            raise ValueError("no project is open")
+        check_project_password(source, password)
+        home, working = self._path, self._working_path
+        password_before = self.project_password
+        with self._io_lock:
+            selected = self._selected_node_id
+            identity = self._device_identity(selected)
+            self._teardown_current(write_back=False)
+            try:
+                if working == home:
+                    self._copy_atomic(source, working)
+                else:
+                    self._local_copy(home, working).replace(source)
+            except OSError:
+                self.open(home, password_before, placed=True)
+                self._select_same_device(selected, identity)
+                raise
+            self.open(home, password, placed=True)
+            self._select_same_device(selected, identity)
+        self._log.info("project replaced", path=str(home), source=str(source))
+
+    def _device_identity(self, node_id: int | None) -> tuple[str | None, ...] | None:
+        """What tells, together with its node id, whether a device is the same one in another
+        state of the project: the id of a device whose adding was undone is given again. None
+        without such a device."""
+        device = self.find_device_by_node_id(node_id) if node_id is not None else None
+        if device is None:
+            return None
+        info = self.get_device_info(device.node_id)
+        return (
+            device.individual_address,
+            device.app.id if device.app else None,
+            info.product_ref_id if info is not None else None,
+        )
+
+    def _select_same_device(
+        self, node_id: int | None, identity: tuple[str | None, ...] | None
+    ) -> None:
+        """Select the device ``node_id`` when it still has ``identity`` (see
+        :meth:`_device_identity`)."""
+        if (
+            node_id is not None
+            and identity is not None
+            and self._device_identity(node_id) == identity
+        ):
+            self.selected_device = self.find_device_by_node_id(node_id)

@@ -47,6 +47,7 @@ from editor_gui.plugins.project.program_queue import (
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
+from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -653,10 +654,14 @@ class OperationsService:
             try:
                 self._waiting.popleft()()
             except Exception as error:
-                logger.exception(
-                    "a value from the bus was not stored",
-                    extra={"error": error_text(error)},
-                )
+                not_saved = self._api.not_saved
+                if isinstance(error, ProjectWriteError) and not_saved is not None:
+                    not_saved(error)
+                else:
+                    logger.exception(
+                        "a value from the bus was not stored",
+                        extra={"error": error_text(error)},
+                    )
             finally:
                 lock.release()
 
@@ -943,6 +948,7 @@ class OperationsService:
             device,
             group_communication=bool(item.device_info),
             resolve_application=functools.partial(self._resolve_application, device),
+            coupler=self._api.project.is_coupler(device.node_id),
         )
         if future is not None:
             item.address = device.individual_address or ""

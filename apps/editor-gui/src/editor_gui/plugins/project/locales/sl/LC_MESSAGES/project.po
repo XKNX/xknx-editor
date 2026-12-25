@@ -1041,6 +1041,9 @@ msgstr "Stanje nalaganja tabele povezav"
 msgid "Group Object Table Load State"
 msgstr "Stanje nalaganja tabele komunikacijskih objektov"
 
+msgid "Filter Table Load State"
+msgstr "Stanje nalaganja filtrirne tabele"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Branje tabel ni uspelo: {error}"
 
@@ -2049,8 +2052,11 @@ msgstr "Izpraznitev aplikacijskega programa"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "S tem se izprazni aplikacijski program naprave na naslovu {address}. Naprava ne deluje, dokler njen aplikacijski program ni znova programiran."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "S tem se izprazni aplikacijski program naprave na naslovu {address}, nato se njen fizični naslov ponastavi na 15.15.255; za to je treba pritisniti njeno tipko za programiranje. Naprava ne deluje, dokler ni znova zagnana."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "S tem se izprazni aplikacijski program naprave na naslovu {address}, nato se njen fizični naslov ponastavi na {unloaded}; za to je treba pritisniti njeno tipko za programiranje. Naprava ne deluje, dokler ni znova zagnana."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Ta naprava je spojnik: dokler ni znova programirana, skupinski telegrami med linijami morda ne bodo več prehajali."
 
 msgid "Overwrite Address"
 msgstr "Prepiši naslov"
@@ -6143,6 +6149,9 @@ msgstr "Sprememba ni bila shranjena: projektno datoteko {path} uporablja drug pr
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče pisati. Preverite disk in poskusite znova ali shranite projekt drugam z ukazom {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Projektna datoteka {path} ni dosegljiva. Znova priključite njen pogon in nato znova odprite projekt."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Sprememba ni bila shranjena: drug urejevalnik je spremenil projekt {path}, odkar je bil odprt tukaj. Znova odprite projekt, da nadaljujete z njegovim trenutnim stanjem."
 
@@ -6585,3 +6594,141 @@ msgstr[0] "{count} komunikacijski objekt je bil izpuščen, ker je njegova zasta
 msgstr[1] "{count} komunikacijska objekta sta bila izpuščena, ker je njuna zastavica zaklenjena."
 msgstr[2] "{count} komunikacijski objekti so bili izpuščeni, ker je njihova zastavica zaklenjena."
 msgstr[3] "{count} komunikacijskih objektov je bilo izpuščenih, ker je njihova zastavica zaklenjena."
+
+msgid "Light from Group Objects…"
+msgstr "Luč iz komunikacijskih objektov…"
+
+msgid "Light from Group Objects"
+msgstr "Luč iz komunikacijskih objektov"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Izberite komunikacijske objekte aktuatorja in tipk. Spodaj je prikazano, kaj bo ustvarjeno."
+
+msgid "Add a group for the group addresses first."
+msgstr "Najprej dodajte skupino za skupinske naslove."
+
+msgid "Group for New Addresses"
+msgstr "Skupina za nove naslove"
+
+msgid "Name of the State Address"
+msgstr "Ime naslova za stanje"
+
+msgid "Filter group objects…"
+msgstr "Filtriraj komunikacijske objekte…"
+
+msgid "Chosen Group Objects"
+msgstr "Izbrani komunikacijski objekti"
+
+msgid "No group object is chosen yet."
+msgstr "Izbran še ni noben komunikacijski objekt."
+
+msgid "Used For"
+msgstr "Namen"
+
+msgid "Reason"
+msgstr "Razlog"
+
+msgid "(choose)"
+msgstr "(izberite)"
+
+msgid "New"
+msgstr "Nov"
+
+msgid "Already there"
+msgstr "Že obstaja"
+
+msgid "{address} (new link)"
+msgstr "{address} (nova povezava)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (že povezano)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (odslej pošilja nanj)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Projekt se je spremenil. Preden nadaljujete, preverite, kaj bo ustvarjeno."
+
+msgid "Switching"
+msgstr "Stikanje"
+
+msgid "State"
+msgstr "Stanje"
+
+msgid "Chosen by you"
+msgstr "Vaša izbira"
+
+msgid "Data type of a state"
+msgstr "Podatkovni tip za stanje"
+
+msgid "Receives the command, on an actuator"
+msgstr "Prejema ukaz (aktuator)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Sporoča stanje (aktuator)"
+
+msgid "Sends the command, on a push button"
+msgstr "Pošilja ukaz (tipka)"
+
+msgid "Shows the state, on a push button"
+msgstr "Prikazuje stanje (tipka)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Izberite, za kaj se uporablja: njegove zastavice in podatkovni tip ne povedo, ali je za stikanje ali za stanje."
+
+msgid "Not a group object of one bit."
+msgstr "Ni enobitni komunikacijski objekt."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Zaradi svojih zastavic ne more ne pošiljati ne prejemati."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Ustreza več skupinskih naslovov: izberite enega."
+
+msgid "The group address is in a function already."
+msgstr "Skupinski naslov že pripada neki funkciji."
+
+msgid "The project has a group address of this name already."
+msgstr "V projektu že obstaja skupinski naslov s tem imenom."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Zdaj pošilja na drug skupinski naslov; tega bi potem samo še poslušal."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Ostane povezan tudi z drugimi skupinskimi naslovi."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Centralni skupinski naslov ali naslov, ki stika več porabnikov: za to luč se ne uporabi."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Podatkovni tip skupinskega naslova ni ustrezen: naslov se za to luč ne uporabi."
+
+msgid "Switching and state have the same group address."
+msgstr "Stikanje in stanje imata isti skupinski naslov."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Na istem skupinskem naslovu bi stanje sporočalo več komunikacijskih objektov."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "S tem skupinskim naslovom so povezani tudi drugi komunikacijski objekti: preverite, ali je to pravi naslov za stanje."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Njegov podatkovni tip se razlikuje od podatkovnega tipa skupinskega naslova."
+
+msgid "No group object for switching is chosen."
+msgstr "Izbran ni noben komunikacijski objekt za stikanje."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Izbran ni noben komunikacijski objekt, ki prejema ukaz, na primer objekt aktuatorja."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Izbran ni noben komunikacijski objekt, ki pošilja ukaz, na primer objekt tipke."
+
+msgid "No group object for the state is chosen."
+msgstr "Izbran ni noben komunikacijski objekt za stanje."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Izbran ni noben komunikacijski objekt, ki sporoča stanje, na primer objekt aktuatorja."
+
+msgid "{name} Status"
+msgstr "{name} stanje"

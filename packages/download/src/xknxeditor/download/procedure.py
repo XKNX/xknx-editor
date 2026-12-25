@@ -136,6 +136,7 @@ from .errors import (
     product_message,
 )
 from .factory_image import FactoryLocation, FactorySegment, FactoryStamp, PropertyStamp
+from .filter_table import writes_filter_table
 from .group_communication import materialize_group_communication_controls
 from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
@@ -236,6 +237,7 @@ _LOADABLE_PARTS: dict[int, LoadablePart] = {
     ResourceObjectType.OBJECT_ADDRESS_TABLE: LoadablePart.ADDRESS_TABLE,
     ResourceObjectType.OBJECT_ASSOCIATION_TABLE: LoadablePart.ASSOCIATION_TABLE,
     ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE: LoadablePart.GROUP_OBJECT_TABLE,
+    _ROUTER_OBJECT_TYPE: LoadablePart.FILTER_TABLE,
 }
 # The Router object's function property that clears the filter table (data 00 01).
 _PID_FILTER_TABLE_CLEAR = 56
@@ -1098,13 +1100,17 @@ class LoadProcedureRunner:
             self._controls if self._full_controls is None else self._full_controls
         )
         asking = property_mapped_lsms(device_mask_version(self.application))
+        parts = dict(_LOADABLE_PARTS)
+        if not any(writes_filter_table(control) for control in controls):
+            # An interface with the mask of a coupler, or a repeater.
+            del parts[_ROUTER_OBJECT_TYPE]
         states: dict[LoadablePart, load_state.LoadState | None] = {}
         for control in controls:
             if not isinstance(control, LdCtrlLoadCompleted):
                 continue
             object_type = target_object_type(control, self._object_types)
             state: load_state.LoadState | None = None
-            if asking and (object_type is None or object_type in _LOADABLE_PARTS):
+            if asking and (object_type is None or object_type in parts):
                 try:
                     index = await self._resolve_index(control)
                     programmer = await self._bus()
@@ -1112,7 +1118,7 @@ class LoadProcedureRunner:
                         # No master data: the device tells what the object is.
                         data = await programmer.read_property(index, PID_OBJECT_TYPE)
                         object_type = int.from_bytes(data[:2], "big")
-                    if object_type in _LOADABLE_PARTS:
+                    if object_type in parts:
                         state = await programmer.read_load_state(index)
                 except DownloadError as exc:
                     logger.debug("preflight: load state not told: %s", exc)
@@ -1120,8 +1126,8 @@ class LoadProcedureRunner:
                     # A device that stopped answering is not waited for once per part.
                     asking = False
                     logger.debug("preflight: load states not answered: %s", exc)
-            if object_type in _LOADABLE_PARTS:
-                states.setdefault(_LOADABLE_PARTS[object_type], state)
+            if object_type in parts:
+                states.setdefault(parts[object_type], state)
         return tuple(
             PartLoadState(part, states[part]) for part in LoadablePart if part in states
         )
@@ -2233,9 +2239,10 @@ class LoadProcedureRunner:
         Inline data is written as it is; without it, the image (and captured) bytes within
         Size (see :meth:`_memory_write_runs`). A write in
         the user memory (``AddressSpace="User"``) takes the A_UserMemory services, one in a
-        coupler's filter table (``AddressSpace="LcFilter"``) the A_FilterTable services.
+        coupler's filter table (``AddressSpace="LcFilter"``) the services of
+        :meth:`.DeviceProgrammer.write_filter_table`.
         """
-        programmer = await self._memory_programmer()
+        programmer = await self._memory_programmer(user=_user_memory(control))
         runs = self._memory_write_runs(control)
         if runs is None:
             raise ImageError(
@@ -2438,9 +2445,19 @@ class LoadProcedureRunner:
             resources is not None and resources.feature(MaskFeature.VERIFY_MODE)
         )
 
-    async def _memory_programmer(self) -> DeviceProgrammer:
+    async def _memory_programmer(self, *, user: bool = False) -> DeviceProgrammer:
+        """The programmer for a memory write (``user``: in the user memory), with the verify
+        mode on where the device is to use it.
+
+        ETS leaves it off for a device that takes the extended memory services, as their
+        response already confirms each write. The user memory has no such service, and a
+        device that falls back to the standard ones gets it then (see
+        ``DeviceProgrammer.verify_mode_after_fallback``)."""
         programmer = await self._bus()
-        if self._uses_auto_verify():
+        programmer.verify_mode_after_fallback = self._uses_auto_verify()
+        if programmer.verify_mode_after_fallback and (
+            user or not programmer.extended_memory
+        ):
             await programmer.enable_memory_auto_verify()
         return programmer
 

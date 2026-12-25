@@ -209,6 +209,10 @@ class BaseStrings:
         )
 
     @property
+    def EXIT_NOTES_TITLE(self) -> str:
+        return _("Problems at the Last Exit")
+
+    @property
     def COPY_CONFLICT_TITLE(self) -> str:
         return _("Two Versions of the Project")
 
@@ -390,6 +394,10 @@ class MenuStrings:
         return _(
             "The project could not be saved as {path}: {error}. It is still open where it was."
         )
+
+    @property
+    def NEW_PROJECT_FAILED(self) -> str:
+        return _("The project could not be created as {path}: {error}")
 
     @property
     def SAVE_AS_OTHER_PROJECT(self) -> str:
@@ -2611,6 +2619,16 @@ class MenuStrings:
     @property
     def WEB_DENIED(self) -> str:
         return _("Access denied. Please sign in again.")
+
+    @property
+    def WEB_DRAWING_LOST(self) -> str:
+        return _(
+            "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+        )
+
+    @property
+    def WEB_RELOAD(self) -> str:
+        return _("Reload Page")
 
     @property
     def WEB_UPLOAD(self) -> str:

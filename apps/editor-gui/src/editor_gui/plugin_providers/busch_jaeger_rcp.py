@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.languages import product_language
 from editor_gui.plugin_params import PluginParameter, PluginSectionView
+from editor_gui.title_case import title_case
 from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
 from xknxeditor.vendor.rcp import (
     Channel,
@@ -741,8 +742,6 @@ class BuschJaegerRcpProvider:
         return config
 
     def sections(self, device: Device) -> list[PluginSectionView]:
-        from editor_gui.widgets.dpt_value import title_case
-
         try:
             value, editor = self._panel_view(device, editable=True)
         except ValueError:
@@ -780,8 +779,6 @@ class BuschJaegerRcpProvider:
     ) -> list[PluginParameter]:
         """The rows of ``channel``: its visible settings, then its group objects (number and
         name; addresses, the sending one first, flags, size)."""
-        from editor_gui.widgets.dpt_value import title_case
-
         rows: list[PluginParameter] = []
 
         def add(

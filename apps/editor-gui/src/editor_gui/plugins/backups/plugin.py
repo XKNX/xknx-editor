@@ -13,7 +13,8 @@ from pathlib import Path
 
 from imgui_bundle import imgui
 
-from editor_gui import file_dialogs, running_tasks
+from editor_gui import exit_notes, file_dialogs, running_tasks
+from editor_gui.file_names import with_ending
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.backups.service import BackupJob, BackupService
 from editor_gui.plugins.backups.settings import (
@@ -22,7 +23,7 @@ from editor_gui.plugins.backups.settings import (
     KEEP_NEWEST,
     BackupSettings,
 )
-from editor_gui.plugins.backups.store import Backup, BackupError
+from editor_gui.plugins.backups.store import Backup, BackupError, unique
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.settings_model import Setting
@@ -93,6 +94,7 @@ class BackupsPlugin:
         self,
         api: PluginAPI,
         *,
+        service: BackupService | None = None,
         open_folder: Callable[[Path], None] | None = None,
         open_project: Callable[[str], None] | None = None,
         compare: Callable[[str, str, str | None], None] | None = None,
@@ -101,7 +103,11 @@ class BackupsPlugin:
         file, ``compare`` shows Project Diff with a file (path, its name, its password)."""
         self._api = api
         self._log = Logger(api.log, "backups")
-        self._service = BackupService(api.project, api.catalog.io_lock, self._log)
+        self._service = (
+            service
+            if service is not None
+            else BackupService(api.project, api.catalog.io_lock, self._log)
+        )
         self._open_folder = open_folder
         self._open_project = open_project
         self._compare = compare
@@ -150,9 +156,24 @@ class BackupsPlugin:
         pass
 
     def shutdown(self, timeout: float = 600.0) -> None:
-        """Wait for the backups still being written (the one of a project closed at exit)."""
+        """Wait for the backups still being written (the one of a project closed at exit). No frame
+        shows any more that one failed: the next start tells it."""
+        failed: list[tuple[BackupJob, str]] = []
         if not self._service.wait_idle(timeout):
             self._log.warning("backups still being written at exit")
+            failed += [(job, S.NOT_FINISHED) for job in self._service.unfinished()]
+        for job in self._service.take_finished():
+            error = job.future.exception()
+            if error is not None:
+                failed.append((job, str(error) or type(error).__name__))
+        for job, reason in failed:
+            if job.project is not None and not exit_notes.add(
+                "backup", job.project, reason, job.folder
+            ):
+                self._log.warning(
+                    "the failed backup cannot be noted for the next start",
+                    project=str(job.project),
+                )
 
     # --- menu ---------------------------------------------------------------
 
@@ -199,9 +220,7 @@ class BackupsPlugin:
         """Say in a dialog that the project file ``path`` could not be opened or no longer exists,
         and offer its newest backup if there is one. ``closed`` is the project that was closed for
         it. Any thread."""
-        file = Path(path)
-        if not file.suffix:
-            file = file.with_suffix(".xknx")
+        file = self._api.project.opened_file(Path(path))
 
         def look() -> None:
             reason = {
@@ -233,7 +252,6 @@ class BackupsPlugin:
     def render_window(self) -> None:
         """The list of backups, the dialogs and the outcome of finished backups; called every
         frame. A dialog asked for while the list is shown opens on top of it."""
-        self._service.tick()
         self._report_finished()
         self._poll_dialogs()
         title = f"{S.WINDOW_TITLE}###backups_list"
@@ -566,9 +584,10 @@ class BackupsPlugin:
             self._export_dialog = None
             backup, self._exporting = self._exporting, None
             if dest and backup is not None:
-                path = Path(dest)
-                if not path.suffix:
-                    path = Path(file_dialogs.with_extension(dest, ".xknx"))
+                path = with_ending(dest, ".xknx")
+                if path != Path(dest):
+                    # The dialog asked about the name as typed, not about this file.
+                    path = unique(path)
                 self._export(backup, path)
 
     # --- dialogs ----------------------------------------------------------------

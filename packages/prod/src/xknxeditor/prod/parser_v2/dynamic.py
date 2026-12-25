@@ -14,6 +14,7 @@ from collections.abc import (
     Mapping,
     Sequence,
 )
+from dataclasses import replace
 from functools import lru_cache
 from typing import TYPE_CHECKING, cast
 
@@ -2245,8 +2246,19 @@ class DynamicUI:
         )
 
     def _journal(self) -> Journal:
+        def aside(ref_id: str) -> tuple[ParameterState, str] | None:
+            """The place of a value of a module instance that is not there now. Looked for
+            without an evaluation: only some of the change's values are written yet."""
+            if self._state.find_scope_for_qualified(ref_id) is not None:
+                return None
+            return self._state.scope_set_aside(ref_id)
+
+        def read(ref_id: str) -> str | None:
+            found = aside(ref_id)
+            return self.get_value(ref_id) if found is None else found[0].get(found[1])
+
         def explicit(ref_id: str) -> str | None:
-            scope, local = self._locate(ref_id)
+            scope, local = aside(ref_id) or self._locate(ref_id)
             return scope.explicit_value(local)
 
         def write(ref_id: str, value: str | None) -> None:
@@ -2255,7 +2267,7 @@ class DynamicUI:
             else:
                 self._state.set_instance_ref(ref_id, value)
 
-        return Journal(self.get_value, explicit, write)
+        return Journal(read, explicit, write)
 
     def _validate(
         self, scope: ParameterState, local: str, ref_id: str, value: str
@@ -2493,6 +2505,17 @@ class DynamicUI:
         )
 
     def _calc_scope(self, scope: ParameterState) -> CalculationScope:
+        def instance(module: ModuleState, there: bool) -> CalculationScope:
+            def has_own(ref: str) -> bool:
+                if module.explicit_value(ref) is not None:
+                    return True
+                return there and self._idx.ref_owner.get(ref) != module.ref_id
+
+            return replace(self._calc_scope(module), has_own=has_own, there=there)
+
+        def instances(definition: str) -> list[CalculationScope]:
+            return [instance(*found) for found in scope.instances_of(definition)]
+
         def get(local_ref: str) -> str | None:
             v = scope.get(local_ref)
             return v if v is not None else self._idx.default_value(local_ref)
@@ -2503,6 +2526,8 @@ class DynamicUI:
             qualify=scope.qualify_local,
             locale=env.locale if env is not None else None,
             text_encoding=self.text_encoding,
+            module=scope.ref_id if isinstance(scope, ModuleState) else None,
+            instances=instances,
         )
 
     def recalculate(
@@ -2868,6 +2893,8 @@ class DynamicUI:
     ) -> ChangeSet:
         """Apply edits one at a time, dropping any that fail (value, validation or calculation)."""
         done: ChangeSet = {}
+        # Values a module instance got as its own though it showed them before.
+        own: set[str] = set()
         try:
             for ref_id, value in edits:
                 try:
@@ -2875,11 +2902,17 @@ class DynamicUI:
                 except ValueError:
                     continue
                 for ref, (old, new) in changes.items():
+                    if old == new:
+                        own.add(ref)
                     done[ref] = (done[ref][0] if ref in done else old, new)
         except BaseException:
             self.apply_parameter_values({ref: old for ref, (old, _) in done.items()})
             raise
-        return {ref: change for ref, change in done.items() if change[0] != change[1]}
+        return {
+            ref: change
+            for ref, change in done.items()
+            if change[0] != change[1] or ref in own
+        }
 
     def set_parameter_ref(self, ref_id: str, value: str) -> ChangeSet:
         """Set an active parameter and run its calculations; calculation errors are logged."""
