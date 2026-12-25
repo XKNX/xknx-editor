@@ -145,6 +145,10 @@ class ProjectBusyError(ToolError):
     """Project I/O prevented a request from starting."""
 
 
+class StaleProjectError(ToolError):
+    """The project changed after the client read it."""
+
+
 @dataclass
 class McpContext:
     """The live GUI services the MCP tools drive, plus the main-thread marshaller."""
@@ -190,6 +194,29 @@ class McpContext:
         if self.live_connection is None:
             raise ToolError("Opening or changing a live connection requires the editor")
         return self.live_connection
+
+    def run_project_edit(
+        self,
+        edit: Callable[[], dict[str, Any]],
+        expected_project_revision: str | None,
+        *,
+        timeout: float = 30.0,
+    ) -> dict[str, Any]:
+        """Check the client's revision, edit and read the resulting revision under one lock."""
+        project = self.api.project
+
+        def _edit() -> dict[str, Any]:
+            if (
+                expected_project_revision is not None
+                and expected_project_revision != project.project_revision
+            ):
+                raise StaleProjectError(
+                    "The project changed since you read it. Read it again, then retry."
+                )
+            result = edit()
+            return {**result, "project_revision": project.project_revision}
+
+        return self.run_locked(_edit, timeout=timeout)
 
     def run_locked(self, fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         """Run ``fn`` on the UI thread while holding the shared project/catalog lock non-blocking.

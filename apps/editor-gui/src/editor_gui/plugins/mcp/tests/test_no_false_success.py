@@ -148,7 +148,11 @@ async def test_the_history_is_left_at_its_start_and_at_an_entry(tmp_path: Path) 
         entry = (await _data(client, "project_history"))["items"][0]["id"]
         for event_id, there in ((0, False), (entry, True), (entry, True)):
             result = await _data(client, "project_jump_to", event_id=event_id)
-            assert result == {"status": "jumped", "event_id": str(event_id)}
+            assert result == {
+                "status": "jumped",
+                "event_id": str(event_id),
+                "project_revision": project.project_revision,
+            }
             assert any(a.area_number == 7 for a in project.get_areas()) is there
 
 
