@@ -6553,3 +6553,6 @@ msgstr "Tilan ilmoittavaa ryhmäobjektia, esim. toimilaitteen, ei ole valittu."
 
 msgid "{name} Status"
 msgstr "{name} tila"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

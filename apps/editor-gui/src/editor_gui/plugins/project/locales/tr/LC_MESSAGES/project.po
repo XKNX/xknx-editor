@@ -6553,3 +6553,6 @@ msgstr "Durumu bildiren bir grup nesnesi seçilmedi, örneğin bir aktüatörün
 
 msgid "{name} Status"
 msgstr "{name} durum"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

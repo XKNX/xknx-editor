@@ -6467,3 +6467,6 @@ msgstr "状態を通知するグループ・オブジェクト（アクチュエ
 
 msgid "{name} Status"
 msgstr "{name} 状態"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

@@ -546,6 +546,25 @@ async def test_mass_link_rolls_back_on_locked_target(tmp_path: Path) -> None:
         assert [ga.address for ga in project.group_addresses] == ["1/1/1"]
 
 
+async def test_history_keeps_edit_origins(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    path = str(tmp_path / "p.xknx")
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=path)
+        await _data(client, "project_create_group_address", address="1/1/1")
+        project.create_group_address("1/1/2", "Light")
+        steps = (await _data(client, "project_history"))["items"]
+        assert [(step["origin"], step["reverted"]) for step in steps] == [
+            ("user", False),
+            ("mcp", False),
+        ]
+        await _data(client, "project_undo")
+        await _data(client, "project_close")
+        await _data(client, "project_open", path=path)
+        expected = [{**steps[0], "reverted": True}, steps[1]]
+        assert (await _data(client, "project_history"))["items"] == expected
+
+
 async def test_history_steps_carry_their_time(tmp_path: Path) -> None:
     from datetime import UTC, datetime, timedelta
 

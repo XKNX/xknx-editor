@@ -6556,3 +6556,6 @@ msgstr "Nuk është zgjedhur asnjë objekt grupi që raporton gjendjen, p.sh. ai
 
 msgid "{name} Status"
 msgstr "{name} gjendja"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

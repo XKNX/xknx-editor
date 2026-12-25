@@ -6636,3 +6636,6 @@ msgstr "Не вибрано групового об'єкта, який пові�
 
 msgid "{name} Status"
 msgstr "{name} стан"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"

@@ -6635,3 +6635,6 @@ msgstr "Nie wybrano obiektu grupy, który zgłasza stan, np. obiektu aktuatora."
 
 msgid "{name} Status"
 msgstr "{name} stan"
+
+msgid "[MCP] {label}"
+msgstr "[MCP] {label}"
