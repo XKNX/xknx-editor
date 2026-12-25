@@ -121,6 +121,44 @@ def test_a_flag_is_not_refused(tmp_path: Path, value: str) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("yes", "no"),
+    [
+        ("SAND", "FALSK"),
+        ("WAHR", "FALSCH"),
+        ("ΑΛΗΘΗΣ", "ΨΕΥΔΗΣ"),
+        ("VERDADERO", "FALSO"),
+        ("TOSI", "EPÄTOSI"),
+        ("VRAI", "FAUX"),
+        ("IGAZ", "HAMIS"),
+        ("SATT", "ÓSATT"),
+        ("VERO", "FALSO"),
+        ("SANN", "USANN"),
+        ("WAAR", "ONWAAR"),
+        ("PRAWDA", "FAŁSZ"),
+        ("VERDADEIRO", "FALSO"),
+        ("ADEVĂRAT", "FALS"),
+        ("ИСТИНА", "ЛОЖЬ"),
+        ("PRAVDA", "NEPRAVDA"),
+        ("SAKTË", "PASAKTË"),
+        ("SANT", "FALSKT"),
+        ("DOĞRU", "YANLIŞ"),
+        ("ІСТИНА", "ХИБНІСТЬ"),
+        # Typed by hand.
+        ("Doğru", "Yanlış"),  # noqa: RUF001 - Turkish
+        (" wahr ", "falsch"),
+        ("Αληθής", "Ψευδής"),
+    ],
+)
+def test_a_flag_as_a_spreadsheet_of_another_language_writes_it(
+    tmp_path: Path, yes: str, no: str
+) -> None:
+    rows = [["A", "1/0/1", yes, no], ["B", "1/0/2", no, yes]]
+    first, second = _read(tmp_path, rows).addresses
+    assert (first.central, first.unfiltered) == (True, False)
+    assert (second.central, second.unfiltered) == (False, True)
+
+
 def test_unknown_headings_are_no_reason_to_refuse(tmp_path: Path) -> None:
     export = _read(tmp_path, [["Foo", "Bar", "Baz"], ["A", "1/0/1", "true"]])
     assert _values(export) == [(2049, "A", None, "")]

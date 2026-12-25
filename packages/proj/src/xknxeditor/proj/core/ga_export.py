@@ -381,7 +381,7 @@ _CSV_OWN_HEADINGS: CsvHeadings = {
 
 
 def fold_heading(text: str) -> str:
-    """``text`` as headings are compared: without capitals, accents (many languages leave them
+    """``text`` as headings (and yes and no) are compared: without capitals, accents (many languages leave them
     out in capitals) and spaces around it."""
     # The Turkish dotless i is no i with a mark, but its capital is a plain I.
     plain = unicodedata.normalize(
@@ -528,7 +528,7 @@ def _check_csv_content(
             continue
         flags: dict[CsvColumn, str] = {"central": row[4], "unfiltered": row[5]}
         for column, value in flags.items():
-            if value and value.lower() not in _YES | _NO:
+            if value and fold_heading(value) not in _YES | _NO:
                 raise GaCsvMisfit(column, value)
     width = _CSV_WIDTHS[layout]
     name = _CSV_PLACES[layout][0]
@@ -702,13 +702,41 @@ def _security(text: str | None) -> str | None:
 
 
 _SECURITY_MODES = ("Auto", "On", "Off")
-_YES = {"1", "true", "yes", "x", "ja", "on"}
-_NO = {"0", "false", "no", "nein", "off"}
+# What spreadsheets write for TRUE and FALSE in the languages of the editor (Danish to Ukrainian;
+# some write the English words): opened and saved in one, a file has its flags like this.
+_SPREADSHEET_WORDS = (
+    ("SAND", "FALSK"),
+    ("WAHR", "FALSCH"),
+    ("ΑΛΗΘΗΣ", "ΨΕΥΔΗΣ"),
+    ("VERDADERO", "FALSO"),
+    ("TOSI", "EPÄTOSI"),
+    ("VRAI", "FAUX"),
+    ("IGAZ", "HAMIS"),
+    ("SATT", "ÓSATT"),
+    ("VERO", "FALSO"),
+    ("SANN", "USANN"),
+    ("WAAR", "ONWAAR"),
+    ("PRAWDA", "FAŁSZ"),
+    ("VERDADEIRO", "FALSO"),
+    ("ADEVĂRAT", "FALS"),
+    ("ИСТИНА", "ЛОЖЬ"),
+    ("PRAVDA", "NEPRAVDA"),
+    ("SAKTË", "PASAKTË"),
+    ("SANT", "FALSKT"),
+    ("DOĞRU", "YANLIŞ"),
+    ("ІСТИНА", "ХИБНІСТЬ"),
+)
+_YES = {"1", "true", "yes", "x", "ja", "on"} | {
+    fold_heading(yes) for yes, _no in _SPREADSHEET_WORDS
+}
+_NO = {"0", "false", "no", "nein", "off"} | {
+    fold_heading(no) for _yes, no in _SPREADSHEET_WORDS
+}
 
 
 def _flag(text: str) -> bool | None:
     """A yes/no column; ``None`` when empty."""
-    value = text.strip().lower()
+    value = fold_heading(text)
     if not value:
         return None
     return value in _YES
