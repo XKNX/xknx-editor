@@ -36,6 +36,7 @@ from editor_gui.plugins.mcp.tools.project import (
     com_object_hidden,
     device_text_error,
     link_id_between,
+    no_com_object,
     perform_link,
     perform_set_sending,
     perform_unlink,
@@ -342,7 +343,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ref = p["com_object_ref_id"]
         co = device.find_com_object(ref)
         if co is None:
-            raise ValueError(f"no com-object {ref!r} on device {device.node_id}")
+            raise ValueError(no_com_object(device, ref))
         if co.db_id is None:
             raise ValueError(f"com-object {ref!r} is not linkable (not instantiated)")
         ga_id = _group_address_id(p)
@@ -447,7 +448,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ref = p["com_object_ref_id"]
         co = device.find_com_object(ref)
         if co is None:
-            raise ValueError(f"no com-object {ref!r} on device {device.node_id}")
+            raise ValueError(no_com_object(device, ref))
         if co.db_id is None:
             raise ValueError(f"com-object {ref!r} is not editable (not instantiated)")
         project.set_flag(device, ref, p["flag"], p["value"])
