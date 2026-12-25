@@ -406,6 +406,12 @@ msgstr[0] "{count} participant a été importé sans une partie de ses données,
 msgstr[1] "{count} de participants ont été importés sans une partie de leurs données, qui n'a pas pu être lue ({devices}). Vérifiez-les avant de les programmer."
 msgstr[2] "{count} participants ont été importés sans une partie de leurs données, qui n'a pas pu être lue ({devices}). Vérifiez-les avant de les programmer."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} participant ne peut pas être modifié, car les données de son produit n'ont pas pu être lues : {products}. Récupérez le produit dans le catalogue en ligne ou chargez son fichier .knxprod. Le participant sera alors complet."
+msgstr[1] "{count} de participants ne peuvent pas être modifiés, car les données de leurs produits n'ont pas pu être lues : {products}. Récupérez les produits dans le catalogue en ligne ou chargez leurs fichiers .knxprod. Les participants seront alors complets."
+msgstr[2] "{count} participants ne peuvent pas être modifiés, car les données de leurs produits n'ont pas pu être lues : {products}. Récupérez les produits dans le catalogue en ligne ou chargez leurs fichiers .knxprod. Les participants seront alors complets."
+
 msgid "For example: {examples}"
 msgstr "Par exemple : {examples}"
 
@@ -1858,8 +1864,11 @@ msgstr "Impossible d’ouvrir la boîte de dialogue de fichiers. Les programmes 
 msgid "No Signing Key"
 msgstr "Aucune clé de signature"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Aucune clé de signature valide n'est définie ; le .knxproj exporté n'aura donc pas de signature valide et ETS le refusera à l'import. Définissez une clé de signature dans le menu Signature, ou exportez sans signature valide."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Aucune clé de signature n'est définie ; ETS refusera donc le fichier exporté. ETS contrôle les fichiers de projet avec cette clé ; l'éditeur peut la lire dans votre propre installation d'ETS. Définissez-la maintenant, ou plus tard sous {place}. Même sans elle, l'éditeur peut ouvrir le fichier."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS refusera ce fichier : il doit être signé avec une clé de signature, et aucune n'était définie lors de l'export. L'éditeur peut tout de même l'ouvrir. Pour ETS, définissez la clé sous {place} et exportez à nouveau le projet."
 
 msgid "Export Anyway"
 msgstr "Exporter quand même"

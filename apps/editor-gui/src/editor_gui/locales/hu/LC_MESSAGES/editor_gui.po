@@ -433,6 +433,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} készülék egyes adatai nélkül lett importálva, mert azok nem voltak olvashatók ({devices}). Programozás előtt ellenőrizze."
 msgstr[1] "{count} készülék egyes adatai nélkül lett importálva, mert azok nem voltak olvashatók ({devices}). Programozás előtt ellenőrizze őket."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} készülék nem szerkeszthető, mert a termékének adatait nem lehetett beolvasni: {products}. Szerezze be a terméket az online katalógusból, vagy töltse be a .knxprod fájlját. Ezután a készülék teljes lesz."
+msgstr[1] "{count} készülék nem szerkeszthető, mert a termékeik adatait nem lehetett beolvasni: {products}. Szerezze be a termékeket az online katalógusból, vagy töltse be a .knxprod fájljaikat. Ezután a készülékek teljesek lesznek."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Az eredeti fájlban ennyi készüléknek nem volt helye, ezért kimaradtak: {count}"
 
@@ -1908,8 +1913,11 @@ msgstr "A fájlválasztó párbeszédablak nem nyitható meg. A szükséges prog
 msgid "No Signing Key"
 msgstr "Nincs aláíró kulcs"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Nincs beállítva érvényes aláíró kulcs, ezért az exportált .knxproj nem kap érvényes aláírást, és az ETS importáláskor elutasítja. Állíts be aláíró kulcsot az Aláírás menüben, vagy exportálj érvényes aláírás nélkül."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Nincs beállítva aláíró kulcs, ezért az ETS elutasítja az exportált fájlt. Az ETS ezzel a kulccsal ellenőrzi a projektfájlokat; a szerkesztő ki tudja olvasni a saját ETS-telepítéséből. Állítsa be most, vagy később itt: {place}. A szerkesztő enélkül is meg tudja nyitni a fájlt."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "Az ETS elutasítja ezt a fájlt: aláíró kulccsal kell aláírni, és az exportáláskor nem volt beállítva ilyen. A szerkesztő ettől még meg tudja nyitni. Az ETS-hez állítsa be a kulcsot itt: {place}, majd exportálja újra a projektet."
 
 msgid "Export Anyway"
 msgstr "Exportálás mindenképp"

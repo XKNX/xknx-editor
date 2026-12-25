@@ -46,7 +46,12 @@ from editor_gui.plugins.monitor.xmlio import export_xml, import_xml
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
@@ -1023,7 +1028,7 @@ class TelegramView:
         if not question.opened:
             imgui.open_popup(popup)
             question.opened = True
-        if not begin_dialog(popup, width=460.0):
+        if not begin_dialog(popup, width=QUESTION_WIDTH):
             self._question = None
             return
         imgui.push_text_wrap_pos(0.0)

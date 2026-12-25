@@ -16,7 +16,7 @@ from packages.proj.tests.project_model_fixture import (
     with_trades_and_tree,
 )
 from xknxeditor.namespaces import SUPPORTED_VERSIONS
-from xknxeditor.proj import export_knxproj, import_knxproj
+from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
 from xknxeditor.proj.core import import_notes, knxproj_import
 from xknxeditor.proj.core.import_notes import (
     INCOMPLETE_DEVICES,
@@ -26,6 +26,7 @@ from xknxeditor.proj.core.import_notes import (
     NEWEST_SCHEMA,
     SKIPPED_DEVICES,
     SKIPPED_INSTALLATIONS,
+    UNREADABLE_PRODUCTS,
     ImportLoss,
 )
 from xknxeditor.proj.core.knxproj_import import (
@@ -122,6 +123,21 @@ def test_the_export_repeats_what_was_missing(tmp_path: Path) -> None:
         source.with_suffix(".xknx"), tmp_path / "out.knxproj", schema="23"
     )
     assert result.import_notes == notes
+
+
+def test_a_note_is_added_to_those_of_the_import(tmp_path: Path) -> None:
+    source = knxproj_variant(tmp_path / "p.knxproj", installations=["1.xml"])
+    (first,) = _imported(source)
+    added = ImportLoss(UNREADABLE_PRODUCTS, 1, "Dimmer (1.1.1)")
+    service = ProjectService()
+    pid = service.open(source.with_suffix(".xknx"))
+    service.add_import_note(pid, added)
+    service.close(pid)
+    pid = service.open(source.with_suffix(".xknx"))
+    try:
+        assert import_notes.loads(service.project(pid).import_notes) == [first, added]
+    finally:
+        service.close(pid)
 
 
 def _device_notes(source: Path) -> tuple[list[int | None], list[ImportLoss]]:

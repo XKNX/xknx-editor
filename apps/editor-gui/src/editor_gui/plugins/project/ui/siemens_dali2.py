@@ -30,7 +30,12 @@ from editor_gui.programming_siemens_dali2 import (
 )
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.dali.siemens_dali2 import (
@@ -195,7 +200,7 @@ class SiemensDali2Panel:
             asked = state.question
         if asked is not None:
             imgui.open_popup(title)
-        if begin_dialog(title):
+        if begin_dialog(title, width=QUESTION_WIDTH):
             if asked is None:
                 # What was asked about is out of date.
                 imgui.close_current_popup()

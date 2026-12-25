@@ -23,9 +23,9 @@ from xknxeditor.proj import EtsExportError, export_knxproj
 from .test_server import _build_ctx, _data
 
 
-@pytest.mark.parametrize("chosen", ["20", "23"])
+@pytest.mark.parametrize(("chosen", "placeholder"), [("20", True), ("23", False)])
 async def test_export_uses_the_export_format(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chosen: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chosen: str, placeholder: bool
 ) -> None:
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
@@ -33,6 +33,8 @@ async def test_export_uses_the_export_format(
     monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     export = Mock(
         return_value=SimpleNamespace(
+            signed=True,
+            placeholder_key=placeholder,
             unverifiable_folders=[],
             missing_references=[],
             schema_incompatible_products=[],
@@ -50,6 +52,8 @@ async def test_export_uses_the_export_format(
                 client, "project_export_knxproj", dest=str(tmp_path / "out.knxproj")
             )
         assert result["status"] == "exported"
+        # A file signed with the placeholder key is none ETS takes as signed.
+        assert result["signed"] is not placeholder
         assert export.call_args.kwargs["schema"] == chosen
         # Couplers with an outdated filter table are exported as such, as from the menu.
         assert export.call_args.kwargs["outdated_couplers"] == {7}
@@ -196,7 +200,7 @@ async def test_export_names_devices_whose_product_data_is_too_new(
 
     assert result["status"] == "exported"
     if readable:
-        assert result == {"status": "exported", "dest": str(dest)}
+        assert result == {"status": "exported", "dest": str(dest), "signed": False}
         return
     (incompatible,) = result["incompatible_devices"]
     assert incompatible["node_id"] == device.node_id

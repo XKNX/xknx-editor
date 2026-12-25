@@ -23,7 +23,12 @@ from editor_gui.plugins.project.service_mixins.carel import (
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.filter_box import filter_box
@@ -804,7 +809,7 @@ class CarelPanel:
         if state.open_question:
             state.open_question = False
             imgui.open_popup(title)
-        if not begin_dialog(title, width=420):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         if question is None:
             imgui.close_current_popup()

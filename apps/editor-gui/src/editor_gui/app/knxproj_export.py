@@ -29,6 +29,7 @@ from editor_gui.settings import config_dir, load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     dialog_buttons,
     dialog_room,
@@ -649,7 +650,10 @@ class KnxprojExportMixin(Declared):
             (S.EXPORT_SUMMARY_GROUP_OBJECT_LINKS, str(summary.com_object_link_count)),
             (S.EXPORT_SUMMARY_FUNCTIONS, str(summary.function_count)),
             (S.EXPORT_SUMMARY_MANUFACTURERS, str(summary.manufacturer_count)),
-            (S.EXPORT_SUMMARY_SIGNED, yes if summary.signed else no),
+            (
+                S.EXPORT_SUMMARY_SIGNED,
+                yes if summary.signed and not summary.placeholder_key else no,
+            ),
             (S.EXPORT_SUMMARY_CERTIFICATE, yes if summary.certificate else no),
         ]
         if imgui.begin_table("##export_summary", 2, imgui.TableFlags_.sizing_fixed_fit):
@@ -660,6 +664,13 @@ class KnxprojExportMixin(Declared):
                 imgui.table_next_column()
                 imgui.text(value)
             imgui.end_table()
+        if summary.placeholder_key:
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(
+                S.EXPORT_SUMMARY_NO_KEY.format(place=S.SIGNING_KEY_PLACE)
+            )
+            imgui.pop_style_color()
         if summary.unverifiable_folders:
             # The signature is a best-effort one the importer may reject: say why and name the files.
             imgui.spacing()
@@ -798,7 +809,7 @@ class KnxprojExportMixin(Declared):
             self._projectstore_confirm = pending = None
         if pending is not None and not _keep_popup_open(S.MYKNX_DONGLE_EXISTS_TITLE):
             return
-        if not begin_dialog(S.MYKNX_DONGLE_EXISTS_TITLE, width=480.0):
+        if not begin_dialog(S.MYKNX_DONGLE_EXISTS_TITLE, width=QUESTION_WIDTH):
             return
         if pending is None:
             imgui.close_current_popup()

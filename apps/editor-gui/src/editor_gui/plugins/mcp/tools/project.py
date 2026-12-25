@@ -1966,10 +1966,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the editor reads, given in ``detail``; devices whose products are not in the catalog
         cannot be edited), "skipped_installations" (``detail`` lists their files),
         "skipped_devices" (devices that are not in the project) and "incomplete_devices" (devices
-        without some of their data); for both ``detail`` lists all of them. project_info returns
-        the same list later. When the import fails, the open project and the file at ``dest`` stay
-        as they were; ``dest`` cannot be the ``source`` file itself. While an import runs, also one
-        started in the window, other calls fail with "project busy" and change nothing."""
+        without some of their data); for both ``detail`` lists all of them. With
+        "unreadable_products" the devices are there, but have no parameters and group objects, as
+        the data of their products could not be read (``detail`` lists each product with its
+        devices): import the product into the catalog, and they are complete. project_info returns
+        the same list later, also once a product was imported. When the import fails, the open
+        project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
+        itself. While an import runs, also one started in the window, other calls fail with
+        "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
 
         def _import() -> None:
@@ -2429,8 +2433,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
         the format of the ``export_format`` setting (project/23 by default, or project/20).
         The current PowerTool plugin blob is included after consistency validation.
-        Returns {status, dest} plus an optional
-        ``warning``. ``status="incomplete"`` means
+        Returns {status, dest, signed} plus an optional
+        ``warning``. ``signed`` is false when ETS will reject the file because no signing key is
+        set (see keys_status; set one with signing_key_extract and export again) or may reject it
+        because of the unsigned_files; the editor can still open it.
+        ``status="incomplete"`` means
         manufacturer references are missing — ETS may reject the archive, so inspect the warning.
         ``unsigned_files`` (only when not empty) lists files of the archive whose names have
         characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
@@ -2522,6 +2529,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         out: dict[str, Any] = {
             "status": "incomplete" if missing_refs else "exported",
             "dest": dest,
+            "signed": result.signed and not result.placeholder_key,
         }
         if unsigned_files:
             out["unsigned_files"] = unsigned_files

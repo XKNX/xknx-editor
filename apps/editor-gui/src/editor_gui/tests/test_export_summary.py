@@ -69,6 +69,31 @@ def test_the_summary_names_the_file_and_stays_open(
 
 
 @pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("placeholder", [True, False])
+def test_the_summary_does_not_call_a_file_signed_that_was_exported_without_a_key(
+    monkeypatch: pytest.MonkeyPatch, placeholder: bool
+) -> None:
+    wrapped: list[str] = []
+    cells: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: wrapped.append(text))
+    monkeypatch.setattr(imgui, "text_disabled", lambda text: cells.append(text))
+    monkeypatch.setattr(imgui, "text", lambda text: cells.append(text))
+    app = _app()
+    app._export_summary = ExportResult(
+        schema="23", signed=True, placeholder_key=placeholder
+    )
+    for _ in range(4):
+        wrapped.clear()
+        cells.clear()
+        _frame(app)
+
+    signed = cells[cells.index(S.EXPORT_SUMMARY_SIGNED) + 1]
+    assert signed == (S.EXPORT_SUMMARY_NO if placeholder else S.EXPORT_SUMMARY_YES)
+    warning = S.EXPORT_SUMMARY_NO_KEY.format(place=S.SIGNING_KEY_PLACE)
+    assert (warning in wrapped) is placeholder
+
+
+@pytest.mark.usefixtures("context")
 @pytest.mark.parametrize("signer", [None, object()])
 def test_the_summary_names_files_without_a_reliable_signature(
     monkeypatch: pytest.MonkeyPatch, signer: object | None

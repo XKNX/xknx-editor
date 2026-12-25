@@ -33,7 +33,12 @@ from editor_gui.settings import config_dir
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_text_indent
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
@@ -616,7 +621,7 @@ class AbbIbusPanel:
         if state.asking_changes:
             imgui.open_popup(title)
             state.asking_changes = False
-        if begin_dialog(title):
+        if begin_dialog(title, width=QUESTION_WIDTH):
             imgui.text_wrapped(S.ALLOW_CHANGES_WARNING)
             clicked = dialog_buttons(S.CONTINUE, S.CANCEL)
             if clicked is not None:
@@ -629,7 +634,7 @@ class AbbIbusPanel:
         pending = state.pending
         if pending is not None:
             imgui.open_popup(title)
-        if begin_dialog(title):
+        if begin_dialog(title, width=QUESTION_WIDTH):
             if pending is None:
                 # What was asked about is out of date.
                 imgui.close_current_popup()

@@ -7,16 +7,18 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Iterator
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
-from imgui_bundle import imgui
+from imgui_bundle import hello_imgui, imgui
 from sqlalchemy.orm import Session
 
 from editor_gui import file_dialogs, main, settings
+from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
@@ -359,6 +361,71 @@ def test_the_signing_key_warning_stays_after_save_as(
     app.frames()
     assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
     assert app.exported == ["A"]
+
+
+def _with_the_key_dialog(app: _ExportApp) -> None:
+    """The warning opens the real Signing Key dialog (its content is not drawn)."""
+    app._render_signing_key_modal = partial(KnxGuiApp._render_signing_key_modal, app)
+
+
+def test_the_signing_key_warning_names_the_setting(
+    app: _ExportApp,
+    dialog: _FileDialog,
+    target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    texts: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", texts.append)
+    _warned(app, dialog, target, monkeypatch)
+    (warning,) = {text for text in texts if S.SIGNING_KEY_PLACE in text}
+    app._settings_page_list = None
+    monkeypatch.setattr(hello_imgui, "get_runner_params", MagicMock())
+    general = next(page for page in app._settings_pages() if page.key == "general")
+    setting = next(s for s in general.settings if s.key == "signing_key")
+    assert (
+        f"{S.SETTINGS_TITLE} > {general.title()} > {setting.label()}"
+        == S.SIGNING_KEY_PLACE
+    )
+    assert "{" not in warning
+
+
+def test_the_signing_key_warning_exports_once_a_key_is_set(
+    app: _ExportApp,
+    dialog: _FileDialog,
+    target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _with_the_key_dialog(app)
+    _warned(app, dialog, target, monkeypatch)
+    assert app.press(S.SIGNING_KEY_BUTTON)
+    app._signing_plugin.render_contents.assert_called()
+    patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
+    app.frames()
+    # Not before the dialog is closed: another key may still be entered.
+    assert app.exported == []
+    assert app.press(S.SIGNING_KEY_CLOSE)
+    assert app.exported == ["A"]
+    # Nobody chose to export without a key: without one, the next export warns again.
+    assert not app._signing_warning_acknowledged
+
+
+def test_the_signing_key_warning_stays_when_no_key_was_set(
+    app: _ExportApp,
+    dialog: _FileDialog,
+    target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _with_the_key_dialog(app)
+    _warned(app, dialog, target, monkeypatch)
+    # Not even tried again, which would close the warning and open it anew.
+    app._do_export_knxproj = MagicMock()
+    assert app.press(S.SIGNING_KEY_BUTTON)
+    assert app.press(S.SIGNING_KEY_CLOSE)
+    app._do_export_knxproj.assert_not_called()
+    assert _popup_open()
+    assert app.press(S.BTN_CANCEL)
+    assert app.exported == []
+    assert not _popup_open()
 
 
 class _Portal(_FileDialog):

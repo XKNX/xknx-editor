@@ -406,6 +406,12 @@ msgstr[0] "{count} устройство импортировано без час
 msgstr[1] "{count} устройства импортированы без части данных, которую не удалось прочитать ({devices}). Проверьте их перед программированием."
 msgstr[2] "{count} устройств импортировано без части данных, которую не удалось прочитать ({devices}). Проверьте их перед программированием."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} устройство нельзя редактировать, так как не удалось прочитать данные его продукта: {products}. Получите продукт из онлайн-каталога или загрузите его файл .knxprod. После этого данные устройства будут полными."
+msgstr[1] "{count} устройства нельзя редактировать, так как не удалось прочитать данные их продуктов: {products}. Получите продукты из онлайн-каталога или загрузите их файлы .knxprod. После этого данные устройств будут полными."
+msgstr[2] "{count} устройств нельзя редактировать, так как не удалось прочитать данные их продуктов: {products}. Получите продукты из онлайн-каталога или загрузите их файлы .knxprod. После этого данные устройств будут полными."
+
 msgid "For example: {examples}"
 msgstr "Например: {examples}"
 
@@ -1858,8 +1864,11 @@ msgstr "Не удалось открыть диалог выбора файла.
 msgid "No Signing Key"
 msgstr "Нет ключа подписи"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Действительный ключ подписи не задан, поэтому экспортированный .knxproj не будет иметь действительной подписи, и ETS отклонит его при импорте. Задайте ключ подписи в меню «Подпись» или экспортируйте без действительной подписи."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Ключ подписи не задан, поэтому ETS отклонит экспортированный файл. Этим ключом ETS проверяет файлы проектов; редактор может прочитать его из вашей собственной установки ETS. Задайте его сейчас или позже в {place}. Редактор может открыть файл и без него."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS отклонит этот файл: он должен быть подписан ключом подписи, а при экспорте ключ не был задан. Редактор всё равно может его открыть. Для ETS задайте ключ в {place} и экспортируйте проект снова."
 
 msgid "Export Anyway"
 msgstr "Экспортировать всё равно"

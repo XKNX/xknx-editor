@@ -43,7 +43,7 @@ from sqlalchemy.orm import (
 
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
-from xknxeditor.proj.core import ip_secure
+from xknxeditor.proj.core import import_notes, ip_secure
 from xknxeditor.proj.core.address_writes import NEW_OR_GONE, AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
@@ -216,6 +216,7 @@ from xknxeditor.proj.core.ga_security import (
 )
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.import_folders import ImportFolders
+from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.ip_settings import (
     ASSIGN_AUTO,
     ASSIGN_FIXED,
@@ -7258,6 +7259,16 @@ class ProjectService:
         step: the product data only grows here, and :meth:`compact` removes what no device uses."""
         state = self._state(project_id)
         store_rows(state.session, rows)
+        state.session.commit()
+
+    def add_import_note(self, project_id: str, note: ImportLoss) -> None:
+        """Add ``note`` to what the import of the project could not take over. Not an undoable
+        step."""
+        state = self._state(project_id)
+        project = self.project(project_id)
+        project.import_notes = import_notes.dumps(
+            [*import_notes.loads(project.import_notes), note]
+        )
         state.session.commit()
 
     def add_product_data(self, project_id: str, sources: Mapping[str, bytes]) -> bool:

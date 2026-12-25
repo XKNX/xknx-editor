@@ -403,6 +403,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} enhed blev importeret uden nogle af sine data, som ikke kunne læses ({devices}). Kontrollér den, før du programmerer den."
 msgstr[1] "{count} enheder blev importeret uden nogle af deres data, som ikke kunne læses ({devices}). Kontrollér dem, før du programmerer dem."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} enhed kan ikke redigeres, fordi dataene for dens produkt ikke kunne læses: {products}. Hent produktet fra onlinekataloget, eller indlæs dets .knxprod-fil. Så er enheden komplet."
+msgstr[1] "{count} enheder kan ikke redigeres, fordi dataene for deres produkter ikke kunne læses: {products}. Hent produkterne fra onlinekataloget, eller indlæs deres .knxprod-filer. Så er enhederne komplette."
+
 msgid "For example: {examples}"
 msgstr "For eksempel: {examples}"
 
@@ -1836,8 +1841,11 @@ msgstr "Fildialogen kan ikke åbnes. Følgende nødvendige programmer blev ikke 
 msgid "No Signing Key"
 msgstr "Ingen signeringsnøgle"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Der er ikke angivet en gyldig signeringsnøgle, så den eksporterede .knxproj får ikke en gyldig signatur, og ETS afviser den ved import. Angiv en signeringsnøgle i menuen Signering, eller eksportér uden en gyldig signatur."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Der er ikke angivet en signeringsnøgle, så ETS afviser den eksporterede fil. ETS kontrollerer projektfiler med denne nøgle; editoren kan læse den fra din egen ETS-installation. Angiv den nu eller senere under {place}. Uden den kan editoren stadig åbne filen."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS afviser denne fil: Den skal være signeret med en signeringsnøgle, og der var ikke angivet nogen ved eksporten. Editoren kan stadig åbne den. Til ETS skal du angive nøglen under {place} og eksportere projektet igen."
 
 msgid "Export Anyway"
 msgstr "Eksportér alligevel"

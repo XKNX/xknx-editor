@@ -113,6 +113,7 @@ from editor_gui.widgets.backgrounds import (
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, combo
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
     dialog_buttons,
@@ -1411,7 +1412,7 @@ class ConfigurePanel:
         if self._open_change_confirm:
             self._open_change_confirm = False
             imgui.open_popup(S.CHANGE_APPLICATION)
-        if not begin_dialog(S.CHANGE_APPLICATION, width=460.0):
+        if not begin_dialog(S.CHANGE_APPLICATION, width=QUESTION_WIDTH):
             self._change_request = None
             return
         request = self._change_request

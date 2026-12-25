@@ -16,7 +16,12 @@ from editor_gui.languages import (
 )
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S, get_locale, set_locale
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 
 
 def _alphabetical(text: str) -> str:
@@ -56,7 +61,7 @@ class LanguageMixin(Declared):
         code = self._language_question
         if code is not None and not imgui.is_popup_open(title):
             imgui.open_popup(title)
-        if not begin_dialog(title, width=460.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         name = next(
             (

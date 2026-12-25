@@ -542,6 +542,8 @@ def _parameter_separator(ctx: Context, src: Any) -> dict[str, Any]:
 
 
 # Up to v11 a colour parameter is a TypeText with one of these patterns; v12 made it TypeColor.
+# Product data lifted to a newer schema on export keeps the text, so they mark a colour in every
+# version.
 _TEXT_COLOR_SPACES = {
     "^#[0-9a-fA-F]{6}$(?# TypeColor:RGB)": "RGB",
     "^#[0-9a-fA-F]{6}$(?# TypeColor:HSV)": "HSV",
@@ -552,9 +554,8 @@ _TEXT_COLOR_SPACES = {
 def _parameter_type(ctx: Context, src: Any) -> dict[str, Any]:
     """v10/v11 had no TypeColor: a colour is a TypeText whose Pattern carries the colour space
     as a ``(?# TypeColor:RGB)`` comment, and its memory holds the three colour octets, not the
-    seven characters of the text. Map such a text onto TypeColor of that space."""
-    if ctx.version.removeprefix("v") not in ("10", "11"):
-        return {}
+    seven characters of the text. Map such a text onto TypeColor of that space, in a newer
+    version too: an export lifts the product data there by its namespace."""
     choice = getattr(src, "choice", None)
     if type(choice).__name__ != "ParameterTypeTypeText":
         return {}

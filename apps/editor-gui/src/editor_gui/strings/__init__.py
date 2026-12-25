@@ -1053,6 +1053,17 @@ class MenuStrings:
             count,
         )
 
+    def IMPORT_NOTE_UNREADABLE_PRODUCTS(self, count: int) -> str:
+        return _.plural(
+            "{count} device cannot be edited, as the data of its product could not be read: "
+            "{products}. Get the product from the online catalog, or load its .knxprod file. "
+            "The device is complete then.",
+            "{count} devices cannot be edited, as the data of their products could not be "
+            "read: {products}. Get the products from the online catalog, or load their "
+            ".knxprod files. The devices are complete then.",
+            count,
+        )
+
     @property
     def IMPORT_NOTES_CLOSE(self) -> str:
         return _("Close")
@@ -1400,6 +1411,14 @@ class MenuStrings:
         )
 
     @property
+    def EXPORT_SUMMARY_NO_KEY(self) -> str:
+        return _(
+            "ETS will reject this file: it has to be signed with a signing key, and none was set "
+            "for the export. The editor can still open it. For ETS, set the key under {place} and "
+            "export the project again."
+        )
+
+    @property
     def EXPORT_SUMMARY_NOT_CERTIFIED(self) -> str:
         return _(
             "No certificate was requested, as it would not be valid without a correct signature."
@@ -1454,9 +1473,17 @@ class MenuStrings:
     @property
     def SIGNING_WARNING_TEXT(self) -> str:
         return _(
-            "No valid signing key is set, so the exported .knxproj will not have a valid "
-            "signature and ETS will reject it on import. Set a signing key under the Signing "
-            "menu, or export without a valid signature."
+            "No signing key is set, so ETS will reject the exported file. ETS checks project "
+            "files with this key; the editor can read it from your own ETS installation. Set it "
+            "now, or later under {place}. Without it, the editor can still open the file."
+        )
+
+    @property
+    def SIGNING_KEY_PLACE(self) -> str:
+        """Where the signing key is set, by the names the Settings window shows."""
+        return (
+            f"{self.SETTINGS_TITLE} > {self.SETTINGS_PAGE_GENERAL} > "
+            f"{self.SIGNING_KEY_TITLE}"
         )
 
     @property

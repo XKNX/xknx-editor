@@ -491,7 +491,7 @@ from pathlib import Path
 from xknxeditor.catalog.core import upload
 from editor_gui.plugins.catalog.service import CatalogService
 
-upload._ingest_catalog = lambda session, _reg: (session.flush(), os._exit(7))
+upload._ingest_catalog = lambda session, *_: (session.flush(), os._exit(7))
 CatalogService(Path(sys.argv[1])).import_knxprod_data(Path(sys.argv[2]).read_bytes())
 """
 

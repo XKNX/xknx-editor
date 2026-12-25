@@ -406,6 +406,12 @@ msgstr[0] "{count} urządzenie zostało zaimportowane bez części danych, któr
 msgstr[1] "{count} urządzenia zostały zaimportowane bez części danych, których nie udało się odczytać ({devices}). Sprawdź je przed zaprogramowaniem."
 msgstr[2] "{count} urządzeń zostało zaimportowanych bez części danych, których nie udało się odczytać ({devices}). Sprawdź je przed zaprogramowaniem."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} urządzenia nie można edytować, ponieważ nie udało się odczytać danych jego produktu: {products}. Pobierz produkt z katalogu online lub wczytaj jego plik .knxprod. Urządzenie będzie wtedy kompletne."
+msgstr[1] "{count} urządzeń nie można edytować, ponieważ nie udało się odczytać danych ich produktów: {products}. Pobierz produkty z katalogu online lub wczytaj ich pliki .knxprod. Urządzenia będą wtedy kompletne."
+msgstr[2] "{count} urządzeń nie można edytować, ponieważ nie udało się odczytać danych ich produktów: {products}. Pobierz produkty z katalogu online lub wczytaj ich pliki .knxprod. Urządzenia będą wtedy kompletne."
+
 msgid "For example: {examples}"
 msgstr "Na przykład: {examples}"
 
@@ -1858,8 +1864,11 @@ msgstr "Nie można otworzyć okna wyboru pliku. Nie znaleziono wymaganych progra
 msgid "No Signing Key"
 msgstr "Brak klucza podpisywania"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Nie ustawiono prawidłowego klucza podpisywania, więc wyeksportowany plik .knxproj nie będzie miał prawidłowego podpisu, a ETS odrzuci go przy imporcie. Ustaw klucz podpisywania w menu Podpisywanie lub wyeksportuj bez prawidłowego podpisu."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Nie ustawiono klucza podpisywania, więc ETS odrzuci wyeksportowany plik. ETS sprawdza pliki projektów tym kluczem; edytor może go odczytać z własnej instalacji ETS użytkownika. Ustaw go teraz lub później w {place}. Bez niego edytor nadal może otworzyć plik."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS odrzuci ten plik: musi być podpisany kluczem podpisywania, a przy eksporcie żaden nie był ustawiony. Edytor nadal może go otworzyć. Dla ETS ustaw klucz w {place} i wyeksportuj projekt ponownie."
 
 msgid "Export Anyway"
 msgstr "Eksportuj mimo to"

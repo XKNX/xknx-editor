@@ -403,6 +403,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} συσκευή εισήχθη χωρίς ορισμένα από τα δεδομένα της, που δεν ήταν δυνατό να διαβαστούν ({devices}). Ελέγξτε την πριν την προγραμματίσετε."
 msgstr[1] "{count} συσκευές εισήχθησαν χωρίς ορισμένα από τα δεδομένα τους, που δεν ήταν δυνατό να διαβαστούν ({devices}). Ελέγξτε τις πριν τις προγραμματίσετε."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "Δεν είναι δυνατή η επεξεργασία {count} συσκευής, επειδή δεν ήταν δυνατή η ανάγνωση των δεδομένων του προϊόντος της: {products}. Λάβετε το προϊόν από τον online κατάλογο ή φορτώστε το αρχείο .knxprod του. Τότε η συσκευή θα είναι πλήρης."
+msgstr[1] "Δεν είναι δυνατή η επεξεργασία {count} συσκευών, επειδή δεν ήταν δυνατή η ανάγνωση των δεδομένων των προϊόντων τους: {products}. Λάβετε τα προϊόντα από τον online κατάλογο ή φορτώστε τα αρχεία .knxprod τους. Τότε οι συσκευές θα είναι πλήρεις."
+
 msgid "For example: {examples}"
 msgstr "Για παράδειγμα: {examples}"
 
@@ -1836,8 +1841,11 @@ msgstr "Δεν είναι δυνατό το άνοιγμα του διαλόγο
 msgid "No Signing Key"
 msgstr "Δεν υπάρχει κλειδί υπογραφής"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Δεν έχει οριστεί έγκυρο κλειδί υπογραφής, επομένως το εξαγόμενο .knxproj δεν θα έχει έγκυρη υπογραφή και το ETS θα το απορρίψει κατά την εισαγωγή. Ορίστε κλειδί υπογραφής από το μενού Υπογραφή ή κάντε εξαγωγή χωρίς έγκυρη υπογραφή."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Δεν έχει οριστεί κλειδί υπογραφής, επομένως το ETS θα απορρίψει το αρχείο που εξάγεται. Το ETS ελέγχει τα αρχεία έργων με αυτό το κλειδί· ο επεξεργαστής μπορεί να το διαβάσει από τη δική σας εγκατάσταση ETS. Ορίστε το τώρα ή αργότερα στο {place}. Και χωρίς αυτό, ο επεξεργαστής μπορεί να ανοίξει το αρχείο."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "Το ETS θα απορρίψει αυτό το αρχείο: πρέπει να είναι υπογεγραμμένο με κλειδί υπογραφής και κατά την εξαγωγή δεν είχε οριστεί κανένα. Ο επεξεργαστής μπορεί και πάλι να το ανοίξει. Για το ETS, ορίστε το κλειδί στο {place} και εξαγάγετε ξανά το έργο."
 
 msgid "Export Anyway"
 msgstr "Εξαγωγή ούτως ή άλλως"

@@ -2823,6 +2823,7 @@ class ProjectService(
                 # (the password is validated above), so a wrong password / failed import never
                 # mutates the catalog. Best effort: topology and group addresses load regardless, and
                 # any parser bug on odd product data must not block the project import.
+                unreadable: set[str] = set()
                 try:
                     added = self._catalog.import_project_products(
                         source,
@@ -2830,6 +2831,7 @@ class ProjectService(
                         progress=self.product_import_progress,
                         parsed_share=self.product_import_share,
                         parsed=parsed,
+                        unreadable=unreadable.add,
                     )
                     self._log.info("catalog updated from knxproj", added=len(added))
                 except ImportCancelled:
@@ -2845,6 +2847,7 @@ class ProjectService(
                     committing()
                 # The new project is protected with the archive's password, else the one given for it.
                 self._place_import(tmp, working, dest, project_password or password)
+                self._note_unreadable_products(unreadable)
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
                 Path(tmp).unlink(missing_ok=True)

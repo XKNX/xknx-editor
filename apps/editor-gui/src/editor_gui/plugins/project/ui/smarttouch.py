@@ -24,6 +24,7 @@ from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import checkbox, checkbox_text_indent, radio_button
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
     dialog_buttons,
@@ -1707,7 +1708,7 @@ class SmartTouchPanel:
         if state.open_clear:
             state.open_clear = False
             imgui.open_popup(title)
-        if not begin_dialog(title, width=420):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         imgui.text_wrapped(S.SMARTTOUCH_CLEAR_ALL_CONFIRM)
         clicked = dialog_buttons(S.SMARTTOUCH_CLEAR_ALL_TITLE, S.BTN_CANCEL)
@@ -1744,7 +1745,7 @@ class SmartTouchPanel:
         if state.open_mounting:
             state.open_mounting = False
             imgui.open_popup(title)
-        if not begin_dialog(title, width=420):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         state.vertical = self._mounting_choice(state.vertical)
         imgui.text_wrapped(S.SMARTTOUCH_MOUNTING_NOTE)

@@ -699,75 +699,66 @@ def test_default_logger_is_noop():
 # --- v11->v12: colour as TypeText with a TypeColor pattern -> TypeColor -------------
 
 
-@pytest.mark.parametrize(
-    ("version", "pattern", "space"),
-    [
-        ("11", "^#[0-9a-fA-F]{6}$(?# TypeColor:RGB)", "RGB"),
-        ("v10", "^#[0-9a-fA-F]{6}$(?# TypeColor:HSV)", "HSV"),
-        ("11", "^#[0-9a-fA-F]{6}$", None),
-        ("11", None, None),
-    ],
-)
-def test_pre_v12_colour_text_becomes_type_color(
-    version: str, pattern: str | None, space: str | None
-) -> None:
-    """A v10/v11 colour is a 56-bit text whose pattern names the colour space; its memory holds
-    three colour octets. Other texts stay texts."""
-    from xknxeditor.namespaces.files.v11.parameter_type_t import (
-        ParameterType as V11ParameterType,
-    )
-    from xknxeditor.namespaces.files.v11.parameter_type_t_type_text import (
-        ParameterTypeTypeText as V11TypeText,
-    )
+def _text_type(version: str, pattern: str | None) -> object:
+    """A parameter type of schema ``version`` that is a text with ``pattern``, as it is
+    converted."""
     from xknxeditor.namespaces.intermediate.parameter_type_t import (
         ParameterType as IRParameterType,
     )
+
+    files = f"xknxeditor.namespaces.files.v{version}.parameter_type_t"
+    text = import_module(f"{files}_type_text").ParameterTypeTypeText(
+        size_in_bit=56, pattern=pattern
+    )
+    src = import_module(files).ParameterType(
+        id="M-0001_A-1_PT-C", name="Text", choice=text
+    )
+    out = convert(Context(version=version), src, IRParameterType)
+    assert (out.id, out.name) == ("M-0001_A-1_PT-C", "Text")
+    return out.choice
+
+
+@pytest.mark.parametrize("version", sorted(SUPPORTED_VERSIONS))
+@pytest.mark.parametrize("space", ["RGB", "HSV"])
+def test_a_text_with_a_colour_pattern_becomes_type_color(
+    version: str, space: str
+) -> None:
+    """Up to v11 a colour is a 56-bit text whose pattern names the colour space; its memory holds
+    three colour octets. An export lifts such a type to a newer schema as it is."""
     from xknxeditor.namespaces.intermediate.parameter_type_t_type_color import (
         ParameterTypeTypeColor,
     )
+
+    choice = _text_type(version, f"^#[0-9a-fA-F]{{6}}$(?# TypeColor:{space})")
+    assert isinstance(choice, ParameterTypeTypeColor)
+    assert choice.space.value == space
+
+
+@pytest.mark.parametrize("version", sorted(SUPPORTED_VERSIONS))
+@pytest.mark.parametrize(
+    "pattern",
+    [
+        None,
+        "",
+        "^[a-z]*$",
+        # A colour as a text, without the mark.
+        "^#[0-9a-fA-F]{6}$",
+        # The mark alone, of another space, in other letters, and with something around it.
+        "(?# TypeColor:RGB)",
+        "^#[0-9a-fA-F]{6}$(?# TypeColor:RGBW)",
+        "^#[0-9a-fA-F]{6}$(?# typecolor:rgb)",
+        "^#[0-9a-fA-F]{6}$(?# TypeColor:RGB) ",
+        "^#[0-9a-fA-F]{6}$(?# TypeColor:RGB)|^$",
+        "^#[0-9a-fA-F]{8}$(?# TypeColor:RGB)",
+    ],
+)
+def test_any_other_text_stays_as_it_is(version: str, pattern: str | None) -> None:
     from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
         ParameterTypeTypeText,
     )
 
-    src = V11ParameterType(
-        id="M-0001_A-1_PT-C",
-        name="TypeColorRGB",
-        choice=V11TypeText(size_in_bit=56, pattern=pattern),
-    )
-    out = convert(Context(version=version), src, IRParameterType)
-    assert out.id == "M-0001_A-1_PT-C"
-    if space is None:
-        assert isinstance(out.choice, ParameterTypeTypeText)
-        assert out.choice.size_in_bit == 56
-    else:
-        assert isinstance(out.choice, ParameterTypeTypeColor)
-        assert out.choice.space.value == space
-
-
-def test_v12_colour_pattern_text_stays_text() -> None:
-    """From v12 on a colour is a TypeColor of its own: a text with that pattern is a text."""
-    from xknxeditor.namespaces.files.v12.parameter_type_t import (
-        ParameterType as V12ParameterType,
-    )
-    from xknxeditor.namespaces.files.v12.parameter_type_t_type_text import (
-        ParameterTypeTypeText as V12TypeText,
-    )
-    from xknxeditor.namespaces.intermediate.parameter_type_t import (
-        ParameterType as IRParameterType,
-    )
-    from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
-        ParameterTypeTypeText,
-    )
-
-    src = V12ParameterType(
-        id="M-0001_A-1_PT-C",
-        name="TypeColorRGB",
-        choice=V12TypeText(
-            size_in_bit=56, pattern="^#[0-9a-fA-F]{6}$(?# TypeColor:RGB)"
-        ),
-    )
-    out = convert(Context(version="12"), src, IRParameterType)
-    assert isinstance(out.choice, ParameterTypeTypeText)
+    choice = _text_type(version, pattern)
+    assert choice == ParameterTypeTypeText(size_in_bit=56, pattern=pattern)
 
 
 @pytest.mark.parametrize("version", sorted(SUPPORTED_VERSIONS))

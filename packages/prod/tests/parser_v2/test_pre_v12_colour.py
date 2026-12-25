@@ -1,9 +1,11 @@
-"""A colour of a v10/v11 application (a text with a TypeColor pattern) is three octets."""
+"""A colour of a v10/v11 application (a text with a TypeColor pattern) is three octets, also once
+an export lifted the application to a newer schema."""
 
 from __future__ import annotations
 
 import pytest
 
+from xknxeditor.namespaces import SUPPORTED_VERSIONS
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 
@@ -70,7 +72,7 @@ def _memory(namespace: int, space: str) -> str:
     return encoded.hex(" ")
 
 
-@pytest.mark.parametrize("namespace", [10, 11])
+@pytest.mark.parametrize("namespace", sorted(map(int, SUPPORTED_VERSIONS)))
 @pytest.mark.parametrize(
     ("space", "data"),
     [
