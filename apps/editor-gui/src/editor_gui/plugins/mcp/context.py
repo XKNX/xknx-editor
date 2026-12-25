@@ -195,6 +195,12 @@ class McpContext:
             raise ToolError("Opening or changing a live connection requires the editor")
         return self.live_connection
 
+    def with_live_connection(
+        self, fn: Callable[[ConnectionController], T]
+    ) -> Callable[[], T]:
+        """Require the editor's controller when the UI callback runs."""
+        return lambda: fn(self.require_live_connection())
+
     def run_locked(self, fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         """Run ``fn`` on the UI thread while holding the shared project/catalog lock non-blocking.
 
