@@ -252,3 +252,9 @@ msgstr "En automatisk säkerhetskopia skapas bara om projektet har ändrats seda
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Säkerhetskopior som du skapar själv tas aldrig bort automatiskt"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Ingen säkerhetskopia av {project} skapades i mappen {folder}: {error}\nKontrollera att mappen kan nås eller välj en annan i inställningarna."
+
+msgid "Writing the backup took too long"
+msgstr "Det tog för lång tid att skriva säkerhetskopian"

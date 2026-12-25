@@ -2001,3 +2001,6 @@ msgstr "Ekki flutt út í {path}: verkefninu var lokað eða annað opnað í mi
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef þú hættir núna gæti áfram verið kveikt á því og tækið tekið næsta einstaklingsvistfang sem er úthlutað."
+
+msgid "Problems at the Last Exit"
+msgstr "Vandamál við síðustu lokun"

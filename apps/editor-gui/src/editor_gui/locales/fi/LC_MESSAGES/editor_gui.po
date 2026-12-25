@@ -1929,3 +1929,6 @@ msgstr "Ei viety kohteeseen {path}: projekti suljettiin tai toinen avattiin sill
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos lopetat nyt, se voi jäädä palamaan ja laite voi ottaa seuraavan annettavan yksilöllisen osoitteen."
+
+msgid "Problems at the Last Exit"
+msgstr "Ongelmia edellisessä lopetuksessa"

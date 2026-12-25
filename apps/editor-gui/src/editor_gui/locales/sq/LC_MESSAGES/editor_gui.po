@@ -1929,3 +1929,6 @@ msgstr "Nuk u eksportua te {path}: ndërkohë projekti u mbyll ose u hap një tj
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse dilni tani, ai mund të mbetet i ndezur dhe pajisja mund të marrë adresën tjetër individuale që caktohet."
+
+msgid "Problems at the Last Exit"
+msgstr "Probleme në mbylljen e fundit"

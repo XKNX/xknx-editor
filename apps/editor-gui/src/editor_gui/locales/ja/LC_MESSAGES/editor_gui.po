@@ -1906,3 +1906,6 @@ msgstr "{path} にエクスポートしませんでした: その間にプロジ
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} はプログラミング LED の消灯を確認しませんでした。今終了すると点灯したままになり、次に割り当てる個別アドレスをこのデバイスが受け取る可能性があります。"
+
+msgid "Problems at the Last Exit"
+msgstr "前回の終了時の問題"

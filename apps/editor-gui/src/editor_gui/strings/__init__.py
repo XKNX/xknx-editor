@@ -209,6 +209,10 @@ class BaseStrings:
         )
 
     @property
+    def EXIT_NOTES_TITLE(self) -> str:
+        return _("Problems at the Last Exit")
+
+    @property
     def COPY_CONFLICT_TITLE(self) -> str:
         return _("Two Versions of the Project")
 

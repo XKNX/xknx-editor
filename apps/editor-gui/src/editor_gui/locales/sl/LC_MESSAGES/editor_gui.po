@@ -2047,3 +2047,6 @@ msgstr "Ni izvoženo v {path}: projekt je bil medtem zaprt ali pa je bil odprt d
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zdaj zaprete program, lahko ostane prižgana, naprava pa lahko prevzame naslednji dodeljeni fizični naslov."
+
+msgid "Problems at the Last Exit"
+msgstr "Težave ob zadnjem izhodu"

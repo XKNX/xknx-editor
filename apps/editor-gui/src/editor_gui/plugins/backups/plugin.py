@@ -13,7 +13,7 @@ from pathlib import Path
 
 from imgui_bundle import imgui
 
-from editor_gui import file_dialogs, running_tasks
+from editor_gui import exit_notes, file_dialogs, running_tasks
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.backups.service import BackupJob, BackupService
 from editor_gui.plugins.backups.settings import (
@@ -150,9 +150,24 @@ class BackupsPlugin:
         pass
 
     def shutdown(self, timeout: float = 600.0) -> None:
-        """Wait for the backups still being written (the one of a project closed at exit)."""
+        """Wait for the backups still being written (the one of a project closed at exit). No frame
+        shows any more that one failed: the next start tells it."""
+        failed: list[tuple[BackupJob, str]] = []
         if not self._service.wait_idle(timeout):
             self._log.warning("backups still being written at exit")
+            failed += [(job, S.NOT_FINISHED) for job in self._service.unfinished()]
+        for job in self._service.take_finished():
+            error = job.future.exception()
+            if error is not None:
+                failed.append((job, str(error) or type(error).__name__))
+        for job, reason in failed:
+            if job.project is not None and not exit_notes.add(
+                "backup", job.project, reason, job.folder
+            ):
+                self._log.warning(
+                    "the failed backup cannot be noted for the next start",
+                    project=str(job.project),
+                )
 
     # --- menu ---------------------------------------------------------------
 

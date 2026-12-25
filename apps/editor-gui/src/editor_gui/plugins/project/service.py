@@ -27,6 +27,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
+from editor_gui import exit_notes
 from editor_gui.concurrency import (
     io_guarded,
     raise_on_refusal,
@@ -1265,6 +1266,8 @@ class ProjectService(
         self._told_unwritable = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
+        # Why, when that failed.
+        self.last_write_back_error = ""
         self._app_cache: dict[str, Application] = {}
         # Whether a download of the application writes a filter table, by its id.
         self._filter_table_writers: dict[str, bool] = {}
@@ -2169,6 +2172,7 @@ class ProjectService(
             self._notices.append(
                 ("error", S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e))
             )
+            self.last_write_back_error = str(e)
             return "failed"
         if result == "conflict":
             self._log.error(
@@ -2180,6 +2184,7 @@ class ProjectService(
             self._notices.append(("error", S.LOCAL_COPY_CONFLICT.format(home=home)))
         else:
             self._log.info("local copy of the project", home=str(home), result=result)
+            exit_notes.settled(home, backup=False)
         return result
 
     def _store_open_edits(self) -> None:
@@ -2219,6 +2224,7 @@ class ProjectService(
         if working is not None:
             self._emit("closed", working)
         self.last_write_back = None
+        self.last_write_back_error = ""
         if write_back and working is not None and home is not None and working != home:
             self.last_write_back = self._write_back(home, working)
         self._dali_reports.clear()

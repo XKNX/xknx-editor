@@ -1952,3 +1952,6 @@ msgstr "Не експортовано до {path}: тим часом проєк�
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} не підтвердив, що його світлодіод програмування згас. Якщо вийти зараз, він може світитися далі, і пристрій може прийняти наступну індивідуальну адресу, яку буде призначено."
+
+msgid "Problems at the Last Exit"
+msgstr "Проблеми під час останнього виходу"

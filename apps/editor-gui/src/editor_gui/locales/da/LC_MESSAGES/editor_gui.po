@@ -1929,3 +1929,6 @@ msgstr "Ikke eksporteret til {path}: Projektet blev lukket, eller et andet blev 
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis du afslutter nu, kan den blive ved med at lyse, og enheden kan overtage den næste individuelle adresse, der tildeles."
+
+msgid "Problems at the Last Exit"
+msgstr "Problemer ved sidste afslutning"

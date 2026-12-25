@@ -1906,3 +1906,6 @@ msgstr "未导出到 {path}：在此期间项目已关闭，或打开了另一�
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} 未确认其编程 LED 已熄灭。如果现在退出，它可能会一直亮着，该设备可能会接收下一个分配的物理地址。"
+
+msgid "Problems at the Last Exit"
+msgstr "上次退出时的问题"
