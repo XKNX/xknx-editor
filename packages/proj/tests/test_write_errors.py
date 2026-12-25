@@ -6,15 +6,18 @@ from __future__ import annotations
 import contextlib
 import os
 import sqlite3
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
 from xknxeditor.proj import (
     ProjectService,
     ProjectStorageError,
+    ProjectUnreachableError,
     ProjectWriteError,
     WriteProblem,
     export_knxproj,
@@ -301,3 +304,100 @@ def test_a_protected_file_of_an_older_version_names_the_cause(path: Path) -> Non
     path.chmod(0o444)
     with pytest.raises(ProjectStorageError, match="write-protected"):
         svc.open(path)
+
+
+@contextmanager
+def _failing(
+    svc: ProjectService, pid: str, code: int, only: str = ""
+) -> Generator[None]:
+    """SQLite reports ``code`` for each statement that begins with ``only``."""
+
+    def fail(_cursor: object, statement: str, *_args: object) -> None:
+        if statement.startswith(only):
+            error = sqlite3.OperationalError("disk I/O error")
+            error.sqlite_errorcode = code
+            raise error
+
+    engine = svc._state(pid).engine  # pyright: ignore[reportPrivateUsage]
+    names = ("do_execute", "do_execute_no_params")
+    for name in names:
+        event.listen(engine, name, fail)
+    try:
+        yield
+    finally:
+        for name in names:
+            event.remove(engine, name, fail)
+
+
+_no_file = pytest.mark.parametrize(
+    "code",
+    [sqlite3.SQLITE_IOERR, sqlite3.SQLITE_IOERR_READ, sqlite3.SQLITE_CANTOPEN],
+)
+
+
+@_no_file
+def test_a_file_that_cannot_be_reached(path: Path, code: int) -> None:
+    svc, pid = _create(path)
+    calls: list[Callable[[], object]] = [
+        lambda: svc.create_group_address(pid, 0, 2, "second"),
+        lambda: svc.undo(pid),
+        lambda: svc.group_addresses(pid),
+        lambda: svc.set_backbone_security(pid, "Off"),
+    ]
+    with _failing(svc, pid, code):
+        for call in calls:
+            with pytest.raises(ProjectUnreachableError) as caught:
+                call()
+            assert caught.value.problem is WriteProblem.UNREACHABLE
+            text = str(caught.value)
+            assert str(path) in text and "open the project again" in text
+            assert "saved" not in text and "SQL" not in text
+    assert _names(svc, pid) == ["first"]
+
+
+@_no_file
+def test_a_failed_write_to_a_file_that_is_there_is_told_as_before(
+    path: Path, code: int
+) -> None:
+    svc, pid = _create(path)
+    with _failing(svc, pid, code, "INSERT"):
+        error = _refused(svc, pid)
+    assert error.problem is WriteProblem.FAILED
+    assert not isinstance(error, ProjectUnreachableError)
+
+
+@_not_on_windows
+def test_a_write_can_be_the_first_to_miss_the_file(path: Path) -> None:
+    svc, pid = _create(path)
+    with _failing(svc, pid, sqlite3.SQLITE_IOERR_WRITE, "INSERT"):
+        path.unlink()
+        with pytest.raises(ProjectWriteError) as caught:
+            svc._state(pid).session.connection().exec_driver_sql(  # pyright: ignore[reportPrivateUsage]
+                "INSERT INTO projects DEFAULT VALUES"
+            )
+    assert caught.value.problem is WriteProblem.UNREACHABLE
+
+
+def test_a_file_that_cannot_be_opened_for_another_connection(path: Path) -> None:
+    svc, pid = _create(path)
+    engine = svc._state(pid).engine  # pyright: ignore[reportPrivateUsage]
+
+    def fail(*_args: object) -> None:
+        error = sqlite3.OperationalError("unable to open database file")
+        error.sqlite_errorcode = sqlite3.SQLITE_CANTOPEN
+        raise error
+
+    event.listen(engine, "do_connect", fail)
+    engine.dispose()
+    try:
+        with pytest.raises(ProjectUnreachableError), engine.connect():
+            pass
+    finally:
+        event.remove(engine, "do_connect", fail)
+
+
+@pytest.mark.parametrize("code", [sqlite3.SQLITE_ERROR, sqlite3.SQLITE_FULL])
+def test_other_errors_of_reading_stay_as_they_are(path: Path, code: int) -> None:
+    svc, pid = _create(path)
+    with _failing(svc, pid, code, "SELECT"), pytest.raises(OperationalError):
+        svc.group_addresses(pid)
