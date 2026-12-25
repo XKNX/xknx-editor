@@ -6597,3 +6597,141 @@ msgstr[0] "{count} komunikacijski objekt je bil izpuščen, ker je njegova zasta
 msgstr[1] "{count} komunikacijska objekta sta bila izpuščena, ker je njuna zastavica zaklenjena."
 msgstr[2] "{count} komunikacijski objekti so bili izpuščeni, ker je njihova zastavica zaklenjena."
 msgstr[3] "{count} komunikacijskih objektov je bilo izpuščenih, ker je njihova zastavica zaklenjena."
+
+msgid "Light from Group Objects…"
+msgstr "Luč iz komunikacijskih objektov…"
+
+msgid "Light from Group Objects"
+msgstr "Luč iz komunikacijskih objektov"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Izberite komunikacijske objekte aktuatorja in tipk. Spodaj je prikazano, kaj bo ustvarjeno."
+
+msgid "Add a group for the group addresses first."
+msgstr "Najprej dodajte skupino za skupinske naslove."
+
+msgid "Group for New Addresses"
+msgstr "Skupina za nove naslove"
+
+msgid "Name of the State Address"
+msgstr "Ime naslova za stanje"
+
+msgid "Filter group objects…"
+msgstr "Filtriraj komunikacijske objekte…"
+
+msgid "Chosen Group Objects"
+msgstr "Izbrani komunikacijski objekti"
+
+msgid "No group object is chosen yet."
+msgstr "Izbran še ni noben komunikacijski objekt."
+
+msgid "Used For"
+msgstr "Namen"
+
+msgid "Reason"
+msgstr "Razlog"
+
+msgid "(choose)"
+msgstr "(izberite)"
+
+msgid "New"
+msgstr "Nov"
+
+msgid "Already there"
+msgstr "Že obstaja"
+
+msgid "{address} (new link)"
+msgstr "{address} (nova povezava)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (že povezano)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (odslej pošilja nanj)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Projekt se je spremenil. Preden nadaljujete, preverite, kaj bo ustvarjeno."
+
+msgid "Switching"
+msgstr "Stikanje"
+
+msgid "State"
+msgstr "Stanje"
+
+msgid "Chosen by you"
+msgstr "Vaša izbira"
+
+msgid "Data type of a state"
+msgstr "Podatkovni tip za stanje"
+
+msgid "Receives the command, on an actuator"
+msgstr "Prejema ukaz (aktuator)"
+
+msgid "Tells the state, on an actuator"
+msgstr "Sporoča stanje (aktuator)"
+
+msgid "Sends the command, on a push button"
+msgstr "Pošilja ukaz (tipka)"
+
+msgid "Shows the state, on a push button"
+msgstr "Prikazuje stanje (tipka)"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Izberite, za kaj se uporablja: njegove zastavice in podatkovni tip ne povedo, ali je za stikanje ali za stanje."
+
+msgid "Not a group object of one bit."
+msgstr "Ni enobitni komunikacijski objekt."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Zaradi svojih zastavic ne more ne pošiljati ne prejemati."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Ustreza več skupinskih naslovov: izberite enega."
+
+msgid "The group address is in a function already."
+msgstr "Skupinski naslov že pripada neki funkciji."
+
+msgid "The project has a group address of this name already."
+msgstr "V projektu že obstaja skupinski naslov s tem imenom."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Zdaj pošilja na drug skupinski naslov; tega bi potem samo še poslušal."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Ostane povezan tudi z drugimi skupinskimi naslovi."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Centralni skupinski naslov ali naslov, ki stika več porabnikov: za to luč se ne uporabi."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Podatkovni tip skupinskega naslova ni ustrezen: naslov se za to luč ne uporabi."
+
+msgid "Switching and state have the same group address."
+msgstr "Stikanje in stanje imata isti skupinski naslov."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Na istem skupinskem naslovu bi stanje sporočalo več komunikacijskih objektov."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "S tem skupinskim naslovom so povezani tudi drugi komunikacijski objekti: preverite, ali je to pravi naslov za stanje."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Njegov podatkovni tip se razlikuje od podatkovnega tipa skupinskega naslova."
+
+msgid "No group object for switching is chosen."
+msgstr "Izbran ni noben komunikacijski objekt za stikanje."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Izbran ni noben komunikacijski objekt, ki prejema ukaz, na primer objekt aktuatorja."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Izbran ni noben komunikacijski objekt, ki pošilja ukaz, na primer objekt tipke."
+
+msgid "No group object for the state is chosen."
+msgstr "Izbran ni noben komunikacijski objekt za stanje."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Izbran ni noben komunikacijski objekt, ki sporoča stanje, na primer objekt aktuatorja."
+
+msgid "{name} Status"
+msgstr "{name} stanje"

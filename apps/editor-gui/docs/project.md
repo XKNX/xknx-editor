@@ -121,7 +121,9 @@ in `service_mixins/smarttouch.py`. The other modules in that directory cover:
 - `devices.py` — adding, cloning and removing devices, copying configurations and setting addresses
 - `parameters.py` — parameter edits, calculations and script changes
 - `device_views.py` and `device_compute.py` — building, restoring and rechecking devices
-- `views.py` — device product details and copied configurations
+- `project_file.py` — opening, saving and mirroring projects, model snapshots, imports and group address exports
+- `undo_paste.py` and `history_labels.py` — undo, redo, paste, extended copy and history labels
+- `views.py` — public view types re-exported by `service.py`
 
 The GUI and MCP call these methods on the same service.
 

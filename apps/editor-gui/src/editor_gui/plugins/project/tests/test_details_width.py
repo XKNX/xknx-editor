@@ -17,7 +17,6 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import (
     ElementDetails,
-    GroupAddressStyle,
     ProjectService,
 )
 from editor_gui.plugins.project.strings import S
@@ -25,6 +24,7 @@ from editor_gui.plugins.project.ui import element_details
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.strings import get_locale, set_locale
 from editor_gui.widgets import bidi, text_layout, wrapping
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 Rect = tuple[float, float, float, float]
 

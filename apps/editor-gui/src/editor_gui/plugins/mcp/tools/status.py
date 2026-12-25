@@ -52,9 +52,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``feedback_links``). ``project.untitled`` is explained at ``project_status``.
         ``capabilities`` lists the download scopes, com-object flags, and (when
         a project is open) the group-address style that other tools accept.
+        ``problems_at_last_exit`` is what failed while the editor ended and the user has not
+        confirmed yet, e.g. a project not written back to its network drive or a backup not made:
+        texts with the project's path and what to do, usually [].
         ``connection.interrupted``: the open connection is lost at the moment, see
         ``connection_status``."""
-        from editor_gui import __version__, build_info, feedback
+        from editor_gui import __version__, build_info, exit_notes, feedback
         from xknxeditor.download.scope import DownloadScope
 
         def _project() -> dict[str, Any]:
@@ -71,7 +74,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _connection() -> dict[str, Any]:
             from editor_gui.plugins.connection.service import ConnectionState
 
-            conn = ctx.connection_plugin
+            conn = ctx.connection
             state = ctx.api.connection.state
             return {
                 "state": state.value,
@@ -90,6 +93,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "operating_system": feedback.operating_system(),
             },
             "project": project,
+            "problems_at_last_exit": [
+                exit_notes.text(note) for note in exit_notes.load()
+            ],
             "connection": connection,
             "keyring": {"loaded": ctx.keyring.keyring is not None},
             "capture": capture_state(ctx.monitor),

@@ -26,6 +26,7 @@ from editor_gui.strings import S
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -456,6 +457,12 @@ class InstancesMixin(Declared):
                 self._log.warning(
                     "update not installed, as other work was running; it can be now"
                 )
+        if closed_by_error(title) and self._exit_requested:
+            # As Keep Working.
+            self._exit_requested = False
+            update = self._take_finish_update()
+            if update is not None:
+                update(False)
         if (self._exit_requested or ending) and _in_topmost_dialog(_EXIT_QUESTION):
             imgui.open_popup(title)
         if not begin_dialog(title, width=QUESTION_WIDTH):

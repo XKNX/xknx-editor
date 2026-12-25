@@ -6320,3 +6320,141 @@ msgstr[0] "優先をリセット: {count}件のグループ・オブジェクト
 msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "フラグがロックされているため、{count}件のグループ・オブジェクトを除外しました。"
+
+msgid "Light from Group Objects…"
+msgstr "グループ・オブジェクトからライトを作成…"
+
+msgid "Light from Group Objects"
+msgstr "グループ・オブジェクトからライトを作成"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "アクチュエーターと押しボタンのグループ・オブジェクトを選択してください。作成される内容は下に表示されます。"
+
+msgid "Add a group for the group addresses first."
+msgstr "先にグループ・アドレス用のグループを追加してください。"
+
+msgid "Group for New Addresses"
+msgstr "新しいアドレスのグループ"
+
+msgid "Name of the State Address"
+msgstr "状態アドレスの名前"
+
+msgid "Filter group objects…"
+msgstr "グループ・オブジェクトをフィルター…"
+
+msgid "Chosen Group Objects"
+msgstr "選択したグループ・オブジェクト"
+
+msgid "No group object is chosen yet."
+msgstr "グループ・オブジェクトはまだ選択されていません。"
+
+msgid "Used For"
+msgstr "用途"
+
+msgid "Reason"
+msgstr "理由"
+
+msgid "(choose)"
+msgstr "（選択）"
+
+msgid "New"
+msgstr "新規"
+
+msgid "Already there"
+msgstr "既存"
+
+msgid "{address} (new link)"
+msgstr "{address}（新しいリンク）"
+
+msgid "{address} (already linked)"
+msgstr "{address}（リンク済み）"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address}（今後はこのアドレスに送信）"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "プロジェクトが変更されました。続行する前に、作成される内容を確認してください。"
+
+msgid "Switching"
+msgstr "スイッチング"
+
+msgid "State"
+msgstr "状態"
+
+msgid "Chosen by you"
+msgstr "手動で選択"
+
+msgid "Data type of a state"
+msgstr "状態用のデータ・タイプ"
+
+msgid "Receives the command, on an actuator"
+msgstr "コマンドを受信（アクチュエーター）"
+
+msgid "Tells the state, on an actuator"
+msgstr "状態を通知（アクチュエーター）"
+
+msgid "Sends the command, on a push button"
+msgstr "コマンドを送信（押しボタン）"
+
+msgid "Shows the state, on a push button"
+msgstr "状態を表示（押しボタン）"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "用途を選択してください。フラグとデータ・タイプからは、スイッチング用か状態用か判断できません。"
+
+msgid "Not a group object of one bit."
+msgstr "1 ビットのグループ・オブジェクトではありません。"
+
+msgid "Its flags let it neither send nor receive."
+msgstr "フラグの設定により、送信も受信もできません。"
+
+msgid "Several group addresses fit: choose one."
+msgstr "該当するグループ・アドレスが複数あります。1 つ選択してください。"
+
+msgid "The group address is in a function already."
+msgstr "このグループ・アドレスはすでに機能に含まれています。"
+
+msgid "The project has a group address of this name already."
+msgstr "この名前のグループ・アドレスはすでにプロジェクトにあります。"
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "現在は別のグループ・アドレスに送信しています。作成後、そのアドレスでは受信のみになります。"
+
+msgid "It stays linked with other group addresses too."
+msgstr "他のグループ・アドレスとのリンクも維持されます。"
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "セントラル、または多数の機器を切り替えるグループ・アドレスのため、このライトには使用しません。"
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "グループ・アドレスのデータ・タイプが合わないため、このライトには使用しません。"
+
+msgid "Switching and state have the same group address."
+msgstr "スイッチングと状態のグループ・アドレスが同じです。"
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "複数のグループ・オブジェクトが、1 つのグループ・アドレスで状態を通知することになります。"
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "このグループ・アドレスには他のグループ・オブジェクトもリンクされています。状態用のアドレスであることを確認してください。"
+
+msgid "Its data type differs from that of the group address."
+msgstr "データ・タイプがグループ・アドレスのものと異なります。"
+
+msgid "No group object for switching is chosen."
+msgstr "スイッチング用のグループ・オブジェクトが選択されていません。"
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "切り替えられる側のグループ・オブジェクト（アクチュエーターなど）が選択されていません。"
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "コマンドを送信するグループ・オブジェクト（押しボタンなど）が選択されていません。"
+
+msgid "No group object for the state is chosen."
+msgstr "状態用のグループ・オブジェクトが選択されていません。"
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "状態を通知するグループ・オブジェクト（アクチュエーターなど）が選択されていません。"
+
+msgid "{name} Status"
+msgstr "{name} 状態"

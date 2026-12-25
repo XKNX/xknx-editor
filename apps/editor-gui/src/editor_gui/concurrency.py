@@ -11,6 +11,7 @@ reads real data while building the project view.
 
 from __future__ import annotations
 
+import logging
 import queue
 from collections.abc import Callable
 from concurrent.futures import Future, wait
@@ -19,7 +20,12 @@ from functools import wraps
 from time import perf_counter
 from typing import Any, cast
 
+from editor_gui.error_text import error_text
 from editor_gui.strings import get_locale
+from xknxeditor.proj import ProjectWriteError
+
+# Goes to the app's log (see the logger plugin's service), whose errors show as toasts.
+logger = logging.getLogger(__name__)
 
 # Reserve most of a 60 Hz frame for drawing and input. A single request always
 # finishes, even when it takes longer than this.
@@ -34,26 +40,49 @@ class MainThreadExecutor:
 
     The GUI's ``project``/``catalog`` services wrap non-thread-safe SQLAlchemy sessions and per-frame
     caches, so a background caller (the embedded MCP server on its own thread) must not touch them
-    directly. Instead it submits a callable here and blocks on the returned :class:`Future`; the main
-    thread services the queue each frame via :meth:`drain` and fulfils each future. This serialises
-    background access with the GUI's own per-frame reads and writes on a single thread.
+    directly. Instead it hands a callable over here; the main thread services the queue each frame
+    via :meth:`drain`. This serialises background access with the GUI's own per-frame reads and
+    writes on a single thread.
 
-    ``drain`` must be called from the main thread each frame; ``submit`` is safe from any thread.
-    ``wake`` is called after each ``submit``: it starts the next frame at once where frames are
-    drawn only now and then (an idle window, the browser view while no browser is connected).
+    Who waits for the result (:meth:`run`, or the :class:`Future` of :meth:`request`) gets an error
+    of the callable, and nobody else does. Nobody waits for what :meth:`submit` takes: its errors
+    are logged with their traceback, which shows them. A change that could not be written to the
+    project file goes to ``not_saved`` instead, which tells the user why.
+
+    ``drain`` must be called from the main thread each frame; the others are safe from any thread.
+    ``wake`` is called after each callable handed over: it starts the next frame at once where
+    frames are drawn only now and then (an idle window, the browser view while no browser is
+    connected).
     """
 
-    def __init__(self, wake: Callable[[], None] | None = None) -> None:
-        self._queue: queue.Queue[tuple[Callable[[], Any], Future[Any]]] = queue.Queue()
+    def __init__(
+        self,
+        wake: Callable[[], None] | None = None,
+        not_saved: Callable[[ProjectWriteError], None] | None = None,
+    ) -> None:
+        # Without a future: nobody waits for the result.
+        self._queue: queue.Queue[tuple[Callable[[], Any], Future[Any] | None]] = (
+            queue.Queue()
+        )
         self._wake = wake
+        self._not_saved = not_saved
 
-    def submit[T](self, fn: Callable[[], T]) -> Future[T]:
-        """Queue ``fn`` for execution on the main thread; return a future for its result."""
+    def submit(self, fn: Callable[[], object]) -> None:
+        """Queue ``fn`` for execution on the main thread. Nobody waits for it: an error in it is
+        logged and shown."""
+        self._put(fn, None)
+
+    def request[T](self, fn: Callable[[], T]) -> Future[T]:
+        """Queue ``fn`` for execution on the main thread; return a future for its result. The
+        caller has to look at it: an error in ``fn`` is told nowhere else."""
         future: Future[T] = Future()
+        self._put(fn, future)
+        return future
+
+    def _put(self, fn: Callable[[], Any], future: Future[Any] | None) -> None:
         self._queue.put((fn, future))
         if self._wake is not None:
             self._wake()
-        return future
 
     def run[T](
         self,
@@ -62,14 +91,14 @@ class MainThreadExecutor:
         timeout: float = 30.0,
         running_timeout: float = _RUNNING_SECONDS,
     ) -> T:
-        """Submit ``fn`` and block until the main thread has produced its result (or it raises).
+        """Request ``fn`` and block until the main thread has produced its result (or it raises).
 
         When the main thread has not started the task within ``timeout``, it is cancelled so it
         cannot still run on a later frame after the caller has given up — otherwise a "failed"
         mutation could silently take effect afterwards. A task it has started runs to completion
         whatever the caller does, so its result is waited for up to ``running_timeout`` longer; the
         error after that says that it still runs."""
-        future = self.submit(fn)
+        future = self.request(fn)
         wait([future], timeout)
         if future.cancel():
             raise TimeoutError(
@@ -96,7 +125,9 @@ class MainThreadExecutor:
                 fn, future = self._queue.get_nowait()
             except queue.Empty:
                 return
-            if future.set_running_or_notify_cancel():
+            if future is None:
+                self._run_alone(fn)
+            elif future.set_running_or_notify_cancel():
                 try:
                     future.set_result(fn())
                 except BaseException as exc:
@@ -106,6 +137,18 @@ class MainThreadExecutor:
                 if self._wake is not None and self.pending:
                     self._wake()
                 return
+
+    def _run_alone(self, fn: Callable[[], Any]) -> None:
+        """Run ``fn``, for whose result nobody waits."""
+        try:
+            fn()
+        except Exception as exc:
+            if isinstance(exc, ProjectWriteError) and self._not_saved is not None:
+                self._not_saved(exc)
+            else:
+                logger.exception(
+                    "background work failed", extra={"error": error_text(exc)}
+                )
 
 
 # A tool needs a failed result where a UI callback can show a refusal and return.

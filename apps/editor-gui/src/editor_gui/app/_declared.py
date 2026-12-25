@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
     from editor_gui.concurrency import MainThreadExecutor
     from editor_gui.dock_proportions import SectionProportions
+    from editor_gui.exit_notes import ExitNote
     from editor_gui.instances import Instance, Registry
     from editor_gui.keep_awake import KeepAwake
     from editor_gui.late_views import LateViews
@@ -86,6 +87,7 @@ class Declared:
         _ets_is5: bool
         _ets_result: str | None
         _ets_result_requested: bool
+        _exit_notes: list[ExitNote]
         _exit_requested: bool
         _export_failure: tuple[str, str, bool] | None
         _export_failure_requested: bool
@@ -222,6 +224,7 @@ class Declared:
         _progress_started_at: float
         _progress_text: str
         _project_log_hidden: bool
+        _open_after_exit_notes: Callable[[], None] | None
         _project_plugin: ProjectPlugin
         _project_service: ProjectService
         _projectstore_confirm: tuple[Path, str, int] | None
@@ -397,6 +400,7 @@ class Declared:
         def _render_compact_result_modal(self) -> None: ...
         def _render_copy_conflict_modal(self) -> None: ...
         def _render_ets_result_modal(self) -> None: ...
+        def _render_exit_notes_modal(self) -> None: ...
         def _render_export_failure_modal(self) -> None: ...
         def _render_export_summary_modal(self) -> None: ...
         def _render_file_dialog_error_modal(self) -> None: ...

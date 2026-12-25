@@ -252,3 +252,9 @@ msgstr "仅当项目自其最新备份以来发生更改时才会创建自动备
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "您自己创建的备份永远不会被自动删除"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "未能在备份文件夹 {folder} 中创建 {project} 的备份：{error}\n请确认该文件夹可以访问，或在设置中选择其他文件夹。"
+
+msgid "Writing the backup took too long"
+msgstr "写入备份耗时过长"

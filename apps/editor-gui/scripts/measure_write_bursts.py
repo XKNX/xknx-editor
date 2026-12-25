@@ -39,9 +39,9 @@ def measure(project: ProjectService, *, together: bool) -> None:
 
     for burst in range(30):
         if together:
-            work = [executor.submit(partial(rename_all, burst))]
+            work = [executor.request(partial(rename_all, burst))]
         else:
-            work = [executor.submit(partial(rename, room, burst)) for room in rooms]
+            work = [executor.request(partial(rename, room, burst)) for room in rooms]
         submitted = perf_counter()
         total = 0.0
         while not work[-1].done():

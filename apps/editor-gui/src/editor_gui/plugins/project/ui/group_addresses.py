@@ -76,6 +76,7 @@ from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
+    closed_by_error,
     dialog_buttons,
     end_dialog,
 )
@@ -746,6 +747,8 @@ class GroupAddressesPanel:
         self._poll_import()
         # Another dialog, such as the progress window of a new project's import, stays, and one
         # opened in place of the result only delays it: it is shown until it is closed with OK.
+        if closed_by_error(S.GA_IMPORT_TITLE):
+            self._open_import_result = False
         if self._open_import_result and not imgui.is_popup_open(
             "", imgui.PopupFlags_.any_popup
         ):

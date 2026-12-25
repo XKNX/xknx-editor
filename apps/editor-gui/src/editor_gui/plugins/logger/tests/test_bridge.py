@@ -110,6 +110,20 @@ def test_the_connection_steps_are_logged_from_info_on():
     assert ("xknx", "info", "Sending them over the control pipe") in events
 
 
+def test_only_errors_of_the_app_itself_are_logged() -> None:
+    """Its other messages are for developers."""
+    svc = LogService()
+    for name in (
+        "editor_gui.app.background",
+        "editor_gui.concurrency",
+        "editor_gui.plugins.project.operations_service",
+    ):
+        logging.getLogger(name).warning("for developers")
+        logging.getLogger(name).error("failed")
+    logging.getLogger("editor_gui.programming").error("for developers")
+    assert [(r.plugin, r.event) for r in svc.get_records()] == [("app", "failed")] * 3
+
+
 def test_frames_are_logged_with_log_frames() -> None:
     frames = logging.getLogger("xknx.raw_socket")
     level, propagate = frames.level, frames.propagate

@@ -6515,3 +6515,141 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} obiect de comunicare a fost omis, deoarece indicatorul său este blocat."
 msgstr[1] "{count} obiecte de comunicare au fost omise, deoarece indicatorul lor este blocat."
 msgstr[2] "{count} de obiecte de comunicare au fost omise, deoarece indicatorul lor este blocat."
+
+msgid "Light from Group Objects…"
+msgstr "Lumină din obiecte de comunicare…"
+
+msgid "Light from Group Objects"
+msgstr "Lumină din obiecte de comunicare"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Alegeți obiectele de comunicare ale actuatorului și ale butoanelor. Mai jos se afișează ce se va crea."
+
+msgid "Add a group for the group addresses first."
+msgstr "Adăugați mai întâi o grupă pentru adresele de grup."
+
+msgid "Group for New Addresses"
+msgstr "Grupă pentru adrese noi"
+
+msgid "Name of the State Address"
+msgstr "Numele adresei de stare"
+
+msgid "Filter group objects…"
+msgstr "Filtrare obiecte de comunicare…"
+
+msgid "Chosen Group Objects"
+msgstr "Obiecte de comunicare alese"
+
+msgid "No group object is chosen yet."
+msgstr "Încă nu s-a ales niciun obiect de comunicare."
+
+msgid "Used For"
+msgstr "Utilizat pentru"
+
+msgid "Reason"
+msgstr "Motiv"
+
+msgid "(choose)"
+msgstr "(alegeți)"
+
+msgid "New"
+msgstr "Nouă"
+
+msgid "Already there"
+msgstr "Deja existentă"
+
+msgid "{address} (new link)"
+msgstr "{address} (legătură nouă)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (deja legată)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (de acum trimite pe aceasta)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Proiectul s-a modificat. Verificați ce se va crea înainte de a continua."
+
+msgid "Switching"
+msgstr "Comutare"
+
+msgid "State"
+msgstr "Stare"
+
+msgid "Chosen by you"
+msgstr "Alegerea dvs."
+
+msgid "Data type of a state"
+msgstr "Tip de date pentru stare"
+
+msgid "Receives the command, on an actuator"
+msgstr "Primește comanda, la un actuator"
+
+msgid "Tells the state, on an actuator"
+msgstr "Raportează starea, la un actuator"
+
+msgid "Sends the command, on a push button"
+msgstr "Trimite comanda, la un buton"
+
+msgid "Shows the state, on a push button"
+msgstr "Afișează starea, la un buton"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Alegeți la ce este utilizat: indicatorii și tipul lui de date nu arată dacă este pentru comutare sau pentru stare."
+
+msgid "Not a group object of one bit."
+msgstr "Nu este un obiect de comunicare pe 1 bit."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Indicatorii lui nu îi permit nici să trimită, nici să primească."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Se potrivesc mai multe adrese de grup: alegeți una."
+
+msgid "The group address is in a function already."
+msgstr "Adresa de grup este deja într-o funcție."
+
+msgid "The project has a group address of this name already."
+msgstr "Proiectul are deja o adresă de grup cu acest nume."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Acum trimite pe altă adresă de grup; după aceea, de pe aceea doar ar primi."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Rămâne legat și de alte adrese de grup."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Adresă de grup centrală sau care comută multe ieșiri: nu se folosește pentru această lumină."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Tipul de date al adresei de grup nu se potrivește: nu se folosește pentru această lumină."
+
+msgid "Switching and state have the same group address."
+msgstr "Comutarea și starea au aceeași adresă de grup."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Mai multe obiecte de comunicare ar raporta starea pe aceeași adresă de grup."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Și alte obiecte de comunicare sunt legate de această adresă de grup: verificați dacă este cea pentru stare."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Tipul lui de date diferă de cel al adresei de grup."
+
+msgid "No group object for switching is chosen."
+msgstr "Nu s-a ales niciun obiect de comunicare pentru comutare."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Nu s-a ales niciun obiect de comunicare care să fie comutat, de ex. cel al unui actuator."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Nu s-a ales niciun obiect de comunicare care să trimită comanda, de ex. cel al unui buton."
+
+msgid "No group object for the state is chosen."
+msgstr "Nu s-a ales niciun obiect de comunicare pentru stare."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Nu s-a ales niciun obiect de comunicare care să raporteze starea, de ex. cel al unui actuator."
+
+msgid "{name} Status"
+msgstr "{name} stare"

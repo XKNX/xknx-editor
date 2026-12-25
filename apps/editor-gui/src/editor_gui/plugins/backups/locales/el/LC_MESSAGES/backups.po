@@ -252,3 +252,9 @@ msgstr "Αυτόματο αντίγραφο ασφαλείας δημιουργ�
 
 msgid "Backups you create yourself are never deleted automatically"
 msgstr "Τα αντίγραφα ασφαλείας που δημιουργείτε εσείς δεν διαγράφονται ποτέ αυτόματα"
+
+msgid "No backup of {project} was made in the backup folder {folder}: {error}\nMake sure that the folder can be reached, or choose another one in the settings."
+msgstr "Δεν δημιουργήθηκε αντίγραφο ασφαλείας του {project} στον φάκελο αντιγράφων ασφαλείας {folder}: {error}\nΒεβαιωθείτε ότι ο φάκελος είναι προσβάσιμος ή επιλέξτε άλλον στις ρυθμίσεις."
+
+msgid "Writing the backup took too long"
+msgstr "Η εγγραφή του αντιγράφου ασφαλείας διήρκεσε πολύ"

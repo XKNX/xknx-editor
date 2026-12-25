@@ -645,5 +645,10 @@ class WidgetStrings(BaseStrings):
     def TEXT_NOT_STORED(self) -> str:
         return _("Not changed, the text was still too long: {length}/{limit}.")
 
+    # An unexpected error; {task}: what the app was doing, e.g. "Pasting".
+    @property
+    def TASK_FAILED(self) -> str:
+        return _("“{task}” failed: {error}")
+
 
 S = WidgetStrings()

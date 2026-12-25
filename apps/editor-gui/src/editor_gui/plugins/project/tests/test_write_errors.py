@@ -15,8 +15,8 @@ from sqlalchemy.exc import DatabaseError
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import project_file
 from editor_gui.plugins.project.tests._damage import damaged_page
 from editor_gui.strings import set_locale
 from xknxeditor.proj import ProjectStorageError, ProjectWriteError, WriteProblem
@@ -236,7 +236,7 @@ def test_save_as_into_a_write_protected_folder(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(service_mod, "config_dir", lambda: tmp_path / "data")
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path / "data")
     folder = tmp_path / "protected"
     folder.mkdir()
     folder.chmod(0o555)
@@ -258,7 +258,7 @@ def locked(
     monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[Path]:
     """The closed project, in a folder that cannot be written."""
-    monkeypatch.setattr(service_mod, "config_dir", lambda: tmp_path / "data")
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path / "data")
     project.close()
     path.parent.chmod(0o555)
     yield path
@@ -339,8 +339,8 @@ def no_sqlite(
         raise ProjectStorageError(str(home))
 
     project.close()
-    monkeypatch.setattr(service_mod, "config_dir", lambda: tmp_path / "data")
-    monkeypatch.setattr(service_mod, "ensure_sqlite_writable", refuse)
+    monkeypatch.setattr(project_file, "config_dir", lambda: tmp_path / "data")
+    monkeypatch.setattr(project_file, "ensure_sqlite_writable", refuse)
 
 
 @pytest.mark.usefixtures("no_sqlite")

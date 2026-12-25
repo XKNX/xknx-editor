@@ -2,7 +2,6 @@ from collections.abc import (
     Callable,
     Mapping,
 )
-from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
 from editor_gui.concurrency import (
@@ -13,6 +12,11 @@ from editor_gui.device import (
     Device,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.views import (
+    BuildingsView,
+    ProjectInfo,
+    ProjectTrace,
+)
 from xknxeditor.prod import Application
 from xknxeditor.proj import ProjectService as _ProjectService
 from xknxeditor.proj.core.export_inputs import (
@@ -32,9 +36,7 @@ if TYPE_CHECKING:
         DeviceInfo,
         GroupRangeInfo,
         ModelSource,
-        SpaceDeviceInfo,
         SpaceInfo,
-        TradeInfo,
     )
 
 __all__ = [
@@ -46,56 +48,6 @@ __all__ = [
 ]
 
 _INSTALLATION = 0
-
-
-@dataclass(frozen=True)
-class BuildingsView:
-    """The three sections of the Buildings panel at one project revision."""
-
-    spaces: list["SpaceInfo"] = field(default_factory=list["SpaceInfo"])
-    trades: list["TradeInfo"] = field(default_factory=list["TradeInfo"])
-    unassigned: list["SpaceDeviceInfo"] = field(default_factory=list["SpaceDeviceInfo"])
-
-
-@dataclass
-class ProjectInfo:
-    id: str
-    name: str
-    group_address_style: str
-    guid: str
-    created_by: str
-    last_modified: str
-    schema_version: str
-    tool_version: str
-    # The installation's own name (an ETS project can hold several named installations); captured
-    # from the raw XML on import. Empty for a single, unnamed installation.
-    installation_name: str = ""
-    # Protection artifacts carried over from the imported .knxproj (shown as presence/size,
-    # not raw dumps): the source project id the certificate is bound to, the signed master data,
-    # the ".validation" file and the "<pid>.certificate".
-    original_project_id: str = ""
-    master_data_size: int = 0
-    validation_size: int = 0
-    certificate_size: int = 0
-    # The project is password protected: its exports carry the project folder encrypted.
-    password_protected: bool = False
-    # The project's CodePage (None: the system language), see ProjectService.project_code_page.
-    code_page: str | None = None
-    # What the import of the project could not take over (see get_import_notes).
-    import_notes: "tuple[ImportLoss, ...]" = ()
-
-
-@dataclass
-class ProjectTrace:
-    """One project-log entry. ``comment`` is verbatim from the source (it is encrypted on disk);
-    ``comment_plain`` is the decrypted text when a trace key is installed, else ``None``."""
-
-    date: str
-    user_name: str
-    comment: str
-    comment_plain: str | None = None
-    # The comment is stored encrypted and cannot be read (no trace key installed).
-    encrypted: bool = False
 
 
 class ProjectInfoMixin(Declared):

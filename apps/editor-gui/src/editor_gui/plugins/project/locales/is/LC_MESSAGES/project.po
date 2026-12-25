@@ -6432,3 +6432,141 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} samskiptahlut var sleppt þar sem flagg hans er læst."
 msgstr[1] "{count} samskiptahlutum var sleppt þar sem flagg þeirra er læst."
+
+msgid "Light from Group Objects…"
+msgstr "Ljós úr samskiptahlutum…"
+
+msgid "Light from Group Objects"
+msgstr "Ljós úr samskiptahlutum"
+
+msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
+msgstr "Veldu samskiptahluti stýribúnaðarins og þrýstihnappanna. Það sem verður búið til sést hér að neðan."
+
+msgid "Add a group for the group addresses first."
+msgstr "Bættu fyrst við hópi fyrir hópvistföngin."
+
+msgid "Group for New Addresses"
+msgstr "Hópur fyrir ný vistföng"
+
+msgid "Name of the State Address"
+msgstr "Heiti stöðuvistfangsins"
+
+msgid "Filter group objects…"
+msgstr "Sía samskiptahluti…"
+
+msgid "Chosen Group Objects"
+msgstr "Valdir samskiptahlutir"
+
+msgid "No group object is chosen yet."
+msgstr "Enginn samskiptahlutur valinn enn."
+
+msgid "Used For"
+msgstr "Notkun"
+
+msgid "Reason"
+msgstr "Ástæða"
+
+msgid "(choose)"
+msgstr "(veldu)"
+
+msgid "New"
+msgstr "Nýtt"
+
+msgid "Already there"
+msgstr "Er þegar til"
+
+msgid "{address} (new link)"
+msgstr "{address} (ný tenging)"
+
+msgid "{address} (already linked)"
+msgstr "{address} (þegar tengt)"
+
+msgid "{address} (sends on it from now on)"
+msgstr "{address} (sendir á það héðan í frá)"
+
+msgid "The project has changed. Check what is created before you continue."
+msgstr "Verkefnið hefur breyst. Athugaðu hvað verður búið til áður en þú heldur áfram."
+
+msgid "Switching"
+msgstr "Rofun"
+
+msgid "State"
+msgstr "Staða"
+
+msgid "Chosen by you"
+msgstr "Valið af þér"
+
+msgid "Data type of a state"
+msgstr "Gagnagerð stöðu"
+
+msgid "Receives the command, on an actuator"
+msgstr "Tekur við skipuninni, á stýribúnaði"
+
+msgid "Tells the state, on an actuator"
+msgstr "Tilkynnir stöðuna, á stýribúnaði"
+
+msgid "Sends the command, on a push button"
+msgstr "Sendir skipunina, á þrýstihnappi"
+
+msgid "Shows the state, on a push button"
+msgstr "Sýnir stöðuna, á þrýstihnappi"
+
+msgid "Choose what it is used for: its flags and data type do not tell whether it is for switching or for the state."
+msgstr "Veldu til hvers hann er notaður: flögg hans og gagnagerð sýna ekki hvort hann er fyrir rofun eða stöðu."
+
+msgid "Not a group object of one bit."
+msgstr "Ekki 1-bita samskiptahlutur."
+
+msgid "Its flags let it neither send nor receive."
+msgstr "Flögg hans leyfa honum hvorki að senda né taka við."
+
+msgid "Several group addresses fit: choose one."
+msgstr "Nokkur hópvistföng passa: veldu eitt."
+
+msgid "The group address is in a function already."
+msgstr "Hópvistfangið er þegar í aðgerð."
+
+msgid "The project has a group address of this name already."
+msgstr "Verkefnið hefur þegar hópvistfang með þessu heiti."
+
+msgid "It sends on another group address now, and would only listen to that one then."
+msgstr "Hann sendir núna á annað hópvistfang og myndi eftir þetta aðeins hlusta á það."
+
+msgid "It stays linked with other group addresses too."
+msgstr "Hann er áfram tengdur við önnur hópvistföng líka."
+
+msgid "A central group address, or one that switches many: not used for this light."
+msgstr "Miðlægt hópvistfang, eða vistfang sem stýrir mörgu: ekki notað fyrir þetta ljós."
+
+msgid "The data type of the group address does not fit: not used for this light."
+msgstr "Gagnagerð hópvistfangsins passar ekki: ekki notað fyrir þetta ljós."
+
+msgid "Switching and state have the same group address."
+msgstr "Rofun og staða eru með sama hópvistfangið."
+
+msgid "More than one group object would tell the state on one group address."
+msgstr "Fleiri en einn samskiptahlutur myndi senda stöðuna á sama hópvistfang."
+
+msgid "Other group objects are linked with this group address too: check that it is the one for the state."
+msgstr "Aðrir samskiptahlutir eru líka tengdir við þetta hópvistfang: athugaðu hvort það sé rétta vistfangið fyrir stöðuna."
+
+msgid "Its data type differs from that of the group address."
+msgstr "Gagnagerð hans er önnur en gagnagerð hópvistfangsins."
+
+msgid "No group object for switching is chosen."
+msgstr "Enginn samskiptahlutur fyrir rofun er valinn."
+
+msgid "No group object that is switched is chosen, such as that of an actuator."
+msgstr "Enginn samskiptahlutur sem tekur við skipuninni er valinn, t.d. á stýribúnaði."
+
+msgid "No group object that sends the command is chosen, such as that of a push button."
+msgstr "Enginn samskiptahlutur sem sendir skipunina er valinn, t.d. á þrýstihnappi."
+
+msgid "No group object for the state is chosen."
+msgstr "Enginn samskiptahlutur fyrir stöðuna er valinn."
+
+msgid "No group object that tells the state is chosen, such as that of an actuator."
+msgstr "Enginn samskiptahlutur sem tilkynnir stöðuna er valinn, t.d. á stýribúnaði."
+
+msgid "{name} Status"
+msgstr "{name} staða"

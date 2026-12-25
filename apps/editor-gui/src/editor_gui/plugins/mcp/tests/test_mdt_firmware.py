@@ -169,7 +169,7 @@ async def _client(editor, tmp_path):
     folder.mkdir()
     ctx = _build_ctx(folder)
     ctx.api = editor.api
-    ctx.run_on_ui = lambda fn, *, timeout=30.0: editor.main_thread.submit(fn).result(
+    ctx.run_on_ui = lambda fn, *, timeout=30.0: editor.main_thread.request(fn).result(
         timeout
     )
 
