@@ -142,3 +142,42 @@ async def test_a_missing_or_wrong_password_is_told_as_such(tmp_path: Path) -> No
             )
         status = await _data(client, "project_status")
     assert status["path"] == str(other)
+
+
+async def test_a_new_project_that_cannot_take_its_place_is_told(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+
+    def refuse(*_: object) -> None:
+        raise PermissionError("in use")
+
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "before.xknx"))
+        with monkeypatch.context() as patch:
+            patch.setattr("editor_gui.plugins.project.service.os.replace", refuse)
+            with pytest.raises(ToolError) as caught:
+                await client.call_tool(
+                    "project_new", {"path": str(tmp_path / "Haus 2.0")}
+                )
+    named = str(tmp_path / "Haus 2.0.xknx")
+    assert str(caught.value) == f"cannot write {named!r}: in use"
+    assert project.path == tmp_path / "before.xknx"
+
+
+async def test_names_with_a_dot_get_their_extension(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        made = await _data(client, "project_new", path=str(tmp_path / "Haus 2.0"))
+        assert made["path"] == str(tmp_path / "Haus 2.0.xknx")
+        project.create_group_address(address="1/2/3", name="Licht")
+        exported = await _data(
+            client, "project_export_group_addresses", dest=str(tmp_path / "GA 2.0")
+        )
+        assert exported["dest"] == str(tmp_path / "GA 2.0.xml")
+        assert (tmp_path / "GA 2.0.xml").is_file()
+        # Saved without it by an earlier version.
+        project.close()
+        (tmp_path / "Haus 2.0.xknx").rename(tmp_path / "Haus 2.0")
+        opened = await _data(client, "project_open", path=str(tmp_path / "Haus 2.0"))
+    assert opened["path"] == str(tmp_path / "Haus 2.0")

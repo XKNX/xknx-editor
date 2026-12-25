@@ -199,9 +199,7 @@ class BackupsPlugin:
         """Say in a dialog that the project file ``path`` could not be opened or no longer exists,
         and offer its newest backup if there is one. ``closed`` is the project that was closed for
         it. Any thread."""
-        file = Path(path)
-        if not file.suffix:
-            file = file.with_suffix(".xknx")
+        file = self._api.project.opened_file(Path(path))
 
         def look() -> None:
             reason = {

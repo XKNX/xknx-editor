@@ -2014,6 +2014,9 @@ msgstr "Proiectul se salvează automat la fiecare modificare"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Proiectul nu a putut fi salvat ca {path}: {error}. Este în continuare deschis în locul inițial."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Proiectul nu a putut fi creat ca {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nu a fost salvat ca {path}: între timp proiectul a fost închis sau a fost deschis altul."
 

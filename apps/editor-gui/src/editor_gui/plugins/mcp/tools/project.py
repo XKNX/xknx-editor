@@ -44,6 +44,7 @@ from editor_gui.export_snapshot import (
     OtherProjectOpen,
     capture_export,
 )
+from editor_gui.file_names import with_ending
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
@@ -1843,15 +1844,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         path: str,
         group_address_style: Literal["ThreeLevel", "TwoLevel", "Free"] = "ThreeLevel",
     ) -> dict[str, Any]:
-        """Create a new empty KNX project (.xknx) at ``path`` (on the editor host) and open it,
-        with its group addresses in ``group_address_style`` (as the New Project dialog asks).
-        An existing file at ``path`` is replaced and the current project closed; file
-        replacement is NOT undoable with project_undo. Returns {open, path, notices}
+        """Create a new empty KNX project (.xknx) at ``path`` (on the editor host; the extension is
+        added when it is missing) and open it, with its group addresses in ``group_address_style``
+        (as the New Project dialog asks). An existing file at ``path`` is replaced and the current
+        project closed; file replacement is NOT undoable with project_undo. Returns {open, path, notices}
         (``notices`` as in project_close)."""
         from xknxeditor.proj.core.addressing import GroupAddressStyle
 
         style = GroupAddressStyle(group_address_style)
-        notices = _switch(lambda: project.new(Path(path), group_address_style=style))
+        file = with_ending(path, ".xknx")
+
+        def _new() -> None:
+            with writing(file):
+                project.new(file, group_address_style=style)
+
+        notices = _switch(_new)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
@@ -1915,9 +1922,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     # local copy must not replace the file on the drive.
                     project.close(write_back=False)
                 # As the project service completes it.
-                file = Path(path)
-                if not file.suffix:
-                    file = file.with_suffix(".xknx")
+                file = project.opened_file(Path(path))
                 if isinstance(exc, OSError):
                     reason = f"{exc}."
                 else:
@@ -1951,7 +1956,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         password: str | None = None,
         project_password: str | None = None,
     ) -> dict[str, Any]:
-        """Import a .knxproj (``source``) into a new .xknx project at ``dest`` and open it.
+        """Import a .knxproj (``source``) into a new .xknx project at ``dest`` (the extension is
+        added when it is missing) and open it.
 
         Both paths are on the editor host. ``password`` is required for encrypted projects; it
         then protects the new project too. An archive with KNX Secure data but without a password
@@ -2351,7 +2357,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         csv_header: bool = False,
     ) -> dict[str, Any]:
         """Export the group addresses of the open project with their main and middle groups to
-        ``dest``, as the XML or CSV file ETS imports. An existing file is overwritten.
+        ``dest``, as the XML or CSV file ETS imports (the extension is added when it is missing).
+        An existing file is overwritten.
 
         ``csv_layout`` is the number of columns for the names / for the address; ``csv_header``
         adds a line with the column names. A CSV file is Windows-1252: other characters (e.g.
@@ -2360,9 +2367,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         lost characters also lossy_group_addresses and lossy_groups (how many group addresses,
         and main and middle groups, are affected) and a ``warning``."""
         require_project(ctx)
-        target = Path(dest)
-        if not target.suffix:
-            target = target.with_suffix(f".{file_format}")
+        target = with_ending(dest, f".{file_format}")
 
         def _export() -> GaCsvExport:
             if not project.group_addresses:
@@ -2429,9 +2434,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive")
     def project_export_knxproj(dest: str) -> dict[str, Any]:
-        """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
-        the format of the ``export_format`` setting (project/23 by default, or project/20).
-        The current PowerTool plugin blob is included after consistency validation.
+        """Export the open project to a .knxproj archive at ``dest`` (the extension is added when it
+        is missing; with manufacturer bundle), in the format of the ``export_format`` setting
+        (project/23 by default, or project/20). The current PowerTool plugin blob is included after consistency validation.
         Returns {status, dest, signed} plus an optional
         ``warning``. ``signed`` is false when ETS will reject the file because no signing key is
         set (see keys_status; set one with signing_key_extract and export again) or may reject it
@@ -2457,6 +2462,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         incompatible_devices: list[dict[str, Any]] = []
         import_notes: list[dict[str, Any]] = []
         long_names: list[dict[str, Any]] = []
+        dest = str(with_ending(dest, ".knxproj"))
 
         from xknxeditor.proj import export_knxproj
 
@@ -2587,6 +2593,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(
                 "no local ETS export available here (needs Windows with an ETS installation)"
             )
+        dest = str(with_ending(dest, ".knxproj"))
         work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
         staged = work / Path(dest).name
 

@@ -359,7 +359,6 @@ class Declared:
             action: Callable[[], None],
             *,
             save_in_place_ok: bool = False,
-            default_suffix: str | None = None,
             confirmed: bool = False,
         ) -> None: ...
         @staticmethod
