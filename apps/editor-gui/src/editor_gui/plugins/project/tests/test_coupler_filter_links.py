@@ -130,7 +130,9 @@ def test_more_links_take_no_more_queries(tmp_path: Path) -> None:
         assert links == [{_SHARED}]
         for com_object, ga in ((first, tunnel), (second, tunnel), (second, spare)):
             assert project.link_com_object_to_ga(com_object, ga) is not None
-        assert _links_and_queries(project) == ([{_SHARED, _TUNNEL, _SPARE}], queries)
+        links, more = _links_and_queries(project)
+        assert links == [{_SHARED, _TUNNEL, _SPARE}]
+        assert more <= queries
     finally:
         project.close()
         catalog._service.close()
