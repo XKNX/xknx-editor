@@ -6348,6 +6348,9 @@ msgstr "新しいアドレスのグループ"
 msgid "Name of the State Address"
 msgstr "状態アドレスの名前"
 
+msgid "Group for the New State Address"
+msgstr "新しい状態アドレスのグループ"
+
 msgid "Filter group objects…"
 msgstr "グループ・オブジェクトをフィルター…"
 

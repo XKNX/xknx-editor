@@ -6565,6 +6565,9 @@ msgstr "Gruppe für neue Adressen"
 msgid "Name of the State Address"
 msgstr "Name der Statusadresse"
 
+msgid "Group for the New State Address"
+msgstr "Gruppe für die neue Statusadresse"
+
 msgid "Filter group objects…"
 msgstr "Kommunikationsobjekte filtern…"
 

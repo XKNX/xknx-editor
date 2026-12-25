@@ -6543,6 +6543,9 @@ msgstr "Grupă pentru adrese noi"
 msgid "Name of the State Address"
 msgstr "Numele adresei de stare"
 
+msgid "Group for the New State Address"
+msgstr "Grupă pentru noua adresă de stare"
+
 msgid "Filter group objects…"
 msgstr "Filtrare obiecte de comunicare…"
 

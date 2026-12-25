@@ -6347,6 +6347,9 @@ msgstr "新地址所属的组"
 msgid "Name of the State Address"
 msgstr "状态地址的名称"
 
+msgid "Group for the New State Address"
+msgstr "新状态地址所属的组"
+
 msgid "Filter group objects…"
 msgstr "过滤组对象…"
 

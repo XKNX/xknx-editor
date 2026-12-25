@@ -6437,6 +6437,9 @@ msgstr "Ομάδα για Νέες Διευθύνσεις"
 msgid "Name of the State Address"
 msgstr "Όνομα Διεύθυνσης Κατάστασης"
 
+msgid "Group for the New State Address"
+msgstr "Ομάδα για τη Νέα Διεύθυνση Κατάστασης"
+
 msgid "Filter group objects…"
 msgstr "Φιλτράρισμα αντικειμένων επικοινωνίας…"
 

@@ -191,6 +191,14 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
             "name": ga.name if ga else None,
         }
 
+    def group_ref(range_id: int) -> dict[str, Any]:
+        group = _group_range(project, range_id)
+        return {
+            "group_range_id": range_id,
+            "address": group.node.address if group else None,
+            "name": group.node.name if group else None,
+        }
+
     by_role = {a.role: a for a in found.addresses}
     return {
         "function_type": found.request.function_type,
@@ -198,6 +206,11 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
         "space_id": found.request.space_id,
         "space_name": found.space_name,
         "group_range_id": found.request.group_range_id,
+        **(
+            {"state_group_range_id": found.request.group_range_of("InfoOnOff")}
+            if found.request.group_range_ids
+            else {}
+        ),
         "can_apply": found.can_apply,
         "objects": [
             {
@@ -250,6 +263,11 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
                 "blocking": p.blocking,
                 "objects": [refs[i] for i in p.com_object_ids],
                 "group_addresses": [address_ref(i) for i in p.group_address_ids],
+                **(
+                    {"group_ranges": [group_ref(i) for i in p.group_range_ids]}
+                    if p.group_range_ids
+                    else {}
+                ),
             }
             for p in found.points
         ],
@@ -936,6 +954,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         objects: list[FunctionObject],
         group_range_id: int | None = None,
         group_range: str | None = None,
+        state_group_range_id: int | None = None,
+        state_group_range: str | None = None,
         state_name: Name = "",
         switching_group_address_id: int | None = None,
         switching_group_address: str | None = None,
@@ -951,8 +971,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         new switching address, ``state_name`` that of a new state address (without it "<name>
         Status"). New addresses get the first free numbers of the middle group ``group_range_id``
         (from project_list_group_ranges) OR ``group_range`` (printed, like "1/2"; the main group in
-        a two-level project). ``objects`` are those of the actuator and the push buttons, each with
-        ``com_object_ref_id`` (from project_list_com_objects) and ``node_id`` OR ``device_address``.
+        a two-level project). A new state address can go into a group of its own,
+        ``state_group_range_id`` OR ``state_group_range`` (printed). Only when that is another group
+        and both addresses are new, both get the same number where one is free in both groups, like
+        1/1/3 and 1/2/3 (in the Free style counted from the start of the group range); otherwise
+        each gets the first free one of its group. ``objects`` are those of the actuator and the
+        push buttons, each with ``com_object_ref_id`` (from project_list_com_objects) and
+        ``node_id`` OR ``device_address``.
         Flags, datapoint type and channel tell whether an object is for the command (SwitchOnOff)
         or the state (InfoOnOff). Where they fit both (push buttons that can be read or also
         listen, objects without a datapoint type), its role is null: ask the user and pass ``role``
@@ -962,7 +987,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``state_group_address_id`` OR ``state_group_address``.
 
         Returns {function_type, name, space_id, space_name, group_range_id, can_apply, objects,
-        group_addresses, links, points}, plus ``preview_id`` when it can be applied:
+        group_addresses, links, points}, plus ``state_group_range_id`` when you passed a group for
+        the state, and ``preview_id`` when it can be applied:
         objects: {node_id, com_object_ref_id, name, role, reason (why it has the role or none)},
         plus ``hidden: true`` when the parameters of the device hide it now.
         group_addresses: {role, origin, group_address_id (null for a new one), address, name,
@@ -973,8 +999,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is_sending}; action is keep (there already), add or make_sending (there, but not the one
         the object sends on), plus ``replaces_sending_group_address_id``, the group address the
         object would no longer send on.
-        points: {code, message, blocking, objects, group_addresses}. can_apply is false when one
-        is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
+        points: {code, message, blocking, objects, group_addresses}, plus ``group_ranges`` for
+        no_free_address: the full group as {group_range_id, address, name}. can_apply is false when
+        one is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
         several_addresses, several_states, same_address, sends_elsewhere (only to know when you
         chose the address), in_function, no_free_address, state_not_sent (for a new address). To
         know only: central_address, other_type, linked_elsewhere, shared_state (check that the
@@ -987,19 +1014,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     "pass exactly one of group_range_id or group_range (e.g. '1/2')"
                 )
-            wanted = (
-                group_range_id
-                if group_range is None
-                else group_range.strip().removesuffix("/*")
-            )
+            if state_group_range_id is not None and state_group_range is not None:
+                raise ToolError(
+                    "pass only one of state_group_range_id or state_group_range"
+                )
             if project.find_space(space_id) is None:
                 raise ToolError(f"no space with id {space_id}")
-            group = _group_range(project, wanted) if wanted else None
-            if group is None:
-                raise ToolError(
-                    f"no group range {wanted!r}; call project_list_group_ranges for the "
-                    "project's groups"
+
+            def group_id(range_id: int | None, printed: str | None) -> int:
+                wanted = (
+                    range_id if printed is None else printed.strip().removesuffix("/*")
                 )
+                group = _group_range(project, wanted) if wanted else None
+                if group is None:
+                    raise ToolError(
+                        f"no group range {wanted!r}; call project_list_group_ranges for the "
+                        "project's groups"
+                    )
+                return group.node.id
+
+            new_in = group_id(group_range_id, group_range)
+            state_in = (
+                None
+                if state_group_range_id is None and state_group_range is None
+                else group_id(state_group_range_id, state_group_range)
+            )
             use = {
                 role: require_group_address_id(project, ga_id, address)
                 for role, ga_id, address in (
@@ -1028,9 +1067,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     name,
                     tuple(chosen),
                     space_id,
-                    group.node.id,
+                    new_in,
                     state_name,
                     tuple(use.items()),
+                    () if state_in is None else (("InfoOnOff", state_in),),
                 )
             )
             if found is None:
