@@ -8149,6 +8149,18 @@ class ProjectService:
         security = project_security(state.session, for_tables=True)
         return self._ga_info(ga, self._style(state), security.secured_anywhere)
 
+    def group_address_datapoint_type(
+        self, project_id: str, group_address_id: int
+    ) -> str | None:
+        """The data point type of the group address, None without one or for an unknown id. Read
+        alone: :meth:`group_address` also decides whether it is secured."""
+        return (
+            self._state(project_id)
+            .session.query(GroupAddress.datapoint_type)
+            .filter(GroupAddress.id == group_address_id)
+            .scalar()
+        )
+
     def next_free_group_address(
         self, project_id: str, installation: int, *, start: int = 1
     ) -> int:

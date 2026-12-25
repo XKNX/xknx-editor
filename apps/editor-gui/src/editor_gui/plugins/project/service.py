@@ -6242,7 +6242,7 @@ class ProjectService(
             return None
         if dpt:
             normalize_datapoint_type(dpt)
-            with self.one_undo_step():
+            with self.one_undo_step(structural=False):
                 ga_id = self.create_group_address(address, name)
                 if ga_id is not None:
                     self.set_group_address_dpt(ga_id, dpt)
