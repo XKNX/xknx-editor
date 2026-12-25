@@ -1003,6 +1003,9 @@ msgstr "アプリケーションプログラムのバージョンを更新"
 msgid "Update"
 msgstr "更新"
 
+msgid "Copying…"
+msgstr "コピー中…"
+
 msgid "Pasting…"
 msgstr "貼り付け中…"
 

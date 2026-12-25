@@ -2,7 +2,7 @@
 areas, lines, segments, groups or group addresses), the number of copies, the target and the
 options of :mod:`editor_gui.plugins.project.extended_copy`, page by page as the kind of source
 has them, with a preview of what is created and a Yes/No question before a copy that cannot
-create everything.
+create everything. The copy itself runs on a worker, which tells its result when it is over.
 
 The options are loaded per kind of source for the open project's group address style when it
 first shows and remembered (through ``save_options``) whenever a copy is made."""
@@ -51,6 +51,10 @@ if TYPE_CHECKING:
     from editor_gui.device import Device
 
 LinkResult = tuple[int, list[str]]
+# Told how many copies were made and what else to say, None for a copy that failed (which the
+# app has told already).
+OnCopied = Callable[[LinkResult | None], None]
+OnCopy = Callable[[list[int], ExtendedCopyOptions, bool, OnCopied], None]
 Preview = dict[str, Any]
 Choices = list[tuple[int, str]]
 
@@ -143,8 +147,10 @@ def _title(page: str) -> str:
 
 
 class ExtendedCopyTab:
-    """The tab's state and rendering (see the module). ``on_copy(ids, options,
-    accept_losses)`` copies, ``on_preview(ids, options)`` returns what would be created (see
+    """The tab's state and rendering (see the module). ``on_copy(ids, options, accept_losses,
+    on_copied)`` starts a copy and calls ``on_copied`` on the UI thread once it is over (never
+    when another project is open by then), ``show_status`` shows a text about a copy ("" for
+    none) below the tab. ``on_preview(ids, options)`` returns what would be created (see
     :func:`~editor_gui.plugins.project.extended_copy.plan_summary`) or None with the reason; its
     ``is_current()``, when there, tells whether the project is still as it was then.
     ``get_sources(kind)`` lists what can be copied as a kind other than devices,
@@ -156,7 +162,8 @@ class ExtendedCopyTab:
         *,
         get_style: Callable[[], GroupAddressStyle],
         get_segments: Callable[[], Choices],
-        on_copy: Callable[[list[int], ExtendedCopyOptions, bool], LinkResult],
+        on_copy: OnCopy,
+        show_status: Callable[[str], None],
         on_preview: Callable[
             [list[int], ExtendedCopyOptions], tuple[Preview | None, list[str]]
         ],
@@ -169,6 +176,7 @@ class ExtendedCopyTab:
         self._get_style = get_style
         self._get_segments = get_segments
         self._on_copy = on_copy
+        self._show_status = show_status
         self._on_preview = on_preview
         self._load_options = load_options
         self._save_options = save_options
@@ -178,7 +186,9 @@ class ExtendedCopyTab:
         self.reset()
 
     def reset(self) -> None:
-        """Forget the chosen sources, the target and the preview (another project)."""
+        """Forget the chosen sources, the target, the preview and the copy being made (another
+        project)."""
+        self._copying = False
         self.selected: set[int] = set()
         self.options = ExtendedCopyOptions()
         self._loaded: tuple[GroupAddressStyle, SourceKind] | None = None
@@ -244,12 +254,11 @@ class ExtendedCopyTab:
         )
         self.set_kind(_KINDS[index])
 
-    def render(self, devices: list[Device]) -> str | None:
+    def render(self, devices: list[Device]) -> None:
         """The options, the preview and the buttons below the list of sources (``devices``
-        the project's); a status text when a copy was made or refused."""
+        the project's)."""
         style = self._get_style()
         self._follow(style)
-        status: str | None = None
         ids = self.source_ids(devices)
         if self._preview_key is not None and (
             self._preview_key != self._key(ids) or not self._is_current()
@@ -287,15 +296,14 @@ class ExtendedCopyTab:
         if imgui.button(S.COPY_PREVIEW, imgui.ImVec2(width, 0)):
             self.make_preview(ids)
         imgui.same_line()
+        imgui.begin_disabled(self._copying)
         if imgui.button(S.TOOLS_COPY_RUN, imgui.ImVec2(-1, 0)):
-            status = self.copy(ids)
+            self.copy(ids)
         imgui.end_disabled()
-        confirmed = self._render_confirm(ids)
-        if confirmed is not None:
-            status = confirmed
+        imgui.end_disabled()
+        self._render_confirm(ids)
         if self.preview is not None:
             self._render_preview(self.preview)
-        return status
 
     def _is_current(self) -> bool:
         """Whether the project is still as it was when the preview was made."""
@@ -628,11 +636,15 @@ class ExtendedCopyTab:
         self.error = "; ".join(errors)
         self._refused = (self._key(ids), self.error) if errors else None
 
-    def copy(self, ids: list[int]) -> str | None:
-        """Copy, or first ask when not everything can be created; the status text."""
+    def copy(self, ids: list[int]) -> None:
+        """Copy, or first ask when not everything can be created. Nothing while a copy is being
+        made."""
+        if self._copying:
+            return
         preview, errors = self._on_preview(ids, self.options)
         if preview is None:
-            return "; ".join(errors)
+            self._show_status("; ".join(errors))
+            return
         lost = [
             text
             for text, items in (
@@ -664,42 +676,51 @@ class ExtendedCopyTab:
             self._preview_key = self._key(ids)
             self._confirm_text = "\n".join([*lost, S.COPY_CONTINUE])
             self._open_confirm = True
-            return None
-        return self._run(ids, accept_losses=False)
+            return
+        self._run(ids, accept_losses=False)
 
-    def _run(self, ids: list[int], *, accept_losses: bool) -> str:
-        count, errors = self._on_copy(ids, self.options, accept_losses)
-        if count:
-            self._save_options(self.options)
-            self.preview = None
-            self._preview_key = None
-        done = S.TOOLS_COPY_DONE(count).format(count=count)
-        return "  ".join([done, *errors])
+    def _run(self, ids: list[int], *, accept_losses: bool) -> None:
+        """Start the copy of ``ids`` with the options of now."""
+        options = self.options
 
-    def _render_confirm(self, ids: list[int]) -> str | None:
+        def copied(result: LinkResult | None) -> None:
+            self._copying = False
+            if result is None:
+                return
+            count, errors = result
+            if count:
+                self._save_options(options)
+                self.preview = None
+                self._preview_key = None
+            done = S.TOOLS_COPY_DONE(count).format(count=count)
+            self._show_status("  ".join([done, *errors]))
+
+        self._copying = True
+        # The result of the copy before is not that of this one.
+        self._show_status("")
+        self._on_copy(ids, options, accept_losses, copied)
+
+    def _render_confirm(self, ids: list[int]) -> None:
         title = f"{S.TOOLS_TAB_COPY}{_CONFIRM_TITLE}"
         if self._open_confirm:
             imgui.open_popup(title)
             self._open_confirm = False
         if not begin_dialog(title, width=QUESTION_WIDTH):
-            return None
+            return
         imgui.push_text_wrap_pos(0.0)
         imgui.text_wrapped(self._confirm_text)
         imgui.pop_text_wrap_pos()
         clicked = dialog_buttons(S.BTN_YES, S.BTN_NO)
-        status: str | None = None
         if clicked == 0:
             imgui.close_current_popup()
             # Changed while the question was open: other losses than those accepted may follow.
-            status = (
+            if self.preview is None:
                 self.copy(ids)
-                if self.preview is None
-                else self._run(ids, accept_losses=True)
-            )
+            else:
+                self._run(ids, accept_losses=True)
         elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
-        return status
 
     # -- preview --------------------------------------------------------------------------
 

@@ -1295,6 +1295,9 @@ msgstr "Namen von Kanälen ({count})"
 msgid "Updating the application program failed"
 msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
 
+msgid "Copying…"
+msgstr "Wird kopiert…"
+
 msgid "Pasting…"
 msgstr "Wird eingefügt…"
 

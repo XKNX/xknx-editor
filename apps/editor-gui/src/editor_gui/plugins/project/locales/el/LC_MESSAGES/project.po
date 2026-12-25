@@ -1003,6 +1003,9 @@ msgstr "Ενημέρωση Έκδοσης Προγράμματος Εφαρμο�
 msgid "Update"
 msgstr "Ενημέρωση"
 
+msgid "Copying…"
+msgstr "Αντιγραφή…"
+
 msgid "Pasting…"
 msgstr "Επικόλληση…"
 

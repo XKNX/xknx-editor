@@ -5364,6 +5364,10 @@ class ProjectStrings:
         return _("Pasting…")
 
     @property
+    def COPYING(self) -> str:
+        return _("Copying…")
+
+    @property
     def DUPLICATING_DEVICE(self) -> str:
         return _("Duplicating the device…")
 

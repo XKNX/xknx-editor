@@ -40,7 +40,7 @@ from editor_gui.plugins.project.project_diff import (
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
-from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, Preview
+from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, OnCopy, Preview
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_button
 from editor_gui.widgets.dpi import px, px_vec2
@@ -279,7 +279,7 @@ class ToolsPanel:
         get_devices: Callable[[], list[Device]],
         get_device_info: Callable[[int], DeviceInfo | None],
         is_open: Callable[[], bool],
-        on_extended_copy: Callable[[list[int], ExtendedCopyOptions, bool], LinkResult],
+        on_extended_copy: OnCopy,
         on_shift_addresses: Callable[[list[int], int], LinkResult],
         on_navigate: Callable[[int], None],
         on_replace_device: Callable[[int, int], LinkResult],
@@ -321,6 +321,7 @@ class ToolsPanel:
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
             on_copy=on_extended_copy,
+            show_status=self._show_status,
             on_preview=on_extended_copy_preview,
             load_options=load_copy_options,
             save_options=save_copy_options,
@@ -336,7 +337,6 @@ class ToolsPanel:
         self._get_devices = get_devices
         self._get_device_info = get_device_info
         self._is_open = is_open
-        self._on_extended_copy = on_extended_copy
         self._on_shift_addresses = on_shift_addresses
         self._on_navigate = on_navigate
         self._on_replace_device = on_replace_device
@@ -530,9 +530,7 @@ class ToolsPanel:
                 for index in range(clipper.display_start, clipper.display_end):
                     self._render_copy_source(*rows[index])
         imgui.end_child()
-        status = tab.render(devices)
-        if status is not None:
-            self._status = status
+        tab.render(devices)
         self._render_status()
 
     def _render_copy_source(self, ident: int, row: Device | str) -> None:
@@ -1255,6 +1253,9 @@ class ToolsPanel:
             if errors
             else ""
         )
+
+    def _show_status(self, text: str) -> None:
+        self._status = text
 
     def _render_status(self) -> None:
         if self._status:
