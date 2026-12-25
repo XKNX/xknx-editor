@@ -19,6 +19,7 @@ from editor_gui.error_text import without_credentials
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection import service as service_module
+from editor_gui.plugins.connection.lost_connection import UnconfirmedConnectionLost
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
@@ -298,6 +299,7 @@ def _failed(error: Exception) -> Future[Any]:
     ("error", "text"),
     [
         (ConfirmationError("L_DATA.con"), lambda: S.SEND_NOT_CONFIRMED),
+        (UnconfirmedConnectionLost("L_DATA.con"), lambda: S.SEND_NOT_CONFIRMED),
         (BusWritesBlocked("write"), lambda: S.REFUSED_WRITES_BLOCKED),
         (ProtectedRefused("write", "7/0/1"), lambda: S.SEND_PROTECTED),
         (OSError("gone"), lambda: S.SEND_FAILED.format(error="gone")),
@@ -589,6 +591,7 @@ def test_a_scan_for_programming_mode_tells_it_in_its_window(window: Any) -> None
     [
         (OSError("gone"), lambda: S.PROGMODE_SCAN_FAILED.format(error="gone")),
         (ConfirmationError("no L_DATA.con"), lambda: S.PROGMODE_NO_CONFIRM),
+        (UnconfirmedConnectionLost("no L_DATA.con"), lambda: S.PROGMODE_NO_CONFIRM),
     ],
 )
 def test_a_failed_scan_for_programming_mode_is_told_in_its_window_only(
