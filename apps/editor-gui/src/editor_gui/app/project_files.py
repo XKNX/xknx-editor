@@ -18,6 +18,7 @@ from editor_gui.local_time import MISSING, date_time_text
 from editor_gui.plugins.monitor import persistence
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.project.ui import name_focus
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.theme import status_color
@@ -271,9 +272,11 @@ class ProjectFilesMixin(Declared):
         )
         imgui.text_disabled(S.NEW_PROJECT_NAME_LABEL)
         imgui.set_next_item_width(-1)
+        name_focus.focus_name_when_appearing()
         _, self._new_project_name = limited_input(
             "##new_project_name", self._new_project_name, MAX_PROJECT_NAME
         )
+        name_focus.select_name()
         imgui.spacing()
         imgui.text_disabled(S.NEW_PROJECT_STYLE_LABEL)
         imgui.set_next_item_width(-1)

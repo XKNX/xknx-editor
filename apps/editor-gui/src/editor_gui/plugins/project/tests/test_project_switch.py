@@ -521,6 +521,151 @@ def test_nothing_is_selected_in_the_buildings_of_another_project(
     assert panel._selected_link is None
 
 
+# --- the selected device, space or element ------------------------------------------------------
+
+
+def _selected(editor: Editor) -> tuple[object, ...]:
+    project = editor.project
+    device = project.selected_device
+    return (
+        device.node_id if device is not None else None,
+        project.selected_node_ids,
+        project.selected_space_id,
+        project.selected_element,
+        project.comment_target,
+    )
+
+
+def _select_devices(editor: Editor) -> None:
+    editor.project.set_multi_selection(_SECOND, [_FIRST, _SECOND])
+
+
+def _select_space(editor: Editor) -> None:
+    _select_devices(editor)
+    editor.project.selected_space_id = editor.project.get_space_tree()[0].id
+
+
+def _select_element(editor: Editor) -> None:
+    _select_devices(editor)
+    editor.project.select_element("group_address", _SECOND)
+
+
+@pytest.mark.parametrize(
+    "select",
+    [_select_devices, _select_space, _select_element],
+    ids=["devices", "space", "group address"],
+)
+def test_the_selection_stays_after_save_as(
+    editor: Editor, select: Callable[[Editor], None]
+) -> None:
+    select(editor)
+    before = _selected(editor)
+    editor.project.save_as(editor.folder / "copy.xknx")
+    assert _selected(editor) == before
+    _frames(editor.configure.render)
+    assert _selected(editor) == before
+
+
+@_NEW_SESSION
+def test_no_device_is_selected_in_another_project(
+    editor: Editor, switch: Callable[[Editor], None]
+) -> None:
+    _select_devices(editor)
+    switch(editor)
+    assert _selected(editor) == (None, set(), None, None, None)
+
+
+def _backup(editor: Editor) -> Path:
+    path = editor.folder / "backup.xknx"
+    editor.project.copy_to(path)
+    return path
+
+
+def _select_device(editor: Editor, node_id: int) -> None:
+    device = editor.project.find_device_by_node_id(node_id)
+    assert device is not None
+    editor.project.selected_device = device
+
+
+_ONLY_SECOND = (_SECOND, {_SECOND}, None, None, ("device", _SECOND))
+_NOTHING = (None, set[int](), None, None, None)
+
+
+def test_the_device_stays_selected_after_restoring_a_backup(editor: Editor) -> None:
+    backup = _backup(editor)
+    editor.project.set_device_name(_SECOND, "A device 2", "Renamed")
+    _select_device(editor, _SECOND)
+    editor.project.replace_with(backup, None)
+    assert _selected(editor) == _ONLY_SECOND
+    _frames(editor.configure.render)
+    assert _selected(editor) == _ONLY_SECOND
+    assert "A device 2" in editor.devices()
+
+
+def test_nothing_is_selected_after_a_restore_without_a_selection(
+    editor: Editor,
+) -> None:
+    backup = _backup(editor)
+    editor.project.replace_with(backup, None)
+    assert _selected(editor) == _NOTHING
+
+
+def test_a_device_with_another_address_in_the_backup_is_not_selected(
+    editor: Editor,
+) -> None:
+    backup = _backup(editor)
+    editor.project.set_device_individual_address(_SECOND, "1.1.2", "1.1.9")
+    _select_device(editor, _SECOND)
+    editor.project.replace_with(backup, None)
+    assert _selected(editor) == _NOTHING
+
+
+def test_a_device_the_backup_lacks_is_not_selected(editor: Editor) -> None:
+    backup = _backup(editor)
+    _select_device(editor, _add(editor.project, editor.api.catalog, "Later"))
+    editor.project.replace_with(backup, None)
+    assert _selected(editor) == _NOTHING
+
+
+def test_another_product_with_the_id_in_the_backup_is_not_selected(
+    editor: Editor,
+) -> None:
+    """An id is given again once the device that had it is undone."""
+    project, catalog = editor.project, editor.api.catalog
+    former = _add(project, catalog, "Former")
+    backup = _backup(editor)
+    project.undo()
+    [product] = catalog.get_products()
+    app = catalog.get_application(_APP_ID)
+    assert app is not None
+    other = project.add_device(
+        f"{product.product_ref_id}-other", product.hardware2program_ref_id, "Other", app
+    )
+    assert other == former
+    _select_device(editor, other)
+    address = project.selected_device and project.selected_device.individual_address
+    project.replace_with(backup, None)
+    restored = project.find_device_by_node_id(former)
+    assert restored is not None
+    assert (restored.name, restored.individual_address) == ("Former", address)
+    assert _selected(editor) == _NOTHING
+
+
+def test_the_device_stays_selected_when_a_backup_cannot_be_restored(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    backup = _backup(editor)
+    _select_device(editor, _SECOND)
+
+    def full(*_args: object) -> None:
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(editor.project, "_copy_atomic", full)
+    with pytest.raises(OSError, match="No space left on device"):
+        editor.project.replace_with(backup, None)
+    assert _selected(editor) == _ONLY_SECOND
+
+
 # --- open dialogs ------------------------------------------------------------------------------
 
 

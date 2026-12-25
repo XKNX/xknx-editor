@@ -44,6 +44,16 @@ class XknxBusConnection:
             )
         return telegram
 
+    @property
+    def closed(self) -> bool:
+        """Whether the device ended the connection, or a failed exchange did."""
+        return not self._connection._connected  # pyright: ignore[reportPrivateUsage]
+
+
+def is_closed(connection: BusConnection) -> bool:
+    """Whether ``connection`` is known to have ended: nothing can be asked over it any more."""
+    return isinstance(connection, XknxBusConnection) and connection.closed
+
 
 async def connect(xknx: XKNX, address: IndividualAddress) -> BusConnection:
     """Open a connection-oriented point-to-point connection to ``address``."""

@@ -1,6 +1,6 @@
 """F2 on the element selected in a tree: the Device tab, which shows its details, comes to the
 front and its name field takes the keyboard with all of its text selected, so typing replaces
-the name."""
+the name. The same for the name a dialog suggests, when the dialog appears."""
 
 from imgui_bundle import imgui
 
@@ -41,9 +41,17 @@ def focus_name_field() -> None:
         _Pending.focused = imgui.get_frame_count()
 
 
+def focus_name_when_appearing() -> None:
+    """Called right before the name field of a dialog, with :func:`select_name` right after it:
+    it takes the keyboard when the dialog appears."""
+    if imgui.is_window_appearing():
+        imgui.set_keyboard_focus_here()
+        _Pending.focused = imgui.get_frame_count()
+
+
 def select_name() -> None:
-    """Called right after a name field: when it took the keyboard for F2, all of its text is
-    selected."""
+    """Called right after a name field: when it took the keyboard for F2 or as its dialog
+    appeared, all of its text is selected."""
     focused = _Pending.focused
     if focused is None or not imgui.is_item_activated():
         return

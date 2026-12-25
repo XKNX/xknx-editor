@@ -1,7 +1,8 @@
 """Read a device's identity, load states and programmed group communication over the bus.
 
 All reads are read-only and best-effort: a property the device does not expose (or a read that
-fails) leaves its field ``None`` instead of failing the whole readout.
+fails) leaves its field ``None`` instead of failing the whole readout. Only a device that no
+longer keeps a connection fails it.
 """
 
 from __future__ import annotations
@@ -10,13 +11,14 @@ import asyncio
 import base64
 import binascii
 import contextlib
+import functools
 import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from xknx.dpt.dpt_217 import DPTVersion
 from xknx.dpt.payload import DPTArray
-from xknx.exceptions import XKNXException
+from xknx.exceptions import ManagementConnectionRefused, XKNXException
 from xknx.profile.const import (
     ResourceDevicePropertyId,
     ResourceGenericPropertyId,
@@ -28,14 +30,14 @@ from xknxeditor.download.errors import DownloadError, MemoryReadNotAnswered
 from xknxeditor.download.load_state import LoadState
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Awaitable, Callable
 
     from xknx import XKNX
 
     from editor_gui.device import Device
     from xknxeditor.download import DeviceProgrammer
     from xknxeditor.download.data_secure import DeviceSecurity
-    from xknxeditor.download.programmer import ConnectionManager
+    from xknxeditor.download.programmer import BusConnection, ConnectionManager
     from xknxeditor.prod import Application
     from xknxeditor.recover import AppId, RawGroupCommunication
     from xknxeditor.recover.tables_decode import DecodedGroupObject
@@ -43,6 +45,9 @@ if TYPE_CHECKING:
 _APPLICATION_ID = re.compile(r"(M-[0-9A-F]{4})_A-([0-9A-F]{4})-([0-9A-F]{2})")
 # Group object flags in display order: read, write, communication, transmit, update, init.
 _FLAG_ORDER = ("read", "write", "communication", "transmit", "update", "read_on_init")
+# After so many new connections in a row that gave no value, the device is taken to end them all. A
+# device may lack four of the device object's properties in a row.
+_CONNECTIONS_IN_VAIN = 5
 
 
 @dataclass(frozen=True, slots=True)
@@ -197,6 +202,69 @@ def flags_text(group_object: DecodedGroupObject) -> str:
     )
 
 
+class _Readout:
+    """The connection a device is read over, opened again when the device ended it.
+
+    Some devices end the connection over a property they do not have and are read over the next
+    one. One that does not keep the next one either, or ends one after the other without giving a
+    value, can't be read: an error is raised."""
+
+    def __init__(
+        self, manager: ConnectionManager, connection: BusConnection, overhead: int
+    ) -> None:
+        from xknxeditor.download import DeviceProgrammer
+
+        self._manager = manager
+        self._connection = connection
+        self._overhead = overhead
+        self.programmer = DeviceProgrammer(connection, apdu_overhead=overhead)
+        self._in_vain = 0
+        # Whether reading a value again over a new connection may help: not once it did not.
+        self.read_again = True
+
+    async def value[T](
+        self, read: Callable[[DeviceProgrammer], Awaitable[T | None]]
+    ) -> T | None:
+        """What ``read`` gives, read once more when the device ended the connection."""
+        value = await read(self.programmer)
+        if await self.opened_again() and value is None and self.read_again:
+            value = await read(self.programmer)
+            self.read_again = value is not None
+            await self.opened_again()
+        if value is not None:
+            self._in_vain = 0
+        return value
+
+    async def opened_again(self) -> bool:
+        """Whether the device had ended the connection and there is a new one it keeps."""
+        from xknxeditor.download import DeviceProgrammer
+        from xknxeditor.download.data_secure import KeysNotAccepted
+        from xknxeditor.download.session import is_closed
+
+        if not is_closed(self._connection):
+            return False
+        if self._in_vain == _CONNECTIONS_IN_VAIN:
+            raise ManagementConnectionRefused("The device ends every connection.")
+        self._in_vain += 1
+        with contextlib.suppress(Exception):
+            await self._manager.close()
+        try:
+            self._connection = await self._manager.open()
+        except KeysNotAccepted as exc:
+            # The device took the key for the first connection: it ends the new ones.
+            raise ManagementConnectionRefused(
+                "The device ended the connection."
+            ) from exc
+        self.programmer = DeviceProgrammer(
+            self._connection, apdu_overhead=self._overhead
+        )
+        # It told its descriptor before. Asked twice, as two devices with one address may both
+        # answer once before they end the connection over each other's acknowledgements.
+        for _ in range(2):
+            await self.programmer.read_device_descriptor()
+        return True
+
+
 async def _property(
     programmer: DeviceProgrammer, object_index: int, property_id: int
 ) -> bytes | None:
@@ -218,6 +286,69 @@ async def _load_state(
         )
     except (DownloadError, XKNXException):
         return None
+
+
+def _number(value: bytes) -> int:
+    return int.from_bytes(value, "big")
+
+
+# The device object's properties: the field of ``DeviceInfo``, the property and what its value means.
+_DEVICE_OBJECT: tuple[tuple[str, int, Callable[[bytes], object]], ...] = (
+    ("manufacturer_id", ResourceGenericPropertyId.PID_MANUFACTURER_ID, _number),
+    ("order_number", ResourceGenericPropertyId.PID_ORDER_INFO, bytes),
+    ("serial_number", ResourceGenericPropertyId.PID_SERIAL_NUMBER, bytes),
+    ("hardware_type", ResourceDevicePropertyId.PID_HARDWARE_TYPE, bytes),
+    (
+        "firmware_version",
+        ResourceGenericPropertyId.PID_VERSION,
+        lambda v: _number(v[:2]),
+    ),
+    (
+        "programming_mode",
+        ResourceDevicePropertyId.PID_PROGMODE,
+        lambda v: bool(v[0] & 1),
+    ),
+    ("error_code", ResourceGenericPropertyId.PID_ERROR_CODE, lambda v: v[0]),
+)
+
+
+async def _read_application(readout: _Readout, info: DeviceInfo) -> None:
+    """The application program and the load states."""
+    from xknxeditor.recover import read_application_id
+
+    def load_state(
+        object_type: int,
+    ) -> Callable[[DeviceProgrammer], Awaitable[object]]:
+        return lambda programmer: _load_state(programmer, object_type)
+
+    reads: list[tuple[str, Callable[[DeviceProgrammer], Awaitable[object]]]] = [
+        (
+            "application",
+            lambda p: read_application_id(p, mask_version=info.mask_version),
+        )
+    ]
+    if not _is_bcu1(info.mask_version):
+        reads += [
+            (name, load_state(object_type))
+            for name, object_type in (
+                (
+                    "application_load_state",
+                    ResourceObjectType.OBJECT_APPLICATION_PROGRAM,
+                ),
+                ("address_table_load_state", ResourceObjectType.OBJECT_ADDRESS_TABLE),
+                (
+                    "association_table_load_state",
+                    ResourceObjectType.OBJECT_ASSOCIATION_TABLE,
+                ),
+                (
+                    "group_object_table_load_state",
+                    ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE,
+                ),
+            )
+        ]
+    readout.read_again = True
+    for name, read in reads:
+        setattr(info, name, await readout.value(read))
 
 
 def group_objects(tables: RawGroupCommunication) -> list[GroupObjectInfo]:
@@ -242,6 +373,11 @@ def group_objects(tables: RawGroupCommunication) -> list[GroupObjectInfo]:
 def is_system_b(mask_version: int | None) -> bool:
     """Whether a mask version is a System B profile (``x7B0``), which keeps table locations."""
     return mask_version is not None and mask_version & 0x0FFF == 0x07B0
+
+
+def _is_bcu1(mask_version: int | None) -> bool:
+    """Whether a mask version is a BCU 1 of any medium (``x01x``)."""
+    return mask_version is not None and mask_version & 0x0FF0 == 0x0010
 
 
 # The tables a device's links are in, as the lists of unread parts name them.
@@ -291,56 +427,29 @@ async def read_device_info(
     """
     from xknx.telegram import IndividualAddress
 
-    from xknxeditor.download import DeviceProgrammer
     from xknxeditor.download.programmer import (
         DEFAULT_MAX_APDU_LENGTH,
         MAX_COMMUNICATION_APDU_LENGTH,
     )
     from xknxeditor.download.session import apdu_overhead, management_session
-    from xknxeditor.recover import read_application_id
 
     info = DeviceInfo(individual_address=address)
     manager = management_session(xknx, IndividualAddress(address), security)
     connection = await manager.open()
     try:
-        programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
-        info.mask_version = await programmer.read_device_descriptor()
-        manufacturer = await _property(
-            programmer, 0, ResourceGenericPropertyId.PID_MANUFACTURER_ID
-        )
-        info.manufacturer_id = (
-            int.from_bytes(manufacturer, "big") if manufacturer else None
-        )
-        info.order_number = await _property(
-            programmer, 0, ResourceGenericPropertyId.PID_ORDER_INFO
-        )
-        info.serial_number = await _property(
-            programmer, 0, ResourceGenericPropertyId.PID_SERIAL_NUMBER
-        )
-        info.hardware_type = await _property(
-            programmer, 0, ResourceDevicePropertyId.PID_HARDWARE_TYPE
-        )
-        version = await _property(programmer, 0, ResourceGenericPropertyId.PID_VERSION)
-        info.firmware_version = int.from_bytes(version[:2], "big") if version else None
-        progmode = await _property(programmer, 0, ResourceDevicePropertyId.PID_PROGMODE)
-        info.programming_mode = bool(progmode[0] & 0x01) if progmode else None
-        error = await _property(programmer, 0, ResourceGenericPropertyId.PID_ERROR_CODE)
-        info.error_code = error[0] if error else None
-        info.application = await read_application_id(
-            programmer, mask_version=info.mask_version
-        )
-        info.application_load_state = await _load_state(
-            programmer, ResourceObjectType.OBJECT_APPLICATION_PROGRAM
-        )
-        info.address_table_load_state = await _load_state(
-            programmer, ResourceObjectType.OBJECT_ADDRESS_TABLE
-        )
-        info.association_table_load_state = await _load_state(
-            programmer, ResourceObjectType.OBJECT_ASSOCIATION_TABLE
-        )
-        info.group_object_table_load_state = await _load_state(
-            programmer, ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE
-        )
+        readout = _Readout(manager, connection, apdu_overhead(security))
+        info.mask_version = await readout.programmer.read_device_descriptor()
+        # A BCU 1 has no properties: it leaves each read unanswered for 6 s.
+        if not _is_bcu1(info.mask_version):
+            for name, property_id, meaning in _DEVICE_OBJECT:
+                value = await readout.value(
+                    functools.partial(
+                        _property, object_index=0, property_id=property_id
+                    )
+                )
+                if value is not None:
+                    setattr(info, name, meaning(value))
+        await _read_application(readout, info)
         if group_communication:
             application = (
                 resolve_application(info.application)
@@ -354,14 +463,16 @@ async def read_device_info(
             limit = MAX_COMMUNICATION_APDU_LENGTH
             if interface_max_apdu is not None:
                 limit = min(limit, interface_max_apdu)
-            with contextlib.suppress(DownloadError, XKNXException):
-                device_max = await programmer.read_max_apdu_length()
-                programmer.max_apdu_length = max(
-                    DEFAULT_MAX_APDU_LENGTH, min(device_max, limit)
-                )
+            if not _is_bcu1(info.mask_version):
+                with contextlib.suppress(DownloadError, XKNXException):
+                    device_max = await readout.programmer.read_max_apdu_length()
+                    readout.programmer.max_apdu_length = max(
+                        DEFAULT_MAX_APDU_LENGTH, min(device_max, limit)
+                    )
+            await readout.opened_again()
             try:
                 tables = await _group_communication_tables(
-                    manager, programmer, application, apdu_overhead(security)
+                    manager, readout.programmer, application, apdu_overhead(security)
                 )
             except Exception as exc:
                 info.group_communication_error = str(exc) or type(exc).__name__

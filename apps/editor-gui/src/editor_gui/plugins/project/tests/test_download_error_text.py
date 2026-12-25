@@ -316,6 +316,21 @@ def test_a_lost_connection_is_told_instead_of_what_it_caused() -> None:
     )
 
 
+def test_a_connection_error_without_a_text_of_its_own_tells_its_cause() -> None:
+    # As xknx reports a telegram it could not send.
+    set_locale("de")
+    refused = CommunicationError("interface unavailable")
+    error = _caused(ManagementConnectionError("Error while sending Telegram"), refused)
+    assert _failed(error) == S.TELEGRAM_NOT_SENT
+    partial = _caused(e.PartialDownloadError("x"), error)
+    assert _failed(partial) == S.PARTIAL_DOWNLOAD_FAILED.format(
+        cause=S.TELEGRAM_NOT_SENT
+    )
+    # A cause without a text tells no more than the error itself.
+    error = _caused(ManagementConnectionError("something new"), RuntimeError("Broken"))
+    assert _failed(error) == "something new"
+
+
 def test_a_canceled_overwrite_tells_of_the_programming_mode() -> None:
     set_locale("de")
     future: Future[Any] = Future()

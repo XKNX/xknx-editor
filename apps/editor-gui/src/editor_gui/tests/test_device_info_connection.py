@@ -1,0 +1,475 @@
+"""Read from Device goes on over a new connection when the device ends the one it is read over, and
+fails when it does not keep the new one either."""
+
+from __future__ import annotations
+
+import asyncio
+import dataclasses
+import logging
+from collections.abc import Callable
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from xknx import XKNX
+from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
+from xknx.cemi.const import CEMIMessageCode
+from xknx.exceptions import ManagementConnectionRefused
+from xknx.telegram import IndividualAddress, Telegram, apci, tpci
+
+from editor_gui.device_info import DeviceInfo, read_device_info
+from editor_gui.plugins.project import strings
+from editor_gui.plugins.project.download_error_text import download_error_text
+from xknxeditor.download import DeviceProgrammer
+from xknxeditor.download.data_secure import KeysNotAccepted
+from xknxeditor.download.errors import ManagementAckTimeout, MemoryReadNotAnswered
+from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.session import XknxConnectionManager
+from xknxeditor.recover import AppId
+from xknxeditor.recover.read_config import RawGroupCommunication
+
+_ADDRESS = IndividualAddress("1.1.5")
+_OBJECT_TYPES = (0, 1, 2, 9, 3)
+# What the device tells: (object, property) -> its value.
+_PROPERTIES = {
+    (0, 12): bytes.fromhex("00FA"),
+    (0, 15): bytes(range(10)),
+    (0, 11): bytes.fromhex("00FA00000001"),
+    (0, 78): bytes(6),
+    (0, 25): bytes.fromhex("0801"),
+    (0, 54): b"\x00",
+    (0, 28): b"\x00",
+    (4, 13): bytes.fromhex("00FAA01251"),
+    (4, 5): b"\x01",
+    (1, 5): b"\x01",
+    (2, 5): b"\x01",
+    (3, 5): b"\x01",
+}
+_COMPLETE = DeviceInfo(
+    individual_address="1.1.5",
+    mask_version=0x07B0,
+    manufacturer_id=0x00FA,
+    order_number=bytes(range(10)),
+    serial_number=bytes.fromhex("00FA00000001"),
+    hardware_type=bytes(6),
+    firmware_version=0x0801,
+    programming_mode=False,
+    error_code=0,
+    application=AppId("M-00FA", 0xA012, 0x51),
+    application_load_state=LoadState.LOADED,
+    address_table_load_state=LoadState.LOADED,
+    association_table_load_state=LoadState.LOADED,
+    group_object_table_load_state=LoadState.LOADED,
+)
+
+
+@pytest.fixture
+async def clock(monkeypatch: pytest.MonkeyPatch) -> Callable[[], float]:
+    """Skips every wait of the event loop. Returns the seconds that have passed by its clock."""
+    loop = cast(Any, asyncio.get_running_loop())
+    selector = loop._selector
+    select = selector.select
+    now = start = loop.time()
+
+    def skip(timeout: float | None = None) -> Any:
+        nonlocal now
+        if timeout is None or timeout <= 0:
+            return select(timeout)
+        events = select(0)
+        if not events:
+            now += timeout
+        return events
+
+    monkeypatch.setattr(selector, "select", skip)
+    monkeypatch.setattr(loop, "time", lambda: now)
+    return lambda: now - start
+
+
+class _Device:
+    """A device on the bus of a real xknx. It ends the connection when it is asked for a
+    property in ``ends_on``, and with ``requests_per_connection`` at the request after those."""
+
+    def __init__(self, *ends_on: tuple[int, int]) -> None:
+        self.ends_on = set(ends_on)
+        self.requests_per_connection: int | None = None
+        # It ends the connection by itself after answering this property, once.
+        self.leaves_after: tuple[int, int] | None = None
+        # It acknowledges a read of these, or of any property, but does not answer it.
+        self.leaves_unanswered: set[tuple[int, int]] = set()
+        self.has_properties = True
+        self.mask = 0x07B0
+        self.memory: dict[int, bytes] = {}
+        self.connects = 0
+        self.asked: list[apci.APCI] = []
+        self._connected = False
+        self._requests = self._sent = 0
+        self.xknx = XKNX()
+        self.xknx.current_address = IndividualAddress("1.1.250")
+        self.xknx.knxip_interface = cast(Any, SimpleNamespace(send_cemi=self._take))
+
+    async def read(
+        self, *, group_communication: bool = False, application: object = None
+    ) -> DeviceInfo:
+        try:
+            return await read_device_info(
+                self.xknx,
+                str(_ADDRESS),
+                lambda _application: cast(Any, application),
+                group_communication=group_communication,
+            )
+        finally:
+            assert not self.xknx.management._connections  # pyright: ignore[reportPrivateUsage]
+
+    def _send(
+        self, control: tpci.TPCI, payload: apci.APCI | None = None, delay: float = 0.0
+    ) -> None:
+        data = CEMILData.init_from_telegram(
+            Telegram(
+                destination_address=self.xknx.current_address,
+                tpci=control,
+                payload=payload,
+            ),
+            src_addr=_ADDRESS,
+        )
+        frame = CEMIFrame(code=CEMIMessageCode.L_DATA_IND, data=data)
+        asyncio.get_running_loop().call_later(
+            delay, self.xknx.cemi_handler.handle_cemi_frame, frame
+        )
+
+    def _end(self, delay: float = 0.0) -> None:
+        self._connected = False
+        self._send(tpci.TDisconnect(), delay=delay)
+
+    async def _take(self, cemi: CEMIFrame) -> None:
+        data = cemi.data
+        assert isinstance(data, CEMILData)
+        asyncio.get_running_loop().call_soon(
+            self.xknx.cemi_handler.handle_cemi_frame,
+            CEMIFrame(code=CEMIMessageCode.L_DATA_CON, data=data),
+        )
+        if isinstance(data.tpci, tpci.TConnect):
+            self.connects += 1
+            self._connected = True
+            self._requests = self._sent = 0
+        elif isinstance(data.tpci, tpci.TDisconnect):
+            self._connected = False
+        elif isinstance(data.tpci, tpci.TDataConnected) and self._connected:
+            assert data.payload is not None
+            self._send(tpci.TAck(data.tpci.sequence_number))
+            self._answer(data.payload)
+
+    def _answer(self, request: apci.APCI) -> None:
+        self.asked.append(request)
+        self._requests += 1
+        limit = self.requests_per_connection
+        if limit is not None and self._requests > limit:
+            self._end()
+            return
+        answer: apci.APCI
+        if isinstance(request, apci.DeviceDescriptorRead):
+            answer = apci.DeviceDescriptorResponse(descriptor=0, value=self.mask)
+        elif isinstance(request, apci.MemoryRead):
+            answer = apci.MemoryResponse(
+                address=request.address, data=self.memory[request.address]
+            )
+        else:
+            assert isinstance(request, apci.PropertyValueRead)
+            key = request.object_index, request.property_id
+            if key in self.ends_on:
+                self._end()
+                return
+            if not self.has_properties or key in self.leaves_unanswered:
+                # Nothing more is heard on the connection for 6 s.
+                self._end(6.05)
+                return
+            value = _PROPERTIES.get(key, b"")
+            if request.property_id == 1 and request.object_index < len(_OBJECT_TYPES):
+                value = _OBJECT_TYPES[request.object_index].to_bytes(2, "big")
+            answer = apci.PropertyValueResponse(
+                object_index=request.object_index,
+                property_id=request.property_id,
+                count=1 if value else 0,
+                start_index=request.start_index,
+                data=value,
+            )
+        self._send(tpci.TDataConnected(self._sent), answer)
+        self._sent = self._sent + 1 & 0xF
+        if (
+            isinstance(request, apci.PropertyValueRead)
+            and (request.object_index, request.property_id) == self.leaves_after
+        ):
+            self.leaves_after = None
+            self._end(0.01)
+
+
+@pytest.mark.parametrize(
+    ("ends_on", "field"),
+    [
+        ((0, 12), "manufacturer_id"),
+        ((0, 15), "order_number"),
+        ((0, 11), "serial_number"),
+        ((0, 78), "hardware_type"),
+        ((0, 25), "firmware_version"),
+        ((0, 54), "programming_mode"),
+        ((0, 28), "error_code"),
+        ((4, 13), "application"),
+        ((4, 5), "application_load_state"),
+        ((1, 5), "address_table_load_state"),
+        ((2, 5), "association_table_load_state"),
+        ((3, 5), "group_object_table_load_state"),
+    ],
+)
+async def test_a_property_that_ends_the_connection_is_the_only_one_missing(
+    clock: Callable[[], float],
+    caplog: pytest.LogCaptureFixture,
+    ends_on: tuple[int, int],
+    field: str,
+) -> None:
+    device = _Device(ends_on)
+    with caplog.at_level(logging.WARNING):
+        info = await device.read()
+    assert info == dataclasses.replace(_COMPLETE, **{field: None})
+    assert device.connects <= 3
+    assert clock() < 2 * 2.5 + 3
+    assert not caplog.records
+
+
+async def test_a_device_that_ends_no_connection_is_read_over_one(
+    clock: Callable[[], float],
+) -> None:
+    device = _Device()
+    assert await device.read() == _COMPLETE
+    assert device.connects == 1
+    assert clock() < 2
+
+
+async def test_every_optional_property_may_end_the_connection(
+    clock: Callable[[], float],
+) -> None:
+    """Also several in a row: the new connection is kept when the device answers over it."""
+    device = _Device((0, 15), (0, 78), (0, 25), (0, 54), (0, 28))
+    assert await device.read() == dataclasses.replace(
+        _COMPLETE,
+        order_number=None,
+        hardware_type=None,
+        firmware_version=None,
+        programming_mode=None,
+        error_code=None,
+    )
+    assert device.connects == 7
+    assert clock() < 6 * 2.5 + 3
+
+
+@pytest.mark.parametrize("after", [(0, 12), (0, 11), (0, 54), (2, 1), (4, 13)])
+async def test_a_connection_the_device_ends_between_two_requests_loses_nothing(
+    clock: Callable[[], float], after: tuple[int, int]
+) -> None:
+    device = _Device()
+    device.leaves_after = after
+    assert await device.read() == _COMPLETE
+    assert device.connects == 2
+
+
+async def test_a_connection_that_drops_after_an_unknown_property_loses_only_that(
+    clock: Callable[[], float],
+) -> None:
+    device = _Device((0, 15))
+    device.leaves_after = (2, 1)
+    assert await device.read() == dataclasses.replace(_COMPLETE, order_number=None)
+    assert device.connects == 4
+
+
+@pytest.mark.parametrize("requests", [0, 1])
+async def test_a_device_that_ends_every_connection_fails_the_readout(
+    clock: Callable[[], float], requests: int
+) -> None:
+    """With one request answered on each: two devices with the same address do that."""
+    device = _Device()
+    device.requests_per_connection = requests
+    with pytest.raises(ManagementConnectionRefused) as error:
+        await device.read()
+    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+    assert device.connects == 1 + requests
+    assert clock() < 2.5 + 3
+
+
+@pytest.mark.parametrize("requests", [2, 3, 4])
+async def test_a_device_that_ends_one_connection_after_the_other_fails_the_readout(
+    clock: Callable[[], float], requests: int
+) -> None:
+    """Also when each answers a little."""
+    device = _Device()
+    device.requests_per_connection = requests
+    with pytest.raises(ManagementConnectionRefused) as error:
+        await device.read()
+    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+
+
+async def test_a_device_that_answers_no_property_fails_the_readout(
+    clock: Callable[[], float],
+) -> None:
+    device = _Device()
+    device.has_properties = False
+    with pytest.raises(ManagementConnectionRefused):
+        await device.read()
+    assert device.connects == 6
+    assert clock() < 60
+
+
+async def test_a_device_that_refuses_everything_from_some_point_on_fails_the_readout(
+    clock: Callable[[], float],
+) -> None:
+    """Also when it had ended a connection over a property it does not have before."""
+    device = _Device((0, 15))
+    answer = device._answer  # pyright: ignore[reportPrivateUsage]
+
+    def refuse(request: apci.APCI) -> None:
+        if request == apci.PropertyValueRead(1, 1):
+            device.requests_per_connection = 0
+        answer(request)
+
+    device._answer = refuse  # type: ignore[method-assign]
+    with pytest.raises(ManagementConnectionRefused):
+        await device.read()
+
+
+async def test_a_device_that_refuses_the_new_connection_fails_the_readout_at_once(
+    clock: Callable[[], float],
+) -> None:
+    device = _Device((0, 11))
+    answer = device._answer  # pyright: ignore[reportPrivateUsage]
+
+    def refuse(request: apci.APCI) -> None:
+        if device.connects > 1:
+            device.requests_per_connection = 0
+        answer(request)
+
+    device._answer = refuse  # type: ignore[method-assign]
+    with pytest.raises(ManagementConnectionRefused) as error:
+        await device.read()
+    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+    assert device.connects == 2
+    assert clock() < 5
+
+
+async def test_a_device_that_is_gone_fails_the_readout(
+    clock: Callable[[], float],
+) -> None:
+    device = _Device((0, 11))
+    take = device._take  # pyright: ignore[reportPrivateUsage]
+
+    async def lose(cemi: CEMIFrame) -> None:
+        await take(cemi)
+        if isinstance(cast(CEMILData, cemi.data).tpci, tpci.TConnect):
+            device._connected = device.connects == 1  # pyright: ignore[reportPrivateUsage]
+
+    device.xknx.knxip_interface = cast(Any, SimpleNamespace(send_cemi=lose))
+    with pytest.raises(ManagementAckTimeout):
+        await device.read()
+    assert device.connects == 2
+
+
+async def test_a_property_the_device_leaves_unanswered_is_the_only_one_missing(
+    clock: Callable[[], float],
+) -> None:
+    """It ends the connection it hears nothing on, a moment after the wait for the answer."""
+    device = _Device()
+    device.leaves_unanswered = {(0, 78)}
+    assert await device.read() == dataclasses.replace(_COMPLETE, hardware_type=None)
+    assert device.connects == 3
+    assert clock() < 2 * (6 + 2.5) + 3
+
+
+@pytest.mark.parametrize("mask", [0x0012, 0x1012])
+async def test_a_bcu1_is_not_asked_for_properties(
+    clock: Callable[[], float], monkeypatch: pytest.MonkeyPatch, mask: int
+) -> None:
+    """It has none, and would end the connection over each."""
+    device = _Device()
+    device.mask = mask
+    device.has_properties = False
+    device.memory = {0x0104: bytes.fromhex("01203413")}
+
+    async def read_group_communication(
+        *_: object, **__: object
+    ) -> RawGroupCommunication:
+        return RawGroupCommunication(None, [], [], {})
+
+    monkeypatch.setattr(
+        "xknxeditor.recover.read_group_communication", read_group_communication
+    )
+    info = await device.read(group_communication=True, application=object())
+    assert info.mask_version == mask
+    assert info.application_unknown is (mask != 0x0012)
+    if mask == 0x0012:
+        assert info.group_objects_read
+        assert info.application == AppId("M-0001", 0x2034, 0x13)
+        assert not any(isinstance(r, apci.PropertyValueRead) for r in device.asked)
+        assert device.connects == 1
+
+
+async def test_a_device_that_ends_the_connection_over_its_tables(
+    clock: Callable[[], float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What was read before stays, and the tables are told as unread."""
+    device = _Device((0, 56), (1, 7))
+
+    async def read_group_communication(
+        programmer: DeviceProgrammer, *_: object, **__: object
+    ) -> object:
+        return await programmer.read_property(1, 7)
+
+    monkeypatch.setattr(
+        "xknxeditor.recover.read_group_communication", read_group_communication
+    )
+    info = await device.read(group_communication=True)
+    # Asked for over a new connection, as (0, 56) had ended the one before.
+    assert device.asked[-1] == apci.PropertyValueRead(1, 7)
+    assert info.group_communication_error
+    assert dataclasses.replace(info, group_communication_error=None) == _COMPLETE
+
+
+async def test_a_secured_device_that_ends_every_connection_is_not_told_to_lack_the_key(
+    clock: Callable[[], float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The device took the key for the first connection already."""
+    device = _Device((0, 15))
+    opened = 0
+    open_ = XknxConnectionManager.open
+
+    async def open_once(self: XknxConnectionManager) -> Any:
+        nonlocal opened
+        opened += 1
+        if opened > 1:
+            raise KeysNotAccepted("no key fits")
+        return await open_(self)
+
+    monkeypatch.setattr(XknxConnectionManager, "open", open_once)
+    with pytest.raises(ManagementConnectionRefused) as error:
+        await device.read()
+    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+
+
+async def test_long_frames_that_get_no_answer_are_followed_by_standard_ones(
+    clock: Callable[[], float], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    device = _Device()
+    lengths: list[int] = []
+
+    async def read_group_communication(
+        programmer: DeviceProgrammer, *_: object, **__: object
+    ) -> RawGroupCommunication:
+        lengths.append(programmer.max_apdu_length)
+        if programmer.max_apdu_length > 15:
+            raise MemoryReadNotAnswered("no response to a long read")
+        assert await programmer.read_property(0, 11) == _COMPLETE.serial_number
+        return RawGroupCommunication(None, [], [], {})
+
+    monkeypatch.setattr(
+        "xknxeditor.recover.read_group_communication", read_group_communication
+    )
+    monkeypatch.setitem(_PROPERTIES, (0, 56), (254).to_bytes(2, "big"))
+    info = await device.read(group_communication=True)
+    assert info.group_objects_read
+    assert len(lengths) == 2
+    assert device.connects == 2

@@ -101,7 +101,8 @@ def test_main_groups_middle_groups_and_addresses_are_added(
     clicks.context = f"##gr_ctx_{main.id}"
     clicks.items.add(S.GA_ADD_MIDDLE_GROUPS)
     _frames(panel)
-    panel._adder.request.rows[0].name = "Lights"  # pyright: ignore[reportPrivateUsage]
+    # The name has the keyboard.
+    imgui.get_io().add_input_characters_utf8("Lights")
     clicks.button = S.BTN_OK
     _frames(panel)
     main = next(n for n in project.get_group_range_tree() if n.address == "5")

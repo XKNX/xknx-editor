@@ -593,6 +593,8 @@ class ConfigurePanel:
         self._buffer_device_id: int | None = None
         self._download_scope: DownloadScope = DownloadScope.PARTIAL
         self._confirm_program_open: bool = False
+        # The device (node id) the open question of a Program press is about.
+        self._program_node_id: int | None = None
         # Confirmed to program a device whose hardware needs the manufacturer's plugin.
         self._program_without_plugin: bool = False
         # Whether the device being confirmed needs the plugin at all, and why, which decides the
@@ -927,6 +929,7 @@ class ConfigurePanel:
                 title, _confirm = self._program_dialog(device)
                 imgui.open_popup(f"{title}{_PROGRAM_DIALOG_ID}")
                 self._confirm_program_open = False
+                self._program_node_id = device.node_id
                 self._program_without_plugin = False
                 self._overwrite_current_address = ""
                 self._program_use_serial = bool(
@@ -2602,6 +2605,12 @@ class ConfigurePanel:
         title, confirm = self._program_dialog(device)
         if not begin_dialog(f"{title}{_PROGRAM_DIALOG_ID}"):
             return
+        if self._program_node_id != device.node_id:
+            # Another device is shown meanwhile, e.g. because an MCP client deleted the one
+            # asked about.
+            imgui.close_current_popup()
+            end_dialog()
+            return
         scope = self._download_scope
         address = device.individual_address or "?"
         serial = (
@@ -2614,6 +2623,8 @@ class ConfigurePanel:
             self._program_plugin_required and not scope.individual_address_only
         )
         imgui.push_text_wrap_pos(px(420.0))
+        imgui.text_wrapped(device_label(device))
+        imgui.spacing()
         if scope is DownloadScope.UNLOAD:
             imgui.text_wrapped(S.PROGRAM_UNLOAD_TEXT.format(address=address))
         elif scope is DownloadScope.UNLOAD_ALL:

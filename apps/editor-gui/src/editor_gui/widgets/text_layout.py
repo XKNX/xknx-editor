@@ -291,6 +291,17 @@ def break_opportunities(text: str) -> list[int]:
     return places
 
 
+def widest_word(text: str) -> float:
+    """The width of the widest part of ``text`` (one line) no line may break within, in pixels:
+    wrapped at less than that, a word is cut in two."""
+    places = [0, *break_opportunities(text), len(text)]
+    paragraph = _Paragraph(text)
+    return max(
+        paragraph.width(start, start + len(text[start:end].rstrip(" ")))
+        for start, end in pairwise(places)
+    )
+
+
 def line_starts(text: str, width: float) -> list[int]:
     """Where the lines of a paragraph ``text`` wrapped at ``width`` pixels start, the first line
     aside: at the last place a line may start whose line still fits, and within a word only when

@@ -242,7 +242,8 @@ class ProjectInfoMixin(Declared):
 
         Comments are stored verbatim (they are encrypted on disk); ``comment_plain`` is filled with
         the decrypted text when a trace key has been installed (see :mod:`editor_gui.trace_key`).
-        Cached by revision and installed key: the Project Log reads it every frame.
+        Read once while the project is open and per installed key, not again after an edit: only an
+        import writes the log, and a project ETS programmed for years has many thousands of entries.
         """
         from xknxeditor.proj import current_marker, decrypt_comment, looks_encrypted
 
@@ -250,7 +251,7 @@ class ProjectInfoMixin(Declared):
             return []
         cache_key = f"project_traces:{current_marker()}"
         hit = self._revision_cache.get(cache_key)
-        if hit is not None and hit[0] == self.revision:
+        if hit is not None:
             return cast("list[ProjectTrace]", hit[1])
         traces: list[ProjectTrace] = []
         for date, user_name, comment in self._svc.project_traces(self._pid):
