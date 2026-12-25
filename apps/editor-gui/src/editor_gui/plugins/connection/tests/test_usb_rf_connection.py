@@ -7,7 +7,7 @@ import asyncio
 import contextlib
 import re
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
@@ -17,6 +17,7 @@ from xknx.knxip.knxip_enum import KNXMedium
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection import usb
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.usb import (
     medium_name,
     parse_rf_domain_address,
@@ -119,7 +120,7 @@ class TestDomainAddress:
                     plugin.set_usb_interface_domain_address("00FA:00000042")
                 )
             assert not plugin.usb_domain_address_busy
-            assert "Could not set the RF Domain Address" in plugin._usb_domain_error
+            assert "Could not set the RF Domain Address" in plugin.usb_domain_error
             # still connected, with the domain address as it was
             assert plugin._state is ConnectionState.CONNECTED
             assert plugin.usb_info.rf_domain_address == DOMAIN_ADDRESS
@@ -165,8 +166,11 @@ def _project(lines: dict[int, list[Any]]) -> Any:
 
 
 def test_the_project_rf_lines() -> None:
-    plugin = object.__new__(ConnectionPlugin)
-    plugin._api = SimpleNamespace(  # type: ignore[attr-defined]
+    api = SimpleNamespace(
+        connection=SimpleNamespace(),
+        log=None,
+        notify=None,
+        tell_refused=lambda _text: None,
         project=_project(
             {
                 1: [
@@ -195,9 +199,10 @@ def test_the_project_rf_lines() -> None:
                     )
                 ],
             }
-        )
+        ),
     )
-    assert plugin.project_rf_domain_addresses() == [
+    window = ConnectionPlugin(ConnectionSession(cast(Any, api)))
+    assert window.project_rf_domain_addresses() == [
         ("1.2 Garden", "00FA:12345678"),
         ("2.4", "0000:00000001"),
     ]
@@ -273,13 +278,15 @@ async def test_the_dialog(
     def frames(count: int = 2) -> None:
         for _ in range(count):
             imgui.new_frame()
-            plugin.render_window()
+            plugin.window.render_window()
             imgui.end_frame()
 
-    plugin._select_open = plugin._select_shown = plugin._progmode_open = False
+    plugin.select_open = plugin.window._select_shown = plugin.window._progmode_open = (
+        False
+    )
     try:
-        plugin.open_usb_interface()
-        assert plugin._usb_domain_text == "00FA:12345678"
+        plugin.window.open_usb_interface()
+        assert plugin.window._usb_domain_text == "00FA:12345678"
         frames()
         assert "Medium: RF" in shown
         assert "Domain Address" in shown
@@ -291,29 +298,29 @@ async def test_the_dialog(
         # one of the project's RF lines fills it in, Apply or Enter sets it
         chosen.append("1.2 Garden")
         frames(1)
-        assert plugin._usb_domain_text == "00FA:00000042"
+        assert plugin.window._usb_domain_text == "00FA:00000042"
         pressed.add("Apply##usb_domain_apply")
         frames()
         entered.append(True)
         frames()
         assert started == ["00FA:00000042", "00FA:00000042"]
         # what the dialog shows: an error, a running change
-        plugin._usb_domain_error = "The domain address could not be set: x"
+        plugin.usb_domain_error = "The domain address could not be set: x"
         frames()
         plugin._usb_domain_busy = True
         frames()
         plugin._usb_domain_busy = False
         # a reason it can't start is shown in the dialog
         plugin.set_usb_interface_domain_address = (
-            ConnectionPlugin.set_usb_interface_domain_address.__get__(plugin)
+            ConnectionSession.set_usb_interface_domain_address.__get__(plugin)
         )
-        plugin._usb_domain_text = "nonsense"
+        plugin.window._usb_domain_text = "nonsense"
         pressed.add("Apply##usb_domain_apply")
         frames()
-        assert "is not an RF domain address" in plugin._usb_domain_error
+        assert "is not an RF domain address" in plugin.usb_domain_error
         clicks.button = "Close"
         frames()
-        assert not plugin._usb_interface_open
+        assert not plugin.window._usb_interface_open
     finally:
         imgui.destroy_context(ctx)
         await plugin._disconnect_async()

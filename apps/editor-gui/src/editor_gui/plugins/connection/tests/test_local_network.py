@@ -63,13 +63,13 @@ def shown(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
 
 def _picker(plugin: Any) -> None:
     imgui.begin("menu")
-    plugin._render_gateway_picker()
+    plugin.window._render_gateway_picker()
     imgui.end()
 
 
 def _dialog(plugin: Any) -> None:
-    plugin._select_open = True
-    plugin._render_select_connection()
+    plugin.select_open = True
+    plugin.window._render_select_connection()
 
 
 @pytest.mark.parametrize("render", [_picker, _dialog])

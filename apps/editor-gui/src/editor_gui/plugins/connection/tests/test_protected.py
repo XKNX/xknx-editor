@@ -15,6 +15,7 @@ from xknx.telegram import apci
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.write_guard import (
     ProtectedRefused,
     parse_protected,
@@ -62,7 +63,7 @@ def test_the_setting_is_kept_and_mcp_may_only_add(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = ConnectionPlugin(MagicMock())
+    plugin = ConnectionPlugin(editor_session(MagicMock()))
     setting = {s.key: s for s in plugin.settings()}["protected_group_addresses"]
     setting.set("7/0/ 1/7/101")
     assert setting.get() == "1/7/101 7/0/"
@@ -71,7 +72,7 @@ def test_the_setting_is_kept_and_mcp_may_only_add(
     assert setting.mcp_may_set("1/7/101 7/0/ 6/0/")
     assert not setting.mcp_may_set("7/0/")
     set_protected([])
-    ConnectionPlugin(MagicMock())
+    editor_session(MagicMock())
     assert protected_patterns() == ["1/7/101", "7/0/"]
 
 
@@ -116,7 +117,7 @@ def test_an_entry_that_is_no_group_address_is_refused(
     # "7/0" is the two-level spelling of 7/0/0.
     assert parse_protected("7/0") == ["7/0/0"]
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = ConnectionPlugin(MagicMock())
+    plugin = ConnectionPlugin(editor_session(MagicMock()))
     setting = {s.key: s for s in plugin.settings()}["protected_group_addresses"]
     setting.set("7/0/")
     with pytest.raises(ValueError, match="1/2/3x"):
@@ -134,7 +135,7 @@ def test_a_saved_entry_that_is_no_group_address_is_left_out(
     app_settings.save_settings(
         "connection", {"protected_group_addresses": "7/0/ 1/2/3x 4/0/1"}
     )
-    ConnectionPlugin(MagicMock())
+    editor_session(MagicMock())
     assert protected_patterns() == ["4/0/1", "7/0/"]
 
 
@@ -144,7 +145,7 @@ def test_the_settings_field_names_wrong_entries_and_applies_only_valid_ones(
     from imgui_bundle import imgui
 
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = cast(Any, ConnectionPlugin(MagicMock()))
+    plugin = cast(Any, ConnectionPlugin(editor_session(MagicMock())))
     plugin._protected_draft = None
     shown: list[str] = []
     real_button, real_text_colored = imgui.button, imgui.text_colored

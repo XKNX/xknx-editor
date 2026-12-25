@@ -19,6 +19,7 @@ from editor_gui import draw_guard, main
 from editor_gui.app import instances
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.keyring.ui import KeyringPanel
 from editor_gui.plugins.logger.service import LogRecord, LogService
 from editor_gui.plugins.project.button_runner import ButtonRunner
@@ -241,8 +242,10 @@ def _project_store() -> Callable[[], None]:
 
 
 def _disconnect() -> Callable[[], None]:
-    plugin = SimpleNamespace(_disconnect_asked=True, operation_on_connection="1.1.1")
-    return lambda: ConnectionPlugin._render_disconnect_question(plugin)
+    plugin = SimpleNamespace(disconnect_asked=True, operation_on_connection="1.1.1")
+    return lambda: ConnectionPlugin._render_disconnect_question(
+        SimpleNamespace(session=plugin)
+    )
 
 
 def _select_connection() -> Callable[[], None]:
@@ -251,18 +254,21 @@ def _select_connection() -> Callable[[], None]:
         _operation_pending=waiting,
         _operation_users=1,
         _state=None,
-        _select_open=True,
-        _select_shown=False,
+        select_open=True,
+        selection_cancelled=False,
     )
-    plugin._cancel_select_connection = lambda: (
-        ConnectionPlugin._cancel_select_connection(plugin)
+    plugin.cancel_select_connection = lambda: (
+        ConnectionSession.cancel_select_connection(plugin)
     )
-    return lambda: ConnectionPlugin._render_select_connection(plugin)
+    window = SimpleNamespace(session=plugin, _select_shown=False)
+    return lambda: ConnectionPlugin._render_select_connection(window)
 
 
 def _startup_question() -> Callable[[], None]:
-    plugin = SimpleNamespace(_startup_question_due=True)
-    return lambda: ConnectionPlugin._render_startup_question(plugin)
+    plugin = SimpleNamespace(startup_question_due=True)
+    return lambda: ConnectionPlugin._render_startup_question(
+        SimpleNamespace(session=plugin)
+    )
 
 
 def _suggestions() -> Callable[[], None]:

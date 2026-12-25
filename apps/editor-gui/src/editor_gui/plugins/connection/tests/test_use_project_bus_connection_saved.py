@@ -11,10 +11,11 @@ import pytest
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 
 
 def _started(api: Any) -> Any:
-    return ConnectionPlugin(api)
+    return ConnectionPlugin(editor_session(api))
 
 
 @pytest.mark.parametrize("saved", [True, False])
@@ -45,7 +46,7 @@ def test_a_started_plugin_keeps_the_configured_connections(
     stored = "Type=IpTunneling;HostAddress=100.64.0.1;ProtocolType=Tcp;Name=Site"
     app_settings.save_settings("connection", {"configured_connections": [stored]})
     plugin = _started(MagicMock())
-    assert [c.to_parameter() for c in plugin.configured_connections] == [stored]
+    assert [c.to_parameter() for c in plugin.session.configured_connections] == [stored]
     settings = {s.key: s for s in plugin.settings()}
     assert settings["configured_connections"].get() == [stored]
     # Saving any setting keeps them in the file.

@@ -231,7 +231,7 @@ def test_the_session_counts_as_started_once_the_startup_project_is_taken(
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     opened: list[str] = []
     app = _app(started=False, startup_file="/Haus.xknx")
-    app._connection_plugin = SimpleNamespace(autostart=lambda: None)
+    app._connection_session = SimpleNamespace(autostart=lambda: None)
     app.no_connect = True
     app.startup_password_file = None
     app._do_open_project = lambda path, **_options: opened.append(path)

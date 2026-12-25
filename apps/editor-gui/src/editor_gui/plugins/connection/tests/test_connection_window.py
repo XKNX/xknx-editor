@@ -34,6 +34,7 @@ from editor_gui.plugins.connection.configured import ConfiguredConnection
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import SecureTunnel
 from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.usb import usb_device_name
 from editor_gui.plugins.connection.write_guard import protected_patterns, set_protected
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
@@ -194,7 +195,7 @@ class _Window:
 
     def start(self) -> Any:
         """The connection of a newly started editor, with the settings saved."""
-        conn = cast(Any, ConnectionPlugin(self.ctx.api))
+        conn = cast(Any, editor_session(self.ctx.api))
 
         loop = asyncio.get_running_loop()
 
@@ -205,6 +206,7 @@ class _Window:
                 loop.call_soon_threadsafe(run, coro)
 
         conn._run_async = run
+        self.plugin = ConnectionPlugin(conn)
         self.ctx.live_connection = conn.controller
         return conn
 
@@ -214,8 +216,8 @@ class _Window:
             self.shown.clear()
             imgui.new_frame()
             imgui.begin("Gateway")
-            self.conn.render_status_indicator()
-            self.conn.render_menu()
+            self.plugin.render_status_indicator()
+            self.plugin.render_menu()
             imgui.end()
             imgui.end_frame()
         assert not self.clicks.items and not self.radios, "nothing to click"
@@ -360,8 +362,8 @@ async def test_the_gateway_clicked_is_connected_over_the_type_clicked(
     assert window.network.open == [target]
     assert window.service.xknx is link.xknx
     # The menu names what it is connected to.
-    assert S.STATUS_CONNECTED_TO.format(ip=window.conn.shown_target) in window.draw()
-    assert target in window.conn.shown_target
+    assert S.STATUS_CONNECTED_TO.format(ip=window.plugin.shown_target) in window.draw()
+    assert target in window.plugin.shown_target
     # The next start takes the same interface first.
     saved = app_settings.load_settings("connection")
     assert saved["preferred_gateway_ip"] == _B
@@ -732,7 +734,7 @@ async def test_retry_names_and_connects_what_failed(
         )
         assert link.config.route_back == (kind in ("configured", "typed"))
     # The next start takes it too.
-    saved = window.start()
+    saved = editor_session(window.ctx.api)
     assert saved.connection_type == window.conn.connection_type
     assert saved.usb_target == window.conn.usb_target
     if target == _A:
@@ -880,7 +882,7 @@ async def test_an_address_set_since_makes_it_no_configured_connection(
 ) -> None:
     await _fail(window, "configured")
     window.conn._controller_ip = _A
-    settings = {s.key: s for s in window.conn.settings()}
+    settings = {s.key: s for s in window.plugin.settings()}
     settings["gateway_ip"].set(_B)
     window.network.fail(_B, _refused(OSError()))
     window.conn._run_async(window.conn._restore_connection())
@@ -991,7 +993,7 @@ async def _fail_with_the_projects_connection(window: _Window, tmp_path: Path) ->
     await window.open_menu()
     await window.connect(_B)
     window.network.fail(_A, _refused(OSError()))
-    settings = {s.key: s for s in window.conn.settings()}
+    settings = {s.key: s for s in window.plugin.settings()}
     settings["use_project_bus_connection"].set(True)
     window.conn.tick()
     await until(lambda: window.network.starting == [_B, _A])
@@ -1027,7 +1029,7 @@ async def test_retry_says_when_the_projects_connection_is_gone(
     elif change == "automatic":
         window.conn.set_project_connection(None)
     elif change == "setting off":
-        window.conn._set_use_project_bus(False)
+        window.conn.set_use_project_bus(False)
     else:
         project.close()
     for _ in range(2):  # before and after the editor notices the change
@@ -1047,7 +1049,7 @@ async def test_retry_of_the_own_connection_ends_the_projects(
     window.conn.set_project_connection(ConfiguredConnection("Site", _B, 3700, "Tcp"))
     project.close()
     window.conn.tick()
-    window.conn._set_use_project_bus(True)
+    window.conn.set_use_project_bus(True)
     window.network.gateways = [_gateway(_A)]
     window.network.fail(_A, _refused(OSError()))
     await window.open_menu()
@@ -1060,7 +1062,7 @@ async def test_retry_of_the_own_connection_ends_the_projects(
     await window.settled()
     assert window.network.open == [_A]
     # It is the user's choice now: a changed gateway address applies to it at once.
-    settings = {s.key: s for s in window.conn.settings()}
+    settings = {s.key: s for s in window.plugin.settings()}
     settings["gateway_ip"].set(_B)
     await until(lambda: window.network.open == [_B])
 
@@ -1162,7 +1164,7 @@ async def test_an_address_changed_while_it_connects_is_the_one_connected(
         await until(lambda: network.starting == [_A])
     else:
         await asyncio.sleep(0.01)
-    settings = {s.key: s for s in window.conn.settings()}
+    settings = {s.key: s for s in window.plugin.settings()}
     settings["gateway_ip"].set(_B)
     network.description_gate.set()
     await until(lambda: network.open == [_B])
@@ -1181,13 +1183,13 @@ async def test_an_operation_asks_again_when_its_connect_is_canceled(
     window.network.hold(_A)
     window.conn._controller_ip = _B
     pending = window.conn.open_for_operation()
-    window.conn._connect_for_operation("Office", _A, None)
+    window.conn.connect_for_operation("Office", _A, None)
     await until(lambda: window.network.starting == [_A])
     window.conn.disconnect()
-    await until(lambda: window.conn._select_failures != [])
+    await until(lambda: window.conn.select_failures != [])
     await window.settled()
     assert not pending.done()
-    assert window.conn._select_open
+    assert window.conn.select_open
     # The connection the user chose is back in the field.
     assert window.conn.controller_ip == _B
     assert window.network.open == []
@@ -1199,7 +1201,7 @@ async def test_an_operation_asks_again_when_its_connect_is_canceled(
 async def test_the_saved_guards_are_in_place_when_the_start_connects(
     window: _Window,
 ) -> None:
-    settings = {s.key: s for s in window.conn.settings()}
+    settings = {s.key: s for s in window.plugin.settings()}
     settings["connect_at_startup"].set(True)
     settings["block_bus_writes"].set(True)
     settings["protected_group_addresses"].set("7/ 1/2/3")
@@ -1243,7 +1245,7 @@ async def test_another_project_changes_the_connection_only_when_told_to(
     await window.open_menu()
     await window.connect(_A)
     first = window.network.links[0]
-    settings = {s.key: s for s in window.conn.settings()}
+    settings = {s.key: s for s in window.plugin.settings()}
     settings["use_project_bus_connection"].set(follow)
     window.conn.tick()
     project.open(tmp_path / "other.xknx")

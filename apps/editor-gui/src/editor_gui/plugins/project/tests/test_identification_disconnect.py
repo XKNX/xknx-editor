@@ -27,8 +27,9 @@ from editor_gui.identifying import Identifies, IdentifyingOperation
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import BusmonitorState
+from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
@@ -60,7 +61,8 @@ class _Online(_Editor):
         self.api.catalog = CatalogService(folder / "tools.xknxcatalog")
         self.events: list[Any] = []
         self.connects = 0
-        self.plugin = cast("Any", ConnectionPlugin(self.api))
+        self.plugin = cast("Any", editor_session(self.api))
+        self.window = ConnectionPlugin(self.plugin)
         self.plugin._async_loop = self.loop
         self.plugin._controller_ip = "127.0.0.1"
         self.plugin._connect_async = self._connect_async
@@ -175,7 +177,7 @@ _CLOSINGS: dict[str, tuple[Callable[[_Online], object], bool]] = {
         ),
         True,
     ),
-    "gateway": (lambda editor: editor.plugin._set_controller_ip("127.0.0.2"), True),
+    "gateway": (lambda editor: editor.plugin.set_controller_ip("127.0.0.2"), True),
     "project's connection": (_back_from_the_project, True),
     "local device": (_local_device, True),
 }
@@ -304,15 +306,15 @@ def test_what_blinks_only_while_it_runs_stops_and_the_next_waits(
     editor.until(lambda: "start" in events)
     editor.plugin.disconnect()
     # The question first: nothing is stopped or closed before it is answered.
-    assert editor.plugin._disconnect_asked
+    assert editor.plugin.disconnect_asked
     assert editor.plugin.connected
     editor.plugin.disconnect(interrupt=True)
     editor.until(lambda: editor.closed)
     assert events == ["start", "stop", _ecg(5, False), _CLOSED]
     # Now it goes on, and asks for a connection.
-    editor.until(lambda: editor.plugin._select_open)
+    editor.until(lambda: editor.plugin.select_open)
     assert waiting.future is not None and not waiting.future.done()
-    editor.plugin._cancel_select_connection()
+    editor.plugin.cancel_select_connection()
     editor.finish(waiting)
     assert len(events) == 4
 

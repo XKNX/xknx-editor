@@ -13,6 +13,7 @@ from xknx.io.connection import ConnectionType
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_timeouts
 
 
@@ -21,7 +22,7 @@ def test_the_serial_number_setting_is_changed_and_kept(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     api = MagicMock()
-    plugin = ConnectionPlugin(api)
+    plugin = ConnectionPlugin(editor_session(api))
     settings = {s.key: s for s in plugin.settings()}
     setting = settings["use_serial_number"]
     assert setting.kind == "bool"
@@ -38,7 +39,7 @@ def test_connection_type_and_gateway_ip_settings(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     api = MagicMock()
-    plugin = ConnectionPlugin(api)
+    plugin = ConnectionPlugin(editor_session(api))
     settings = {s.key: s for s in plugin.settings()}
     ctype = settings["connection_type"]
     assert ctype.kind == "choice"
@@ -71,7 +72,7 @@ def test_the_timeouts_are_changed_kept_and_read_again(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     api = MagicMock()
-    plugin = ConnectionPlugin(api)
+    plugin = ConnectionPlugin(editor_session(api))
     settings = {s.key: s for s in plugin.settings()}
     timeouts = [
         settings[f"{name}_timeout"]
@@ -95,7 +96,7 @@ def test_the_timeouts_are_changed_kept_and_read_again(
     ) == (10, 5, 60)
     # A later start uses them again.
     set_bus_timeouts(BusTimeouts())
-    ConnectionPlugin(MagicMock())
+    editor_session(MagicMock())
     assert bus_timeouts() == BusTimeouts(10, 5, 60)
 
 

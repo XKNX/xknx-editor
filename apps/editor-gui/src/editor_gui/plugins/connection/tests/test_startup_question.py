@@ -3,6 +3,7 @@ nothing is searched or connected; the answer is kept in Connect at Startup and B
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, cast
@@ -18,6 +19,7 @@ from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.project.tests._clicks import Clicks
 
 Start = Callable[..., Any]
@@ -43,16 +45,16 @@ def start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Start:
     def _start(*, no_connect: bool = False, no_bus_writes: bool = False) -> Any:
         api = MagicMock()
         api.connection.busmonitor_active = False
-        plugin = cast(Any, ConnectionPlugin(api))
-        plugin._state = ConnectionState.DISCONNECTED
+        plugin = cast(Any, ConnectionPlugin(editor_session(api)))
+        plugin.session._state = ConnectionState.DISCONNECTED
         plugin.scans = []
-        plugin.scan = lambda auto_connect=False: plugin.scans.append(
+        plugin.session.scan = lambda auto_connect=False: plugin.scans.append(
             (auto_connect, api.connection.block_bus_writes)
         )
         if no_bus_writes:
-            plugin.block_bus_writes_this_start()
-        plugin.skip_startup_connect = no_connect
-        plugin.autostart()
+            plugin.session.block_bus_writes_this_start()
+        plugin.session.skip_startup_connect = no_connect
+        plugin.session.autostart()
         return plugin
 
     return _start
@@ -143,7 +145,7 @@ def test_the_first_start_asks_and_searches_nothing(
 ) -> None:
     imgui.get_io().display_size = imgui.ImVec2(*size)
     plugin = start()
-    assert plugin.startup_question_open
+    assert plugin.session.startup_question_open
     assert _frames(plugin, 20)
     assert plugin.scans == []
     assert _stored() == {}
@@ -158,7 +160,7 @@ def test_yes_connects_right_away_and_is_not_asked_again(
     plugin = start()
     _press(plugin, clicks, S.MENU_CONNECT)
     assert plugin.scans == [(True, False)]
-    assert not plugin.startup_question_open
+    assert not plugin.session.startup_question_open
     assert not _frames(plugin)
     assert _stored()["connect_at_startup"] is True
     assert _stored()["block_bus_writes"] is False
@@ -186,7 +188,7 @@ def test_bus_writes_are_blocked_before_it_connects(
     assert shown[0] is False
     assert shown[-1] is True
     # Only the answer applies it.
-    assert plugin._api.connection.block_bus_writes is False
+    assert plugin.session._api.connection.block_bus_writes is False
     _press(plugin, clicks, S.MENU_CONNECT)
     assert plugin.scans == [(True, True)]
     assert _stored()["block_bus_writes"] is True
@@ -220,7 +222,7 @@ def test_closed_without_an_answer_the_next_start_asks_again(
     assert plugin.scans == []
     # Neither a no nor the tick is kept.
     assert _stored() == {}
-    assert plugin._api.connection.block_bus_writes is False
+    assert plugin.session._api.connection.block_bus_writes is False
     later = start()
     assert _frames(later)
     assert later.scans == []
@@ -252,7 +254,7 @@ def test_the_setting_answers_the_question(
     assert _frames(plugin)
     {s.key: s for s in plugin.settings()}["connect_at_startup"].set(value)
     assert not _frames(plugin)
-    assert not plugin.startup_question_open
+    assert not plugin.session.startup_question_open
     assert plugin.scans == []
     assert _stored()["connect_at_startup"] is value
 
@@ -276,7 +278,7 @@ def test_damaged_settings_ask_again_and_keep_bus_writes_blocked(
     plugin = start()
     assert plugin.scans == []
     assert _frames(plugin)
-    plugin._answer_startup_question(True)
+    plugin.session.answer_startup_question(True)
     assert plugin.scans == [(True, True)]
     assert _stored()["block_bus_writes"] is True
 
@@ -285,7 +287,7 @@ def test_no_connect_asks_nothing_and_leaves_the_question_to_the_next_start(
     start: Start, clicks: Clicks
 ) -> None:
     plugin = start(no_connect=True)
-    assert not plugin.startup_question_open
+    assert not plugin.session.startup_question_open
     assert not _frames(plugin)
     assert plugin.scans == []
     assert _frames(start())
@@ -297,9 +299,9 @@ def test_inside_home_assistant_it_connects_without_asking(
     monkeypatch.setattr(host, "_current", host.HostOptions(home_assistant=True))
     plugin = start()
     assert plugin.scans == [(True, False)]
-    assert not plugin.startup_question_open
+    assert not plugin.session.startup_question_open
     assert not _frames(plugin)
-    plugin._save_current_settings()
+    plugin.session._save_current_settings()
     assert _stored()["connect_at_startup"] is True
 
 
@@ -329,8 +331,8 @@ def test_it_waits_for_another_dialog_and_comes_back_after_one(
 
 def test_yes_connects_after_a_connect_that_failed_before(start: Start) -> None:
     plugin = start()
-    plugin._state = ConnectionState.ERROR
-    plugin._answer_startup_question(True)
+    plugin.session._state = ConnectionState.ERROR
+    plugin.session.answer_startup_question(True)
     assert plugin.scans == [(True, False)]
 
 
@@ -340,17 +342,17 @@ async def test_yes_waits_for_a_search_that_runs_already(
 ) -> None:
     plugin = start()
     started: list[Any] = []
-    plugin._run_async = started.append
-    plugin._scanning = True
-    plugin._answer_startup_question(True)
+    plugin.session._run_async = started.append
+    plugin.session._scanning = True
+    plugin.session.answer_startup_question(True)
     assert plugin.scans == []
 
     async def scan_ends(_delay: float) -> None:
-        plugin._scanning = False
+        plugin.session._scanning = False
         if chosen_meanwhile:
-            plugin._session += 1
+            plugin.session._session += 1
 
-    monkeypatch.setattr(plugin_module.asyncio, "sleep", scan_ends)
+    monkeypatch.setattr(asyncio, "sleep", scan_ends)
     (waiting,) = started
     await waiting
     assert plugin.scans == ([] if chosen_meanwhile else [(True, False)])
@@ -374,11 +376,11 @@ async def test_yes_searches_and_connects_the_gateway_found(
     monkeypatch.setattr(controller, "search_gateways", search_ip)
     monkeypatch.setattr(controller, "scan_addresses", list)
     plugin = start()
-    del plugin.scan  # the real search from here on, with the network replaced
+    del plugin.session.scan  # the real search from here on, with the network replaced
     started: list[Any] = []
-    plugin._run_async = started.append
+    plugin.session._run_async = started.append
     connected: list[tuple[Any, bool]] = []
-    plugin.connect_to_gateway = lambda target, startup: connected.append(
+    plugin.session.connect_to_gateway = lambda target, startup: connected.append(
         (target, startup)
     )
     _frames(plugin)

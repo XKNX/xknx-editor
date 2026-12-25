@@ -519,6 +519,7 @@ class WiringMixin(Declared):
         rt = build_runtime(catalog_path, hooks)
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
+        self._connection_session = rt.connection_session
         self._connection_service = rt.connection
         self._log_service = rt.log
         self._log = Logger(rt.log, "app")
@@ -540,7 +541,9 @@ class WiringMixin(Declared):
         self._project_service.wake_ui = wake_frame
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
-        self._connection_plugin = ConnectionPlugin(self._plugin_api)
+        # Load before anything changes a connection setting, as earlier changes are not saved.
+        rt.connection_session.load_settings()
+        self._connection_plugin = ConnectionPlugin(rt.connection_session)
         self._monitor_plugin = MonitorPlugin(
             self._plugin_api, rt.monitor, rt.monitor_log
         )
@@ -570,12 +573,12 @@ class WiringMixin(Declared):
                     g.port,
                     str(g.individual_address) if g.individual_address else "",
                 )
-                for g in self._connection_plugin.gateways
+                for g in rt.connection_session.gateways
                 if g.supports_tunnelling
             ],
             get_configured_interfaces=lambda: [
                 (c.to_parameter(), connection_label(c))
-                for c in self._connection_plugin.configured_connections
+                for c in rt.connection_session.configured_connections
             ],
         )
         self._project_plugin.show_context_help = bool(
@@ -653,7 +656,7 @@ class WiringMixin(Declared):
         self._mcp_plugin = McpServerPlugin(
             rt.api,
             rt.executor.run,
-            self._connection_plugin.controller,
+            rt.connection_session.controller,
             rt.monitor,
             rt.keyring,
             rt.backups,
@@ -724,7 +727,7 @@ class WiringMixin(Declared):
 
     def block_bus_writes_this_start(self) -> None:
         """``--no-bus-writes``: nothing is written to the bus until the editor ends."""
-        self._connection_plugin.block_bus_writes_this_start()
+        self._connection_session.block_bus_writes_this_start()
 
     def log_frames(self) -> None:
         """``--log-frames``: every frame exchanged with the KNX interface goes into the log."""
@@ -752,7 +755,7 @@ class WiringMixin(Declared):
         # depend on are torn down.
         self._mcp_plugin.stop()
         self._catalog_plugin.stop_alternative()
-        self._connection_plugin.shutdown()
+        self._connection_session.shutdown()
         self._catalog_service.stop_filling()
         # Persist the group monitor while the project is still open (closing it flushes too).
         self._monitor_plugin.flush_current()

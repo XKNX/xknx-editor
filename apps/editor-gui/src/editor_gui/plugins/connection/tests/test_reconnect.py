@@ -15,11 +15,12 @@ import pytest
 from xknx import XKNX
 from xknx.core.connection_state import XknxConnectionState
 from xknx.exceptions import CommunicationError
+from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor
 
 from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionType
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
 from editor_gui.plugins.monitor.records import RecordKind
 from editor_gui.plugins.monitor.service import LINK_LAYER_KINDS, MonitorService
@@ -30,7 +31,7 @@ from .test_usb_connection import _plugin as _connectable_plugin
 
 
 def _plugin(*, usb: bool = False) -> Any:
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
+    plugin = cast(Any, object.__new__(ConnectionSession))
     plugin._watching_lost = False
     plugin._session = 1
     plugin._link_up = False
@@ -60,7 +61,7 @@ def _run_watchdog(
     # keeps the test independent of pytest-asyncio's loop management.
     monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0)
     monkeypatch.setattr(session_module.time, "monotonic", monotonic)
-    coro = ConnectionPlugin._reopen_while_lost(plugin, 1)  # pyright: ignore[reportPrivateUsage]
+    coro = ConnectionSession._reopen_while_lost(plugin, 1)  # pyright: ignore[reportPrivateUsage]
     try:
         while True:
             coro.send(None)
@@ -164,11 +165,11 @@ def test_grace_is_measured_per_outage(monkeypatch: pytest.MonkeyPatch) -> None:
     clock = iter([5.0, 100.0])
     monkeypatch.setattr(session_module.time, "monotonic", lambda: next(clock))
 
-    ConnectionPlugin._on_link_state(plugin, XknxConnectionState.DISCONNECTED)  # pyright: ignore[reportPrivateUsage]
+    ConnectionSession._on_link_state(plugin, XknxConnectionState.DISCONNECTED)  # pyright: ignore[reportPrivateUsage]
     assert plugin._lost_since == 5.0
-    ConnectionPlugin._on_link_state(plugin, XknxConnectionState.CONNECTED)  # pyright: ignore[reportPrivateUsage]
+    ConnectionSession._on_link_state(plugin, XknxConnectionState.CONNECTED)  # pyright: ignore[reportPrivateUsage]
     assert plugin._lost_since is None  # outage ended
-    ConnectionPlugin._on_link_state(plugin, XknxConnectionState.DISCONNECTED)  # pyright: ignore[reportPrivateUsage]
+    ConnectionSession._on_link_state(plugin, XknxConnectionState.DISCONNECTED)  # pyright: ignore[reportPrivateUsage]
     assert plugin._lost_since == 100.0  # fresh grace for the new outage
 
 
@@ -197,7 +198,7 @@ async def test_an_outage_after_a_forced_reconnect_has_its_own_grace(
     monkeypatch.setattr(session_module, "time", SimpleNamespace(monotonic=lambda: now))
     monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 0.01)
     # No search of the network, whatever fails.
-    monkeypatch.setattr(ConnectionPlugin, "scan", MagicMock(side_effect=OSError))
+    monkeypatch.setattr(ConnectionSession, "scan", MagicMock(side_effect=OSError))
     server = await _tunnelling_server()
     port = server.port
     plugin = _connectable_plugin()
@@ -363,7 +364,7 @@ async def test_a_failure_is_logged_again_in_the_next_outage_and_by_hand(
     await plugin._connect_async()
     assert _failed(plugin) == [unreachable] * 3
     # Connecting by hand while the connection is still opened anew.
-    plugin._reopen_failures = (1, {plugin._connection_target: {unreachable}})
+    plugin._reopen_failures = (1, {plugin.connection_target: {unreachable}})
     plugin._session = 2
     await plugin._connect_async()
     assert _failed(plugin) == [unreachable] * 4

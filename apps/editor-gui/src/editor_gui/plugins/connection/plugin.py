@@ -1,5 +1,4 @@
-import asyncio
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
@@ -12,7 +11,7 @@ from xknx.knxip.knxip_enum import KNXMedium
 
 from editor_gui.color import color_u32
 from editor_gui.device_info import application_version_text
-from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.base import PanelDefinition
 from editor_gui.plugins.connection import bus_settings
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
@@ -38,9 +37,6 @@ from editor_gui.plugins.connection.controller import (
 )
 from editor_gui.plugins.connection.controller import (
     split_endpoint as split_endpoint,
-)
-from editor_gui.plugins.connection.discovery import (
-    find_by_serial,
 )
 from editor_gui.plugins.connection.ip_server import (
     IpServerSettings,
@@ -175,41 +171,17 @@ def tunnel_type(parameter: str) -> ConnectionType:
     return ConnectionType.TUNNELING
 
 
-class _OperationConnector:
-    """The connection plugin as the connection service's ``OperationConnector``."""
-
-    def __init__(self, plugin: "ConnectionPlugin") -> None:
-        self._plugin = plugin
-
-    def open(self) -> Future[None]:
-        return self._plugin.open_for_operation()
-
-    def release(self) -> None:
-        self._plugin.release_operation()
-
-    def opened_for_operations(self) -> bool:
-        return self._plugin.opened_for_operations
-
-    def submit(self, fn: Callable[[], None]) -> None:
-        self._plugin.on_main_thread(fn)
-
-
-class ConnectionPlugin(ConnectionSession):
+class ConnectionPlugin:
     name = "connection"
-    _persist_settings = True
     _configured_dialog: ConfiguredConnectionsDialog | None = None
     # The project the dialog was opened for (its session, see ProjectService.download_generation).
     _configured_project = -1
     _configured_in_settings = False
 
-    def __init__(self, api: PluginAPI) -> None:
-        api.connection.set_logger(Logger(api.log, "connection"))
-        super().__init__(
-            api,
-            persist_settings=self._persist_settings,
-            select_connection=self._open_select_connection,
-            operation_status=self._operation_status,
-        )
+    def __init__(self, session: ConnectionSession) -> None:
+        self.session = session
+        api = session.api
+        session.set_dialogs(self._open_select_connection, self._operation_status)
 
         # The USB Interface dialog and its address fields.
         self._usb_interface_open = False
@@ -227,21 +199,6 @@ class ConnectionPlugin(ConnectionSession):
         # Protected Group Addresses as typed in the Settings window, until applied.
         self._protected_draft: str | None = None
         self._panels: list[PanelDefinition] = []
-        api.connection.set_busmonitor_controller(
-            start=self.start_busmonitor,
-            stop=self.stop_busmonitor,
-            supported=lambda: not self.is_routing and not self.local_device_chosen,
-            local_device=lambda: self.local_device_chosen,
-            operation=lambda: self.operation_on_connection,
-        )
-        api.connection.set_reopen_controller(self.reopen)
-        api.connection.set_local_address_writer(self._start_usb_address_write)
-        api.connection.set_device_ip_finder(
-            lambda serial: asyncio.run_coroutine_threadsafe(
-                find_by_serial(serial), self._ensure_async_loop()
-            )
-        )
-
         # "Devices in programming mode" window state (opened from the Diagnostics menu).
         self._progmode_open = False
         # Opens the Settings window on a page (set by the app).
@@ -266,10 +223,6 @@ class ConnectionPlugin(ConnectionSession):
             stored=self._stored_configured,
         )
         self._configured_in_settings = False
-        api.connection.operation_connector = _OperationConnector(self)
-
-    def discovery_runner(self) -> Callable[[Coroutine[Any, Any, None]], None]:
-        return self._run_async
 
     def open_configured_connections(self, *, in_settings: bool = False) -> None:
         """Open the Configured Connections dialog (``in_settings``: from the Settings window,
@@ -278,11 +231,11 @@ class ConnectionPlugin(ConnectionSession):
         if dialog is None or dialog.is_open:
             return
         self._configured_in_settings = in_settings
-        self._configured_project = self._api.project.download_generation
+        self._configured_project = self.session.api.project.download_generation
         dialog.open(
-            self._configured,
-            self.project_connection(),
-            project_open=self._api.project.is_open,
+            self.session.configured,
+            self.session.project_connection(),
+            project_open=self.session.api.project.is_open,
         )
 
     def _stored_configured(
@@ -293,10 +246,10 @@ class ConnectionPlugin(ConnectionSession):
         dialog = self._configured_dialog
         if (
             dialog is not None
-            and self._api.project.download_generation != self._configured_project
+            and self.session.api.project.download_generation != self._configured_project
         ):
-            return self.configured_connections, dialog.project_before
-        return self.configured_connections, self.project_connection()
+            return self.session.configured_connections, dialog.project_before
+        return self.session.configured_connections, self.session.project_connection()
 
     def _apply_configured(
         self,
@@ -307,35 +260,35 @@ class ConnectionPlugin(ConnectionSession):
         """The Configured Connections dialog's OK: the connections, and the project's
         connection when its marking changed. Not that of another project opened meanwhile (over
         MCP)."""
-        self.set_configured_connections(connections)
+        self.session.set_configured_connections(connections)
         if not changed:
             return
-        if self._api.project.download_generation != self._configured_project:
-            self._api.tell_refused(S.CONFIGURED_PROJECT_CHANGED)
+        if self.session.api.project.download_generation != self._configured_project:
+            self.session.api.tell_refused(S.CONFIGURED_PROJECT_CHANGED)
             return
-        self.set_project_connection(project)
+        self.session.set_project_connection(project)
 
     def _operation_status(self, queue: "ProgramQueue") -> str:
         from editor_gui.plugins.project.ui.program_queue import operation_status
 
-        return operation_status(queue, self._api.connection)
+        return operation_status(queue, self.session.api.connection)
 
     def ip_server_status_text(self) -> str | None:
         """The KNXnet/IP server as the status bar and the Gateway menu show it while it runs."""
-        port = self._ip_server.port
+        port = self.session.ip_server_port
         if port is None:
             return None
-        count = len(self._ip_server.tunnels())
+        count = len(self.session.ip_server_tunnels())
         return S.IP_SERVER_RUNNING(count).format(port=port, count=count)
 
     @property
     def shown_target(self) -> str:
         """The connection target as the status bar and the Gateway menu show it: with local
         device access through a USB interface, also that and the device's address."""
-        target = self._connection_target
-        if not self.local_device_connected:
+        target = self.session.connection_target
+        if not self.session.local_device_connected:
             return target
-        info = self.usb_info
+        info = self.session.usb_info
         address = (
             str(info.individual_address)
             if info is not None and info.individual_address is not None
@@ -346,32 +299,28 @@ class ConnectionPlugin(ConnectionSession):
     @property
     def _shown_as_lost(self) -> bool:
         """Whether the open connection is shown as lost: once it is for a moment."""
-        lost_for = self._api.connection.interrupted_for
+        lost_for = self.session.api.connection.interrupted_for
         return lost_for is not None and lost_for >= _SHOW_LOST_SECONDS
 
     def _open_select_connection(self) -> None:
         """Ask the user for the connection of the waiting operations ("Select Connection")."""
-        self._select_open = True
-        self._select_ip = self._controller_ip
-        if not self._scanning:
-            self.scan()
+        self.session.select_open = True
+        self._select_ip = self.session.target_ip
+        if not self.session.scan_running:
+            self.session.scan()
 
     def _render_select_connection(self) -> None:
         """The "Select Connection" dialog: why no connection could be opened (the attempts that
         failed) and the interfaces found, or one entered, to use instead."""
-        if (
-            self._operation_pending is not None
-            and not self._operation_users
-            and self._state != ConnectionState.CONNECTING
-        ):
+        if self.session.selection_cancelled:
             # The operations that waited were canceled, e.g. by an MCP client. Looked at here, so
             # the dialog stays for one that took their place meanwhile.
-            self._cancel_select_connection()
+            self.session.cancel_select_connection()
         title = f"{S.SELECT_CONNECTION_TITLE}###select_connection"
         if closed_by_error(title):
             self._select_shown = False
-            self._cancel_select_connection()
-        if self._select_open and not self._select_shown:
+            self.session.cancel_select_connection()
+        if self.session.select_open and not self._select_shown:
             imgui.open_popup(title)
             self._select_shown = True
         if not self._select_shown:
@@ -379,11 +328,11 @@ class ConnectionPlugin(ConnectionSession):
         if not begin_dialog(title, width=460.0):
             self._select_shown = False
             return
-        if not self._select_open:
+        if not self.session.select_open:
             imgui.close_current_popup()
             end_dialog()
             return
-        failures = self._select_failures
+        failures = self.session.select_failures
         imgui.text_wrapped(
             S.SELECT_CONNECTION_SPECIFIC.format(name=failures[0][0])
             if failures
@@ -397,37 +346,37 @@ class ConnectionPlugin(ConnectionSession):
             imgui.pop_style_color()
         imgui.text_wrapped(S.SELECT_CONNECTION_INSTEAD)
         imgui.separator()
-        connecting = self._state == ConnectionState.CONNECTING
+        connecting = self.session.state == ConnectionState.CONNECTING
         imgui.begin_disabled(connecting)
         imgui.text_disabled(S.SECTION_DISCOVERED)
-        if self._scanning or connecting:
+        if self.session.scan_running or connecting:
             imgui.same_line()
             spinner("##select-spinner")
-        for gateway in self._gateways:
+        for gateway in self.session.found_gateways:
             label = gateway_label(gateway)
             if imgui.selectable(f"{label}##select_{gateway.ip_addr}", False)[0]:
-                self._connect_for_operation(
+                self.session.connect_for_operation(
                     label, join_endpoint(gateway.ip_addr, gateway.port), gateway
                 )
-        if not self._gateways and not self._scanning:
+        if not self.session.found_gateways and not self.session.scan_running:
             _render_no_gateways()
-        if self._configured:
+        if self.session.configured:
             imgui.text_disabled(S.CONFIGURED_TITLE)
-            for index, connection in enumerate(self._configured):
+            for index, connection in enumerate(self.session.configured):
                 label = connection_label(connection)
                 if imgui.selectable(f"{label}##select_configured_{index}", False)[0]:
-                    self._connect_for_operation(
+                    self.session.connect_for_operation(
                         label,
                         connection.endpoint,
                         None,
-                        connection_type=self.tunnel_type_of(connection),
+                        connection_type=self.session.tunnel_type_of(connection),
                     )
         imgui.text_disabled(S.SECTION_USB)
-        for device in self._usb_devices:
+        for device in self.session.found_usb:
             label = self._usb_option_label(device)
             if imgui.selectable(label, False)[0]:
-                self._connect_usb_for_operation(label.split("##")[0], device)
-        if not self._usb_devices and not self._scanning:
+                self.session.connect_usb_for_operation(label.split("##")[0], device)
+        if not self.session.found_usb and not self.session.scan_running:
             imgui.text_disabled(S.NO_USB_INTERFACES)
         imgui.text_disabled(S.SECTION_MANUAL)
         imgui.set_next_item_width(px(180))
@@ -436,11 +385,11 @@ class ConnectionPlugin(ConnectionSession):
         host = self._select_ip.strip()
         imgui.begin_disabled(not host)
         if imgui.button(f"{S.MENU_CONNECT}##select_connect"):
-            self._connect_for_operation(host, host, None)
+            self.session.connect_for_operation(host, host, None)
         imgui.end_disabled()
         imgui.end_disabled()
         if dialog_buttons(S.SELECT_CONNECTION_CANCEL) == 0:
-            self._cancel_select_connection()
+            self.session.cancel_select_connection()
             imgui.close_current_popup()
         end_dialog()
 
@@ -450,10 +399,14 @@ class ConnectionPlugin(ConnectionSession):
         an open menu or dialog to close."""
         title = f"{app_strings.EXIT_PENDING_TITLE}###disconnect-pending"
         if closed_by_error(title):
-            self._disconnect_asked = False
-        operation = self.operation_on_connection if self._disconnect_asked else None
-        self._disconnect_asked = operation is not None
-        if self._disconnect_asked and not imgui.is_popup_open(
+            self.session.disconnect_asked = False
+        operation = (
+            self.session.operation_on_connection
+            if self.session.disconnect_asked
+            else None
+        )
+        self.session.disconnect_asked = operation is not None
+        if self.session.disconnect_asked and not imgui.is_popup_open(
             "", imgui.PopupFlags_.any_popup
         ):
             imgui.open_popup(title)
@@ -468,10 +421,10 @@ class ConnectionPlugin(ConnectionSession):
         imgui.text_wrapped(operation)
         clicked = dialog_buttons(S.DISCONNECT_ANYWAY, app_strings.EXIT_KEEP_WORKING)
         if clicked is not None:
-            self._disconnect_asked = False
+            self.session.disconnect_asked = False
             imgui.close_current_popup()
             if clicked == 0:
-                self.disconnect(interrupt=True)
+                self.session.disconnect(interrupt=True)
         end_dialog()
 
     def _render_startup_question(self) -> None:
@@ -480,14 +433,14 @@ class ConnectionPlugin(ConnectionSession):
         project given at the start), once that one is gone."""
         title = f"{S.STARTUP_QUESTION_TITLE}###startup_question"
         if closed_by_error(title):
-            self._startup_question_due = False
-        if self._startup_question_due and not imgui.is_popup_open(
+            self.session.startup_question_due = False
+        if self.session.startup_question_due and not imgui.is_popup_open(
             "", imgui.PopupFlags_.any_popup_id
         ):
             imgui.open_popup(title)
         if not begin_dialog(title, width=QUESTION_WIDTH):
             return
-        if not self._startup_question_due:
+        if not self.session.startup_question_due:
             # Answered by an MCP client, with the setting.
             imgui.close_current_popup()
             end_dialog()
@@ -495,10 +448,10 @@ class ConnectionPlugin(ConnectionSession):
         imgui.text_wrapped(S.STARTUP_QUESTION_TEXT)
         imgui.spacing()
         chosen = self._startup_question_block
-        imgui.begin_disabled(self._block_bus_writes_forced)
+        imgui.begin_disabled(self.session.block_bus_writes_forced)
         changed, block = wrapped_checkbox(
             f"{S.SETTING_BLOCK_BUS_WRITES}##startup_question_block",
-            self._api.connection.block_bus_writes if chosen is None else chosen,
+            self.session.api.connection.block_bus_writes if chosen is None else chosen,
         )
         imgui.end_disabled()
         if changed:
@@ -510,9 +463,9 @@ class ConnectionPlugin(ConnectionSession):
         )
         if clicked is not None:
             imgui.close_current_popup()
-            self._startup_question_due = False
+            self.session.startup_question_due = False
             if clicked != closed:
-                self._answer_startup_question(
+                self.session.answer_startup_question(
                     clicked == 0, self._startup_question_block
                 )
         end_dialog()
@@ -528,26 +481,29 @@ class ConnectionPlugin(ConnectionSession):
             imgui.dummy(px_vec2(12, 0))
             imgui.same_line()
             imgui.text_colored(status_color("warning"), app_strings.WEB_RECONNECTING)
-        elif self.busmonitor_active:
+        elif self.session.busmonitor_active:
             draw_list.add_circle_filled(center, px(4), color_u32(0.95, 0.6, 0.15, 1.0))
             imgui.dummy(px_vec2(12, 0))
             imgui.same_line()
             imgui.text_colored(
                 status_color("warning"),
-                S.STATUS_BUSMONITOR.format(ip=self._busmonitor_target),
+                S.STATUS_BUSMONITOR.format(ip=self.session.busmonitor_target),
             )
             if imgui.is_item_hovered():
                 imgui.set_tooltip(S.STATUS_BUSMONITOR_HINT)
-        elif self._state == ConnectionState.CONNECTED:
+        elif self.session.state == ConnectionState.CONNECTED:
             # A steady dot: a connection that lasts is no reason to redraw the status bar (in the
             # browser view, to send it again) all the time.
             draw_list.add_circle_filled(center, px(4), color_u32(0.2, 0.8, 0.3, 1.0))
             imgui.dummy(px_vec2(12, 0))
             imgui.same_line()
             target = self.shown_target
-            if self._gateway_info and self._gateway_info.name:
+            if (
+                self.session.gateway_description
+                and self.session.gateway_description.name
+            ):
                 name = "".join(
-                    c for c in self._gateway_info.name if c.isprintable()
+                    c for c in self.session.gateway_description.name if c.isprintable()
                 ).strip()
                 if name:
                     target = f"{name} @ {target}"
@@ -555,7 +511,7 @@ class ConnectionPlugin(ConnectionSession):
             if (server := self.ip_server_status_text()) is not None:
                 imgui.same_line()
                 imgui.text_disabled(f"|  {server}")
-        elif self._state == ConnectionState.CONNECTING:
+        elif self.session.state == ConnectionState.CONNECTING:
             spin = (animation_time() * 4) % 1.0
             draw_list.add_circle_filled(
                 center, px(4), color_u32(0.8, 0.7, 0.2, 0.5 + 0.5 * spin)
@@ -563,27 +519,27 @@ class ConnectionPlugin(ConnectionSession):
             imgui.dummy(px_vec2(12, 0))
             imgui.same_line()
             imgui.text_disabled(S.STATUS_CONNECTING)
-        elif self._state == ConnectionState.ERROR:
+        elif self.session.state == ConnectionState.ERROR:
             draw_list.add_circle_filled(center, px(4), color_u32(0.8, 0.2, 0.2, 1.0))
             imgui.dummy(px_vec2(12, 0))
             imgui.same_line()
             error_short = (
-                self._error_message[:60]
-                if self._error_message
+                self.session.error_message[:60]
+                if self.session.error_message
                 else S.STATUS_UNKNOWN_ERROR
             )
             imgui.text_colored(
                 status_color("error"),
                 S.STATUS_ERROR.format(error=error_short),
             )
-            if self._error_message and imgui.is_item_hovered():
-                imgui.set_tooltip(self._error_message)
+            if self.session.error_message and imgui.is_item_hovered():
+                imgui.set_tooltip(self.session.error_message)
         else:
             draw_list.add_circle_filled(center, px(4), color_u32(0.5, 0.5, 0.5, 1.0))
             imgui.dummy(px_vec2(12, 0))
             imgui.same_line()
             imgui.text_disabled(S.STATUS_DISCONNECTED)
-        if self._api.connection.block_bus_writes:
+        if self.session.api.connection.block_bus_writes:
             # Clickable (touch has no hover): opens the setting.
             imgui.same_line()
             imgui.text_colored(status_color("warning"), S.STATUS_WRITES_BLOCKED)
@@ -603,7 +559,7 @@ class ConnectionPlugin(ConnectionSession):
         frame (the same direct cross-thread assignment the gateway scan uses)."""
         if self._progmode_scanning:
             return
-        connection = self._api.connection
+        connection = self.session.api.connection
         with refusals_shown():  # in the window
             future = connection.scan_programming_mode()
         if future is None:
@@ -619,7 +575,7 @@ class ConnectionPlugin(ConnectionSession):
             try:
                 self._progmode_results = f.result()
             except ConfirmationError as e:  # interface did not ack the broadcast
-                self._log.error(
+                self.session.log.error(
                     "programming-mode scan failed", error=str(e), shown=SHOWN_IN_WINDOW
                 )
                 self._progmode_results = []
@@ -627,7 +583,7 @@ class ConnectionPlugin(ConnectionSession):
             except (
                 Exception
             ) as e:  # bus timeout / xknx error (also logged by the service)
-                self._log.error(
+                self.session.log.error(
                     "programming-mode scan failed", error=str(e), shown=SHOWN_IN_WINDOW
                 )
                 self._progmode_results = []
@@ -656,26 +612,26 @@ class ConnectionPlugin(ConnectionSession):
 
     def open_usb_interface(self) -> None:
         """Open the USB Interface dialog of the connected USB interface."""
-        info = self.usb_info
+        info = self.session.usb_info
         address = info.individual_address if info is not None else None
         self._usb_address_text = str(address) if address is not None else ""
-        self._usb_address_error = None
-        self._usb_address_free = None
+        self.session.usb_address_error = None
+        self.session.usb_address_free = None
         self._usb_domain_text = rf_domain_address_text(
             info.rf_domain_address if info is not None else None
         )
-        self._usb_domain_error = None
+        self.session.usb_domain_error = None
         self._reset_ip_server_fields()
         self._usb_interface_open = True
 
     def _reset_ip_server_fields(self) -> None:
         """The fields of the KNXnet/IP Server section as kept; free addresses of the interface's
         line suggested while none are."""
-        settings = self._ip_settings
+        settings = self.session.ip_server_settings
         self._ip_draft = settings
         self._ip_port_text = str(settings.port)
         self._ip_addresses_text = " ".join(
-            settings.tunnel_addresses or self.suggest_ip_server_addresses()
+            settings.tunnel_addresses or self.session.suggest_ip_server_addresses()
         )
         self._ip_name_text = settings.name
         self._ip_error = None
@@ -683,7 +639,7 @@ class ConnectionPlugin(ConnectionSession):
     def _ip_server_draft(self) -> IpServerSettings | None:
         """The settings of the KNXnet/IP Server section as entered; None when the port is no
         number."""
-        draft = self._ip_draft or self._ip_settings
+        draft = self._ip_draft or self.session.ip_server_settings
         try:
             port = int(self._ip_port_text.strip())
         except ValueError:
@@ -702,8 +658,8 @@ class ConnectionPlugin(ConnectionSession):
         if not collapsing_header(f"{S.IP_SERVER_HEADER}###ip_server"):
             imgui.pop_id()
             return
-        draft = self._ip_draft or self._ip_settings
-        imgui.begin_disabled(self._ip_busy)
+        draft = self._ip_draft or self.session.ip_server_settings
+        imgui.begin_disabled(self.session.ip_server_busy)
         changed, enabled = wrapped_checkbox(
             f"{S.IP_SERVER_ENABLED}##ip_enabled", draft.enabled
         )
@@ -755,7 +711,7 @@ class ConnectionPlugin(ConnectionSession):
             "##ip_addresses", self._ip_addresses_text
         )
         if _row_button(f"{S.IP_SERVER_SUGGEST}##ip_suggest"):
-            suggested = self.suggest_ip_server_addresses()
+            suggested = self.session.suggest_ip_server_addresses()
             if suggested:
                 self._ip_addresses_text = " ".join(suggested)
         imgui.align_text_to_frame_padding()
@@ -765,7 +721,9 @@ class ConnectionPlugin(ConnectionSession):
         _, self._ip_name_text = imgui.input_text("##ip_name", self._ip_name_text)
         self._ip_draft = draft
         entered = self._ip_server_draft()
-        imgui.begin_disabled(entered is None or entered == self._ip_settings)
+        imgui.begin_disabled(
+            entered is None or entered == self.session.ip_server_settings
+        )
         applied = imgui.button(f"{S.IP_SERVER_APPLY}##ip_apply")
         imgui.end_disabled()
         imgui.end_disabled()
@@ -776,7 +734,7 @@ class ConnectionPlugin(ConnectionSession):
             if entered is None
             else self._ip_error
         )
-        if self._ip_busy:
+        if self.session.ip_server_busy:
             loading("##ip_spinner", S.IP_SERVER_BUSY)
         elif error:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
@@ -789,7 +747,7 @@ class ConnectionPlugin(ConnectionSession):
         """Apply the section's settings; a reason they can't be is shown below them."""
         self._ip_error = None
         try:
-            future = self.configure_ip_server(settings)
+            future = self.session.configure_ip_server(settings)
         except ValueError as err:
             self._ip_error = str(err)
             return
@@ -805,7 +763,7 @@ class ConnectionPlugin(ConnectionSession):
         """Whether the KNXnet/IP server runs, on which port, and its open tunnels."""
         status = self.ip_server_status_text()
         if status is None:
-            error = self.ip_server_error
+            error = self.session.ip_server_error
             if error and not self._ip_error:
                 imgui.push_style_color(imgui.Col_.text, status_color("error"))
                 imgui.text_wrapped(error)
@@ -814,7 +772,7 @@ class ConnectionPlugin(ConnectionSession):
                 imgui.text_disabled(S.IP_SERVER_STOPPED)
             return
         imgui.text_colored(status_color("success"), status)
-        tunnels = self.ip_server_tunnels()
+        tunnels = self.session.ip_server_tunnels()
         if not tunnels:
             imgui.text_disabled(S.IP_SERVER_NO_TUNNELS)
             return
@@ -861,13 +819,13 @@ class ConnectionPlugin(ConnectionSession):
             self._usb_interface_shown = False
             self._usb_interface_open = False
             return
-        target = self._usb_target
+        target = self.session.selected_usb
         if not self._usb_interface_open or target is None:
             self._usb_interface_open = False
             imgui.close_current_popup()
             end_dialog()
             return
-        info = self.usb_info
+        info = self.session.usb_info
         imgui.text(S.GATEWAY_NAME.format(name=target.name))
         if target.serial_number:
             imgui.text(S.USB_SERIAL_NUMBER.format(serial=target.serial_number))
@@ -886,16 +844,16 @@ class ConnectionPlugin(ConnectionSession):
             if info.medium is not None:
                 imgui.text(S.USB_MEDIUM.format(medium=medium_name(info.medium)))
         busy = (
-            self._usb_address_busy
-            or self._usb_address_checking
-            or self._usb_domain_busy
-            or self._usb_local_busy
+            self.session.writing_usb_address
+            or self.session.usb_address_checking
+            or self.session.writing_usb_domain
+            or self.session.switching_local_device
         )
         imgui.separator()
         self._render_usb_local_device(busy)
         local = info is not None and info.transport_layer
         imgui.separator()
-        imgui.begin_disabled(busy or not self.connected)
+        imgui.begin_disabled(busy or not self.session.connected)
         imgui.align_text_to_frame_padding()
         imgui.text(S.USB_ADDRESS_LABEL)
         imgui.same_line()
@@ -920,25 +878,25 @@ class ConnectionPlugin(ConnectionSession):
         imgui.end_disabled()
         # Enter in the field applies it too
         if applied or (entered and changed):
-            self._start_usb_address(self.set_usb_interface_address)
+            self._start_usb_address(self.session.set_usb_interface_address)
         if checked:
-            self._start_usb_address(self.check_usb_interface_address)
+            self._start_usb_address(self.session.check_usb_interface_address)
         imgui.end_disabled()
-        if self._usb_local_busy:
+        if self.session.switching_local_device:
             pass  # shown at the local device access
-        elif busy or (self._state == ConnectionState.CONNECTING):
+        elif busy or (self.session.state == ConnectionState.CONNECTING):
             loading(
                 "##usb_address_spinner",
                 S.USB_ADDRESS_CHECKING
-                if self._usb_address_checking
+                if self.session.usb_address_checking
                 else S.USB_ADDRESS_SETTING,
             )
-        elif self._usb_address_error:
+        elif self.session.usb_address_error:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self._usb_address_error)
+            imgui.text_wrapped(self.session.usb_address_error)
             imgui.pop_style_color()
-        elif self._usb_address_free is not None:
-            address, free = self._usb_address_free
+        elif self.session.usb_address_free is not None:
+            address, free = self.session.usb_address_free
             imgui.push_style_color(
                 imgui.Col_.text, status_color("success" if free else "warning")
             )
@@ -967,7 +925,7 @@ class ConnectionPlugin(ConnectionSession):
     def _render_usb_domain_address(self, current: bytes | None, busy: bool) -> None:
         """The domain address row of the USB Interface dialog, for a KNX RF interface."""
         imgui.separator()
-        imgui.begin_disabled(busy or not self.connected)
+        imgui.begin_disabled(busy or not self.session.connected)
         imgui.align_text_to_frame_padding()
         imgui.text(S.USB_DOMAIN_ADDRESS_LABEL)
         imgui.same_line()
@@ -998,25 +956,25 @@ class ConnectionPlugin(ConnectionSession):
                         self._usb_domain_text = text
                 end_combo()
         imgui.end_disabled()
-        if self._usb_domain_busy:
+        if self.session.writing_usb_domain:
             loading("##usb_domain_spinner", S.USB_DOMAIN_ADDRESS_SETTING)
-        elif self._usb_domain_error:
+        elif self.session.usb_domain_error:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self._usb_domain_error)
+            imgui.text_wrapped(self.session.usb_domain_error)
             imgui.pop_style_color()
         control_hint(S.USB_DOMAIN_ADDRESS_HINT)
 
     def _start_usb_domain_address(self) -> None:
         """Set the domain address in the dialog's field; a reason it can't is shown there."""
         try:
-            self.set_usb_interface_domain_address(self._usb_domain_text)
+            self.session.set_usb_interface_domain_address(self._usb_domain_text)
         except ValueError as err:
-            self._usb_domain_error = str(err)
+            self.session.usb_domain_error = str(err)
 
     def project_rf_domain_addresses(self) -> list[tuple[str, str]]:
         """The RF lines of the open project with a domain address, as (line, domain address)
         pairs: the line's address and name, and its domain address as lines show it."""
-        project = self._api.project
+        project = self.session.api.project
         result: list[tuple[str, str]] = []
         for area in project.get_areas():
             for line in project.get_lines(area.id):
@@ -1034,28 +992,28 @@ class ConnectionPlugin(ConnectionSession):
         try:
             start(self._usb_address_text)
         except ValueError as err:
-            self._usb_address_error = str(err)
+            self.session.usb_address_error = str(err)
 
     def _render_usb_local_device(self, busy: bool) -> None:
         """The local device access row of the USB Interface dialog: switches the open
         connection between the bus and the interface's own device."""
-        info = self.usb_info
+        info = self.session.usb_info
         connected_local = info is not None and info.transport_layer
-        imgui.begin_disabled(busy or not self.connected)
+        imgui.begin_disabled(busy or not self.session.connected)
         changed, local_device = wrapped_checkbox(
             f"{S.USB_LOCAL_DEVICE_OPTION}##usb_interface_local", connected_local
         )
         imgui.end_disabled()
         if changed:
             try:
-                self.set_usb_local_device(local_device)
+                self.session.set_usb_local_device(local_device)
             except ValueError as err:
-                self._usb_local_error = str(err)
-        if self._usb_local_busy:
+                self.session.usb_local_error = str(err)
+        if self.session.switching_local_device:
             loading("##usb_local_spinner", S.USB_LOCAL_DEVICE_SWITCHING)
-        elif self._usb_local_error:
+        elif self.session.usb_local_error:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            imgui.text_wrapped(self._usb_local_error)
+            imgui.text_wrapped(self.session.usb_local_error)
             imgui.pop_style_color()
         control_hint(S.SETTING_USB_LOCAL_DEVICE_HINT)
 
@@ -1093,7 +1051,7 @@ class ConnectionPlugin(ConnectionSession):
         device = (
             None
             if unprogrammed
-            else self._api.project.find_device_by_address(found.address)
+            else self.session.api.project.find_device_by_address(found.address)
         )
         header = found.address
         if device is not None:
@@ -1109,8 +1067,8 @@ class ConnectionPlugin(ConnectionSession):
             imgui.text_disabled(S.PROGMODE_IN_PROJECT.format(name=device.name))
             imgui.same_line()
             if imgui.button(f"{S.PROGMODE_SELECT}##progmode_sel_{index}"):
-                self._api.project.selected_device = device
-                self._api.project.focus_editor()
+                self.session.api.project.selected_device = device
+                self.session.api.project.focus_editor()
         else:
             imgui.text_disabled(S.PROGMODE_NOT_IN_PROJECT)
 
@@ -1165,7 +1123,7 @@ class ConnectionPlugin(ConnectionSession):
         available, e.g. ``Robert Bosch (M-0002)``; fall back to the bare id."""
         if not manufacturer_id:
             return ""
-        master = self._api.connection.master
+        master = self.session.api.connection.master
         name = master.manufacturers.get(manufacturer_id) if master is not None else None
         return f"{name} ({manufacturer_id})" if name else manufacturer_id
 
@@ -1178,7 +1136,7 @@ class ConnectionPlugin(ConnectionSession):
         if not manufacturer or app_number is None:
             return None
         manufacturer = manufacturer.upper()
-        for product in self._api.catalog.get_products():
+        for product in self.session.api.catalog.get_products():
             if not product.application_id:
                 continue
             parsed = parse_app_id(product.application_id)
@@ -1221,14 +1179,16 @@ class ConnectionPlugin(ConnectionSession):
         lost = self._shown_as_lost
         if lost:
             imgui.text_colored(status_color("warning"), app_strings.WEB_RECONNECTING)
-        if self.busmonitor_active:
-            imgui.text(S.STATUS_BUSMONITOR.format(ip=self._busmonitor_target))
+        if self.session.busmonitor_active:
+            imgui.text(S.STATUS_BUSMONITOR.format(ip=self.session.busmonitor_target))
             imgui.text_disabled(S.STATUS_BUSMONITOR_HINT)
             imgui.separator()
-            running = self._api.connection.busmonitor_state is BusmonitorState.RUNNING
+            running = (
+                self.session.api.connection.busmonitor_state is BusmonitorState.RUNNING
+            )
             if imgui.menu_item(S.MENU_STOP_BUSMONITOR, "", False, running)[0]:
-                self.stop_busmonitor()
-        elif self._state == ConnectionState.CONNECTED:
+                self.session.stop_busmonitor()
+        elif self.session.state == ConnectionState.CONNECTED:
             # The gateway connected to: its address as the heading, what it is below it, and the
             # connection types it offers to switch between.
             imgui.text(
@@ -1241,26 +1201,29 @@ class ConnectionPlugin(ConnectionSession):
             self._render_connected_transport()
             imgui.unindent(px(_DETAILS_INDENT))
             imgui.separator()
-            if self.is_usb and imgui.menu_item(S.MENU_USB_INTERFACE, "", False)[0]:
+            if (
+                self.session.is_usb
+                and imgui.menu_item(S.MENU_USB_INTERFACE, "", False)[0]
+            ):
                 self.open_usb_interface()
             if imgui.menu_item(S.MENU_READ_PROGMODE, "", self._progmode_open)[0]:
                 self._open_progmode_window()
             imgui.separator()
             if imgui.menu_item(S.MENU_DISCONNECT, "", False)[0]:
-                self.disconnect()
-        elif self._state == ConnectionState.CONNECTING:
+                self.session.disconnect()
+        elif self.session.state == ConnectionState.CONNECTING:
             imgui.text_disabled(S.STATUS_CONNECTING)
             imgui.separator()
             if imgui.menu_item(S.SELECT_CONNECTION_CANCEL, "", False)[0]:
-                self.disconnect()
-        elif self._state == ConnectionState.ERROR:
+                self.session.disconnect()
+        elif self.session.state == ConnectionState.ERROR:
             imgui.text_colored(status_color("error"), S.STATUS_CONNECTION_FAILED)
-            if self._error_message:
-                imgui.text_wrapped(self._error_message)
+            if self.session.error_message:
+                imgui.text_wrapped(self.session.error_message)
             self._render_retry()
             imgui.separator()
             self._render_gateway_picker()
-        elif self._state.can_connect:
+        elif self.session.state.can_connect:
             self._render_gateway_picker()
         imgui.separator()
         if imgui.menu_item(S.MENU_CONFIGURED_CONNECTIONS, "", False)[0]:
@@ -1273,20 +1236,20 @@ class ConnectionPlugin(ConnectionSession):
 
     def _render_retry(self) -> None:
         """Retry, with what it connects to; when that is gone, why it cannot."""
-        target = self.retry_target
+        target = self.session.retry_target
         if target is None:
             return
-        refusal = self.retry_refusal
+        refusal = self.session.retry_refusal
         label = S.MENU_RETRY.format(target=target)
         if imgui.menu_item(label, "", False, refusal is None)[0]:
-            self.retry()
+            self.session.retry()
         if refusal is not None:
             imgui.text_wrapped(refusal)
 
     def _render_gateway_details(self) -> None:
         """The connected gateway's name, individual address, KNXnet/IP version and services; for
         a USB interface its individual address, serial number and bus connection."""
-        usb = self.usb_info
+        usb = self.session.usb_info
         if usb is not None:
             if usb.individual_address is not None:
                 imgui.text(S.GATEWAY_ADDRESS.format(address=usb.individual_address))
@@ -1299,12 +1262,12 @@ class ConnectionPlugin(ConnectionSession):
                 imgui.text_colored(status_color("warning"), S.USB_NOT_ON_BUS)
             if (server := self.ip_server_status_text()) is not None:
                 imgui.text(server)
-            elif (error := self.ip_server_error) is not None:
+            elif (error := self.session.ip_server_error) is not None:
                 imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(320))
                 imgui.text_colored(status_color("error"), error)
                 imgui.pop_text_wrap_pos()
             return
-        gateway = self._gateway_info
+        gateway = self.session.gateway_description
         if gateway is None:
             return
         if gateway.name.strip():
@@ -1323,13 +1286,14 @@ class ConnectionPlugin(ConnectionSession):
                 "connection_type",
                 lambda: S.SETTING_CONNECTION_TYPE,
                 "choice",
-                get=lambda: self.connection_type,
-                set=self._set_connection_type_name,
+                get=lambda: self.session.connection_type,
+                set=self.session.set_connection_type_name,
                 choices=self._connection_type_choices,
                 hint=lambda: S.SETTING_CONNECTION_TYPE_HINT,
                 # the connection open through the USB interface is no gateway to switch to
                 read_only=lambda: (
-                    self._usb_target is not None and self._connection_open
+                    self.session.selected_usb is not None
+                    and self.session.controller.connection_open
                 ),
             ),
             Setting(
@@ -1337,50 +1301,52 @@ class ConnectionPlugin(ConnectionSession):
                 lambda: S.SETTING_USB_INTERFACE,
                 "choice",
                 get=lambda: (
-                    self._usb_target.key if self._usb_target is not None else ""
+                    self.session.selected_usb.key
+                    if self.session.selected_usb is not None
+                    else ""
                 ),
-                set=self._set_usb_interface_key,
+                set=self.session.set_usb_interface_key,
                 choices=lambda: [
                     (target.key, usb_target_label(target))
-                    for target in self._usb_interface_targets()
+                    for target in self.session.usb_interface_targets()
                 ],
-                shown=lambda: self._usb_target is not None,
-                read_only=lambda: self._connection_open,
+                shown=lambda: self.session.selected_usb is not None,
+                read_only=lambda: self.session.controller.connection_open,
             ),
             Setting(
                 "usb_local_device",
                 lambda: S.SETTING_USB_LOCAL_DEVICE,
                 "bool",
-                get=lambda: self._usb_local_device,
-                set=self._set_usb_local_device,
+                get=lambda: self.session.local_device_requested,
+                set=self.session.set_usb_local_device_setting,
                 hint=lambda: S.SETTING_USB_LOCAL_DEVICE_HINT,
-                shown=lambda: self._usb_target is not None,
+                shown=lambda: self.session.selected_usb is not None,
                 # switched on the open connection in the USB Interface dialog
-                read_only=lambda: self._connection_open,
+                read_only=lambda: self.session.controller.connection_open,
             ),
             Setting(
                 "gateway_ip",
                 lambda: S.SETTING_GATEWAY_IP,
                 "text",
-                get=self._gateway_ip_setting,
-                set=self._set_controller_ip,
+                get=self.session.gateway_ip_setting,
+                set=self.session.set_controller_ip,
                 hint=lambda: S.SETTING_GATEWAY_IP_HINT,
-                shown=lambda: self._usb_target is None,
+                shown=lambda: self.session.selected_usb is None,
                 applied_when_done=True,
             ),
             Setting(
                 "use_project_bus_connection",
                 lambda: S.SETTING_USE_PROJECT_BUS_CONNECTION,
                 "bool",
-                get=lambda: self._use_project_bus,
-                set=self._set_use_project_bus,
+                get=lambda: self.session.use_project_bus,
+                set=self.session.set_use_project_bus,
                 hint=lambda: S.SETTING_USE_PROJECT_BUS_CONNECTION_HINT,
             ),
             Setting(
                 "configured_connections",
                 lambda: S.CONFIGURED_TITLE,
                 "custom",
-                get=lambda: [c.to_parameter() for c in self._configured],
+                get=lambda: [c.to_parameter() for c in self.session.configured],
                 hint=lambda: S.SETTING_CONFIGURED_CONNECTIONS_HINT,
                 render=self._render_configured_setting,
             ),
@@ -1389,18 +1355,18 @@ class ConnectionPlugin(ConnectionSession):
                 lambda: S.SETTING_CONNECT_AT_STARTUP,
                 "bool",
                 # Off while the question is open: nothing connects until it is answered.
-                get=lambda: bool(self._connect_at_startup),
-                set=self._set_connect_at_startup,
+                get=lambda: bool(self.session.connect_at_startup),
+                set=self.session.set_connect_at_startup,
                 hint=lambda: S.SETTING_CONNECT_AT_STARTUP_HINT,
             ),
             Setting(
                 "block_bus_writes",
                 lambda: S.SETTING_BLOCK_BUS_WRITES,
                 "bool",
-                get=lambda: self._api.connection.block_bus_writes,
-                set=self._set_block_bus_writes,
+                get=lambda: self.session.api.connection.block_bus_writes,
+                set=self.session.set_block_bus_writes,
                 hint=lambda: S.SETTING_BLOCK_BUS_WRITES_HINT,
-                read_only=lambda: self._block_bus_writes_forced,
+                read_only=lambda: self.session.block_bus_writes_forced,
                 # An MCP client may turn it on, never off.
                 mcp_may_set=bool,
             ),
@@ -1409,7 +1375,7 @@ class ConnectionPlugin(ConnectionSession):
                 lambda: S.SETTING_PROTECTED_GAS,
                 "custom",
                 get=lambda: " ".join(protected_patterns()),
-                set=self._set_protected,
+                set=self.session.set_protected,
                 hint=lambda: S.SETTING_PROTECTED_GAS_HINT,
                 render=self._render_protected,
                 # An MCP client may add to the list, never take anything out of it.
@@ -1419,24 +1385,24 @@ class ConnectionPlugin(ConnectionSession):
                 "use_serial_number",
                 lambda: S.SETTING_USE_SERIAL_NUMBER,
                 "bool",
-                get=lambda: self._api.connection.use_serial_number,
-                set=self._set_use_serial_number,
+                get=lambda: self.session.api.connection.use_serial_number,
+                set=self.session.set_use_serial_number,
                 hint=lambda: S.SETTING_USE_SERIAL_NUMBER_HINT,
             ),
             bus_settings.timeout_setting(
-                self.save_settings,
+                self.session.save_settings,
                 "confirmation",
                 lambda: S.SETTING_CONFIRMATION_TIMEOUT,
                 lambda: S.SETTING_CONFIRMATION_TIMEOUT_HINT,
             ),
             bus_settings.timeout_setting(
-                self.save_settings,
+                self.session.save_settings,
                 "acknowledgement",
                 lambda: S.SETTING_ACKNOWLEDGEMENT_TIMEOUT,
                 lambda: S.SETTING_ACKNOWLEDGEMENT_TIMEOUT_HINT,
             ),
             bus_settings.timeout_setting(
-                self.save_settings,
+                self.session.save_settings,
                 "response",
                 lambda: S.SETTING_RESPONSE_TIMEOUT,
                 lambda: S.SETTING_RESPONSE_TIMEOUT_HINT,
@@ -1453,7 +1419,7 @@ class ConnectionPlugin(ConnectionSession):
         """How many connections are configured, and the button opening their dialog, which the
         Settings window then draws (a dialog opened from it stays above it)."""
         imgui.align_text_to_frame_padding()
-        imgui.text(S.SETTING_CONFIGURED_COUNT(len(self._configured)))
+        imgui.text(S.SETTING_CONFIGURED_COUNT(len(self.session.configured)))
         same_line_if_fits(button_width(S.MENU_CONFIGURED_CONNECTIONS))
         if imgui.button(f"{S.MENU_CONFIGURED_CONNECTIONS}##configured_setting"):
             self.open_configured_connections(in_settings=True)
@@ -1469,8 +1435,13 @@ class ConnectionPlugin(ConnectionSession):
             ("tunneling_tcp", S.CONN_TYPE_TCP_TUNNELING),
             ("routing", S.CONN_TYPE_ROUTING),
         ]
-        usb_known = self._usb_target is not None or bool(self._usb_devices)
-        if usb_known and not (self._connection_open and self._usb_target is None):
+        usb_known = self.session.selected_usb is not None or bool(
+            self.session.found_usb
+        )
+        if usb_known and not (
+            self.session.controller.connection_open
+            and self.session.selected_usb is None
+        ):
             choices.append(("usb", S.CONN_TYPE_USB))
         return choices
 
@@ -1495,51 +1466,53 @@ class ConnectionPlugin(ConnectionSession):
         same_line_if_fits(button_width(S.SETTING_PROTECTED_GAS_APPLY))
         imgui.begin_disabled(bool(error) or patterns == protected_patterns())
         if imgui.button(f"{S.SETTING_PROTECTED_GAS_APPLY}##protected_gas_apply"):
-            self._set_protected(draft)
+            self.session.set_protected(draft)
             self._protected_draft = None
         imgui.end_disabled()
         if error:
             imgui.text_colored(status_color("error"), error)
 
     def _render_gateway_picker(self) -> None:
-        if imgui.is_window_appearing() and not self._scanning:
-            self.scan()
+        if imgui.is_window_appearing() and not self.session.scan_running:
+            self.session.scan()
 
         imgui.text_disabled(S.SECTION_DISCOVERED)
-        if self._scanning:
+        if self.session.scan_running:
             imgui.same_line()
             spinner("##scan-spinner")
-        if self._gateways:
-            for gw in self._gateways:
+        if self.session.found_gateways:
+            for gw in self.session.found_gateways:
                 self._render_gateway_option(gw)
-        elif not self._scanning:
+        elif not self.session.scan_running:
             _render_no_gateways()
 
-        if self._configured:
+        if self.session.configured:
             imgui.separator()
             imgui.text_disabled(S.CONFIGURED_TITLE)
-            for index, connection in enumerate(self._configured):
+            for index, connection in enumerate(self.session.configured):
                 label = f"{connection_label(connection)}##configured_{index}"
                 if imgui.menu_item(label, "", False)[0]:
-                    self.connect_to_configured(connection)
+                    self.session.connect_to_configured(connection)
 
         imgui.separator()
         imgui.text_disabled(S.SECTION_USB)
-        for device in self._usb_devices:
+        for device in self.session.found_usb:
             if imgui.menu_item(self._usb_option_label(device), "", False)[0]:
-                self.connect_to_usb(device)
-        if not self._usb_devices and not self._scanning:
+                self.session.connect_to_usb(device)
+        if not self.session.found_usb and not self.session.scan_running:
             imgui.text_disabled(S.NO_USB_INTERFACES)
 
         imgui.separator()
         imgui.text_disabled(S.SECTION_MANUAL)
         imgui.set_next_item_width(px(180))
-        _, self._controller_ip = imgui.input_text("IP##manual", self._controller_ip)
-        self._maybe_probe_manual(editing=imgui.is_item_active())
-        tcp_support = self._manual_tcp_support()
+        _, self.session.target_ip = imgui.input_text(
+            "IP##manual", self.session.target_ip
+        )
+        self.session.controller.maybe_probe_manual(editing=imgui.is_item_active())
+        tcp_support = self.session.controller.manual_tcp_support()
         manual_type = (
-            self._connection_type
-            if self._connection_type in TUNNEL_TYPES
+            self.session.transport
+            if self.session.transport in TUNNEL_TYPES
             else ConnectionType.TUNNELING
         )
         if tcp_support is False and manual_type == ConnectionType.TUNNELING_TCP:
@@ -1551,16 +1524,16 @@ class ConnectionPlugin(ConnectionSession):
                 f"{S.CONN_TYPE_TCP_TUNNELING}##manual_tcp",
                 manual_type == ConnectionType.TUNNELING_TCP,
             ):
-                self._connection_type = ConnectionType.TUNNELING_TCP
+                self.session.transport = ConnectionType.TUNNELING_TCP
             imgui.same_line()
         if radio_button(
             f"{S.CONN_TYPE_TUNNELING}##manual_udp",
             manual_type == ConnectionType.TUNNELING,
         ):
-            self._connection_type = ConnectionType.TUNNELING
-        has_address = bool(self._controller_ip.strip())
+            self.session.transport = ConnectionType.TUNNELING
+        has_address = bool(self.session.target_ip.strip())
         if imgui.menu_item(S.MENU_CONNECT, "", False, has_address)[0]:
-            self.connect(connection_type=manual_type)
+            self.session.connect(connection_type=manual_type)
 
     def _usb_option_label(self, device: USBDeviceInfo) -> str:
         """A plugged-in USB interface as offered: its name, and its serial number to tell
@@ -1569,48 +1542,27 @@ class ConnectionPlugin(ConnectionSession):
         serial = f"  ({device.serial_number})" if device.serial_number else ""
         return f"{name}{serial}##usb_{device.path.hex()}"
 
-    def _manual_tcp_support(self) -> bool | None:
-        """Whether the manually entered interface supports TCP tunnelling: True/False from a
-        matching discovered gateway or a finished probe, None while unknown (not yet probed or the
-        device did not answer)."""
-        return self.controller.manual_tcp_support()
-
-    def _maybe_probe_manual(self, editing: bool) -> None:
-        """Probe the manually entered interface's capabilities once it is settled (not mid-edit),
-        so the TCP option can hide for a v1 device. Discovered gateways are authoritative and need
-        no probe."""
-        return self.controller.maybe_probe_manual(editing)
-
     def _render_connected_transport(self) -> None:
         """While connected: a radio per connection type the interface offers, side by side, so
         the type in use is visible and switchable. Picking a different one reconnects over it,
         so not while a bus operation uses the connection. Shown only when the interface offers
         more than one."""
-        transports = self.offered_transports()
+        transports = self.session.controller.offered_transports()
         if len(transports) < 2:
             return
-        operation = self.operation_on_connection
+        operation = self.session.operation_on_connection
         imgui.begin_disabled(operation is not None)
         for index, (ctype, label) in enumerate(transports):
             if index:
                 imgui.same_line()
             if radio_button(
                 f"{label}##connected_{ctype.name}",
-                self._connection_type == ctype,
+                self.session.transport == ctype,
             ):
-                self.switch_connection_type(ctype)
+                self.session.switch_connection_type(ctype)
         imgui.end_disabled()
         if operation is not None:
             imgui.text_disabled(S.OPERATION_ON_CONNECTION.format(operation=operation))
-
-    def offered_transports(self) -> list[tuple[ConnectionType, str]]:
-        """The connection types the connected gateway offers, with their labels."""
-        return self.controller.offered_transports()
-
-    @property
-    def gateway_info(self) -> GatewayDescriptor | None:
-        """The description of the gateway connected to, while connected over KNXnet/IP."""
-        return self.controller.gateway_info
 
     def _render_gateway_option(self, gw: GatewayDescriptor) -> None:
         """A discovered gateway: its name, then below it a radio for each connection type it
@@ -1625,15 +1577,15 @@ class ConnectionPlugin(ConnectionSession):
             transports.append((ConnectionType.TUNNELING, S.CONN_TYPE_TUNNELING))
         if gw.supports_routing:
             transports.append((ConnectionType.ROUTING, S.CONN_TYPE_ROUTING))
-        preferred = gw.ip_addr == self._preferred_gateway_ip
+        preferred = gw.ip_addr == self.session.preferred_gateway_ip
         for index, (ctype, label) in enumerate(transports):
             if index:
                 imgui.same_line()
             if radio_button(
                 f"{label}##gw_{gw.ip_addr}_{ctype.name}",
-                preferred and self._connection_type == ctype,
+                preferred and self.session.transport == ctype,
             ):
-                self.connect_to_gateway(gw, connection_type=ctype)
+                self.session.connect_to_gateway(gw, connection_type=ctype)
 
     @property
     def panels(self) -> list[PanelDefinition]:
@@ -1643,7 +1595,7 @@ class ConnectionPlugin(ConnectionSession):
         pass
 
     def on_unload(self) -> None:
-        self.shutdown()
+        self.session.shutdown()
 
 
 def _parses(item: str) -> bool:

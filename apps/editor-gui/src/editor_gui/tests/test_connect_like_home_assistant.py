@@ -16,8 +16,8 @@ from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.base import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection import session as session_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 
@@ -35,7 +35,7 @@ def connection(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
     plugin = cast(
         Any,
-        ConnectionPlugin(
+        editor_session(
             PluginAPI(
                 api_version=API_VERSION,
                 project=ProjectService(catalog),
@@ -63,7 +63,7 @@ def test_the_editor_connects_like_home_assistant(
     # Routing needs no gateway address.
     connection._controller_ip = ""
     app = cast(Any, KnxGuiApp.__new__(KnxGuiApp))
-    app._connection_plugin = connection
+    app._connection_session = connection
 
     app._connect_like_home_assistant(transport, address)
 

@@ -567,7 +567,8 @@ def test_an_exit_stores_what_is_still_being_typed(app: _App, tmp_path: Path) -> 
             method: lambda name=name: calls.append(f"{name} {service.is_open}")
             for method in ("stop", "stop_alternative", "shutdown", "flush_current")
         }
-        setattr(app, f"_{name}_plugin", SimpleNamespace(**parts))
+        owner = "session" if name == "connection" else "plugin"
+        setattr(app, f"_{name}_{owner}", SimpleNamespace(**parts))
     app._keep_awake = SimpleNamespace(hold=lambda _on: None)  # type: ignore[assignment]
     app._save_layout_state = lambda: None  # type: ignore[method-assign]
     app._fresh_untitled = None

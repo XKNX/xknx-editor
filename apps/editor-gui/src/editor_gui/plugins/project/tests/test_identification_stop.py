@@ -26,8 +26,8 @@ from editor_gui.gira_dali import GiraIdentified, gira_identifies, set_identifyin
 from editor_gui.identifying import Identifies, IdentifyingOperation
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
@@ -199,7 +199,7 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Editor
 
 def _quit(editor: _Editor) -> None:
     """The editor ends: the connection closes first, then the project."""
-    plugin: Any = ConnectionPlugin.__new__(ConnectionPlugin)
+    plugin: Any = ConnectionSession.__new__(ConnectionSession)
     plugin._api = editor.api
     plugin._busmonitor = plugin._interface = plugin._async_loop = None
     plugin._state = ConnectionState.CONNECTED

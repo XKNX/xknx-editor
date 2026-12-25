@@ -26,6 +26,7 @@ from editor_gui.plugins.connection.service import (
     ConnectionService,
     OperationNotStarted,
 )
+from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.project.tests._clicks import Clicks
 
@@ -277,38 +278,22 @@ def test_the_connection_goes_to_the_port_of_the_interface() -> None:
 
 
 def _plugin(bus: tuple[str, str] | None) -> Any:
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
-    plugin._select_connection = plugin._open_select_connection
-    plugin._usb_target = None
-    plugin._usb_addresses = {}
-    plugin._usb_info = None
-    plugin._usb_devices = []
-    log = SimpleNamespace(info=lambda *_a, **_k: None, error=lambda *_a, **_k: None)
-    plugin._api = SimpleNamespace(
+    api = SimpleNamespace(
         project=SimpleNamespace(is_open=True, backbone_bus_connection=lambda: bus),
         connection=ConnectionService(),
+        log=None,
+        notify=None,
+        tell_refused=lambda _text: None,
         main_thread=None,
     )
-    plugin._log = log
-    plugin._state = ConnectionState.DISCONNECTED
-    plugin._error_message = None
+    plugin = cast(Any, ConnectionSession(cast(Any, api)))
+    plugin.bind_service()
+    plugin.window = ConnectionPlugin(plugin)
+    plugin._log = SimpleNamespace(
+        info=lambda *_a, **_k: None, error=lambda *_a, **_k: None
+    )
     plugin._controller_ip = "10.0.0.1"
     plugin._connection_type = ConnectionType.ROUTING
-    plugin._multicast_group = "224.0.23.12"
-    plugin._selected_gateway = None
-    plugin._session = 0
-    plugin._retry_on_credentials = False
-    plugin._scanning = False
-    plugin._gateways = []
-    plugin._operation_users = 0
-    plugin._operation_open = False
-    plugin._operation_pending = None
-    plugin._operation_restore = None
-    plugin._operation_name = ""
-    plugin._select_open = False
-    plugin._select_shown = False
-    plugin._select_failures = []
-    plugin._select_ip = ""
     plugin.started = []
 
     def run_async(coro: Coroutine[Any, Any, None]) -> None:
@@ -386,16 +371,16 @@ def test_the_main_thread_runs_what_the_connection_hands_over() -> None:
     assert ran == ["at once", "handed over"]
 
 
-def test_the_plugin_is_the_connector_of_the_operations() -> None:
+def test_the_session_is_the_connector_of_the_operations() -> None:
     plugin = _plugin(None)
-    connector = plugin_module._OperationConnector(plugin)  # pyright: ignore[reportPrivateUsage]
+    connector = plugin.api.connection.operation_connector
     pending = connector.open()
-    assert plugin._operation_users == 1 and plugin._select_open
+    assert plugin._operation_users == 1 and plugin.select_open
     assert not connector.opened_for_operations()
     ran: list[int] = []
     connector.submit(lambda: ran.append(1))
     assert ran == [1]
-    plugin._cancel_select_connection()
+    plugin.cancel_select_connection()
     connector.release()
     assert pending.cancelled() and plugin._operation_users == 0
 
@@ -403,9 +388,9 @@ def test_the_plugin_is_the_connector_of_the_operations() -> None:
 def test_without_a_bus_connection_the_user_selects_one() -> None:
     plugin = _plugin(None)
     pending = plugin.open_for_operation()
-    assert plugin._select_open and plugin._select_failures == []
-    plugin._cancel_select_connection()
-    assert pending.cancelled() and not plugin._select_open
+    assert plugin.select_open and plugin.select_failures == []
+    plugin.cancel_select_connection()
+    assert pending.cancelled() and not plugin.select_open
 
 
 def test_a_bus_connection_that_fails_is_listed_in_the_selection() -> None:
@@ -414,13 +399,13 @@ def test_a_bus_connection_that_fails_is_listed_in_the_selection() -> None:
     plugin._state = ConnectionState.ERROR
     plugin._error_message = "timeout"
     plugin._operation_connected()
-    assert plugin._select_open and not pending.done()
-    assert plugin._select_failures == [("IP-Interface", "timeout")]
+    assert plugin.select_open and not pending.done()
+    assert plugin.select_failures == [("IP-Interface", "timeout")]
     assert plugin._controller_ip == "10.0.0.1"
     # An unsupported kind of connection is not tried.
     plugin = _plugin(("Type=Usb", "USB"))
     plugin.open_for_operation()
-    assert plugin._select_failures == [("USB", S.BUS_CONNECTION_UNSUPPORTED)]
+    assert plugin.select_failures == [("USB", S.BUS_CONNECTION_UNSUPPORTED)]
     assert plugin.started == []
 
 
@@ -456,7 +441,7 @@ def clicks(monkeypatch: pytest.MonkeyPatch) -> Iterator[Clicks]:
 def _frames(plugin: Any, count: int = 3) -> None:
     for _ in range(count):
         imgui.new_frame()
-        plugin._render_select_connection()
+        plugin.window._render_select_connection()
         imgui.end_frame()
 
 
@@ -479,7 +464,7 @@ def test_the_dialog_connects_to_an_interface_found_or_cancels(clicks: Clicks) ->
     plugin._state = ConnectionState.CONNECTED
     plugin._operation_connected()
     _frames(plugin)
-    assert pending.done() and not plugin._select_shown
+    assert pending.done() and not plugin.window._select_shown
     # Cancel ends the wait of the operations.
     plugin = _plugin(None)
     pending = plugin.open_for_operation()
@@ -493,7 +478,6 @@ def _waiting(plugin: Any) -> tuple[ConnectionService, Callable[[], Future[Any]]]
     """The service with ``plugin`` as its connector, and what starts an operation that waits."""
     service = plugin._api.connection
     service.set_logger(plugin._log)
-    service.operation_connector = plugin_module._OperationConnector(plugin)  # pyright: ignore[reportPrivateUsage]
 
     def wait() -> Future[Any]:
         result = service.connect_for_operation("program_device", lambda: Future())
@@ -508,18 +492,18 @@ def test_the_dialog_closes_with_the_last_waiting_operation(clicks: Clicks) -> No
     service, wait = _waiting(plugin)
     first, second = wait(), wait()
     _frames(plugin)
-    assert plugin._select_shown
+    assert plugin.window._select_shown
     service.cancel_operation(first)
     _frames(plugin)
-    assert plugin._select_shown and not second.done()
+    assert plugin.window._select_shown and not second.done()
     service.cancel_operation(second)
     _frames(plugin)
-    assert not plugin._select_open and not plugin._select_shown
+    assert not plugin.select_open and not plugin.window._select_shown
     # Nothing is left of them: the next operation asks again.
     assert plugin._operation_users == 0 and plugin._operation_pending is None
     wait()
     _frames(plugin)
-    assert plugin._select_shown
+    assert plugin.window._select_shown
 
 
 def test_the_dialog_stays_for_an_operation_that_takes_the_place(clicks: Clicks) -> None:
@@ -528,12 +512,12 @@ def test_the_dialog_stays_for_an_operation_that_takes_the_place(clicks: Clicks) 
     service, wait = _waiting(plugin)
     first = wait()
     _frames(plugin)
-    plugin._select_ip = "192.168.16.9"
+    plugin.window._select_ip = "192.168.16.9"
     service.cancel_operation(first)
     second = wait()
     _frames(plugin)
     # What was typed is still there.
-    assert plugin._select_shown and plugin._select_ip == "192.168.16.9"
+    assert plugin.window._select_shown and plugin.window._select_ip == "192.168.16.9"
     assert service.waiting_for_connection(second)
 
 
@@ -554,7 +538,7 @@ def test_canceled_while_it_connects(clicks: Clicks, connects: bool) -> None:
     _frames(plugin)
     # Nobody uses the connection: it closes, or nobody is asked for another one.
     assert plugin.started.count("_close_for_operations") == connects
-    assert not plugin._select_open and not plugin._select_shown
+    assert not plugin.select_open and not plugin.window._select_shown
     assert plugin._operation_pending is None and plugin._operation_users == 0
 
 

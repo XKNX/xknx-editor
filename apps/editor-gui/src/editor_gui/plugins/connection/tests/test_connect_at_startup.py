@@ -15,6 +15,7 @@ from editor_gui import main
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.tests.app_patch import patch_app_global
 
 
@@ -33,7 +34,7 @@ def plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Any:
     settings_store.save(settings_store.ConnectionSettings())
     api = MagicMock()
     api.connection.busmonitor_active = False
-    plugin = cast(Any, ConnectionPlugin(api))
+    plugin = cast(Any, editor_session(api))
     plugin._log = _Logger()
     plugin._state = ConnectionState.DISCONNECTED
     plugin.scans = []
@@ -67,8 +68,10 @@ def test_the_setting_is_changed_kept_and_read_again(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     settings_store.save(settings_store.ConnectionSettings())
-    plugin = ConnectionPlugin(MagicMock())
-    setting = {s.key: s for s in plugin.settings()}["connect_at_startup"]
+    plugin = editor_session(MagicMock())
+    setting = {s.key: s for s in ConnectionPlugin(plugin).settings()}[
+        "connect_at_startup"
+    ]
     assert setting.kind == "bool"
     assert setting.get() is True
     setting.set(False)
@@ -101,7 +104,7 @@ def test_the_start_hands_no_connect_to_the_connection(
     connection = SimpleNamespace(skip_startup_connect=False)
     connection.autostart = lambda: seen.append(connection.skip_startup_connect)
     stub = SimpleNamespace(
-        _connection_plugin=connection,
+        _connection_session=connection,
         no_connect=True,
         startup_file=None,
         _last_project_to_reopen=lambda: None,
