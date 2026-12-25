@@ -26,6 +26,9 @@ from editor_gui.plugins.connection.configured import (
     merge_imported,
     unique_name,
 )
+from editor_gui.plugins.connection.controller import (
+    connection_label as connection_label,
+)
 from editor_gui.plugins.connection.strings import S
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
@@ -58,16 +61,6 @@ class _Entry:
 def protocol_label(protocol: Protocol) -> str:
     """The protocol as offered: "Automatic", "UDP" or "TCP"."""
     return S.CONFIGURED_PROTOCOL_AUTO if protocol == "Auto" else protocol.upper()
-
-
-def connection_label(connection: ConfiguredConnection) -> str:
-    """A configured connection as listed: its name, its address and a chosen protocol."""
-    protocol = (
-        "" if connection.protocol == "Auto" else f" {connection.protocol.upper()}"
-    )
-    where = connection.endpoint or "-"
-    name = connection.name or where
-    return f"{name} ({where}{protocol})" if connection.name else f"{name}{protocol}"
 
 
 def _conflict_text(conflict: Conflict) -> str:

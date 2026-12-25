@@ -353,3 +353,32 @@ async def test_connect_opens_the_configured_transport(
         await _data(client, "connection_configure", **args)
         assert await _data(client, "connection_connect") == _CONNECTED
     assert opened == [connection_type]
+
+
+def test_connection_follows_the_plugin(editor: Any) -> None:
+    plugin = editor.connection_plugin
+    assert editor.connection is plugin.controller
+    editor.connection_plugin = None
+    session = editor.connection
+    assert session is not plugin.controller
+    assert editor.connection is session
+    editor.connection_plugin = plugin
+    assert editor.connection is plugin.controller
+
+
+async def test_scan_requires_a_loop_before_marking_it_busy(tmp_path: Path) -> None:
+    from editor_gui.plugins.connection.controller import ConnectionSession
+
+    # The session was created without a loop, even though its caller now has one.
+    session = ConnectionSession(_build_ctx(tmp_path).api)
+    controller = session.controller
+    before = controller.discovery_context
+    with pytest.raises(RuntimeError, match="requires a running event loop"):
+        controller.scan()
+    assert not controller.scanning
+    assert controller.discovery_context == before
+
+    controller.configure("192.0.2.1", "", False)
+    for _ in range(2):
+        with pytest.raises(RuntimeError, match="requires a running event loop"):
+            controller.maybe_probe_manual(editing=False)
