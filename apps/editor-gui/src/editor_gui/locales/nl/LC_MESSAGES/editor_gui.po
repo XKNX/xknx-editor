@@ -1893,8 +1893,11 @@ msgstr "De bestandsdialoog kan niet worden geopend. Vereiste programma's zijn ni
 msgid "No Signing Key"
 msgstr "Geen ondertekeningssleutel"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Er is geen geldige ondertekeningssleutel ingesteld, dus de geëxporteerde .knxproj heeft geen geldige handtekening en ETS weigert deze bij het importeren. Stel een ondertekeningssleutel in via het menu Ondertekening, of exporteer zonder geldige handtekening."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Er is geen ondertekeningssleutel ingesteld, dus ETS weigert het geëxporteerde bestand. ETS controleert projectbestanden met deze sleutel; de editor kan hem uit uw eigen ETS-installatie lezen. Stel hem nu in, of later onder {place}. Ook zonder sleutel kan de editor het bestand openen."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS weigert dit bestand: het moet met een ondertekeningssleutel ondertekend zijn, en bij het exporteren was er geen ingesteld. De editor kan het wel openen. Stel voor ETS de sleutel in onder {place} en exporteer het project opnieuw."
 
 msgid "Export Anyway"
 msgstr "Toch exporteren"

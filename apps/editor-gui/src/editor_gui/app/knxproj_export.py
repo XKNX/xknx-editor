@@ -650,7 +650,10 @@ class KnxprojExportMixin(Declared):
             (S.EXPORT_SUMMARY_GROUP_OBJECT_LINKS, str(summary.com_object_link_count)),
             (S.EXPORT_SUMMARY_FUNCTIONS, str(summary.function_count)),
             (S.EXPORT_SUMMARY_MANUFACTURERS, str(summary.manufacturer_count)),
-            (S.EXPORT_SUMMARY_SIGNED, yes if summary.signed else no),
+            (
+                S.EXPORT_SUMMARY_SIGNED,
+                yes if summary.signed and not summary.placeholder_key else no,
+            ),
             (S.EXPORT_SUMMARY_CERTIFICATE, yes if summary.certificate else no),
         ]
         if imgui.begin_table("##export_summary", 2, imgui.TableFlags_.sizing_fixed_fit):
@@ -661,6 +664,13 @@ class KnxprojExportMixin(Declared):
                 imgui.table_next_column()
                 imgui.text(value)
             imgui.end_table()
+        if summary.placeholder_key:
+            imgui.spacing()
+            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+            imgui.text_wrapped(
+                S.EXPORT_SUMMARY_NO_KEY.format(place=S.SIGNING_KEY_PLACE)
+            )
+            imgui.pop_style_color()
         if summary.unverifiable_folders:
             # The signature is a best-effort one the importer may reject: say why and name the files.
             imgui.spacing()
