@@ -2986,3 +2986,87 @@ async def test_project_revision_guards_history_and_batch(tmp_path: Path) -> None
             client, "project_redo", expected_project_revision=undo["project_revision"]
         )
         assert redo["redone"] and redo["project_revision"] == project.project_revision
+
+
+async def test_project_revision_edit_schemas(tmp_path: Path) -> None:
+    mcp, _ = _build(tmp_path)
+    async with Client(mcp) as client:
+        schemas = await _schemas(client)
+    key = "expected_project_revision"
+    for name in (
+        "project_set_name",
+        "project_remove_device",
+        "project_batch",
+        "project_undo",
+        "connection_set_project_connection",
+        "connection_gira_dali_sync",
+        "home_assistant_add_spaces",
+        "recover_import_snapshot",
+        "recover_add_to_project",
+        "backup_restore",
+    ):
+        schema = schemas[name][0]
+        assert "project_status" in schema["properties"][key]["description"]
+        assert key not in schema.get("required", [])
+    for name in (
+        "project_status",
+        "project_export_knxproj",
+        "project_program_mdt_symbols",
+        "connection_disconnect",
+        "home_assistant_apply_areas",
+        "settings_set",
+        "catalog_delete_product",
+    ):
+        assert key not in schemas[name][0]["properties"]
+
+
+async def test_project_revision_guards_individual_edits(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        project.new(tmp_path / "p.xknx")
+        before = (await _data(client, "project_status"))["project_revision"]
+        await _data(
+            client,
+            "project_create_group_address",
+            address="1/1/1",
+            expected_project_revision=before,
+        )
+        edited = project.project_revision
+        assert edited != before
+        assert len(project.group_addresses) == 1
+        result = await client.call_tool(
+            "project_remove_group_address",
+            {"group_address": "1/1/1", "expected_project_revision": before},
+            raise_on_error=False,
+        )
+        assert result.is_error
+        assert (
+            "The project changed since you read it. Read it again, then retry."
+            in str(result.content[0])
+        )
+        assert project.project_revision == edited
+        assert len(project.group_addresses) == 1
+        await _data(client, "project_remove_group_address", group_address="1/1/1")
+        assert not project.group_addresses
+
+
+async def test_project_revision_checked_when_ui_runs_edit(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "p.xknx")
+    before = project.project_revision
+
+    def run_on_ui(fn: Callable[[], T], *, timeout: float) -> T:
+        project.set_project_name("GUI edit")
+        return fn()
+
+    ctx.run_on_ui = run_on_ui
+    async with Client(build_server(ctx)) as client:
+        result = await client.call_tool(
+            "project_create_group_address",
+            {"address": "1/1/1", "expected_project_revision": before},
+            raise_on_error=False,
+        )
+        assert result.is_error
+        assert "The project changed" in str(result.content[0])
+        assert not project.group_addresses

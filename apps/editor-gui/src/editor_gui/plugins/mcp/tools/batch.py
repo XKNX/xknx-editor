@@ -912,12 +912,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             checks.append(check)
         return checks
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_batch(
         operations: list[dict[str, Any]],
         atomic: bool = True,
         dry_run: bool = False,
-        expected_project_revision: str | None = None,
     ) -> dict[str, Any]:
         """Apply project edits in order. Each operations entry is {"op": name, "params": {...}}.
         These are undoable project steps; applying changes to hardware requires connection tools.
@@ -925,9 +924,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         operations cannot reference earlier results — but a printed ``group_address`` is resolved
         when its op runs, so it can name a group address an earlier op of the batch created.
 
-        Pass project_status's ``project_revision`` as ``expected_project_revision`` to refuse the
-        whole batch if the project has changed. Both dry runs and applied batches return
-        ``project_revision``, the revision after the call, including after a rollback.
+        If the project has changed since ``expected_project_revision``, the whole batch is
+        refused and nothing is applied, even when atomic is false.
+        Both dry runs and applied batches return ``project_revision``, the revision after
+        the call, including after a rollback.
 
         Device-scoped ops accept either ``node_id`` (int) OR ``device_address`` (str, e.g. "1.0.30");
         GA-scoped ops accept either ``group_address_id`` (int) OR ``group_address`` (str, e.g.
@@ -1162,5 +1162,5 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         if dry_run:
-            return ctx.run_project_edit(_preview, expected_project_revision)
-        return ctx.run_project_edit(_apply, expected_project_revision, timeout=_SLOW)
+            return ctx.run_project_edit(_preview)
+        return ctx.run_project_edit(_apply, timeout=_SLOW)

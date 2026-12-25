@@ -405,7 +405,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         return ctx.run_locked(spaces_to_add)
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, edits_project=True)
     def home_assistant_add_spaces(
         ha_ids: list[str] | None = None,
         building_space_id: int | None = None,
@@ -466,7 +466,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def home_assistant_add_group_addresses(
         group_addresses: list[str] | None = None,
     ) -> dict[str, Any]:

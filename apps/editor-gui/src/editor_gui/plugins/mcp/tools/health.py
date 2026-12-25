@@ -239,7 +239,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         return {"csv": labels.to_csv(found, ","), "count": len(found)}
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_group_address_written_by_another_program(
         written: bool,
         group_address_id: int | None = None,
@@ -321,7 +321,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return int(node.id)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_group_range_written_by_another_program(
         written: bool,
         group_range_id: int | None = None,

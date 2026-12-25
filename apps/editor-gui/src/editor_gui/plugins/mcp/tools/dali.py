@@ -163,7 +163,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_insta_dgwd_import(
         revision: str,
         node_id: int | None = None,
@@ -228,7 +228,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_e64pro_import(
         xml: str | None = None,
         revision: str = "",
@@ -266,7 +266,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(change)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_e64pro_edit(
         revision: str,
         section: Literal[
@@ -387,7 +387,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_e64pro_import_slot(
         section: Literal["scenes", "effects", "templates"],
         slot: str,

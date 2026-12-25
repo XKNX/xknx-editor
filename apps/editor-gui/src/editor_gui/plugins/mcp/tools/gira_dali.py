@@ -706,7 +706,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read_cfg)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_gira_dali_edit(
         action: Literal[
             "set_ecg_groups",
@@ -851,7 +851,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             payload["diff"] = diff
         return payload
 
-    @tool("write", open_world=True, queued=True)
+    @tool("write", open_world=True, queued=True, edits_project=True)
     def connection_gira_dali_sync(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1937,7 +1937,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(export)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_gira_gateway_edit(
         action: str,
         options: dict[str, Any] | None = None,

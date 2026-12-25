@@ -155,7 +155,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("no backup was made")
         return _backup(service(), backup)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def backup_restore(path: str, password: str | None = None) -> dict[str, Any]:
         """Restore the open project to the state of its backup at ``path`` (see backup_list).
         Look at its ``of_open_file`` and ``source`` in backup_list first: when it is false, the
