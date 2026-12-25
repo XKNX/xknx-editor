@@ -17,6 +17,7 @@ from xknx.io.connection import ConnectionType
 from editor_gui import settings as app_settings
 from editor_gui.error_text import without_credentials
 from editor_gui.plugins.base import Logger
+from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection import service as service_module
 from editor_gui.plugins.connection.lost_connection import UnconfirmedConnectionLost
@@ -537,12 +538,12 @@ def test_a_search_without_a_result_or_that_fails_is_told(
     async def fail(*_args: Any) -> list[Any]:
         raise OSError("no network")
 
-    monkeypatch.setattr(plugin_module, "search_usb_interfaces", nothing)
-    monkeypatch.setattr(plugin_module, "scan_addresses", lambda: [])
-    monkeypatch.setattr(plugin_module, "search_gateways", nothing)
+    monkeypatch.setattr(controller, "search_usb_interfaces", nothing)
+    monkeypatch.setattr(controller, "scan_addresses", lambda: [])
+    monkeypatch.setattr(controller, "search_gateways", nothing)
     asyncio.run(window._scan_async(auto_connect=True))
     assert window.editor.take()[0] == [S.NO_INTERFACE_FOUND]
-    monkeypatch.setattr(plugin_module, "search_gateways", fail)
+    monkeypatch.setattr(controller, "search_gateways", fail)
     asyncio.run(window._scan_async(auto_connect=False))
     shown, (record,) = window.editor.take()
     assert shown == [S.SCAN_FAILED.format(error="no network")]
@@ -551,7 +552,7 @@ def test_a_search_without_a_result_or_that_fails_is_told(
 
 def test_a_usb_interface_not_plugged_in_is_named(window: Any) -> None:
     target = UsbTarget(vendor_id=1, product_id=2, serial_number="3", name="Interface")
-    window._autostart_usb(target)
+    window.controller._autostart_usb(target)
     assert window.editor.take()[0] == [
         S.USB_NOT_PLUGGED_IN.format(interface=target.label)
     ]

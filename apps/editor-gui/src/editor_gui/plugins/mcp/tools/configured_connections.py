@@ -39,7 +39,7 @@ def _dict(
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
-    conn = ctx.connection_plugin
+    conn = ctx.connection
 
     def _list() -> dict[str, Any]:
         project = conn.project_connection()
@@ -265,6 +265,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return start_connect(
             ctx,
             timeout,
-            lambda: conn.connect_to_configured(selected()),
+            lambda: ctx.require_connection_plugin().connect_to_configured(selected()),
             lambda: conn.matches_configured(selected()),
         )

@@ -197,7 +197,7 @@ async def test_an_outage_after_a_forced_reconnect_has_its_own_grace(
     monkeypatch.setattr(plugin_module, "time", SimpleNamespace(monotonic=lambda: now))
     monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0.01)
     # No search of the network, whatever fails.
-    monkeypatch.setattr(ConnectionPlugin, "_scan_async", MagicMock(side_effect=OSError))
+    monkeypatch.setattr(ConnectionPlugin, "scan", MagicMock(side_effect=OSError))
     server = await _tunnelling_server()
     port = server.port
     plugin = _connectable_plugin()
