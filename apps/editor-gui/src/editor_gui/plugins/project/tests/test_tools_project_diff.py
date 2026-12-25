@@ -8,6 +8,7 @@ from collections.abc import Iterator
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.element_status import usage_label
 from editor_gui.plugins.project.project_diff import (
     DetailRow,
     DiffEntry,
@@ -254,3 +255,114 @@ def test_changed_fields_are_shown_in_the_language_of_the_editor(
         f"{fields['central']} '{S.BTN_YES}' -> '{S.BTN_NO}', "
         f"{S.TOOLS_DIFF_DIFFERS['key']}"
     ]
+
+
+@pytest.mark.usefixtures("context")
+def test_every_section_is_shown_with_what_differs_in_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    status = FieldChange("status", "Undefined", "Locked")
+    row = DetailRow("group_address", "Light", "added", "", "1/1/1 (SwitchOnOff)")
+    member = DetailRow("device", "Switch", "removed", "1.1.1", "")
+    result = DiffResult(
+        devices=[],
+        group_addresses=[],
+        project=[
+            DiffEntry(
+                "House",
+                "changed",
+                "",
+                changes=(FieldChange("style", "ThreeLevel", "Free"),),
+            )
+        ],
+        group_ranges=[DiffEntry("1/2", "added", "Lights")],
+        spaces=[
+            DiffEntry(
+                "House > Hall",
+                "changed",
+                "",
+                changes=(
+                    FieldChange("type", "Room", "Floor"),
+                    FieldChange("usage", "SU-4", ""),
+                ),
+                type="Room",
+            )
+        ],
+        functions=[
+            DiffEntry(
+                "House > Lamp",
+                "changed",
+                "",
+                (row,),
+                (FieldChange("type", "FT-1", "FT-6"),),
+                "FT-1",
+            )
+        ],
+        topology=[DiffEntry("1.1", "changed", "", changes=(status,), type="line")],
+        trades=[DiffEntry("Electrics", "changed", "", (member,))],
+    )
+    panel = _job_panel(DiffJob())
+    panel._diff_dialog = None  # pyright: ignore[reportPrivateUsage]
+    panel._diff_result = result  # pyright: ignore[reportPrivateUsage]
+    titles: list[str] = []
+    shown: list[str] = []
+    monkeypatch.setattr(tools.imgui, "separator_text", titles.append)
+    monkeypatch.setattr(tools.imgui, "text_wrapped", shown.append)
+    monkeypatch.setattr(tools, "tree_node", lambda *_a: True)
+    monkeypatch.setattr(tools.imgui, "tree_pop", lambda: None)
+    imgui.new_frame()
+    imgui.begin("Tools")
+    panel._render_diff_tab()  # pyright: ignore[reportPrivateUsage]
+    imgui.end()
+    imgui.end_frame()
+    # Nothing differs in the devices and group addresses: they are not shown.
+    assert titles[1:] == [
+        f"{title} (1)"
+        for title in (
+            S.TOOLS_DIFF_PROJECT,
+            S.TOOLS_DIFF_GROUPS,
+            S.TOOLS_DIFF_SPACES,
+            S.TOOLS_DIFF_FUNCTIONS,
+            S.TOOLS_DIFF_TOPOLOGY,
+            S.TOOLS_DIFF_TRADES,
+        )
+    ]
+    fields = S.TOOLS_DIFF_FIELD
+    assert shown == [
+        f"House  {fields['style']} '{S.GA_STYLE_THREE_LEVEL}' -> '{S.GA_STYLE_FREE}'",
+        "1/2  Lights",
+        f"{S.SPACES_TYPE_ROOM} House > Hall  {fields['type']} '{S.SPACES_TYPE_ROOM}' -> "
+        f"'{S.SPACES_TYPE_FLOOR}', {fields['usage']} '{usage_label('SU-4')}' -> ''",
+        f"House > Lamp  {fields['type']} '{S.SPACES_FN_TYPE_SWITCH}' -> "
+        f"'{S.SPACES_FN_TYPE_DIM}'",
+        "Light",
+        "-",
+        "1/1/1 (SwitchOnOff)",
+        f"{S.TOOLS_DIFF_TOPOLOGY_TYPE['line']} 1.1  {fields['status']} "
+        f"'{S.STATUS_UNDEFINED}' -> '{S.STATUS_LOCKED}'",
+        "Electrics",
+        "Switch",
+        "1.1.1",
+        "-",
+    ]
+
+
+@pytest.mark.usefixtures("context")
+def test_the_tab_names_what_is_not_compared(monkeypatch: pytest.MonkeyPatch) -> None:
+    panel = _job_panel(DiffJob())
+    panel._diff_dialog = None  # pyright: ignore[reportPrivateUsage]
+    dimmed: list[str] = []
+    monkeypatch.setattr(tools.imgui, "text_disabled", dimmed.append)
+    for result, times in (
+        (None, 1),
+        # Again beside "No differences".
+        (DiffResult(devices=[], group_addresses=[]), 2),
+    ):
+        dimmed.clear()
+        panel._diff_result = result  # pyright: ignore[reportPrivateUsage]
+        imgui.new_frame()
+        imgui.begin("Tools")
+        panel._render_diff_tab()  # pyright: ignore[reportPrivateUsage]
+        imgui.end()
+        imgui.end_frame()
+        assert "".join(dimmed).count(S.TOOLS_DIFF_NOT_COMPARED) == times

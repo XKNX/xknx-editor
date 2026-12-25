@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import pytest
 
 from editor_gui.plugins.project.project_diff import (
     HIDDEN_SETTINGS,
+    LINKS,
     DetailRow,
     DeviceSnap,
     FieldChange,
@@ -17,6 +19,7 @@ from editor_gui.plugins.project.project_diff import (
     diff_projects,
     match_devices,
 )
+from editor_gui.plugins.project.project_items import Item, Member
 
 
 def _set(value: str) -> StoredSettings:
@@ -366,3 +369,191 @@ def test_a_key_is_only_said_to_differ():
     ).group_addresses
     assert entry.detail == "security key differs"
     assert "secret" not in repr((entry, base, other))
+
+
+def _addresses(*gas: GaSnap) -> ProjectSnapshot:
+    return _snap("A", [], list(gas))
+
+
+def test_a_group_address_is_matched_by_the_id_from_the_file_first():
+    base = _addresses(GaSnap("1/1/9", "L", "", source_id="GA-1", number=0x0909))
+    other = _addresses(
+        GaSnap("1/1/10", "L", "", source_id="GA-1", number=0x090A),
+        GaSnap("1/1/9", "New", "", source_id="GA-2", number=0x0909),
+    )
+    entries = diff_projects(base, other).group_addresses
+    assert [(e.key, e.kind, e.detail) for e in entries] == [
+        ("1/1/9", "changed", "address '1/1/9' -> '1/1/10'"),
+        ("1/1/9", "added", "New"),
+    ]
+
+
+def test_another_group_address_style_is_one_difference():
+    """The group addresses are the same, though they are written differently."""
+
+    def project(style: str, address: str) -> ProjectSnapshot:
+        links = StoredSettings({f"{LINKS}O-1": f'[["{address}", true, false]]'})
+        return replace(
+            _snap(
+                "A",
+                [DeviceSnap("1.1.1", "S", "P", "O", settings=links)],
+                [GaSnap(address, "L", "", number=0x0901)],
+            ),
+            info={"name": "House", "style": style},
+        )
+
+    result = diff_projects(project("ThreeLevel", "1/1/1"), project("Free", "2305"))
+    assert result.total == 1
+    assert result.project[0].detail == "group address style 'ThreeLevel' -> 'Free'"
+
+
+def test_a_new_group_address_does_not_pass_for_the_one_that_had_its_number():
+    def project(linked: str, *gas: GaSnap) -> ProjectSnapshot:
+        links = StoredSettings({f"{LINKS}O-1": f'[["{linked}", true, false]]'})
+        return _snap("A", [DeviceSnap("1.1.1", "S", "P", "O", settings=links)], [*gas])
+
+    base = project("1/1/1", GaSnap("1/1/1", "L", "", source_id="GA-1"))
+    moved = GaSnap("1/1/2", "L", "", source_id="GA-1")
+    new = GaSnap("1/1/1", "N", "", source_id="GA-2")
+    assert diff_projects(base, project("1/1/2", moved, new)).devices == []
+    (device,) = diff_projects(base, project("1/1/1", moved, new)).devices
+    assert device.detail == HIDDEN_SETTINGS
+
+
+def test_addresses_are_sorted_by_number():
+    other = _snap(
+        "B",
+        [DeviceSnap(ia, "", "", "") for ia in ("1.1.10", "1.1.2", "", "1.10.1")],
+        [GaSnap(ga, "", "") for ga in ("1/1/10", "10/0/1", "1/1/2", "2/0/1")],
+    )
+    result = diff_projects(_snap("A", [], []), other)
+    assert [e.key for e in result.devices] == ["-", "1.1.2", "1.1.10", "1.10.1"]
+    assert [e.key for e in result.group_addresses] == [
+        "1/1/2",
+        "1/1/10",
+        "2/0/1",
+        "10/0/1",
+    ]
+
+
+def _room(name: str, id: int, **values: Any) -> Item:
+    return Item(key=name, place=name, fields={"name": name}, id=id, **values)
+
+
+def test_a_device_in_a_renamed_room_is_in_the_same_place():
+    def project(room: Item, device_in: int, location: str) -> ProjectSnapshot:
+        device = DeviceSnap("1.1.1", "S", "P", "O", location=location, space=device_in)
+        return replace(_snap("A", [device], []), spaces=(room, _room("Attic", 99)))
+
+    base = project(_room("Hall", 1, source_id="BP-1"), 1, "Hall")
+    renamed = diff_projects(
+        base, project(_room("Entrance", 7, source_id="BP-1"), 7, "Entrance")
+    )
+    assert ([e.detail for e in renamed.spaces], renamed.devices) == (
+        ["name 'Hall' -> 'Entrance'"],
+        [],
+    )
+    moved = diff_projects(
+        base, project(_room("Hall", 7, source_id="BP-1"), 99, "Attic")
+    )
+    assert [e.detail for e in moved.devices] == ["location 'Hall' -> 'Attic'"]
+
+
+def test_items_without_an_id_are_matched_by_their_place_from_the_top_down():
+    def rooms(first: int, *names: str) -> tuple[Item, ...]:
+        house = _room("House", first)
+        return (
+            house,
+            *(
+                Item(
+                    key=f"House > {name}",
+                    place=name,
+                    fields={"name": name, "number": str(number)},
+                    id=first + 1 + number,
+                    parent=first,
+                )
+                for number, name in enumerate(names)
+            ),
+        )
+
+    base = replace(_snap("A", [], []), spaces=rooms(1, "Room", "Room", "Bath"))
+    same = replace(_snap("B", [], []), spaces=rooms(50, "Room", "Room", "Bath"))
+    assert diff_projects(base, same).total == 0
+    fewer = replace(
+        same, spaces=tuple(s for s in same.spaces if s.fields.get("number") != "0")
+    )
+    (removed,) = diff_projects(base, fewer).spaces
+    # The other room of the name is still there, with its number.
+    assert (removed.key, removed.kind) == ("House > Room", "removed")
+
+
+def test_what_a_file_without_segments_cannot_have_is_no_difference():
+    line = Item("1.1", "1", {"name": "L"}, id=1, type="line", numbered=True)
+
+    def project(name: str, medium: str, project_id: str = "", **values: Any):
+        segment = Item(
+            "1.1 (TP)",
+            "0",
+            {"name": name, "medium": medium},
+            type="segment",
+            id=1,
+            parent=1,
+            **values,
+        )
+        return replace(
+            _snap("A", [], [], project_id), lines=(line,), segments=(segment,)
+        )
+
+    texts = frozenset({"name"})
+    base = project("Cable", "TP")
+    assert diff_projects(base, project("", "TP", not_stored=texts)).total == 0
+    (entry,) = diff_projects(base, project("", "RF", not_stored=texts)).topology
+    assert entry.detail == "medium 'TP' -> 'RF'"
+    # Two states of one project: there it was named since.
+    base = project("Cable", "TP", "P-1", not_stored=texts)
+    assert diff_projects(base, project("", "TP", "P-1", not_stored=texts)).total == 1
+
+
+def test_an_added_line_is_listed_without_its_segments():
+    line = Item("1.1", "1", {"name": "L"}, id=1, type="line", label="L")
+    segment = Item("1.1 (TP)", "0", {"name": ""}, id=1, type="segment", parent=1)
+    other = replace(_snap("B", [], []), lines=(line,), segments=(segment,))
+    empty = _snap("A", [], [])
+    for result, kind in (
+        (diff_projects(empty, other), "added"),
+        (diff_projects(other, empty), "removed"),
+    ):
+        assert [(e.type, e.kind, e.detail) for e in result.topology] == [
+            ("line", kind, "L")
+        ]
+
+
+def test_a_group_address_with_several_roles_in_a_function():
+    def project(*members: tuple[int, str]) -> ProjectSnapshot:
+        lamp = Item(
+            "Lamp",
+            "Lamp",
+            {"name": "Lamp"},
+            id=1,
+            members=tuple(
+                Member(ga, f"GA {ga}", f"1/1/{ga} ({role})", role)
+                for ga, role in members
+            ),
+        )
+        return replace(
+            _snap("A", [], [GaSnap(f"1/1/{i}", "", "", id=i) for i in (1, 2, 3)]),
+            functions=(lamp,),
+        )
+
+    both = project((1, "Switch"), (1, "State"), (2, "Dim"))
+    assert (
+        diff_projects(both, project((2, "Dim"), (1, "State"), (1, "Switch"))).total == 0
+    )
+    (entry,) = diff_projects(
+        both, project((1, "Value"), (1, "Switch"), (3, "Dim"))
+    ).functions
+    assert [(r.label, r.kind, r.current, r.other) for r in entry.rows] == [
+        ("GA 1", "changed", "1/1/1 (State)", "1/1/1 (Value)"),
+        ("GA 2", "removed", "1/1/2 (Dim)", ""),
+        ("GA 3", "added", "", "1/1/3 (Dim)"),
+    ]

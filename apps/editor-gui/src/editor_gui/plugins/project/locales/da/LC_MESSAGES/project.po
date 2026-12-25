@@ -316,8 +316,8 @@ msgstr "Topologikontrol"
 msgid "Project Diff"
 msgstr "Projektsammenligning"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Sammenlign det åbne projekt med en anden projektfil (.knxproj, .xknx eller en sikkerhedskopi): hvilke enheder og gruppeadresser der blev tilføjet, fjernet eller ændret. Det andet projekt læses kun; intet ændres."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Sammenlign det åbne projekt med en anden projektfil (.knxproj, .xknx eller en sikkerhedskopi): hvad der blev tilføjet, fjernet eller ændret i enheder, gruppeadresser, hoved- og mellemgrupper, rum, funktioner, topologi og trades. Det andet projekt læses kun; intet ændres."
 
 msgid "Choose Project to Compare…"
 msgstr "Vælg projekt til sammenligning…"
@@ -343,8 +343,14 @@ msgstr "Sikkerhedsnøglen afviger"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Gemte indstillinger afviger (vises ikke som parameter eller gruppeobjekt)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Ingen forskelle i enheder eller gruppeadresser."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Ingen forskelle i enheder, gruppeadresser, hoved- og mellemgrupper, rum, funktioner, topologi og trades."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Sammenlignes ikke: IP-indstillinger, yderligere adresser, tip til installationen, plugindata og “Skrevet af et andet program”."
+
+msgid "Main and Middle Groups"
+msgstr "Hoved- og mellemgrupper"
 
 msgid "Add Device Certificate"
 msgstr "Tilføj enhedscertifikat"

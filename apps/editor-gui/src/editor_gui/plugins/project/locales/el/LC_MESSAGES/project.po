@@ -316,8 +316,8 @@ msgstr "Έλεγχος Τοπολογίας"
 msgid "Project Diff"
 msgstr "Σύγκριση Έργων"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): ποιες συσκευές και διευθύνσεις ομάδων προστέθηκαν, αφαιρέθηκαν ή άλλαξαν. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Σύγκριση του ανοιχτού έργου με άλλο αρχείο έργου (.knxproj, .xknx ή αντίγραφο ασφαλείας): τι προστέθηκε, αφαιρέθηκε ή άλλαξε στις συσκευές, τις διευθύνσεις ομάδων, τις κύριες και μεσαίες ομάδες, τα δωμάτια, τις λειτουργίες, την τοπολογία και τις ειδικότητες. Το άλλο έργο είναι μόνο για ανάγνωση· δεν τροποποιείται τίποτα."
 
 msgid "Choose Project to Compare…"
 msgstr "Επιλογή Έργου για Σύγκριση…"
@@ -343,8 +343,14 @@ msgstr "Το κλειδί ασφαλείας διαφέρει"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Οι αποθηκευμένες ρυθμίσεις διαφέρουν (δεν εμφανίζονται ως παράμετρος ή αντικείμενο επικοινωνίας)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Δεν υπάρχουν διαφορές σε συσκευές ή διευθύνσεις ομάδων."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Δεν υπάρχουν διαφορές σε συσκευές, διευθύνσεις ομάδων, κύριες και μεσαίες ομάδες, δωμάτια, λειτουργίες, τοπολογία και ειδικότητες."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Δεν συγκρίνονται: ρυθμίσεις IP, επιπλέον διευθύνσεις, συμβουλές εγκατάστασης, δεδομένα plugin και «Γραμμένη από Άλλο Πρόγραμμα»."
+
+msgid "Main and Middle Groups"
+msgstr "Κύριες και Μεσαίες Ομάδες"
 
 msgid "Add Device Certificate"
 msgstr "Προσθήκη Πιστοποιητικού Συσκευής"

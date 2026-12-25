@@ -982,8 +982,8 @@ msgstr "Opmerking"
 msgid "Comments are encrypted"
 msgstr "Opmerkingen zijn versleuteld"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Het geopende project vergelijken met een ander projectbestand (.knxproj, .xknx of een back-up): welke apparaten en groepsadressen zijn toegevoegd, verwijderd of gewijzigd. Het andere project wordt alleen gelezen; er wordt niets gewijzigd."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Het geopende project vergelijken met een ander projectbestand (.knxproj, .xknx of een back-up): wat er is toegevoegd, verwijderd of gewijzigd in apparaten, groepsadressen, hoofd- en middengroepen, ruimtes, functies, topologie en vakgebieden. Het andere project wordt alleen gelezen; er wordt niets gewijzigd."
 
 msgid "Copy Log"
 msgstr "Logboek kopiëren"
@@ -1288,8 +1288,14 @@ msgstr "Beveiligingssleutel wijkt af"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Opgeslagen instellingen wijken af (niet zichtbaar als parameter of groepsobject)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Geen verschillen in apparaten of groepsadressen."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Geen verschillen in apparaten, groepsadressen, hoofd- en middengroepen, ruimtes, functies, topologie en vakgebieden."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Niet vergeleken: IP-instellingen, aanvullende adressen, installatietips, plug-ingegevens en ‘Geschreven door een ander programma’."
+
+msgid "Main and Middle Groups"
+msgstr "Hoofd- en middengroepen"
 
 msgid "No objects yet — add the selected device or pick objects."
 msgstr "Nog geen objecten — voeg het geselecteerde apparaat toe of kies objecten."

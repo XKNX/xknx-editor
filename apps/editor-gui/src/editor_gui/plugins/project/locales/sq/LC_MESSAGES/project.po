@@ -316,8 +316,8 @@ msgstr "Kontrolli i topologjisë"
 msgid "Project Diff"
 msgstr "Krahasimi i projekteve"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): cilat pajisje dhe adresa grupi u shtuan, u hoqën ose u ndryshuan. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Krahasoni projektin e hapur me një skedar tjetër projekti (.knxproj, .xknx ose një kopje rezervë): çfarë u shtua, u hoq ose u ndryshua te pajisjet, adresat e grupeve, grupet kryesore dhe të mesme, dhomat, funksionet, topologjia dhe sektorët. Projekti tjetër vetëm lexohet; asgjë nuk ndryshohet."
 
 msgid "Choose Project to Compare…"
 msgstr "Zgjidh projektin për krahasim…"
@@ -343,8 +343,14 @@ msgstr "Çelësi i sigurisë ndryshon"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Cilësimet e ruajtura ndryshojnë (nuk shfaqen si parametër ose objekt grupi)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Nuk ka ndryshime te pajisjet ose adresat e grupeve."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Nuk ka ndryshime te pajisjet, adresat e grupeve, grupet kryesore dhe të mesme, dhomat, funksionet, topologjia dhe sektorët."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Nuk krahasohen: cilësimet IP, adresat shtesë, udhëzimet e instalimit, të dhënat e plugin-eve dhe “Shkruhet nga një program tjetër”."
+
+msgid "Main and Middle Groups"
+msgstr "Grupet kryesore dhe të mesme"
 
 msgid "Add Device Certificate"
 msgstr "Shto certifikatën e pajisjes"
