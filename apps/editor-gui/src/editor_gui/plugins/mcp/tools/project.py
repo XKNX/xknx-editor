@@ -1718,7 +1718,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return _items(ctx.run_locked(_read, timeout=_SLOW))
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_update_application(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -1791,7 +1791,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read, timeout=_SLOW)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_change_application(
         hardware2program_ref_id: str,
         node_id: int | None = None,
@@ -2036,7 +2036,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "import_notes": import_notes,
         }
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_add_device_certificate(
         code: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -2097,7 +2097,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_add)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_secure_commissioning(
         activated: bool, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -2182,7 +2182,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_get)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_ip_secure(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -2304,7 +2304,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "multicast_address": settings.multicast_address,
         }
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_ip_settings(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -2433,7 +2433,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return out
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_group_addresses(source: str) -> dict[str, Any]:
         """Import the group addresses of the file ``source`` (on the editor host) into the open
         project, as one undo step (project_undo): an XML or CSV export of ETS or of
@@ -2754,7 +2754,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             result["warning"] = "no validated licence certificate was written"
         return result
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_compact(dry_run: bool = True) -> dict[str, Any]:
         """Remove product data no device uses from the open project and compact its file.
 
@@ -3772,7 +3772,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_device_space(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -3889,7 +3889,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_compare, timeout=_SLOW)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_space(
         space_type: str,
         name: Name = "",
@@ -3963,7 +3963,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             [{"usage": usage, "text": text} for usage, text in usage_options() if usage]
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_space_usage(space_id: int, usage: str) -> dict[str, Any]:
         """Set the "Use" of a Room (``id`` from project_spaces): an id from
         project_list_space_usages, or "" for none. Undoable project edit. Returns {space_id,
@@ -4017,7 +4017,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         return ctx.run_locked(lambda: _current_line(space_id))
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_current_line(
         space_id: int, line_id: int | None = None
     ) -> dict[str, Any]:
@@ -4041,7 +4041,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if project.find_space(space_id) is None:
             raise ToolError(f"no space with id {space_id}")
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_space(space_id: int, name: Name) -> dict[str, Any]:
         """Rename a space (``id`` from project_spaces). Undoable project edit. Returns
         {space_id, name}."""
@@ -4054,7 +4054,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_rename)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_space(
         space_id: int, new_parent_id: int | None = None
     ) -> dict[str, Any]:
@@ -4076,7 +4076,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_move)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_space(space_id: int) -> dict[str, Any]:
         """Remove a space and its sub-spaces (``id`` from project_spaces); devices placed in them
         become unassigned. Undoable project edit. Returns {status, space_id}."""
@@ -4117,7 +4117,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_trade(
         name: Name = "", parent_id: int | None = None, count: int = 1
     ) -> dict[str, Any]:
@@ -4152,7 +4152,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_create)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_trade(
         trade_id: int,
         name: Name | None = None,
@@ -4177,7 +4177,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_trade(
         trade_id: int, parent_id: int | None = None
     ) -> dict[str, Any]:
@@ -4198,7 +4198,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_move)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_trade(trade_id: int) -> dict[str, Any]:
         """Remove a trade and its sub-trades (``id`` from project_trades); their devices stay
         in the project. Undoable with project_undo. Returns {status, trade_id}."""
@@ -4211,7 +4211,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_trade_device(
         trade_id: int,
         node_id: int | None = None,
@@ -4238,7 +4238,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- device mutations -------------------------------------------------
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_add_device(
         product_ref_id: str,
         name: Name | None = None,
@@ -4320,7 +4320,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_add, timeout=_SLOW)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -4356,7 +4356,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_rename)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_individual_address(
         address: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -4383,7 +4383,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_additional_address(
         index: int,
         address: str | None,
@@ -4428,7 +4428,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_assign_additional_addresses(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -4489,7 +4489,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_change_bus_interface_group_addresses(
         interface: str,
         action: Literal["add", "remove"],
@@ -4584,7 +4584,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_serial_number(
         serial_number: str,
         node_id: int | None = None,
@@ -4619,7 +4619,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_com_object_flag(
         com_object_ref_id: str,
         flag: Flag,
@@ -4661,7 +4661,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_com_objects_flag(
         com_object_ref_ids: list[str],
         flag: Flag,
@@ -4698,7 +4698,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set, timeout=_SLOW)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_parameter(
         value: str,
         parameter_ref_id: str | None = None,
@@ -4832,7 +4832,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         media = ctx.run_locked(lambda: project.new_line_media(area_number, line_number))
         return {"media": [MEDIUM_NAMES[m] for m in media]}
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_area(
         area_number: int | None = None,
         name: Name = "",
@@ -4887,7 +4887,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(f"no {kind} with id {element_id}; see project_topology")
         return element.name
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_area(area_id: int, name: Name) -> dict[str, Any]:
         """Rename a project topology area, using an area's id from project_topology as area_id;
         "" for no name. Undoable with project_undo. Returns {area_id, name}."""
@@ -4899,7 +4899,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_rename)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_area(area_id: int) -> dict[str, Any]:
         """Remove a project topology area and its lines/devices. Use an area's id from
         project_topology as area_id. Undoable with project_undo; hardware is unchanged.
@@ -4925,7 +4925,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             **lost,
         }
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_line(
         area_id: int,
         line_number: int | None = None,
@@ -4982,7 +4982,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_create)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_line(line_id: int, name: Name) -> dict[str, Any]:
         """Rename a project topology line, using a line's id from project_topology as line_id;
         "" for no name. Undoable with project_undo. Returns {line_id, name}."""
@@ -4994,7 +4994,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_rename)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_line(line_id: int) -> dict[str, Any]:
         """Remove a project topology line and its devices. Use a line's id from project_topology as
         line_id. Undoable with project_undo; hardware is unchanged. Returns {status: "removed", line_id,
@@ -5025,7 +5025,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(f"no segment with id {segment_id}")
         return _segment_entry(segment)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_add_segment(
         line_id: int,
         name: Name | None = None,
@@ -5075,7 +5075,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_add)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_segment(segment_id: int, name: Name) -> dict[str, Any]:
         """Rename a sub-segment (``id`` from project_topology). Undoable with project_undo.
         Returns the segment as project_topology lists it."""
@@ -5088,7 +5088,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_rename)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_segment(segment_id: int) -> dict[str, Any]:
         """Remove a sub-segment and its devices (``id`` from project_topology); a line's main
         segment cannot be removed. Undoable with project_undo; hardware is unchanged. Returns
@@ -5117,7 +5117,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_medium(
         medium: Medium,
         line_id: int | None = None,
@@ -5158,7 +5158,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_domain_address(
         line_id: int | None = None,
         segment_id: int | None = None,
@@ -5199,7 +5199,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_device_to_segment(
         segment_id: int,
         node_id: int | None = None,
@@ -5228,7 +5228,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_move)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_unlink_device(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -5252,7 +5252,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_unlink)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_park_device(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -5278,7 +5278,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_park)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_line(line_id: int, area_id: int) -> dict[str, Any]:
         """Move a sub line (``id`` from project_topology; not a main line x.0) into another area
         (an area's ``id``), as its "Move to" does. It keeps its line number when that is free
@@ -5301,7 +5301,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_move)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_segment(segment_id: int, line_id: int) -> dict[str, Any]:
         """Move a sub-segment (``id`` from project_topology's ``segments``; not a main segment)
         onto another line (a line's ``id``, a main line x.0 or the backbone included), as its
@@ -5338,7 +5338,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- group address mutations ------------------------------------------
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_group_address(
         address: str | None = None, name: Name = "", dpt: str | None = None
     ) -> dict[str, Any]:
@@ -5376,7 +5376,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_create)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_group_address(
         name: Name,
         group_address_id: int | None = None,
@@ -5446,7 +5446,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return _items(ctx.run_locked(_read))
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_group_range(group_range_id: int, name: Name) -> dict[str, Any]:
         """Rename a group-address folder (main or middle group). Pass id from
         project_list_group_ranges as group_range_id. Undoable with project_undo. Returns
@@ -5477,7 +5477,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         _walk(project.get_space_tree())
         return ids
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_rename_function(function_id: int, name: Name) -> dict[str, Any]:
         """Rename a building function (a function placed in a room). Pass a function ``id`` from
         project_spaces as function_id. Undoable with project_undo. Returns {function_id, name}."""
@@ -5491,7 +5491,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_rename)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_group_address_dpt(
         dpt: str | None,
         group_address_id: int | None = None,
@@ -5523,7 +5523,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_group_address_security(
         mode: str,
         group_address_id: int | None = None,
@@ -5559,7 +5559,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_group_range_security(
         group_range_id: int, mode: Literal["Auto", "On", "Off"]
     ) -> dict[str, Any]:
@@ -5614,7 +5614,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             found.extend(_addresses_below(child))
         return found
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_group_address_central(
         central: bool,
         group_address_id: int | None = None,
@@ -5637,7 +5637,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_group_address(
         group_range_id: int,
         group_address_id: int | None = None,
@@ -5667,7 +5667,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_move)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_group_range(
         group_range_id: int, parent_id: int | None = None
     ) -> dict[str, Any]:
@@ -5696,7 +5696,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_move)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_group_address(
         group_address_id: int | None = None, group_address: str | None = None
     ) -> dict[str, Any]:
@@ -5731,7 +5731,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("pass group_address_ids or group_addresses")
         return list(dict.fromkeys(ids))
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_group_addresses(
         group_range_id: int,
         group_address_ids: list[int] | None = None,
@@ -5763,7 +5763,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if all(r["id"] != group_range_id for r in _group_ranges()):
             raise ToolError(f"no group range with id {group_range_id}")
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_group_addresses(
         group_address_ids: list[int] | None = None,
         group_addresses: list[str] | None = None,
@@ -5787,7 +5787,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove, timeout=_SLOW)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_group_addresses_dpt(
         dpt: str | None,
         group_address_ids: list[int] | None = None,
@@ -5816,7 +5816,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_link_com_object(
         com_object_ref_id: str,
         node_id: int | None = None,
@@ -5886,7 +5886,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_link)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_com_object_sending(
         com_object_ref_id: str,
         node_id: int | None = None,
@@ -5923,7 +5923,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_unlink_com_object(
         assignment_id: int | None = None,
         com_object_ref_id: str | None = None,
@@ -5972,7 +5972,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_unlink)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_unlink_com_objects(
         assignment_ids: list[int] | None = None,
         com_object_ref_ids: list[str] | None = None,
@@ -6027,26 +6027,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- undo / redo / history --------------------------------------------
 
-    @tool("write")
-    def project_undo(expected_project_revision: str | None = None) -> dict[str, Any]:
+    @tool("write", edits_project=True)
+    def project_undo() -> dict[str, Any]:
         """Undo the last undoable project edit. Returns {undone: bool, project_revision}
-        with the revision after the call. Pass project_status's ``project_revision`` as
-        ``expected_project_revision`` to refuse if the project has changed. Steps go back in
+        with the revision after the call. Steps go back in
         order, the newest first (project_jump_to goes back several at once): to take back an older
         one and keep what came after it, set its old values again. Bus programming, address
         assignment, and file replacements are outside project history and are not reverted."""
-        return ctx.run_project_edit(
-            lambda: {"undone": project.undo()}, expected_project_revision
-        )
+        return ctx.run_project_edit(lambda: {"undone": project.undo()})
 
-    @tool("write")
-    def project_redo(expected_project_revision: str | None = None) -> dict[str, Any]:
+    @tool("write", edits_project=True)
+    def project_redo() -> dict[str, Any]:
         """Redo the last undone project edit. Returns {redone: bool, project_revision}
-        with the revision after the call. Pass project_status's ``project_revision`` as
-        ``expected_project_revision`` to refuse if the project has changed."""
-        return ctx.run_project_edit(
-            lambda: {"redone": project.redo()}, expected_project_revision
-        )
+        with the revision after the call."""
+        return ctx.run_project_edit(lambda: {"redone": project.redo()})
 
     @tool("read")
     def project_history(since: str | None = None) -> dict[str, Any]:
@@ -6141,14 +6135,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("write")
-    def project_jump_to(
-        event_id: int, expected_project_revision: str | None = None
-    ) -> dict[str, str]:
+    @tool("write", edits_project=True)
+    def project_jump_to(event_id: int) -> dict[str, str]:
         """Move the project undo/redo cursor to a history entry, passing id from project_history as
         event_id, or 0 to undo every step. This reverts or reapplies project edits; bus changes and
-        file replacements are outside this history. Pass project_status's ``project_revision`` as
-        ``expected_project_revision`` to refuse if the project has changed.
+        file replacements are outside this history.
         Returns {status: "jumped", event_id, project_revision} with event_id as a string
         and the revision after the jump."""
         require_project(ctx)
@@ -6161,4 +6152,4 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             project.jump_to(event_id)
             return {"status": "jumped", "event_id": str(event_id)}
 
-        return ctx.run_project_edit(_jump, expected_project_revision)
+        return ctx.run_project_edit(_jump)

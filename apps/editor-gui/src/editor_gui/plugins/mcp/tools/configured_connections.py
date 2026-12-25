@@ -173,7 +173,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(delete)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def connection_set_project_connection(
         index: int | None = None, name: str | None = None, automatic: bool = False
     ) -> dict[str, Any]:

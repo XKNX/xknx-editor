@@ -18,12 +18,13 @@ from collections.abc import Callable, Generator
 from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar, cast
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Protocol, TypeVar, cast
 
 import anyio
 from fastmcp import Context
 from fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
@@ -205,21 +206,13 @@ class McpContext:
     def run_project_edit(
         self,
         edit: Callable[[], dict[str, Any]],
-        expected_project_revision: str | None,
         *,
         timeout: float = 30.0,
     ) -> dict[str, Any]:
-        """Check the client's revision, edit and read the resulting revision under one lock."""
+        """Edit and read the resulting revision under one lock."""
         project = self.api.project
 
         def _edit() -> dict[str, Any]:
-            if (
-                expected_project_revision is not None
-                and expected_project_revision != project.project_revision
-            ):
-                raise StaleProjectError(
-                    "The project changed since you read it. Read it again, then retry."
-                )
             result = edit()
             return {**result, "project_revision": project.project_revision}
 
@@ -235,8 +228,9 @@ class McpContext:
         return partial data or corrupt state. Use this for every project/catalog access; use plain
         ``run_on_ui`` only for state that does not touch those services."""
         lock = self.api.catalog.io_lock
+        guard = _revision_guard.get()
 
-        def _guarded() -> T:
+        def _guarded() -> tuple[T, str | None]:
             if not lock.acquire(blocking=False):
                 raise ProjectBusyError(
                     "project busy: an import, an open or a longer edit is in progress; retry "
@@ -245,13 +239,48 @@ class McpContext:
             token = raise_on_refusal.set(True)
             origin = history_origin.set("mcp")
             try:
-                return fn()
+                if guard is not None:
+                    guard.check(self.api.project.project_revision)
+                result = fn()
+                return (
+                    result,
+                    self.api.project.project_revision if guard is not None else None,
+                )
             finally:
                 history_origin.reset(origin)
                 raise_on_refusal.reset(token)
                 lock.release()
 
-        return self.run_on_ui(_guarded, timeout=timeout)
+        # Keep the revision from inside the lock. Other clients can edit before we resume.
+        result, revision = self.run_on_ui(_guarded, timeout=timeout)
+        if guard is not None and revision is not None:
+            guard.expected = revision
+        return result
+
+    def on_script_finished(self) -> Callable[[Any], None] | None:
+        """A button script may make its changes on later UI frames, after the press."""
+        guard = _revision_guard.get()
+        if guard is None:
+            return None
+
+        def finished(_future: Any) -> None:
+            guard.completed = self.api.project.project_revision
+
+        return finished
+
+    def guard_completion[**P, R](self, fn: Callable[P, R]) -> Callable[P, R]:
+        """Check again when the queue applies the result on a later UI frame."""
+        guard = _revision_guard.get()
+        if guard is None:
+            return fn
+
+        def apply(*args: P.args, **kwargs: P.kwargs) -> R:
+            guard.check(self.api.project.project_revision)
+            result = fn(*args, **kwargs)
+            guard.completed = self.api.project.project_revision
+            return result
+
+        return apply
 
 
 def change_project(
@@ -294,10 +323,15 @@ def _with_operation_id(result: Any) -> Any:
 
 
 class ToolDecorator(Protocol):
-    """``@tool(kind, open_world=..., queued=...)``: see :func:`make_tool`."""
+    """``@tool(kind, open_world=..., queued=..., edits_project=...)``: see :func:`make_tool`."""
 
     def __call__(
-        self, kind: ToolKind, *, open_world: bool = False, queued: bool = False
+        self,
+        kind: ToolKind,
+        *,
+        open_world: bool = False,
+        queued: bool = False,
+        edits_project: bool = False,
     ) -> Callable[[Callable[..., T]], Callable[..., T]]: ...
 
 
@@ -311,9 +345,40 @@ def tool_annotations(kind: ToolKind, *, open_world: bool = False) -> ToolAnnotat
     )
 
 
+@dataclass
+class _RevisionGuard:
+    expected: str
+    # A queue entry may finish before the caller resumes after enqueueing it.
+    completed: str | None = None
+
+    def check(self, current: str) -> None:
+        if (self.completed or self.expected) != current:
+            raise StaleProjectError(
+                "The project changed since you read it. Read it again, then retry."
+            )
+        self.completed = None
+
+
+_revision_guard: ContextVar[_RevisionGuard | None] = ContextVar(
+    "revision_guard", default=None
+)
+_revision_parameter = inspect.Parameter(
+    "expected_project_revision",
+    inspect.Parameter.KEYWORD_ONLY,
+    default=None,
+    annotation=Annotated[
+        str | None,
+        Field(
+            description="Refuse the edit if the project_revision from project_status has changed."
+        ),
+    ],
+)
+
+
 def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
     """Return ``tool``: ``@tool(kind)`` registers a function as an MCP tool with uniform error
     translation, its annotations telling the client what it does (see :data:`ToolKind`).
+    ``edits_project`` adds the optional expected_project_revision check to open-project edits.
     ``queued`` for a tool that starts an operation in the editor's operations queue: its result (a
     dict) gets the ``operation_id``, and its description says so.
 
@@ -322,7 +387,11 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
     """
 
     def tool(
-        kind: ToolKind, *, open_world: bool = False, queued: bool = False
+        kind: ToolKind,
+        *,
+        open_world: bool = False,
+        queued: bool = False,
+        edits_project: bool = False,
     ) -> Callable[[Callable[..., T]], Callable[..., T]]:
         # A bare ``@tool`` would pass the function as the kind and register nothing.
         if kind not in ("read", "write", "destructive"):
@@ -332,11 +401,24 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
         annotations = tool_annotations(kind, open_world=open_world)
 
         def decorator(fn: Callable[..., T]) -> Callable[..., T]:
+            signature = inspect.signature(fn)
+            assert _revision_parameter.name not in signature.parameters, (
+                f"{fn.__name__}: expected_project_revision is provided by edits_project=True"
+            )
+
             @functools.wraps(fn)
             def wrapper(*args: Any, **kwargs: Any) -> T:
                 # Log every tool call so the GUI log shows what the LLM is doing (secrets redacted).
                 logged = _redact_args(fn.__name__, kwargs)
                 ctx.log.info("tool call", tool=fn.__name__, args=logged)
+                # A tool may delegate to another decorated tool (e.g. importing an MDT symbol).
+                revision = None
+                if (
+                    edits_project
+                    and (expected := kwargs.pop(_revision_parameter.name, None))
+                    is not None
+                ):
+                    revision = _revision_guard.set(_RevisionGuard(expected))
                 token = _started_operation.set(None)
                 try:
                     result = fn(*args, **kwargs)
@@ -353,6 +435,18 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
                     raise ToolError(f"{type(exc).__name__}: {exc}") from exc
                 finally:
                     _started_operation.reset(token)
+                    if revision is not None:
+                        _revision_guard.reset(revision)
+
+            if edits_project:
+                # FastMCP inspects the signature and Pydantic also looks up each type by name.
+                wrapper.__annotations__ = {
+                    **fn.__annotations__,
+                    _revision_parameter.name: _revision_parameter.annotation,
+                }
+                wrapper.__dict__["__signature__"] = signature.replace(
+                    parameters=[*signature.parameters.values(), _revision_parameter]
+                )
 
             if queued:
                 wrapper.__doc__ = inspect.cleandoc(fn.__doc__ or "") + _OPERATION_ID_DOC

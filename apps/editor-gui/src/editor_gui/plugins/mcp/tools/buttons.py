@@ -139,7 +139,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("destructive", open_world=True, queued=True)
+    @tool("destructive", open_world=True, queued=True, edits_project=True)
     def project_press_button(
         button_id: str,
         node_id: int | None = None,
@@ -151,11 +151,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         one. ``button_id`` is the ``id`` of a "button" node of project_parameter_tree (search finds
         buttons by their text); only a button the parameter view shows now can be pressed.
 
-        The button runs the handler script of the device's application. Handlers read and write
-        the device's parameters; online ones (``online`` "ConnectionOriented"/"ConnectionLess" in
-        the tree) also talk to the device on the bus, e.g. read calibration data, start a
-        measurement or enrollment on the device, or erase data in it, so press one only when the
-        user wants what its text says.
+        The revision check applies when pressing the button. A queued script can still run
+        after further edits. The button runs the handler script of the device's application.
+        Handlers read and write the device's parameters. Online handlers (``online`` is
+        "ConnectionOriented" or "ConnectionLess" in the tree) also talk to the device
+        on the bus, e.g. read calibration data, start a measurement or enrollment on the
+        device, or erase data in it, so press one only when the user wants what its text says.
         - Offline handler (``online`` null): it runs right away while the editor waits, as one
           undo step ("Button … executed."); one that fails stores nothing.
         - Online handler: it is queued as a "Parameter Script" operation in the Operations panel
@@ -182,6 +183,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_operations lists it. A handler may show or hide parameters: re-read the tree
         (its ``tree_token`` may change)."""
         wait = max(0.0, wait)
+
+        finished = ctx.on_script_finished()
 
         def _press() -> tuple[Device, UiButton, Future[ButtonOutcome] | QueueItem]:
             from editor_gui.plugins.project.program_queue import ORIGIN_MCP
@@ -214,6 +217,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     "another button's handler is running; retry once it has ended"
                 )
+            if finished is not None:
+                ended = pressed if isinstance(pressed, Future) else pressed.ended
+                if ended is not None:
+                    ended.add_done_callback(finished)
             return device, button, pressed
 
         device, button, pressed = ctx.run_locked(_press)

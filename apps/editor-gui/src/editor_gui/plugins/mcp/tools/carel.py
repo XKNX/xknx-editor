@@ -287,7 +287,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_carel_import(
         path: str,
         crosstable: int | None = None,
@@ -335,7 +335,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         except CarelConfirmation as question:
             raise ToolError(confirmation_message(question)) from question
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_carel_add(
         variable: int, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -344,7 +344,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         variable's access. One undo step. Returns {number} (the group object's number)."""
         return change("add", node_id, device_address, variable=variable)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_carel_delete(
         number: int,
         confirm: bool = False,
@@ -356,7 +356,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         datapoint with links fails asking for confirm: true. One undo step. Returns {}."""
         return change("delete", node_id, device_address, number=number, confirm=confirm)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_carel_set_knx_type(
         number: int,
         datapoint_type: str,
@@ -380,7 +380,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             confirm=confirm,
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_carel_set(
         number: int,
         field: str,
@@ -400,7 +400,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "set", node_id, device_address, number=number, field=field, value=value
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_carel_set_general(
         setting: str,
         value: int,
@@ -416,7 +416,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "set_general", node_id, device_address, setting=setting, value=value
         )
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_carel_set_table(
         table: int,
         name: str | None = None,
@@ -431,7 +431,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "set_table", node_id, device_address, table=table, name=name, count=count
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_carel_set_entry(
         table: int,
         entry: int,

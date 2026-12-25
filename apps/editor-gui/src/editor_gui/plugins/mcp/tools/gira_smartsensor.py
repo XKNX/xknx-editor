@@ -66,7 +66,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         except (ValueError, OSError) as exc:
             raise ToolError(str(exc)) from exc
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_gira_smartsensor_edit(
         edits: list[dict[str, Any]],
         node_id: int | None = None,
@@ -168,7 +168,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         except (ValueError, OSError) as exc:
             raise ToolError(str(exc)) from exc
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_gira_smartsensor_import(
         path: str,
         node_id: int | None = None,

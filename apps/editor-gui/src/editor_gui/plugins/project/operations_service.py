@@ -476,7 +476,10 @@ class OperationsService:
                 target = self._api.project.prepare_mdt_symbol_read(node_id)
                 start = conn.read_mdt_symbols
                 finish = functools.partial(
-                    self._api.project.apply_mdt_symbol_read, target
+                    options.get(
+                        "apply_symbols", self._api.project.apply_mdt_symbol_read
+                    ),
+                    target,
                 )
             case "mdt_symbols":
                 start = functools.partial(

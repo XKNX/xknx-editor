@@ -234,7 +234,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         return ctx.run_locked(lambda: project.apply_mdt_firmware_read(target, info))
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_mdt_firmware_catalog(path: str) -> dict[str, Any]:
         """Import public firmware metadata and blacklist from an MDT .etsapp or Firmware.zip.
         Path is on the editor host. One undo step, shared by all MDT devices in this
@@ -262,7 +262,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write", open_world=True, queued=True)
+    @tool("write", open_world=True, queued=True, edits_project=True)
     def project_read_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -292,6 +292,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         require_project(ctx)
 
+        # The queue applies the symbols on a later UI frame, after the bus read.
+        apply_symbols = ctx.guard_completion(project.apply_mdt_symbol_read)
+
         def start() -> tuple[Any, Any, Any]:
             device = require_device(project, node_id, device_address)
             target = project.prepare_mdt_symbol_read(device.node_id)
@@ -299,7 +302,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return (
                     target,
                     ctx.api.queue_action(
-                        device.node_id, "read_mdt_symbols", origin=ORIGIN_MCP
+                        device.node_id,
+                        "read_mdt_symbols",
+                        origin=ORIGIN_MCP,
+                        apply_symbols=apply_symbols,
                     ),
                     None,
                 )
@@ -415,7 +421,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise not_started(service, "the symbol operation")
         return await_operation(service, future, seconds, "the symbol operation")
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_load_mdt_default_symbols(
         new_library: bool = False,
         node_id: int | None = None,
@@ -436,7 +442,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_mdt_default_library(
         path: str,
         node_id: int | None = None,
@@ -463,7 +469,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_mdt_symbol_library(
         path: str,
         invert: bool = False,
@@ -506,7 +512,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         write_file(path, data)
         return {"path": path, "bytes": len(data)}
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_mdt_visucontrol(
         path: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -579,7 +585,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_mdt_layout(
         page_number: int,
         name: str,
@@ -602,7 +608,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_mdt_symbol(
         slot: int,
         grayscale_hex: str | None = None,
@@ -622,7 +628,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_restore_mdt_symbol(
         slot: int, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -639,7 +645,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(restore)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_mdt_symbol_library(
         new_library: bool, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -655,7 +661,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_mdt_symbol(
         path: str,
         slot: int,
@@ -758,7 +764,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 require_device(project, nid)
         return kind, ids
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_extended_copy(
         node_ids: list[int] | None = None,
         device_addresses: list[str] | None = None,
@@ -1005,7 +1011,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_replace_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -1069,7 +1075,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_replace, timeout=300.0)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_shift_individual_addresses(
         offset: int,
         node_ids: list[int] | None = None,
@@ -1097,7 +1103,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_shift)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_shift_group_addresses(
         offset: int,
         group_address_ids: list[int] | None = None,
@@ -1211,7 +1217,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "group_addresses": _entries(outcome.result.group_addresses),
         }
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_group_addresses_for_com_objects(
         com_object_ref_ids: list[str] | None = None,
         node_id: int | None = None,
@@ -1277,7 +1283,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_create, timeout=300.0)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_link_com_objects(pairs: list[dict[str, Any]]) -> dict[str, Any]:
         """The Mass Linker's object-to-object links: for each pair create a group address and
         link both group objects to it, the source sending and the target receiving. Each pair is
@@ -1695,7 +1701,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(f"no plugin parameter section {section_name!r}")
         return found
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_plugin_parameter(
         ref_id: str,
         value: str,
@@ -1797,7 +1803,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(run)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_setup_plugin(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -1816,7 +1822,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(run)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_stored_plugin_config(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -1836,7 +1842,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(run)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_plugin_config(
         config_json: str, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -1961,7 +1967,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(run)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_setup_triton_display(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -2016,7 +2022,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_setup)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_import_triton_prj(path: str) -> dict[str, Any]:
         """Import a Busch-Jaeger LVS 2 ".prj" project file onto the matching project devices.
 
@@ -2071,7 +2077,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_export)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_add_plugin_item(
         section: str,
         name: str = "",
@@ -2111,7 +2117,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_add)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_plugin_item(
         section: str,
         item_id: str,

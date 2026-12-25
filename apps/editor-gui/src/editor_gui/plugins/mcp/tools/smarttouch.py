@@ -309,7 +309,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_add(
         kind: ItemKind,
         node_id: int | None = None,
@@ -346,7 +346,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ),
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_rename(
         item_id: int,
         name: str,
@@ -364,7 +364,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             item_id,
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_move(
         item_id: int,
         index: int,
@@ -386,7 +386,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             item_id,
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_move_control(
         control_id: int,
         position: int,
@@ -404,7 +404,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             control_id,
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_resize_control(
         control_id: int,
         columns: int,
@@ -425,7 +425,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             control_id,
         )
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_smarttouch_set_mounting(
         vertical: bool,
         node_id: int | None = None,
@@ -443,7 +443,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             lambda node: project.smarttouch_set_mounting(node, vertical),
         )
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_smarttouch_delete(
         item_id: int,
         node_id: int | None = None,
@@ -463,7 +463,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             item_id,
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_set_alarms_enabled(
         enabled: bool,
         node_id: int | None = None,
@@ -526,7 +526,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_set_parameter(
         ref_id: str,
         value: str,
@@ -575,7 +575,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         write_file(path, data)
         return {"path": path, "bytes": len(data)}
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_smarttouch_import_project(
         path: str,
         assignments: bool = False,
@@ -627,7 +627,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         write_file(target, data)
         return {"path": str(target), "bytes": len(data), "file_name": name}
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_smarttouch_clear_all(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -645,7 +645,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         del result["removed_links"]
         return result
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_repair(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -663,7 +663,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_copy(
         item_id: int,
         target_id: int,
@@ -688,7 +688,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             lambda node: project.smarttouch_paste(node, item_id, target_id, position),
         )
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_smarttouch_cut(
         item_id: int,
         target_id: int,
@@ -710,7 +710,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ),
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_add_favourite(
         control_id: int,
         name: str | None = None,
@@ -728,7 +728,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             lambda node: project.smarttouch_add_favourite(node, control_id, name),
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_rename_favourite(
         index: int,
         name: str,
@@ -745,7 +745,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             index,
         )
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_smarttouch_delete_favourite(
         index: int, node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -759,7 +759,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             index,
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_place_favourite(
         index: int,
         page_id: int,
@@ -793,7 +793,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             lambda: {"structure": project.smarttouch_building_structure()}
         )
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_smarttouch_import_building(
         space_ids: list[int] | None = None,
         node_id: int | None = None,

@@ -299,7 +299,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_comment(
         kind: CommentKind,
         element_id: int = 0,
@@ -419,7 +419,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_read)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_status(
         status: Status,
         kind: StatusKind,
@@ -501,7 +501,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         return ctx.run_locked(_backbone_dict)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_backbone(
         medium: BackboneMedium | None = None,
         latency_ms: Latency | None = None,
@@ -567,7 +567,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_description(
         kind: DescriptionKind, element_id: int, description: str
     ) -> dict[str, Any]:
@@ -583,7 +583,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_number(
         kind: NumberKind, element_id: int, number: Name
     ) -> dict[str, Any]:
@@ -618,7 +618,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_com_object_acknowledgement(
         com_object_ref_id: str,
         enabled: bool,
@@ -649,7 +649,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_com_object_properties(
         com_object_ref_id: str,
         node_id: int | None = None,
@@ -709,7 +709,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_com_objects_priority(
         com_object_ref_ids: list[str],
         priority: Priority | Literal[""],
@@ -737,7 +737,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_name(name: ProjectName) -> dict[str, Any]:
         """Rename the open project (an empty name keeps the current one). Undoable with
         project_undo. Returns {name}."""
@@ -750,7 +750,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_code_page(code_page: str | None = None) -> dict[str, Any]:
         """Set the open project's codepage: the language its texts are entered in. Applications
         that ask for it encode their text parameters with it. ``code_page`` is one of

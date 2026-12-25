@@ -548,7 +548,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ctx.run_locked(recover.poll, timeout=_SLOW)
         return state()
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def recover_add_to_project() -> dict[str, Any]:
         """Add every selected device read back and not yet added to the open project (Add to
         Open Project), trying again the ones an earlier add could not add; each device is one
@@ -631,7 +631,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         snapshot: dict[str, Any] = json.loads(ctx.run_on_ui(recover.snapshot_text))
         return snapshot
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def recover_import_snapshot(path: str) -> dict[str, Any]:
         """Take the devices of a snapshot file (as recover_snapshot returns it, or the window's
         Export Snapshot… writes it) as read back (Import Snapshot…): each is matched against the

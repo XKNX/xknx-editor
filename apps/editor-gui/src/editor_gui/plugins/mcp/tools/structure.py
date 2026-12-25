@@ -282,7 +282,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- devices --------------------------------------------------------------
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_device(
         node_id: int | None = None, device_address: str | None = None
     ) -> dict[str, Any]:
@@ -316,7 +316,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_copy_device(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -384,7 +384,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_copy)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_copy_device_configuration(
         source_node_id: int | None = None,
         source_device_address: str | None = None,
@@ -475,7 +475,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_paste)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_paste_special(
         kind: PasteKind,
         target_kind: TargetKind,
@@ -589,7 +589,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- building functions ---------------------------------------------------
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_function(
         space_id: int,
         name: Name = "",
@@ -648,7 +648,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return function
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_function(function_id: int) -> dict[str, Any]:
         """Remove a building function (id from project_spaces). Undoable with project_undo.
         Returns {status: "removed", function_id}."""
@@ -661,7 +661,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_remove)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_move_function(function_id: int, space_id: int) -> dict[str, Any]:
         """Move a building function (id from project_spaces) into another space (a space's
         ``id``), as its "Move to" does; it comes after the space's functions and keeps its group
@@ -677,7 +677,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_move)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_set_function_type(
         function_id: int, function_type: FunctionType
     ) -> dict[str, Any]:
@@ -693,7 +693,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_set)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_add_function_group_address(
         function_id: int,
         group_address_id: int | None = None,
@@ -732,7 +732,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_add)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_function_group_address(link_id: int) -> dict[str, Any]:
         """Remove a group address from a building function: link_id is the ``id`` of the entry
         in the function's group_addresses (project_spaces) or a returned link_id. Undoable with
@@ -846,7 +846,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return _with_suggestions(_suggest)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_accept_suggested_functions(
         suggestions: list[AcceptedSuggestion],
     ) -> dict[str, Any]:
@@ -1047,7 +1047,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_preview)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_apply_function_preview(preview_id: str) -> dict[str, Any]:
         """Make the building function exactly as project_preview_function showed it: its new group
         addresses, the links and the function, all in one undo step (project_undo) or nothing.
@@ -1102,7 +1102,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- group ranges ---------------------------------------------------------
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_create_group_range(
         name: Name = "",
         parent_id: int | None = None,
@@ -1261,7 +1261,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_create)
 
-    @tool("write")
+    @tool("write", edits_project=True)
     def project_add_group_addresses(
         group_range_id: int,
         count: int = 1,
@@ -1354,7 +1354,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_add)
 
-    @tool("destructive")
+    @tool("destructive", edits_project=True)
     def project_remove_group_range(group_range_id: int) -> dict[str, Any]:
         """Remove a group address folder (main or middle group) with everything in it: its middle
         groups, their group addresses and the links of those. Undoable with project_undo.

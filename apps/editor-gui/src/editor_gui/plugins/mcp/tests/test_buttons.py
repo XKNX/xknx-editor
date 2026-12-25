@@ -87,7 +87,11 @@ async def test_an_offline_button_runs_as_one_undo_step(tmp_path: Path) -> None:
             "individual_address"
         ]
         result = await _data(
-            client, "project_press_button", button_id=RUN, device_address=address
+            client,
+            "project_press_button",
+            button_id=RUN,
+            device_address=address,
+            expected_project_revision=ctx.api.project.project_revision,
         )
     assert result["state"] == "finished"
     assert (result["text"], result["online"], result["error"]) == ("Run", None, None)
@@ -267,3 +271,32 @@ async def test_a_handler_slower_than_the_first_wait_finishes(
             client, "project_press_button", button_id=RUN, node_id=node_id, wait=10
         )
     assert result["state"] == "finished"
+
+
+async def test_guarded_button_reads_changes_made_after_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx, operations, node_id = _setup(tmp_path)
+    project = ctx.api.project
+    project.set_device_commissioning(node_id, individual_address_loaded=True)
+    monkeypatch.setattr(ctx.api.connection, "can_reach_bus", lambda: True)
+    running: Future[Any] = Future()
+    _queue(operations, lambda _item: running)
+
+    def run_on_ui(fn: Callable[[], Any], *, timeout: float) -> Any:
+        result = fn()
+        if operations.program_queue.active:
+            project.set_project_name("Script edit")
+            running.set_result(None)
+        return result
+
+    ctx.run_on_ui = run_on_ui
+    async with Client(build_server(ctx)) as client:
+        result = await _data(
+            client,
+            "project_press_button",
+            button_id=ONLINE,
+            node_id=node_id,
+            expected_project_revision=project.project_revision,
+        )
+        assert result["state"] == "finished"

@@ -89,3 +89,34 @@ def test_a_tool_without_a_kind_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(TypeError, match="tool kind"):
         tool(unclassified)  # type: ignore[arg-type]
+
+
+def test_revision_argument_is_reserved_for_registration(tmp_path: Path) -> None:
+    tool = make_tool(FastMCP("test"), _build_ctx(tmp_path))
+
+    def edit(expected_project_revision: str | None = None) -> None:
+        """A tool declaring its own revision parameter."""
+
+    with pytest.raises(AssertionError, match="expected_project_revision"):
+        tool("write", edits_project=True)(edit)
+
+
+async def test_guarded_tool_reads_its_own_edit(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "p.xknx")
+    mcp = FastMCP("test")
+    tool = make_tool(mcp, ctx)
+
+    @tool("write", edits_project=True)
+    def edit_and_read() -> str:
+        """Rename the project and return its revision."""
+        ctx.run_locked(lambda: project.set_project_name("Renamed"))
+        return ctx.run_locked(lambda: project.project_revision)
+
+    async with Client(mcp) as client:
+        before = project.project_revision
+        result = await client.call_tool(
+            edit_and_read.__name__, {"expected_project_revision": before}
+        )
+        assert result.data == project.project_revision != before

@@ -577,6 +577,53 @@ async def test_symbol_read_refused_at_completion_fails_mcp_and_operations(
         started[node].cancel()
 
 
+@pytest.mark.parametrize("stale", [False, True])
+async def test_symbol_read_checks_revision_again_before_applying(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stale: bool
+) -> None:
+    from editor_gui.plugins.mcp.tools import connection
+    from editor_gui.programming_mdt import SymbolReadTarget
+
+    ctx, mcp, plugin, started = _setup(tmp_path)
+    project = ctx.api.project
+    monkeypatch.setattr(
+        project,
+        "prepare_mdt_symbol_read",
+        lambda node: SymbolReadTarget(0, node, "1.1.5", "M-0083_A-008A-11-1234", ()),
+    )
+
+    def apply(target: SymbolReadTarget, symbols: dict[int, bytes]) -> int:
+        project.set_project_name("Symbols applied")
+        return len(symbols)
+
+    monkeypatch.setattr(project, "apply_mdt_symbol_read", apply)
+    monkeypatch.setattr(project, "mdt_symbols", lambda node: {"symbols": []})
+    async with Client(mcp) as client:
+        (node,) = await _devices(client, tmp_path, "1.1.5")
+
+        def complete(ended: Future[QueueItem], *_args: Any) -> QueueItem:
+            if stale:
+                project.set_project_name("GUI edit")
+            started[node].set_result({0: bytes(516)})
+            return ended.result(timeout=0)
+
+        monkeypatch.setattr(connection, "_await_result", complete)
+        before = project.project_revision
+        args = {"node_id": node, "expected_project_revision": before}
+        if stale:
+            with pytest.raises(
+                ToolError, match="The project changed since you read it"
+            ):
+                await client.call_tool("project_read_mdt_symbols", args)
+            assert plugin.program_queue.history[0].state is OperationState.FAILED
+        else:
+            view = await _data(client, "project_read_mdt_symbols", **args)
+            assert view["symbols"] == []
+            assert view["operation_id"] == plugin.program_queue.history[0].operation_id
+            assert plugin.program_queue.history[0].state is OperationState.FINISHED
+            assert project.project_revision != before
+
+
 async def test_feedback_links_report_a_failed_operation(tmp_path: Path) -> None:
     from urllib.parse import parse_qs, urlsplit
 
