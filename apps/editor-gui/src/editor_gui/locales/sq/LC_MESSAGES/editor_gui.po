@@ -403,6 +403,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} pajisje u importua pa një pjesë të të dhënave të saj, që nuk mund të lexohej ({devices}). Kontrollojeni para se ta programoni."
 msgstr[1] "{count} pajisje u importuan pa një pjesë të të dhënave të tyre, që nuk mund të lexohej ({devices}). Kontrollojini para se t'i programoni."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} pajisje nuk mund të ndryshohet, sepse të dhënat e produktit të saj nuk mund të lexoheshin: {products}. Merreni produktin nga katalogu online ose ngarkoni skedarin e tij .knxprod. Pastaj pajisja është e plotë."
+msgstr[1] "{count} pajisje nuk mund të ndryshohen, sepse të dhënat e produkteve të tyre nuk mund të lexoheshin: {products}. Merrini produktet nga katalogu online ose ngarkoni skedarët e tyre .knxprod. Pastaj pajisjet janë të plota."
+
 msgid "For example: {examples}"
 msgstr "Për shembull: {examples}"
 

@@ -497,6 +497,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} Gerät wurde ohne einen Teil seiner Daten importiert, der nicht gelesen werden konnte ({devices}). Prüfen Sie es, bevor Sie es programmieren."
 msgstr[1] "{count} Geräte wurden ohne einen Teil ihrer Daten importiert, der nicht gelesen werden konnte ({devices}). Prüfen Sie sie, bevor Sie sie programmieren."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} Gerät lässt sich nicht bearbeiten, da die Daten seines Produkts nicht gelesen werden konnten: {products}. Holen Sie das Produkt aus dem Online-Katalog oder laden Sie seine .knxprod-Datei. Dann ist das Gerät vollständig."
+msgstr[1] "{count} Geräte lassen sich nicht bearbeiten, da die Daten ihrer Produkte nicht gelesen werden konnten: {products}. Holen Sie die Produkte aus dem Online-Katalog oder laden Sie ihre .knxprod-Dateien. Dann sind die Geräte vollständig."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "{count} Gerät(e) hatten in der Originaldatei keinen Platz und wurden weggelassen."
 

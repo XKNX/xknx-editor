@@ -1966,10 +1966,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the editor reads, given in ``detail``; devices whose products are not in the catalog
         cannot be edited), "skipped_installations" (``detail`` lists their files),
         "skipped_devices" (devices that are not in the project) and "incomplete_devices" (devices
-        without some of their data); for both ``detail`` lists all of them. project_info returns
-        the same list later. When the import fails, the open project and the file at ``dest`` stay
-        as they were; ``dest`` cannot be the ``source`` file itself. While an import runs, also one
-        started in the window, other calls fail with "project busy" and change nothing."""
+        without some of their data); for both ``detail`` lists all of them. With
+        "unreadable_products" the devices are there, but have no parameters and group objects, as
+        the data of their products could not be read (``detail`` lists each product with its
+        devices): import the product into the catalog, and they are complete. project_info returns
+        the same list later, also once a product was imported. When the import fails, the open
+        project and the file at ``dest`` stay as they were; ``dest`` cannot be the ``source`` file
+        itself. While an import runs, also one started in the window, other calls fail with
+        "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
 
         def _import() -> None:

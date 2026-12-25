@@ -9,6 +9,11 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.tests.test_import_unreadable_product import (
+    broken,
+    exported_project,
+    product_file,
+)
 from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
 from xknxeditor.proj import export_knxproj
 from xknxeditor.proj.core.import_notes import NEWEST_SCHEMA
@@ -96,3 +101,42 @@ def test_a_device_is_there_once_its_product_is_in_the_catalog(tmp_path: Path) ->
         assert len(project.devices) == 1
     finally:
         project.close()
+
+
+async def test_a_product_that_cannot_be_read_is_named_until_it_is_imported(
+    tmp_path: Path,
+) -> None:
+    source = broken(exported_project(tmp_path), tmp_path / "p.knxproj", 2)
+    folder = tmp_path / "other"
+    folder.mkdir()
+    ctx = _build_ctx(folder)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(folder / "p.xknx"),
+            )
+            (note,) = result["import_notes"]
+            assert (note["code"], note["count"], note["detail"]) == (
+                "unreadable_products",
+                2,
+                "Dimmer ORDER-2 (1.1.2 Hall, 1.1.3 Kitchen)",
+            )
+            assert note["detail"] in note["message"]
+            assert "online catalog" in note["message"]
+            info = await _data(client, "project_info")
+            assert info["import_notes"] == [note]
+
+            assert len(ctx.api.project.unloaded_devices) == 2
+            # What the note tells the user to do.
+            await _data(
+                client,
+                "catalog_import_product",
+                path=str(product_file(tmp_path / "dimmer.knxprod", 2)),
+            )
+            assert ctx.api.project.unloaded_devices == []
+            assert len(ctx.api.project.devices) == 4
+    finally:
+        ctx.api.project.close()

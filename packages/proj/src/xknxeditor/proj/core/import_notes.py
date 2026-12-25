@@ -36,6 +36,9 @@ SKIPPED_INSTALLATIONS = "skipped_installations"
 SKIPPED_DEVICES = "skipped_devices"
 # Devices imported without some of their data, as it could not be read; ``detail`` lists them.
 INCOMPLETE_DEVICES = "incomplete_devices"
+# Devices without parameters and group objects, as the product data of the archive for them could not
+# be read; ``detail`` lists each product with its devices.
+UNREADABLE_PRODUCTS = "unreadable_products"
 
 # The losses that leave out parts of the project a user works with, not only details.
 MISSING_DATA = frozenset(
@@ -45,6 +48,7 @@ MISSING_DATA = frozenset(
         SKIPPED_INSTALLATIONS,
         SKIPPED_DEVICES,
         INCOMPLETE_DEVICES,
+        UNREADABLE_PRODUCTS,
     }
 )
 

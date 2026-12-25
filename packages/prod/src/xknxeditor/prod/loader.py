@@ -14,7 +14,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from xknxeditor.namespaces import parse_progress
+from xknxeditor.namespaces import detect_version, parse_progress
 
 from .application import (
     Application,
@@ -26,7 +26,7 @@ from .application import (
 )
 from .archive import Archive
 from .catalog import parse_catalog_xml
-from .errors import check_cancelled
+from .errors import ImportCancelled, check_cancelled
 from .hardware import parse_hardware_xml
 from .master import parse_master_xml
 from .parse_cache import CacheReference, PreparedApplications, fill_cache
@@ -131,6 +131,27 @@ def _add_applications(
         )
 
 
+def _is_unreadable(error: BaseException | None) -> bool:
+    """Whether ``error`` comes from the application XML that was read: not from a cancelled import,
+    too little memory, or the disk, which say nothing about the XML."""
+    while error is not None:
+        if isinstance(error, (ImportCancelled, MemoryError, OSError)):
+            return False
+        error = error.__cause__ or error.__context__
+    return True
+
+
+def _can_be_opened(read: Callable[[], bytes]) -> bool:
+    """Whether :func:`fill_cache` can look at the application XML ``read`` returns."""
+    try:
+        detect_version(read())
+    except Exception as exc:
+        if not _is_unreadable(exc):
+            raise
+        return False
+    return True
+
+
 def _application_members(
     archive: Archive,
 ) -> tuple[dict[_Member, int], dict[_Member, Callable[[], bytes]]]:
@@ -195,6 +216,7 @@ def load(
     parsed_share: Callable[[float], None] | None = None,
     cached_members: dict[tuple[str, str], CacheReference] | None = None,
     parsed: ParsedMembers | None = None,
+    unreadable: Callable[[str, Exception], None] | None = None,
 ) -> Registry:
     """Load a .knxprod (path or bytes) into one queryable `Registry`; ids are globally unique.
 
@@ -212,6 +234,9 @@ def load(
     ``parsed_share`` the share (0 to 1) of their XML parsed, while it is parsed.
     If given, ``cached_members`` receives each XML cache reference by manufacturer id and member id.
     ``parsed`` is what :func:`parse_ahead` parsed of the same archive into the same cache.
+    An application XML that cannot be read ends the load with its error. With ``unreadable`` it is
+    left out instead, and ``unreadable`` hears its id and the error; a cancelled load, too little
+    memory and errors of the disk still end it.
     """
     with Archive(source, require_catalog=require_catalog) as archive:
         registry = Registry(master=parse_master_xml(archive.get_master_xml()))
@@ -234,8 +259,10 @@ def load(
             if progress is not None:
                 progress(ahead + done, total)
 
-        prepared = (
-            fill_cache(
+        def prepare() -> PreparedApplications:
+            if cache_dir is None:
+                return PreparedApplications()
+            return fill_cache(
                 [(sizes[member], read) for member, read in left.items()],
                 cache_dir,
                 cancel=cancel,
@@ -244,9 +271,16 @@ def load(
                 if parsed_share is not None
                 else None,
             )
-            if cache_dir is not None
-            else PreparedApplications()
-        )
+
+        try:
+            prepared = prepare()
+        except Exception as exc:
+            if unreadable is None or not _is_unreadable(exc):
+                raise
+            # One that cannot even be opened: the others are prepared without it. It fails again
+            # below, where it is left out.
+            left = {m: read for m, read in left.items() if _can_be_opened(read)}
+            prepared = prepare()
         worker_members |= _parsed_by_workers(left, prepared)
         done = len(worker_members)
         added = sum(sizes[member] for member in worker_members)
@@ -279,26 +313,31 @@ def load(
                     if by_worker is None
                     else nullcontext()
                 )
-                with progress_context:
-                    _add_applications(
-                        registry,
-                        partial(prepared.read, read),
-                        prepared.references.get(read)
-                        if by_worker is None
-                        else by_worker[0],
-                        member,
-                        cache_dir,
-                        partial(
-                            _reload_program,
-                            source,
-                            require_catalog,
-                            manufacturer_id,
-                            app_id,
+                try:
+                    with progress_context:
+                        _add_applications(
+                            registry,
+                            partial(prepared.read, read),
+                            prepared.references.get(read)
+                            if by_worker is None
+                            else by_worker[0],
+                            member,
                             cache_dir,
-                        ),
-                        cached_members,
-                        None if by_worker is None else by_worker[1],
-                    )
+                            partial(
+                                _reload_program,
+                                source,
+                                require_catalog,
+                                manufacturer_id,
+                                app_id,
+                                cache_dir,
+                            ),
+                            cached_members,
+                            None if by_worker is None else by_worker[1],
+                        )
+                except Exception as exc:
+                    if unreadable is None or not _is_unreadable(exc):
+                        raise
+                    unreadable(app_id, exc)
                 if by_worker is None:
                     added += sizes[member]
                     share(added)

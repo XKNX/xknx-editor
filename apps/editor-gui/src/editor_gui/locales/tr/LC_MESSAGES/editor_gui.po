@@ -403,6 +403,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} cihaz, okunamayan bazı verileri olmadan içe aktarıldı ({devices}). Programlamadan önce kontrol edin."
 msgstr[1] "{count} cihaz, okunamayan bazı verileri olmadan içe aktarıldı ({devices}). Programlamadan önce kontrol edin."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} cihaz düzenlenemiyor, çünkü ürününün verileri okunamadı: {products}. Ürünü çevrimiçi katalogdan alın veya .knxprod dosyasını yükleyin. Ardından cihaz eksiksiz olur."
+msgstr[1] "{count} cihaz düzenlenemiyor, çünkü ürünlerinin verileri okunamadı: {products}. Ürünleri çevrimiçi katalogdan alın veya .knxprod dosyalarını yükleyin. Ardından cihazlar eksiksiz olur."
+
 msgid "For example: {examples}"
 msgstr "Örneğin: {examples}"
 

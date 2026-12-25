@@ -433,6 +433,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} tæki var flutt inn án hluta af gögnum sínum, sem ekki var hægt að lesa ({devices}). Athugaðu það áður en þú forritar það."
 msgstr[1] "{count} tæki voru flutt inn án hluta af gögnum sínum, sem ekki var hægt að lesa ({devices}). Athugaðu þau áður en þú forritar þau."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "Ekki er hægt að breyta {count} tæki, því ekki var hægt að lesa gögn vöru þess: {products}. Sæktu vöruna í vörulista á netinu eða hladdu inn .knxprod-skrá hennar. Þá er tækið heilt."
+msgstr[1] "Ekki er hægt að breyta {count} tækjum, því ekki var hægt að lesa gögn vara þeirra: {products}. Sæktu vörurnar í vörulista á netinu eða hladdu inn .knxprod-skrám þeirra. Þá eru tækin heil."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Tæki sem höfðu engan stað í upprunalegu skránni og var því sleppt: {count}"
 

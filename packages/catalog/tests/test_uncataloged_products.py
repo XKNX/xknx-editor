@@ -370,3 +370,32 @@ def test_a_deleted_item_leaves_the_program_to_the_projects_other_product(
     assert deletion is not None and deletion.removed_programs == []
     assert _listed(svc).keys() == {(_PRODUCT_2, _PROGRAM)}
     assert svc.get_hardware(_HW) is not None
+
+
+@pytest.mark.parametrize("known", [False, True], ids=["new", "known_without_it"])
+def test_a_program_that_cannot_be_read_is_not_listed(
+    svc: CatalogService, tmp_path: Path, known: bool
+) -> None:
+    if known:
+        # The catalog has the program, but not its application.
+        _import_project(svc, _APP)
+    content = io.BytesIO()
+    with (
+        zipfile.ZipFile(io.BytesIO(_product_data())) as src,
+        zipfile.ZipFile(content, "w", zipfile.ZIP_DEFLATED) as out,
+    ):
+        for name in src.namelist():
+            broken = name.endswith(f"/{_APP_2}.xml")
+            out.writestr(
+                name, b"<KNX><NoSuchElement /></KNX>" if broken else src.read(name)
+            )
+    missing: list[str] = []
+    svc.import_knxprod(
+        content.getvalue(), require_catalog=False, unreadable=missing.append
+    )
+    assert missing == [_PROGRAM_2]
+    assert _listed(svc).keys() == {(_PRODUCT, _PROGRAM), (_PRODUCT_2, _PROGRAM)}
+    assert _rows(tmp_path)["uncataloged_products"] == 2
+    # A project that has it readable adds it.
+    _import_project(svc)
+    assert _listed(svc).keys() == ALL

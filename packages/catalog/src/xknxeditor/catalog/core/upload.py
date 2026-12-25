@@ -83,8 +83,29 @@ def _ingest_applications(session: Session, reg: Registry) -> None:
         )
 
 
+def _unreadable_programs(reg: Registry, unreadable: set[str]) -> set[str]:
+    """The hardware programs whose application is one of ``unreadable``, the application XMLs that
+    could not be read."""
+    return {
+        program.id
+        for program in reg.programs.values()
+        if not any(a in reg.applications for a in program.application_ref_ids)
+        and any(a in unreadable for a in program.application_ref_ids)
+    }
+
+
+def _loads_application(session: Session, program_id: str) -> bool:
+    """Whether the catalog has the hardware program ``program_id`` with an application."""
+    program = session.get(HardwareProgram, program_id)
+    return program is not None and program.application_id is not None
+
+
 def _ingest_hardware(
-    session: Session, reg: Registry, knxprod_path: str, project_mode: bool
+    session: Session,
+    reg: Registry,
+    knxprod_path: str,
+    project_mode: bool,
+    left_out: set[str],
 ) -> None:
     known_app_ids = set(reg.applications)
     for mfr_id, hardware_ids in reg.manufacturer_to_hardware.items():
@@ -125,6 +146,10 @@ def _ingest_hardware(
                     )
                 )
             for program in reg.programs_for_hardware(hardware_id).values():
+                if program.id in left_out:
+                    # Without its application it would count as a product that has none. Not in
+                    # the catalog, it is taken from the next file that has it.
+                    continue
                 _ingest_program(
                     session,
                     hw.id,
@@ -240,7 +265,7 @@ def _ingest_program(
         )
 
 
-def _ingest_catalog(session: Session, reg: Registry) -> None:
+def _ingest_catalog(session: Session, reg: Registry, left_out: set[str]) -> None:
     for mfr_id, section_ids in reg.manufacturer_to_section.items():
         for section_id in section_ids:
             section = reg.catalog_sections[section_id]
@@ -254,12 +279,17 @@ def _ingest_catalog(session: Session, reg: Registry) -> None:
                 )
             )
             for item in reg.items_for_section(section_id).values():
-                if item.hardware2_program_ref_id:
+                program_id = item.hardware2_program_ref_id
+                if program_id in left_out and (
+                    session.get(HardwareProgram, program_id) is None
+                ):
+                    continue
+                if program_id:
                     session.merge(
                         CatalogSectionProduct(
                             id=item.id,
                             section_id=section.id,
-                            hardware_program_id=item.hardware2_program_ref_id,
+                            hardware_program_id=program_id,
                             product_ref_id=item.product_ref_id,
                             name=item.name,
                         )
@@ -426,6 +456,7 @@ def upload_knxprod(
     parsed_share: Callable[[float], None] | None = None,
     provided: ArchiveVersions | None = None,
     parsed: ParsedMembers | None = None,
+    unreadable: Callable[[str], None] | None = None,
 ) -> Path:
     """Ingest .knxprod bytes into the database behind ``engine``. Returns the path the content is
         stored at, or would be: an archive no hardware program refers to is not stored.
@@ -450,6 +481,11 @@ def upload_knxprod(
         ``content`` must already contain only product data and ``provided`` must be its inventory
         under the same ``require_catalog`` setting. ``parsed`` is what :func:`parse_ahead` parsed
         of the same ``content`` before.
+
+        An application program that cannot be read ends the ingest of a ``.knxprod`` with its error.
+        From a ``.knxproj`` it is left out with its hardware programs, and all others are stored:
+        ``unreadable`` hears the id of each hardware program left out that the catalog does not have
+        with an application from elsewhere. A later import of a file that has it adds it.
     """
     if provided is None:
         content = product_members(content)
@@ -460,6 +496,17 @@ def upload_knxprod(
             session, provided, dest_dir, project_mode=not require_catalog
         ):
             cached_members: dict[tuple[str, str], CacheReference] = {}
+            failed: set[str] = set()
+
+            def leave_out(application_id: str, error: Exception) -> None:
+                failed.add(application_id)
+                logger.warning(
+                    "application program %s cannot be read, left out: %s: %s",
+                    application_id,
+                    type(error).__name__,
+                    error,
+                )
+
             registry = load(
                 content,
                 require_catalog=require_catalog,
@@ -469,7 +516,9 @@ def upload_knxprod(
                 parsed_share=parsed_share,
                 cached_members=cached_members,
                 parsed=parsed,
+                unreadable=None if require_catalog else leave_out,
             )
+            left_out = _unreadable_programs(registry, failed)
             logger.debug(
                 "catalog import: %d bytes, %d manufacturers, %d hardware",
                 len(content),
@@ -479,10 +528,22 @@ def upload_knxprod(
             _ingest_manufacturers(session, registry)
             _ingest_applications(session, registry)
             _ingest_hardware(
-                session, registry, str(path), project_mode=not require_catalog
+                session,
+                registry,
+                str(path),
+                project_mode=not require_catalog,
+                left_out=left_out,
             )
-            _ingest_catalog(session, registry)
-            _list_uncataloged(session, provided.uncataloged)
+            _ingest_catalog(session, registry, left_out)
+            _list_uncataloged(
+                session,
+                {
+                    version: name
+                    for version, name in provided.uncataloged.items()
+                    if version[1] not in left_out
+                    or _loads_application(session, version[1])
+                },
+            )
             # The last moment to stop: the session is not committed yet, so nothing is stored.
             check_cancelled(cancel)
             # Write the file BEFORE committing so a committed row never references a missing
@@ -501,8 +562,16 @@ def upload_knxprod(
                     reference.remember(
                         archive_application_source(path, stat, manufacturer_id, app_id)
                     )
+            missing = [
+                program_id
+                for program_id in sorted(left_out)
+                if not _loads_application(session, program_id)
+            ]
             session.commit()
             logger.debug("catalog import committed: %s", path.name)
+            if unreadable is not None:
+                for program_id in missing:
+                    unreadable(program_id)
         else:
             if _referenced(session, path):
                 write_stored(path, content)

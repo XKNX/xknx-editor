@@ -433,6 +433,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} készülék egyes adatai nélkül lett importálva, mert azok nem voltak olvashatók ({devices}). Programozás előtt ellenőrizze."
 msgstr[1] "{count} készülék egyes adatai nélkül lett importálva, mert azok nem voltak olvashatók ({devices}). Programozás előtt ellenőrizze őket."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} készülék nem szerkeszthető, mert a termékének adatait nem lehetett beolvasni: {products}. Szerezze be a terméket az online katalógusból, vagy töltse be a .knxprod fájlját. Ezután a készülék teljes lesz."
+msgstr[1] "{count} készülék nem szerkeszthető, mert a termékeik adatait nem lehetett beolvasni: {products}. Szerezze be a termékeket az online katalógusból, vagy töltse be a .knxprod fájljaikat. Ezután a készülékek teljesek lesznek."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Az eredeti fájlban ennyi készüléknek nem volt helye, ezért kimaradtak: {count}"
 

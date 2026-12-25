@@ -403,6 +403,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} laite tuotiin ilman osaa sen tiedoista, joita ei voitu lukea ({devices}). Tarkista se ennen ohjelmointia."
 msgstr[1] "{count} laitetta tuotiin ilman osaa niiden tiedoista, joita ei voitu lukea ({devices}). Tarkista ne ennen ohjelmointia."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} laitetta ei voi muokata, koska sen tuotteen tietoja ei voitu lukea: {products}. Hae tuote verkkoluettelosta tai lataa sen .knxprod-tiedosto. Sen jälkeen laite on täydellinen."
+msgstr[1] "{count} laitetta ei voi muokata, koska niiden tuotteiden tietoja ei voitu lukea: {products}. Hae tuotteet verkkoluettelosta tai lataa niiden .knxprod-tiedostot. Sen jälkeen laitteet ovat täydellisiä."
+
 msgid "For example: {examples}"
 msgstr "Esimerkiksi: {examples}"
 

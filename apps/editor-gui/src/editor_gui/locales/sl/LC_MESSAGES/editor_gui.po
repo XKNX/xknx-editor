@@ -439,6 +439,13 @@ msgstr[1] "{count} napravi sta bili uvoženi brez dela svojih podatkov, ki ga ni
 msgstr[2] "{count} naprave so bile uvožene brez dela svojih podatkov, ki ga ni bilo mogoče prebrati ({devices}). Pred programiranjem jih preverite."
 msgstr[3] "{count} naprav je bilo uvoženih brez dela svojih podatkov, ki ga ni bilo mogoče prebrati ({devices}). Pred programiranjem jih preverite."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} naprave ni mogoče urejati, ker podatkov njenega izdelka ni bilo mogoče prebrati: {products}. Pridobite izdelek iz spletnega kataloga ali naložite njegovo datoteko .knxprod. Naprava bo nato popolna."
+msgstr[1] "{count} naprav ni mogoče urejati, ker podatkov njunih izdelkov ni bilo mogoče prebrati: {products}. Pridobite izdelke iz spletnega kataloga ali naložite njihove datoteke .knxprod. Napravi bosta nato popolni."
+msgstr[2] "{count} naprav ni mogoče urejati, ker podatkov njihovih izdelkov ni bilo mogoče prebrati: {products}. Pridobite izdelke iz spletnega kataloga ali naložite njihove datoteke .knxprod. Naprave bodo nato popolne."
+msgstr[3] "{count} naprav ni mogoče urejati, ker podatkov njihovih izdelkov ni bilo mogoče prebrati: {products}. Pridobite izdelke iz spletnega kataloga ali naložite njihove datoteke .knxprod. Naprave bodo nato popolne."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Naprave, ki v izvirni datoteki niso imele mesta in so bile zato izpuščene: {count}."
 

@@ -406,6 +406,12 @@ msgstr[0] "{count} urządzenie zostało zaimportowane bez części danych, któr
 msgstr[1] "{count} urządzenia zostały zaimportowane bez części danych, których nie udało się odczytać ({devices}). Sprawdź je przed zaprogramowaniem."
 msgstr[2] "{count} urządzeń zostało zaimportowanych bez części danych, których nie udało się odczytać ({devices}). Sprawdź je przed zaprogramowaniem."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} urządzenia nie można edytować, ponieważ nie udało się odczytać danych jego produktu: {products}. Pobierz produkt z katalogu online lub wczytaj jego plik .knxprod. Urządzenie będzie wtedy kompletne."
+msgstr[1] "{count} urządzeń nie można edytować, ponieważ nie udało się odczytać danych ich produktów: {products}. Pobierz produkty z katalogu online lub wczytaj ich pliki .knxprod. Urządzenia będą wtedy kompletne."
+msgstr[2] "{count} urządzeń nie można edytować, ponieważ nie udało się odczytać danych ich produktów: {products}. Pobierz produkty z katalogu online lub wczytaj ich pliki .knxprod. Urządzenia będą wtedy kompletne."
+
 msgid "For example: {examples}"
 msgstr "Na przykład: {examples}"
 

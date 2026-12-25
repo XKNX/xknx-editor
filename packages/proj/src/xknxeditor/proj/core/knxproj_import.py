@@ -1214,8 +1214,7 @@ def _detect_missing_data(contents: _ProjectContents) -> list[ImportLoss]:
     names = [name for name in root.namelist() if _PRODUCT_XML.fullmatch(name)]
     schemas = [schema for name in names if (schema := _newer_schema(root.open(name)))]
     if names and master:
-        # The catalog reads the master data with the products. One file it cannot read is enough
-        # for it to take none of them.
+        # The catalog reads the master data with the products: without it, it takes none of them.
         schemas.append(master)
     if schemas:
         losses.append(

@@ -1053,6 +1053,17 @@ class MenuStrings:
             count,
         )
 
+    def IMPORT_NOTE_UNREADABLE_PRODUCTS(self, count: int) -> str:
+        return _.plural(
+            "{count} device cannot be edited, as the data of its product could not be read: "
+            "{products}. Get the product from the online catalog, or load its .knxprod file. "
+            "The device is complete then.",
+            "{count} devices cannot be edited, as the data of their products could not be "
+            "read: {products}. Get the products from the online catalog, or load their "
+            ".knxprod files. The devices are complete then.",
+            count,
+        )
+
     @property
     def IMPORT_NOTES_CLOSE(self) -> str:
         return _("Close")

@@ -32,6 +32,10 @@ def note_text(note: ImportLoss) -> str:
         return S.IMPORT_NOTE_INCOMPLETE_DEVICES(note.count).format(
             count=note.count, devices=note.detail
         )
+    if note.code == import_notes.UNREADABLE_PRODUCTS:
+        return S.IMPORT_NOTE_UNREADABLE_PRODUCTS(note.count).format(
+            count=note.count, products=note.detail
+        )
     template = {
         import_notes.MULTIPLE_INSTALLATIONS: S.IMPORT_NOTE_MULTIPLE_INSTALLATIONS,
         import_notes.UNASSIGNED_DEVICES: S.IMPORT_NOTE_UNASSIGNED_DEVICES,

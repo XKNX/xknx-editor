@@ -403,6 +403,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} apparat importerades utan en del av sina data, som inte kunde läsas ({devices}). Kontrollera den innan du programmerar den."
 msgstr[1] "{count} apparater importerades utan en del av sina data, som inte kunde läsas ({devices}). Kontrollera dem innan du programmerar dem."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} apparat kan inte redigeras, eftersom data för dess produkt inte kunde läsas: {products}. Hämta produkten från onlinekatalogen eller läs in dess .knxprod-fil. Då är apparaten komplett."
+msgstr[1] "{count} apparater kan inte redigeras, eftersom data för deras produkter inte kunde läsas: {products}. Hämta produkterna från onlinekatalogen eller läs in deras .knxprod-filer. Då är apparaterna kompletta."
+
 msgid "For example: {examples}"
 msgstr "Till exempel: {examples}"
 
