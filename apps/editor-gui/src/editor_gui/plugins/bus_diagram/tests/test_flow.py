@@ -296,7 +296,7 @@ def test_the_group_objects_of_a_device_with_their_channels(
         release_dynamic_ui=lambda: released.append(True),
     )
     monkeypatch.setattr(
-        "editor_gui.widgets.parameter_widgets.com_object_channels",
+        "editor_gui.device_channels.com_object_channels",
         lambda _nodes: {"O-1": ("CH-1", "Channel A", 1)},
     )
     assert device_group_objects(device) == {
