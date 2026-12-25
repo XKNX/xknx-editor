@@ -17,7 +17,7 @@ from xknxeditor.dali.gira_gateway_model import (
     set_effect,
     set_scene_member,
 )
-from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, GiraGatewayProfile
+from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, HAGER_TW, GiraGatewayProfile
 from xknxeditor.download import build_image
 from xknxeditor.prod import Application, parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
@@ -28,14 +28,22 @@ from xknxeditor.recover.snapshot import devices_from_snapshot, snapshots_json
 APP = "M-0008_A-C020-12-1234"
 
 
+def program_id(profile: GiraGatewayProfile) -> str:
+    return (
+        f"M-{profile.manufacturer:04X}_A-{profile.application_number:04X}"
+        f"-{profile.version:02X}-1234"
+    )
+
+
 def ref(number: int, profile: GiraGatewayProfile = GIRA_TW) -> str:
-    return f"M-0008_A-{profile.application_number:04X}-12-1234_P-{number}_R-{number}"
+    return f"{program_id(profile)}_P-{number}_R-{number}"
 
 
 def sample(
     *, gated: bool = False, profile: GiraGatewayProfile = GIRA_TW
 ) -> tuple[Application, dict[int, str]]:
-    app_id = f"M-0008_A-{profile.application_number:04X}-12-1234"
+    app_id = program_id(profile)
+    manufacturer = f"M-{profile.manufacturer:04X}"
 
     def reference(n: int) -> str:
         return ref(n, profile)
@@ -185,14 +193,14 @@ def sample(
         if gate is not None:
             node = f'<choose ParamRefId="{reference(gate)}"><when test="{0 if gate == 716 else 1}">{node}</when></choose>'
         dynamic.append(node)
-    xml = f'''<KNX xmlns="http://knx.org/xml/project/20"><ManufacturerData><Manufacturer RefId="M-0008"><ApplicationPrograms>
+    xml = f'''<KNX xmlns="http://knx.org/xml/project/20"><ManufacturerData><Manufacturer RefId="{manufacturer}"><ApplicationPrograms>
     <ApplicationProgram Id="{app_id}" ApplicationNumber="{profile.application_number}" ApplicationVersion="18" ProgramType="ApplicationProgram" MaskVersion="MV-07B0" Name="Sample" LoadProcedureStyle="MergedProcedure" PeiType="0" DefaultLanguage="en-US" DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">
     <Static><Code><AbsoluteSegment Id="{app_id}_AS-1000" Name="Data" Address="4096" Size="{4 * len(values)}" /></Code>
     <ParameterTypes><ParameterType Id="{app_id}_PT-N" Name="Number"><TypeNumber SizeInBit="32" Type="unsignedInt" minInclusive="0" maxInclusive="4294967295" /></ParameterType><ParameterType Id="{app_id}_PT-T" Name="Text"><TypeText SizeInBit="160" /></ParameterType></ParameterTypes>
     <Parameters>{"".join(params)}</Parameters><ParameterRefs>{refs}</ParameterRefs><Options DownloadInvisibleParameters="Background" /></Static>
     <Dynamic><ChannelIndependentBlock><ParameterBlock Id="{app_id}_PB-1">{"".join(dynamic)}</ParameterBlock></ChannelIndependentBlock></Dynamic>
     </ApplicationProgram></ApplicationPrograms></Manufacturer></ManufacturerData></KNX>'''
-    return parse_application_xml(xml.encode(), "M-0008")[0], values
+    return parse_application_xml(xml.encode(), manufacturer)[0], values
 
 
 class Connection(FakeConnection):
@@ -213,7 +221,9 @@ class Connection(FakeConnection):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("gated", [False, True])
-@pytest.mark.parametrize("profile", [GIRA_TW, GIRA_R3], ids=["tw", "r3"])
+@pytest.mark.parametrize(
+    "profile", [GIRA_TW, GIRA_R3, HAGER_TW], ids=["tw", "r3", "hager"]
+)
 async def test_regular_image_to_programmer_to_recovery_and_snapshot(
     gated: bool,
     profile: GiraGatewayProfile,

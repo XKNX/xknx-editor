@@ -1646,6 +1646,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         tree_group: int | None = None,
     ) -> dict[str, Any]:
         """Read offline configuration of Gira 1060/2180/2108 (C00C-13/14/C00D-11..1A/C020-11..1A).
+        Also Hager TYA670W (C020-11..13), which works as the Gira 2108 does.
 
         Address by node_id OR device_address. ECGs are 1..64, channels 1..32 are
         groups and 33..96 are single devices, scene/effect slots are 1..16.
@@ -1798,7 +1799,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Start, update or stop a C00C-13/14/C00D-11..1A/C020-11..1A multi-ECG test session.
+        """Start, update or stop a Gira C00C-13/14/C00D-11..1A/C020-11..1A or Hager C020-11..13 multi-ECG test session.
 
         Address by node_id OR device_address. select requires distinct ECG
         numbers 1..64; start may omit numbers for group/scene/effect tests.
@@ -1867,9 +1868,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Locate the help file of an imported C00C-13/14/C00D-11..1A/C020-11..1A gateway.
+        """Locate the help file of an imported Gira C00C-13/14/C00D-11..1A/C020-11..1A or Hager C020-11..13 gateway.
 
-        Address by node_id OR device_address. Uses the UI language (English/German,
+        Address by node_id OR device_address. Uses the UI language (English/German/French,
         with fallback). Returns available, the cached server path and language,
         or an error if the imported product archive or help baggage is missing.
         Does not open the file. In the GUI, Help opens it locally or offers it as
@@ -1896,7 +1897,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         overview: bool = False,
     ) -> dict[str, Any]:
-        """Return a printable HTML configuration report for a C00C-13/14/C00D-11..1A/C020-11..1A gateway.
+        """Return a printable HTML configuration report for a Gira C00C-13/14/C00D-11..1A/C020-11..1A or Hager C020-11..13 gateway.
 
         Address by node_id OR device_address. Returns node_id and html, a standalone
         UTF-8 document with parameter pages, ECGs, scenes, effects and object links.
@@ -1919,7 +1920,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Export a C00C-13/14/C00D-11..1A/C020-11..1A device as manufacturer XML, with parameters and object links.
+        """Export a Gira C00C-13/14/C00D-11..1A/C020-11..1A or Hager C020-11..13 device as manufacturer XML, with parameters and object links.
 
         Address by node_id OR device_address. Returns node_id and xml (UTF-8 text).
         The first address of an Object is its sending address. Import through
@@ -1944,7 +1945,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Edit Gira C00C-13/14, C00D-11..1A or C020-11..1A configuration as one undo step.
+        """Edit Gira C00C-13/14, C00D-11..1A or C020-11..1A or Hager C020-11..13 configuration as one undo step.
 
         Address by node_id OR device_address. C00C-13/14 (1060 00) has groups 1..32,
         ECGs 1..64 and scenes 1..16. It has no single channels, effects, device types,
@@ -1960,7 +1961,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         import_xml: xml=manufacturer XML text, including ordered object associations.
           Replaces configuration and links. Classic accepts C00C files up to its own version (19, or 20 for C00C-14),
           preserving object numbers. R3 accepts Gira C00D/C00C files;
-          TW also accepts C020/C017 files.
+          TW also accepts C020/C017 files. Hager accepts only its own C020 files.
           Returns rejected_associations and the product message for links that failed,
           while retaining imported parameters and successful links in the same undo step.
           include_associations=false removes current links without importing file links.
@@ -2014,7 +2015,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
     ) -> dict[str, Any]:
-        """Read C00C-13/14/C00D-11..1A/C020-11..1A gateway properties without starting discovery or changing the project.
+        """Read Gira C00C-13/14/C00D-11..1A/C020-11..1A or Hager C020-11..13 gateway properties without starting discovery or changing the project.
 
         Address by node_id OR device_address. Returns object_index, six-byte project_id
         as hex and 64 ECG records with one-based numbers, long addresses, device types
@@ -2038,7 +2039,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         save_scene: bool = False,
         delete_names: bool | None = None,
     ) -> dict[str, Any]:
-        """Commission or test Gira C00C-13/14/C00D-11..1A/C020-11..1A gateways over KNX.
+        """Commission or test Gira C00C-13/14/C00D-11..1A/C020-11..1A or Hager C020-11..13 gateways over KNX.
 
         clear_groups/reset update the project inventory on success. delete_names
         controls name removal; omitted uses the remembered all choice or retains names.

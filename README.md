@@ -202,7 +202,7 @@ view, and, over the bus, scan, address and commission the connected control gear
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning.
-Gira 1060 00 (C00C-13, C00C-14), 2180 00 DALI Gateway Plus (C00D-11 to C00D-1A) and 2108 00 Tunable White Plus (C020-11 to C020-1A) add parameter pages, group/ECG and scene editing (plus effects on the Plus models), manufacturer XML exchange, printable reports, bus test sessions and recovery of stored configuration, with unavailable values reported as losses.
+Gira 1060 00 (C00C-13, C00C-14), 2180 00 DALI Gateway Plus (C00D-11 to C00D-1A), 2108 00 Tunable White Plus (C020-11 to C020-1A) and the Hager TYA670W (C020-11 to C020-13, not yet tested on a real device) add parameter pages, group/ECG and scene editing (plus effects on the Plus models), manufacturer XML exchange, printable reports, bus test sessions and recovery of stored configuration, with unavailable values reported as losses.
 ABB and Busch-Jaeger DALI gateways (DG/S, DGN/S, DLR) are in the **ABB i-bus** tab (below).
 Supported Gira, Hager and Steinel DALI applications exchange their complete offline parameters as `.dgwd` files.
 Still maturing — verify against your own installation.
