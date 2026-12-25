@@ -19,7 +19,7 @@ from xknx.exceptions import (
     ManagementConnectionRefused,
 )
 from xknx.management import management
-from xknx.management.management import P2PConnection
+from xknx.management.management import Management, P2PConnection
 from xknx.telegram import Telegram
 from xknx.telegram.apci import (
     DeviceDescriptorRead,
@@ -326,10 +326,8 @@ class _TransportP2PConnection(P2PConnection):
             # The answer may follow all the same.
             check.refused = True
             return
-        if (
-            isinstance(telegram.tpci, TAck | TNak)
-            and self._ack_waiter is not None
-            and self._ack_waiter.done()
+        if isinstance(telegram.tpci, TAck | TNak) and (
+            self._ack_waiter is None or self._ack_waiter.done()
         ):
             logger.debug("%s: ignored an ACK/NAK after the wait ended", self.address)
             return
@@ -547,6 +545,22 @@ class _TransportP2PConnection(P2PConnection):
         await _TransportP2PConnection.xknx_disconnect(self)
 
 
+class _TransportManagement(Management):
+    """Holds the transport guard installed on xknx's management."""
+
+    xknx_disconnect = Management.disconnect
+
+    async def quiet_disconnect(self: Management, address: IndividualAddress) -> None:
+        """Close the connection to ``address``. One the device ended is refused as xknx does
+        (see ``_CLOSED_HERE``), but not logged as an error: nothing is left to close, and that
+        the device ended it is in the log already."""
+        connection = self._connections.get(address)
+        if connection is not None and not connection._connected:  # pyright: ignore[reportPrivateUsage]
+            await connection.disconnect()
+            return
+        await _TransportManagement.xknx_disconnect(self, address)
+
+
 @dataclass(slots=True)
 class _ConfirmationWatch:
     """The link layer confirmation of a frame being sent to ``destination``: a T_Connect, or the
@@ -649,3 +663,4 @@ def install() -> None:
     P2PConnection.send_data = _TransportP2PConnection.guarded_send_data  # type: ignore[method-assign]
     P2PConnection.connect = _TransportP2PConnection.delayed_connect  # type: ignore[method-assign]
     P2PConnection.disconnect = _TransportP2PConnection.guarded_disconnect  # type: ignore[method-assign]
+    Management.disconnect = _TransportManagement.quiet_disconnect  # type: ignore[method-assign]

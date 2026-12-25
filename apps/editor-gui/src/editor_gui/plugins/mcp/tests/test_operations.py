@@ -4,6 +4,7 @@ Clear History)."""
 
 from __future__ import annotations
 
+import asyncio
 import time
 from concurrent.futures import Future
 from pathlib import Path
@@ -21,6 +22,7 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
     ScriptRun,
 )
+from xknxeditor.download.errors import PartialDownloadError
 
 from .test_server import (
     _FIXTURE,
@@ -266,6 +268,25 @@ async def test_an_unconfirmed_reset_is_marked_in_the_history(
         (entry,) = (await _data(client, "connection_operations"))["history"]
         assert (entry["state"], entry["unconfirmed"]) == ("finished", unconfirmed)
         assert entry["state_text"] == ("Not confirmed" if unconfirmed else "Finished")
+
+
+@pytest.mark.parametrize("writing", [True, False])
+async def test_a_download_canceled_while_writing_is_marked_in_the_history(
+    tmp_path: Path, writing: bool
+) -> None:
+    _ctx, mcp, plugin, started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        plugin.program_queue.enqueue(_item(node_id, "1.1.5"))
+        if writing:
+            error = PartialDownloadError("canceled after writing")
+            error.__cause__ = asyncio.CancelledError()
+            started[node_id].set_exception(error)
+        else:
+            plugin.program_queue.cancel_current()
+        (entry,) = (await _data(client, "connection_operations"))["history"]
+        assert (entry["state"], entry["unconfirmed"]) == ("canceled", False)
+        assert entry["canceled_while_writing"] is writing
 
 
 async def test_answer_overwrite_question(tmp_path: Path) -> None:

@@ -11,9 +11,10 @@ from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import SHOWN_IN_OPERATIONS
 from editor_gui.plugins.connection.write_guard import BusWritesBlocked
+from editor_gui.plugins.project.download_error_text import download_error_text
 from editor_gui.plugins.project.key_filter import KeyFilter
 from editor_gui.plugins.project.strings import S
-from xknxeditor.download.errors import DownloadError
+from xknxeditor.download.errors import CompareMismatch, DownloadError
 from xknxeditor.download.procedure import memory_services
 from xknxeditor.download.resources import mask_number
 from xknxeditor.download.scope import mask_object_types
@@ -56,7 +57,7 @@ def _error_text(error: BaseException) -> str:
         return S.SCRIPT_ABORTED
     if isinstance(error, ScriptError):
         return error.message
-    return str(error) or type(error).__name__
+    return download_error_text(error) or str(error) or type(error).__name__
 
 
 class OnlineButtonRunner:
@@ -154,17 +155,26 @@ class OnlineButtonRunner:
         )
         # The writes Block Bus Writes refused: a script may catch the error and go on.
         blocked: list[str] = []
+        # The other errors the editor has a text for, by their own text: all a script gets of them.
+        # Not a mismatch: its text tells to download the device, which does not repeat the write.
+        failures: dict[str, Exception] = {}
 
         def run_coroutine(coro: Coroutine[Any, Any, Any]) -> Future[Any]:
-            async def noting_blocked_writes() -> Any:
+            async def noting_errors() -> Any:
                 try:
                     return await coro
                 except BusWritesBlocked as exc:
                     blocked.append(str(exc))
                     raise
+                except CompareMismatch:
+                    raise
+                except Exception as exc:
+                    if download_error_text(exc) is not None:
+                        failures[str(exc) or type(exc).__name__] = exc
+                    raise
 
             try:
-                return self._run_coroutine(noting_blocked_writes())
+                return self._run_coroutine(noting_errors())
             except BaseException:
                 coro.close()
                 raise
@@ -208,6 +218,7 @@ class OnlineButtonRunner:
         button = run.button
 
         def job() -> None:
+            failure: Exception | None = None
             try:
                 run_button(
                     ui,
@@ -221,14 +232,21 @@ class OnlineButtonRunner:
             except ScriptAborted:
                 raise
             except ScriptError as exc:
-                message = hide_keys(exc.message)
-                if blocked and blocked[0] not in message:
-                    message = f"{message} ({blocked[0]})"
-                raise ScriptError(message, name=exc.name, number=exc.number) from None
+                failure = None if blocked else failures.get(exc.message)
+                if failure is None:
+                    message = hide_keys(exc.message)
+                    if blocked and blocked[0] not in message:
+                        message = f"{message} ({blocked[0]})"
+                    raise ScriptError(
+                        message, name=exc.name, number=exc.number
+                    ) from None
             finally:
                 access.rollback()
                 with contextlib.suppress(Exception):
                     run_coroutine(session.disconnect()).result(_DISPOSE_TIMEOUT)
+            if failure is not None:
+                # The script did not catch it, or raised it again as it was.
+                raise failure
             if blocked:
                 raise ScriptError(blocked[0])
 
@@ -248,7 +266,8 @@ class OnlineButtonRunner:
             shown = device
             if self._project.download_generation == generation:
                 shown = self._project.find_device_by_node_id(node_id) or device
-            self._fail(shown, run, _error_text(error))
+            details = hide_keys(str(error) or type(error).__name__)
+            self._fail(shown, run, _error_text(error), details)
             ended.set_exception(error)
 
         default_worker().submit(job).add_done_callback(
@@ -297,13 +316,15 @@ class OnlineButtonRunner:
     def _script_log(self, level: str, message: str) -> None:
         self._log.info("script log", level=level, message=message)
 
-    def _fail(self, device: Device, run: ScriptRun, message: str) -> None:
-        # Shown on the button and in the operations history.
+    def _fail(
+        self, device: Device, run: ScriptRun, message: str, details: str | None = None
+    ) -> None:
+        # Shown on the button and in the operations history; the technical details are logged.
         device.param_errors[run.button.id] = message
         self._log.warning(
             "parameter script failed",
             button=run.button.id,
-            error=message,
+            error=details or message,
             shown=SHOWN_IN_OPERATIONS,
         )
 

@@ -115,6 +115,9 @@ in `service_mixins/smarttouch.py`. The other modules in that directory cover:
   them on a copy of the project beside the window
 - `topology.py` — areas, lines, segments, RF and IP domains, bus load and device moves
 - `navigation.py` — selection, panel requests, dynamic UI state, comments and completion status
+- `group_addresses.py` — group addresses and ranges, moves, datapoint types, security and imports
+- `com_objects.py` — com object flags, datapoint types, priority, descriptions and group address links
+- `buildings.py` — functions, spaces, trades, element details and backbone settings
 
 The GUI and MCP call these methods on the same service.
 

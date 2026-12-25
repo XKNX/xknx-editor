@@ -5,18 +5,28 @@ simulated USB interface."""
 from __future__ import annotations
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator, Callable, Iterator
 from concurrent.futures import Future
 from typing import Any
 
 import pytest
 from xknx import XKNX
-from xknx.cemi.cemi_frame import CEMIFrame
+from xknx.cemi.cemi_frame import CEMIFrame, CEMILData, CEMIMessageCode
 from xknx.dpt import DPTBinary
-from xknx.exceptions import CommunicationError, ManagementConnectionError
+from xknx.exceptions import (
+    CommunicationError,
+    ConfirmationError,
+    ManagementConnectionError,
+)
 from xknx.io.connection import ConnectionType
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
-from xknx.telegram.apci import DeviceDescriptorRead, GroupValueWrite
+from xknx.telegram.apci import (
+    DeviceDescriptorRead,
+    GroupValueWrite,
+    IndividualAddressRead,
+)
+from xknx.telegram.tpci import TAck, TDataConnected
 
 from editor_gui import programming
 from editor_gui.device import Device
@@ -82,6 +92,10 @@ class _Editor:
         self.plugin._controller_ip = f"127.0.0.1:{server.port}"
         self.service: ConnectionService = self.plugin._api.connection
         self.service.set_logger(Logger(self.log, "connection"))
+
+    @property
+    def xknx(self) -> XKNX:
+        return self.plugin._xknx
 
     async def fails(self, future: Future[Any] | None) -> BaseException:
         assert future is not None
@@ -185,3 +199,103 @@ async def test_a_usb_interface_unplugged_or_refusing_a_frame(
             await send(_GROUP_WRITE)
     finally:
         await plugin._disconnect_async()
+
+
+def _device_on(server: Any, sequences: list[int], *, confirms: bool) -> None:
+    """A device behind ``server`` that acknowledges what it gets on its connection. Without
+    ``confirms`` the interface loses these frames: no L_Data.con, and nothing on the bus."""
+    interface = server.xknx.knxip_interface._interface
+    send = interface.send_cemi
+
+    async def send_cemi(cemi: CEMIFrame) -> None:
+        request = CEMIFrame.from_knx(cemi.to_knx()).data
+        assert isinstance(request, CEMILData)
+        if not isinstance(control := request.tpci, TDataConnected):
+            await send(cemi)
+            return
+        sequences.append(control.sequence_number)
+        interface.confirm = confirms
+        await send(cemi)
+        if confirms:
+            ack = Telegram(
+                source_address=IndividualAddress(_ACTUATOR.individual_address),
+                destination_address=request.src_addr,
+                tpci=TAck(control.sequence_number),
+            )
+            data = CEMILData.init_from_telegram(ack)
+            frame = CEMIFrame(code=CEMIMessageCode.L_DATA_IND, data=data)
+            asyncio.get_running_loop().call_soon(interface.receive, frame.to_knx())
+
+    interface.send_cemi = send_cemi
+
+
+@pytest.fixture
+async def breaking() -> AsyncIterator[_Editor]:
+    """Connected to an interface that comes back only after the wait for a confirmation ended."""
+    set_bus_timeouts(BusTimeouts(confirmation=0.2, acknowledgement=0.5, response=0.5))
+    editor = _Editor(await _tunnelling_server(), ConnectionType.TUNNELING_TCP)
+    await editor.plugin._connect_async()
+    assert editor.plugin.connected, editor.plugin._error_message
+    editor.xknx.knxip_interface._interface.auto_reconnect_wait = 0.5
+    yield editor
+    await editor.plugin._disconnect_async()
+    await editor.server.stop()
+
+
+async def _send_until_it_breaks(editor: _Editor, sequences: list[int]) -> Future[None]:
+    """A telegram to the device that the interface loses, as the connection to it breaks; the
+    wait for its confirmation is over."""
+    _device_on(editor.server, sequences, confirms=False)
+    address = IndividualAddress(_ACTUATOR.individual_address)
+    connection = await editor.xknx.management.connect(address, rate_limit=0)
+    sending = asyncio.ensure_future(connection.send_data(DeviceDescriptorRead()))
+    await until(lambda: sequences == [0])
+    await editor.server.stop()
+    await until(lambda: editor.xknx.connection_manager.cemi_count_outgoing_error == 1)
+    assert editor.service.interrupted
+    return sending
+
+
+async def test_a_telegram_lost_with_a_short_break_is_repeated(
+    breaking: _Editor,
+) -> None:
+    sequences: list[int] = []
+    port = breaking.server.port
+    sending = await _send_until_it_breaks(breaking, sequences)
+    breaking.server = await _tunnelling_server(port)
+    _device_on(breaking.server, sequences, confirms=True)
+    async with asyncio.timeout(10):
+        await sending
+    assert sequences == [0, 0]
+
+
+async def test_a_telegram_lost_with_the_interface_is_told(
+    breaking: _Editor, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.INFO, "xknxeditor")
+    sequences: list[int] = []
+    sending = await _send_until_it_breaks(breaking, sequences)
+    # The repetition waits for the interface to come back.
+    await until(lambda: "repeating telegram (1/" in caplog.text)
+    assert not sending.done()
+    await breaking.plugin._disconnect_async()
+    with pytest.raises(ManagementConnectionError) as caught:
+        await sending
+    assert sequences == [0]
+    text = OperationsService.program_error_text(caught.value)
+    assert text == PROJECT_S.CONNECTION_LOST
+
+
+async def test_a_broadcast_lost_with_a_short_break_is_not_confirmed(
+    breaking: _Editor,
+) -> None:
+    """As for any other telegram without its confirmation: a search that asks again goes on."""
+    interface = breaking.server.xknx.knxip_interface._interface
+    interface.confirm = False
+    broadcast = breaking.xknx.management.broadcast.send(IndividualAddressRead())
+    sending = asyncio.ensure_future(broadcast)
+    await interface.wait_sent()
+    await breaking.server.stop()
+    with pytest.raises(ConfirmationError) as caught:
+        await sending
+    assert connection_lost(caught.value)

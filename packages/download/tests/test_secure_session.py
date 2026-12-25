@@ -9,6 +9,7 @@ real bus.
 from __future__ import annotations
 
 import asyncio
+import logging
 from typing import Any
 
 import pytest
@@ -19,6 +20,7 @@ from xknx.exceptions import (
 from xknx.telegram import Telegram
 from xknx.telegram.address import IndividualAddress
 from xknx.telegram.apci import APCI
+from xknx.telegram.tpci import TDisconnect
 
 from xknxeditor.download import secure_session
 from xknxeditor.download.data_secure import (
@@ -36,6 +38,7 @@ from xknxeditor.download.errors import (
 )
 from xknxeditor.download.secure_session import SecureConnectionManager
 
+from .address_bus import AddressBus, Device, jump_to_the_next_timer
 from .test_data_secure import DEVICE, TOOL, TOOL_KEY, _cemi, _device_sync_response
 
 
@@ -429,3 +432,31 @@ async def test_a_new_session_waits_for_the_sync_interval(
     await second.open()
     await second.close()
     assert time.monotonic() - started >= 0.25
+
+
+@pytest.mark.usefixtures("_no_waits")
+async def test_closing_a_session_the_device_ended_is_no_error(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """With the real xknx: the device ends the connection it does not know the key on, and the
+    next one once the session is open."""
+    jump_to_the_next_timer(monkeypatch)
+    device = Device(DEVICE, bytes(6), key=TOOL_KEY)
+    bus = AddressBus(device)
+
+    def end_the_connection(delay: float = 0.0) -> None:
+        bus._send_control(device, TDisconnect(), delay)
+
+    # The first frame opens the connection, the second one asks with the wrong key.
+    bus.after = lambda number: end_the_connection(0.1) if number == 2 else None
+    security = DeviceSecurity(DEVICE, _OTHER_KEY, [TOOL_KEY])
+    manager = SecureConnectionManager(bus.xknx, DEVICE, security)
+    with caplog.at_level(logging.INFO, "xknx.management"):
+        await manager.open()
+        assert manager.active_key == TOOL_KEY
+        end_the_connection()
+        await asyncio.sleep(0.1)
+        await manager.close()
+    told = [(r.levelname, r.message) for r in caplog.records if "xknx.m" in r.name]
+    assert told == [("INFO", f"{DEVICE} disconnected management session.")] * 2
+    await bus.assert_closed()
