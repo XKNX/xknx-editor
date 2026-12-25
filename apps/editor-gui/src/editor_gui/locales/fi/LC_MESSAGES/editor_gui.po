@@ -1212,6 +1212,12 @@ msgstr "Yhteys katkesi. Yhdistetään uudelleen…"
 msgid "Access denied. Please sign in again."
 msgstr "Pääsy estetty. Kirjaudu uudelleen."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Selain lakkasi näyttämästä editoria. Lataa sivu uudelleen, jos editori ei palaa itsestään."
+
+msgid "Reload Page"
+msgstr "Lataa sivu uudelleen"
+
 msgid "Upload from This Computer…"
 msgstr "Lähetä tästä tietokoneesta…"
 

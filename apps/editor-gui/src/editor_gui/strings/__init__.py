@@ -2617,6 +2617,16 @@ class MenuStrings:
         return _("Access denied. Please sign in again.")
 
     @property
+    def WEB_DRAWING_LOST(self) -> str:
+        return _(
+            "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+        )
+
+    @property
+    def WEB_RELOAD(self) -> str:
+        return _("Reload Page")
+
+    @property
     def WEB_UPLOAD(self) -> str:
         return _("Upload from This Computer…")
 

@@ -1162,6 +1162,12 @@ msgstr "Deconectat. Se reconectează…"
 msgid "Access denied. Please sign in again."
 msgstr "Acces refuzat. Autentificați-vă din nou."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Browserul nu mai afișează editorul. Reîncărcați pagina dacă acesta nu reapare de la sine."
+
+msgid "Reload Page"
+msgstr "Reîncărcare pagină"
+
 msgid "Upload from This Computer…"
 msgstr "Încărcare de pe acest computer…"
 

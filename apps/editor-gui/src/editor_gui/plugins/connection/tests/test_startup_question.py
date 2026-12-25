@@ -14,6 +14,7 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import host
 from editor_gui import settings as app_settings
+from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.strings import S
@@ -369,9 +370,9 @@ async def test_yes_searches_and_connects_the_gateway_found(
         searches.append("ip")
         return [gateway]
 
-    monkeypatch.setattr(plugin_module, "search_usb_interfaces", search_usb)
-    monkeypatch.setattr(plugin_module, "search_gateways", search_ip)
-    monkeypatch.setattr(plugin_module, "scan_addresses", list)
+    monkeypatch.setattr(controller, "search_usb_interfaces", search_usb)
+    monkeypatch.setattr(controller, "search_gateways", search_ip)
+    monkeypatch.setattr(controller, "scan_addresses", list)
     plugin = start()
     del plugin.scan  # the real search from here on, with the network replaced
     started: list[Any] = []

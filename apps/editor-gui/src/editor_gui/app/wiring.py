@@ -543,6 +543,7 @@ class WiringMixin(Declared):
         self._keyring_plugin = KeyringPlugin(self._plugin_api)
 
         self._connection_service.keyring = self._keyring_plugin.service
+        self._project_service.keyring = self._keyring_plugin.service
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api)
         self._home_assistant_plugin = HomeAssistantPlugin(

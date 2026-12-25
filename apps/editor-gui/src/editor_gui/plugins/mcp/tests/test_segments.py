@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from fastmcp import Client
+from xknx.io.gateway_scanner import GatewayDescriptor
+from xknx.telegram import IndividualAddress
 
+from editor_gui.plugins.connection import controller
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.strings import S as PROJECT_S
 
@@ -158,22 +161,28 @@ async def test_the_medium_follows_the_rules(tmp_path: Path) -> None:
 
 async def test_the_backbone(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
-    ctx.connection_plugin.gateways = [  # type: ignore[misc]
-        SimpleNamespace(
+    gateways = [
+        GatewayDescriptor(
             name="IP-Interface",
             ip_addr="192.168.16.88",
             port=3671,
-            individual_address="1.0.58",
+            individual_address=IndividualAddress("1.0.58"),
             supports_tunnelling=True,
         ),
-        SimpleNamespace(
+        GatewayDescriptor(
             name="Router only",
             ip_addr="192.168.16.89",
             port=3671,
-            individual_address="1.0.59",
+            individual_address=IndividualAddress("1.0.59"),
             supports_tunnelling=False,
         ),
     ]
+    with (
+        patch.object(controller, "search_usb_interfaces", return_value=[]),
+        patch.object(controller, "scan_addresses", return_value=[]),
+        patch.object(controller, "search_gateways", return_value=gateways),
+    ):
+        await ctx.connection.scan_async()
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         backbone = await _data(client, "project_get_backbone")

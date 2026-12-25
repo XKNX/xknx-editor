@@ -1216,6 +1216,12 @@ msgstr "Odpojeno. Opětovné připojování…"
 msgid "Access denied. Please sign in again."
 msgstr "Přístup odepřen. Přihlaste se prosím znovu."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Prohlížeč přestal editor zobrazovat. Pokud se sám neobnoví, načtěte stránku znovu."
+
+msgid "Reload Page"
+msgstr "Znovu načíst stránku"
+
 msgid "Upload from This Computer…"
 msgstr "Nahrát z tohoto počítače…"
 

@@ -49,7 +49,10 @@ def test_a_failed_new_project_keeps_the_file_and_the_open_project(
         if step == "create":
             patch.setattr("xknxeditor.proj.core.service.seed_new_project", full)
         else:
-            patch.setattr("editor_gui.plugins.project.service.os.replace", full)
+            patch.setattr(
+                "editor_gui.plugins.project.service_mixins.project_file.os.replace",
+                full,
+            )
         with pytest.raises(OSError, match="No space left"):
             proj.new(old)
     assert sorted(p.name for p in tmp_path.glob("*.xknx*")) == [

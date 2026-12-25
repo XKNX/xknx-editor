@@ -79,6 +79,11 @@ class ObjectJump:
         self._until = self._clock() + _HIGHLIGHT_SECONDS
         return wanted
 
+    @property
+    def scrolls_to(self) -> int | None:
+        """The object whose row the table scrolls to once it is drawn, None for none."""
+        return self._highlighted if self._scroll else None
+
     def mark_row(self, com_object_id: int | None) -> None:
         """Highlight the table row just begun if it is the object's, and scroll to it at first."""
         if com_object_id is None or com_object_id != self._highlighted:

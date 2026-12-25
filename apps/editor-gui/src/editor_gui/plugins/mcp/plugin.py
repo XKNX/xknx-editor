@@ -64,6 +64,12 @@ _WILDCARD_BIND_HOSTS = frozenset({"0.0.0.0", "::", "::0", ""})
 KEEP_ALIVE_SECONDS = 120
 
 
+# About how many thousand tokens an AI tool reads at the start in each Tool Discovery mode: the
+# instructions and the name, description and arguments of the listed tools, four characters a
+# token. A test measures them.
+DISCOVERY_TOKENS = {"all": 125, "search": 3, "catalog": 18}
+
+
 def advertise_url(host: str, port: str | int, path: str = "/mcp") -> str:
     """Build the URL to SHOW the user as the server address.
 
@@ -139,7 +145,7 @@ class McpServerPlugin:
         self,
         api: PluginAPI,
         run_on_ui: Callable[..., Any],
-        connection_plugin: ConnectionPlugin,
+        connection_plugin: ConnectionPlugin | None,
         monitor: MonitorService,
         keyring: KeyringService,
         project_plugin: ProjectPlugin | None = None,

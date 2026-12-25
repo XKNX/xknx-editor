@@ -1166,6 +1166,12 @@ msgstr "Povezava je prekinjena. Vnovično povezovanje…"
 msgid "Access denied. Please sign in again."
 msgstr "Dostop je zavrnjen. Znova se prijavite."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Brskalnik ne prikazuje več urejevalnika. Če se ne prikaže sam, znova naložite stran."
+
+msgid "Reload Page"
+msgstr "Znova naloži stran"
+
 msgid "Upload from This Computer…"
 msgstr "Naloži iz tega računalnika…"
 
