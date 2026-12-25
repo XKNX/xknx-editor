@@ -94,7 +94,7 @@ devices inside a project (`xknxeditor.proj`). Both are standalone packages, not 
    There is no separate "reload project" step.
 
 4. **Devices are kept, not crashed, when their catalog entry is missing**: `_build_device()` in
-   `plugins/project/service.py` resolves `hardware2program_ref_id` back to an `Application` via the
+   `plugins/project/service_mixins/device_views.py` resolves `hardware2program_ref_id` back to an `Application` via the
    catalog; if that product/program was never imported (or the catalog file was reset), the device is
    left out of `.devices` and listed in `unloaded_devices()` instead (`editor_gui.device.UnloadedDevice`,
    shown without parameters) until the catalog is repopulated. See "Limitations" in

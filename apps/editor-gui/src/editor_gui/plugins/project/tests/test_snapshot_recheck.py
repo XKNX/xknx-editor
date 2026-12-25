@@ -14,8 +14,8 @@ import pytest
 from sqlalchemy import event
 
 from editor_gui.device_snapshot import code_fingerprint
-from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import device_views
 from editor_gui.plugins.project.tests.test_device_snapshots import (
     _evaluated,
     _project,
@@ -136,13 +136,13 @@ def test_the_selected_device_is_evaluated_first(
     proj.close()
 
     order: list[int] = []
-    compute = service_module._compute_device
+    compute = device_views._compute_device
 
     def recorded(inputs: Any, app: Any) -> Any:
         order.append(inputs.node_id)
         return compute(inputs, app)
 
-    monkeypatch.setattr(service_module, "_compute_device", recorded)
+    monkeypatch.setattr(device_views, "_compute_device", recorded)
     # The evaluation starts once the devices are built: select the last queued device by then.
     proj = _service(cat)
     start = ProjectService._recheck
@@ -196,14 +196,14 @@ def test_the_evaluation_waits_while_the_user_works(
     proj.close()
 
     evaluated: list[int] = []
-    compute = service_module._compute_device
+    compute = device_views._compute_device
 
     def recorded(inputs: Any, app: Any) -> Any:
         evaluated.append(inputs.node_id)
         return compute(inputs, app)
 
-    monkeypatch.setattr(service_module, "_compute_device", recorded)
-    monkeypatch.setattr(service_module, "_RECHECK_IDLE_POLL", 0.01)
+    monkeypatch.setattr(device_views, "_compute_device", recorded)
+    monkeypatch.setattr(device_views, "_RECHECK_IDLE_POLL", 0.01)
     busy = [True]
     proj = _service(cat)
     proj.ui_busy = lambda: busy[0]
@@ -228,7 +228,7 @@ def test_a_waiting_evaluation_ends_with_its_project(
     _from_other_code(proj)
     proj.close()
 
-    monkeypatch.setattr(service_module, "_RECHECK_IDLE_POLL", 0.01)
+    monkeypatch.setattr(device_views, "_RECHECK_IDLE_POLL", 0.01)
     proj = _service(cat)
     proj.ui_busy = lambda: True
     proj.open(path)
@@ -252,7 +252,7 @@ def test_the_evaluation_rests_as_long_as_each_device_took(
     proj.close()
 
     spans: list[tuple[float, float]] = []
-    compute = service_module._compute_device
+    compute = device_views._compute_device
 
     def slow(inputs: Any, app: Any) -> Any:
         started = time.monotonic()
@@ -262,8 +262,8 @@ def test_the_evaluation_rests_as_long_as_each_device_took(
         spans.append((started, time.monotonic()))
         return device
 
-    monkeypatch.setattr(service_module, "_compute_device", slow)
-    monkeypatch.setattr(service_module, "_RECHECK_IDLE_POLL", 0.01)
+    monkeypatch.setattr(device_views, "_compute_device", slow)
+    monkeypatch.setattr(device_views, "_RECHECK_IDLE_POLL", 0.01)
     proj = _service(cat)
     proj.ui_busy = lambda: False
     proj.open(path)
@@ -356,7 +356,7 @@ def test_the_evaluation_reads_nothing_from_the_open_project(
     _from_other_code(proj, fewer_visible)
     proj.close()
 
-    monkeypatch.setattr(service_module, "_RECHECK_IDLE_POLL", 0.01)
+    monkeypatch.setattr(device_views, "_RECHECK_IDLE_POLL", 0.01)
     busy = [True]
     proj = _service(cat)
     proj.ui_busy = lambda: busy[0]

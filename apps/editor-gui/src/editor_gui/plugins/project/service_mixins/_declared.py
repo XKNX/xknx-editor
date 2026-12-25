@@ -25,6 +25,7 @@ if TYPE_CHECKING:
         Device,
         UnloadedDevice,
     )
+    from editor_gui.device_plugins import ConfigurationApp
     from editor_gui.plugin_providers import (
         NativeConfiguration,
         NativeObject,
@@ -33,6 +34,9 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.keyring.service import KeyringService
+    from editor_gui.plugins.project.applications_ahead import (
+        ApplicationsAhead,
+    )
     from editor_gui.plugins.project.device_loading import DeviceLoader
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
@@ -45,9 +49,8 @@ if TYPE_CHECKING:
         CopiedData,
         ObjectSettings,
     )
-    from editor_gui.plugins.project.service_mixins.downloads import (
-        IpSettings,
-    )
+    from editor_gui.plugins.project.service_mixins.device_compute import _Recheck
+    from editor_gui.plugins.project.service_mixins.downloads import IpSettings
     from editor_gui.plugins.project.service_mixins.group_links import (
         Assignment,
         GroupAddressInfo,
@@ -75,6 +78,10 @@ if TYPE_CHECKING:
         _Area,
         _Line,
         _Segment,
+    )
+    from editor_gui.plugins.project.service_mixins.views import (
+        DeviceProduct,
+        RemovedLink,
     )
     from editor_gui.programming_mdt import FirmwareReadTarget
     from xknxeditor.dali.report import DiagnosticReport
@@ -117,19 +124,27 @@ if TYPE_CHECKING:
 
 class Declared:
     if TYPE_CHECKING:
+        _ahead_generation: int
         _app_cache: dict[str, Application]
+        _applications_ahead: ApplicationsAhead
         _areas_cache: list[_Area] | None
+        _build_keys: dict[int, tuple[Any, ...]]
         _calculated_anew: set[int]
         _calculated_lock: threading.Lock
         _calculated_pending: dict[int, tuple[Device, ChangeSet, set[str]]]
+        _calculated_stored: int
         _catalog: CatalogService
+        _co_reconcile_enabled: bool
         _code_page: str | None
         _comment_cache: dict[tuple[str, int, str], tuple[int, str | None]]
         _comment_target: tuple[str, int] | None
+        _configuration_app_cache: tuple[str, list[ConfigurationApp]] | None
         _dali_reports: dict[tuple[int, int], tuple[str, str, DiagnosticReport]]
         _device_loader: DeviceLoader
         _device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]]
         _devices_cache: list[Device] | None
+        _devices_cache_version: int
+        _download_generation: int
         _dynui_idle: dict[int, Device]
         _dynui_keep: int
         _dynui_lru: list[int]
@@ -141,6 +156,9 @@ class Declared:
         )
         _ga_tree_cache: (
             tuple[list[tuple[int, CoreGroupAddressInfo]], list[GroupRangeInfo]] | None
+        )
+        _grouped: (
+            tuple[tuple[int, int, int], list[tuple[int, CoreGroupAddressInfo]]] | None
         )
         _handled_failures: set[str]
         _imported_programs: frozenset[str] | None
@@ -168,35 +186,46 @@ class Declared:
         _product_results: list[tuple[_ProductJob, dict[str, Row]]]
         _product_running: bool
         _read_only: bool
+        _recheck_generation: int
+        _recheck_lock: threading.Lock
+        _recheck_queue: dict[int, _Recheck]
+        _rechecked: list[tuple[_Recheck, Device]]
         _refuse_removed_links: bool
+        _removed_links_seen: list[RemovedLink] | None
         _revision_cache: dict[str, tuple[int, object]]
         _secured_before_step: set[int] | None
+        _security_products: tuple[int, int] | None
         _selected_element: tuple[str, int] | None
-        _sender_changes: int
         _selected_node_id: int | None
         _selected_node_ids: set[int]
         _selected_space_id: int | None
+        _sender_changes: int
+        _snapshots: dict[int, tuple[str, str]] | None
         _source_cache: dict[str, str | None]
         _status_cache: dict[tuple[str, int], tuple[int, str | None]]
+        _structure: int
         _svc: _ProjectService
         # Whether the edits made now are checked together (see ``ProjectService.whole_copy``).
         _tables_checked_later: bool
         _topology_cache_version: int
         _unavailable_generation: int
         _unavailable_products: set[str]
+        _unloaded_devices: list[UnloadedDevice]
         _unsecured: set[int]
         _version: int
         build_cancelled: Callable[[], bool] | None
+        build_progress: Callable[[int, int, str], None] | None
         keyring: KeyringService | None
         product_import_progress: Callable[[int, int], None] | None
         product_import_share: Callable[[float], None] | None
+        ui_busy: Callable[[], bool]
 
         def programming_conflict(self, node_id: int | None) -> str | None: ...
         def _edit_blocked(self, node_id: int) -> bool: ...
         def _step_conflict(self, step: Callable[[], object]) -> str | None: ...
+        def _checked_steps[T](self, edits: Callable[[], T], refused: T) -> T: ...
         def _step_blocked(self, step: Callable[[], object]) -> bool: ...
         def _refuse_edit(self, reason: str | None) -> bool: ...
-        def _products_for_security(self, pid: str) -> tuple[int, int]: ...
         def commissioning_conflict(
             self, node_id: int, *, activating: bool
         ) -> str | None: ...
@@ -214,7 +243,13 @@ class Declared:
         def _certificate_conflict(self, serial: bytes) -> str | None: ...
         def _emit(self, event: str, *args: Any) -> None: ...
         @property
+        def loading(self) -> bool: ...
+        @property
+        def is_open(self) -> bool: ...
+        @property
         def generation(self) -> int: ...
+        @property
+        def download_generation(self) -> int: ...
         @property
         def model_catalog_stamp(self) -> tuple[int, str]: ...
         @io_guarded(lambda: None)
@@ -226,6 +261,7 @@ class Declared:
             columns: Collection[str],
             unknown_types: Collection[str],
         ) -> None: ...
+        def project_code_page(self) -> str | None: ...
         def _bump(self, *, structural: bool = True) -> None: ...
         def _refresh_device(self, node_id: int) -> None: ...
         def _calculate_anew(
@@ -247,6 +283,7 @@ class Declared:
         @property
         def unloaded_devices(self) -> list[UnloadedDevice]: ...
         def find_device_by_node_id(self, node_id: int) -> Device | None: ...
+        def _products_for_security(self, pid: str) -> tuple[int, int]: ...
         @io_guarded(list)
         def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]: ...
         def _device_differences(
@@ -265,6 +302,28 @@ class Declared:
         def _initial_device(
             self, name: str, app: Application, parameters: list[tuple[str, str]] | None
         ) -> Device: ...
+        def add_device(
+            self,
+            product_ref_id: str,
+            hardware2program_ref_id: str | None,
+            name: str,
+            app: Application | None,
+            *,
+            segment_id: int | None = None,
+            address: int | None = None,
+            parameters: list[tuple[str, str]] | None = None,
+            addin_data: tuple[tuple[str, str, bytes, str], ...] = (),
+            product: DeviceProduct | None = None,
+            secure_commissioning: bool | None = None,
+            with_additional_addresses: bool = True,
+            require_additional_addresses: bool = False,
+            space_id: int | None = None,
+            no_address: bool = False,
+            unassigned: bool = False,
+            check_medium: bool = True,
+            copied: CopiedData | None = None,
+        ) -> int | None: ...
+        def _forget_rejected_inputs(self, node_ids: Collection[int]) -> None: ...
         def edit_params(
             self,
             device: Device,
@@ -298,78 +357,11 @@ class Declared:
         def _com_object_changes(
             self, device: Device, old_active: set[str]
         ) -> tuple[set[str] | None, list[tuple[str, str]], list[str]]: ...
+        def _com_object_target(
+            self, device: Device, old_active: set[str], current: set[str] | None = None
+        ) -> set[str] | None: ...
         def additional_address_count(self, device: Device) -> int: ...
         def _device_history_name(self, node_id: int) -> str: ...
-        def set_flag(
-            self, device: Device, co_id: str, flag_name: str, value: bool
-        ) -> None: ...
-        def set_com_object_datapoint_type(
-            self, device: Device, co_id: str, value: str | None
-        ) -> None: ...
-        def set_com_object_priority(
-            self, device: Device, co_id: str, value: str | None
-        ) -> None: ...
-        def _find_com_object_row(self, co_db_id: int) -> "ComObjectRow | None": ...
-        @property
-        @io_guarded(lambda: GroupAddressStyle.THREE_LEVEL)
-        @revision_cached
-        def group_address_style(self) -> GroupAddressStyle: ...
-        def create_group_address_value(
-            self, value: int, name: str = ""
-        ) -> int | None: ...
-        def rename_group_address(self, ga_id: int, name: str) -> None: ...
-        def set_group_address_address(self, ga_id: int, address: str) -> bool: ...
-        def move_group_address(self, ga_id: int, range_id: int) -> str | None: ...
-        def _place_group_address(
-            self,
-            ga_id: int,
-            range_id: int,
-            around: Callable[[], contextlib.AbstractContextManager[None]],
-        ) -> tuple[bool, str | None]: ...
-        def move_group_range(
-            self, range_id: int, parent_id: int | None
-        ) -> str | None: ...
-        def rename_group_range(self, range_id: int, name: str) -> None: ...
-        @contextlib.contextmanager
-        def _native_group_edit(self) -> Generator[None]: ...
-        def link_com_object_to_ga(
-            self,
-            com_object_id: int,
-            group_address_id: int,
-            is_sending: bool = False,
-            *,
-            on_refused: Callable[[str], None] | None = None,
-        ) -> int | None: ...
-        def _plugin_decides_sending(self, com_object_id: int) -> bool: ...
-        def _object_history_target_of(self, co_db_id: int) -> str: ...
-        def unlink_com_object_from_ga(
-            self,
-            assignment_id: int,
-            com_object_id: int = 0,
-            group_address_id: int = 0,
-            is_sending: bool = False,
-        ) -> None: ...
-        def move_function(self, function_id: int, space_id: int) -> None: ...
-        @io_guarded(list)
-        @revision_cached
-        def get_unassigned_devices(self) -> "list[SpaceDeviceInfo]": ...
-        def _main_line(self, area_id: int) -> _Line | None: ...
-        def find_topology(
-            self, kind: str, element_id: int
-        ) -> "_Area | _Line | None": ...
-        def find_space(self, space_id: int) -> "SpaceInfo | None": ...
-        def move_space(
-            self, space_id: int, new_parent_id: int | None
-        ) -> str | None: ...
-        @io_guarded(list)
-        @revision_cached
-        def get_trade_tree(self) -> list["TradeInfo"]: ...
-        def move_trade(self, trade_id: int, new_parent_id: int | None) -> None: ...
-        def add_trade_device(self, trade_id: int, node_id: int) -> None: ...
-        def remove_trade_device(self, trade_id: int, node_id: int) -> None: ...
-        def set_device_space(
-            self, device_id: int, space_id: int | None
-        ) -> str | None: ...
         @contextlib.contextmanager
         def whole_copy(self, replaced: Device | None = None) -> Generator[None]: ...
         @contextlib.contextmanager
@@ -437,6 +429,7 @@ class Declared:
         def _parsing_products_ahead(
             self, source: Path, password: str | None, cancel: threading.Event | None
         ) -> Generator["Callable[[], ParsedMembers | None]"]: ...
+        def _note_unreadable_products(self, programs: Collection[str]) -> None: ...
         def _import_product_data(self) -> None: ...
         def _sync_product_data(self) -> None: ...
         def _finish_product_data(self) -> None: ...
@@ -571,6 +564,9 @@ class Declared:
         def secure_commissioning_of(self, node_id: int) -> bool: ...
         def secure_backbone(self) -> tuple[bytes, int] | None: ...
         def _project_name_for_keyring(self) -> str: ...
+        def _ip_secure_application(
+            self, app: Application, hardware_ref: str | None
+        ) -> bool: ...
         def _ensure_ip_secrets(
             self, node_id: int, app: Application | None, hardware_ref: str | None
         ) -> None: ...
@@ -721,8 +717,82 @@ class Declared:
         @revision_cached
         def device_lines(self) -> dict[int, str]: ...
         def move_device_to_segment(self, node_id: int, segment_id: int) -> None: ...
+        @property
+        def selected_device(self) -> Device | None: ...
+        @selected_device.setter
+        def selected_device(self, device: Device | None) -> None: ...
         def _note_dynamic_ui_use(self, device: Device) -> None: ...
         def _forget_replaced(self, device: Device) -> None: ...
         def _installation(self) -> Any: ...
         def _default_device_segment_id(self) -> int | None: ...
         def completion_status(self, kind: str, element_id: int) -> str | None: ...
+        @property
+        @io_guarded(lambda: GroupAddressStyle.THREE_LEVEL)
+        @revision_cached
+        def group_address_style(self) -> GroupAddressStyle: ...
+        def create_group_address_value(
+            self, value: int, name: str = ""
+        ) -> int | None: ...
+        def rename_group_address(self, ga_id: int, name: str) -> None: ...
+        def set_group_address_address(self, ga_id: int, address: str) -> bool: ...
+        def move_group_address(self, ga_id: int, range_id: int) -> str | None: ...
+        def _place_group_address(
+            self,
+            ga_id: int,
+            range_id: int,
+            around: Callable[[], contextlib.AbstractContextManager[None]],
+        ) -> tuple[bool, str | None]: ...
+        def move_group_range(
+            self, range_id: int, parent_id: int | None
+        ) -> str | None: ...
+        def rename_group_range(self, range_id: int, name: str) -> None: ...
+        @contextlib.contextmanager
+        def _native_group_edit(self) -> Generator[None]: ...
+        def set_flag(
+            self, device: Device, co_id: str, flag_name: str, value: bool
+        ) -> None: ...
+        def set_com_object_datapoint_type(
+            self, device: Device, co_id: str, value: str | None
+        ) -> None: ...
+        def set_com_object_priority(
+            self, device: Device, co_id: str, value: str | None
+        ) -> None: ...
+        def _find_com_object_row(self, co_db_id: int) -> "ComObjectRow | None": ...
+        def link_com_object_to_ga(
+            self,
+            com_object_id: int,
+            group_address_id: int,
+            is_sending: bool = False,
+            *,
+            on_refused: Callable[[str], None] | None = None,
+        ) -> int | None: ...
+        def _plugin_decides_sending(self, com_object_id: int) -> bool: ...
+        def _object_history_target_of(self, co_db_id: int) -> str: ...
+        def unlink_com_object_from_ga(
+            self,
+            assignment_id: int,
+            com_object_id: int = 0,
+            group_address_id: int = 0,
+            is_sending: bool = False,
+        ) -> None: ...
+        def move_function(self, function_id: int, space_id: int) -> None: ...
+        @io_guarded(list)
+        @revision_cached
+        def get_unassigned_devices(self) -> "list[SpaceDeviceInfo]": ...
+        def _main_line(self, area_id: int) -> _Line | None: ...
+        def find_topology(
+            self, kind: str, element_id: int
+        ) -> "_Area | _Line | None": ...
+        def find_space(self, space_id: int) -> "SpaceInfo | None": ...
+        def move_space(
+            self, space_id: int, new_parent_id: int | None
+        ) -> str | None: ...
+        @io_guarded(list)
+        @revision_cached
+        def get_trade_tree(self) -> list["TradeInfo"]: ...
+        def move_trade(self, trade_id: int, new_parent_id: int | None) -> None: ...
+        def add_trade_device(self, trade_id: int, node_id: int) -> None: ...
+        def remove_trade_device(self, trade_id: int, node_id: int) -> None: ...
+        def set_device_space(
+            self, device_id: int, space_id: int | None
+        ) -> str | None: ...
