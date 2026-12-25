@@ -249,6 +249,36 @@ class ScannedDevice:
 DEFAULT_INDIVIDUAL_ADDRESS = "15.15.255"
 
 
+def unloaded_individual_address(
+    device: Device, master: MasterData | None = None
+) -> str:
+    """The individual address an unload of everything gives ``device``: that of its mask, which is
+    another one for a coupler. Without the ``master`` data, which the unload loads first, from the
+    table of the masks."""
+    from xknx.telegram import IndividualAddress
+
+    from xknxeditor.download.merge import device_mask_version
+    from xknxeditor.download.resources import bundled_mask_resources
+    from xknxeditor.download.unload import unloaded_address
+    from xknxeditor.namespaces.intermediate.hawk_configuration_data_t_features_feature_name import (
+        HawkConfigurationDataFeaturesFeatureName as MaskFeature,
+    )
+
+    if device.app is None:
+        return DEFAULT_INDIVIDUAL_ADDRESS
+    mask = device_mask_version(device.app)
+    if master is None:
+        resources = bundled_mask_resources(mask)
+        address = (
+            resources.feature(MaskFeature.UNLOADED_INDIVIDUAL_ADDRESS)
+            if resources is not None
+            else None
+        )
+        if address is not None:
+            return str(IndividualAddress(address))
+    return str(unloaded_address(master.raw if master is not None else None, mask))
+
+
 async def scan_programming_mode_devices(
     xknx: XKNX, timeout: float = 3.0
 ) -> list[ScannedDevice]:

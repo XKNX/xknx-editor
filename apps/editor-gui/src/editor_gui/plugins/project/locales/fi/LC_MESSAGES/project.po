@@ -769,8 +769,11 @@ msgstr "Pura sovellusohjelma"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Tämä purkaa osoitteessa {address} olevan laitteen sovellusohjelman. Laite lakkaa toimimasta, kunnes sen sovellusohjelma ladataan uudelleen."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Tämä purkaa osoitteessa {address} olevan laitteen sovellusohjelman ja palauttaa sitten sen yksilölliseksi osoitteeksi 15.15.255; tätä varten sen ohjelmointipainiketta on painettava. Laite lakkaa toimimasta, kunnes se otetaan uudelleen käyttöön."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Tämä purkaa osoitteessa {address} olevan laitteen sovellusohjelman ja palauttaa sitten sen yksilölliseksi osoitteeksi {unloaded}; tätä varten sen ohjelmointipainiketta on painettava. Laite lakkaa toimimasta, kunnes se otetaan uudelleen käyttöön."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Tämä laite on yhdistin: ryhmäsanomat eivät ehkä enää kulje linjojen välillä, ennen kuin se ohjelmoidaan uudelleen."
 
 msgid "Overwrite Address"
 msgstr "Korvaa osoite"
@@ -1559,6 +1562,9 @@ msgstr "Liitostaulukon lataustila"
 
 msgid "Group Object Table Load State"
 msgstr "Ryhmäobjektitaulukon lataustila"
+
+msgid "Filter Table Load State"
+msgstr "Suodatustaulukon lataustila"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Taulukoiden lukeminen epäonnistui: {error}"
