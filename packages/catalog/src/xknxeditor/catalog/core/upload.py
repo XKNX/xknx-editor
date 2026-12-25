@@ -10,7 +10,7 @@ import os
 import threading
 import time
 import zipfile
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,6 +35,8 @@ from xknxeditor.catalog.core.stored_files import (
     resolve_stored,
     stored_name,
 )
+from xknxeditor.catalog.damage import tells_damage
+from xknxeditor.catalog.db import STORE_NOT_TAKEN_IN
 from xknxeditor.catalog.models import (
     Application,
     CatalogMarker,
@@ -584,16 +586,22 @@ def upload_knxprod(
 
 STORE_REWRITTEN = "store-without-projects"
 UNCATALOGED_LISTED = "uncataloged-products-listed"
+# With the name of a stored file: a new catalog could not take its products over (see
+# finish_taking_in), so it stays although nothing refers to it.
+_KEPT_FILE = "kept-file:"
 # A file this young may be another editor's import that has not committed yet (see tidy_store).
 _UNREFERENCED_AGE = datetime.timedelta(hours=1)
 
 
 @dataclass(frozen=True)
 class StoreTidying:
-    """What :func:`tidy_store` changed: archives rewritten without a project, files removed."""
+    """What :func:`tidy_store` changed: archives rewritten without a project, files removed. With
+    ``not_taken_in`` the catalog is new and lacks the products of the stored files, so none was
+    removed."""
 
     rewritten: int = 0
     removed: int = 0
+    not_taken_in: bool = False
 
 
 def tidy_store(
@@ -616,34 +624,61 @@ def tidy_store(
     :func:`time.time`). A younger one may be the import of another editor using this catalog that
     has written its file and not committed yet.
 
+    Nothing is removed while a new catalog has not taken over the stored files yet
+    (``STORE_NOT_TAKEN_IN``), and never a file it could not take over.
+
     An archive or file that cannot be read, written or removed is left as it is (and logged). Each
     step can run twice, so another editor tidying the same catalog at the same time does no harm;
     a database it holds locked postpones the tidying to the next start."""
     rewritten = 0
     with Session(engine) as session:
         try:
-            if session.get(CatalogMarker, STORE_REWRITTEN) is None:
+            markers = set(session.scalars(select(CatalogMarker.name)))
+            if STORE_REWRITTEN not in markers:
                 rewritten, complete = _rewrite_archives(session, dest_dir)
                 if complete:
                     _mark(session, STORE_REWRITTEN)
-            if session.get(
-                CatalogMarker, UNCATALOGED_LISTED
-            ) is None and _list_imported_before(session, dest_dir):
+            if UNCATALOGED_LISTED not in markers and _list_imported_before(
+                session, dest_dir
+            ):
                 _mark(session, UNCATALOGED_LISTED)
-            referenced = {
-                stored_name(p)
-                for p in session.scalars(
-                    select(HardwareProgram.knxprod_path).distinct()
-                )
-            }
+            if STORE_NOT_TAKEN_IN in markers:
+                return StoreTidying(rewritten=rewritten, not_taken_in=True)
+            kept = {name.removeprefix(_KEPT_FILE) for name in markers}
+            used = referenced_files(session) | kept
         except SQLAlchemyError as exc:
+            if tells_damage(exc):
+                raise
             # E.g. the database locked by another editor: try again at the next start, and
             # remove nothing without knowing what is referenced.
             session.rollback()
             logger.warning("catalog store not tidied: %s", exc)
             return StoreTidying(rewritten=rewritten)
-    removed = _remove_unreferenced(dest_dir, referenced, now)
+    removed = _remove_unreferenced(dest_dir, used, now)
     return StoreTidying(rewritten=rewritten, removed=removed)
+
+
+def referenced_files(session: Session) -> set[str]:
+    """The names of the stored files the hardware programs refer to."""
+    return {
+        stored_name(path)
+        for path in session.scalars(select(HardwareProgram.knxprod_path).distinct())
+    }
+
+
+def finish_taking_in(session: Session, not_taken: Collection[str]) -> None:
+    """Note that the catalog has taken over the stored files but those named ``not_taken``, which
+    are kept, and commit."""
+    for name in not_taken:
+        session.execute(
+            sqlite_insert(CatalogMarker)
+            .values(name=f"{_KEPT_FILE}{name}")
+            .on_conflict_do_nothing()
+        )
+    session.execute(
+        delete(CatalogMarker).where(CatalogMarker.name == STORE_NOT_TAKEN_IN)
+    )
+    session.commit()
 
 
 def _mark(session: Session, name: str) -> None:
@@ -716,6 +751,8 @@ def _rewrite_archives(session: Session, dest_dir: Path) -> tuple[int, bool]:
             )
             session.commit()
         except (OSError, SQLAlchemyError) as exc:
+            if tells_damage(exc):
+                raise
             session.rollback()
             logger.warning("stored archive not rewritten: %s: %s", old_path.name, exc)
             complete = False

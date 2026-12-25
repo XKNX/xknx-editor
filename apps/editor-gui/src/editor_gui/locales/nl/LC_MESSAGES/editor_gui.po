@@ -1698,6 +1698,34 @@ msgstr "Instellingen kunnen niet worden opgeslagen in {folder}. Wijzigingen gaan
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "De instellingen die de bus beschermen, kunnen niet worden gelezen. Daarom staat ‘Schrijven naar de bus blokkeren’ aan. Controleer dit en de ‘Beschermde Groepsadressen’ in Instellingen > Verbinding."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "De productcatalogus {file} was beschadigd en is bewaard als {kept}. Een nieuwe catalogus heeft de plaats ervan ingenomen."
+
+msgid "It is being filled from the stored product files."
+msgstr "Deze wordt gevuld met de opgeslagen productbestanden."
+
+msgid "Filling the product catalog"
+msgstr "Productcatalogus wordt gevuld"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} opgeslagen productbestand is overgenomen in de nieuwe productcatalogus."
+msgstr[1] "{count} opgeslagen productbestanden zijn overgenomen in de nieuwe productcatalogus."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} opgeslagen productbestand kon niet worden overgenomen in de nieuwe productcatalogus. Het is bewaard."
+msgstr[1] "{count} opgeslagen productbestanden konden niet worden overgenomen in de nieuwe productcatalogus. Ze zijn bewaard."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "De productcatalogus {file} kan niet worden geopend ({error}) en blijft zoals hij is. Tot de editor wordt afgesloten, wordt een lege catalogus gebruikt; producten die daarin worden geïmporteerd, gaan dan verloren."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "De productcatalogus kan nu niet worden gebruikt ({error}). Mogelijk heeft een ander programma hem vergrendeld of wordt de toegang geweigerd."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Het logbestand kan niet worden geschreven in {folder} ({error}). De editor werkt zonder logbestand."
+
 msgid "General"
 msgstr "Algemeen"
 

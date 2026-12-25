@@ -88,6 +88,7 @@ def test_a_write_protected_project_is_told_once(
         _mirror_notice=None,
         _read_only_notice="Write-protected.",
         _project_service=MagicMock(take_notices=list),
+        _catalog_service=MagicMock(take_filled=lambda: None),
     )
     monkeypatch.setattr(app._toasts, "render", lambda: None)
     for _ in range(2):

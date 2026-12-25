@@ -1638,6 +1638,34 @@ msgstr "Asetuksia ei voi tallentaa kansioon {folder}. Muutokset menetetään, ku
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Väylää suojaavia asetuksia ei voi lukea, joten ”Estä kirjoitukset väylälle” on käytössä. Tarkista se ja ”Suojatut ryhmäosoitteet” kohdassa Asetukset > Yhteys."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Tuoteluettelo {file} oli vioittunut, ja se säilytetään nimellä {kept}. Uusi luettelo on korvannut sen."
+
+msgid "It is being filled from the stored product files."
+msgstr "Sitä täytetään tallennetuista tuotetiedostoista."
+
+msgid "Filling the product catalog"
+msgstr "Tuoteluetteloa täytetään"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} tallennettu tuotetiedosto siirrettiin uuteen tuoteluetteloon."
+msgstr[1] "{count} tallennettua tuotetiedostoa siirrettiin uuteen tuoteluetteloon."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} tallennettua tuotetiedostoa ei voitu siirtää uuteen tuoteluetteloon. Se säilytettiin."
+msgstr[1] "{count} tallennettua tuotetiedostoa ei voitu siirtää uuteen tuoteluetteloon. Ne säilytettiin."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Tuoteluetteloa {file} ei voi avata ({error}), ja se jää ennalleen. Editorin sulkemiseen asti käytetään tyhjää luetteloa; siihen tuodut tuotteet menetetään silloin."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Tuoteluetteloa ei voi käyttää nyt ({error}). Toinen ohjelma on ehkä lukinnut sen, tai sen käyttö on estetty."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Lokitiedostoa ei voi kirjoittaa kansioon {folder} ({error}). Editori toimii ilman sitä."
+
 msgid "General"
 msgstr "Yleistä"
 

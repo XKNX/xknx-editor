@@ -1634,6 +1634,32 @@ msgstr "{folder} に設定を保存できません。エディターを終了す
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "バスを保護する設定を読み取れないため、「バスへの書き込みをブロック」がオンになっています。「設定 > 接続」で、この設定と「保護されたグループアドレス」を確認してください。"
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "製品カタログ {file} は破損していたため、{kept} として保存されています。新しいカタログに置き換えられました。"
+
+msgid "It is being filled from the stored product files."
+msgstr "保存済みの製品ファイルから登録しています。"
+
+msgid "Filling the product catalog"
+msgstr "製品カタログに登録中"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "保存済みの製品ファイル {count} 件を新しい製品カタログに引き継ぎました。"
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "保存済みの製品ファイル {count} 件を新しい製品カタログに引き継げませんでした。ファイルは残してあります。"
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "製品カタログ {file} を開けません ({error})。ファイルはそのまま残ります。エディターを終了するまで空のカタログを使用します。そこにインポートした製品は終了時に失われます。"
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "製品カタログは現在使用できません ({error})。別のプログラムがロックしているか、アクセスが拒否されている可能性があります。"
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "{folder} にログファイルを書き込めません ({error})。エディターはログファイルなしで動作します。"
+
 msgid "General"
 msgstr "全般"
 

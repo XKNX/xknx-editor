@@ -59,6 +59,7 @@ def test_one_tick_per_frame_in_service_order(app: MagicMock) -> None:
         "_backups_plugin.render_window",
         "services.recover.poll",
         "services.operations.tick",
+        "services.api.catalog.tend",
         "_keep_awake.hold",
     ]
     for _ in range(2):
@@ -96,3 +97,9 @@ def test_every_frame_tells_whether_the_mac_stays_awake(
     awake = order.index("_keep_awake.hold")
     assert order.index("services.recover.poll") < awake
     assert order.index("services.operations.tick") < awake
+
+
+def test_closing_the_runtime_stops_filling_the_catalog(app: MagicMock) -> None:
+    app._runtime.close()
+    app.services.api.catalog.stop_filling.assert_called_once_with()
+    app.services.project.close.assert_called_once_with()

@@ -1638,6 +1638,34 @@ msgstr "Ayarlar {folder} klasörüne kaydedilemiyor. Düzenleyici kapatıldığ�
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Hattı koruyan ayarlar okunamıyor, bu nedenle “Hatta Yazmayı Engelle” açık. Bunu ve “Korumalı Grup Adresleri” ayarını Ayarlar > Bağlantı bölümünde kontrol edin."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "{file} ürün kataloğu bozulmuştu ve {kept} adıyla saklanıyor. Yerini yeni bir katalog aldı."
+
+msgid "It is being filled from the stored product files."
+msgstr "Katalog, kayıtlı ürün dosyalarından dolduruluyor."
+
+msgid "Filling the product catalog"
+msgstr "Ürün kataloğu dolduruluyor"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} kayıtlı ürün dosyası yeni ürün kataloğuna aktarıldı."
+msgstr[1] "{count} kayıtlı ürün dosyası yeni ürün kataloğuna aktarıldı."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} kayıtlı ürün dosyası yeni ürün kataloğuna aktarılamadı. Dosya saklandı."
+msgstr[1] "{count} kayıtlı ürün dosyası yeni ürün kataloğuna aktarılamadı. Dosyalar saklandı."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "{file} ürün kataloğu açılamıyor ({error}) ve olduğu gibi kalıyor. Düzenleyici kapatılana kadar boş bir katalog kullanılır; buna içe aktarılan ürünler o zaman kaybolur."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Ürün kataloğu şu anda kullanılamıyor ({error}). Başka bir program onu kilitlemiş olabilir veya erişim reddediliyor."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Günlük dosyası {folder} klasörüne yazılamıyor ({error}). Düzenleyici onsuz çalışıyor."
+
 msgid "General"
 msgstr "Genel"
 

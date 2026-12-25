@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from editor_gui import log_file
+from editor_gui import log_file, settings
 from editor_gui.log_file import (
     LoggedStream,
     PlainTextFile,
@@ -95,3 +95,30 @@ def test_a_name_that_is_no_utf8_is_logged(folder: Path) -> None:
     print("bad name \udcff", file=session_log())
     (path,) = folder.glob("xknx-editor_*.log")
     assert path.read_text(encoding="utf-8") == "bad name \\udcff\n"
+
+
+def test_the_editor_runs_without_a_log_file_it_cannot_open(folder: Path) -> None:
+    folder.write_text("no folder", encoding="utf-8")
+    log = session_log()
+    log.write("started\n")
+    assert session_log() is log
+    (problem,) = settings.take_problems()
+    assert (problem.kind, problem.path) == ("no_log", folder)
+    assert problem.detail
+
+
+def test_a_full_disk_does_not_end_the_editor(folder: Path) -> None:
+    class Full(io.StringIO):
+        def write(self, _text: str) -> int:
+            raise OSError(28, "disk full")
+
+        def flush(self) -> None:
+            raise OSError(28, "disk full")
+
+    log = PlainTextFile(Full())
+    for _ in range(2):
+        print("started", file=log, flush=True)
+    # Told once.
+    assert [(p.kind, p.detail) for p in settings.take_problems()] == [
+        ("no_log", "disk full")
+    ]

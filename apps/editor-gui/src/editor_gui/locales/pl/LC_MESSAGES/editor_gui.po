@@ -1642,6 +1642,36 @@ msgstr "Nie można zapisać ustawień w {folder}. Zmiany zostaną utracone po za
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Nie można odczytać ustawień chroniących magistralę, dlatego opcja „Blokuj zapisy na magistralę” jest włączona. Sprawdź ją oraz „Chronione Adresy Grupowe” w Ustawienia > Połączenie."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Katalog produktów {file} był uszkodzony i został zachowany jako {kept}. Zastąpił go nowy katalog."
+
+msgid "It is being filled from the stored product files."
+msgstr "Jest wypełniany z zapisanych plików produktów."
+
+msgid "Filling the product catalog"
+msgstr "Wypełnianie katalogu produktów"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} zapisany plik produktów przejęto do nowego katalogu produktów."
+msgstr[1] "{count} zapisane pliki produktów przejęto do nowego katalogu produktów."
+msgstr[2] "{count} zapisanych plików produktów przejęto do nowego katalogu produktów."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "{count} zapisanego pliku produktów nie udało się przejąć do nowego katalogu produktów. Został zachowany."
+msgstr[1] "{count} zapisanych plików produktów nie udało się przejąć do nowego katalogu produktów. Zostały zachowane."
+msgstr[2] "{count} zapisanych plików produktów nie udało się przejąć do nowego katalogu produktów. Zostały zachowane."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Nie można otworzyć katalogu produktów {file} ({error}); pozostaje bez zmian. Do zamknięcia edytora używany jest pusty katalog; zaimportowane do niego produkty zostaną wtedy utracone."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Nie można teraz użyć katalogu produktów ({error}). Być może zablokował go inny program lub odmówiono do niego dostępu."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Nie można zapisać pliku dziennika w {folder} ({error}). Edytor działa bez niego."
+
 msgid "General"
 msgstr "Ogólne"
 

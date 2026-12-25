@@ -1710,6 +1710,34 @@ msgstr "Ekki er hægt að vista stillingar í {folder}. Breytingar glatast þega
 msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
 msgstr "Ekki er hægt að lesa stillingarnar sem verja busann og því er „Loka á skrif á bus“ virkt. Athugaðu það og „Varin hópvistföng“ í Stillingar > Tenging."
 
+msgid "The product catalog {file} was damaged and is kept as {kept}. A new catalog has taken its place."
+msgstr "Vörulistinn {file} var skemmdur og er geymdur sem {kept}. Nýr listi hefur tekið við af honum."
+
+msgid "It is being filled from the stored product files."
+msgstr "Verið er að fylla hann úr vistuðum vöruskrám."
+
+msgid "Filling the product catalog"
+msgstr "Fylli vörulistann"
+
+msgid "{count} stored product file was taken over into the new product catalog."
+msgid_plural "{count} stored product files were taken over into the new product catalog."
+msgstr[0] "{count} vistuð vöruskrá var tekin yfir í nýja vörulistann."
+msgstr[1] "{count} vistaðar vöruskrár voru teknar yfir í nýja vörulistann."
+
+msgid "{count} stored product file could not be taken over into the new product catalog. It was kept."
+msgid_plural "{count} stored product files could not be taken over into the new product catalog. They were kept."
+msgstr[0] "Ekki tókst að taka {count} vistaða vöruskrá yfir í nýja vörulistann. Hún var geymd."
+msgstr[1] "Ekki tókst að taka {count} vistaðar vöruskrár yfir í nýja vörulistann. Þær voru geymdar."
+
+msgid "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty catalog is used until the editor ends; products imported into it are lost then."
+msgstr "Ekki er hægt að opna vörulistann {file} ({error}) og hann helst óbreyttur. Tómur listi er notaður þar til ritlinum er lokað; vörur sem fluttar eru inn í hann glatast þá."
+
+msgid "The product catalog cannot be used now ({error}). Another program may have locked it, or access to it is denied."
+msgstr "Ekki er hægt að nota vörulistann núna ({error}). Annað forrit kann að hafa læst honum eða aðgangi að honum er hafnað."
+
+msgid "The log file cannot be written in {folder} ({error}). The editor runs without it."
+msgstr "Ekki er hægt að skrifa annálsskrána í {folder} ({error}). Ritillinn keyrir án hennar."
+
 msgid "General"
 msgstr "Almennt"
 

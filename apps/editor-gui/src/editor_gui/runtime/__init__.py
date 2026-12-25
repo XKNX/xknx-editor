@@ -109,9 +109,11 @@ class Runtime:
         # bus before the programming queue tries to start the next operation.
         self.recover.poll()
         self.operations.tick()
+        self.api.catalog.tend()
 
     def close(self) -> None:
-        """Close the current project, if any."""
+        """Close the current project, if any, and stop filling a new catalog."""
+        self.api.catalog.stop_filling()
         self.project.close()
 
 

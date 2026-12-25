@@ -33,12 +33,25 @@ _O_BINARY: int = getattr(os, "O_BINARY", 0)
 class SettingsProblem:
     """What the user is told about the settings files (see :func:`take_problems`): a file that is
     ``damaged`` or ``unreadable`` (its settings are the defaults), settings that are ``not_saved``,
-    or a ``protection`` of the bus whose stored value cannot be used."""
+    or a ``protection`` of the bus whose stored value cannot be used. And about the other files of
+    the editor: a product catalog that was damaged and replaced (``catalog_damaged``) or cannot be
+    opened, so that an empty one is used (``catalog_unusable``), and a run without a log file
+    (``no_log``, with the log folder)."""
 
-    kind: Literal["damaged", "unreadable", "not_saved", "protection"]
+    kind: Literal[
+        "damaged",
+        "unreadable",
+        "not_saved",
+        "protection",
+        "catalog_damaged",
+        "catalog_unusable",
+        "no_log",
+    ]
     path: Path
     # Where a damaged file was kept.
     kept: Path | None = None
+    # What the system says of the catalog or the log file.
+    detail: str = ""
 
 
 # Settings are also saved by worker threads.
@@ -56,6 +69,9 @@ def report_problem(problem: SettingsProblem) -> None:
     """Have the user told about ``problem``, once for each file. That nothing can be saved is told
     once for all of them."""
     file = problem.path.parent if problem.kind == "not_saved" else problem.path
+    if problem.kind == "catalog_damaged" and problem.kept is not None:
+        # The new one can be damaged as well.
+        file = problem.kept
     with _lock:
         if (problem.kind, file) not in _told:
             _told.add((problem.kind, file))

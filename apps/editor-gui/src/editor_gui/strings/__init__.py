@@ -603,6 +603,57 @@ class MenuStrings:
         )
 
     @property
+    def CATALOG_DAMAGED(self) -> str:
+        return _(
+            "The product catalog {file} was damaged and is kept as {kept}. "
+            "A new catalog has taken its place."
+        )
+
+    @property
+    def CATALOG_BEING_FILLED(self) -> str:
+        return _("It is being filled from the stored product files.")
+
+    @property
+    def FILLING_CATALOG(self) -> str:
+        return _("Filling the product catalog")
+
+    def CATALOG_FILLED(self, count: int) -> str:
+        return _.plural(
+            "{count} stored product file was taken over into the new product catalog.",
+            "{count} stored product files were taken over into the new product catalog.",
+            count,
+        ).format(count=count)
+
+    def CATALOG_NOT_FILLED(self, count: int) -> str:
+        return _.plural(
+            "{count} stored product file could not be taken over into the new product "
+            "catalog. It was kept.",
+            "{count} stored product files could not be taken over into the new product "
+            "catalog. They were kept.",
+            count,
+        ).format(count=count)
+
+    @property
+    def CATALOG_UNUSABLE(self) -> str:
+        return _(
+            "The product catalog {file} cannot be opened ({error}) and stays as it is. An empty "
+            "catalog is used until the editor ends; products imported into it are lost then."
+        )
+
+    @property
+    def CATALOG_NOT_USABLE_NOW(self) -> str:
+        return _(
+            "The product catalog cannot be used now ({error}). Another program may have locked "
+            "it, or access to it is denied."
+        )
+
+    @property
+    def LOG_FILE_NOT_WRITTEN(self) -> str:
+        return _(
+            "The log file cannot be written in {folder} ({error}). The editor runs without it."
+        )
+
+    @property
     def SETTINGS_PAGE_GENERAL(self) -> str:
         return _("General")
 
