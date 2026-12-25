@@ -46,6 +46,7 @@ class ApplicationIndexer:
         "allocators",
         "app_allocators",
         "arg_alloc",
+        "calculation_owner",
         "calculation_results",
         "channel_layouts",
         "code_segments",
@@ -89,6 +90,8 @@ class ApplicationIndexer:
         self.com_object_refs: dict[str, ComObjectRef] = {}
         self.code_segments: dict[str, SegmentBase] = {}
         self._calculations: dict[str, dict[str, list[ParameterCalculation]]] = {}
+        # The module definition of each calculation that is one's (not the application's).
+        self.calculation_owner: dict[str, str] = {}
         self._calc_sides: dict[str, tuple[frozenset[str], frozenset[str]]] = {}
         self._plans: dict[
             tuple[str, ...], tuple[tuple[ParameterCalculation, str], ...]
@@ -453,9 +456,10 @@ class ApplicationIndexer:
             for cor in md.static.com_object_refs.com_object_ref:
                 self.com_object_refs[cor.id] = cor
         if md.static.parameter_calculations is not None:
-            self._index_calculations(
-                md.static.parameter_calculations.parameter_calculation
-            )
+            calcs = md.static.parameter_calculations.parameter_calculation
+            self._index_calculations(calcs)
+            if md.id:
+                self.calculation_owner.update((calc.id, md.id) for calc in calcs)
         if md.static.parameter_validations is not None:
             self._index_validations(
                 md.static.parameter_validations.parameter_validation

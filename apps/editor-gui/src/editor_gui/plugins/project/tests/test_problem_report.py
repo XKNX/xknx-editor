@@ -594,5 +594,7 @@ def test_a_form_that_does_not_open_is_logged(
 
     monkeypatch.setattr(plugin_module, "open_url", fail)
     plugin._open_bug_report("https://example.org")  # pyright: ignore[reportPrivateUsage]
-    record = plugin._api.log.get_records()[-1]  # pyright: ignore[reportPrivateUsage]
-    assert (record.level, record.payload["error"]) == ("error", "no browser")
+    records = plugin._api.log.get_records()  # pyright: ignore[reportPrivateUsage]
+    # What the user is told goes to the log as well here, as a warning.
+    errors = [r.payload["error"] for r in records if r.level == "error"]
+    assert errors == ["no browser"]

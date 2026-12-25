@@ -6051,6 +6051,9 @@ msgstr "Zmiana nie została zapisana: inny program używa pliku projektu {path}.
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Zmiana nie została zapisana: nie można zapisać pliku projektu {path}. Sprawdź dysk i spróbuj ponownie albo zapisz projekt w innym miejscu za pomocą {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Plik projektu {path} jest niedostępny. Podłącz ponownie jego dysk, a następnie otwórz projekt ponownie."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Zmiana nie została zapisana: inny edytor zmienił projekt {path} od czasu otwarcia go tutaj. Otwórz projekt ponownie, aby kontynuować pracę z jego aktualnym stanem."
 

@@ -1926,7 +1926,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the user, and close it in one of the two before changing it: once one editor has changed
         the project, every change in the other fails until the project is opened there again."""
 
-        from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
+        from xknxeditor.proj import (
+            InvalidProjectPassword,
+            ProjectPasswordRequired,
+            ProjectUnreachableError,
+        )
 
         def _open() -> None:
             generation = project.generation
@@ -1940,7 +1944,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     'with on_conflict="local" or "network" to choose the version to open; the '
                     "other one is kept as a separate file."
                 ) from exc
-            except (ValueError, SQLAlchemyError, OSError) as exc:
+            except (
+                ProjectUnreachableError,
+                ValueError,
+                SQLAlchemyError,
+                OSError,
+            ) as exc:
                 ctx.log.error(
                     "could not open project", path=path, error=str(exc), shown=True
                 )

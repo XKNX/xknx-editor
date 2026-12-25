@@ -302,10 +302,6 @@ class SettingsPagesMixin(Declared):
         params = hello_imgui.get_runner_params()
         font_scale = FontScaleSlider()
 
-        def set_language(code: object) -> None:
-            # Asked only in the Settings window; through MCP the product language stays.
-            self._choose_language(str(code), ask=self._settings_window.is_open())
-
         def set_product_language(code: object) -> None:
             if str(code) != product_language():
                 self._switch_product_language(str(code))
@@ -322,7 +318,8 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTING_LANGUAGE,
                 "choice",
                 get=get_locale,
-                set=set_language,
+                set=lambda code: self._choose_language(str(code), ask=False),
+                on_select=self._choose_language,
                 choices=_language_items,
             ),
             Setting(
@@ -516,10 +513,6 @@ class SettingsPagesMixin(Declared):
         def configurable() -> bool:
             return not managed()
 
-        def set_host(value: object) -> None:
-            self._mcp_host = str(value).strip()
-            self._persist_mcp_fields()
-
         def set_port(value: object) -> None:
             port = str(value).strip()
             if port and not (port.isdigit() and 0 < int(port) < 65536):
@@ -550,7 +543,7 @@ class SettingsPagesMixin(Declared):
                 lambda: S.SETTINGS_MCP_HOST,
                 "custom",
                 get=lambda: self._mcp_host,
-                set=set_host,
+                set=self._set_mcp_host,
                 hint=lambda: S.MCP_HOST_HINT,
                 render=self._render_mcp_host_setting,
                 shown=configurable,
@@ -612,6 +605,10 @@ class SettingsPagesMixin(Declared):
         self._render_mcp_status_row(self._mcp_plugin.is_running)
         self._render_mcp_error()
 
+    def _set_mcp_host(self, value: object) -> None:
+        self._mcp_host = str(value).strip()
+        self._persist_mcp_fields()
+
     def _render_mcp_host_setting(self) -> None:
         """Host preset first (this computer only / all networks), then the free host input below
         it: a specific interface's address shows as neither preset."""
@@ -629,12 +626,9 @@ class SettingsPagesMixin(Declared):
                     chosen = preset
             end_combo()
         imgui.set_next_item_width(-1)
-        changed, self._mcp_host = imgui.input_text("##mcp_host", self._mcp_host)
-        if chosen is not None:
-            self._mcp_host = chosen
-            changed = True
-        if changed:
-            self._persist_mcp_fields()
+        changed, address = imgui.input_text("##mcp_host", self._mcp_host)
+        if chosen is not None or changed:
+            self._set_mcp_host(chosen if chosen is not None else address)
 
     def _render_mcp_clients(self) -> None:
         imgui.push_text_wrap_pos(0.0)

@@ -86,7 +86,7 @@ def _verify(
 @pytest.fixture
 def recover(tmp_path: Path) -> tuple[Any, RecoverService]:
     ctx = _build_ctx(tmp_path)
-    ctx.recover = RecoverService(ctx.api)
+    assert ctx.recover is not None
     return build_server(ctx), ctx.recover
 
 

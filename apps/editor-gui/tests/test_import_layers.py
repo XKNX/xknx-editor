@@ -13,37 +13,66 @@ _GUI = _SRC / "editor_gui"
 
 # Remove entries as the remaining shared text moves out of the UI.
 _EXCEPTIONS = {
+    # Preflight messages reuse the translated time units of parameter widgets.
+    ("editor_gui.plugins.project.preflight_text", "editor_gui.widgets.strings"),
     # priority_text uses the group object widget's translated priority names.
     ("editor_gui.device", "editor_gui.widgets.strings"),
 }
 
+# UI modules outside the dedicated UI packages.
+_UI_MODULES = {
+    # Application windows, drawing and desktop integration.
+    "editor_gui.cli",
+    "editor_gui.color",
+    "editor_gui.dock_menus",
+    "editor_gui.dock_proportions",
+    "editor_gui.draw_guard",
+    "editor_gui.file_dialogs",
+    "editor_gui.late_views",
+    "editor_gui.main",
+    "editor_gui.settings_window",
+    "editor_gui.theme",
+    "editor_gui.window_title",
+    # Plugin views and dialogs that live alongside their services.
+    "editor_gui.plugins.bus_diagram.canvas",
+    "editor_gui.plugins.bus_diagram.links_view",
+    "editor_gui.plugins.connection.configured_ui",
+    "editor_gui.plugins.monitor.statistics_view",
+    "editor_gui.plugins.monitor.table",
+    "editor_gui.plugins.project.button_runner",
+}
+
+
+# Plugin entry points wire up panels, except for the embedded MCP server.
+_PANEL_PLUGINS = {
+    path for path in (_GUI / "plugins").glob("*/plugin.py") if path.parent.name != "mcp"
+}
+
 
 def _editor_sources() -> Iterator[tuple[Path, str]]:
-    for path in (_GUI / "runtime").rglob("*.py"):
-        yield path, "Runtime"
-    plugins = _GUI / "plugins"
-    for path in (plugins / "mcp").rglob("*.py"):
-        if "tests" not in path.relative_to(plugins).parts:
-            yield path, "MCP"
-    yield plugins / "project/operations_service.py", "Plugin services"
-    yield plugins / "project/operation_text.py", "Shared editor modules"
-    yield plugins / "connection/controller.py", "Shared editor modules"
-    yield plugins / "connection/settings_store.py", "Shared editor modules"
-    for path in plugins.glob("*/service.py"):
-        yield path, "Plugin services"
-    for path in plugins.glob("*/service/**/*.py"):
-        yield path, "Plugin services"
-    for name in ("device", "plugin_params", "settings_model", "local_time", "dpt"):
-        path = _GUI / f"{name}.py"
-        if path.exists():
-            yield path, "Shared editor modules"
+    for path in _GUI.rglob("*.py"):
+        relative = path.relative_to(_GUI)
+        if (
+            "tests" in relative.parts
+            or relative.parts[0] in ("scripts", "web")
+            or path.name == "conftest.py"
+        ):
+            continue
+        module = ".".join(path.relative_to(_SRC).with_suffix("").parts).removesuffix(
+            ".__init__"
+        )
+        if path in _PANEL_PLUGINS:
+            continue
+        if not _is_ui(module):
+            yield path, module
 
 
 def _is_ui(module: str) -> bool:
     parts = module.split(".")
     return (
         parts[0] == "imgui_bundle"
-        or parts[:2] in (["editor_gui", "widgets"], ["editor_gui", "settings_window"])
+        or module in _UI_MODULES
+        or parts[:2] in (["editor_gui", "app"], ["editor_gui", "widgets"])
         or (parts[:2] == ["editor_gui", "plugins"] and parts[3:4] == ["ui"])
     )
 
@@ -101,52 +130,60 @@ def test_core_imports() -> None:
     assert not errors, "\n" + "\n".join(sorted(errors))
 
 
-def test_mcp_plugin_packages_defer_panels() -> None:
+def test_plugin_packages_defer_panels() -> None:
     """Importing a service runs its package initializer before the service module."""
     code = """
 import sys
 from importlib import import_module
 
-for name in ("backups", "bus_diagram", "health", "keyring", "monitor"):
+for name in sys.argv[1:]:
     package = f"editor_gui.plugins.{name}"
     import_module(package)
     assert package + ".plugin" not in sys.modules, package
 """
-    subprocess.run([sys.executable, "-c", code], check=True, timeout=30)
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            code,
+            *sorted(path.parent.name for path in _PANEL_PLUGINS),
+        ],
+        check=True,
+        timeout=30,
+    )
 
 
 def test_services_import_without_imgui() -> None:
     """Catch transitive UI imports, including those in package initializers."""
-    services = sorted(
-        path.parent.name for path in (_GUI / "plugins").glob("*/service.py")
-    )
+    modules = sorted(module for _, module in _editor_sources())
     code = """
 import sys
 from importlib import import_module
 
 sys.modules["imgui_bundle"] = None
-for name in sys.argv[1:]:
-    import_module(f"editor_gui.plugins.{name}.service")
+for name in sys.stdin.read().splitlines():
+    import_module(name)
 
-import editor_gui.plugins.connection.controller
-import editor_gui.plugins.connection.settings_store
-import editor_gui.plugins.signing.strings
-import editor_gui.runtime.wiring
-import editor_gui.signing_key
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.web import wake_frame
 
 wake_frame()
 """
-    subprocess.run([sys.executable, "-c", code, *services], check=True, timeout=30)
+    subprocess.run(
+        [sys.executable, "-c", code],
+        input="\n".join(modules),
+        text=True,
+        check=True,
+        timeout=300,
+    )
 
 
 def test_editor_imports() -> None:
     errors: list[str] = []
     unused = _EXCEPTIONS.copy()
-    for path, layer in _editor_sources():
-        importer = ".".join(path.relative_to(_SRC).with_suffix("").parts)
-        visitor = _Imports(importer.rpartition(".")[0])
+    for path, importer in _editor_sources():
+        package = ".".join(path.parent.relative_to(_SRC).parts)
+        visitor = _Imports(package)
         visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
         for line, module in visitor.imports:
             if not _is_ui(module):
@@ -156,7 +193,7 @@ def test_editor_imports() -> None:
                 continue
             errors.append(
                 f"{path.relative_to(_ROOT)}:{line}: {module}: "
-                f"{layer} must not import UI code. Move shared logic out of the UI."
+                f"{importer} must not import UI code. Move shared logic out of the UI."
             )
 
     assert not errors, "\n" + "\n".join(sorted(errors))
@@ -182,7 +219,8 @@ try:
     runtime.project.new(Path("home.xknx"))
     assert runtime.project.create_group_address("1/1/1", "Kitchen") is not None
     assert runtime.connection.project_device("1.1.1") is None
-    runtime.api.notify("Saved")
+    runtime.executor.submit(lambda: runtime.api.notify("Saved"))
+    runtime.tick()
     runtime.api.tell_refused("Busy")
     assert [r.event for r in runtime.log.get_records()][-2:] == ["Saved", "Busy"]
 finally:

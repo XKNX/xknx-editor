@@ -80,6 +80,8 @@ class Journal:
     )
     # Told the ref of each value set, once it is written.
     on_set: Callable[[str], None] | None = None
+    # The values a module instance got as its own: a change also where it showed the same.
+    own: set[str] = field(default_factory=set[str])
 
     def set(self, ref_id: str, value: str) -> None:
         if ref_id not in self.before:
@@ -98,12 +100,13 @@ class Journal:
         for ref_id, (_, explicit) in reversed(self.before.items()):
             self.write(ref_id, explicit)
         self.before.clear()
+        self.own.clear()
 
     def changes(self) -> ChangeSet:
         out: ChangeSet = {}
         for ref_id, (old, _) in self.before.items():
             new = self.read(ref_id)
-            if new != old:
+            if new != old or ref_id in self.own:
                 out[ref_id] = (old, new)
         return out
 
@@ -116,6 +119,26 @@ class CalculationScope:
     qualify: Callable[[str], str]
     locale: str | None = None
     text_encoding: str = "latin-1"
+    # The module definition of the instance the scope is (None: the application's scope), and the
+    # scopes of the instances of a module definition inside it.
+    module: str | None = None
+    instances: Callable[[str], Sequence[CalculationScope]] | None = None
+    # For one of ``instances``: whether an output has a value of its own there (or is none of the
+    # instance's), and whether the instance is there now. One that is not (its values wait
+    # for it to come back) only takes a new value for one of its own, and rejects none.
+    has_own: Callable[[str], bool] | None = None
+    there: bool = True
+
+
+def _instances(
+    idx: ApplicationIndexer, calc: ParameterCalculation, scope: CalculationScope
+) -> Sequence[CalculationScope]:
+    """The scopes of the module instances ``calc`` is run for after a change in ``scope``, the
+    one around them: a calculation of a module definition is one of each of its instances."""
+    owner = idx.calculation_owner.get(calc.id)
+    if owner is None or owner == scope.module or scope.instances is None:
+        return ()
+    return scope.instances(owner)
 
 
 def _alias(idx: ApplicationIndexer, pr: Any) -> str:
@@ -184,6 +207,32 @@ def run_calculations_many(
     for calc, direction in idx.calculation_plan_many(refs):
         # What the RL transformation fails to compute is searched for below: not a failure yet.
         matching = stored is not None and direction == "RL"
+        # Each instance keeps the result as a value of its own, as ETS stores it. One made
+        # later takes that of the definition, computed in ``scope`` below. The values read
+        # from a device are those of its instances already.
+        instances = () if stored is not None else _instances(idx, calc, scope)
+        for instance in instances:
+            try:
+                _run_one(
+                    idx,
+                    calc,
+                    direction,
+                    instance,
+                    journal,
+                    env,
+                    abort,
+                    strict=raise_errors and instance.there,
+                    report=report and instance.there,
+                )
+            except CalculationError as exc:
+                if raise_errors and instance.there:
+                    raise
+                if report and instance.there:
+                    _log_failure(calc.id, exc)
+        if instances and scope.module is not None:
+            # The definition's value counts in the whole application: a result of the
+            # submodules of one module is none for those of the others.
+            continue
         try:
             _run_one(
                 idx,
@@ -500,13 +549,20 @@ def _write_outputs(
     others are written."""
     values = _coerced_outputs(idx, calc, direction, computed, scope)
     for ref_id, value in values.items():
+        own = scope.has_own is None or scope.has_own(ref_id)
+        if not own and not scope.there:
+            continue
         if isinstance(value, CalculationError):
             if strict:
                 raise value
             if report:
                 _log_failure(calc.id, value)
-        elif value != scope.get(ref_id):
-            journal.set(scope.qualify(ref_id), value)
+        elif value != scope.get(ref_id) or not own:
+            # Without a value of its own, the instance would show the definition's.
+            qualified = scope.qualify(ref_id)
+            journal.set(qualified, value)
+            if not own:
+                journal.own.add(qualified)
 
 
 # Most values tried for one L parameter in the search of _match_stored, and most results it

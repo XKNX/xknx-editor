@@ -9,16 +9,19 @@ from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 
 import pytest
 
-from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.project_diff import (
     DiffJob,
     DiffOutcome,
     DiffResult,
     diff_projects,
+)
+from editor_gui.plugins.project.project_file_diff import (
+    compare_project_file,
+    resolve_on_ui,
 )
 from editor_gui.plugins.project.project_snapshot import read_project_snapshot
 from xknxeditor.proj import ProjectService, export_knxproj
@@ -49,17 +52,11 @@ def _diff(
     network: bool = False,
     job: DiffJob | None = None,
 ) -> DiffOutcome:
-    """Run the plugin's comparison on a stand-in that has only what it uses. ``network``: the
-    other project is on a network drive."""
-    plugin = cast(Any, SimpleNamespace())
     # The open project is an empty one: everything of the other one is added.
     opened = path.with_name("open.xknx")
     if not opened.exists():
         svc = ProjectService()
         svc.close(svc.create(opened, "P-0001", name="Open"))
-
-    def compare(other: str, pw: str | None, job: Any, current: Any) -> DiffResult:
-        return ProjectPlugin._compare_with_file(plugin, other, pw, job, current)  # pyright: ignore[reportPrivateUsage]
 
     def compare_projects(
         mine: ProjectService,
@@ -77,9 +74,7 @@ def _diff(
     def warning(*args: object, **kwargs: object) -> None:
         pass
 
-    plugin._compare_with_file = compare
-    plugin._resolve_on_ui = lambda *_args: None
-    plugin._api = SimpleNamespace(
+    api: Any = SimpleNamespace(
         log=SimpleNamespace(warning=warning),
         main_thread=None,
         project=SimpleNamespace(
@@ -89,7 +84,7 @@ def _diff(
             is_on_network_drive=lambda _path: network,
         ),
     )
-    return ProjectPlugin.tools_diff_projects(plugin, str(path), password, job)  # pyright: ignore[reportPrivateUsage]
+    return compare_project_file(api, str(path), password, job)
 
 
 def _protected_archive(tmp_path: Path) -> Path:
@@ -295,16 +290,13 @@ def test_the_worker_looks_applications_up_on_the_ui_thread() -> None:
         threads.append(threading.current_thread())
         return f"{program}/{application}"
 
-    plugin = cast(Any, SimpleNamespace())
-    plugin._api = SimpleNamespace(
+    api: Any = SimpleNamespace(
         main_thread=executor,
         project=SimpleNamespace(resolve_application=resolve_application),
     )
     found: list[object] = []
     worker = threading.Thread(
-        target=lambda: found.append(
-            ProjectPlugin._resolve_on_ui(plugin, "HP-1", "A-1")  # pyright: ignore[reportPrivateUsage]
-        )
+        target=lambda: found.append(resolve_on_ui(api, "HP-1", "A-1"))
     )
     worker.start()
     while worker.is_alive():

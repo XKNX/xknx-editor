@@ -121,6 +121,7 @@ def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
         WriteProblem.FULL: S.WRITE_ERROR_FULL,
         WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
         WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+        WriteProblem.UNREACHABLE: S.PROJECT_UNREACHABLE,
         WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
         WriteProblem.KEY_NOT_STORED: S.WRITE_ERROR_KEY_NOT_STORED,
     }[problem]

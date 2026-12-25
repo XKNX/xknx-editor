@@ -3,9 +3,19 @@
 from __future__ import annotations
 
 import pytest
-from xknx.exceptions import ManagementConnectionTimeout
-from xknx.telegram import IndividualAddress
-from xknx.telegram.apci import PropertyValueRead, PropertyValueResponse
+from xknx.exceptions import (
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+)
+from xknx.telegram import IndividualAddress, Telegram
+from xknx.telegram.apci import (
+    APCI,
+    DeviceDescriptorRead,
+    PropertyExtValueRead,
+    PropertyExtValueResponse,
+    PropertyValueRead,
+    PropertyValueResponse,
+)
 
 from xknxeditor.download.data_secure import KeysNotAccepted
 from xknxeditor.download.errors import (
@@ -226,6 +236,130 @@ async def test_a_coupler_asked_in_the_clear_is_not_asked_twice() -> None:
         )
         is None
     )
+
+
+class _SecuredCoupler(FakeDevice):
+    """A coupler in security mode, asked in the clear. Anyone may read the lengths (AccessPolicy
+    3FF/1FF in the KNX master data), but not the types of its objects (3FF/0CC): it leaves such
+    a question unanswered and ends the connection, or ``refuses`` it. ``extended`` tells whether
+    it answers the extended property services."""
+
+    def __init__(
+        self,
+        device: int | None = 248,
+        routing: int | None = 55,
+        *,
+        extended: bool = True,
+        refuses: bool = False,
+    ) -> None:
+        super().__init__(object_types={0: 0, 1: 6}, descriptor=0x0912)
+        self.lengths = {(0, 56): device, (6, 58): routing}
+        self.extended = extended
+        self.refuses = refuses
+        self.opened = 0
+        self.connected = False
+
+    async def open(self) -> FakeDevice:
+        assert not self.connected
+        self.opened += 1
+        self.connected = True
+        return self
+
+    async def close(self) -> None:
+        self.connected = False
+
+    async def request(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
+        if not self.connected:
+            raise ManagementConnectionRefused("disconnected by the peer")
+        if isinstance(payload, DeviceDescriptorRead):
+            return await super().request(payload, expected)
+        self.sent.append(payload)
+        if isinstance(payload, PropertyValueRead):
+            kind = self.object_types.get(payload.object_index, -1)
+            length = self.lengths.get((kind, payload.property_id))
+            if length is not None or self.refuses:
+                data = b"" if length is None else length.to_bytes(2, "big")
+                return self._telegram(
+                    PropertyValueResponse(
+                        object_index=payload.object_index,
+                        property_id=payload.property_id,
+                        count=1 if data else 0,
+                        start_index=payload.start_index,
+                        data=data,
+                    )
+                )
+        elif isinstance(payload, PropertyExtValueRead) and self.extended:
+            assert payload.object_instance == 1
+            length = self.lengths.get(
+                (payload.interface_object_type, payload.property_id)
+            )
+            data = b"" if length is None else length.to_bytes(2, "big")
+            return self._telegram(
+                PropertyExtValueResponse(
+                    interface_object_type=payload.interface_object_type,
+                    object_instance=payload.object_instance,
+                    property_id=payload.property_id,
+                    nr_of_elem=1 if data else 0,
+                    start_index=payload.start_index,
+                    data=data,
+                )
+            )
+        self.connected = False
+        raise ManagementConnectionTimeout("no answer")
+
+
+@pytest.mark.parametrize("refuses", [False, True])
+@pytest.mark.parametrize(
+    ("device", "routing", "extended", "length"),
+    [
+        # What it passes counts, not what it takes itself.
+        (248, 55, True, 55),
+        (55, None, True, 55),
+        # Asked by its type the router object does not answer: the device object does.
+        (55, 55, False, 55),
+        # It tells nothing at all.
+        (None, None, True, 15),
+        (None, None, False, 15),
+    ],
+)
+async def test_a_secured_coupler_without_a_key_tells_what_it_passes(
+    device: int | None, routing: int | None, extended: bool, length: int, refuses: bool
+) -> None:
+    coupler = _SecuredCoupler(device, routing, extended=extended, refuses=refuses)
+    limit = await route_max_apdu_length(_addresses("1.3.0"), lambda _: coupler)
+    assert limit == length
+    assert not coupler.connected
+
+
+async def test_a_secured_coupler_with_another_key_tells_what_it_passes() -> None:
+    coupler = _SecuredCoupler()
+    limit = await route_max_apdu_length(
+        _addresses("1.3.0"),
+        lambda _: _Failing(KeysNotAccepted("no S-A_Sync response received")),
+        lambda _: coupler,
+    )
+    assert limit == 55
+
+
+async def test_a_coupler_gone_after_its_first_answer_passes_standard_frames() -> None:
+    class Gone(_SecuredCoupler):
+        async def open(self) -> FakeDevice:
+            if self.opened:
+                raise ManagementConnectionTimeout("no answer")
+            return await super().open()
+
+    coupler = Gone()
+    limit = await route_max_apdu_length(_addresses("1.3.0"), lambda _: coupler)
+    assert limit == 15
+
+
+async def test_a_coupler_that_tells_its_objects_is_not_asked_by_type() -> None:
+    for coupler in (
+        _coupler(248, descriptor=0x0912, routing=55),
+        _coupler(55, descriptor=0x0912),
+    ):
+        assert (await _route_limit({"1.3.0": coupler}))[0] == 55
+        assert not [p for p in coupler.sent if isinstance(p, PropertyExtValueRead)]
 
 
 async def test_couplers_after_a_standard_frame_one_are_not_asked() -> None:

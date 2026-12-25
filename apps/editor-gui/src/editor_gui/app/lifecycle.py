@@ -387,13 +387,6 @@ class LifecycleMixin(Declared):
                     lambda r=result, s=source: self._do_import_ga_export(s, r),
                 )
 
-    def _tick_runtime(self) -> None:
-        # A recovery can finish behind another tab. Apply its results and release the
-        # bus before the programming queue tries to start the next operation.
-        self._recover_plugin.service.poll()
-        self._operations.tick()
-        self._keep_awake.hold(self._operations_pending())
-
     def _start_mcp(self, *, save: bool = True) -> None:
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""
         self._mcp_error = None

@@ -36,13 +36,16 @@ connection).
 - Chunked memory and property writes, with optional verification and interface object
   location by type. Where the mask offers it (feature `VerifyMode`), the device checks its
   memory writes itself: verify mode (Device Object PID 14 bit 2) answers each write with
-  what it stored. Otherwise, or on a device without it, each block is read back.
+  what it stored. Otherwise, or on a device without it, each block is read back. A device
+  that takes the extended memory services confirms each write anyway, so its verify mode
+  stays off unless it falls back to the standard ones.
 - A line coupler's filter table (`LdCtrlWriteMem` with `AddressSpace="LcFilter"`) is
   read, written and verified with A_FilterTable_Open and A_FilterTable_Read/Write (KNX
-  Standard v3.0.0, 3/3/7 section 3.6), in blocks of 11 octets. The memory services do not
-  reach it. `AddressSpace="LcSlave"` still takes the memory services. After
-  `LdCtrlClearLCFilterTable UseFunctionProp="true"` (function property 56 of the Router
-  object) only the octets of the table that are not zero are written.
+  Standard v3.0.0, 3/3/7 section 3.6), in blocks of 11 octets. The standard memory services
+  do not reach it. A coupler that takes the extended memory services is written with
+  A_MemoryExtended_Write instead. `AddressSpace="LcSlave"` still takes the memory services.
+  After `LdCtrlClearLCFilterTable UseFunctionProp="true"` (function property 56 of the
+  Router object) only the octets of the table that are not zero are written.
 - Optional device mask guard (`expected_descriptor`): the device descriptor is
   read and checked before any write, refusing to program the wrong device.
 - APDU length negotiation: `max_apdu_length` defaults to reading the device's

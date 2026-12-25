@@ -251,6 +251,7 @@ def test_tool_discovery_is_stored_on_its_own(
         _render_mcp_clients=nothing,
         _copy_row=nothing,
         _persist_mcp_fields=nothing,
+        _set_mcp_host=nothing,
         _mcp_managed_text=lambda: "",
         _mcp_client_commands=lambda placeholder=False: [],
     )
