@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
@@ -17,6 +17,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
+from xknxeditor.proj import ProjectUnreachableError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 # pyright: reportPrivateUsage=false
@@ -181,3 +182,27 @@ def test_opening_tells_what_happens_to_the_changes(
     assert app.ran == ["work", "open"]
     # The green message promises to write the project back.
     assert app.app._mirror_notice == (str(path) if notice is None else None)
+
+
+def test_a_drive_gone_while_a_project_is_opened_offers_its_backup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app = _App(monkeypatch, tmp_path / "house.xknx", None)
+    service = app.app._project_service
+    closed: list[bool] = []
+
+    def gone(*_args: Any, **_kwargs: Any) -> None:
+        service.generation += 1  # pyright: ignore[reportAttributeAccessIssue]
+        raise ProjectUnreachableError("The file cannot be reached.")
+
+    monkeypatch.setattr(service, "open", gone)
+    monkeypatch.setattr(
+        service, "close", lambda *, write_back: closed.append(write_back), raising=False
+    )
+    offered: list[str] = []
+    backups = SimpleNamespace(offer_restore=lambda path, _closed: offered.append(path))
+    app.app._backups_plugin = cast(Any, backups)
+    app.app._open_xknx(str(app.path), lambda *_: None, consented=True)
+    assert offered == [str(app.path)]
+    # Half opened, it does not stay open.
+    assert closed == [False]

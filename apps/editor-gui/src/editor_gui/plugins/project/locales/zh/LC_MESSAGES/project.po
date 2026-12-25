@@ -769,8 +769,11 @@ msgstr "卸载应用程序"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "这将卸载地址为 {address} 的设备的应用程序。在重新下载其应用程序之前，该设备将停止工作。"
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "这将卸载地址为 {address} 的设备的应用程序，然后将其物理地址复位为 15.15.255；为此必须按下其编程按钮。在重新调试之前，该设备将停止工作。"
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "这将卸载地址为 {address} 的设备的应用程序，然后将其物理地址复位为 {unloaded}；为此必须按下其编程按钮。在重新调试之前，该设备将停止工作。"
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "此设备是耦合器：在重新编程之前，支线之间可能不再传输组报文。"
 
 msgid "Overwrite Address"
 msgstr "覆盖地址"
@@ -1553,6 +1556,9 @@ msgstr "关联表加载状态"
 
 msgid "Group Object Table Load State"
 msgstr "组对象表加载状态"
+
+msgid "Filter Table Load State"
+msgstr "过滤表加载状态"
 
 msgid "Reading the tables failed: {error}"
 msgstr "读取表失败：{error}"
@@ -5915,6 +5921,9 @@ msgstr "更改未保存：另一个程序正在使用项目文件 {path}。请�
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后重试，或使用 {save_as} 将项目保存到其他位置。"
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "无法访问项目文件 {path}。请重新连接其所在的驱动器，然后重新打开项目。"
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "更改未保存：项目 {path} 在此处打开后已被另一个编辑器更改。请重新打开项目，以便从其当前状态继续。"

@@ -1038,6 +1038,9 @@ msgstr "Stare de încărcare tabel de asocieri"
 msgid "Group Object Table Load State"
 msgstr "Stare de încărcare tabel de obiecte de comunicare"
 
+msgid "Filter Table Load State"
+msgstr "Stare de încărcare tabel de filtrare"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Citirea tabelelor a eșuat: {error}"
 
@@ -2045,8 +2048,11 @@ msgstr "Dezinstalare program de aplicație"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Această acțiune dezinstalează programul de aplicație al dispozitivului de la adresa {address}. Dispozitivul nu mai funcționează până când programul lui de aplicație nu este programat din nou."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Această acțiune dezinstalează programul de aplicație al dispozitivului de la adresa {address} și apoi îi resetează adresa fizică la 15.15.255; pentru aceasta trebuie apăsat butonul lui de programare. Dispozitivul nu mai funcționează până când nu este pus din nou în funcțiune."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Această acțiune dezinstalează programul de aplicație al dispozitivului de la adresa {address} și apoi îi resetează adresa fizică la {unloaded}; pentru aceasta trebuie apăsat butonul lui de programare. Dispozitivul nu mai funcționează până când nu este pus din nou în funcțiune."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Acest dispozitiv este un cuplor: este posibil ca telegramele de grup să nu mai treacă între linii până când nu este programat din nou."
 
 msgid "Overwrite Address"
 msgstr "Suprascriere adresă"
@@ -6077,6 +6083,9 @@ msgstr "Modificarea nu a fost salvată: alt program folosește fișierul de proi
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Modificarea nu a fost salvată: nu s-a putut scrie în fișierul de proiect {path}. Verificați discul și încercați din nou sau salvați proiectul în altă parte cu {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Fișierul de proiect {path} nu poate fi accesat. Conectați din nou unitatea pe care se află, apoi deschideți din nou proiectul."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Modificarea nu a fost salvată: alt editor a modificat proiectul {path} de când a fost deschis aici. Deschideți din nou proiectul pentru a continua cu starea lui actuală."

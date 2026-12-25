@@ -769,8 +769,11 @@ msgstr "Αποφόρτιση Προγράμματος Εφαρμογής"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Αυτό αποφορτίζει το πρόγραμμα εφαρμογής της συσκευής στη διεύθυνση {address}. Η συσκευή σταματά να λειτουργεί μέχρι να φορτιστεί ξανά το πρόγραμμα εφαρμογής της."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Αυτό αποφορτίζει το πρόγραμμα εφαρμογής της συσκευής στη διεύθυνση {address} και στη συνέχεια επαναφέρει την ατομική της διεύθυνση σε 15.15.255· για αυτό πρέπει να πατηθεί το πλήκτρο προγραμματισμού της. Η συσκευή σταματά να λειτουργεί μέχρι να τεθεί ξανά σε λειτουργία."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Αυτό αποφορτίζει το πρόγραμμα εφαρμογής της συσκευής στη διεύθυνση {address} και στη συνέχεια επαναφέρει την ατομική της διεύθυνση σε {unloaded}· για αυτό πρέπει να πατηθεί το πλήκτρο προγραμματισμού της. Η συσκευή σταματά να λειτουργεί μέχρι να τεθεί ξανά σε λειτουργία."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Αυτή η συσκευή είναι προσαρμοστής: ενδέχεται να μην περνούν πλέον τηλεγραφήματα ομάδας μεταξύ των γραμμών μέχρι να προγραμματιστεί ξανά."
 
 msgid "Overwrite Address"
 msgstr "Αντικατάσταση Διεύθυνσης"
@@ -1559,6 +1562,9 @@ msgstr "Κατάσταση Φόρτισης Πίνακα Συνδέσεων"
 
 msgid "Group Object Table Load State"
 msgstr "Κατάσταση Φόρτισης Πίνακα Αντικειμένων Επικοινωνίας"
+
+msgid "Filter Table Load State"
+msgstr "Κατάσταση Φόρτισης Πίνακα Φίλτρου"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Η ανάγνωση των πινάκων απέτυχε: {error}"
@@ -5988,6 +5994,9 @@ msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένα άλλο πρό�
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε: δεν ήταν δυνατή η εγγραφή στο αρχείο έργου {path}. Ελέγξτε τον δίσκο και δοκιμάστε ξανά ή αποθηκεύστε το έργο σε άλλη θέση με {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Δεν είναι δυνατή η πρόσβαση στο αρχείο έργου {path}. Συνδέστε ξανά τη μονάδα δίσκου του και έπειτα ανοίξτε ξανά το έργο."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένας άλλος επεξεργαστής έχει αλλάξει το έργο {path} από τότε που ανοίχτηκε εδώ. Ανοίξτε ξανά το έργο για να συνεχίσετε με την τρέχουσα κατάστασή του."

@@ -769,8 +769,11 @@ msgstr "Выгрузить прикладную программу"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Прикладная программа устройства с адресом {address} будет выгружена. Устройство перестанет работать, пока его прикладная программа не будет загружена снова."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Прикладная программа устройства с адресом {address} будет выгружена, а затем его индивидуальный адрес будет сброшен на 15.15.255; для этого нужно нажать его кнопку программирования. Устройство перестанет работать, пока не будет снова введено в эксплуатацию."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Прикладная программа устройства с адресом {address} будет выгружена, а затем его индивидуальный адрес будет сброшен на {unloaded}; для этого нужно нажать его кнопку программирования. Устройство перестанет работать, пока не будет снова введено в эксплуатацию."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Это устройство — ответвитель: пока оно не будет запрограммировано снова, групповые телеграммы между линиями могут не проходить."
 
 msgid "Overwrite Address"
 msgstr "Перезаписать адрес"
@@ -1562,6 +1565,9 @@ msgstr "Состояние загрузки таблицы связей"
 
 msgid "Group Object Table Load State"
 msgstr "Состояние загрузки таблицы объектов"
+
+msgid "Filter Table Load State"
+msgstr "Состояние загрузки таблицы фильтрации"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Не удалось прочитать таблицы: {error}"
@@ -6051,6 +6057,9 @@ msgstr "Изменение не сохранено: файл проекта {pat
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Изменение не сохранено: не удалось записать файл проекта {path}. Проверьте диск и повторите попытку или сохраните проект в другом месте с помощью {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Файл проекта {path} недоступен. Снова подключите диск, на котором он находится, а затем откройте проект снова."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Изменение не сохранено: другой редактор изменил проект {path} после того, как он был открыт здесь. Откройте проект снова, чтобы продолжить работу с его текущим состоянием."

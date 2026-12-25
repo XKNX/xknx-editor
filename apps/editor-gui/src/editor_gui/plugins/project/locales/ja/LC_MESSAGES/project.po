@@ -769,8 +769,11 @@ msgstr "アプリケーションプログラムをアンロード"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "{address} のデバイスのアプリケーションプログラムをアンロードします。アプリケーションプログラムが再度ダウンロードされるまで、デバイスは動作しません。"
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "{address} のデバイスのアプリケーションプログラムをアンロードし、その後個別アドレスを 15.15.255 にリセットします。そのためには、デバイスのプログラミング・ボタンを押す必要があります。再度コミッショニングされるまで、デバイスは動作しません。"
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "{address} のデバイスのアプリケーションプログラムをアンロードし、その後個別アドレスを {unloaded} にリセットします。そのためには、デバイスのプログラミング・ボタンを押す必要があります。再度コミッショニングされるまで、デバイスは動作しません。"
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "このデバイスはカプラです。再度プログラミングされるまで、ライン間でグループ電文が転送されなくなる可能性があります。"
 
 msgid "Overwrite Address"
 msgstr "アドレスを上書き"
@@ -1554,6 +1557,9 @@ msgstr "関連テーブル・ロード状態"
 
 msgid "Group Object Table Load State"
 msgstr "グループ・オブジェクト・テーブル・ロード状態"
+
+msgid "Filter Table Load State"
+msgstr "フィルターテーブル・ロード状態"
 
 msgid "Reading the tables failed: {error}"
 msgstr "テーブルの読み込みに失敗しました：{error}"
@@ -5916,6 +5922,9 @@ msgstr "変更は保存されませんでした。別のプログラムがプロ
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "変更は保存されませんでした。プロジェクトファイル {path} に書き込めませんでした。ディスクを確認してもう一度試すか、{save_as} でプロジェクトを別の場所に保存してください。"
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "プロジェクトファイル {path} にアクセスできません。ファイルのあるドライブを接続し直してから、プロジェクトを開き直してください。"
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "変更は保存されませんでした。プロジェクト {path} は、ここで開いた後に別のエディターによって変更されています。現在の状態で作業を続けるには、プロジェクトを開き直してください。"

@@ -111,6 +111,21 @@ async def test_each_outcome_has_a_result_of_its_own(evaluate: Any) -> None:
     assert (await run())["result"] == "only_benign"
 
 
+async def test_a_filter_table_that_is_not_loaded_is_no_match(evaluate: Any) -> None:
+    queue, _project, run = evaluate
+    for state, result, told, not_loaded in (
+        (LoadState.LOADING, "not_loaded", "loading", ["filter_table"]),
+        (LoadState.LOADED, "match", "loaded", []),
+        (None, "match", "unknown", []),
+    ):
+        states = (PartLoadState(LoadablePart.FILTER_TABLE, state),)
+        queue.report = PreflightReport((_SAME,), (), load_states=states)
+        evaluated = await run()
+        assert evaluated["result"] == result
+        assert evaluated["load_states"] == {"filter_table": told}
+        assert evaluated["not_loaded"] == not_loaded
+
+
 async def test_what_was_not_compared_is_listed(evaluate: Any) -> None:
     queue, _project, run = evaluate
     queue.report = PreflightReport((_SAME, _SHORT), (_UNTOLD,), function_calls=(_CALL,))

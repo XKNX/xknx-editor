@@ -164,11 +164,21 @@ async def _headless_server() -> None:
         await _data(client, "project_new", path=path)
         status = await _data(client, "project_status")
         assert (status["open"], status["path"]) == (True, path)
+        await _data(client, "project_create_group_address", address="1/1/1")
+        shifted = await _data(
+            client, "project_shift_group_addresses", group_addresses=["1/1/1"], offset=1
+        )
+        assert shifted == {"changed": 1, "errors": []}
+        assert (await _data(client, "project_undo"))["undone"]
+        restored = await _data(
+            client, "project_get_group_address", group_address="1/1/1"
+        )
+        assert restored["address"] == "1/1/1"
         ctx.api.project.close()
 
 
 async def test_server_without_imgui(tmp_path: Path) -> None:
-    """A fresh interpreter must register the same tools and serve reads without ImGui."""
+    """A fresh interpreter must register the same tools and serve reads and edits without ImGui."""
     code = (
         "import asyncio, sys\n"
         "sys.modules['imgui_bundle'] = None\n"

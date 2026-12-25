@@ -769,8 +769,11 @@ msgstr "Décharger le programme d'application"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Cette opération décharge le programme d'application du participant à l'adresse {address}. Le participant cesse de fonctionner jusqu'à ce que son programme d'application soit de nouveau téléchargé."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Cette opération décharge le programme d'application du participant à l'adresse {address}, puis réinitialise son adresse individuelle à 15.15.255 ; pour cela, son bouton de programmation doit être appuyé. Le participant cesse de fonctionner jusqu'à sa nouvelle mise en service."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Cette opération décharge le programme d'application du participant à l'adresse {address}, puis réinitialise son adresse individuelle à {unloaded} ; pour cela, son bouton de programmation doit être appuyé. Le participant cesse de fonctionner jusqu'à sa nouvelle mise en service."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Ce participant est un coupleur : il est possible que les télégrammes de groupe ne passent plus entre les lignes jusqu'à ce qu'il soit de nouveau programmé."
 
 msgid "Overwrite Address"
 msgstr "Écraser l'adresse"
@@ -1562,6 +1565,9 @@ msgstr "État de chargement de la table d'association"
 
 msgid "Group Object Table Load State"
 msgstr "État de chargement de la table d'objet de groupe"
+
+msgid "Filter Table Load State"
+msgstr "État de chargement de la table de filtrage"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Échec de la lecture des tables : {error}"
@@ -6057,6 +6063,9 @@ msgstr "La modification n'a pas été enregistrée : un autre programme utilise 
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "La modification n'a pas été enregistrée : impossible d'écrire dans le fichier de projet {path}. Vérifiez le disque et réessayez, ou enregistrez le projet ailleurs avec {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Le fichier de projet {path} est inaccessible. Reconnectez son lecteur, puis rouvrez le projet."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "La modification n'a pas été enregistrée : un autre éditeur a modifié le projet {path} depuis son ouverture ici. Rouvrez le projet pour continuer avec son état actuel."

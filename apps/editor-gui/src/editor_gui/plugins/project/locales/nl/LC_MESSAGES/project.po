@@ -697,6 +697,9 @@ msgstr "Laadstatus associatietabel"
 msgid "Group Object Table Load State"
 msgstr "Laadstatus groepsobjecttabel"
 
+msgid "Filter Table Load State"
+msgstr "Laadstatus filtertabel"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Lezen van de tabellen mislukt: {error}"
 
@@ -2043,8 +2046,11 @@ msgstr "Applicatieprogramma ontladen"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen. Het apparaat werkt pas weer als het applicatieprogramma opnieuw is gedownload."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar 15.15.255; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar {unloaded}; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Dit apparaat is een koppelaar: mogelijk gaan er geen groepstelegrammen meer tussen de lijnen door totdat het opnieuw is geprogrammeerd."
 
 msgid "Overwrite Address"
 msgstr "Adres overschrijven"
@@ -6019,6 +6025,9 @@ msgstr "De wijziging is niet opgeslagen: een ander programma gebruikt het projec
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {path} worden geschreven. Controleer de schijf en probeer het opnieuw, of sla het project ergens anders op met {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Het projectbestand {path} is niet bereikbaar. Sluit het station ervan weer aan en open het project daarna opnieuw."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "De wijziging is niet opgeslagen: een andere editor heeft het project {path} gewijzigd sinds het hier is geopend. Open het project opnieuw om met de huidige stand verder te gaan."

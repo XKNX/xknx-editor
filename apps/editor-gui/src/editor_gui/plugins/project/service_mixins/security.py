@@ -48,6 +48,7 @@ from xknxeditor.proj.core.whole_file import write_whole
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import SecureTunnel
     from xknxeditor.download.secure_config import GroupSecurity
+    from xknxeditor.proj import ProjectService as _ProjectService
     from xknxeditor.proj.core.fdsk import Fdsk
     from xknxeditor.proj.core.service import (
         DeviceKeys,
@@ -157,6 +158,25 @@ def _outgrown(
     """The first device of :func:`_all_outgrown`."""
     first = next(_all_outgrown(devices, before, after), None)
     return None if first is None else first.device
+
+
+def _near_their_limits(
+    svc: "_ProjectService",
+    pid: str,
+    devices: Mapping[int, Device],
+    new_links: int = 0,
+) -> dict[int, Device]:
+    """Those of ``devices`` (by node id) whose security tables could need more than their
+    application allows, with ``new_links`` more group addresses each. Mostly no table can reach
+    its limit, which is known without counting them."""
+    linked, senders = svc.security_table_bounds(pid, list(devices))
+    return {
+        node_id: device
+        for node_id, device in devices.items()
+        for keys_limit, senders_limit in [_limits(device)]
+        if (keys_limit and linked[node_id] + new_links > keys_limit)
+        or (senders_limit and senders > senders_limit)
+    }
 
 
 class SecurityMixin(Declared):
@@ -305,15 +325,7 @@ class SecurityMixin(Declared):
                     devices[device.node_id] = device
             if not devices:
                 return None
-            # Mostly no table can reach its limit, which is known without counting them.
-            linked, senders = self._svc.security_table_bounds(self._pid, list(devices))
-            devices = {
-                node_id: device
-                for node_id, device in devices.items()
-                for keys_limit, senders_limit in [_limits(device)]
-                if (keys_limit and linked[node_id] + 1 > keys_limit)
-                or (senders_limit and senders > senders_limit)
-            }
+            devices = _near_their_limits(self._svc, self._pid, devices, new_links=1)
             if not devices:
                 return None
             table_sizes = functools.partial(
@@ -480,6 +492,29 @@ class SecurityMixin(Declared):
         sizes = self._svc.security_table_sizes(self._pid, sorted(there))
         devices = {device.node_id: device for device in self.devices}
         return list(_all_outgrown(devices, before, sizes))
+
+    @io_guarded(list)
+    @revision_cached
+    def outgrown_security_tables(self) -> list[OutgrownTables]:
+        """Every device whose security tables need more than its application allows as the project
+        is now, whichever edit or import made them so: its next download is refused."""
+        if self._pid is None or not (secure := self.secure_device_ids()):
+            return []
+        devices = {
+            device.node_id: device
+            for device in self.devices
+            if device.node_id in secure
+            and device.app is not None
+            and device.app.facts.is_secure_enabled
+            and any(_limits(device))
+        }
+        if not devices:
+            return []
+        devices = _near_their_limits(self._svc, self._pid, devices)
+        if not devices:
+            return []
+        sizes = self._svc.security_table_sizes(self._pid, sorted(devices))
+        return list(_all_outgrown(devices, {}, sizes))
 
     def _outgrown_notice(self) -> str | None:
         """The message about the devices whose security tables edits have made too large since

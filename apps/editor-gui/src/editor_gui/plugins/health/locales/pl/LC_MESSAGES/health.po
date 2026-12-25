@@ -145,6 +145,9 @@ msgstr "Brama domyślna poza podsiecią"
 msgid "Router Without Secured Routing"
 msgstr "Router bez bezpiecznego routingu"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Za małe tablice KNX Secure"
+
 msgid "Group Object Size Mismatch"
 msgstr "Niezgodny rozmiar obiektu grupy"
 
@@ -169,6 +172,17 @@ msgstr "Kilka obiektów grupy zdolnych do nadawania"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Adresy grupowe, na które nie wysyła żadne urządzenie projektu.\nZa źródło uznawane są także:\n- Home Assistant\n- oznaczenie „Zapisywany przez inny program”\n- telegramy Monitora grup spoza projektu"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Urządzenia, które potrzebują w tablicach KNX Secure więcej miejsc, niż pozwala ich aplikacja. Ich następne programowanie zostanie odrzucone.\n"
+"Co pomaga:\n"
+"- klucze grupowe: mniej zabezpieczonych adresów grupowych w urządzeniu\n"
+"- nadawcy: mniej urządzeń wysyłających na jego zabezpieczone adresy grupowe"
 
 msgid "Shown Checks"
 msgstr "Wyświetlane kontrole"

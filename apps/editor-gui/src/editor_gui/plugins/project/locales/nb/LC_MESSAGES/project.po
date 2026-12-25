@@ -769,8 +769,11 @@ msgstr "Avinstaller applikasjonsprogram"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address}. Enheten slutter å fungere til applikasjonsprogrammet er lastet ned på nytt."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address} og tilbakestiller deretter den individuelle adressen til 15.15.255; for det må programmeringsknappen trykkes. Enheten slutter å fungere til den er satt i drift på nytt."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address} og tilbakestiller deretter den individuelle adressen til {unloaded}; for det må programmeringsknappen trykkes. Enheten slutter å fungere til den er satt i drift på nytt."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Denne enheten er en kobling: Gruppetelegrammer slipper kanskje ikke lenger gjennom mellom linjene før den er programmert på nytt."
 
 msgid "Overwrite Address"
 msgstr "Overskriv adresse"
@@ -1559,6 +1562,9 @@ msgstr "Nedlastningsstatus assosiasjonstabell"
 
 msgid "Group Object Table Load State"
 msgstr "Gruppeobjekttabell nedlastningsstatus"
+
+msgid "Filter Table Load State"
+msgstr "Filtertabell nedlastningsstatus"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Lesing av tabellene mislyktes: {error}"
@@ -5985,6 +5991,9 @@ msgstr "Endringen ble ikke lagret: et annet program bruker prosjektfilen {path}.
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Endringen ble ikke lagret: det var ikke mulig å skrive til prosjektfilen {path}. Kontroller disken og prøv igjen, eller lagre prosjektet et annet sted med {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Prosjektfilen {path} kan ikke nås. Koble til stasjonen igjen, og åpne deretter prosjektet på nytt."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Endringen ble ikke lagret: en annen editor har endret prosjektet {path} siden det ble åpnet her. Åpne prosjektet på nytt for å fortsette med den gjeldende tilstanden."

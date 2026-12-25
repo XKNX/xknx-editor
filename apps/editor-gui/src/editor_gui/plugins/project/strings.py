@@ -49,6 +49,13 @@ class ProjectStrings:
         )
 
     @property
+    def PROJECT_UNREACHABLE(self) -> str:
+        return _(
+            "The project file {path} cannot be reached. Connect its drive again, then open the "
+            "project again."
+        )
+
+    @property
     def WRITE_ERROR_CHANGED(self) -> str:
         return _(
             "The change was not saved: another editor has changed the project {path} "
@@ -5054,8 +5061,15 @@ class ProjectStrings:
     def PROGRAM_UNLOAD_ALL_TEXT(self) -> str:
         return _(
             "This unloads the application program of the device at {address} and then resets "
-            "its individual address to 15.15.255; for that, its programming button has to be "
+            "its individual address to {unloaded}; for that, its programming button has to be "
             "pressed. The device stops working until it is commissioned again."
+        )
+
+    @property
+    def PROGRAM_UNLOAD_COUPLER_TEXT(self) -> str:
+        return _(
+            "This device is a coupler: group telegrams may no longer pass between the lines "
+            "until it is programmed again."
         )
 
     @property
@@ -7026,6 +7040,10 @@ class ProjectStrings:
     @property
     def DEVICE_INFO_GROUP_OBJECT_TABLE(self) -> str:
         return _("Group Object Table Load State")
+
+    @property
+    def DEVICE_INFO_FILTER_TABLE(self) -> str:
+        return _("Filter Table Load State")
 
     @property
     def DEVICE_INFO_TABLES_FAILED(self) -> str:

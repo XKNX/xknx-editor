@@ -61,6 +61,7 @@ CHECK_INVALID_IP_ADDRESS = "invalid_ip_address"
 CHECK_INVALID_SUBNET_MASK = "invalid_subnet_mask"
 CHECK_GATEWAY_OUTSIDE = "gateway_outside_network"
 CHECK_ROUTER_WITHOUT_SECURED_ROUTING = "router_without_secured_routing"
+CHECK_SECURE_TABLES_TOO_SMALL = "secure_tables_too_small"
 CHECK_SIZE_MISMATCH = "size_mismatch"
 CHECK_MISSING_APPLICATION = "missing_application"
 CHECK_DOWNLOAD_PENDING = "download_pending"
@@ -80,6 +81,7 @@ CHECKS = (
     CHECK_INVALID_SUBNET_MASK,
     CHECK_GATEWAY_OUTSIDE,
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
+    CHECK_SECURE_TABLES_TOO_SMALL,
     CHECK_SIZE_MISMATCH,
     CHECK_NO_ADDRESS,
     CHECK_MISSING_APPLICATION,
@@ -142,6 +144,7 @@ def check_names() -> Mapping[str, str]:
             CHECK_INVALID_SUBNET_MASK: S.CHECK_INVALID_SUBNET_MASK,
             CHECK_GATEWAY_OUTSIDE: S.CHECK_GATEWAY_OUTSIDE,
             CHECK_ROUTER_WITHOUT_SECURED_ROUTING: S.CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
+            CHECK_SECURE_TABLES_TOO_SMALL: S.CHECK_SECURE_TABLES_TOO_SMALL,
             CHECK_SIZE_MISMATCH: S.CHECK_SIZE_MISMATCH,
             CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
@@ -164,6 +167,8 @@ def check_description(check: str) -> str:
     tell it all ("" for the others)."""
     if check == CHECK_NO_VALUE_SOURCE:
         return S.CHECK_NO_VALUE_SOURCE_HINT
+    if check == CHECK_SECURE_TABLES_TOO_SMALL:
+        return S.CHECK_SECURE_TABLES_TOO_SMALL_HINT
     return ""
 
 
@@ -528,6 +533,7 @@ class HealthService:
         out.extend(
             self._check_secured_routing([*devices, *self._project.unloaded_devices])
         )
+        out.extend(self._check_secure_tables())
         out.extend(self._check_sizes(devices, links, active_objects))
         pending = self._project.pending_downloads()
         for device in [*devices, *self._project.unloaded_devices]:
@@ -719,6 +725,21 @@ class HealthService:
             )
             for router in self._project.routers_without_secured_routing()
             if router.node_id in labels
+        ]
+
+    def _check_secure_tables(self) -> list[Finding]:
+        """Devices whose KNX Secure tables have too few places, one finding per table: a download
+        refuses either before it writes anything."""
+        return [
+            Finding(
+                Severity.ERROR,
+                "security",
+                line,
+                tables.device.node_id,
+                check=CHECK_SECURE_TABLES_TOO_SMALL,
+            )
+            for tables in self._project.outgrown_security_tables()
+            for line in tables.lines()
         ]
 
     def _check_sizes(

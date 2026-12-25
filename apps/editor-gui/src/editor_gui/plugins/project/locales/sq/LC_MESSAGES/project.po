@@ -769,8 +769,11 @@ msgstr "Çngarko programin aplikativ"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address}. Pajisja ndalon së punuari derisa programi i saj aplikativ të programohet sërish."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address} dhe pastaj e rivendos adresën e saj individuale në 15.15.255; për këtë duhet shtypur butoni i saj i programimit. Pajisja ndalon së punuari derisa të vihet sërish në punë."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Kjo e çngarkon programin aplikativ të pajisjes në {address} dhe pastaj e rivendos adresën e saj individuale në {unloaded}; për këtë duhet shtypur butoni i saj i programimit. Pajisja ndalon së punuari derisa të vihet sërish në punë."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Kjo pajisje është një çiftues: telegramet e grupit mund të mos kalojnë më midis linjave derisa të programohet sërish."
 
 msgid "Overwrite Address"
 msgstr "Mbishkruaj adresën"
@@ -1559,6 +1562,9 @@ msgstr "Gjendja e ngarkimit të tabelës së asociimeve"
 
 msgid "Group Object Table Load State"
 msgstr "Gjendja e ngarkimit të tabelës së objekteve të grupit"
+
+msgid "Filter Table Load State"
+msgstr "Gjendja e ngarkimit të tabelës së filtrit"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Leximi i tabelave dështoi: {error}"
@@ -5988,6 +5994,9 @@ msgstr "Ndryshimi nuk u ruajt: një program tjetër po përdor skedarin e projek
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {path}. Kontrolloni diskun dhe provoni përsëri, ose ruajeni projektin diku tjetër me {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Skedari i projektit {path} nuk mund të arrihet. Lidheni përsëri diskun e tij, pastaj hapeni përsëri projektin."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ndryshimi nuk u ruajt: një editor tjetër e ka ndryshuar projektin {path} që kur u hap këtu. Hapeni përsëri projektin për të vazhduar me gjendjen e tij aktuale."

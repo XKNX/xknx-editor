@@ -114,6 +114,12 @@ async def test_backups_are_made_used_and_deleted(tmp_path: Path) -> None:
             await _data(client, "backup_export", path=made["path"], dest=str(dest))
         )["exported"] == str(dest)
         assert dest.exists()
+        # A dot in the name is no extension.
+        named = tmp_path / "Haus 2.0"
+        assert (
+            await _data(client, "backup_export", path=made["path"], dest=str(named))
+        )["exported"] == str(tmp_path / "Haus 2.0.xknx")
+        assert (tmp_path / "Haus 2.0.xknx").exists() and not named.exists()
         await _error(
             client,
             "backup_export",

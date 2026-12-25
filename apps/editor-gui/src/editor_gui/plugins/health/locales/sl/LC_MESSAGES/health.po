@@ -147,6 +147,9 @@ msgstr "Privzeti prehod zunaj podomrežja"
 msgid "Router Without Secured Routing"
 msgstr "Usmerjevalnik brez varnega usmerjanja"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Premajhne tabele KNX Secure"
+
 msgid "Group Object Size Mismatch"
 msgstr "Neujemanje velikosti komunikacijskega objekta"
 
@@ -171,6 +174,17 @@ msgstr "Več komunikacijskih objektov, ki lahko oddajajo"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Skupinski naslovi, na katere ne pošilja nobena naprava projekta.\nKot vir se štejejo tudi:\n- Home Assistant\n- oznaka „Zapisuje drug program“\n- telegrami Skupinskega monitorja izven projekta"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Naprave, ki v tabelah KNX Secure potrebujejo več mest, kot jih dovoljuje njihova aplikacija. Njihovo naslednje programiranje bo zavrnjeno.\n"
+"Kaj pomaga:\n"
+"- skupinski ključi: manj zaščitenih skupinskih naslovov na napravi\n"
+"- pošiljatelji: manj naprav, ki pošiljajo na njene zaščitene skupinske naslove"
 
 msgid "Shown Checks"
 msgstr "Prikazana preverjanja"

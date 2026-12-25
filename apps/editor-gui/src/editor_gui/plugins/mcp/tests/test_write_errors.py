@@ -16,6 +16,7 @@ from editor_gui.plugins.project.tests._damage import (
     garbage,
     undecodable_schema,
 )
+from editor_gui.plugins.project.tests._missing_drive import CODES, drive_gone
 
 from .test_server import _build, _data
 
@@ -142,3 +143,90 @@ async def test_a_missing_or_wrong_password_is_told_as_such(tmp_path: Path) -> No
             )
         status = await _data(client, "project_status")
     assert status["path"] == str(other)
+
+
+@pytest.mark.parametrize("code", CODES)
+async def test_a_missing_drive_is_told_like_in_the_window(
+    tmp_path: Path, code: int
+) -> None:
+    mcp, project = _build(tmp_path)
+    path = tmp_path / "p.xknx"
+    texts: list[str] = []
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(path))
+        await _data(client, "project_create_group_address", address="1/1/1")
+        with drive_gone(project, code):
+            for tool, arguments in (
+                ("project_create_group_address", {"address": "1/1/2"}),
+                ("project_list_group_addresses", {}),
+                ("project_undo", {}),
+            ):
+                with pytest.raises(ToolError) as caught:
+                    await client.call_tool(tool, arguments)
+                texts.append(str(caught.value))
+    for text in texts:
+        assert text == (
+            f"ProjectUnreachableError: The project file {path} cannot be reached. Connect its "
+            "drive again, then open the project again."
+        )
+
+
+async def test_a_drive_gone_while_a_project_is_opened_leaves_none_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+    path = tmp_path / "p.xknx"
+
+    def fail() -> None:
+        with drive_gone(project):
+            assert project.group_addresses
+
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(path))
+        project.close()
+        monkeypatch.setattr(project, "_import_product_data", fail)
+        with pytest.raises(ToolError, match="could not be opened"):
+            await client.call_tool("project_open", {"path": str(path)})
+    assert not project.is_open
+
+
+async def test_a_new_project_that_cannot_take_its_place_is_told(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+
+    def refuse(*_: object) -> None:
+        raise PermissionError("in use")
+
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "before.xknx"))
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                "editor_gui.plugins.project.service_mixins.project_file.os.replace",
+                refuse,
+            )
+            with pytest.raises(ToolError) as caught:
+                await client.call_tool(
+                    "project_new", {"path": str(tmp_path / "Haus 2.0")}
+                )
+    named = str(tmp_path / "Haus 2.0.xknx")
+    assert str(caught.value) == f"cannot write {named!r}: in use"
+    assert project.path == tmp_path / "before.xknx"
+
+
+async def test_names_with_a_dot_get_their_extension(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        made = await _data(client, "project_new", path=str(tmp_path / "Haus 2.0"))
+        assert made["path"] == str(tmp_path / "Haus 2.0.xknx")
+        project.create_group_address(address="1/2/3", name="Licht")
+        exported = await _data(
+            client, "project_export_group_addresses", dest=str(tmp_path / "GA 2.0")
+        )
+        assert exported["dest"] == str(tmp_path / "GA 2.0.xml")
+        assert (tmp_path / "GA 2.0.xml").is_file()
+        # Saved without it by an earlier version.
+        project.close()
+        (tmp_path / "Haus 2.0.xknx").rename(tmp_path / "Haus 2.0")
+        opened = await _data(client, "project_open", path=str(tmp_path / "Haus 2.0"))
+    assert opened["path"] == str(tmp_path / "Haus 2.0")

@@ -59,7 +59,8 @@ async def test_a_failed_import_says_why_and_changes_nothing(
     elif kind == "protected":
         knxproj_variant(source, password="secret")
     elif kind == "itself":
-        dest = knxproj_variant(source)
+        # An archive with the extension of a project, else the project gets a name of its own.
+        source = dest = knxproj_variant(tmp_path / "source.xknx")
     before = source.read_bytes() if source.exists() else None
     arguments = {"source": str(source), "dest": str(dest), "password": password}
     with pytest.raises(ToolError, match=reason):
@@ -122,3 +123,21 @@ async def test_edits_while_the_window_imports_are_refused(
     assert not (tmp_path / "B.xknx").exists()
     await _data(client, "project_open", path=str(tmp_path / "A.xknx"))
     assert await _names(client) == ["mine"]
+
+
+async def test_mcp_switches_update_open_recent(
+    client: Client[Any], tmp_path: Path
+) -> None:
+    from editor_gui.settings import load_settings
+
+    first = str(tmp_path / "A.xknx")
+    second = str(tmp_path / "B.xknx")
+    await _data(
+        client, "project_import_knxproj", source=str(knxproj_fixture()), dest=second
+    )
+    await _data(client, "project_close")
+    assert load_settings("app")["recent_files"][:2] == [second, first]
+    await _data(client, "project_open", path=first)
+    with pytest.raises(ToolError):
+        await client.call_tool("project_open", {"path": str(tmp_path / "gone.xknx")})
+    assert load_settings("app")["recent_files"][:2] == [first, second]

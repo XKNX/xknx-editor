@@ -1456,9 +1456,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           group-address link tables (like FULL, without the standalone address-assignment step).
         - FULL: the full application load; for a device not yet answering it can also assign the
           project address first (optionally via ``use_serial_number``).
-        - UNLOAD: remove the application. UNLOAD_ALL also resets the device's individual address
-          to the unloaded address of its mask (15.15.255): by the serial number it reads from the
-          device, else it switches the device's programming mode on and writes the address to it
+        - UNLOAD: remove the application. After unloading a coupler, group telegrams may no longer
+          pass between the lines until it is programmed again. UNLOAD_ALL also resets the device's individual
+          address to the unloaded address of its mask (15.15.255, for a TP, RF or IP coupler
+          15.15.0): by the serial number it reads from the device, else it switches the device's programming mode on and writes the address to it
           (no button press needed). A device with KNX Data Secure is reset to its factory state
           instead (UNLOAD_ALL: with its address; it uses its FDSK again, so its next secure
           download needs its device certificate). When it does not confirm that reset, the
@@ -1762,11 +1763,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the configuration; do not treat that as a pending change. When ``not_loaded`` names a part: a device that was unloaded, or whose download ended before its
         end, can hold every byte and still not run them. It needs connection_program_device with
         scope FULL. ``load_states`` has the load state of each part the full download loads
-        (application_program, address_table, association_table, group_object_table): "loaded",
+        (application_program, address_table, association_table, group_object_table, and
+        filter_table of a coupler: until that is loaded, the coupler may pass on no group
+        telegrams between the lines): "loaded",
         "unloaded", "loading", "error", "unloading", "load_completing", or "unknown" when the device
         does not tell it (no answer, or mask 0700/0701; no sign of a problem). ``not_loaded`` lists
         the parts with a known state other than "loaded". Both are empty for an unload scope and a
-        device without load states. changed_segments/
+        device without load states, such as an older coupler. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.
         ``differences`` tells what the config_bytes mean, as the pre-flight window does; look here
         first, before a download overwrites a value changed at the device:

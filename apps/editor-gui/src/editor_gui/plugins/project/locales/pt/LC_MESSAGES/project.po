@@ -769,8 +769,11 @@ msgstr "Desprogramar o Programa de Aplicação"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Isto desprograma o programa de aplicação do dispositivo em {address}. O dispositivo deixa de funcionar até o seu programa de aplicação ser baixado novamente."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Isto desprograma o programa de aplicação do dispositivo em {address} e depois repõe o seu endereço individual para 15.15.255; para isso, é necessário premir o botão de programação. O dispositivo deixa de funcionar até ser comissionado novamente."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Isto desprograma o programa de aplicação do dispositivo em {address} e depois repõe o seu endereço individual para {unloaded}; para isso, é necessário premir o botão de programação. O dispositivo deixa de funcionar até ser comissionado novamente."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Este dispositivo é um acoplador: é possível que os telegramas de grupo deixem de passar entre as linhas até ele ser programado novamente."
 
 msgid "Overwrite Address"
 msgstr "Sobrescrever Endereço"
@@ -1563,6 +1566,9 @@ msgstr "Estado de Carga da Tabela de Associações"
 
 msgid "Group Object Table Load State"
 msgstr "Estado de Carga da Tabela de Objetos de Grupo"
+
+msgid "Filter Table Load State"
+msgstr "Estado de Carga da Tabela de Filtros"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Falha na leitura das tabelas: {error}"
@@ -6056,6 +6062,9 @@ msgstr "A alteração não foi guardada: outro programa está a utilizar o fiche
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "A alteração não foi guardada: não foi possível escrever no ficheiro do projeto {path}. Verifique o disco e tente novamente, ou guarde o projeto noutro local com {save_as}."
+
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Não é possível aceder ao ficheiro do projeto {path}. Volte a ligar a respetiva unidade e, em seguida, abra novamente o projeto."
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "A alteração não foi guardada: outro editor alterou o projeto {path} desde que foi aberto aqui. Abra novamente o projeto para continuar com o estado atual."
