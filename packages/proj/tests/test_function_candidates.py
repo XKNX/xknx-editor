@@ -280,6 +280,15 @@ def test_the_stop_of_a_blind_is_not_what_starts_a_reference_run() -> None:
         _object(2, STEP, TOGGLE, order=1),
     ):
         assert _found(up_down, other, start_run) == [(FT_BLIND, {1: "MoveUpDown"})]
+    # Nor when the wrong type is that of a group, and another address has the right one.
+    group = _linked_to((9, MOVE), (2, STEP), dpt=STEP, order=1)
+    assert _found(up_down, group, _object(9, MOVE, BUTTON, device=2)) == [
+        (FT_BLIND, {1: "MoveUpDown"})
+    ]
+    # One whose group address fits as well comes first.
+    assert _found(up_down, stop, _object(4, STEP, COMMAND, order=3)) == [
+        (FT_BLIND, {1: "MoveUpDown", 4: "StopStepUpDown"})
+    ]
 
 
 @pytest.mark.parametrize(
@@ -485,10 +494,12 @@ def test_an_address_marked_as_central_is_left_out() -> None:
     assert detect_loads([_object(99, SWITCH, COMMAND)], central={99}) == []
 
 
-def _linked_to(*gas: tuple[int, str | None]) -> LinkedObject:
-    """The switching object of an actuator, linked with group addresses of these types."""
-    links = tuple((ga, dpt, i == 0) for i, (ga, dpt) in enumerate(gas))
-    return replace(_object(None, SWITCH, COMMAND), links=links)
+def _linked_to(
+    *gas: tuple[int, str | None], dpt: str = SWITCH, order: int = 0
+) -> LinkedObject:
+    """An object for the commands of an actuator, linked with group addresses of these types."""
+    links = tuple((ga, ga_dpt, i == 0) for i, (ga, ga_dpt) in enumerate(gas))
+    return replace(_object(None, dpt, COMMAND, order=order), links=links)
 
 
 def test_an_unused_address_does_not_stand_in_for_that_of_the_push_button() -> None:
@@ -499,10 +510,7 @@ def test_an_unused_address_does_not_stand_in_for_that_of_the_push_button() -> No
             button = _object(1, SWITCH, flags, device=2)
             assert _found(light, button) == [(FT_SWITCH, {1: "SwitchOnOff"})]
     # A stop that is sent as open/close.
-    stop = replace(
-        _object(None, STEP, COMMAND, order=1),
-        links=((8, STEP, True), (2, "DPST-1-9", False)),
-    )
+    stop = _linked_to((8, STEP), (2, "DPST-1-9"), dpt=STEP, order=1)
     assert _found(
         _object(1, MOVE, COMMAND), stop, _object(2, "DPST-1-9", BUTTON, device=2)
     ) == [(FT_BLIND, {1: "MoveUpDown", 2: "StopStepUpDown"})]
@@ -526,6 +534,22 @@ def test_an_unused_address_does_not_stand_in_for_that_of_the_push_button() -> No
             ],
             id="switches something else too",
         ),
+        pytest.param(
+            SWITCH,
+            [
+                _object(9, SWITCH, BUTTON, device=2),
+                _object((5, 9), SWITCH, TOGGLE, device=3),
+            ],
+            id="that of a group of push buttons",
+        ),
+        pytest.param(
+            None, [_object(9, "DPST-1-5", BUTTON, device=2)], id="alarm without a type"
+        ),
+        pytest.param(
+            "DPST-1-9",
+            [_object(9, "DPST-1-9", BUTTON, device=2)],
+            id="window contact",
+        ),
     ],
 )
 def test_the_first_address_stays_when_the_other_is_not_that_of_the_light(
@@ -535,6 +559,46 @@ def test_the_first_address_stays_when_the_other_is_not_that_of_the_light(
     assert _found(_linked_to((1, SWITCH), (9, other_type)), *objects) == [
         (FT_SWITCH, {1: "SwitchOnOff"})
     ]
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        pytest.param(_object(1, SWITCH, BUTTON, device=3), id="push button"),
+        pytest.param(_object(1, SWITCH, COMMAND, device=3, channel=None), id="display"),
+        pytest.param(_object(1, SWITCH, None, device=3), id="flags not known"),
+        pytest.param(_object(1, SWITCH, BUTTON, order=1), id="of the same channel"),
+    ],
+)
+def test_the_first_address_stays_when_something_else_is_linked_with_it(
+    other: LinkedObject,
+) -> None:
+    light = _linked_to((1, SWITCH), (9, SWITCH))
+    button = _object(9, SWITCH, BUTTON, device=2)
+    # A dimming object makes it an actuator, whatever else its channel sends.
+    dim = _object(2, DIM, COMMAND, order=2)
+    assert _found(light, dim, button, other) == [
+        (FT_DIM, {1: "SwitchOnOff", 2: "DimmingControl"})
+    ]
+
+
+def test_each_role_keeps_its_address_when_an_object_also_listens_to_another() -> None:
+    """The stop of a blind may listen to the up/down address too, and the other way round."""
+    button = _object(1, MOVE, BUTTON, device=2)
+    blind = [(FT_BLIND, {1: "MoveUpDown", 2: "StopStepUpDown"})]
+    stop = _linked_to((2, STEP), (1, MOVE), dpt=STEP, order=1)
+    assert _found(_object(1, MOVE, COMMAND), stop, button) == blind
+    up_down = _linked_to((1, MOVE), (2, STEP), dpt=MOVE)
+    button = _object(2, STEP, BUTTON, device=2)
+    assert _found(up_down, _object(2, STEP, COMMAND, order=1), button) == blind
+
+
+def test_the_address_of_the_own_state_does_not_become_the_command() -> None:
+    assert _found(
+        _linked_to((1, SWITCH), (9, SWITCH)),
+        _object(9, SWITCH, TELLS, order=1),
+        _object(9, SWITCH, BUTTON, device=2),
+    ) == [(FT_SWITCH, {1: "SwitchOnOff", 9: "InfoOnOff"})]
 
 
 def test_channels_switched_together_choose_the_same_address() -> None:
