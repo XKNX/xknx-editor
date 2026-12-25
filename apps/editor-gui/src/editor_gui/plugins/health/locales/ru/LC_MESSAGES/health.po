@@ -145,6 +145,9 @@ msgstr "Шлюз по умолчанию вне подсети"
 msgid "Router Without Secured Routing"
 msgstr "Маршрутизатор без защищённой маршрутизации"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Слишком малые таблицы KNX Secure"
+
 msgid "Group Object Size Mismatch"
 msgstr "Несовпадение размера группового объекта"
 
@@ -169,6 +172,17 @@ msgstr "Несколько групповых объектов с возможн
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Групповые адреса, на которые не отправляет ни одно устройство проекта.\nИсточником также считаются:\n- Home Assistant\n- отметка «Записывается другой программой»\n- телеграммы группового мониторинга из-за пределов проекта"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Устройства, которым нужно больше мест в таблицах KNX Secure, чем допускает их приложение. Их следующая загрузка будет отклонена.\n"
+"Что помогает:\n"
+"- групповые ключи: меньше защищённых групповых адресов у устройства\n"
+"- отправители: меньше устройств, отправляющих на его защищённые групповые адреса"
 
 msgid "Shown Checks"
 msgstr "Показанные проверки"

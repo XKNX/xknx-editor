@@ -26,7 +26,6 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
 from fastmcp.exceptions import ToolError
 from pydantic import Field
-from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui import running_tasks
 from editor_gui.device import (
@@ -70,6 +69,7 @@ from editor_gui.plugins.project.service import DeviceProduct
 from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.runtime.projects import OpenFailed, ProjectFiles
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
@@ -1844,8 +1844,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_status() -> dict[str, Any]:
-        """Return {open, path, untitled, read_only, local_copy}, with the editor-host path or null when no
-        project is open. ``untitled``: the project has no name or place chosen by the user yet; its
+        """Return {open, path, untitled, read_only, local_copy, project_revision}, with the editor-host
+        path or null when no project is open.
+        ``project_revision`` is an opaque string that changes with every edit, undo, redo or project
+        switch made by the editor or any client.
+        ``untitled``: the project has no name or place chosen by the user yet; its
         file is in the editor's data folder until the user picks one with File > Save As….
         ``read_only`` tells why every change would fail when the project file was write-protected
         as it was opened, else null. ``local_copy``: the project's file is on a network drive (or
@@ -1859,8 +1862,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "untitled": project.is_untitled,
                 "read_only": project.read_only_notice,
                 "local_copy": project.mirroring_active,
+                "project_revision": project.project_revision,
             }
         )
+
+    files = ProjectFiles(project)
 
     def _switch(change: Callable[[], None]) -> list[str]:
         return change_project(ctx, change, timeout=_SLOW)
@@ -1885,7 +1891,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _new() -> None:
             with writing(file):
-                project.new(file, group_address_style=style)
+                files.new(file, style)
 
         notices = _switch(_new)
         return {
@@ -1926,42 +1932,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the user, and close it in one of the two before changing it: once one editor has changed
         the project, every change in the other fails until the project is opened there again."""
 
-        from xknxeditor.proj import (
-            InvalidProjectPassword,
-            ProjectPasswordRequired,
-            ProjectUnreachableError,
-        )
-
         def _open() -> None:
-            generation = project.generation
             try:
-                project.open(Path(path), password, on_conflict=on_conflict)
-            except (ProjectPasswordRequired, InvalidProjectPassword):
-                raise
+                files.open(Path(path), password, on_conflict)
             except LocalCopyConflict as exc:
                 raise ToolError(
                     f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
                     'with on_conflict="local" or "network" to choose the version to open; the '
                     "other one is kept as a separate file."
                 ) from exc
-            except (
-                ProjectUnreachableError,
-                ValueError,
-                SQLAlchemyError,
-                OSError,
-            ) as exc:
+            except OpenFailed as exc:
                 ctx.log.error(
                     "could not open project", path=path, error=str(exc), shown=True
                 )
-                # The same generation: it failed before the open project was closed.
-                switched = project.generation != generation
-                if switched:
-                    # Damage further inside the file is found only after it was opened. A damaged
-                    # local copy must not replace the file on the drive.
-                    project.close(write_back=False)
                 # As the project service completes it.
                 file = project.opened_file(Path(path))
-                if isinstance(exc, OSError):
+                if isinstance(exc.error, OSError):
                     reason = f"{exc}."
                 else:
                     reason = {
@@ -1970,7 +1956,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "damaged copy": "The editor's local copy of it is damaged.",
                         "other": "The reason is in the editor's log.",
                     }[project.why_not_opened(file)]
-                closed = " No project is open now." if switched else ""
+                closed = " No project is open now." if exc.switched else ""
                 raise ToolError(
                     f"{file} could not be opened. {reason}{closed}"
                 ) from exc
@@ -2020,13 +2006,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         import_notes: list[dict[str, Any]] = []
 
         def _import() -> None:
-            project.import_knxproj(
+            notes = files.import_knxproj(
                 Path(source),
                 Path(dest),
                 password=password,
                 project_password=project_password,
             )
-            import_notes.extend(notes_data(project.get_import_notes()))
+            import_notes.extend(notes_data(notes))
 
         notices = _switch(_import)
         return {
@@ -2379,9 +2365,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _close() -> None:
             nonlocal network_file
-            if project.is_open:
-                project.close()
-                network_file = project.last_write_back
+            network_file = files.close()
 
         notices = _switch(_close)
         return {"status": "closed", "network_file": network_file, "notices": notices}
@@ -2434,6 +2418,66 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "export with file_format xml to keep them"
             )
         return out
+
+    @tool("write")
+    def project_import_group_addresses(source: str) -> dict[str, Any]:
+        """Import the group addresses of the file ``source`` (on the editor host) into the open
+        project, as one undo step (project_undo): an XML or CSV export of ETS or of
+        project_export_group_addresses, or a CSV table made in a spreadsheet. An address the
+        project has already is updated with what the file has for it, the others are added.
+
+        A CSV in one of the column layouts of project_export_group_addresses is read by the
+        position of its columns. When its first line clearly names a column with the addresses
+        and one with the names, and they are elsewhere, the headings count, in any order and in
+        any language of the editor: name, address, description and data type.
+
+        Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types}:
+        ``skipped`` addresses that could not be placed in a group; ``invalid`` the entries left
+        out, as their address is not valid (the name of one without an address); ``repeated``
+        the addresses that are in the file more than once (later entries overwrite earlier ones);
+        ``left_out_columns`` the headings of the columns with content that were not taken over
+        ("#5" for the fifth column when it has none); ``unknown_types`` the texts that are no
+        data type, so nothing was taken over for them. Tell the user about each that is not
+        empty. The call fails and changes nothing when the file has other columns (the message
+        names the expected ones) or uses another group address style than the project."""
+        require_project(ctx)
+        return ctx.run_locked(
+            lambda: project.import_group_addresses(Path(source))._asdict(),
+            timeout=_SLOW,
+        )
+
+    @tool("destructive")
+    def project_new_from_group_addresses(source: str, dest: str) -> dict[str, Any]:
+        """Create a new project (.xknx) at ``dest`` from the group addresses of the file ``source``
+        and open it, as opening such a file in the window does. Both paths are on the editor host;
+        ``source`` is read as in project_import_group_addresses. The project has the address style
+        of the file and no devices.
+
+        An existing file at ``dest`` is replaced and the current project closed; this is NOT
+        undoable with project_undo. When the import fails, the open project and the file at
+        ``dest`` stay as they were. Returns {open, path, notices, added, invalid, repeated,
+        left_out_columns, unknown_types}: ``notices`` as in project_close, the others as in
+        project_import_group_addresses."""
+        result: dict[str, Any] = {}
+
+        def _import() -> None:
+            made = project.import_ga_export(Path(source), Path(dest))
+            files.remember(str(project.path))
+            result.update(
+                added=made.added,
+                invalid=list(made.invalid),
+                repeated=list(made.repeated),
+                left_out_columns=list(made.left_out),
+                unknown_types=list(made.unknown_types),
+            )
+
+        notices = _switch(_import)
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "notices": notices,
+            **result,
+        }
 
     exporting = threading.Lock()
 

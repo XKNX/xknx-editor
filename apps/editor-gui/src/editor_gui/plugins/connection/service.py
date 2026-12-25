@@ -2944,10 +2944,11 @@ class ConnectionService(ConnectionStateMonitor):
         *,
         group_communication: bool,
         resolve_application: Callable[[AppId], Application | None],
+        coupler: bool = False,
     ) -> Future[Any] | None:
-        """Read a device's identity, load states and, if asked, its group communication tables,
-        secured with the device's tool key when the loaded keyring has one. The future's result is
-        an :class:`~editor_gui.device_info.DeviceInfo`."""
+        """Read a device's identity, load states (of a ``coupler`` also its filter table's) and,
+        if asked, its group communication tables, secured with the device's tool key when the
+        loaded keyring has one. The future's result is an :class:`~editor_gui.device_info.DeviceInfo`."""
         if self.not_connected("device_info"):
             return None
         if not device.individual_address:
@@ -2969,6 +2970,7 @@ class ConnectionService(ConnectionStateMonitor):
                 group_communication=group_communication,
                 security=self._security_for(device),
                 interface_max_apdu=self.interface_max_apdu_length,
+                coupler=coupler,
             )
         )
         if future is None:

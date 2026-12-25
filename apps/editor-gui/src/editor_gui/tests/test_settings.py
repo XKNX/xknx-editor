@@ -15,10 +15,11 @@ import pytest
 
 from editor_gui import memory_cap_cache, settings, trace_key
 from editor_gui.app.lifecycle import LifecycleMixin
+from editor_gui.app.settings_values import SettingsValuesMixin
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.catalog.filters import OnlineFilters
-from editor_gui.plugins.monitor.plugin import MonitorPlugin
+from editor_gui.plugins.monitor.persistence import ProjectLog
 from editor_gui.settings import SettingsProblem
 from editor_gui.strings import S
 
@@ -316,11 +317,9 @@ def test_two_editors_change_the_monitor_and_the_catalog_filters(
     filters.set_market("FR")
     assert _stored(tmp_path, "catalog")["market"] == "FR"
 
-    monitor = SimpleNamespace(
-        _max_file_mb=10, _save_setting=MonitorPlugin._save_setting
-    )  # pyright: ignore[reportPrivateUsage]
+    monitor = SimpleNamespace(_max_file_mb=10, _save_setting=ProjectLog._save_setting)  # pyright: ignore[reportPrivateUsage]
     _elsewhere(tmp_path, "monitor", persist=True)
-    MonitorPlugin.set_max_file_mb(cast(Any, monitor), 5)
+    ProjectLog.set_max_file_mb(cast(Any, monitor), 5)
     assert _stored(tmp_path, "monitor") == {"persist": True, "max_file_mb": 5}
 
 
@@ -328,12 +327,13 @@ def test_two_editors_change_the_mcp_server(tmp_path: Path) -> None:
     # The server did not start here: the other editor's has the port.
     stored = {"host": "127.0.0.1", "port": "8765", "token": "", "running": True}
     settings.save_settings("mcp", stored)
-    app = cast(Any, SimpleNamespace(_mcp_host="127.0.0.1", _mcp_port="8765"))
-    app._mcp_token = ""
-    app._save_mcp_settings = lambda running: KnxGuiApp._save_mcp_settings(app, running)  # pyright: ignore[reportPrivateUsage]
+    app: Any = SettingsValuesMixin()
+    app._mcp_host, app._mcp_port, app._mcp_token = "127.0.0.1", "8765", ""
     _elsewhere(tmp_path, "mcp", token="s3cret")
-    app._mcp_port = "9000"
-    KnxGuiApp._persist_mcp_fields(app)  # pyright: ignore[reportPrivateUsage]
+    with pytest.raises(ValueError, match="not a port: '65536'"):
+        app._set_mcp_port("65536")
+    assert app._mcp_port == "8765"
+    app._set_mcp_port(" 9000 ")
     # The server of the other editor starts again at its next start, and asks for its token.
     assert _stored(tmp_path, "mcp") == {
         "host": "127.0.0.1",

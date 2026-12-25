@@ -769,8 +769,11 @@ msgstr "Avinstaller applikasjonsprogram"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address}. Enheten slutter å fungere til applikasjonsprogrammet er lastet ned på nytt."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address} og tilbakestiller deretter den individuelle adressen til 15.15.255; for det må programmeringsknappen trykkes. Enheten slutter å fungere til den er satt i drift på nytt."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Dette avinstallerer applikasjonsprogrammet til enheten på {address} og tilbakestiller deretter den individuelle adressen til {unloaded}; for det må programmeringsknappen trykkes. Enheten slutter å fungere til den er satt i drift på nytt."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Denne enheten er en kobling: Gruppetelegrammer slipper kanskje ikke lenger gjennom mellom linjene før den er programmert på nytt."
 
 msgid "Overwrite Address"
 msgstr "Overskriv adresse"
@@ -1559,6 +1562,9 @@ msgstr "Nedlastningsstatus assosiasjonstabell"
 
 msgid "Group Object Table Load State"
 msgstr "Gruppeobjekttabell nedlastningsstatus"
+
+msgid "Filter Table Load State"
+msgstr "Filtertabell nedlastningsstatus"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Lesing av tabellene mislyktes: {error}"
@@ -3647,6 +3653,18 @@ msgstr[1] "{count} oppføringer utelatt fordi adressene ikke er gyldige: {addres
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Flere ganger i filen (senere oppføringer overskriver tidligere): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Kolonner i filen som ikke ble tatt med: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Ikke tatt med, fordi det ikke er datatyper: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Det ble ikke funnet noen gruppeadresser i den. Når første linje har overskriftene «{name}» og «{address}» og eventuelt «{description}» og «{data_type}», kan kolonnene stå i hvilken som helst rekkefølge."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "«{value}» står på plassen til kolonnen «{column}». Filen må ha disse kolonnene i denne rekkefølgen: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ {count} til"

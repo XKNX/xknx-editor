@@ -29,7 +29,9 @@ from editor_gui.plugins.backups.store import (
     project_folder,
     read_backup,
     safe_name,
+    same_path,
     set_pinned,
+    short_names,
     snapshot,
     write_backup,
 )
@@ -247,6 +249,68 @@ def test_the_backups_of_a_file_are_found(tmp_path: Path) -> None:
     assert len(found) == 1
     assert found[0].info.source == str(source)
     assert backups_of_file(tmp_path / "missing", source) == []
+
+
+@pytest.mark.parametrize(
+    ("one", "other", "same"),
+    [
+        (r"C:\Projects\House.xknx", r"c:\projects\HOUSE.xknx", True),
+        (r"C:\Projects\House.xknx", "C:/Projects/House.xknx", True),
+        (r"C:\Projects\House.xknx", r"C:\Projects\old\..\House.xknx", True),
+        (r"C:\Projects\House.xknx", r"D:\Projects\House.xknx", False),
+        (r"\\nas\knx\House.xknx", r"\\NAS\knx\House.xknx", True),
+        (r"\\nas\knx\House.xknx", r"\\nas\old\House.xknx", False),
+        ("/srv/knx/House.xknx", "/srv/knx/old/../House.xknx", True),
+        ("/srv/knx/House.xknx", "/srv/knx/house.xknx", False),
+        ("/srv/knx/House.xknx", r"C:\srv\knx\House.xknx", False),
+        # The same letters, as one character and as a letter with its accent.
+        ("/srv/B\u00fcro.xknx", "/srv/Bu\u0308ro.xknx", True),
+    ],
+)
+def test_paths_are_compared_by_the_rules_of_the_system_they_are_from(
+    one: str, other: str, same: bool
+) -> None:
+    assert same_path(one, other) is same
+    assert same_path(other, one) is same
+
+
+def test_a_project_file_is_called_by_its_name() -> None:
+    windows, mac = r"C:\Users\anna\House.xknx", "/Users/anna/House new wing.xknx"
+    assert short_names([windows, mac]) == {
+        windows: "House.xknx",
+        mac: "House new wing.xknx",
+    }
+
+
+def test_project_files_of_the_same_name_are_called_by_their_folders_too() -> None:
+    names = short_names(
+        [
+            "/srv/new/knx/House.xknx",
+            "/srv/old/knx/House.xknx",
+            r"D:\copy\house.xknx",
+            r"E:\copy\house.xknx",
+            "/House.xknx",
+            "/srv/Garage.xknx",
+        ]
+    )
+    assert names == {
+        "/srv/new/knx/House.xknx": "new/knx/House.xknx",
+        "/srv/old/knx/House.xknx": "old/knx/House.xknx",
+        r"D:\copy\house.xknx": r"D:\copy\house.xknx",
+        r"E:\copy\house.xknx": r"E:\copy\house.xknx",
+        "/House.xknx": "/House.xknx",
+        "/srv/Garage.xknx": "Garage.xknx",
+    }
+
+
+def test_names_that_differ_in_capitals_only_are_told_apart_by_their_folders() -> None:
+    names = short_names(["/srv/new/House.xknx", "/srv/old/house.xknx"])
+    assert list(names.values()) == ["new/House.xknx", "old/house.xknx"]
+
+
+def test_the_same_file_written_in_two_ways_keeps_its_short_name() -> None:
+    names = short_names([r"C:\knx\House.xknx", r"c:\KNX\House.xknx"])
+    assert set(names.values()) == {"House.xknx"}
 
 
 def test_a_damaged_file_is_kept_under_another_name(tmp_path: Path) -> None:

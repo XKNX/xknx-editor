@@ -38,10 +38,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger, PluginAPI
     from editor_gui.plugins.connection.controller import (
         ConnectionController,
-        ConnectionSession,
     )
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
     from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.connection.session import ConnectionSession
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.monitor.service import MonitorService
@@ -160,7 +160,7 @@ class McpContext:
     monitor: MonitorService
     keyring: KeyringService
     log: Logger
-    # The project plugin, for the actions it composes (the Tools window, bulk group addresses);
+    # The project plugin, for button presses;
     # None where no GUI runs them (tests).
     project_plugin: ProjectPlugin | None = None
     # The backups of the open project; None where no GUI runs them (tests).
@@ -183,7 +183,7 @@ class McpContext:
         if self.connection_plugin is not None:
             return self.connection_plugin.controller
         if self.connection_session is None:
-            from editor_gui.plugins.connection.controller import ConnectionSession
+            from editor_gui.plugins.connection.session import ConnectionSession
 
             try:
                 loop = asyncio.get_running_loop()
@@ -191,6 +191,10 @@ class McpContext:
                 loop = None
             self.connection_session = ConnectionSession(self.api, loop=loop)
         return self.connection_session.controller
+
+    def require_live_connection(self) -> ConnectionController:
+        """Only the editor owns and shuts down the KNX-Async loop."""
+        return self.require_connection_plugin().controller
 
     def require_connection_plugin(self) -> ConnectionPlugin:
         """Return the plugin for operations that need a live editor connection."""

@@ -258,3 +258,21 @@ msgstr "Ekkert öryggisafrit af {project} var búið til í möppunni {folder}: 
 
 msgid "Writing the backup took too long"
 msgstr "Of langan tíma tók að skrifa öryggisafritið"
+
+msgid "Project File"
+msgstr "Verkefnisskrá"
+
+msgid "Another file"
+msgstr "Önnur skrá"
+
+msgid "Not known"
+msgstr "Ekki þekkt"
+
+msgid "Made from: {path}"
+msgstr "Búið til úr: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Ekki er vitað úr hvaða verkefnisskrá þetta öryggisafrit var búið til."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Þetta öryggisafrit var búið til úr annarri verkefnisskrá:\n{backup_path}\n\nOpna verkefnisskráin er:\n{open_path}\n\nÞað er í lagi ef verkefnið var endurnefnt eða fært, eða ef öryggisafritið var búið til á annarri tölvu. En ef þú vinnur með báðar skrárnar mun {open} síðan innihalda verkefnið úr {backup}."

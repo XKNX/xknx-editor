@@ -769,8 +769,11 @@ msgstr "Αποφόρτιση Προγράμματος Εφαρμογής"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Αυτό αποφορτίζει το πρόγραμμα εφαρμογής της συσκευής στη διεύθυνση {address}. Η συσκευή σταματά να λειτουργεί μέχρι να φορτιστεί ξανά το πρόγραμμα εφαρμογής της."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Αυτό αποφορτίζει το πρόγραμμα εφαρμογής της συσκευής στη διεύθυνση {address} και στη συνέχεια επαναφέρει την ατομική της διεύθυνση σε 15.15.255· για αυτό πρέπει να πατηθεί το πλήκτρο προγραμματισμού της. Η συσκευή σταματά να λειτουργεί μέχρι να τεθεί ξανά σε λειτουργία."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Αυτό αποφορτίζει το πρόγραμμα εφαρμογής της συσκευής στη διεύθυνση {address} και στη συνέχεια επαναφέρει την ατομική της διεύθυνση σε {unloaded}· για αυτό πρέπει να πατηθεί το πλήκτρο προγραμματισμού της. Η συσκευή σταματά να λειτουργεί μέχρι να τεθεί ξανά σε λειτουργία."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Αυτή η συσκευή είναι προσαρμοστής: ενδέχεται να μην περνούν πλέον τηλεγραφήματα ομάδας μεταξύ των γραμμών μέχρι να προγραμματιστεί ξανά."
 
 msgid "Overwrite Address"
 msgstr "Αντικατάσταση Διεύθυνσης"
@@ -1559,6 +1562,9 @@ msgstr "Κατάσταση Φόρτισης Πίνακα Συνδέσεων"
 
 msgid "Group Object Table Load State"
 msgstr "Κατάσταση Φόρτισης Πίνακα Αντικειμένων Επικοινωνίας"
+
+msgid "Filter Table Load State"
+msgstr "Κατάσταση Φόρτισης Πίνακα Φίλτρου"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Η ανάγνωση των πινάκων απέτυχε: {error}"
@@ -3647,6 +3653,18 @@ msgstr[1] "{count} καταχωρίσεις παραλείφθηκαν, επει
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Περισσότερες από μία φορές στο αρχείο (οι μεταγενέστερες καταχωρίσεις αντικαθιστούν τις προηγούμενες): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Στήλες του αρχείου που δεν εισήχθησαν: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Δεν εισήχθησαν, επειδή δεν είναι τύποι δεδομένων: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Δεν βρέθηκαν διευθύνσεις ομάδας σε αυτό. Όταν η πρώτη γραμμή έχει τις επικεφαλίδες «{name}» και «{address}» και, προαιρετικά, «{description}» και «{data_type}», οι στήλες μπορούν να είναι με οποιαδήποτε σειρά."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "Το «{value}» βρίσκεται στη θέση της στήλης «{column}». Το αρχείο χρειάζεται αυτές τις στήλες με αυτή τη σειρά: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ {count} ακόμη"

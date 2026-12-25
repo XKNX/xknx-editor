@@ -1,0 +1,99 @@
+"""Importing group address files: what an import gave, the headings of a table in every language of
+the editor, and why a table could not be read, in the language of the window."""
+
+from __future__ import annotations
+
+import functools
+from collections.abc import Generator
+from contextlib import contextmanager
+from typing import TYPE_CHECKING, NamedTuple
+
+from editor_gui.languages import LANGUAGES
+from editor_gui.plugins.project.strings import S
+from editor_gui.strings import in_locale
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.core.ga_export import CsvColumn, CsvHeadings
+
+# The longest text of a cell a message quotes.
+_VALUE_LENGTH = 60
+
+
+class GroupAddressImport(NamedTuple):
+    """What an import into the open project gave: three counts, the addresses left out because they
+    are not valid, the addresses that are in the file more than once, the headings of the columns
+    not taken over (``#5`` for the fifth column when it has none), and the texts that are no
+    datapoint type."""
+
+    added: int
+    updated: int
+    skipped: int
+    invalid: list[str]
+    repeated: list[str]
+    left_out_columns: list[str]
+    unknown_types: list[str]
+
+
+def _texts() -> dict[CsvColumn, tuple[str, ...]]:
+    """The words for each column a header line can name, in the current language."""
+    return {
+        "name": (S.GA_CSV_NAME,),
+        "address": (S.GA_ADDRESS, S.PANEL_GROUP_ADDRESS),
+        "description": (S.GA_CSV_DESCRIPTION,),
+        "datapoint_type": (S.GA_DATA_TYPE, S.ML_COL_DPT),
+    }
+
+
+@functools.cache
+def csv_headings() -> CsvHeadings:
+    """The words for each column in all languages: a file may come from somebody else."""
+    words: dict[CsvColumn, set[str]] = {}
+    for language in LANGUAGES:
+        with in_locale(language.code):
+            for column, texts in _texts().items():
+                words.setdefault(column, set()).update(texts)
+    return words
+
+
+def _column_names() -> dict[CsvColumn, str]:
+    """The columns of a file read by position, in their order, in the current language."""
+    return {
+        "name": S.GA_CSV_NAME,
+        "address": S.GA_ADDRESS,
+        "central": S.GA_CENTRAL,
+        "unfiltered": S.GA_UNFILTERED,
+        "description": S.GA_CSV_DESCRIPTION,
+        "datapoint_type": S.GA_DATA_TYPE,
+        "security": S.GA_SECURITY,
+    }
+
+
+@contextmanager
+def explaining_csv() -> Generator[None]:
+    """Around reading a group address file: the ``ValueError`` for a CSV with other columns names
+    the expected ones."""
+    from xknxeditor.proj.core.ga_export import GaCsvMisfit, GaCsvNoAddresses
+
+    try:
+        yield
+    except GaCsvNoAddresses as exc:
+        raise ValueError(
+            S.GA_IMPORT_NO_ADDRESSES.format(
+                name=S.GA_CSV_NAME,
+                address=S.GA_ADDRESS,
+                description=S.GA_CSV_DESCRIPTION,
+                data_type=S.GA_DATA_TYPE,
+            )
+        ) from exc
+    except GaCsvMisfit as exc:
+        names = _column_names()
+        value = exc.value
+        if len(value) > _VALUE_LENGTH:
+            value = value[: _VALUE_LENGTH - 1] + "…"
+        raise ValueError(
+            S.GA_IMPORT_MISFIT.format(
+                value=value,
+                column=names[exc.column],
+                columns=", ".join(names.values()),
+            )
+        ) from exc

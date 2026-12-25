@@ -51,6 +51,17 @@ def progress_fps() -> float:
     return _FPS_PROGRESS if web.active_hub is None else _FPS_PROGRESS_WEB
 
 
+def device_progress(app: Declared) -> Callable[[int, int, str], None]:
+    def report(done: int, total: int, label: str = "") -> None:
+        text = S.PROGRESS_DEVICES.format(done=done, total=total)
+        app.set_progress(
+            done / total if total else None,
+            f"{text} — {label}" if label else text,
+        )
+
+    return report
+
+
 class BackgroundMixin(Declared):
     def _begin_progress(self, text: str) -> None:
         self._progress_text = text

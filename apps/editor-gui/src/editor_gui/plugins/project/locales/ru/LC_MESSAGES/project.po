@@ -769,8 +769,11 @@ msgstr "Выгрузить прикладную программу"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Прикладная программа устройства с адресом {address} будет выгружена. Устройство перестанет работать, пока его прикладная программа не будет загружена снова."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Прикладная программа устройства с адресом {address} будет выгружена, а затем его индивидуальный адрес будет сброшен на 15.15.255; для этого нужно нажать его кнопку программирования. Устройство перестанет работать, пока не будет снова введено в эксплуатацию."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Прикладная программа устройства с адресом {address} будет выгружена, а затем его индивидуальный адрес будет сброшен на {unloaded}; для этого нужно нажать его кнопку программирования. Устройство перестанет работать, пока не будет снова введено в эксплуатацию."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Это устройство — ответвитель: пока оно не будет запрограммировано снова, групповые телеграммы между линиями могут не проходить."
 
 msgid "Overwrite Address"
 msgstr "Перезаписать адрес"
@@ -1562,6 +1565,9 @@ msgstr "Состояние загрузки таблицы связей"
 
 msgid "Group Object Table Load State"
 msgstr "Состояние загрузки таблицы объектов"
+
+msgid "Filter Table Load State"
+msgstr "Состояние загрузки таблицы фильтрации"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Не удалось прочитать таблицы: {error}"
@@ -3706,6 +3712,18 @@ msgstr[2] "Пропущено {count} записей из-за недопуст�
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Несколько раз в файле (более поздние записи перезаписывают более ранние): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Столбцы файла, которые не были импортированы: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Не импортировано, так как это не типы данных: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Групповые адреса в нём не найдены. Если в первой строке есть заголовки «{name}» и «{address}», а при желании также «{description}» и «{data_type}», порядок столбцов может быть любым."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "«{value}» стоит на месте столбца «{column}». В файле должны быть эти столбцы в таком порядке: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ ещё {count}"

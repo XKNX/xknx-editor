@@ -141,6 +141,9 @@ msgstr "默认网关不在子网内"
 msgid "Router Without Secured Routing"
 msgstr "没有安全路由的路由器"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "KNX Secure 表太小"
+
 msgid "Group Object Size Mismatch"
 msgstr "组对象大小不匹配"
 
@@ -165,6 +168,17 @@ msgstr "多个可发送的组对象"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "没有任何项目设备向其发送的组地址。\n以下情况也算作来源：\n- Home Assistant\n- 标记“由其他程序写入”\n- 来自项目外部的组监视器电报"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"所需 KNX Secure 表位置多于其应用程序允许数量的设备。其下次下载会被拒绝。\n"
+"解决办法：\n"
+"- 组密钥：减少设备上的安全组地址\n"
+"- 发送方：减少向其安全组地址发送的设备"
 
 msgid "Shown Checks"
 msgstr "显示的检查"

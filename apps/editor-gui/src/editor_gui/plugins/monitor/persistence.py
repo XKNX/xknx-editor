@@ -7,14 +7,20 @@ a folder per project (so each project reloads its own log) and bounded by an opt
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.backups.store import project_folder
 from editor_gui.plugins.monitor.records import LogState, MonitorRecord, TelegramLog
+from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.xmlio import document, export_row, import_xml
-from editor_gui.settings import config_dir
+from editor_gui.settings import config_dir, load_settings, save_settings
+
+if TYPE_CHECKING:
+    from editor_gui.plugins.base import Logger, PluginAPI
 
 _MB = 1024 * 1024
 # A write in the background pauses after this many records for this long (seconds). Python runs one
@@ -228,3 +234,160 @@ class LogSaver:
             return False
         self._failing = False
         return True
+
+
+_SETTINGS = "monitor"
+# Seconds from the end of an autosave of the persisted Group Monitor to the next one.
+_AUTOSAVE_SECONDS = 10.0
+
+
+class ProjectLog:
+    """Load and save the Group Monitor recording for the current project."""
+
+    def __init__(
+        self, api: PluginAPI, log: TelegramLog, logger: Logger, settings: dict[str, Any]
+    ) -> None:
+        self._api = api
+        self._log = log
+        self._persist = settings.get("persist") is True
+        mb = settings.get("max_file_mb")
+        self._max_file_mb = mb if isinstance(mb, int) and mb >= 0 else 10
+        # The project whose telegrams the log currently holds (its file is the flush target).
+        self._owner_guid = ""
+        self._owner_name = ""
+        # Unreadable files that were kept under another name, to tell the user about.
+        self._kept_files: list[Path] = []
+        self._logger = logger
+        self._saver = LogSaver(
+            self._log,
+            lambda path, error: logger.warning(
+                "telegrams of the group monitor not saved", path=str(path), error=error
+            ),
+            self._on_damaged_file,
+        )
+        self._last_autosave = 0.0
+        self._unsubscribe_closing = api.project.subscribe("closing", self.flush_current)
+
+    def close(self) -> None:
+        self.flush_current()
+        self._unsubscribe_closing()
+
+    @property
+    def persist(self) -> bool:
+        return self._persist
+
+    @property
+    def max_file_mb(self) -> int:
+        return self._max_file_mb
+
+    def set_persist(self, value: bool) -> None:
+        value = bool(value)
+        if value == self._persist:
+            return
+        if not value:
+            # Turn off: write a final time to the current owner, while still persisting.
+            current = self._current_project()
+            if current is not None:
+                self._owner_guid, self._owner_name = current
+            self.flush_current()
+            self._persist = False
+            self._save_setting("persist", False)
+            return
+        # Turn on: bind to the open project and keep what is recorded. An empty log is seeded
+        # from the project's persisted file; a non-empty one (telegrams recorded before the user
+        # switched persistence on) is written out, not discarded.
+        self._persist = True
+        self._save_setting("persist", True)
+        current = self._current_project()
+        if current is None:
+            self._owner_guid = ""
+            return
+        self._owner_guid, self._owner_name = current
+        if len(self._log) == 0:
+            self._saver.restore(group_file(*current), self._max_file_mb)
+        else:
+            self.flush_current()
+        self._last_autosave = time.monotonic()
+
+    def set_max_file_mb(self, value: int) -> None:
+        value = max(int(value), 0)
+        if value == self._max_file_mb:
+            return
+        self._max_file_mb = value
+        self._save_setting("max_file_mb", value)
+
+    @staticmethod
+    def _save_setting(key: str, value: bool | int) -> None:
+        """Only the setting changed: another editor may have changed the others."""
+        data = load_settings(_SETTINGS)
+        data[key] = value
+        save_settings(_SETTINGS, data)
+
+    def _current_project(self) -> tuple[str, str] | None:
+        """The open project's ``(guid, name)`` while persisting, else None."""
+        project = self._api.project
+        if not self._persist or not project.is_open or project.loading:
+            return None
+        info = project.get_project_metadata()
+        return project.ensure_guid(), (
+            info.name if info is not None else ""
+        ) or "Project"
+
+    def flush_current(self) -> None:
+        """Write the Group Monitor's log to its owning project's file, if persisting and it
+        changed. The file is complete on return, also when it was being written. Flushes to
+        the owner the log currently holds (not the project that happens to be open now), so a quick
+        close right after a switch cannot write one project's telegrams into another's file."""
+        if not self._persist or not self._owner_guid:
+            return
+        self._saver.save(
+            group_file(self._owner_guid, self._owner_name),
+            self._max_file_mb,
+        )
+
+    def saved_with_project(self) -> bool:
+        """Whether the Group Monitor's log is written to a project's file."""
+        return self._persist and bool(self._owner_guid)
+
+    def _on_damaged_file(self, kept: Path, error: str) -> None:
+        """Maybe on the thread that writes: the next frame tells the user."""
+        self._logger.warning(
+            "saved telegrams of the group monitor not readable",
+            path=str(kept),
+            error=error,
+            shown=True,
+        )
+        self._kept_files.append(kept)
+
+    def autosave_tick(self) -> None:
+        """Called each frame from the app loop: load a newly-opened project's file, write it
+        periodically in the background. Does nothing while a project is loading, so a transient
+        import does not make the log reload and drop telegrams recorded since."""
+        while self._kept_files:
+            path = self._kept_files.pop(0)
+            self._api.tell_refused(S.SAVED_UNREADABLE.format(path=path))
+        current = self._current_project()
+        if current is None:
+            return
+        guid, name = current
+        if guid != self._owner_guid:
+            # A different project is open now: adopt it and load its persisted telegrams. Those
+            # recorded since the last project closed are still its own.
+            previous = (
+                group_file(self._owner_guid, self._owner_name)
+                if self._owner_guid
+                else None
+            )
+            self._owner_guid, self._owner_name = guid, name
+            self._saver.restore(group_file(guid, name), self._max_file_mb, previous)
+            self._last_autosave = time.monotonic()
+            return
+        self._owner_name = name  # keep the file name current across a rename
+        now = time.monotonic()
+        if self._saver.writing:
+            self._last_autosave = now
+        elif now - self._last_autosave >= _AUTOSAVE_SECONDS and self._saver.changed(
+            self._max_file_mb
+        ):
+            self._saver.start(group_file(guid, name), self._max_file_mb)
+            self._last_autosave = now

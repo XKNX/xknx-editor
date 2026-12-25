@@ -998,7 +998,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "no gateway address is set; set one with connection_configure, or run "
                     "connection_scan and use connection_connect_gateway"
                 )
-            ctx.require_connection_plugin().connect()
+            ctx.require_live_connection().connect()
 
         return start_connect(ctx, timeout, start, conn.matches_settings)
 
@@ -1018,7 +1018,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             refusal = conn.retry_refusal
             if refusal is not None:
                 raise ToolError(refusal)
-            ctx.require_connection_plugin().retry()
+            ctx.require_live_connection().retry()
 
         ctx.run_on_ui(start)
         return _await_connect(ctx, timeout)
@@ -1042,7 +1042,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
 
         def start() -> None:
-            if not ctx.require_connection_plugin().connect_to_gateway_by_ip(ip, parsed):
+            if not ctx.require_live_connection().connect_to_gateway_by_ip(ip, parsed):
                 raise ToolError(
                     f"no scanned gateway with ip {ip!r}; run connection_scan first"
                 )
@@ -1086,7 +1086,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         serial = serial_number.strip()
 
         def start() -> None:
-            if not ctx.require_connection_plugin().connect_to_usb_by_serial(
+            if not ctx.require_live_connection().connect_to_usb_by_serial(
                 serial, local_device=local_device
             ):
                 raise ToolError(
@@ -1345,7 +1345,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _refuse_during_operation(interrupt_operation: bool) -> None:
         """Refuse to close the connection a bus operation runs on, unless the client asked
         for that."""
-        operation = ctx.require_connection_plugin().operation_on_connection
+        operation = ctx.require_live_connection().operation_on_connection
         if operation is not None and not interrupt_operation:
             raise ToolError(
                 f"a bus operation uses the connection ({operation}): closing it now would cut "
@@ -1390,9 +1390,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if connection_type_name(parsed) == conn.connection_type:
                 return
             _refuse_during_operation(interrupt_operation)
-            ctx.require_connection_plugin().switch_connection_type(
-                parsed, interrupt=True
-            )
+            ctx.require_live_connection().switch_connection_type(parsed, interrupt=True)
 
         ctx.run_on_ui(switch)
         return _await_connect(ctx, timeout)
@@ -1410,7 +1408,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def disconnect() -> ConnectionState:
             _refuse_during_operation(interrupt_operation)
-            ctx.require_connection_plugin().disconnect(interrupt=True)
+            ctx.require_live_connection().disconnect(interrupt=True)
             return service.state
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
@@ -1458,9 +1456,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           group-address link tables (like FULL, without the standalone address-assignment step).
         - FULL: the full application load; for a device not yet answering it can also assign the
           project address first (optionally via ``use_serial_number``).
-        - UNLOAD: remove the application. UNLOAD_ALL also resets the device's individual address
-          to the unloaded address of its mask (15.15.255): by the serial number it reads from the
-          device, else it switches the device's programming mode on and writes the address to it
+        - UNLOAD: remove the application. After unloading a coupler, group telegrams may no longer
+          pass between the lines until it is programmed again. UNLOAD_ALL also resets the device's individual
+          address to the unloaded address of its mask (15.15.255, for a TP, RF or IP coupler
+          15.15.0): by the serial number it reads from the device, else it switches the device's programming mode on and writes the address to it
           (no button press needed). A device with KNX Data Secure is reset to its factory state
           instead (UNLOAD_ALL: with its address; it uses its FDSK again, so its next secure
           download needs its device certificate). When it does not confirm that reset, the
@@ -1764,11 +1763,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the configuration; do not treat that as a pending change. When ``not_loaded`` names a part: a device that was unloaded, or whose download ended before its
         end, can hold every byte and still not run them. It needs connection_program_device with
         scope FULL. ``load_states`` has the load state of each part the full download loads
-        (application_program, address_table, association_table, group_object_table): "loaded",
+        (application_program, address_table, association_table, group_object_table, and
+        filter_table of a coupler: until that is loaded, the coupler may pass on no group
+        telegrams between the lines): "loaded",
         "unloaded", "loading", "error", "unloading", "load_completing", or "unknown" when the device
         does not tell it (no answer, or mask 0700/0701; no sign of a problem). ``not_loaded`` lists
         the parts with a known state other than "loaded". Both are empty for an unload scope and a
-        device without load states. changed_segments/
+        device without load states, such as an older coupler. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.
         ``differences`` tells what the config_bytes mean, as the pre-flight window does; look here
         first, before a download overwrites a value changed at the device:

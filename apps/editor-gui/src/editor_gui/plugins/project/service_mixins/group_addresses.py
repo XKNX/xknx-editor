@@ -13,6 +13,11 @@ from editor_gui.concurrency import (
     revision_cached,
 )
 from editor_gui.plugin_providers import native_blob_names
+from editor_gui.plugins.project.group_address_files import (
+    GroupAddressImport,
+    csv_headings,
+    explaining_csv,
+)
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.project_info import (
     _INSTALLATION,
@@ -460,13 +465,9 @@ class GroupAddressesMixin(Declared):
         self._svc.rename_group_range(self._pid, range_id, name)
         self._bump(structural=False)
 
-    def import_group_addresses(
-        self, path: Path
-    ) -> tuple[int, int, int, list[str], list[str]]:
+    def import_group_addresses(self, path: Path) -> GroupAddressImport:
         """Import a group address export (XML or CSV) into the open project as one undo step.
 
-        Returns ``(added, updated, skipped, invalid, repeated)``: three counts, the addresses left
-        out because they are not valid, and the addresses that are in the file more than once.
         Raises ``ValueError`` for a file that cannot be read or uses another address style than the
         project, and for one whose Security the devices linked to its group addresses cannot take:
         nothing of it is imported then."""
@@ -479,7 +480,8 @@ class GroupAddressesMixin(Declared):
         if self._pid is None:
             raise ValueError("No project is open.")
         try:
-            export = read_group_address_file(path)
+            with explaining_csv():
+                export = read_group_address_file(path, csv_headings())
         except (OSError, ET.ParseError) as exc:
             raise ValueError(str(exc)) from exc
         if self.programming_conflict(None) is not None:
@@ -523,13 +525,15 @@ class GroupAddressesMixin(Declared):
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        self._log_left_out(path, export.invalid)
-        return (
+        self._log_left_out(path, export.invalid, export.left_out, export.unknown_types)
+        return GroupAddressImport(
             event.added,
             event.updated,
             event.skipped,
             list(export.invalid),
             repeated_addresses(export),
+            list(export.left_out),
+            list(export.unknown_types),
         )
 
     def remove_group_range(self, range_id: int) -> None:

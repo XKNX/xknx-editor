@@ -123,3 +123,21 @@ async def test_edits_while_the_window_imports_are_refused(
     assert not (tmp_path / "B.xknx").exists()
     await _data(client, "project_open", path=str(tmp_path / "A.xknx"))
     assert await _names(client) == ["mine"]
+
+
+async def test_mcp_switches_update_open_recent(
+    client: Client[Any], tmp_path: Path
+) -> None:
+    from editor_gui.settings import load_settings
+
+    first = str(tmp_path / "A.xknx")
+    second = str(tmp_path / "B.xknx")
+    await _data(
+        client, "project_import_knxproj", source=str(knxproj_fixture()), dest=second
+    )
+    await _data(client, "project_close")
+    assert load_settings("app")["recent_files"][:2] == [second, first]
+    await _data(client, "project_open", path=first)
+    with pytest.raises(ToolError):
+        await client.call_tool("project_open", {"path": str(tmp_path / "gone.xknx")})
+    assert load_settings("app")["recent_files"][:2] == [first, second]

@@ -14,9 +14,12 @@ from xknx.io.connection import ConnectionType
 from xknx.knxip.error_code import ErrorCode
 from xknx.telegram import IndividualAddress
 
-from editor_gui.plugins.connection import plugin as plugin_module
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import ConnectionService, SecureTunnel
+from editor_gui.plugins.connection import session as session_module
+from editor_gui.plugins.connection.service import (
+    ConnectionService,
+    ConnectionState,
+    SecureTunnel,
+)
 from editor_gui.plugins.connection.strings import S
 
 # user 2 -> tunnel 1.1.251, 3 -> 1.1.254, 4 -> 1.1.253 (the project's mapping)
@@ -99,29 +102,13 @@ async def _inline(fn: Any) -> Any:
 
 def _plugin(monkeypatch: pytest.MonkeyPatch, *, secure: bool = True) -> Any:
     _Interface.created = []
-    monkeypatch.setattr(plugin_module, "ObservableKNXIPInterfaceThreaded", _Interface)
+    monkeypatch.setattr(session_module, "ObservableKNXIPInterfaceThreaded", _Interface)
     service = ConnectionService()
     service.project_tunnels = lambda host: _TUNNELS
     service.set_logger(cast(Any, _Log()))
     gateway = _gateway(secure)
-    plugin = cast(Any, object.__new__(ConnectionPlugin))
-    plugin._usb_target = None
-    plugin._usb_info = None
-    plugin._connection_type = ConnectionType.TUNNELING
-    plugin._selected_gateway = gateway
-    plugin._controller_ip = "192.0.2.1"
-    plugin._multicast_group = "224.0.23.12"
-    plugin._tunnel_users = {}
-    plugin._interface = None
-    plugin._gateway_info = None
-    plugin._xknx = None
-    plugin._config = None
-    plugin._link_up = False
-    plugin._startup_connect = False
-    plugin._unregister_link_state = None
-    plugin._session = 1
-    plugin._log = _Log()
-    plugin._api = SimpleNamespace(
+    api = SimpleNamespace(
+        log=_Log(),
         connection=service,
         project=SimpleNamespace(
             is_open=False,
@@ -130,6 +117,11 @@ def _plugin(monkeypatch: pytest.MonkeyPatch, *, secure: bool = True) -> Any:
             reading=lambda: contextlib.nullcontext(True),
         ),
     )
+    plugin = cast(Any, session_module.ConnectionSession(cast(Any, api)))
+    plugin._selected_gateway = gateway
+    plugin._controller_ip = "192.0.2.1"
+    plugin._session = 1
+    plugin._log = _Log()
     plugin._state = ConnectionState.CONNECTING
     plugin._link_info = lambda: None
     plugin._on_main_thread = _inline
@@ -153,7 +145,7 @@ def _connect(plugin: Any) -> None:
     api.data_secure = lambda *a: None
     api.dispatch_raw_cemi = lambda *a: None
     api.dispatch_sent_cemi = lambda *a: None
-    asyncio.run(ConnectionPlugin._connect_async(plugin))  # pyright: ignore[reportPrivateUsage]
+    asyncio.run(plugin._connect_async())
 
 
 def _users() -> list[int]:
@@ -209,7 +201,7 @@ def test_the_remembered_user_is_the_one_of_the_next_config(
     assert config.secure_config.user_id == 3
     assert config.secure_config.user_password == "p3"
     # so the check for another connection finds nothing to change
-    assert plugin_module._config_key(config) == plugin_module._config_key(  # pyright: ignore[reportPrivateUsage]
+    assert session_module._config_key(config) == session_module._config_key(  # pyright: ignore[reportPrivateUsage]
         plugin._config
     )
     # a user without credentials any more is ignored
@@ -317,7 +309,6 @@ def test_switching_the_type_ends_only_with_the_new_connection(
     started: list[Any] = []
     plugin._run_async = started.append
     plugin._busmonitor_blocks = lambda _action: False
-    plugin._save_current_settings = lambda: None
     plugin._ip_server = _Interface(connection_config=None)
     plugin._ip_after_usb = False
     plugin._error_message = None

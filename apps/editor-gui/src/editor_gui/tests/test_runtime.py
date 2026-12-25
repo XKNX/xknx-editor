@@ -54,7 +54,7 @@ def test_one_tick_per_frame_in_service_order(app: MagicMock) -> None:
         "services.project.load_applications_ahead",
         "_connection_plugin.tick",
         "_project_plugin.render_overlays",
-        "_monitor_plugin.autosave_tick",
+        "services.monitor.project_log.autosave_tick",
         "services.backups.tick",
         "_backups_plugin.render_window",
         "services.recover.poll",

@@ -769,8 +769,11 @@ msgstr "Вивантажити прикладну програму"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Буде вивантажено прикладну програму пристрою з адресою {address}. Пристрій не працюватиме, доки його прикладну програму не буде завантажено знову."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Буде вивантажено прикладну програму пристрою з адресою {address}, а потім скинуто його індивідуальну адресу на 15.15.255; для цього потрібно натиснути його кнопку програмування. Пристрій не працюватиме, доки його не буде налагоджено знову."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Буде вивантажено прикладну програму пристрою з адресою {address}, а потім скинуто його індивідуальну адресу на {unloaded}; для цього потрібно натиснути його кнопку програмування. Пристрій не працюватиме, доки його не буде налагоджено знову."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Цей пристрій є з'єднувачем: доки його не буде запрограмовано знову, групові телеграми між лініями можуть не проходити."
 
 msgid "Overwrite Address"
 msgstr "Перезаписати адресу"
@@ -1562,6 +1565,9 @@ msgstr "Стан завантаження таблиці групових зв'�
 
 msgid "Group Object Table Load State"
 msgstr "Стан завантаження таблиці групових об'єктів"
+
+msgid "Filter Table Load State"
+msgstr "Стан завантаження таблиці фільтрації"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Не вдалося прочитати таблиці: {error}"
@@ -3706,6 +3712,18 @@ msgstr[2] "Пропущено {count} записів через неприпус
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Кілька разів у файлі (пізніші записи перезаписують попередні): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Стовпці файлу, які не було імпортовано: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Не імпортовано, оскільки це не типи даних: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Групових адрес у ньому не знайдено. Якщо в першому рядку є заголовки «{name}» і «{address}», а за бажання також «{description}» і «{data_type}», порядок стовпців може бути довільним."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "«{value}» стоїть на місці стовпця «{column}». У файлі мають бути ці стовпці в такому порядку: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ ще {count}"

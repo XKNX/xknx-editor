@@ -11,7 +11,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.main import menus_shown
-from editor_gui.settings_model import Setting, SettingsPage, matches
+from editor_gui.settings_model import Setting, SettingsModel, SettingsPage, matches
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, get_locale, in_english, set_locale
 
@@ -95,7 +95,9 @@ def _window(values: dict[str, Any] | None = None) -> tuple[SettingsWindow, list[
         }
     )
     pages = _pages(data, drawn)
-    return SettingsWindow(lambda: pages, nested=lambda: drawn.append("nested")), drawn
+    return SettingsWindow(
+        SettingsModel(lambda: pages), nested=lambda: drawn.append("nested")
+    ), drawn
 
 
 def test_words_are_matched_in_any_text() -> None:
@@ -106,17 +108,17 @@ def test_words_are_matched_in_any_text() -> None:
 
 
 def test_a_setting_not_shown_here_is_left_out() -> None:
-    window, _ = _window()
-    keys = [s.key for page in window.pages() for s in page.settings]
+    model = SettingsModel(lambda: _pages({}, []))
+    keys = [s.key for page in model.pages() for s in page.settings]
     assert "desktop" not in keys
-    assert window.setting("desktop") is None
-    found = window.setting("text")
+    assert model.setting("desktop") is None
+    found = model.setting("text")
     assert found is not None and found[0].key == "folders"
 
 
 def test_general_stays_on_top_and_the_rest_are_alphabetical() -> None:
-    window, _ = _window()
-    pages = window.pages()
+    model = SettingsModel(lambda: _pages({}, []))
+    pages = model.pages()
     assert pages[0].key == "general"  # the default page stays on top
     rest = [p.title() for p in pages[1:]]
     assert rest == sorted(rest, key=lambda t: t.casefold())
@@ -124,25 +126,25 @@ def test_general_stays_on_top_and_the_rest_are_alphabetical() -> None:
 
 @pytest.mark.usefixtures("german")
 def test_the_search_finds_names_in_the_language_and_in_english() -> None:
-    window, _ = _window()
+    model = SettingsModel(lambda: _pages({}, []))
     # "Sprache" is the German name, "language" the English one.
     for query in ("sprache", "language"):
-        found = window.search(query)
+        found = model.search(query)
         assert [(p.key, [s.key for s in hits]) for p, hits in found] == [
             ("general", ["language"])
         ]
     # A page's title finds all of its settings (in their own order); keywords and hints are
     # searched too.
-    assert [s.key for s in window.search("ordner")[0][1]] == [
+    assert [s.key for s in model.search("ordner")[0][1]] == [
         "text",
         "secret",
         "path",
         "buttons",
     ]
-    assert [s.key for s in window.search("beta")[0][1]] == ["text"]
-    assert [s.key for s in window.search("hint")[0][1]] == ["flag"]
-    assert window.search("nothing like it") == []
-    assert len(window.search("")) == 2
+    assert [s.key for s in model.search("beta")[0][1]] == ["text"]
+    assert [s.key for s in model.search("hint")[0][1]] == ["flag"]
+    assert model.search("nothing like it") == []
+    assert len(model.search("")) == 2
 
 
 @pytest.mark.usefixtures("german")
@@ -185,7 +187,7 @@ def test_an_unknown_page_shows_the_first() -> None:
     window, drawn = _window()
     window.open("gone")
     _frames(window)
-    first = window.pages()[0]
+    first = window.model.pages()[0]
     assert window._page == first.key  # pyright: ignore[reportPrivateUsage]
     # Only the shown page's controls are drawn (the custom button lives on the folders page).
     assert ("custom" in drawn) == (first.key == "folders")
@@ -280,7 +282,9 @@ def test_a_text_the_setting_refuses_is_named_below_its_field(
     port = Setting(
         "port", lambda: "Port", "text", get=lambda: stored["port"], set=set_port
     )
-    window = SettingsWindow(lambda: [SettingsPage("mcp", lambda: "MCP", [port])])
+    window = SettingsWindow(
+        SettingsModel(lambda: [SettingsPage("mcp", lambda: "MCP", [port])])
+    )
     drawn: list[str] = []
     real = imgui.text_colored
     monkeypatch.setattr(

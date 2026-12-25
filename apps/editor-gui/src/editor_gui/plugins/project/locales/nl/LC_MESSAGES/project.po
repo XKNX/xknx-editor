@@ -697,6 +697,9 @@ msgstr "Laadstatus associatietabel"
 msgid "Group Object Table Load State"
 msgstr "Laadstatus groepsobjecttabel"
 
+msgid "Filter Table Load State"
+msgstr "Laadstatus filtertabel"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Lezen van de tabellen mislukt: {error}"
 
@@ -2043,8 +2046,11 @@ msgstr "Applicatieprogramma ontladen"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen. Het apparaat werkt pas weer als het applicatieprogramma opnieuw is gedownload."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar 15.15.255; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Hiermee wordt het applicatieprogramma van het apparaat op {address} ontladen en daarna het individuele adres teruggezet naar {unloaded}; daarvoor moet de programmeerknop worden ingedrukt. Het apparaat werkt pas weer als het opnieuw in bedrijf is gesteld."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Dit apparaat is een koppelaar: mogelijk gaan er geen groepstelegrammen meer tussen de lijnen door totdat het opnieuw is geprogrammeerd."
 
 msgid "Overwrite Address"
 msgstr "Adres overschrijven"
@@ -3676,6 +3682,18 @@ msgstr[1] "{count} items weggelaten, omdat de adressen niet geldig zijn: {addres
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Meer dan eens in het bestand (latere items overschrijven eerdere): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Kolommen van het bestand die niet zijn overgenomen: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Niet overgenomen, omdat het geen datatypes zijn: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Er zijn geen groepsadressen in gevonden. Als de eerste regel de koppen \"{name}\" en \"{address}\" bevat, en eventueel \"{description}\" en \"{data_type}\", mogen de kolommen in elke volgorde staan."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "\"{value}\" staat op de plaats van de kolom \"{column}\". Het bestand heeft deze kolommen in deze volgorde nodig: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ {count} meer"

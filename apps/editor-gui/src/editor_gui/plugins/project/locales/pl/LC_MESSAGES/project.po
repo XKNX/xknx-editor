@@ -769,8 +769,11 @@ msgstr "Rozprogramuj program aplikacyjny"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Spowoduje to rozprogramowanie programu aplikacyjnego urządzenia o adresie {address}. Urządzenie przestanie działać do czasu ponownego zaprogramowania programu aplikacyjnego."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Spowoduje to rozprogramowanie programu aplikacyjnego urządzenia o adresie {address}, a następnie zresetowanie jego adresu indywidualnego do 15.15.255; w tym celu należy nacisnąć przycisk programowania urządzenia. Urządzenie przestanie działać do czasu ponownego uruchomienia."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Spowoduje to rozprogramowanie programu aplikacyjnego urządzenia o adresie {address}, a następnie zresetowanie jego adresu indywidualnego do {unloaded}; w tym celu należy nacisnąć przycisk programowania urządzenia. Urządzenie przestanie działać do czasu ponownego uruchomienia."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "To urządzenie jest sprzęgłem: do czasu ponownego zaprogramowania telegramy grupowe mogą nie przechodzić między liniami."
 
 msgid "Overwrite Address"
 msgstr "Zastąp adres"
@@ -1562,6 +1565,9 @@ msgstr "Stan załadowania tablicy powiązań"
 
 msgid "Group Object Table Load State"
 msgstr "Stan załadowania tablicy obiektów grupy"
+
+msgid "Filter Table Load State"
+msgstr "Stan załadowania tablicy filtrów"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Odczyt tablic nie powiódł się: {error}"
@@ -3706,6 +3712,18 @@ msgstr[2] "Pominięto {count} wpisów, ponieważ ich adresy nie są prawidłowe:
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Więcej niż raz w pliku (późniejsze wpisy nadpisują wcześniejsze): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Kolumny pliku, które nie zostały przejęte: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Nie przejęto, ponieważ nie są to typy danych: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Nie znaleziono w nim adresów grupowych. Jeśli pierwszy wiersz zawiera nagłówki „{name}” i „{address}” oraz opcjonalnie „{description}” i „{data_type}”, kolumny mogą być w dowolnej kolejności."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "„{value}” znajduje się w miejscu kolumny „{column}”. Plik musi mieć te kolumny w tej kolejności: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ {count} więcej"

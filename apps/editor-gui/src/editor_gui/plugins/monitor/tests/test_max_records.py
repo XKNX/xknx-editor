@@ -7,11 +7,9 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.monitor import plugin as plugin_mod
-from editor_gui.plugins.monitor.plugin import MonitorPlugin
 from editor_gui.plugins.monitor.records import DEFAULT_MAX_RECORDS
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.runtime import RuntimeHooks, build_runtime, wiring
 from xknxeditor.prod import MasterData
 
 
@@ -30,23 +28,22 @@ def test_each_monitor_has_its_own_cap() -> None:
     assert len(changed) == 1
 
 
-def _plugin(
+def _monitor(
     tmp_path: Any, monkeypatch: pytest.MonkeyPatch, stored: dict[str, Any]
-) -> MonitorPlugin:
-    monkeypatch.setattr(plugin_mod, "load_settings", lambda _name: dict(stored))
+) -> MonitorService:
+    monkeypatch.setattr(wiring, "load_settings", lambda _name: dict(stored))
     monkeypatch.setattr(
-        plugin_mod, "save_settings", lambda _name, data: stored.update(data)
+        wiring, "save_settings", lambda _name, data: stored.update(data)
     )
     runtime = build_runtime(
         tmp_path / "catalog.xknxcatalog", RuntimeHooks(), master=MasterData(None)
     )
-    return MonitorPlugin(runtime.api)
+    return runtime.monitor
 
 
 def test_the_caps_are_kept(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     stored: dict[str, Any] = {"max_records": {"bus": 2000, "activity": 300}}
-    plugin = _plugin(tmp_path, monkeypatch, stored)
-    service = plugin._service  # pyright: ignore[reportPrivateUsage]
+    service = _monitor(tmp_path, monkeypatch, stored)
     assert service.max_records(MonitorKind.BUS) == 2000
     assert service.max_records(MonitorKind.ACTIVITY) == 300
     assert service.max_records(MonitorKind.GROUP) == 10_000
@@ -57,7 +54,6 @@ def test_the_caps_are_kept(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> No
 def test_the_shared_cap_of_before_is_the_group_monitors(
     tmp_path: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    plugin = _plugin(tmp_path, monkeypatch, {"max_records": 50_000})
-    service = plugin._service  # pyright: ignore[reportPrivateUsage]
+    service = _monitor(tmp_path, monkeypatch, {"max_records": 50_000})
     assert service.max_records(MonitorKind.GROUP) == 50_000
     assert service.max_records(MonitorKind.BUS) == 10_000

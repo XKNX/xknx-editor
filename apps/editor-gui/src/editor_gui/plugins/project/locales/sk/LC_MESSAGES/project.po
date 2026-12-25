@@ -1038,6 +1038,9 @@ msgstr "Stav načítania tabuľky asociácií"
 msgid "Group Object Table Load State"
 msgstr "Stav načítania tabuľky skupinových objektov"
 
+msgid "Filter Table Load State"
+msgstr "Stav načítania filtrovacej tabuľky"
+
 msgid "Reading the tables failed: {error}"
 msgstr "Čítanie tabuliek zlyhalo: {error}"
 
@@ -2045,8 +2048,11 @@ msgstr "Uvoľniť aplikačný program"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Týmto sa uvoľní aplikačný program zariadenia s adresou {address}. Zariadenie prestane fungovať, kým sa jeho aplikačný program znova nenahrá."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Týmto sa uvoľní aplikačný program zariadenia s adresou {address} a potom sa jeho individuálna adresa vráti na 15.15.255; na to treba stlačiť jeho programovacie tlačidlo. Zariadenie prestane fungovať, kým sa znova neuvedie do prevádzky."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Týmto sa uvoľní aplikačný program zariadenia s adresou {address} a potom sa jeho individuálna adresa vráti na {unloaded}; na to treba stlačiť jeho programovacie tlačidlo. Zariadenie prestane fungovať, kým sa znova neuvedie do prevádzky."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Toto zariadenie je spojka: kým sa znova nenaprogramuje, skupinové telegramy nemusia medzi líniami prechádzať."
 
 msgid "Overwrite Address"
 msgstr "Prepísať adresu"
@@ -3733,6 +3739,18 @@ msgstr[2] "{count} položiek vynechaných, pretože ich adresy nie sú platné: 
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Viackrát v súbore (neskoršie položky prepíšu skoršie): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Stĺpce súboru, ktoré neboli prevzaté: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Neprevzaté, pretože nejde o dátové typy: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Nenašli sa v ňom žiadne skupinové adresy. Ak prvý riadok obsahuje nadpisy „{name}“ a „{address}“ a prípadne „{description}“ a „{data_type}“, stĺpce môžu byť v ľubovoľnom poradí."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "„{value}“ je na mieste stĺpca „{column}“. Súbor potrebuje tieto stĺpce v tomto poradí: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ ďalšie: {count}"

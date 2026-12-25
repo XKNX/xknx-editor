@@ -17,6 +17,8 @@ _EXCEPTIONS = {
     ("editor_gui.plugins.project.preflight_text", "editor_gui.widgets.strings"),
     # priority_text uses the group object widget's translated priority names.
     ("editor_gui.device", "editor_gui.widgets.strings"),
+    # Bulk edits tell that a name was cut like the name fields do.
+    ("editor_gui.plugins.project.bulk_edits", "editor_gui.widgets.strings"),
 }
 
 # UI modules outside the dedicated UI packages.
@@ -206,26 +208,41 @@ import sys
 from pathlib import Path
 
 sys.modules["imgui_bundle"] = None
+from editor_gui.plugins.monitor import persistence
+from editor_gui.settings import save_settings
 from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 master = MasterData(None)
+save_settings("monitor", {"persist": True})
 runtime = build_runtime(Path("catalog.xknxcatalog"), RuntimeHooks(), master=master)
 try:
     assert runtime.connection.master is master
     assert runtime.connection.load_master is None
     assert runtime.api.operations is runtime.operations
     assert runtime.api.main_thread is runtime.executor
-    runtime.project.new(Path("home.xknx"))
+    files = ProjectFiles(runtime.project)
+    files.new(Path("home.xknx"), GroupAddressStyle.THREE_LEVEL)
     assert runtime.project.create_group_address("1/1/1", "Kitchen") is not None
+    files.close()
+    assert not runtime.project.is_open
+    files.open(Path("home.xknx"))
+    assert [ga.name for ga in runtime.project.group_addresses] == ["Kitchen"]
     assert runtime.connection.project_device("1.1.1") is None
     runtime.executor.submit(lambda: runtime.api.notify("Saved"))
     runtime.tick()
+    raw = bytes.fromhex("2900BCE0102F1820010081")
+    runtime.connection.dispatch_raw_cemi(raw)
+    guid = runtime.project.ensure_guid()
     runtime.api.tell_refused("Busy")
     assert [r.event for r in runtime.log.get_records()][-2:] == ["Saved", "Busy"]
 finally:
     runtime.close()
 assert not runtime.project.is_open
+records = persistence.load(persistence.group_file(guid, "home"))
+assert [r.raw for r in records if r.raw] == [raw]
 assert not [m for m in sys.modules if m.startswith("editor_gui.") and
             (m.startswith("editor_gui.widgets") or "ui" in m.split("."))]
 """

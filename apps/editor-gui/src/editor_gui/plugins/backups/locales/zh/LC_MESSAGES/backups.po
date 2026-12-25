@@ -258,3 +258,21 @@ msgstr "未能在备份文件夹 {folder} 中创建 {project} 的备份：{error
 
 msgid "Writing the backup took too long"
 msgstr "写入备份耗时过长"
+
+msgid "Project File"
+msgstr "项目文件"
+
+msgid "Another file"
+msgstr "其他文件"
+
+msgid "Not known"
+msgstr "未知"
+
+msgid "Made from: {path}"
+msgstr "来源：{path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "不知道此备份是从哪个项目文件创建的。"
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "此备份是从另一个项目文件创建的：\n{backup_path}\n\n当前打开的项目文件是：\n{open_path}\n\n如果项目已重命名或移动，或者备份是在另一台计算机上创建的，则没有问题。但如果您同时使用这两个文件，恢复后 {open} 将包含 {backup} 中的项目。"

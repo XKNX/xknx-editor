@@ -258,3 +258,21 @@ msgstr "Nie utworzono kopii zapasowej {project} w folderze kopii zapasowych {fol
 
 msgid "Writing the backup took too long"
 msgstr "Zapisywanie kopii zapasowej trwało zbyt długo"
+
+msgid "Project File"
+msgstr "Plik projektu"
+
+msgid "Another file"
+msgstr "Inny plik"
+
+msgid "Not known"
+msgstr "Nieznany"
+
+msgid "Made from: {path}"
+msgstr "Utworzono z: {path}"
+
+msgid "It is not known from which project file this backup was made."
+msgstr "Nie wiadomo, z którego pliku projektu utworzono tę kopię zapasową."
+
+msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
+msgstr "Tę kopię zapasową utworzono z innego pliku projektu:\n{backup_path}\n\nOtwarty plik projektu to:\n{open_path}\n\nTo nic złego, jeśli zmieniono nazwę projektu lub go przeniesiono albo jeśli kopię zapasową utworzono na innym komputerze. Jeśli jednak pracujesz z oboma plikami, {open} będzie potem zawierać projekt z {backup}."

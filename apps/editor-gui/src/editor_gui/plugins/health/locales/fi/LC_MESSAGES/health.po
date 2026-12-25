@@ -143,6 +143,9 @@ msgstr "Oletusyhdyskäytävä aliverkon ulkopuolella"
 msgid "Router Without Secured Routing"
 msgstr "Reititin ilman suojattua reititystä"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Liian pienet KNX Secure -taulukot"
+
 msgid "Group Object Size Mismatch"
 msgstr "Ryhmäobjektin koko ei täsmää"
 
@@ -167,6 +170,17 @@ msgstr "Useita lähetyskykyisiä ryhmäobjekteja"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Ryhmäosoitteet, joihin mikään projektin laite ei lähetä.\nLähteenä lasketaan myös:\n- Home Assistant\n- merkintä ”Toisen ohjelman kirjoittama”\n- Ryhmäseurannan sähkeet projektin ulkopuolelta"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Laitteet, jotka tarvitsevat KNX Secure -taulukoihinsa enemmän paikkoja kuin niiden sovellus sallii. Niiden seuraava lataus hylätään.\n"
+"Mikä auttaa:\n"
+"- ryhmäavaimet: vähemmän suojattuja ryhmäosoitteita laitteessa\n"
+"- lähettäjät: vähemmän laitteita, jotka lähettävät sen suojattuihin ryhmäosoitteisiin"
 
 msgid "Shown Checks"
 msgstr "Näytettävät tarkistukset"

@@ -123,6 +123,8 @@ def _part_text(part: LoadablePart, state: LoadState | None) -> str:
             label = S.DEVICE_INFO_ASSOCIATION_TABLE
         case LoadablePart.GROUP_OBJECT_TABLE:
             label = S.DEVICE_INFO_GROUP_OBJECT_TABLE
+        case LoadablePart.FILTER_TABLE:
+            label = S.DEVICE_INFO_FILTER_TABLE
     return f"{label}: {S.STATUS_UNDEFINED if state is None else load_state_text(state)}"
 
 

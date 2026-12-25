@@ -769,8 +769,11 @@ msgstr "Desprogramar o Programa de Aplicação"
 msgid "This unloads the application program of the device at {address}. The device stops working until its application program is downloaded again."
 msgstr "Isto desprograma o programa de aplicação do dispositivo em {address}. O dispositivo deixa de funcionar até o seu programa de aplicação ser baixado novamente."
 
-msgid "This unloads the application program of the device at {address} and then resets its individual address to 15.15.255; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
-msgstr "Isto desprograma o programa de aplicação do dispositivo em {address} e depois repõe o seu endereço individual para 15.15.255; para isso, é necessário premir o botão de programação. O dispositivo deixa de funcionar até ser comissionado novamente."
+msgid "This unloads the application program of the device at {address} and then resets its individual address to {unloaded}; for that, its programming button has to be pressed. The device stops working until it is commissioned again."
+msgstr "Isto desprograma o programa de aplicação do dispositivo em {address} e depois repõe o seu endereço individual para {unloaded}; para isso, é necessário premir o botão de programação. O dispositivo deixa de funcionar até ser comissionado novamente."
+
+msgid "This device is a coupler: group telegrams may no longer pass between the lines until it is programmed again."
+msgstr "Este dispositivo é um acoplador: é possível que os telegramas de grupo deixem de passar entre as linhas até ele ser programado novamente."
 
 msgid "Overwrite Address"
 msgstr "Sobrescrever Endereço"
@@ -1563,6 +1566,9 @@ msgstr "Estado de Carga da Tabela de Associações"
 
 msgid "Group Object Table Load State"
 msgstr "Estado de Carga da Tabela de Objetos de Grupo"
+
+msgid "Filter Table Load State"
+msgstr "Estado de Carga da Tabela de Filtros"
 
 msgid "Reading the tables failed: {error}"
 msgstr "Falha na leitura das tabelas: {error}"
@@ -3707,6 +3713,18 @@ msgstr[2] "{count} entradas omitidas, porque os seus endereços não são válid
 
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Mais de uma vez no ficheiro (as entradas posteriores sobrescrevem as anteriores): {addresses}"
+
+msgid "Columns of the file that were not taken over: {columns}"
+msgstr "Colunas do ficheiro que não foram importadas: {columns}"
+
+msgid "Not taken over, as they are no data types: {data_types}"
+msgstr "Não importados, por não serem tipos de dados: {data_types}"
+
+msgid "No group addresses were found in it. When its first line has the headings \"{name}\" and \"{address}\", and if you like \"{description}\" and \"{data_type}\", the columns can be in any order."
+msgstr "Não foram encontrados endereços de grupo no ficheiro. Se a primeira linha tiver os cabeçalhos \"{name}\" e \"{address}\" e, opcionalmente, \"{description}\" e \"{data_type}\", as colunas podem estar em qualquer ordem."
+
+msgid "\"{value}\" is in the place of the column \"{column}\". The file needs these columns in this order: {columns}."
+msgstr "\"{value}\" está no lugar da coluna \"{column}\". O ficheiro precisa destas colunas por esta ordem: {columns}."
 
 msgid "+ {count} more"
 msgstr "+ {count} mais"

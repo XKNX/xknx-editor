@@ -3,7 +3,6 @@ import hashlib
 import sqlite3
 from collections.abc import Callable
 from pathlib import Path
-from typing import cast
 
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
@@ -11,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui import file_dialogs
 from editor_gui.app._declared import Declared
+from editor_gui.app.background import device_progress
 from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.file_names import file_name
@@ -20,6 +20,12 @@ from editor_gui.plugins.monitor import persistence
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui import name_focus
+from editor_gui.runtime.projects import (
+    OpenFailed,
+    ProjectFiles,
+    add_recent,
+    recent_files,
+)
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.theme import status_color
@@ -89,19 +95,10 @@ class ProjectFilesMixin(Declared):
     # --- recent files (persisted in the app settings) ---------------------
 
     def _recent_files(self) -> list[str]:
-        raw = load_settings("app").get("recent_files")
-        return (
-            [p for p in cast(list[object], raw) if isinstance(p, str)]
-            if isinstance(raw, list)
-            else []
-        )
+        return recent_files(load_settings("app").get("recent_files"))
 
     def _add_recent(self, path: str) -> None:
-        recent = [p for p in self._recent_files() if p != path]
-        recent.insert(0, path)
-        data = load_settings("app")
-        data["recent_files"] = recent[:10]  # keep the 10 most recent
-        save_settings("app", data)
+        add_recent(path)
 
     def _remove_recent(self, path: str) -> None:
         """Drop a path from the recent list (e.g. a file that no longer exists)."""
@@ -306,11 +303,8 @@ class ProjectFilesMixin(Declared):
         def create() -> None:
             name = self._new_project_name.strip() or None
             try:
-                self._project_service.new(
-                    Path(path),
-                    name=name,
-                    group_address_style=self._new_project_style,
-                    building_name=name,
+                ProjectFiles(self._project_service, self._add_recent).new(
+                    Path(path), self._new_project_style, name
                 )
             except (
                 OSError,
@@ -326,7 +320,6 @@ class ProjectFilesMixin(Declared):
                     S.NEW_PROJECT_FAILED.format(path=path, error=str(e)), "error", 15.0
                 )
                 return
-            self._add_recent(path)
             self._log.info("project created", path=path)
 
         # A network location asks for consent (work on a local copy) before it is created.
@@ -500,13 +493,6 @@ class ProjectFilesMixin(Declared):
                 self._elsewhere = (path, elsewhere, password_file, password)
                 return
 
-        def report(done: int, total: int, label: str = "") -> None:
-            text = S.PROGRESS_DEVICES.format(done=done, total=total)
-            self.set_progress(
-                done / total if total else None,
-                f"{text} — {label}" if label else text,
-            )
-
         if password_file is not None:
             try:
                 password = read_password_file(password_file)
@@ -517,7 +503,7 @@ class ProjectFilesMixin(Declared):
                     path=password_file,
                     error=str(e),
                 )
-        self._open_xknx(path, report, password, consented=False)
+        self._open_xknx(path, device_progress(self), password, consented=False)
 
     def _open_xknx(
         self,
@@ -538,15 +524,11 @@ class ProjectFilesMixin(Declared):
         def worker() -> None:
             self._project_service.build_progress = report
             service = self._project_service
-            before, generation = service.path, service.generation
             try:
                 with self._showing_product_import():
-                    self._project_service.open(
-                        Path(path), password, on_conflict=on_conflict
+                    ProjectFiles(service, self._add_recent, self._prepare_views).open(
+                        Path(path), password, on_conflict
                     )
-                self._prepare_views()
-                self._add_recent(path)
-                service = self._project_service
                 if service.mirroring_active and not service.unwritable_notice(
                     Path(path)
                 ):
@@ -559,28 +541,14 @@ class ProjectFilesMixin(Declared):
                 self._request_open_password(path, S.IMPORT_PASSWORD_WRONG, on_conflict)
             except LocalCopyConflict as e:
                 self._copy_conflict = (e, open_version)
-            except (
-                ProjectUnreachableError,
-                ValueError,
-                SQLAlchemyError,
-                OSError,
-            ) as e:
-                # A missing/stale/corrupt file must not take down the app (e.g. the demo project
-                # opened at startup, or a bad file picked via "Open Project"). A dialog says so and
-                # offers its newest backup. The full error is in the log.
-                self._log.error(
-                    "could not open project", path=path, error=str(e), shown=True
-                )
-                # The same generation: it failed before the open project was closed.
-                switched = service.generation != generation
-                self._backups_plugin.offer_restore(path, before if switched else None)
-                if switched:
-                    # Damage further inside the file is found only after it was opened. A damaged
-                    # local copy must not replace the file on the drive.
-                    service.close(write_back=False)
             except ProjectStorageError as e:
                 # The file lives somewhere SQLite can't operate (network share, read-only dir).
                 self._log.error("Cannot open the project here", path=path, error=str(e))
+            except OpenFailed as e:
+                self._log.error(
+                    "could not open project", path=path, error=str(e), shown=True
+                )
+                self._backups_plugin.offer_restore(path, e.closed)
             finally:
                 self._project_service.build_progress = None
 
@@ -670,15 +638,11 @@ class ProjectFilesMixin(Declared):
             imgui.close_current_popup()
             password, self._open_password = self._open_password, ""
 
-            def report(done: int, total: int, label: str = "") -> None:
-                text = S.PROGRESS_DEVICES.format(done=done, total=total)
-                self.set_progress(
-                    done / total if total else None,
-                    f"{text} — {label}" if label else text,
-                )
-
             self._open_xknx(
-                path, report, password, on_conflict=self._open_password_conflict
+                path,
+                device_progress(self),
+                password,
+                on_conflict=self._open_password_conflict,
             )
         elif clicked == 1:
             self._open_password_path = None
@@ -705,7 +669,7 @@ class ProjectFilesMixin(Declared):
             self._log.warning(
                 "project closed: a project with KNX Secure data needs a password"
             )
-            self._project_service.close()
+            ProjectFiles(self._project_service).close()
 
         self._request_new_password(protect, give_up, session=session)
 

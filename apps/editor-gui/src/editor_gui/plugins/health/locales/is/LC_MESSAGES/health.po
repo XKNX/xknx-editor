@@ -143,6 +143,9 @@ msgstr "Sjálfgefin gátt utan undirnets"
 msgid "Router Without Secured Routing"
 msgstr "Beinir án öruggrar beiningar"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Of litlar KNX Secure-töflur"
+
 msgid "Group Object Size Mismatch"
 msgstr "Stærð samskiptahlutar passar ekki"
 
@@ -167,6 +170,17 @@ msgstr "Margir samskiptahlutir sem geta sent"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Hópvistföng sem ekkert tæki verkefnisins sendir á.\nEinnig talið sem uppspretta:\n- Home Assistant\n- merkingin „Skrifað af öðru forriti“\n- skeyti hópvöktunar utan verkefnisins"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Tæki sem þurfa fleiri pláss í KNX Secure-töflum sínum en forrit þeirra leyfir. Næstu niðurhleðslu þeirra er hafnað.\n"
+"Það sem hjálpar:\n"
+"- hóplyklar: færri örugg hópvistföng á tækinu\n"
+"- sendendur: færri tæki sem senda á örugg hópvistföng þess"
 
 msgid "Shown Checks"
 msgstr "Sýndar athuganir"
