@@ -288,7 +288,8 @@ def test_functions_are_added_in_a_space(
         clicks, panel, f"##spctx{building}", S.SPACES_ADD_MENU, S.SPACES_ADD_FUNCTIONS
     )
     # One named, two of a type without a name (named after it), a custom one without one.
-    _rows(panel)[0].name = "Ceiling light"
+    # The name has the keyboard.
+    imgui.get_io().add_input_characters_utf8("Ceiling light")
     _rows(panel).append(AddRow(count=2, choice="FT-6"))
     _rows(panel).append(AddRow(choice="FT-0"))
     clicks.button = S.BTN_OK
@@ -311,7 +312,7 @@ def test_trades_are_added_moved_and_deleted(
     panel = _panel(project, [])
     _frames(panel)
     _choose(clicks, panel, "##trades_root_ctx", S.TRADES_ADD)
-    _rows(panel)[0].name = "Lighting"
+    imgui.get_io().add_input_characters_utf8("Lighting")
     clicks.button = S.BTN_OK
     _frames(panel)
     (light,) = project.get_trade_tree()
