@@ -27,6 +27,7 @@ from editor_gui.plugins.monitor import MonitorPlugin, persistence
 from editor_gui.plugins.monitor import plugin as monitor_plugin
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.project.tests.test_application_change import _setup
+from editor_gui.runtime.wiring import build_monitor
 
 # pyright: reportPrivateUsage=false
 
@@ -122,7 +123,7 @@ class _Window:
         api.late_view = LateViews(lambda: (project.generation, project.revision)).turn
         self.health = HealthPlugin(api)
         self.overview = CockpitPlugin(api)
-        self.monitor = MonitorPlugin(api)
+        self.monitor = MonitorPlugin(api, *build_monitor(api))
         # What is made anew, counted in each frame.
         self.made: Counter[str] = Counter()
 

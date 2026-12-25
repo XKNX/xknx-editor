@@ -15,6 +15,7 @@ from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health.service import HealthService
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.monitor.persistence import ProjectLog
 from editor_gui.plugins.monitor.service import MonitorService
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.service import ProjectService
@@ -72,6 +73,7 @@ class Runtime:
     health: HealthService
     recover: RecoverService
     monitor: MonitorService
+    monitor_log: ProjectLog
     backups: BackupService
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
@@ -83,13 +85,12 @@ class Runtime:
 
     def frame_work(self) -> FrameWork:
         """Give the app the same steps to run between its drawing callbacks."""
-        assert self.monitor.project_log is not None
         return FrameWork(
             self.project.release_unused_dynamic_ui,
             self.executor.drain,
             self._poll_master,
             self._apply_project_results,
-            self.monitor.project_log.autosave_tick,
+            self.monitor_log.autosave_tick,
             self.backups.tick,
             self._advance_operations,
         )
@@ -114,8 +115,7 @@ class Runtime:
     def close(self) -> None:
         """Close the current project, if any, and stop filling a new catalog."""
         self.api.catalog.stop_filling()
-        if self.monitor.project_log is not None:
-            self.monitor.project_log.close()
+        self.monitor_log.close()
         self.project.close()
 
 
@@ -162,6 +162,7 @@ def build_runtime(
     api.operations = OperationsService(api)
     recover = RecoverService(api)
     recover.set_logger(Logger(log, "recover"))
+    monitor, monitor_log = build_monitor(api)
     runtime = Runtime(
         api=api,
         executor=executor,
@@ -173,7 +174,8 @@ def build_runtime(
         recover=recover,
         health=HealthService(project),
         backups=BackupService(project, catalog.io_lock, Logger(log, "backups")),
-        monitor=build_monitor(api),
+        monitor=monitor,
+        monitor_log=monitor_log,
     )
     if master is not None:
         connection.master = master

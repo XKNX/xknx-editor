@@ -542,7 +542,9 @@ class WiringMixin(Declared):
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
-        self._monitor_plugin = MonitorPlugin(self._plugin_api, rt.monitor)
+        self._monitor_plugin = MonitorPlugin(
+            self._plugin_api, rt.monitor, rt.monitor_log
+        )
         self._keyring_plugin = KeyringPlugin(self._plugin_api, rt.keyring)
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api, rt.recover)
