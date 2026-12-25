@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import AsyncMock, Mock
@@ -241,6 +242,8 @@ def _choose_gateway(plugin: Any, source: str) -> None:
             loading=False,
             generation=1,
             revision=1,
+            data_secure_stamp=lambda: (1,),
+            reading=lambda: contextlib.nullcontext(True),
             backbone_bus_connection=lambda: (
                 f"Type=IpTunneling;HostAddress={address};ProtocolType=Udp",
                 "Gateway",
@@ -319,7 +322,12 @@ async def test_manual_search_during_fallback_leaves_the_connect_running(
     connected = Mock()
     service.add_connected_listener(connected)
     plugin._api.connection = service
-    plugin._api.project = SimpleNamespace(is_open=False, generation=0, revision=0)
+    plugin._api.project = SimpleNamespace(
+        is_open=False,
+        generation=0,
+        data_secure_stamp=lambda: (0,),
+        reading=lambda: contextlib.nullcontext(True),
+    )
     plugin._controller_ip = "10.0.0.5"
     plugin._ip_settings = IpServerSettings()
     del plugin._connect_async  # Run the real connection, pausing only the network I/O.

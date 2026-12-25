@@ -206,7 +206,20 @@ def linked_devices(session: Session) -> dict[int, set[int]]:
 def secured_group_addresses(session: Session) -> set[int]:
     """The ids of the group addresses that are secured now, in at least one security domain
     (see :func:`project_security`)."""
-    return set(project_security(session).secured_anywhere)
+    security = project_security(session, for_tables=True)
+    return security.secured_anywhere | security.always_secured(session)
+
+
+def _always_secured(session: Session) -> set[int]:
+    if (
+        session.query(GroupRange.id)
+        .filter(GroupRange.security_mode.in_(FORCED_MODES))
+        .first()
+        is not None
+    ):
+        return {ga for ga, mode in effective_modes(session).items() if mode == "On"}
+    rows = session.query(GroupAddress.id).filter(GroupAddress.security_mode == "On")
+    return {ga_id for (ga_id,) in rows}
 
 
 # -- per security domain ------------------------------------------------------------------------
@@ -354,9 +367,18 @@ class ProjectSecurity:
             lambda ga: [link for link, _device in interfaces.get(ga, [])],
         )
         self._fallback: dict[int, bool] = {}
+        self._always: set[int] | None = None
         self.secured_anywhere = {
             ga_id for ga_id in self.modes if self._secured_anywhere(ga_id)
         }
+
+    def always_secured(self, session: Session) -> set[int]:
+        """The ids of the group addresses secured in every security domain, whatever they are
+        linked to: those whose Security that counts is ``On`` (see :func:`effective_mode`), also
+        those that ``for_tables`` leaves out. Read once, not to be changed."""
+        if self._always is None:
+            self._always = _always_secured(session)
+        return self._always
 
     def _segments(self, session: Session, devices: list[Device]) -> list[SegmentInfo]:
         on_segment: dict[int, list[Device]] = defaultdict(list)

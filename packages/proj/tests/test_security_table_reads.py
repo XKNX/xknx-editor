@@ -229,6 +229,20 @@ def test_the_tables_are_those_of_all_group_addresses(
         # The other one is not taken for the whole project.
         session.info["_project_security"] = ProjectSecurity(session, for_tables=True)
         assert project_security(session).secured_anywhere == whole.secured_anywhere
+        # Those with Security "On" that no table can hold are added to the smaller one.
+        session.info.pop("_project_security", None)
+        assert secured_group_addresses(session) == whole.secured_anywhere, step
+        assert session.info["_project_security"].for_tables
+        for line in (None, 0x1100, 0x1200, 0x2100):
+            domain = None if line is None else whole.local_domain(line)
+            sent = {
+                ga.address
+                for ga in session.query(GroupAddress)
+                if whole.sent_secured(ga.id, domain)
+            }
+            keys, secured = svc.connection_group_security(pid, line)
+            assert secured == sent & keys.keys(), step
+            assert session.info["_project_security"].for_tables
         held += bool(tables)
 
     compare("start")
@@ -305,6 +319,69 @@ def test_all_group_addresses_count_after_the_tables_were_computed(
     assert site.gas["G3"] in secured_group_addresses(session)
     _keys, sent_secured = site.svc.connection_group_security(site.pid, None)
     assert session.get_one(GroupAddress, site.gas["G3"]).address in sent_secured
+
+
+def test_a_group_forces_security_on_a_group_address_nothing_uses(
+    forced: tuple[_Site, Session],
+) -> None:
+    site, session = forced
+    unused = session.get_one(GroupAddress, site.gas["G3"])
+    unused.security_mode = "Auto"
+    session.commit()
+    assert unused.id not in secured_group_addresses(session)
+    assert unused.group_range is not None
+    unused.group_range.security_mode = "On"
+    session.commit()
+    assert unused.id in secured_group_addresses(session)
+    unused.security_mode = "On"
+    unused.group_range.security_mode = "Off"
+    session.commit()
+    assert unused.id not in secured_group_addresses(session)
+
+
+def test_what_a_group_forces_is_read_once(
+    forced: tuple[_Site, Session], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """All group addresses are read for it: kept with the evaluation, and as long."""
+    site, session = forced
+    unused = session.get_one(GroupAddress, site.gas["G3"])
+    unused.security_mode = "Auto"
+    assert unused.group_range is not None
+    unused.group_range.security_mode = "On"
+    session.commit()
+    read: list[None] = []
+    modes = ga_security.effective_modes
+
+    def counted(session: Session, ids: Any = None) -> dict[int, str | None]:
+        if ids is None:
+            read.append(None)
+        return modes(session, ids)
+
+    monkeypatch.setattr(ga_security, "effective_modes", counted)
+    for _ in range(2):
+        assert unused.id in secured_group_addresses(session)
+    site.svc.connection_group_security(site.pid, None)
+    session.info.pop("_project_security")
+    read.clear()
+    for _ in range(2):
+        assert unused.id in secured_group_addresses(session)
+    _keys, sent = site.svc.connection_group_security(site.pid, None)
+    assert unused.address in sent
+    assert len(read) == 1
+    unused.group_range.security_mode = None
+    session.commit()
+    assert unused.id not in secured_group_addresses(session)
+
+
+def test_a_project_without_keys_asks_nothing_more(site: _Site) -> None:
+    """Most projects: nothing is secured, so a connection has nothing to know."""
+    site.add("Plain", 90, secure=False)
+    site.link("Plain", "G1")
+    session = _session(site.svc, site.pid)
+    session.expire_all()
+    with _rows_read(session, "group_addresses.address AS") as read:
+        assert site.svc.connection_group_security(site.pid, 0x1100) == ({}, set())
+    assert sum(read) == 0
 
 
 @pytest.mark.parametrize("for_tables", [True, False])

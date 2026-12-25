@@ -4,6 +4,7 @@ address set on the interface (against the simulated interface of conftest)."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import re
 from types import SimpleNamespace
 from typing import Any
@@ -153,7 +154,8 @@ def _project(lines: dict[int, list[Any]]) -> Any:
     areas = [SimpleNamespace(id=area_id, area_number=area_id) for area_id in lines]
     return SimpleNamespace(
         generation=0,
-        revision=0,
+        data_secure_stamp=lambda: (0,),
+        reading=lambda: contextlib.nullcontext(True),
         loading=False,
         is_open=True,
         get_areas=lambda: areas,
