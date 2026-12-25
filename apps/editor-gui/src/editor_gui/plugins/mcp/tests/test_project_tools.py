@@ -915,7 +915,7 @@ async def test_plugin_parameters(
 ) -> None:
     from editor_gui import plugin_params
 
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client)
@@ -986,7 +986,7 @@ async def test_plugin_parameter_item_name_is_exposed_and_searchable(
     # expose ``group`` and search it, so a client can still find a row by the item's name.
     from editor_gui import plugin_params
 
-    mcp, _project = _server(tmp_path)
+    mcp, _project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client)
@@ -1031,7 +1031,7 @@ async def test_triton_display_setup_edit_and_mcp(
     from editor_gui import plugin_params
     from xknxeditor.vendor.triton import DeviceType, from_json_bytes
 
-    mcp, project = _server(tmp_path)
+    mcp, project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         node_id = await _device(client)
@@ -1314,12 +1314,17 @@ async def test_setup_triton_display_rejects_unknown_type(tmp_path: Path) -> None
         )
 
 
-async def test_plugin_items_need_the_project_plugin(tmp_path: Path) -> None:
+async def test_add_plugin_item_checks_device_without_the_project_plugin(
+    tmp_path: Path,
+) -> None:
     mcp, _project = _server(tmp_path, with_plugin=False)
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         await _error(
-            client, "project_add_plugin_item", "not available", section="Scenes"
+            client,
+            "project_add_plugin_item",
+            "pass exactly one of node_id",
+            section="Scenes",
         )
 
 

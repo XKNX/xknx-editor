@@ -17,7 +17,6 @@ FIXTURES = Path(__file__).parents[5] / "tests/fixtures"
 async def test_dali_fade_choice_keeps_wire_code_through_mcp(tmp_path, monkeypatch):
     ctx = _build_ctx(tmp_path)
     project, node = native_project(tmp_path, monkeypatch, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     mapping = plugin_params.PluginMapping((), "DALI", (), blob_reader="dali_backup")
     monkeypatch.setattr(plugin_params, "mapping_for_device", lambda _: mapping)
     name = "DaliGC16-Backup-Store"
@@ -158,7 +157,6 @@ async def test_collection_add_remove_refreshes_cache_and_is_undoable(
 ):
     ctx = _build_ctx(tmp_path)
     project, node_id = native_project(tmp_path, monkeypatch, ctx.api.project)
-    ctx.project_plugin = _build_project_plugin(ctx.api)
     mapping = plugin_params.PluginMapping((), "DALI", (), blob_reader="siemens_dali")
     monkeypatch.setattr(plugin_params, "mapping_for_device", lambda _: mapping)
     original = (FIXTURES / "siemens_n141_blob_para.dat").read_bytes()
