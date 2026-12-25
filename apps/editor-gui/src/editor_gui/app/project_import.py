@@ -7,7 +7,9 @@ from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import file_dialogs, running_tasks
 from editor_gui.app._declared import Declared
+from editor_gui.app.background import device_progress
 from editor_gui.import_note_texts import note_text, notes_intro, notes_title
+from editor_gui.runtime.projects import ProjectFiles
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -143,38 +145,23 @@ class ProjectImportMixin(Declared):
             XknxProjectException,
         )
 
-        def report(done: int, total: int, label: str = "") -> None:
-            text = S.PROGRESS_DEVICES.format(done=done, total=total)
-            self.set_progress(
-                done / total if total else None,
-                f"{text} — {label}" if label else text,
-            )
-
-        self._project_service.build_progress = report
+        self._project_service.build_progress = device_progress(self)
         self._import_notes = []
         try:
-            # Held until all is read: closing the project (at the exit) meanwhile would take the
-            # database away from under these reads, which can crash the process. The lock is
-            # re-entrant, and nothing in here waits for another thread that needs it.
-            with self._project_service.io_lock:
-                with self._showing_product_import(cancel):
-                    self._project_service.import_knxproj(
-                        Path(source),
-                        Path(dest),
-                        password=password,
-                        project_password=project_password,
-                        cancel=cancel,
-                        committing=self._cancel_no_longer_possible,
-                    )
-                self._prepare_views()
-                # Lossy-import notes detected during the build; _poll_import raises the readable
-                # modal on the UI thread when this is non-empty (setting state here is thread-safe;
-                # imgui is not).
-                self._import_notes = self._project_service.get_import_notes()
-                if self._project_service.mirroring_active:
-                    self._mirror_notice = str(self._project_service.mirror_home)
-            # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
-            self._add_recent(dest)
+            service = self._project_service
+            with self._showing_product_import(cancel):
+                self._import_notes = ProjectFiles(
+                    service, self._add_recent, self._prepare_views
+                ).import_knxproj(
+                    Path(source),
+                    Path(dest),
+                    password=password,
+                    project_password=project_password,
+                    cancel=cancel,
+                    committing=self._cancel_no_longer_possible,
+                )
+            if service.mirroring_active:
+                self._mirror_notice = str(service.mirror_home)
         except ImportCancelled:
             self._log.info("knxproj import cancelled", source=source)
             self._knxprod_result = S.IMPORT_CANCELLED

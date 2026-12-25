@@ -40,7 +40,7 @@ from editor_gui.plugins.monitor.address_filter import (
     AddressKind,
 )
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
-from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
+from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.runtime import RuntimeHooks, build_runtime
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
@@ -78,8 +78,6 @@ def _build_ctx(tmp_path: Path) -> McpContext:
     )
     # Bus tests run their stubs directly unless they build the Operations panel.
     rt.api.queue_action = rt.api.queue_program = None
-    monitor = MonitorService(rt.connection)
-    monitor.set_logger(Logger(rt.log, "monitor"))
 
     def run_on_ui(fn: Callable[[], T], *, timeout: float = 30.0) -> T:
         return fn()
@@ -88,7 +86,7 @@ def _build_ctx(tmp_path: Path) -> McpContext:
         api=rt.api,
         run_on_ui=run_on_ui,
         connection_plugin=None,
-        monitor=monitor,
+        monitor=rt.monitor,
         keyring=rt.keyring,
         backups=rt.backups,
         recover=rt.recover,
@@ -121,6 +119,7 @@ async def _schemas(client: Client) -> dict[str, Any]:
 
 
 async def _headless_server() -> None:
+    from fastmcp.exceptions import ToolError
     from xknx.io.gateway_scanner import GatewayDescriptor
 
     from editor_gui.log_file import set_session_log
@@ -142,6 +141,9 @@ async def _headless_server() -> None:
         ip = "192.0.2.10"
         await _data(client, "connection_configure", controller_ip=ip)
         assert (await _data(client, "connection_status"))["controller_ip"] == ip
+        for tool in ("connection_connect", "connection_disconnect"):
+            with pytest.raises(ToolError, match="requires the editor"):
+                await client.call_tool(tool, {})
         assert (await _data(client, "status"))["connection"]["controller_ip"] == ip
         await _data(client, "connection_add_configured", host=ip)
         configured = await _data(client, "connection_list_configured")
@@ -2922,3 +2924,19 @@ async def test_set_parameter_in_all_channels_is_one_undo_step(tmp_path: Path) ->
         assert result["channels"] == []
         assert result["skipped_channels"] == ["Channel 2 (...)"]
         assert await value(f"{program}_M-200_MI-1_UP-151_R-1002") == "1"
+
+
+async def test_project_revision_tracks_gui_edits_and_undo(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        project.new(tmp_path / "first.xknx")
+        before = (await _data(client, "project_status"))["project_revision"]
+        assert isinstance(before, str)
+        assert (await _data(client, "project_status"))["project_revision"] == before
+        project.set_project_name("Renamed")
+        edited = (await _data(client, "project_status"))["project_revision"]
+        assert project.undo()
+        undone = (await _data(client, "project_status"))["project_revision"]
+        project.new(tmp_path / "second.xknx")
+        switched = (await _data(client, "project_status"))["project_revision"]
+        assert len({before, edited, undone, switched}) == 4

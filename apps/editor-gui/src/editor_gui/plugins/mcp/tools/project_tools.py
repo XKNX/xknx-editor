@@ -38,6 +38,7 @@ from editor_gui.plugins.project.extended_copy import (
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
 from editor_gui.plugins.project.object_linking import shared_group_addresses
+from editor_gui.plugins.project.param_edits import ParamEdits
 from editor_gui.plugins.project.project_file_diff import start_project_diff
 from xknxeditor.proj.core.addressing import parse_ga
 from xknxeditor.proj.core.text_limits import MAX_NAME
@@ -51,7 +52,6 @@ from xknxeditor.vendor.mdt.display_text import (
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from editor_gui.plugins.project.plugin import ProjectPlugin
 
 # How long writing or reading MDT symbols may take when the client gives no timeout: a fixed part
 # for connecting, checking and restarting, and a part per symbol (a symbol takes about 6 s through
@@ -77,11 +77,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return parse_ga(address, project.group_address_style)
         except ValueError as exc:
             raise ToolError(str(exc)) from exc
-
-    def _plugin() -> ProjectPlugin:
-        if ctx.project_plugin is None:
-            raise ToolError("the project actions are not available here")
-        return ctx.project_plugin
 
     def _result(count: int, errors: list[str], key: str) -> dict[str, Any]:
         return {key: count, "errors": errors}
@@ -1749,9 +1744,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "changed": project.revision != revision,
                     "lost_links": lost,
                 }
-            plugin = _plugin()
+            edits = ParamEdits(ctx.api)
             try:
-                plugin.handle_param_change(device, ref_id, value, raise_on_error=True)
+                edits.handle_param_change(device, ref_id, value, raise_on_error=True)
             except ValueError as exc:
                 raise ToolError(str(exc)) from exc
             # A parameter edit can rebuild the device: read the value back from the new one.
@@ -2089,7 +2084,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         collection's item_types ids when it has any, ``name`` is needed when needs_name is true.
         Returns {section, added, count}; count is the number of items afterwards."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = ParamEdits(ctx.api)
 
         def _add() -> dict[str, Any]:
             device = require_device(project, node_id, device_address)
@@ -2102,7 +2097,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("item_type must be one of: " + ", ".join(sorted(types)))
             before = len(found.parameters)
             try:
-                plugin.add_plugin_collection_item(
+                edits.add_plugin_collection_item(
                     device, binding, item_type, name, raise_on_error=True
                 )
             except ValueError as exc:
@@ -2126,7 +2121,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Remove an item (item_id from project_plugin_parameters) from a plugin parameter list,
         as its Remove button does. Returns {section, removed, count}."""
         require_project(ctx)
-        plugin = _plugin()
+        edits = ParamEdits(ctx.api)
 
         def _remove() -> dict[str, Any]:
             from editor_gui.plugin_params import collection_item_id
@@ -2139,7 +2134,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"no item {item_id!r} in {section!r}")
             before = len(found.parameters)
             try:
-                plugin.remove_plugin_collection_item(
+                edits.remove_plugin_collection_item(
                     device, found.collection, item_id, raise_on_error=True
                 )
             except ValueError as exc:

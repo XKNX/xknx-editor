@@ -18,8 +18,8 @@ from editor_gui import settings as app_settings
 from editor_gui.error_text import without_credentials
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection import controller
-from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection import service as service_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.lost_connection import UnconfirmedConnectionLost
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import (
@@ -640,7 +640,7 @@ def test_the_bus_monitor_tells_its_failure_in_its_own_window(
     async def fail(*_args: Any, **_kwargs: Any) -> None:
         raise OSError("no answer")
 
-    monkeypatch.setattr(plugin_module, "BusmonitorConnection", Refusing)
+    monkeypatch.setattr(session_module, "BusmonitorConnection", Refusing)
     monkeypatch.setattr(window, "_disconnect_async", fail)
     window._controller_ip, window._xknx = "10.0.0.5", object()
     window._busmonitor_restores = False

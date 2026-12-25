@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
+
+from editor_gui.plugins.base import Logger, PluginAPI
+from editor_gui.plugins.monitor import frames
+from editor_gui.plugins.monitor.persistence import ProjectLog
+from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
+from editor_gui.settings import load_settings, save_settings
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.health.service import HealthService
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
-    from editor_gui.plugins.monitor.service import MonitorService
     from editor_gui.plugins.project.service import ProjectService
 
 
@@ -39,6 +44,50 @@ def use_project_lookups(
     connection.project_secure_sender = lambda address, write: (
         project.secure_group_sender(address, write=write)
     )
+
+
+def build_monitor(api: PluginAPI) -> MonitorService:
+    """Start recording before the connection can open."""
+    connection = api.connection
+    frames.secure_group_keys = connection.secure_group_keys
+    service = MonitorService(connection)
+    logger = Logger(api.log, "monitor")
+    service.set_logger(logger)
+    settings = load_settings("monitor")
+    # Restore the persisted caps (each set in its monitor's toolbar); one number is the
+    # Group Monitor's, from when the monitors shared one cap.
+    stored = settings.get("max_records")
+    if isinstance(stored, int):
+        stored = {MonitorKind.GROUP.value: stored}
+    if isinstance(stored, dict):
+        for kind in MonitorKind:
+            value = cast(dict[str, Any], stored).get(kind.value)
+            # 0 is a valid cap (unlimited); only a negative or non-int value is ignored.
+            if isinstance(value, int) and value >= 0:
+                service.set_max_records(kind, value)
+    service.on_max_records_changed = _save_max_records
+    service.project_log = ProjectLog(
+        api, service.channel(MonitorKind.GROUP).log, logger, settings
+    )
+    api.project.subscribe("closing", service.clear_address_filters)
+    connection.add_raw_cemi_listener(service.on_raw_cemi)
+    connection.add_sent_cemi_listener(service.on_sent_cemi)
+    connection.add_connected_listener(service.on_connected)
+    connection.add_disconnected_listener(service.on_disconnected)
+    connection.add_link_state_listener(service.on_link_state)
+    connection.add_busmonitor_listener(service.on_busmonitor_cemi)
+    connection.add_busmonitor_state_listener(service.on_busmonitor_state)
+
+    return service
+
+
+def _save_max_records(kind: MonitorKind, value: int) -> None:
+    data = load_settings("monitor")
+    stored = data.get("max_records")
+    caps = dict(cast(dict[str, Any], stored)) if isinstance(stored, dict) else {}
+    caps[kind.value] = value
+    data["max_records"] = caps
+    save_settings("monitor", data)
 
 
 def use_health_senders(

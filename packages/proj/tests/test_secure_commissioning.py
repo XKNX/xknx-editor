@@ -685,6 +685,15 @@ def test_backbone_security(tmp_path: Path) -> None:
     assert base64.b64encode(key) not in path.read_bytes()
 
 
+def test_backbone_security_counts_as_an_edit(tmp_path: Path) -> None:
+    svc, pid, _first, _second, _ = _project(tmp_path)
+    for mode in ("Off", "On", None):
+        before = svc.history_steps(pid)
+        svc.set_backbone_security(pid, mode)
+        assert svc.history_steps(pid) == before + 1
+    svc.close(pid)
+
+
 def test_device_certificates_can_be_removed(tmp_path: Path) -> None:
     svc, pid, _first, _second, _ = _project(tmp_path)
     svc.add_device_certificate(pid, _FDSK.label)

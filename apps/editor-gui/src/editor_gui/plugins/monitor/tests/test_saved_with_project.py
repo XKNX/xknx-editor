@@ -58,16 +58,18 @@ class Editor:
             tell_refused=self.told.append,
         )
         self.plugin = MonitorPlugin(cast(Any, api))
-        self.plugin.set_persist(persist)
+        self.recording = self.plugin.service.project_log
+        assert self.recording is not None
+        self.recording.set_persist(persist)
         self.log = self.plugin.service.channel(MonitorKind.GROUP).log
         self.file = persistence.group_file("guid-a", "House")
         self.screen = Screen(monkeypatch, self.plugin.panels[0].render)
 
     def autosave(self) -> None:
         """A frame in which a save is due, and its end."""
-        self.plugin._last_autosave = -math.inf  # pyright: ignore[reportPrivateUsage]
-        self.plugin.autosave_tick()
-        thread = self.plugin._saver._thread  # pyright: ignore[reportPrivateUsage]
+        self.recording._last_autosave = -math.inf  # pyright: ignore[reportPrivateUsage]
+        self.recording.autosave_tick()
+        thread = self.recording._saver._thread  # pyright: ignore[reportPrivateUsage]
         if thread is not None:
             thread.join(30)
 
@@ -145,7 +147,7 @@ def test_without_saved_telegrams_nothing_is_said_about_them(
     editor.press(table.ICON_CLEAR, S.MONITOR_CLEAR)
     assert len(editor.log) == 0
     # Persisted, but only the start of a recording and no telegram: nothing to lose.
-    editor.plugin.set_persist(True)
+    editor.recording.set_persist(True)
     editor.log.append(MonitorRecord(kind=RecordKind.START, ticks=0))
     editor.press(table.ICON_CLEAR, S.MONITOR_CLEAR)
     assert len(editor.log) == 0
@@ -164,5 +166,5 @@ def test_the_user_is_told_about_a_damaged_file(
     [kept] = [path for path in file.parent.iterdir() if path != file]
     assert kept.read_bytes() == b"<CommunicationLog><Tel"
     assert editor.told == [S.SAVED_UNREADABLE.format(path=kept)]
-    editor.plugin.autosave_tick()
+    editor.recording.autosave_tick()
     assert len(editor.told) == 1

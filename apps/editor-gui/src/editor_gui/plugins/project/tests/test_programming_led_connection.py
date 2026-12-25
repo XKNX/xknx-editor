@@ -14,7 +14,7 @@ from xknx import XKNX
 
 from editor_gui import programming, programming_led
 from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.plugin import ConnectionState, _OperationConnector
 from editor_gui.plugins.connection.tests.led_bus import LedBus, no_pauses
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
@@ -82,7 +82,7 @@ class _LedOnline(_Online):
 @pytest.fixture(name="editor")
 def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_LedOnline]:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(plugin_module, "BusmonitorConnection", _Monitor)
+    monkeypatch.setattr(session_module, "BusmonitorConnection", _Monitor)
     no_pauses(monkeypatch)
     monkeypatch.setattr(programming_led, "STOP_TIMEOUT", 0.4)
     editor = _LedOnline(tmp_path, monkeypatch)

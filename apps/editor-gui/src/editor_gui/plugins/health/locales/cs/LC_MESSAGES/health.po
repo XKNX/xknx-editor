@@ -145,6 +145,9 @@ msgstr "Výchozí brána mimo podsíť"
 msgid "Router Without Secured Routing"
 msgstr "Router bez zabezpečeného směrování"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Příliš malé tabulky KNX Secure"
+
 msgid "Group Object Size Mismatch"
 msgstr "Nesouhlasí velikost skupinového objektu"
 
@@ -169,6 +172,17 @@ msgstr "Několik skupinových objektů schopných vysílat"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Skupinové adresy, na které nevysílá žádné zařízení projektu.\nZa zdroj se počítá také:\n- Home Assistant\n- značka „Zapisováno jiným programem“\n- telegramy Skupinového monitoru z vnějšku projektu"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Zařízení, která potřebují v tabulkách KNX Secure více míst, než jejich aplikace dovoluje. Jejich příští nahrání bude odmítnuto.\n"
+"Co pomůže:\n"
+"- skupinové klíče: méně zabezpečených skupinových adres na zařízení\n"
+"- odesílatelé: méně zařízení, která vysílají na jeho zabezpečené skupinové adresy"
 
 msgid "Shown Checks"
 msgstr "Zobrazené kontroly"

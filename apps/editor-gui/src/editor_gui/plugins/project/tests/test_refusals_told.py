@@ -20,7 +20,11 @@ from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.strings import S as CONNECTION
 from editor_gui.plugins.logger.service import LogRecord, LogService
-from editor_gui.plugins.project import generic_plugin_views, project_file_diff
+from editor_gui.plugins.project import (
+    generic_plugin_views,
+    param_edits,
+    project_file_diff,
+)
 from editor_gui.plugins.project import plugin as plugin_module
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
@@ -132,7 +136,7 @@ def test_a_refused_change_of_a_siemens_gateway_is_told(
         app=None,
         binary_data=[SimpleNamespace(name="BLOB_PARA", data=b"x")],
     )
-    monkeypatch.setattr(plugin_module, "device_label", lambda _d: editor.label)
+    monkeypatch.setattr(param_edits, "device_label", lambda _d: editor.label)
     plugin = editor.plugin
     edits: list[Callable[[bool], None]] = [
         lambda r: plugin.add_plugin_collection_item(

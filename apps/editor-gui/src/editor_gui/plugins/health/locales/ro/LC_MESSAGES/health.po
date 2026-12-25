@@ -145,6 +145,9 @@ msgstr "Gateway implicit în afara subrețelei"
 msgid "Router Without Secured Routing"
 msgstr "Router fără rutare securizată"
 
+msgid "KNX Secure Tables Too Small"
+msgstr "Tabele KNX Secure prea mici"
+
 msgid "Group Object Size Mismatch"
 msgstr "Dimensiunea obiectului de comunicare nu se potrivește"
 
@@ -169,6 +172,17 @@ msgstr "Mai multe obiecte de comunicare capabile să transmită"
 msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
 
 msgstr "Adrese de grup către care nu trimite niciun dispozitiv al proiectului.\nSe numără ca sursă și:\n- Home Assistant\n- marcajul „Scrisă de alt program”\n- telegramele monitorului de grup din afara proiectului"
+
+msgid ""
+"Devices that need more places in their KNX Secure tables than their application allows. Their next download is refused.\n"
+"What helps:\n"
+"- group keys: fewer secured group addresses on the device\n"
+"- senders: fewer devices that send on its secured group addresses"
+msgstr ""
+"Dispozitive care au nevoie de mai multe locuri în tabelele KNX Secure decât permite aplicația lor. Următoarea lor programare este refuzată.\n"
+"Ce ajută:\n"
+"- chei de grup: mai puține adrese de grup securizate pe dispozitiv\n"
+"- expeditori: mai puține dispozitive care trimit către adresele sale de grup securizate"
 
 msgid "Shown Checks"
 msgstr "Verificări afișate"

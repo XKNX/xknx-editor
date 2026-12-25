@@ -39,6 +39,7 @@ from editor_gui.plugins.health.service import (
     CHECK_NO_DATAPOINT_TYPE,
     CHECK_NO_VALUE_SOURCE,
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
+    CHECK_SECURE_TABLES_TOO_SMALL,
     CHECK_SEVERAL_SENDERS,
     CHECK_SIZE_MISMATCH,
     CHECK_UNLINKED_OBJECTS,
@@ -63,6 +64,7 @@ from editor_gui.plugins.project.tests.test_device_resolution import (
 from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
     make_duplicate,
 )
+from editor_gui.plugins.project.tests.test_outgrown_tables import make_site
 from xknxeditor.proj.core.medium import MEDIUM_TP
 from xknxeditor.proj.models import Device as DeviceRow
 from xknxeditor.proj.models import DeviceAdditionalAddress
@@ -457,6 +459,17 @@ def _secured_routing(e: Editor) -> Steps:
     )
 
 
+def _secure_tables(e: Editor) -> Steps:
+    e.button()
+    # The limits it sets are of the catalog's application, which goes with the editor.
+    site = make_site(e.project, pytest.MonkeyPatch())
+    return Steps(
+        lambda: e.project.remove_device(site.plain),
+        [(site.receiver, None)],
+        lambda: e.project.unlink_com_object_from_ga(site.link(site.sender)),
+    )
+
+
 def _size_mismatch(e: Editor) -> Steps:
     device = e.button()
     co = next(
@@ -563,6 +576,7 @@ _CASES: dict[str, tuple[Severity, Callable[[Editor], Steps]]] = {
     CHECK_INVALID_SUBNET_MASK: (Severity.ERROR, _invalid_mask),
     CHECK_GATEWAY_OUTSIDE: (Severity.WARNING, _gateway),
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING: (Severity.WARNING, _secured_routing),
+    CHECK_SECURE_TABLES_TOO_SMALL: (Severity.ERROR, _secure_tables),
     CHECK_SIZE_MISMATCH: (Severity.ERROR, _size_mismatch),
     CHECK_NO_ADDRESS: (Severity.WARNING, _no_address),
     CHECK_MISSING_APPLICATION: (Severity.WARNING, _missing_application),
