@@ -1845,8 +1845,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_status() -> dict[str, Any]:
-        """Return {open, path, untitled, read_only, local_copy}, with the editor-host path or null when no
-        project is open. ``untitled``: the project has no name or place chosen by the user yet; its
+        """Return {open, path, untitled, read_only, local_copy, project_revision}, with the editor-host
+        path or null when no project is open.
+        ``project_revision`` is an opaque string that changes with every edit, undo, redo or project
+        switch made by the editor or any client.
+        ``untitled``: the project has no name or place chosen by the user yet; its
         file is in the editor's data folder until the user picks one with File > Save As….
         ``read_only`` tells why every change would fail when the project file was write-protected
         as it was opened, else null. ``local_copy``: the project's file is on a network drive (or
@@ -1860,6 +1863,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "untitled": project.is_untitled,
                 "read_only": project.read_only_notice,
                 "local_copy": project.mirroring_active,
+                "project_revision": project.project_revision,
             }
         )
 

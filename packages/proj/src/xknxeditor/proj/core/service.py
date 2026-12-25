@@ -4340,7 +4340,7 @@ class ProjectService:
             self._backbone_key_changed(state, devices)
         installation.extra_attributes = attributes
         stamp_project(state.session)
-        state.session.commit()
+        state.store.commit_history()
         if mode == "On":
             self.ensure_backbone_key(project_id, devices)
 
@@ -7404,6 +7404,9 @@ class ProjectService:
 
     def can_redo(self, project_id: str) -> bool:
         return self._state(project_id).store.can_redo()
+
+    def history_steps(self, project_id: str) -> int:
+        return self._state(project_id).store.history_steps
 
     def cursor(self, project_id: str) -> int:
         return self._state(project_id).store.cursor

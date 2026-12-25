@@ -284,3 +284,22 @@ def test_a_try_inside_a_trial_leaves_the_trial_running(session: Session) -> None
         assert session.get_one(Project, "P").name == "Trial"
     assert session.get_one(Project, "P").name == "Before"
     assert store.history() == []
+
+
+def test_history_steps(session: Session) -> None:
+    session.add(Project(id="P", name="Before"))
+    session.commit()
+    store = EventStore(session)
+    assert store.history_steps == 0
+    store.append(SetProjectName(project_id="P", name="After"))
+    assert store.history_steps == 1
+    store.undo()
+    assert store.history_steps == 2
+    store.redo()
+    assert store.history_steps == 3
+    store.jump_to(0)
+    assert store.history_steps == 4
+    with store.trial():
+        store.append(SetProjectName(project_id="P", name="Trial"))
+        assert store.history_steps == 4
+    assert store.history_steps == 4
