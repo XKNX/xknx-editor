@@ -299,8 +299,8 @@ def _current_font() -> _Font:
 @lru_cache(maxsize=8192)
 def _wrapped(text: str, width: float, _font: _Font) -> tuple[str, float]:
     """``text`` with a line feed wherever a cell ``width`` wide needs one, and its width on one
-    line, both in the current font. Kept until the text, the width or the font changes: every row
-    of the table is drawn in each frame."""
+    line, both in the current font. Kept until the text, the width or the font changes: the rows
+    in view are drawn in each frame."""
     whole = imgui.calc_text_size(text).x
     if whole <= width:
         return text, whole
@@ -400,6 +400,43 @@ def _object_matches(
         return not left
     links = get_links(db_id)
     return has_words(left, search_text(text for _aid, _ga, text, _sending in links))
+
+
+class _RowSize(NamedTuple):
+    """What a row took when it was drawn: its height, and the width of what is in each of its
+    cells (without those of the flags, which are the same in every row)."""
+
+    height: float
+    widths: tuple[float, ...]
+
+
+def _on_table(window: internal.Window) -> bool:
+    """Whether the keyboard is in the table that scrolls in ``window``."""
+    focused = imgui.get_current_context().nav_window
+    return focused is not None and focused.id_ == window.id_  # pyright: ignore[reportUnnecessaryComparison]
+
+
+def _focus(window: internal.Window) -> tuple[int, bool]:
+    """The item of the table the keyboard is on (0: none), and whether it was drawn yet in this
+    frame: which it is with its row."""
+    context = imgui.get_current_context()
+    return context.nav_id if _on_table(window) else 0, context.nav_id_is_alive
+
+
+def _open_popup(level: int) -> tuple[bool, bool]:
+    """Whether a menu or a drop-down is open, ``level`` popups deep, and whether it was drawn yet
+    in this frame: which it is with the row it belongs to."""
+    popups = imgui.get_current_context().open_popup_stack
+    if len(popups) <= level:
+        return False, False
+    window = popups[level].window
+    return True, window is not None and window.active  # pyright: ignore[reportUnnecessaryComparison]
+
+
+def _key_looks_for_target(window: internal.Window) -> bool:
+    """Whether a pressed key (an arrow, Page Down, End, Tab, …) looks among the items drawn in
+    this frame for the one to move to."""
+    return imgui.get_current_context().nav_any_request and _on_table(window)
 
 
 class GroupObjectsTable:
@@ -502,6 +539,16 @@ class GroupObjectsTable:
         self._object_search = ""
         self._filter_node: int | None = None
         self._selected: set[str] = set()
+        # The size of each row (by its object's id) with what it was drawn from, for the rows out
+        # of view, which are not drawn; and the columns and font they were drawn in.
+        self._row_sizes: dict[str, tuple[object, _RowSize]] = {}
+        self._sizes_for: object = None
+        # The widths of the cells of the row being drawn, noted only while it is measured.
+        self._cell_widths: list[float] | None = None
+        # The objects whose rows the keyboard was on last and whose menu or drop-down is open:
+        # drawn also out of view, else a key has nothing to act on and the menu closes.
+        self._focused_row: str | None = None
+        self._open_row: str | None = None
         self._batch_template = "{object}"
         self._batch_start = ""
         self._batch_open = False
@@ -566,6 +613,8 @@ class GroupObjectsTable:
             self._module_search = ""
             self._object_search = ""
             self._selected.clear()
+            self._row_sizes.clear()
+            self._focused_row = self._open_row = None
             self._batch_open = self._remove_links_open = False
         self._show_requested(device, get_links)
         self._render_module_filter(device)
@@ -683,13 +732,9 @@ class GroupObjectsTable:
         drop = self._row_drop
         if drop is not None and not drop.dragging:
             drop = None
-        # Where on the screen each row starts, noted only while something is dragged.
-        tops: list[float] = []
-        font = _current_font()
-        for com_obj in com_objects:
-            self._render_row(device, com_obj, get_links, get_all_group_addresses, font)
-            if drop is not None:
-                tops.append(internal.get_current_table().row_pos_y1)
+        tops = self._render_rows(
+            device, com_objects, get_links, get_all_group_addresses
+        )
         table = internal.get_current_table()
         if drop is not None:
             scroll_while_dragging(table.bg2_clip_rect_for_draw_cmd.min.y)
@@ -701,6 +746,131 @@ class GroupObjectsTable:
         # other left-hand tabs and can be docked.
         self._render_add_window(get_links, get_all_group_addresses)
         self._render_description_popup()
+
+    def _render_rows(
+        self,
+        device: Device,
+        com_objects: list[ComObject],
+        get_links: GroupLinkResolver,
+        get_all_group_addresses: GroupAddressCatalog,
+    ) -> list[float]:
+        """Draw the rows in view and leave the room of the others empty; where on the screen each
+        row starts.
+
+        Also drawn are the row the keyboard is on, the one with an open menu, the one to scroll to and those whose size is not known, as they are new or changed. While a pressed
+        key looks for the item to move to, all are drawn: it can be in any row, as imgui passes
+        over the locked flags."""
+        window, table = internal.get_current_window(), internal.get_current_table()
+        if table.host_skip_items:
+            return []  # imgui draws nothing, so nothing has a size either.
+        if table.is_inside_row:
+            internal.table_end_row(table)  # The header, for where the first row starts.
+        font = _current_font()
+        every = _key_looks_for_target(window)
+        layout = self._layout_key(table, font)
+        if layout != self._sizes_for:
+            self._row_sizes.clear()
+            self._sizes_for = layout
+        wanted = self._jump.scrolls_to if self._jump is not None else None
+        view = table.inner_clip_rect
+        first, last = view.min.y, view.max.y
+        # Below the popups the table itself may be in.
+        level = len(imgui.get_current_context().begin_popup_stack)
+        if not _open_popup(level)[0]:
+            self._open_row = None
+        tops: list[float] = []
+        top = table.row_pos_y2
+        # The rows left out since the last one drawn.
+        skipped: list[_RowSize] = []
+        for com_object in com_objects:
+            shown = self._shown_in_row(com_object, get_links)
+            known = self._row_sizes.get(com_object.id)
+            size = known[1] if known is not None and known[0] == shown else None
+            if (
+                every
+                or size is None
+                or (top < last and top + size.height > first)
+                or com_object.id in (self._focused_row, self._open_row)
+                or (wanted is not None and com_object.db_id == wanted)
+            ):
+                self._skip_rows(table, skipped)
+                skipped = []
+                focus, popup = _focus(window), _open_popup(level)
+                self._cell_widths = [] if size is None else None
+                self._render_row(
+                    device, com_object, get_links, get_all_group_addresses, font
+                )
+                focused = _focus(window)
+                if focused[0] and focused != focus:
+                    self._focused_row = com_object.id
+                if _open_popup(level) != popup:
+                    self._open_row = com_object.id
+                # At some scalings a row above the screen is a pixel higher or lower than in it.
+                top = table.row_pos_y1
+                if size is None:
+                    internal.table_end_row(table)
+                    height = table.row_pos_y2 - table.row_pos_y1
+                    size = _RowSize(height, tuple(self._cell_widths or ()))
+                    self._row_sizes[com_object.id] = shown, size
+            else:
+                skipped.append(size)
+            tops.append(top)
+            top += size.height
+        self._skip_rows(table, skipped)
+        return tops
+
+    @staticmethod
+    def _skip_rows(table: internal.Table, sizes: list[_RowSize]) -> None:
+        """Leave the room of rows of these ``sizes`` empty. The columns still know how wide what
+        is in them is: "Size Column to Fit" goes by it."""
+        if not sizes:
+            return
+        imgui.table_next_row(0, sum(size.height for size in sizes))
+        # The row after them keeps its background of the alternating ones.
+        table.row_bg_color_counter += len(sizes) - 1
+        widths = zip(*(size.widths for size in sizes), strict=True)
+        for column, width in enumerate(map(max, widths)):
+            imgui.table_set_column_index(column)
+            _needs_width(internal.table_get_cell_bg_rect(table, column).min.x, width)
+
+    @staticmethod
+    def _layout_key(table: internal.Table, font: _Font) -> object:
+        """What the sizes of all rows depend on: the widths of the columns, the font and the
+        spacing."""
+        style = imgui.get_style()
+        widths = [
+            internal.table_get_cell_bg_rect(table, column).get_width()
+            for column in range(table.columns_count)
+        ]
+        spacing = (style.frame_padding, style.cell_padding, style.item_spacing)
+        return widths, font, [(value.x, value.y) for value in spacing]
+
+    def _shown_in_row(
+        self, com_object: ComObject, get_links: GroupLinkResolver
+    ) -> object:
+        """What the size of the object's row depends on, besides the layout."""
+        db_id = com_object.db_id
+        links = get_links(db_id) if db_id is not None else []
+        values = self._latest_values(links, com_object)
+        return (
+            com_object_display_name(com_object),
+            com_object.dpt.name,
+            bool(com_object.supported_dpts),
+            object_size_text(com_object.object_size),
+            priority_text(com_object.priority),
+            db_id,
+            tuple(links),
+            {link: value[0] for link, value in values.items()},
+        )
+
+    def _end_cell(self) -> None:
+        """Note the width of what is in the cell just drawn, while its row is measured."""
+        if self._cell_widths is None:
+            return
+        table = internal.get_current_table()
+        cell = internal.table_get_cell_bg_rect(table, table.current_column)
+        right = internal.get_current_window().dc.cursor_max_pos.x
+        self._cell_widths.append(right - cell.min.x)
 
     def _render_checked_hint(self) -> None:
         """Say before the click that a flag or priority goes to all checked objects, and to how
@@ -1092,6 +1262,7 @@ class GroupObjectsTable:
                     self._selected.discard(com_object.id)
             imgui.same_line()
         imgui.text_disabled(str(com_object.number))
+        self._end_cell()
 
         imgui.table_set_column_index(1)
         _cell_text(com_object_display_name(com_object), font)
@@ -1100,21 +1271,25 @@ class GroupObjectsTable:
             imgui.set_tooltip(com_object.description)
         if self._on_paste_links is not None or self._on_set_description is not None:
             self._render_row_context_menu(device, com_object, get_links)
+        self._end_cell()
 
         imgui.table_set_column_index(2)
         if self._on_set_dpt is not None and com_object.supported_dpts:
             self._render_dpt_combo(device, com_object)
         else:
             imgui.text_disabled(getattr(com_object.dpt, "name", "") or "")
+        self._end_cell()
 
         imgui.table_set_column_index(3)
         imgui.text_disabled(object_size_text(com_object.object_size))
+        self._end_cell()
 
         imgui.table_set_column_index(4)
         if self._on_set_priority is not None:
             self._render_priority_combo(device, com_object)
         else:
             imgui.text_disabled(priority_text(com_object.priority))
+        self._end_cell()
 
         imgui.table_set_column_index(5)
         db_id = com_object.db_id
@@ -1171,6 +1346,7 @@ class GroupObjectsTable:
         if db_id is not None:
             self._render_add(device, com_object, db_id, links, get_all_group_addresses)
             _end_link_buttons()
+        self._end_cell()
 
         for col, (attr, _letter, _name) in enumerate(FLAG_LABELS, start=6):
             full_name = flag_name(attr)
