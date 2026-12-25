@@ -218,13 +218,13 @@ def test_the_medium_shows_below_the_status(
     assert segment is not None
     panel = _panel(project)
     rows: list[str] = []
-    real_row = panel._row  # pyright: ignore[reportPrivateUsage]
+    real_label = panel._label  # pyright: ignore[reportPrivateUsage]
 
-    def row(label: str) -> None:
+    def noted(label: str, above: bool) -> None:
         rows.append(label)
-        real_row(label)
+        real_label(label, above)
 
-    monkeypatch.setattr(panel, "_row", row)
+    monkeypatch.setattr(panel, "_label", noted)
     for kind, element_id in (("line", line.id), ("segment", segment)):
         rows.clear()
         _show(panel, _details(project, kind, element_id), 1)
