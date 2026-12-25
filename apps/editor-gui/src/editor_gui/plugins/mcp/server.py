@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import re
 from collections.abc import AsyncGenerator, Callable, Sequence
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from textwrap import shorten
 from typing import TYPE_CHECKING, Annotated, Any
@@ -437,29 +437,33 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
 
     @asynccontextmanager
     async def lifespan(server: FastMCP) -> AsyncGenerator[None]:
-        if ctx.api.operations is None:
-            yield
-            return
         loop = asyncio.get_running_loop()
-        changed = asyncio.Event()
 
-        def wake() -> None:
-            loop.call_soon_threadsafe(changed.set)
+        def watch(
+            uri: str, subscribe: Callable[[Callable[[], None]], Callable[[], None]]
+        ) -> None:
+            changed = asyncio.Event()
 
-        async def publish() -> None:
-            while True:
-                await changed.wait()
-                changed.clear()
-                await server.notify_resource_updated(operations.OPERATIONS_URI)
+            def wake() -> None:
+                loop.call_soon_threadsafe(changed.set)
 
-        async with asyncio.TaskGroup() as group:
-            publisher = group.create_task(publish())
-            unsubscribe = ctx.api.operations.program_queue.subscribe(wake)
-            try:
-                yield
-            finally:
-                unsubscribe()
-                publisher.cancel()
+            async def publish() -> None:
+                while True:
+                    await changed.wait()
+                    changed.clear()
+                    await server.notify_resource_updated(uri)
+
+            cleanup.callback(group.create_task(publish()).cancel)
+            cleanup.callback(subscribe(wake))
+
+        async with asyncio.TaskGroup() as group, AsyncExitStack() as cleanup:
+            watch(project.PROJECT_URI, ctx.api.project.subscribe_changes)
+            if ctx.api.operations is not None:
+                watch(
+                    operations.OPERATIONS_URI,
+                    ctx.api.operations.program_queue.subscribe,
+                )
+            yield
 
     mcp: FastMCP = FastMCP(
         "xknx-editor", instructions=INSTRUCTIONS, auth=auth, lifespan=lifespan

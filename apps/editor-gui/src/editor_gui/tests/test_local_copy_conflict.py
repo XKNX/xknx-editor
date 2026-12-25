@@ -4,6 +4,7 @@ the version to go on with, also when the project asks for its password after tha
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -39,6 +40,7 @@ class _App:
         app = self.app = KnxGuiApp.__new__(KnxGuiApp)
         parts: dict[str, Any] = {
             "_project_service": SimpleNamespace(
+                switching_project=nullcontext,
                 open=self._open,
                 path=None,
                 generation=0,

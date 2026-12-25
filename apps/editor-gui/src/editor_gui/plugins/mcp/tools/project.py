@@ -108,6 +108,8 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
 
+PROJECT_URI = "xknx://editor/project"
+
 # Slow, file/parse-heavy operations get a generous main-thread budget (they briefly hold the frame).
 _SLOW = 300.0
 # The most spaces or trades one add creates, as the Add dialog's Count allows.
@@ -1842,12 +1844,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     # --- lifecycle --------------------------------------------------------
 
+    @mcp.resource(PROJECT_URI, mime_type="application/json")
+    def current_project() -> dict[str, Any]:
+        """The open project as {open, name (null when closed), project_revision}.
+        Subscribe to this URI, then read it now and after each update."""
+        return ctx.run_locked(
+            lambda: {
+                "open": project.is_open,
+                "name": project.project_name,
+                "project_revision": project.project_revision,
+            }
+        )
+
     @tool("read")
     def project_status() -> dict[str, Any]:
         """Return {open, path, untitled, read_only, local_copy, project_revision}, with the editor-host
         path or null when no project is open.
         ``project_revision`` is an opaque string that changes with every edit, undo, redo or project
-        switch made by the editor or any client.
+        switch made by the editor or any client. Subscribe to xknx://editor/project for updates.
         ``untitled``: the project has no name or place chosen by the user yet; its
         file is in the editor's data folder until the user picks one with File > Save As….
         ``read_only`` tells why every change would fail when the project file was write-protected

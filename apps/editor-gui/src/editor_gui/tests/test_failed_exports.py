@@ -257,7 +257,8 @@ def _tools(module: Any, ctx: Any) -> dict[str, Callable[..., Any]]:
     """The tools ``module`` registers, by name, called as the server does."""
     found: dict[str, Callable[..., Any]] = {}
     mcp: Any = SimpleNamespace(
-        tool=lambda fn, **_kwargs: found.setdefault(fn.__name__, fn)  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType, reportUnknownMemberType]
+        resource=lambda *_args, **_kwargs: lambda fn: fn,  # pyright: ignore[reportUnknownLambdaType, reportUnknownVariableType]
+        tool=lambda fn, **_kwargs: found.setdefault(fn.__name__, fn),  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType, reportUnknownMemberType]
     )
     module.register(mcp, ctx)
     return found
