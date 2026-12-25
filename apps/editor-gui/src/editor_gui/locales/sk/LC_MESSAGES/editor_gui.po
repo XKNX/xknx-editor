@@ -2050,6 +2050,9 @@ msgstr "Projekt sa ukladá automaticky pri každej zmene"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekt sa nepodarilo uložiť ako {path}: {error}. Zostáva otvorený na pôvodnom mieste."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Projekt sa nepodarilo vytvoriť ako {path}: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Neuložené ako {path}: projekt bol medzitým zatvorený alebo bol otvorený iný."
 

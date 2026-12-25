@@ -19,7 +19,6 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.mcp.tests.test_server import (
     _build_ctx,  # pyright: ignore[reportPrivateUsage]
-    _build_project_plugin,  # pyright: ignore[reportPrivateUsage]
 )
 from editor_gui.plugins.project.device_diff import diff_devices, snapshot_device
 from editor_gui.plugins.project.project_diff import (
@@ -470,10 +469,10 @@ def test_both_projects_stay_as_they_are_and_are_closed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool
 ) -> None:
     from editor_gui.plugins.project.project_diff import DiffJob
+    from editor_gui.plugins.project.project_file_diff import compare_project_file
 
     monkeypatch.setattr(products, "_application_xml", _application_xml)
     ctx = _build_ctx(tmp_path)
-    plugin = _build_project_plugin(ctx.api)
     project = ctx.api.project
     ctx.api.catalog.import_knxprod(
         products._write_product(tmp_path / "product.knxprod")  # pyright: ignore[reportPrivateUsage]
@@ -503,7 +502,7 @@ def test_both_projects_stay_as_they_are_and_are_closed(
         job = DiffJob()
         if cancel:
             monkeypatch.setattr(job, "progress", lambda *_args: job.cancel())
-        outcome = plugin.tools_diff_projects(str(before), None, job)
+        outcome = compare_project_file(ctx.api, str(before), None, job)
         assert outcome.canceled is cancel
         assert outcome.error == ""
         assert (outcome.result is None) is cancel

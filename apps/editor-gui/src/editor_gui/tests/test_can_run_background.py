@@ -38,7 +38,6 @@ class _App:
             _idle_frames=0,
             _log=SimpleNamespace(debug=lambda *_a, **_k: None),
             _begin_progress=lambda _text: None,
-            _master_loader=None,
             _home_assistant_plugin=SimpleNamespace(poll=lambda: None),
             _catalog_plugin=SimpleNamespace(poll=self._catalog),
             _render_menu_separator=lambda: None,
@@ -47,6 +46,10 @@ class _App:
             _poll_background=lambda: KnxGuiApp._poll_background(self.app),
             _poll_dialogs=lambda: KnxGuiApp._poll_bg(self.app),
             _count_idle_frames=lambda: KnxGuiApp._count_idle_frames(self.app),
+        )
+
+        self.app._frame_work = SimpleNamespace(
+            requests=self.app._ui_executor.drain, master=lambda: None
         )
 
     def _catalog(self) -> None:

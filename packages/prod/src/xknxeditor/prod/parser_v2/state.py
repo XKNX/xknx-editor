@@ -1055,8 +1055,46 @@ class ParameterState:
         the parameter takes its value from: its own, set or default."""
         return ParameterState.get(self, ref_id)
 
+    def scope_set_aside(self, ref_id: str) -> tuple[ParameterState, str] | None:
+        """As :meth:`find_scope_for_qualified`, among the module instances set aside until an
+        evaluation reaches them again (see :meth:`trim_to_active`)."""
+        if "_MI-" not in ref_id:
+            return None
+        found: list[tuple[ParameterState, str]] = []
+        for children, aside in (
+            (self._dormant_children, True),
+            (self._children, False),
+        ):
+            for child in children.values():
+                # The id of an instance starts with that of the one it is in.
+                if not ref_id.startswith(child.module_instance_id):
+                    continue
+                if (place := child.scope_set_aside(ref_id)) is not None:
+                    found.append(place)
+                if aside and (place := child.find_scope_for_qualified(ref_id)):
+                    found.append(place)
+        # The innermost instance the id names, as in find_scope_for_qualified.
+        return max(found, key=lambda place: _instance_length(place[0]), default=None)
+
+    def instances_of(self, definition: str) -> list[tuple[ModuleState, bool]]:
+        """The instances of the module definition ``definition`` in this scope at any depth, each
+        with whether it is there now (and not set aside, see :meth:`scope_set_aside`)."""
+        found: list[tuple[ModuleState, bool]] = []
+        for children, there in (
+            (self._children, True),
+            (self._dormant_children, False),
+        ):
+            for child in children.values():
+                if child.ref_id == definition:
+                    found.append((child, there))
+                found.extend(
+                    (scope, there and below)
+                    for scope, below in child.instances_of(definition)
+                )
+        return found
+
     def set_instance_ref(self, ref_id: str, value: str) -> None:
-        found = self.find_scope_for_qualified(ref_id)
+        found = self.find_scope_for_qualified(ref_id) or self.scope_set_aside(ref_id)
         if found is not None:
             scope, local = found
             scope.set(local, value)
@@ -1064,7 +1102,7 @@ class ParameterState:
             self.set(ref_id, value)
 
     def clear_instance_ref(self, ref_id: str) -> None:
-        found = self.find_scope_for_qualified(ref_id)
+        found = self.find_scope_for_qualified(ref_id) or self.scope_set_aside(ref_id)
         if found is not None:
             scope, local = found
             scope.param_ref_id_to_value.pop(local, None)

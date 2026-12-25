@@ -253,18 +253,19 @@ async def _undisturbed(apdu: int, *, extended: bool, overhead: int = 0) -> _Devi
 
 
 # Telegrams and digest of an undisturbed full download before frames were ever shortened for the
-# whole session: (extended memory services, device's APDU length, secured overhead).
+# whole session: (extended memory services, device's APDU length, secured overhead). With the
+# extended memory services it no longer reads and writes PID 14 (verify mode).
 _UNDISTURBED = {
     (False, 15, 0): (138, "1db04a5420d8051a"),
     (False, 55, 0): (57, "adef5fe6d2a1b540"),
     (False, 55, 13): (66, "8c6f01b4a6893612"),
     (False, 254, 0): (53, "b68f5ca55cf0f191"),
     (False, 254, 13): (53, "b68f5ca55cf0f191"),
-    (True, 15, 0): (157, "f97e5c335dc02772"),
-    (True, 55, 0): (58, "ca1c151eced7ed65"),
-    (True, 55, 13): (67, "220abd4896ed3c81"),
-    (True, 254, 0): (39, "b58bd910ccfd96b4"),
-    (True, 254, 13): (39, "1ea95fe831d9b580"),
+    (True, 15, 0): (155, "fdffacb690a7ede4"),
+    (True, 55, 0): (56, "3b37306c1daceafb"),
+    (True, 55, 13): (65, "c9ca88bd52026fda"),
+    (True, 254, 0): (37, "0e08df3160811209"),
+    (True, 254, 13): (37, "70bc885932e417c7"),
 }
 
 

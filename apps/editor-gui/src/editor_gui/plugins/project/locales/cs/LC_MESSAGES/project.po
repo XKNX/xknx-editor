@@ -6051,6 +6051,9 @@ msgstr "Změna nebyla uložena: soubor projektu {path} používá jiný program.
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Změna nebyla uložena: do souboru projektu {path} nelze zapisovat. Zkontrolujte disk a zkuste to znovu, nebo uložte projekt na jiné místo pomocí {save_as}."
 
+msgid "The project file {path} cannot be reached. Connect its drive again, then open the project again."
+msgstr "Soubor projektu {path} není dostupný. Znovu připojte jeho jednotku a potom projekt znovu otevřete."
+
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Změna nebyla uložena: jiný editor změnil projekt {path} od doby, kdy zde byl otevřen. Otevřete projekt znovu a pokračujte s jeho aktuálním stavem."
 

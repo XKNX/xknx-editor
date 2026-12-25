@@ -396,6 +396,10 @@ class MenuStrings:
         )
 
     @property
+    def NEW_PROJECT_FAILED(self) -> str:
+        return _("The project could not be created as {path}: {error}")
+
+    @property
     def SAVE_AS_OTHER_PROJECT(self) -> str:
         return _(
             "Not saved as {path}: the project was closed, or another one was opened meanwhile."

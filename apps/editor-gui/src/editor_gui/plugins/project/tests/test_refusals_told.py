@@ -20,6 +20,7 @@ from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.strings import S as CONNECTION
 from editor_gui.plugins.logger.service import LogRecord, LogService
+from editor_gui.plugins.project import generic_plugin_views, project_file_diff
 from editor_gui.plugins.project import plugin as plugin_module
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
@@ -288,14 +289,14 @@ def test_plugin_settings_that_cannot_be_read_are_told(
         ),
         binary_data=[SimpleNamespace(name="BLOB", data=b"x")],
     )
-    plugin = cast(Any, editor.plugin)
-    monkeypatch.setattr(plugin_module, "is_xml_baggage", lambda _id: True)
-    monkeypatch.setattr(plugin_module, "device_label", lambda _d: editor.label)
+    views = generic_plugin_views.GenericPluginViews(editor.api)
+    monkeypatch.setattr(generic_plugin_views, "is_xml_baggage", lambda _id: True)
+    monkeypatch.setattr(generic_plugin_views, "device_label", lambda _d: editor.label)
     monkeypatch.setattr(
-        plugin_module, "read_generic_view", _raising(ValueError("damaged"))
+        generic_plugin_views, "read_generic_view", _raising(ValueError("damaged"))
     )
-    plugin._generic_plugin_sources = lambda *_a: object()
-    assert plugin._build_generic_plugin_view(device, False, "en", None) is None
+    monkeypatch.setattr(views, "_sources_for", lambda *_a: object())
+    assert views._build_view(device, False, "en", None) is None
     assert editor.take()[0] == [
         S.PLUGIN_SETTINGS_UNREADABLE.format(device=editor.label)
     ]
@@ -305,10 +306,10 @@ def test_a_project_that_cannot_be_compared_is_told_in_the_window(
     editor: _Editor, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        editor.plugin, "_compare_with_file", _raising(OSError("damaged"))
+        project_file_diff, "_compare_with_file", _raising(OSError("damaged"))
     )
-    outcome = cast(Any, editor.plugin).tools_diff_projects(
-        "a.xknx", None, None, (None, None)
+    outcome = project_file_diff.compare_project_file(
+        editor.api, "a.xknx", None, None, (None, None)
     )
     assert outcome.error == "damaged"
     assert editor.take()[0] == []
@@ -361,17 +362,17 @@ def test_a_form_that_does_not_open_is_told(
 def test_help_that_cannot_be_read_is_told_once(
     editor: _Editor, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    editor.plugin._baggages = {}
+    views = generic_plugin_views.GenericPluginViews(editor.api)
     info = SimpleNamespace(hardware2program_ref_id="H")
     monkeypatch.setattr(editor.project, "get_device_info", lambda _id: info)
     editor.api.catalog = SimpleNamespace(
         get_program_source=lambda _ref: ("p.knxprod", "M")
     )
     monkeypatch.setattr(
-        plugin_module.Baggages, "from_archive", _raising(OSError("gone"))
+        generic_plugin_views.Baggages, "from_archive", _raising(OSError("gone"))
     )
     for _ in range(2):
-        editor.plugin._device_baggages(editor.device)
+        views.device_baggages(editor.device)
     assert editor.take()[0] == [S.PRODUCT_HELP_UNAVAILABLE.format(device=editor.label)]
 
 

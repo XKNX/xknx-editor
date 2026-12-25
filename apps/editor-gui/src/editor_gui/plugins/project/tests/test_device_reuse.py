@@ -445,10 +445,10 @@ def test_the_plugin_keeps_nothing_of_a_closed_project(tmp_path: Path) -> None:
     plugin = ProjectPlugin(api)
     device = proj.find_device_by_node_id(a)
     assert device is not None
-    plugin.generic_plugin_view(device)
+    api.generic_views.view(device)
     plugin._memory_preview.open(device)
     help_files = Baggages({"help": b"page"})
-    plugin._baggages["product.knxprod", "M-00FA"] = help_files
+    api.generic_views._baggages["product.knxprod", "M-00FA"] = help_files
     left = [weakref.ref(device), weakref.ref(help_files)]
     del device, help_files
     assert all(ref() is not None for ref in left)

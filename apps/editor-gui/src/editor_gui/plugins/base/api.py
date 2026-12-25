@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -7,6 +8,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.logger.service import LogService
+    from editor_gui.plugins.project.generic_plugin_views import GenericPluginViews
     from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.project.service import ProjectService
@@ -71,6 +73,13 @@ class PluginAPI:
     late_view: Callable[[str], bool] = lambda _view: True
     # Cancels a queued or running operation. Set by the operations service.
     cancel_operation: Callable[["QueueItem"], None] | None = None
+
+    @cached_property
+    def generic_views(self) -> "GenericPluginViews":
+        """The project's Siemens Generic Plug-in views, shared by the editor and MCP."""
+        from editor_gui.plugins.project.generic_plugin_views import GenericPluginViews
+
+        return GenericPluginViews(self)
 
     def open_device(self, node_id: int) -> None:
         """Show the device in the editor. One without product data has nothing to show there: say

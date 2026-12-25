@@ -1953,6 +1953,9 @@ msgstr "Proje her değişiklikte otomatik olarak kaydedilir"
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Proje {path} olarak kaydedilemedi: {error}. Proje eski yerinde açık kalmaya devam ediyor."
 
+msgid "The project could not be created as {path}: {error}"
+msgstr "Proje {path} olarak oluşturulamadı: {error}"
+
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} olarak kaydedilmedi: bu arada proje kapatıldı veya başka bir proje açıldı."
 

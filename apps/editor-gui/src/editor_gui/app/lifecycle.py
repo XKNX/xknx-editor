@@ -8,6 +8,7 @@ from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import exit_notes, file_dialogs, host, web
 from editor_gui.app._declared import Declared
+from editor_gui.file_names import with_ending
 from editor_gui.local_time import date_time_text
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
@@ -220,10 +221,10 @@ class LifecycleMixin(Declared):
             result = self._save_project_dialog.result()
             self._save_project_dialog = None
             if result:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result: self._do_new_project(r),
-                    default_suffix=".xknx",
                 )
 
         if self._save_as_dialog is not None and self._save_as_dialog.ready():
@@ -234,13 +235,13 @@ class LifecycleMixin(Declared):
                 # Not asked first whether to replace a file.
                 self._refuse_save_as(result)
             elif result:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=session: self._run_short(
                         S.PROGRESS_SAVE_AS, lambda: self._do_save_as(r, s)
                     ),
                     save_in_place_ok=True,
-                    default_suffix=".xknx",
                 )
 
         if self._open_project_dialog is not None and self._open_project_dialog.ready():
@@ -300,11 +301,13 @@ class LifecycleMixin(Declared):
                 # Not asked first whether to replace a file.
                 self._refuse_export(result)
             elif result:
+                dest = str(with_ending(result, ".knxproj"))
                 # Ask about MyKnx certificate signing before running the export.
                 self._maybe_overwrite_then(
-                    result,
-                    lambda r=result, s=session: self._begin_export_sign_prompt(r, s),
-                    confirmed=isinstance(dialog, PortalSaveDialog),
+                    dest,
+                    lambda r=dest, s=session: self._begin_export_sign_prompt(r, s),
+                    # The portal asked about the name as it was typed.
+                    confirmed=isinstance(dialog, PortalSaveDialog) and dest == result,
                 )
 
         if (
@@ -317,12 +320,11 @@ class LifecycleMixin(Declared):
             if result and self._project_service.download_generation != session:
                 self._refuse_export(result)
             elif result:
+                as_csv = self._ga_export_options.get("format") == "csv"
+                result = str(with_ending(result, ".csv" if as_csv else ".xml"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=session: self._do_export_ga_export(r, s),
-                    default_suffix=".csv"
-                    if self._ga_export_options.get("format") == "csv"
-                    else ".xml",
                 )
 
         if self._projectstore_dialog is not None and self._projectstore_dialog.ready():
@@ -364,10 +366,10 @@ class LifecycleMixin(Declared):
             source = self._import_knxproj_source
             self._import_knxproj_source = None
             if result and source is not None:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=source: self._do_import_knxproj(s, r),
-                    default_suffix=".xknx",
                 )
 
         if (
@@ -379,19 +381,11 @@ class LifecycleMixin(Declared):
             source = self._import_ga_export_source
             self._import_ga_export_source = None
             if result and source is not None:
+                result = str(with_ending(result, ".xknx"))
                 self._maybe_overwrite_then(
                     result,
                     lambda r=result, s=source: self._do_import_ga_export(s, r),
-                    default_suffix=".xknx",
                 )
-
-    def _tick_runtime(self) -> None:
-        # A recovery can finish behind another tab. Apply its results and release the
-        # bus before the programming queue tries to start the next operation.
-        self._recover_plugin.service.poll()
-        self._operations.tick()
-        self._catalog_service.tend()
-        self._keep_awake.hold(self._operations_pending())
 
     def _start_mcp(self, *, save: bool = True) -> None:
         """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""
