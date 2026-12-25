@@ -2922,3 +2922,19 @@ async def test_set_parameter_in_all_channels_is_one_undo_step(tmp_path: Path) ->
         assert result["channels"] == []
         assert result["skipped_channels"] == ["Channel 2 (...)"]
         assert await value(f"{program}_M-200_MI-1_UP-151_R-1002") == "1"
+
+
+async def test_project_revision_tracks_gui_edits_and_undo(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        project.new(tmp_path / "first.xknx")
+        before = (await _data(client, "project_status"))["project_revision"]
+        assert isinstance(before, str)
+        assert (await _data(client, "project_status"))["project_revision"] == before
+        project.set_project_name("Renamed")
+        edited = (await _data(client, "project_status"))["project_revision"]
+        assert project.undo()
+        undone = (await _data(client, "project_status"))["project_revision"]
+        project.new(tmp_path / "second.xknx")
+        switched = (await _data(client, "project_status"))["project_revision"]
+        assert len({before, edited, undone, switched}) == 4

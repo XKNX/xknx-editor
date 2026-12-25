@@ -3,6 +3,7 @@
 import base64
 import contextlib
 import hashlib
+import secrets
 import threading
 import xml.etree.ElementTree as ET
 from collections.abc import (
@@ -216,6 +217,9 @@ if TYPE_CHECKING:
         GroupRangeInfo,
     )
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
+
+
+_PROJECT_NONCE = secrets.token_hex(16)
 
 
 class ProjectService(
@@ -1062,6 +1066,12 @@ class ProjectService(
             self._structure += 1
             # A device may have been added or given another application program.
             self._sync_product_data()
+
+    @property
+    def project_revision(self) -> str:
+        """Opaque edit token, independent of view refreshes."""
+        steps = self._svc.history_steps(self._pid) if self._pid is not None else 0
+        return f"{_PROJECT_NONCE}.{self._generation}.{steps}"
 
     @property
     def revision(self) -> int:

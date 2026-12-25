@@ -284,6 +284,7 @@ class EventStore:
         self._can_redo: bool | None = None
         # While a trial runs: the devices its steps affect (see trial).
         self._trial: set[int] | None = None
+        self._history_steps = 0
         # The security tables as the last step left them, and how many
         # ``keep_security_tables`` run.
         self._tables: dict[int, frozenset[Any]] | None = None
@@ -472,12 +473,19 @@ class EventStore:
         # Asked twice at every step, so past the ORM. The password is before the large columns.
         return _HistoryState(*self._driver().execute(_HISTORY_STATE).fetchone())
 
+    @property
+    def history_steps(self) -> int:
+        """Number of history changes committed since this store opened, including undo and redo."""
+        return self._history_steps
+
     def commit_history(self) -> None:
         """:meth:`commit` a change of the history or of the project's password."""
         self._session.flush()
         left = self._history_state()
         self.commit()
         self._left = left
+        if self._trial is None:
+            self._history_steps += 1
 
     def _known_state(self) -> _HistoryState:
         """The state in the file, read so that a locked file raises a ``ProjectWriteError``."""

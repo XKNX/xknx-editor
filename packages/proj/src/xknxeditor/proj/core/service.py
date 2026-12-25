@@ -7405,6 +7405,9 @@ class ProjectService:
     def can_redo(self, project_id: str) -> bool:
         return self._state(project_id).store.can_redo()
 
+    def history_steps(self, project_id: str) -> int:
+        return self._state(project_id).store.history_steps
+
     def cursor(self, project_id: str) -> int:
         return self._state(project_id).store.cursor
 
