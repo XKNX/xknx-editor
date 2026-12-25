@@ -33,31 +33,36 @@ from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.attempt import ConnectAttempt
 from editor_gui.plugins.connection.busmonitor import (
-    DEFAULT_GATEWAY_PORT,
     BusmonitorConnection,
     rejection_reason,
 )
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
-    host_error,
     parse_fields,
     parse_parameter,
-    unique_name,
 )
 from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
-    connection_label,
 )
 from editor_gui.plugins.connection.connect_errors import connect_failure_reason
-from editor_gui.plugins.connection.discovery import (
-    DEFAULT_CONTROLLER_IP as _DEFAULT_CONTROLLER_IP,
+from editor_gui.plugins.connection.controller import (
+    TUNNEL_TYPES,
+    ConnectionSession,
+    connection_label,
+    gateway_label,
+    gateway_services,
+    join_endpoint,
+    parse_connection_type,
+    usb_target_label,
+)
+from editor_gui.plugins.connection.controller import (
+    connection_type_name as connection_type_name,
+)
+from editor_gui.plugins.connection.controller import (
+    split_endpoint as split_endpoint,
 )
 from editor_gui.plugins.connection.discovery import (
-    fallback_ip,
     find_by_serial,
-    scan_addresses,
-    search_gateways,
-    startup_gateway,
 )
 from editor_gui.plugins.connection.interface import (
     ObservableKNXIPInterfaceThreaded,
@@ -76,7 +81,6 @@ from editor_gui.plugins.connection.local_network import local_network_hint
 from editor_gui.plugins.connection.service import (
     LOG_ONLY,
     SHOWN_IN_WINDOW,
-    TOLD,
     BusmonitorState,
     LinkInfo,
     LocalDevice,
@@ -155,22 +159,6 @@ SETTINGS_PAGE = "connection"
 _DETAILS_INDENT = 10.0
 
 
-def gateway_services(gateway: GatewayDescriptor) -> list[str]:
-    """The KNXnet/IP services a gateway offers, as their names."""
-    services: list[str] = []
-    if gateway.supports_tunnelling:
-        services.append("Tunneling")
-    if gateway.supports_tunnelling_tcp:
-        services.append("TCP Tunneling")
-    if gateway.supports_routing:
-        services.append("Routing")
-    if gateway.supports_secure:
-        services.append("Secure")
-    return services
-
-
-# Delay before the one-shot autostart re-scan (macOS Local Network permission grant window).
-_AUTOSTART_RETRY_SECONDS = 30.0
 # Seconds between the attempts to reopen a lost connection.
 _REOPEN_SECONDS = 5.0
 # How long the end of the editor waits for the interface to confirm that it is disconnected.
@@ -221,35 +209,6 @@ def _progmode_label_width() -> float:
     )
 
 
-def split_endpoint(address: str) -> tuple[str, int]:
-    """The host and port of an interface address as entered: ``host`` (port 3671) or
-    ``host:port``."""
-    text = address.strip()
-    host, colon, port = text.rpartition(":")
-    if colon and host and ":" not in host and port.isdigit() and 0 < int(port) < 65536:
-        return host, int(port)
-    return text, DEFAULT_GATEWAY_PORT
-
-
-def join_endpoint(host: str, port: int) -> str:
-    """An interface address as entered: the host, with ``:port`` when not 3671."""
-    return host if port == DEFAULT_GATEWAY_PORT else f"{host}:{port}"
-
-
-# The tunnelling transports, by their persisted/MCP name. Routing is handled on its own.
-_TUNNEL_TYPES = (ConnectionType.TUNNELING, ConnectionType.TUNNELING_TCP)
-_CONNECTION_TYPE_NAMES: dict[str, ConnectionType] = {
-    "tunneling": ConnectionType.TUNNELING,
-    "tunneling_tcp": ConnectionType.TUNNELING_TCP,
-    "routing": ConnectionType.ROUTING,
-}
-
-
-def parse_connection_type(name: str) -> ConnectionType | None:
-    """The ``ConnectionType`` for an MCP name ("tunneling"/"tunneling_tcp"/"routing"), or None."""
-    return _CONNECTION_TYPE_NAMES.get(name.strip().lower())
-
-
 def _row_button(label: str) -> bool:
     """A button beside the previous item, or below it where the row has no room (a narrow
     screen); returns whether it was clicked."""
@@ -260,35 +219,6 @@ def _row_button(label: str) -> bool:
     if imgui.get_content_region_avail().x < width:
         imgui.new_line()
     return bool(imgui.button(label))
-
-
-def gateway_label(gateway: GatewayDescriptor) -> str:
-    """A discovered gateway as the lists show it: its name, else its individual address (a
-    gateway may answer the search without a name), then its IP address."""
-    primary = gateway.name.strip() or (
-        str(gateway.individual_address) if gateway.individual_address else ""
-    )
-    return f"{primary}  ({gateway.ip_addr})" if primary else gateway.ip_addr
-
-
-def _usb_target_label(target: UsbTarget) -> str:
-    """A KNX USB interface in the USB Interface setting: its name, and its serial number to tell
-    identical interfaces apart."""
-    if target.serial_number:
-        return f"{target.name} ({target.serial_number})"
-    return target.name
-
-
-def connection_type_name(connection_type: ConnectionType) -> str:
-    """The MCP name of a ``ConnectionType`` (the secure variants map to their plain transport)."""
-    if connection_type in (ConnectionType.ROUTING, ConnectionType.ROUTING_SECURE):
-        return "routing"
-    if connection_type in (
-        ConnectionType.TUNNELING_TCP,
-        ConnectionType.TUNNELING_TCP_SECURE,
-    ):
-        return "tunneling_tcp"
-    return "tunneling"
 
 
 def default_transport(gateway: GatewayDescriptor) -> ConnectionType:
@@ -325,14 +255,6 @@ _KeptSettings = tuple[
 ]
 
 
-# The connection types as the Gateway menu names them.
-_TYPE_LABELS: dict[ConnectionType, Callable[[], str]] = {
-    ConnectionType.TUNNELING: lambda: S.CONN_TYPE_TUNNELING,
-    ConnectionType.TUNNELING_TCP: lambda: S.CONN_TYPE_TCP_TUNNELING,
-    ConnectionType.ROUTING: lambda: S.CONN_TYPE_ROUTING,
-}
-
-
 class _OperationConnector:
     """The connection plugin as the connection service's ``OperationConnector``."""
 
@@ -352,10 +274,9 @@ class _OperationConnector:
         self._plugin.on_main_thread(fn)
 
 
-class ConnectionPlugin:
+class ConnectionPlugin(ConnectionSession):
     name = "connection"
     # Set in __init__ (see there); the class has them for a plugin made without it (tests).
-    _discovery_session = 0
     _reopen_when_idle = False
     # While a lost connection is opened anew: the session and, by target, the failures logged.
     _reopen_failures: tuple[int, dict[str, set[str]]] | None = None
@@ -363,37 +284,25 @@ class ConnectionPlugin:
     _operation_open = False
     _operation_pending: Future[None] | None = None
     _operation_restore: _KeptSettings | None = None
-    _use_project_bus = False
     _project_bus_seen: tuple[int, int] | None = None
     _project_bus: tuple[str, ConnectionType] | None = None
     _project_restore: _KeptSettings | None = None
-    _configured: tuple[ConfiguredConnection, ...] = ()
     _configured_dialog: ConfiguredConnectionsDialog | None = None
     # The project the dialog was opened for (its session, see ProjectService.download_generation).
     _configured_project = -1
     _configured_in_settings = False
-    _ip_after_usb = False
     _opening: asyncio.Task[None] | None = None
     _busmonitor_task: asyncio.Task[None] | None = None
     _busmonitor_restores = True
     _shutting_down = False
-    _attempt: ConnectAttempt | None = None
     _chosen_configured: ConfiguredConnection | None = None
     _project_configured: ConfiguredConnection | None = None
 
     def __init__(self, api: PluginAPI) -> None:
-        self._api = api
+        super().__init__(api)
         api.connection.set_logger(Logger(api.log, "connection"))
-        self._log = Logger(api.log, "connection")
-        self._error_message: str | None = None
-        self._controller_ip: str = _DEFAULT_CONTROLLER_IP
-        self._connection_type: ConnectionType = ConnectionType.TUNNELING
-        self._multicast_group: str = DEFAULT_MCAST_GRP
+
         self._selected_gateway: GatewayDescriptor | None = None
-        # The gateway the user last connected to; preferred on startup auto-connect.
-        self._preferred_gateway_ip: str | None = None
-        # The KNX USB interface connected through instead of a gateway (None: a gateway).
-        self._usb_target: UsbTarget | None = None
         # The individual addresses of the USB interfaces that forget theirs when unplugged
         # (UsbTarget.keeps_address), by UsbTarget.key: set again on connect.
         self._usb_addresses: dict[str, str] = {}
@@ -404,19 +313,15 @@ class ConnectionPlugin:
         self._usb_interface_shown = False
         self._usb_address_text = ""
         self._usb_address_write: IndividualAddress | None = None
-        self._usb_address_busy = False
         self._usb_address_checking = False
         self._usb_address_error: str | None = None
         self._usb_address_free: tuple[str, bool] | None = None
         # The same for the domain address of a KNX RF interface (set_usb_interface_domain_address).
         self._usb_domain_text = ""
-        self._usb_domain_busy = False
         self._usb_domain_error: str | None = None
         # Local device access (Settings > Connection, the Gateway menu, the USB Interface
         # dialog): a USB connection reaches the interface's own device through its cEMI
         # Transport Layer instead of the bus; whether the dialog switches it, and why it failed.
-        self._usb_local_device = False
-        self._usb_local_busy = False
         self._usb_local_error: str | None = None
         # The KNXnet/IP server in front of a USB connection ("USB to IP bridge"): its settings as
         # kept (off unless the user turns it on), the server, and the fields of its section of
@@ -429,39 +334,18 @@ class ConnectionPlugin:
         self._ip_name_text = ""
         self._ip_draft: IpServerSettings | None = None
         self._ip_error: str | None = None
-        # Whether the editor looks for interfaces at start and connects to one (Settings >
-        # Connection); off, it connects only when the user asks. None until the user answered the
-        # question of the first start.
-        self._connect_at_startup: bool | None = True
-        # That question's dialog is to be shown, and Block Bus Writes as ticked in it (None:
-        # untouched).
-        self._startup_question_due = False
+        # Block Bus Writes as ticked in the startup question (None: untouched).
         self._startup_question_block: bool | None = None
-        # This start only (``--no-connect``): no connection at start, whatever the setting says.
-        self.skip_startup_connect = False
         # Block Bus Writes as stored (Settings > Connection), and this start only
         # (``--no-bus-writes``), which keeps it on whatever the setting says.
         self._block_bus_writes_setting = False
         self._block_bus_writes_forced = False
         # Protected Group Addresses as typed in the Settings window, until applied.
         self._protected_draft: str | None = None
-        # "Use the Project's Bus Connection" (Settings > Connection): the open project's backbone
-        # Bus Connection (a KNXnet/IP tunnel) replaces the gateway set here while the project is
-        # open. Set before the saved settings are read, which restore it.
-        self._use_project_bus = False
-        # Configured Connections: the interfaces entered by their address (see configured.py),
-        # also set before the saved settings are read.
-        self._configured: tuple[ConfiguredConnection, ...] = ()
         self._panels: list[PanelDefinition] = []
         self._load_saved_settings()
 
         self._xknx: XKNX | None = None
-        self._interface: ObservableKNXIPInterfaceThreaded | None = None
-        # What the connected USB interface reported about itself.
-        self._usb_info: USBInterfaceInfo | None = None
-        # The KNX USB interfaces plugged in, as the last scan found them.
-        self._usb_devices: list[USBDeviceInfo] = []
-        self._gateway_info: GatewayDescriptor | None = None
         self._async_loop: asyncio.AbstractEventLoop | None = None
         self._async_thread: threading.Thread | None = None
         # Unregisters the lost/re-established callback of the open connection.
@@ -482,7 +366,6 @@ class ConnectionPlugin:
         self._lost_since: float | None = None
         # The interface a connection failed to for missing credentials, and the next check.
         self._awaiting_credentials: GatewayDescriptor | None = None
-        self._retry_on_credentials = False
         self._credentials_check_at = 0.0
         # The connection made at startup: missing credentials are no error while no project has
         # opened yet (the one being opened may have them). The error then waits for a project.
@@ -492,12 +375,7 @@ class ConnectionPlugin:
         # the project's users.
         self._tunnel_users: dict[tuple[str, str], int] = {}
         self._credentials_error: str | None = None
-        # Counts the connects and disconnects the user asked for; a reopen of an older one stops.
-        self._session = 0
         self._reopen_failures = None
-        # A search or gateway change cancels startup discovery without ending a reopen
-        # between attempts, when the connection also reports ERROR.
-        self._discovery_session = 0
         # The bus monitor connection while it runs (the normal connection is closed then).
         self._busmonitor: BusmonitorConnection | UsbBusmonitorConnection | None = None
         api.connection.set_busmonitor_controller(
@@ -515,18 +393,8 @@ class ConnectionPlugin:
             )
         )
 
-        self._gateways: list[GatewayDescriptor] = []
-        # A manually entered interface's TCP support, from a one-shot description probe: the endpoint
-        # probed and its result (True/False, or None while unknown / still checking).
-        self._manual_probe_ip = ""
-        self._manual_tcp: bool | None = None
         # What the connection's Data Secure tables were built from (see _data_secure_stamp).
         self._data_secure_seen: tuple[int, ...] | None = None
-        self._scanning = False
-        # One-shot re-scan after autostart found nothing: on macOS the first discovery triggers the
-        # "Local Network" permission prompt and returns no gateways; a delayed retry picks them up
-        # once the user has allowed it. Guarded so it fires at most once per autostart.
-        self._autostart_retry_done = False
 
         # "Devices in programming mode" window state (opened from the Diagnostics menu).
         self._progmode_open = False
@@ -577,9 +445,25 @@ class ConnectionPlugin:
         self._configured_in_settings = False
         api.connection.operation_connector = _OperationConnector(self)
 
+    def save_settings(self) -> None:
+        self._save_current_settings()
+
+    def discovery_runner(self) -> Callable[[Coroutine[Any, Any, None]], None]:
+        return self._run_async
+
+    def start_gateway(self, gateway: GatewayDescriptor) -> None:
+        self.connect_to_gateway(gateway, startup=True)
+
+    def start_ip(self) -> None:
+        self.connect(startup=True)
+
+    def start_usb(self, device: USBDeviceInfo) -> None:
+        self.connect_to_usb(device, startup=True)
+
     @property
     def state(self) -> ConnectionState:
-        return self._api.connection.state
+        """See :attr:`ConnectionController.state`."""
+        return self.controller.state
 
     # Forward internal state transitions to the service so they wake waiting clients.
     @property
@@ -592,94 +476,86 @@ class ConnectionPlugin:
 
     @property
     def connected(self) -> bool:
-        return self._state == ConnectionState.CONNECTED
+        """See :attr:`ConnectionController.connected`."""
+        return self.controller.connected
 
     @property
     def connect_error(self) -> str | None:
         """Why the last connect failed, while the connection is in that state."""
-        return self._error_message if self._state == ConnectionState.ERROR else None
+        return self.controller.connect_error
 
     @property
     def controller_ip(self) -> str:
-        return self._controller_ip
+        """See :attr:`ConnectionController.controller_ip`."""
+        return self.controller.controller_ip
 
     @property
     def multicast_group(self) -> str:
-        return self._multicast_group
+        """See :attr:`ConnectionController.multicast_group`."""
+        return self.controller.multicast_group
 
     @property
     def is_routing(self) -> bool:
-        return (
-            self._usb_target is None and self._connection_type == ConnectionType.ROUTING
-        )
+        """See :attr:`ConnectionController.is_routing`."""
+        return self.controller.is_routing
 
     @property
     def is_usb(self) -> bool:
         """Whether the connection goes through a KNX USB interface instead of a gateway."""
-        return self._usb_target is not None
+        return self.controller.is_usb
 
     @property
     def usb_target(self) -> UsbTarget | None:
         """The KNX USB interface connected (or to connect) through, None for a gateway."""
-        return self._usb_target
+        return self.controller.usb_target
 
     @property
     def usb_devices(self) -> list[USBDeviceInfo]:
         """The KNX USB interfaces found by the most recent scan."""
-        return list(self._usb_devices)
+        return self.controller.usb_devices
 
     @property
     def usb_info(self) -> USBInterfaceInfo | None:
         """What the connected KNX USB interface reported about itself, its bus connection as it
         is now."""
-        if isinstance(self._interface, ObservableUSBInterfaceThreaded):
-            return self._interface.usb_info() or self._usb_info
-        return self._usb_info
+        return self.controller.usb_info
 
     @property
     def local_device_chosen(self) -> bool:
         """Whether the connection goes through a KNX USB interface to its own device (local
         device access) instead of to the bus, as chosen."""
-        return self._usb_target is not None and self._usb_local_device
+        return self.controller.local_device_chosen
 
     @property
     def usb_local_device(self) -> bool:
         """The choice of local device access for USB connections (Settings > Connection)."""
-        return self._usb_local_device
+        return self.controller.usb_local_device
 
     @property
     def local_device_connected(self) -> bool:
         """Whether the open connection reaches only the USB interface's own device."""
-        info = self.usb_info
-        return (
-            self.connected
-            and self._usb_target is not None
-            and info is not None
-            and info.transport_layer
-        )
+        return self.controller.local_device_connected
 
     @property
     def usb_local_busy(self) -> bool:
         """Whether the connection is being switched to or from local device access."""
-        return self._usb_local_busy
+        return self.controller.usb_local_busy
 
     @property
     def connection_type(self) -> str:
         """The configured transport as an MCP name: "tunneling", "tunneling_tcp", "routing" or
         "usb"."""
-        if self._usb_target is not None:
-            return "usb"
-        return connection_type_name(self._connection_type)
+        return self.controller.connection_type
 
     @property
     def scanning(self) -> bool:
         """Whether a gateway discovery scan is currently running."""
-        return self._scanning
+        return self.controller.scanning
 
     @property
     def gateways(self) -> list[GatewayDescriptor]:
         """The gateways found by the most recent scan."""
-        return list(self._gateways)
+        return self.controller.gateways
 
     def connect_to_gateway_by_ip(
         self, ip: str, connection_type: ConnectionType | None = None
@@ -697,49 +573,30 @@ class ConnectionPlugin:
     @property
     def configured_connections(self) -> list[ConfiguredConnection]:
         """The configured connections (Gateway menu > Configured Connections…), in order."""
-        return list(self._configured)
+        return self.controller.configured_connections
 
     def set_configured_connections(
         self, connections: Iterable[ConfiguredConnection]
     ) -> None:
         """Replace the configured connections, and keep them for the next start."""
-        self._configured = tuple(connections)
-        self._log.info("configured connections", count=len(self._configured))
-        self._save_current_settings()
+        return self.controller.set_configured_connections(connections)
 
     def add_configured_connection(
         self, connection: ConfiguredConnection
     ) -> ConfiguredConnection:
         """Add a connection (an empty name: the next free default one); the one added. Raises
         ``ValueError`` for an address no interface can have."""
-        error = host_error(connection.host)
-        if error is not None:
-            raise ValueError(error)
-        if not connection.name:
-            connection = replace(
-                connection,
-                name=unique_name(
-                    S.CONFIGURED_DEFAULT_NAME, (c.name for c in self._configured)
-                ),
-            )
-        self.set_configured_connections([*self._configured, connection])
-        return connection
+        return self.controller.add_configured_connection(connection)
 
     def project_connection(self) -> ConfiguredConnection | None:
         """The open project's connection: its backbone's Bus Connection, when that is a
         KNXnet/IP tunnel; None otherwise."""
-        project = self._api.project
-        bus = project.backbone_bus_connection() if project.is_open else None
-        return parse_parameter(bus[0]) if bus is not None else None
+        return self.controller.project_connection()
 
     def set_project_connection(self, connection: ConfiguredConnection | None) -> None:
         """Make ``connection`` the open project's connection (its backbone's Bus Connection;
         None: Automatic), one undo step."""
-        if not self._api.project.is_open:
-            return
-        self._api.project.set_backbone_bus_connection(
-            connection.to_parameter() if connection is not None else ""
-        )
+        return self.controller.set_project_connection(connection)
 
     def open_configured_connections(self, *, in_settings: bool = False) -> None:
         """Open the Configured Connections dialog (``in_settings``: from the Settings window,
@@ -788,39 +645,15 @@ class ConnectionPlugin:
     def tunnel_type_of(self, connection: ConfiguredConnection) -> ConnectionType:
         """The tunnelling a configured connection uses: its protocol; for Automatic TCP when a
         discovered gateway at its address offers it, else UDP."""
-        if connection.protocol == "Tcp":
-            return ConnectionType.TUNNELING_TCP
-        if connection.protocol == "Udp":
-            return ConnectionType.TUNNELING
-        gateway = next(
-            (
-                g
-                for g in self._gateways
-                if g.ip_addr == connection.host and g.port == connection.port
-            ),
-            None,
-        )
-        if gateway is not None and gateway.supports_tunnelling_tcp:
-            return ConnectionType.TUNNELING_TCP
-        return ConnectionType.TUNNELING
+        return self.controller.tunnel_type_of(connection)
 
     def matches_configured(self, connection: ConfiguredConnection) -> bool:
         """Automatic accepts either open tunnel transport, even if the scan has changed."""
-        transport = (
-            None if connection.protocol == "Auto" else self.tunnel_type_of(connection)
-        )
-        return self._api.connection.connected_to_tunnel(
-            connection.host, connection.port, transport
-        )
+        return self.controller.matches_configured(connection)
 
     def matches_settings(self) -> bool:
         """Whether the next connection would use the open interface and transport."""
-        link = self._api.connection.link_info
-        return (
-            link is not None
-            and not self._ip_after_usb
-            and link.target == self._link_info().target
-        )
+        return self.controller.matches_settings()
 
     def connect_to_configured(self, connection: ConfiguredConnection) -> None:
         """Connect through a configured connection, as the connection the user chose."""
@@ -852,23 +685,9 @@ class ConnectionPlugin:
     ) -> str:
         """Persist the next connection settings and return the transport name. ``connection_type``
         sets the transport directly; without it, ``routing`` chooses routing or UDP tunnelling."""
-        self._discovery_session += 1
-        # Keep the live USB target available for its operations until it closes.
-        self._ip_after_usb = self._usb_target is not None and self._connection_open
-        if not self._ip_after_usb:
-            self._usb_target = None
-        self._controller_ip = controller_ip.strip() or self._controller_ip
-        self._multicast_group = multicast_group.strip() or self._multicast_group
-        self._connection_type = connection_type or (
-            ConnectionType.ROUTING if routing else ConnectionType.TUNNELING
+        return self.controller.configure(
+            controller_ip, multicast_group, routing, connection_type=connection_type
         )
-        self._save_current_settings()
-        self._log.info(
-            "connection settings saved",
-            controller_ip=self._controller_ip,
-            connection_type=self._connection_type.name.lower(),
-        )
-        return connection_type_name(self._connection_type)
 
     def _ensure_async_loop(self) -> asyncio.AbstractEventLoop:
         if self._async_loop is not None and self._async_loop.is_running():
@@ -964,11 +783,11 @@ class ConnectionPlugin:
             return
         routing = (
             not startup
-            and connection_type not in _TUNNEL_TYPES
+            and connection_type not in TUNNEL_TYPES
             and self._connection_type == ConnectionType.ROUTING
         )
         if not routing and not self._controller_ip.strip():
-            self._tell(
+            self.tell(
                 self._log.warning,
                 "connect refused: no gateway address is set",
                 S.NO_GATEWAY_ADDRESS,
@@ -976,9 +795,9 @@ class ConnectionPlugin:
             return
         self._chosen_connection(startup)
         self._chosen_configured = configured
-        if connection_type in _TUNNEL_TYPES:
+        if connection_type in TUNNEL_TYPES:
             self._connection_type = connection_type
-        elif self._connection_type not in _TUNNEL_TYPES and (
+        elif self._connection_type not in TUNNEL_TYPES and (
             startup or self._connection_type != ConnectionType.ROUTING
         ):
             self._connection_type = ConnectionType.TUNNELING
@@ -1067,7 +886,7 @@ class ConnectionPlugin:
         configured = self._project_configured if of_project else self._chosen_configured
         if configured is not None and (
             self._usb_target is not None
-            or self._connection_type not in _TUNNEL_TYPES
+            or self._connection_type not in TUNNEL_TYPES
             or configured.endpoint != self._controller_ip
         ):
             # The settings were changed since to something else.
@@ -1085,69 +904,27 @@ class ConnectionPlugin:
     @property
     def _failed_attempt(self) -> ConnectAttempt | None:
         """The attempt Retry repeats: the last one, while the connection is failed."""
-        return self._attempt if self._state == ConnectionState.ERROR else None
+        return self.controller.failed_attempt
 
     def _configured_now(self, attempt: ConnectAttempt) -> ConfiguredConnection | None:
         """The configured connection (or the project's) ``attempt`` was made from as it is now;
         None when it is gone or leads to another interface."""
-        before = attempt.configured
-        if before is None:
-            return None
-        if attempt.of_project:
-            project = self.project_connection() if self._use_project_bus else None
-            known = [project] if project is not None else []
-        else:
-            known = [c for c in self._configured if c.same_interface(before)]
-            # Several may lead to the same interface.
-            known.sort(key=lambda c: (c != before, c.name != before.name))
-        return next((c for c in known if c.same_interface(before)), None)
+        return self.controller.configured_now(attempt)
 
     @property
     def retry_target(self) -> str | None:
         """What Retry connects to, as the Gateway menu names it; None while nothing failed."""
-        attempt = self._failed_attempt
-        if attempt is None:
-            return None
-        if attempt.usb_target is not None:
-            return _usb_target_label(attempt.usb_target)
-        connection_type = attempt.connection_type
-        if attempt.configured is not None:
-            configured = self._configured_now(attempt) or attempt.configured
-            connection_type = self._retry_type(attempt)
-            where = connection_label(configured)
-            if configured.protocol != "Auto":
-                return where  # which names the protocol
-        elif attempt.gateway is not None:
-            where = gateway_label(attempt.gateway)
-        elif connection_type == ConnectionType.ROUTING:
-            where = attempt.multicast_group
-        else:
-            where = attempt.controller_ip
-        return f"{where}, {_TYPE_LABELS[connection_type]()}"
+        return self.controller.retry_target
 
     def _retry_type(self, attempt: ConnectAttempt) -> ConnectionType:
         """The connection type Retry uses: the one that failed, unless the protocol of the
         configured connection was changed since."""
-        now = self._configured_now(attempt)
-        if (
-            now is None
-            or attempt.configured is None
-            or now.protocol == attempt.configured.protocol
-        ):
-            return attempt.connection_type
-        return self.tunnel_type_of(now)
+        return self.controller.retry_type(attempt)
 
     @property
     def retry_refusal(self) -> str | None:
         """Why Retry cannot try again what failed; None when it can."""
-        attempt = self._failed_attempt
-        if (
-            attempt is None
-            or attempt.configured is None
-            or self._configured_now(attempt) is not None
-        ):
-            return None
-        return S.RETRY_PROJECT_GONE if attempt.of_project else S.RETRY_CONFIGURED_GONE
+        return self.controller.retry_refusal
 
     def retry(self) -> None:
         """Try again what failed: the same interface over the same connection type, with its
@@ -1158,9 +935,7 @@ class ConnectionPlugin:
             return
         refusal = self.retry_refusal
         if refusal is not None:
-            self._tell(
-                self._log.warning, "not connected again", refusal, reason=refusal
-            )
+            self.tell(self._log.warning, "not connected again", refusal, reason=refusal)
             return
         connection_type = self._retry_type(attempt)
         configured = self._configured_now(attempt)
@@ -1270,7 +1045,7 @@ class ConnectionPlugin:
     @property
     def usb_address_busy(self) -> bool:
         """Whether the connected USB interface's individual address is being set."""
-        return self._usb_address_busy
+        return self.controller.usb_address_busy
 
     def set_usb_interface_address(self, text: str) -> Future[None]:
         """Set the individual address of the connected KNX USB interface to ``text``: the
@@ -1537,7 +1312,7 @@ class ConnectionPlugin:
             if asked_for:
                 log(event, reason=reason, shown=SHOWN_IN_WINDOW)
             else:
-                self._tell(log, event, reason, reason=reason)
+                self.tell(log, event, reason, reason=reason)
 
         settings = self._ip_settings
         xknx = self._xknx
@@ -1576,7 +1351,7 @@ class ConnectionPlugin:
     @property
     def usb_domain_address_busy(self) -> bool:
         """Whether the connected USB interface's domain address is being set."""
-        return self._usb_domain_busy
+        return self.controller.usb_domain_address_busy
 
     def set_usb_interface_domain_address(self, text: str) -> Future[None]:
         """Set the domain address of the connected KNX RF USB interface to ``text`` (as lines show
@@ -1785,7 +1560,7 @@ class ConnectionPlugin:
     async def _open_connection(self, reopen: bool) -> None:
         if not self._has_target:
             # An empty host would be this computer.
-            self._tell(
+            self.tell(
                 self._log.warning,
                 "not connected: no gateway address is set",
                 S.NO_GATEWAY_ADDRESS,
@@ -1822,7 +1597,7 @@ class ConnectionPlugin:
             else:
                 description = (
                     await self._gateway_description()
-                    if self._connection_type in _TUNNEL_TYPES
+                    if self._connection_type in TUNNEL_TYPES
                     else None
                 )
                 gateway = description or self._selected_gateway
@@ -1923,8 +1698,7 @@ class ConnectionPlugin:
             else:
                 interface_apdu = interface_apdu_limit(
                     None,
-                    tunnelling=usb is not None
-                    or self._connection_type in _TUNNEL_TYPES,
+                    tunnelling=usb is not None or self._connection_type in TUNNEL_TYPES,
                 )
                 if interface_apdu is not None:
                     self._log.info(
@@ -2151,7 +1925,7 @@ class ConnectionPlugin:
 
     def _log_failure(self, error: str) -> None:
         target = self._connection_target
-        self._tell(
+        self.tell(
             self._log.error,
             "connection failed",
             S.CONNECT_FAILED.format(target=target, error=error),
@@ -2159,14 +1933,6 @@ class ConnectionPlugin:
             mode=self._mode_name,
             error=without_credentials(error),
         )
-
-    def _tell(
-        self, log: Callable[..., None], event: str, text: str, **fields: Any
-    ) -> None:
-        """Log ``event`` and tell the user ``text`` instead of the technical entry."""
-        if self._api.connection.tell_user(text):
-            fields["shown"] = TOLD
-        log(event, **fields)
 
     @property
     def _mode_name(self) -> str:
@@ -2789,7 +2555,7 @@ class ConnectionPlugin:
             # A USB interface takes no other connection; it is reopened when plugged in again.
             return True
         gateway = self._selected_gateway
-        if self._connection_type == ConnectionType.TUNNELING:
+        if self._connection_type in TUNNEL_TYPES:
             gateway = await self._gateway_description()
             if gateway is None:
                 return False
@@ -2886,51 +2652,12 @@ class ConnectionPlugin:
 
     def _link_info(self) -> LinkInfo:
         """How the open connection is described in recordings."""
-        if self._usb_target is not None:
-            usb = self.usb_info
-            return LinkInfo(
-                name=self._usb_target.name,
-                host=usb.device.path.decode(errors="replace")
-                if usb is not None
-                else "",
-                port=0,
-                connector="Usb",
-                medium="Rf" if usb is not None and usb.medium is KNXMedium.RF else "Tp",
-                local_device=(
-                    str(usb.individual_address or "")
-                    if usb is not None and usb.transport_layer
-                    else None
-                ),
-            )
-        name = ""
-        if self._gateway_info is not None and self._gateway_info.name:
-            name = "".join(
-                c for c in self._gateway_info.name if c.isprintable()
-            ).strip()
-        if self._connection_type == ConnectionType.ROUTING:
-            return LinkInfo(
-                name=name or "IP Routing",
-                host=self._multicast_group,
-                port=DEFAULT_GATEWAY_PORT,
-                connector="IpRouting",
-            )
-        host, port = self._endpoint()
-        return LinkInfo(
-            name=name or "IP Tunneling",
-            host=host,
-            port=port,
-            connector="IpTunneling",
-            protocol=(
-                "Tcp"
-                if self._connection_type == ConnectionType.TUNNELING_TCP
-                else "Udp"
-            ),
-        )
+        return self.controller.link_info()
 
     def _endpoint(self) -> tuple[str, int]:
         """The host and port of the tunnelling interface: the controller address as entered,
         ``host`` (port 3671) or ``host:port``."""
-        return split_endpoint(self._controller_ip)
+        return self.controller.endpoint()
 
     # --- bus monitor mode -----------------------------------------------------
 
@@ -2942,7 +2669,7 @@ class ConnectionPlugin:
         """Refuse ``op`` while the bus monitor connection runs."""
         if not self.busmonitor_active:
             return False
-        self._tell(
+        self.tell(
             self._log.warning,
             f"{op} refused: the bus monitor is running",
             S.STATUS_BUSMONITOR_BLOCKED,
@@ -2954,7 +2681,7 @@ class ConnectionPlugin:
         operation = self.operation_on_connection
         if operation is None:
             return False
-        self._tell(
+        self.tell(
             self._log.warning,
             f"{op} refused: a bus operation uses the connection",
             S.OPERATION_ON_CONNECTION.format(operation=operation),
@@ -3094,41 +2821,20 @@ class ConnectionPlugin:
     @property
     def _discovery_context(self) -> tuple[int, int]:
         """A new connection or a new gateway choice supersedes startup discovery."""
-        return self._session, self._discovery_session
-
-    def scan(self, auto_connect: bool = False) -> None:
-        if self._scanning:
-            return
-        if not auto_connect:
-            self._discovery_session += 1
-        self._scanning = True
-        self._run_async(self._scan_async(auto_connect))
+        return self.controller.discovery_context
 
     def autostart(self) -> None:
         """Discover gateways at startup and connect to the preferred (last-used) or first one,
         unless the connection at startup is turned off (the setting, or ``--no-connect``): then
         nothing is searched or connected until the user asks. On the first start the user is asked
         first (:meth:`_render_startup_question`)."""
-        if self.startup_question_open:
-            self._log.info("no connection at startup", reason="not answered yet")
-            self._startup_question_due = True
-            return
-        if not self._connect_at_startup or self.skip_startup_connect:
-            self._log.info(
-                "no connection at startup",
-                reason="command line" if self.skip_startup_connect else "setting",
-            )
-            return
-        if self._state != ConnectionState.DISCONNECTED or self.busmonitor_active:
-            return
-        self._log.info("auto-discovering gateways")
-        self.scan(auto_connect=True)
+        return self.controller.autostart()
 
     @property
     def startup_question_open(self) -> bool:
         """Whether the user still has to answer if the editor connects at startup: on the first
         start, and on later ones until it is answered. Not with ``--no-connect``."""
-        return self._connect_at_startup is None and not self.skip_startup_connect
+        return self.controller.startup_question_open
 
     def _answer_startup_question(
         self, connect: bool, block_bus_writes: bool | None = None
@@ -3156,10 +2862,7 @@ class ConnectionPlugin:
     async def _autostart_after_scan(self, context: tuple[int, int]) -> None:
         """Connect once the search that runs already has ended, unless the user chose another
         connection meanwhile."""
-        while self._scanning:
-            await asyncio.sleep(0.1)
-        if context == self._discovery_context:
-            self.autostart()
+        return await self.controller.autostart_after_scan(context)
 
     def _render_startup_question(self) -> None:
         """The first start's question whether to connect at startup. Closed without an answer it
@@ -3210,134 +2913,8 @@ class ConnectionPlugin:
         *,
         connect_from: ConnectionState = ConnectionState.DISCONNECTED,
     ) -> None:
-        context = self._discovery_context
-        try:
-            self._usb_devices = await search_usb_interfaces(
-                lambda error: self._log.debug(
-                    "USB interface search failed", error=str(error)
-                )
-            )
-            for device in self._usb_devices:
-                self._log.debug(
-                    "USB interface found",
-                    name=usb_device_name(device),
-                    serial_number=device.serial_number,
-                )
-            if (
-                auto_connect
-                and self._discovery_context == context
-                and self._usb_target is not None
-            ):
-                # The last connection went through a USB interface: only that one is
-                # connected at startup, a gateway is not chosen in its place.
-                auto_connect = False
-                self._autostart_usb(self._usb_target)
-            addresses = scan_addresses()
-            self._gateways = await search_gateways(
-                3.0,
-                addresses,
-                lambda error: self._log.debug(
-                    "gateway search failed", error=str(error)
-                ),
-            )
-            self._log.info(
-                "gateway scan complete",
-                found=len(self._gateways),
-                addresses=",".join(addresses),
-            )
-            for g in self._gateways:
-                self._log.debug(
-                    "gateway found",
-                    name=g.name,
-                    ip=g.ip_addr,
-                    knx_address=str(g.individual_address or ""),
-                )
-            if not auto_connect or self._discovery_context != context:
-                return
-            if self._state != connect_from:
-                return
-            target = startup_gateway(self._gateways, self._preferred_gateway_ip)
-            if target is not None:
-                if not self.busmonitor_active:
-                    self._log.info(
-                        "auto-connecting gateway",
-                        name=target.name,
-                        ip=target.ip_addr,
-                        preferred=target.ip_addr == self._preferred_gateway_ip,
-                    )
-                    self.connect_to_gateway(target, startup=True)
-                return
-
-            self._tell(
-                self._log.warning,
-                "no gateways found on the network",
-                S.NO_INTERFACE_FOUND,
-            )
-            address = fallback_ip(
-                preferred_ip=self._preferred_gateway_ip,
-                controller_ip=self._controller_ip,
-            )
-            retry_from = ConnectionState.DISCONNECTED
-            if address and not self.busmonitor_active:
-                self._log.info(
-                    "no gateways discovered, trying configured IP",
-                    ip=without_credentials(address),
-                )
-                self._controller_ip = address
-                self.connect(startup=True)
-                retry_from = ConnectionState.ERROR
-            # On macOS the first search may only trigger the Local Network prompt.
-            # The fallback starts synchronously but can still fail during the delay.
-            if not self._autostart_retry_done:
-                self._autostart_retry_done = True
-                self._run_async(
-                    self._delayed_rescan(
-                        _AUTOSTART_RETRY_SECONDS, self._discovery_context, retry_from
-                    )
-                )
-        except Exception as e:
-            self._tell(
-                self._log.error,
-                "gateway scan failed",
-                S.SCAN_FAILED.format(error=str(e) or type(e).__name__),
-                error=f"{type(e).__name__}: {e}",
-            )
-        finally:
-            self._scanning = False
-
-    def _autostart_usb(self, target: UsbTarget) -> None:
-        """Connect the USB interface last used at startup, when it is plugged in."""
-        device = next((d for d in self._usb_devices if target.matches(d)), None)
-        if device is None:
-            self._tell(
-                self._log.warning,
-                "USB interface not plugged in",
-                S.USB_NOT_PLUGGED_IN.format(interface=target.label),
-                interface=target.label,
-            )
-            return
-        if self._state != ConnectionState.DISCONNECTED or self.busmonitor_active:
-            return
-        self._log.info("auto-connecting USB interface", interface=target.label)
-        self.connect_to_usb(device, startup=True)
-
-    async def _delayed_rescan(
-        self, delay: float, context: tuple[int, int], retry_from: ConnectionState
-    ) -> None:
-        """Retry an empty startup scan once, unless the user chose another connection."""
-        await asyncio.sleep(delay)
-        if (
-            context != self._discovery_context
-            or self._scanning
-            or self.busmonitor_active
-        ):
-            return
-        # A secure gateway waiting for the project's credentials also reports ERROR.
-        if self._state != retry_from or self._retry_on_credentials:
-            return
-        self._log.info("retrying gateway discovery after delay", delay=delay)
-        self._scanning = True
-        await self._scan_async(auto_connect=True, connect_from=retry_from)
+        """See :meth:`ConnectionController.scan_async`."""
+        return await self.controller.scan_async(auto_connect, connect_from=connect_from)
 
     def shutdown(self) -> None:
         # Its last telegrams, while the project and the connection are still open.
@@ -4207,7 +3784,7 @@ class ConnectionPlugin:
                 ),
                 set=self._set_usb_interface_key,
                 choices=lambda: [
-                    (target.key, _usb_target_label(target))
+                    (target.key, usb_target_label(target))
                     for target in self._usb_interface_targets()
                 ],
                 shown=lambda: self._usb_target is not None,
@@ -4344,7 +3921,8 @@ class ConnectionPlugin:
 
     @property
     def _connection_open(self) -> bool:
-        return not self._state.can_connect
+        """See :attr:`ConnectionController.connection_open`."""
+        return self.controller.connection_open
 
     @property
     def _can_reopen(self) -> bool:
@@ -4596,7 +4174,7 @@ class ConnectionPlugin:
             try:
                 kept.append(parse_protected_entry(item).text)
             except ValueError:
-                self._tell(
+                self.tell(
                     self._log.warning,
                     "protected group address left out",
                     S.PROTECTED_LEFT_OUT.format(entry=item),
@@ -4698,7 +4276,7 @@ class ConnectionPlugin:
         tcp_support = self._manual_tcp_support()
         manual_type = (
             self._connection_type
-            if self._connection_type in _TUNNEL_TYPES
+            if self._connection_type in TUNNEL_TYPES
             else ConnectionType.TUNNELING
         )
         if tcp_support is False and manual_type == ConnectionType.TUNNELING_TCP:
@@ -4732,43 +4310,13 @@ class ConnectionPlugin:
         """Whether the manually entered interface supports TCP tunnelling: True/False from a
         matching discovered gateway or a finished probe, None while unknown (not yet probed or the
         device did not answer)."""
-        endpoint = self._controller_ip.strip()
-        if not endpoint:
-            return None
-        host = split_endpoint(endpoint)[0]
-        for gateway in self._gateways:
-            if gateway.ip_addr == host:
-                return gateway.supports_tunnelling_tcp
-        return self._manual_tcp if endpoint == self._manual_probe_ip else None
+        return self.controller.manual_tcp_support()
 
     def _maybe_probe_manual(self, editing: bool) -> None:
         """Probe the manually entered interface's capabilities once it is settled (not mid-edit),
         so the TCP option can hide for a v1 device. Discovered gateways are authoritative and need
         no probe."""
-        endpoint = self._controller_ip.strip()
-        if editing or not endpoint or endpoint == self._manual_probe_ip:
-            return
-        host = split_endpoint(endpoint)[0]
-        if any(gateway.ip_addr == host for gateway in self._gateways):
-            return
-        self._manual_probe_ip = endpoint
-        self._manual_tcp = None
-        self._run_async(self._probe_manual_tcp(endpoint))
-
-    async def _probe_manual_tcp(self, endpoint: str) -> None:
-        host, port = split_endpoint(endpoint)
-        supported: bool | None = None
-        try:
-            description = await request_description(host, port)
-            supported = description.supports_tunnelling_tcp
-        except Exception as err:
-            self._log.debug(
-                "manual interface description unavailable",
-                endpoint=endpoint,
-                error=f"{type(err).__name__}: {err}",
-            )
-        if self._manual_probe_ip == endpoint:
-            self._manual_tcp = supported
+        return self.controller.maybe_probe_manual(editing)
 
     def _render_connected_transport(self) -> None:
         """While connected: a radio per connection type the interface offers, side by side, so
@@ -4794,22 +4342,12 @@ class ConnectionPlugin:
 
     def offered_transports(self) -> list[tuple[ConnectionType, str]]:
         """The connection types the connected gateway offers, with their labels."""
-        gateway = self._gateway_info
-        if gateway is None:
-            return []
-        transports: list[tuple[ConnectionType, str]] = []
-        if gateway.supports_tunnelling_tcp:
-            transports.append((ConnectionType.TUNNELING_TCP, S.CONN_TYPE_TCP_TUNNELING))
-        if gateway.supports_tunnelling:
-            transports.append((ConnectionType.TUNNELING, S.CONN_TYPE_TUNNELING))
-        if gateway.supports_routing:
-            transports.append((ConnectionType.ROUTING, S.CONN_TYPE_ROUTING))
-        return transports
+        return self.controller.offered_transports()
 
     @property
     def gateway_info(self) -> GatewayDescriptor | None:
         """The description of the gateway connected to, while connected over KNXnet/IP."""
-        return self._gateway_info
+        return self.controller.gateway_info
 
     def _render_gateway_option(self, gw: GatewayDescriptor) -> None:
         """A discovered gateway: its name, then below it a radio for each connection type it

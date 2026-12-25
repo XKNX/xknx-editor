@@ -1216,6 +1216,12 @@ msgstr "Соединение разорвано. Повторное подклю
 msgid "Access denied. Please sign in again."
 msgstr "Доступ запрещён. Войдите снова."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Браузер перестал показывать редактор. Перезагрузите страницу, если он не появится сам."
+
+msgid "Reload Page"
+msgstr "Перезагрузить страницу"
+
 msgid "Upload from This Computer…"
 msgstr "Загрузить с этого компьютера…"
 
@@ -1952,3 +1958,6 @@ msgstr "Не экспортировано в {path}: тем временем п�
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} не подтвердило, что светодиод программирования погас. Если выйти сейчас, он может остаться гореть, и устройство может принять следующий назначаемый индивидуальный адрес."
+
+msgid "Problems at the Last Exit"
+msgstr "Проблемы при последнем выходе"

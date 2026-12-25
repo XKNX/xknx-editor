@@ -3,9 +3,10 @@ or reused, the links, and what stands in the way. Nothing is changed."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -15,6 +16,7 @@ from xknxeditor.proj.core.function_detect import CENTRAL_MIN_CHANNELS, LinkedObj
 from xknxeditor.proj.core.function_preview import (
     ChosenObject,
     FunctionPreview,
+    FunctionRequest,
     KnownAddress,
     PlannedAddress,
     PlannedLink,
@@ -77,15 +79,21 @@ def _preview(
     free: tuple[int, ...] = (100, 101, 102),
     sizes: Mapping[int, str] | None = None,
     taken_names: Mapping[str, tuple[int, ...]] | None = None,
+    use: tuple[tuple[str, int], ...] = (),
 ) -> FunctionPreview:
     """The preview for the objects ``chosen`` (all of them without it)."""
     linked = {ga for obj in objects.values() for ga, _dpt, _sends in obj.links}
     wanted = dict.fromkeys(objects) if chosen is None else chosen
     return preview_function(
-        "FT-1",
-        "Lamp",
-        "Lamp State",
-        [ChosenObject(number, role) for number, role in wanted.items()],
+        FunctionRequest(
+            "FT-1",
+            "Lamp",
+            tuple(ChosenObject(number, role) for number, role in wanted.items()),
+            space_id=1,
+            group_range_id=1,
+            state_name="Lamp State",
+            addresses=use,
+        ),
         objects,
         addresses if addresses is not None else {ga: _known(ga) for ga in linked},
         free,
@@ -136,6 +144,11 @@ def test_new_addresses_for_an_actuator_and_a_push_button() -> None:
 
 def test_every_object_says_why_it_was_matched() -> None:
     preview = _preview({**_light(), 3: _button()})
+    assert [o.why for o in preview.objects] == [
+        "actuator_command",
+        "actuator_state",
+        "sends_command",
+    ]
     listens, tells, sends = (o.reason for o in preview.objects)
     assert "only listens" in listens and "1.001" in listens
     assert "can be read" in tells and "1.001" in tells
@@ -434,6 +447,26 @@ def test_two_devices_with_an_address_each() -> None:
     assert _codes(preview)["several_addresses"]
 
 
+def test_the_caller_chooses_among_addresses_that_fit() -> None:
+    preview = _preview({**_light(6, 7), 3: _button()}, use=((ON_OFF, 7),))
+    assert preview.addresses[0] == PlannedAddress(
+        ON_OFF, "reused", 7, 7, "GA 7", SWITCH, candidates=(6, 7)
+    )
+    assert preview.can_apply
+    # The push button that sends on the other one changes over: that is what was chosen.
+    preview = _preview({**_light(7), 3: _button(9)}, use=((ON_OFF, 7),))
+    assert preview.links[1] == PlannedLink(
+        3, ON_OFF, "add", is_sending=True, replaces_sending_group_address_id=9
+    )
+    assert _codes(preview)["sends_elsewhere"] is False
+    assert preview.can_apply
+    # One that does not fit (any more) is no choice.
+    preview = _preview({**_light(6, 7), 3: _button()}, use=((ON_OFF, 5),))
+    assert preview.addresses[0].origin == "open"
+    preview = _preview(_light(7), use=((INFO, 7),))
+    assert preview.addresses[1].origin == "new"
+
+
 def test_an_address_that_switches_the_lamp_is_not_that_of_its_state() -> None:
     """The LED of the push button goes out with all off."""
     objects = {
@@ -633,8 +666,11 @@ def test_what_cannot_be_previewed() -> None:
         _preview(objects, chosen={1: "DimmingValue"})
 
     def preview(function_type: str, name: str, *numbers: int) -> FunctionPreview:
-        chosen = [ChosenObject(number) for number in numbers]
-        return preview_function(function_type, name, "", chosen, objects, {}, ())
+        chosen = tuple(ChosenObject(number) for number in numbers)
+        request = FunctionRequest(
+            function_type, name, chosen, space_id=1, group_range_id=1
+        )
+        return preview_function(request, objects, {}, ())
 
     with pytest.raises(ValueError, match="more than once"):
         preview("FT-1", "Lamp", 1, 1)
@@ -702,19 +738,24 @@ class _Project:
         return [row.id for row in device.com_objects]
 
     def preview(
-        self, *numbers: int | ChosenObject, **changed: object
+        self,
+        *numbers: int | ChosenObject,
+        read_facts: Callable[[int], dict[int, GroupObjectFacts]] | None = None,
+        read_channels: Callable[[int], dict[int, str]] | None = None,
+        **changed: Any,
     ) -> FunctionPreview:
-        args: dict[str, object] = {
-            "space_id": self.room,
-            "group_range_id": self.range_id,
-            "name": "Lamp",
-            **changed,
-        }
-        chosen = [
+        chosen = tuple(
             n if isinstance(n, ChosenObject) else ChosenObject(n)
             for n in numbers or self.objects
-        ]
-        return self.svc.preview_function(self.pid, 0, "FT-1", chosen, **args)  # pyright: ignore[reportArgumentType]
+        )
+        request = FunctionRequest("FT-1", "Lamp", chosen, self.room, self.range_id)
+        return self.svc.preview_function(
+            self.pid,
+            0,
+            replace(request, **changed),
+            read_facts=read_facts,
+            read_channels=read_channels,
+        )
 
 
 @pytest.fixture
@@ -733,9 +774,8 @@ def test_new_addresses_are_the_first_free_ones_of_the_group(project: _Project) -
         ("new", "1/2/1", "Lamp"),
         ("new", "1/2/3", "Lamp Status"),
     ]
-    assert (preview.space_id, preview.space_name) == (project.room, "Kitchen")
-    assert (preview.function_type, preview.name) == ("FT-1", "Lamp")
-    assert preview.group_range_id == project.range_id
+    assert preview.space_name == "Kitchen"
+    assert (preview.request.space_id, preview.request.name) == (project.room, "Lamp")
     assert preview.can_apply
     assert _texts(project.preview(state_name="Lamp On?"))[1][2] == "Lamp On?"
 

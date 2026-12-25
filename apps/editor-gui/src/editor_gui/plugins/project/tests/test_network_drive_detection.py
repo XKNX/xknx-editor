@@ -9,8 +9,8 @@ from typing import cast
 
 import pytest
 
-from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import project_file
 
 # The kernel writes a space, tab, line feed and backslash in a path as an octal escape.
 MOUNTINFO = r"""22 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw
@@ -64,7 +64,7 @@ def test_linux_network_drive(
         assert file == "/proc/self/mountinfo"
         return io.StringIO(MOUNTINFO)
 
-    monkeypatch.setattr(service_mod, "open", open_mountinfo, raising=False)
+    monkeypatch.setattr(project_file, "open", open_mountinfo, raising=False)
     assert ProjectService._is_network_fs_linux(_posix(path)) is network
 
 

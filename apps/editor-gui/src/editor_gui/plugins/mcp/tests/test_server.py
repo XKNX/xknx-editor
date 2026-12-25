@@ -50,37 +50,12 @@ from xknxeditor.namespaces.intermediate.application_program_static_t_extension i
     ApplicationProgramStaticExtension,
 )
 
-if TYPE_CHECKING:
-    from editor_gui.plugins.connection.plugin import ConnectionState
-
 T = TypeVar("T")
 
 _FIXTURE = (
     Path(__file__).parents[7]
     / "packages/prod/tests/fixtures/gira_2gang_button_interface.knxprod"
 )
-
-
-class _StubConnectionPlugin:
-    """Stand-in for ConnectionPlugin so connection tools register without a real bus."""
-
-    @property
-    def state(self) -> ConnectionState:
-        from editor_gui.plugins.connection.plugin import ConnectionState
-
-        return ConnectionState.DISCONNECTED
-
-    connected = False
-    controller_ip = "127.0.0.1"
-    multicast_group = "224.0.23.12"
-    is_routing = False
-    gateways: tuple[Any, ...] = ()
-    configured_connections: tuple[Any, ...] = ()
-    gateway_info = None
-    connection_type = "tunneling"
-    usb_target = None
-    usb_info = None
-    usb_devices: tuple[Any, ...] = ()
 
 
 if TYPE_CHECKING:
@@ -111,6 +86,7 @@ def _build_ctx(tmp_path: Path) -> McpContext:
     monitor.set_logger(Logger(log, "monitor"))
     keyring = KeyringService()
     keyring.set_logger(Logger(log, "keyring"))
+    connection.keyring = project.keyring = keyring
 
     api = PluginAPI(
         api_version=API_VERSION,
@@ -126,11 +102,18 @@ def _build_ctx(tmp_path: Path) -> McpContext:
     return McpContext(
         api=api,
         run_on_ui=run_on_ui,
-        connection_plugin=_StubConnectionPlugin(),  # type: ignore[arg-type]
+        connection_plugin=None,
         monitor=monitor,
         keyring=keyring,
         log=Logger(log, "mcp"),
     )
+
+
+def test_connection_uses_the_mcp_keyring(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    key = bytes(range(16))
+    with patch.object(ctx.keyring, "backbone_key", return_value=key):
+        assert ctx.api.connection.secure_backbone() == (key, 2000)
 
 
 def _build(tmp_path: Path) -> tuple[Any, ProjectService]:
@@ -151,7 +134,10 @@ async def _schemas(client: Client) -> dict[str, Any]:
 
 
 async def _headless_server() -> None:
+    from xknx.io.gateway_scanner import GatewayDescriptor
+
     from editor_gui.log_file import set_session_log
+    from editor_gui.plugins.connection import controller
     from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 
     # This process loads no conftest, which keeps the other tests out of the user's log folder.
@@ -164,6 +150,23 @@ async def _headless_server() -> None:
         Path("tools.json").write_text(
             json.dumps(await _schemas(client)), encoding="utf-8"
         )
+        assert (await _data(client, "connection_status"))["state"] == "disconnected"
+        assert (await _data(client, "connection_list_configured"))["connections"] == []
+        ip = "192.0.2.10"
+        await _data(client, "connection_configure", controller_ip=ip)
+        assert (await _data(client, "connection_status"))["controller_ip"] == ip
+        assert (await _data(client, "status"))["connection"]["controller_ip"] == ip
+        await _data(client, "connection_add_configured", host=ip)
+        configured = await _data(client, "connection_list_configured")
+        assert configured["connections"][0]["host"] == ip
+        gateway = GatewayDescriptor(ip, 3671, name="Test gateway")
+        with (
+            patch.object(controller, "search_usb_interfaces", return_value=[]),
+            patch.object(controller, "scan_addresses", return_value=[]),
+            patch.object(controller, "search_gateways", return_value=[gateway]),
+        ):
+            scan = await _data(client, "connection_scan")
+        assert scan["complete"] and scan["gateways"][0]["ip"] == ip
         found = await _data(client, "settings_get", query="general lang")
         assert found["pages"][0]["settings"][0]["value"] == "en"
         path = str(Path.cwd() / "p.xknx")
@@ -1383,7 +1386,8 @@ async def test_an_untitled_project_is_told_apart(
     """A client can tell that the user has not chosen a file yet; leaving the project asks nothing,
     so no call waits for an answer, and its file stays."""
     monkeypatch.setattr(
-        "editor_gui.plugins.project.service.config_dir", lambda: tmp_path / "data"
+        "editor_gui.plugins.project.service_mixins.project_file.config_dir",
+        lambda: tmp_path / "data",
     )
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:

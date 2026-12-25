@@ -10,8 +10,8 @@ from types import SimpleNamespace
 import pytest
 
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.project import service as project_service
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import project_file
 from xknxeditor.prod.errors import ImportCancelled
 
 _GA_EXPORT = """<?xml version="1.0" encoding="utf-8" standalone="yes"?>
@@ -53,7 +53,7 @@ def test_group_address_import(
     dest = tmp_path / "out" / "ga.xknx"
     dest.parent.mkdir()
     cancel = threading.Event()
-    build = project_service._import_ga_export  # pyright: ignore[reportPrivateUsage]
+    build = project_file._import_ga_export  # pyright: ignore[reportPrivateUsage]
 
     def build_then_cancel(*args: object, **kwargs: object) -> object:
         made = build(*args, **kwargs)  # pyright: ignore[reportArgumentType]
@@ -61,7 +61,7 @@ def test_group_address_import(
         return made
 
     # Cancelled while building: no project, no temp file, committing never announced.
-    monkeypatch.setattr(project_service, "_import_ga_export", build_then_cancel)
+    monkeypatch.setattr(project_file, "_import_ga_export", build_then_cancel)
     with pytest.raises(ImportCancelled):
         service.import_ga_export(
             source, dest, cancel=cancel, committing=lambda: pytest.fail("committed")

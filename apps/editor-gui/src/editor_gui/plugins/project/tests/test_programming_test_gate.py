@@ -229,13 +229,13 @@ def test_a_new_device_concerns_only_powerline_devices(
     pair: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """It can be a repeater, which the powerline devices of its domain are told of."""
-    from editor_gui.plugins.project import service
+    from editor_gui.plugins.project.service_mixins import undo_paste
 
     proj, first, _second = pair
     app = proj.find_device_by_node_id(first).app
     assert proj.add_device("P-1", "HP-1", "New", app, address=9) is not None
     assert proj.test_programming_refusal(first) is None
-    monkeypatch.setattr(service, "is_powerline", lambda _device: True)
+    monkeypatch.setattr(undo_paste, "is_powerline", lambda _device: True)
     assert proj.test_programming_refusal(first) == S.PREFLIGHT_EDIT_NOT_LISTED
 
 

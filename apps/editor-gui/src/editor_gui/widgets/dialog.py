@@ -33,6 +33,8 @@ QUESTION_WIDTH = 480.0
 # The frame in which Escape last dismissed a dialog, and Enter last accepted one.
 _escape_frame = [-1]
 _enter_frame = [-1]
+# The last frame in which each dialog (by title) had a list, menu or dialog open above it.
+_covered_frames: dict[str, int] = {}
 # Off by more than this (pixels) from where it was placed, a dialog was moved by the user.
 _MOVED_TOLERANCE = 1.5
 # Room a dialog leaves to each edge of a screen it does not fit on, at 100 % scaling.
@@ -305,6 +307,7 @@ def _forget(title: str) -> None:
     _button_rows.pop(title, None)
     _closable.discard(title)
     _closed.discard(title)
+    _covered_frames.pop(title, None)
 
 
 def _title_close_button(title: str) -> None:
@@ -340,6 +343,9 @@ def end_dialog() -> None:
     closed = len(context.open_popup_stack) < len(context.begin_popup_stack)
     if nested_content is not None and not closed:
         nested_content()
+    if len(context.open_popup_stack) > len(context.begin_popup_stack):
+        title = internal.get_current_window().root_window.name
+        _covered_frames[title] = imgui.get_frame_count()
     imgui.end_popup()
 
 
@@ -522,6 +528,10 @@ def dialog_buttons(
     clicked: int | None = None
     # A key pressed in the frame the dialog appears in was for the one before it.
     appearing = internal.get_current_window().root_window.appearing
+    # Nor is one that ended a drop-down list opened in it: Enter picks an entry, Escape closes the
+    # list, and either gives the focus back to the dialog in the same frame.
+    if _covered_frames.get(title, -1) == imgui.get_frame_count() - 1:
+        appearing = True
     # The title bar's close button dismisses the dialog too, while its dismiss button can.
     if enabled is None or enabled[dismiss]:
         _closable.add(title)

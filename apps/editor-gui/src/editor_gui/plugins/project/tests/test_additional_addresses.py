@@ -17,9 +17,9 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import (
     ProjectService,
-    _history_label,
     additional_address_error_text,
 )
+from editor_gui.plugins.project.service_mixins.history_labels import _history_label
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_tools_project_switch import (
     _frame,

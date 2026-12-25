@@ -1212,6 +1212,12 @@ msgstr "Yhteys katkesi. Yhdistetään uudelleen…"
 msgid "Access denied. Please sign in again."
 msgstr "Pääsy estetty. Kirjaudu uudelleen."
 
+msgid "The browser stopped showing the editor. Load the page again if it does not come back by itself."
+msgstr "Selain lakkasi näyttämästä editoria. Lataa sivu uudelleen, jos editori ei palaa itsestään."
+
+msgid "Reload Page"
+msgstr "Lataa sivu uudelleen"
+
 msgid "Upload from This Computer…"
 msgstr "Lähetä tästä tietokoneesta…"
 
@@ -1929,3 +1935,6 @@ msgstr "Ei viety kohteeseen {path}: projekti suljettiin tai toinen avattiin sill
 
 msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
 msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos lopetat nyt, se voi jäädä palamaan ja laite voi ottaa seuraavan annettavan yksilöllisen osoitteen."
+
+msgid "Problems at the Last Exit"
+msgstr "Ongelmia edellisessä lopetuksessa"

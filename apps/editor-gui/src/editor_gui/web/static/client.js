@@ -26,6 +26,8 @@
     WEB_CHOOSE_FILE: "Choose File…", BTN_CLOSE: "Close",
     WEB_CUT: "Cut", WEB_COPY: "Copy", WEB_PASTE: "Paste", WEB_SELECT_ALL: "Select All",
     WEB_PASTE_HINT: "Long-press in the field below and choose Paste.",
+    WEB_DRAWING_LOST: "The browser stopped showing the editor. Load the page again if it does not come back by itself.",
+    WEB_RELOAD: "Reload Page",
   };
 
   // preserveDrawingBuffer: the canvas keeps the last frame until the browser composites it; a frame
@@ -35,6 +37,61 @@
   if (!gl) {
     status.textContent = "This browser does not support WebGL 2.";
     return;
+  }
+
+  // The browser may take the drawing context away (little memory, a driver reset) and give it back
+  // later, empty. The page then says so and is loaded again: a new page gets every texture anew.
+  const lost = document.getElementById("lost");
+  // After this many reloads within this time only a click reloads the page: a device that loses the
+  // context again and again would never stop.
+  const MAX_RELOADS = 3;
+  const RELOAD_MS = 10 * 60 * 1000;
+  const RELOADS_KEY = "xknx-reloads";
+  let uploads = 0;  // files being sent; a reload would break them off
+
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();  // else the browser does not give it back
+    lost.querySelector("span").textContent = T.WEB_DRAWING_LOST;
+    lost.querySelector("button").textContent = T.WEB_RELOAD;
+    lost.hidden = false;
+  });
+  canvas.addEventListener("webglcontextrestored", async () => {
+    if (!mayReload()) return;
+    // Without the server the browser would show its own error page, which does not come back.
+    while (uploads > 0 || !(await serverAnswers())) await pause(1000);
+    location.reload();
+  });
+  lost.querySelector("button").addEventListener("click", () => {
+    try {
+      sessionStorage.removeItem(RELOADS_KEY);
+    } catch (e) { /* no storage */ }
+    location.reload();
+  });
+
+  function mayReload() {
+    try {
+      const recent = JSON.parse(sessionStorage.getItem(RELOADS_KEY) || "[]")
+        .filter((at) => Date.now() - at < RELOAD_MS);
+      if (recent.length >= MAX_RELOADS) return false;
+      sessionStorage.setItem(RELOADS_KEY, JSON.stringify([...recent, Date.now()]));
+      return true;
+    } catch (e) {
+      return false;  // no storage: nothing would count the reloads
+    }
+  }
+
+  function pause(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // Whether a plain request reaches the server. A proxy in front answers 502–504 while it is down.
+  async function serverAnswers() {
+    try {
+      const response = await fetch(new URL("favicon.png", location.href), { method: "HEAD", cache: "no-store" });
+      return response.status < 502 || response.status > 504;
+    } catch {
+      return false;  // not reachable yet
+    }
   }
 
   // ---- WebGL setup ---------------------------------------------------------------------------
@@ -351,25 +408,29 @@
 
   // Firefox delays each new WebSocket to a server that refused earlier ones, longer with every
   // refusal (up to a minute, kept across page reloads), so a socket opens only once a plain
-  // request has reached the server again. A proxy in front answers 502–504 while it is down.
+  // request has reached the server again.
   async function reconnect() {
-    for (;;) {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      try {
-        const response = await fetch(new URL("favicon.png", location.href), { method: "HEAD", cache: "no-store" });
-        if (response.status < 502 || response.status > 504) break;
-      } catch {
-        // not reachable yet
-      }
-    }
+    do await pause(1000); while (!(await serverAnswers()));
     connect();
   }
 
   let lastMods = "";
 
+  // While nothing is drawn (see "webglcontextlost"), no input goes to the app: the user would act
+  // on what is not shown. What is held down is released first.
+  let blind = false;
+  canvas.addEventListener("webglcontextlost", () => {
+    endFinger("cancel");
+    heldKeys.clear();
+    send({ t: "mods", c: false, s: false, a: false, m: false });
+    send({ t: "focus", f: false });  // the app releases every key and button
+    blind = true;
+  });
+
   function send(event, always = false) {
     // A watching browser sends nothing but a request to take over.
     if (!controlling && !always) return;
+    if (blind && event.t !== "upload") return;
     // Modifier states go out only when they change.
     if (event.t === "mods") {
       const state = `${event.c}${event.s}${event.a}${event.m}`;
@@ -413,7 +474,7 @@
 
   function setZoom(z) {
     z = clampZoom(Math.round(z * 100) / 100);
-    if (z === zoom) return;
+    if (z === zoom || blind) return;
     zoom = z;
     try {
       localStorage.setItem("xknx-zoom", String(z));
@@ -612,6 +673,15 @@
   chooser.querySelector("button.close").addEventListener("click", () => { hideChooser(); keys.focus({ preventScroll: true }); });
 
   async function upload(files, target) {
+    uploads += 1;
+    try {
+      await sendFiles(files, target);
+    } finally {
+      uploads -= 1;
+    }
+  }
+
+  async function sendFiles(files, target) {
     const stored = [];
     for (const file of target.multi ? files : files.slice(0, 1)) {
       send({ t: "upload", id: target.id, state: "start", name: file.name });
@@ -639,7 +709,7 @@
   window.addEventListener("drop", (e) => {
     e.preventDefault();
     document.body.classList.remove("dragging");
-    if (controlling && uploadTarget && e.dataTransfer.files.length) upload([...e.dataTransfer.files], uploadTarget);
+    if (controlling && !blind && uploadTarget && e.dataTransfer.files.length) upload([...e.dataTransfer.files], uploadTarget);
   });
 
   // ---- input ---------------------------------------------------------------------------------

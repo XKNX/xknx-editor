@@ -21,6 +21,7 @@ class _Connected:
     """A connection to a gateway that offers TCP and UDP tunnelling."""
 
     def __init__(self) -> None:
+        self.controller = self
         self.state = ConnectionState.CONNECTED
         self.connected = True
         self.controller_ip = "192.168.1.10"
