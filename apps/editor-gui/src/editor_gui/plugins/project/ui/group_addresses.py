@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui import file_dialogs
 from editor_gui.color import themed
@@ -208,6 +209,35 @@ def used_addresses(tree: "list[GroupRangeInfo]") -> set[int]:
     return used
 
 
+def _paths_to(
+    tree: "list[GroupRangeInfo]", elements: set[tuple[str, int]]
+) -> dict[tuple[str, int], tuple[int, ...]]:
+    """The ids of the groups, from the top, that each of ``elements`` (kind and id) is in; one
+    that is not in the tree is left out."""
+    paths: dict[tuple[str, int], tuple[int, ...]] = {}
+
+    def walk(nodes: "list[GroupRangeInfo]", above: tuple[int, ...]) -> None:
+        for node in nodes:
+            if ("group_range", node.id) in elements:
+                paths["group_range", node.id] = above
+            here = (*above, node.id)
+            for ga in node.group_addresses:
+                if ("group_address", ga.id) in elements:
+                    paths["group_address", ga.id] = here
+            walk(node.children, here)
+
+    walk(tree, ())
+    return paths
+
+
+def _scroll_into_view() -> None:
+    """Scroll to the row drawn last, unless all of it is in view already."""
+    clip = internal.get_current_window().clip_rect
+    low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+    if low.y < clip.min.y or high.y > clip.max.y:
+        imgui.set_scroll_here_y()
+
+
 def add_group_addresses(
     request: AddRequest,
     group_of: "Callable[[AddRow], GroupRangeInfo | None]",
@@ -268,10 +298,11 @@ class GroupAddressesPanel:
         get_range_tree: "Callable[[], list[GroupRangeInfo]]",
         get_assignments_for_ga: "Callable[[int], list[Assignment]]",
         get_devices: "Callable[[], list[Device]]",
-        on_create_ga_in: Callable[[int, int, str], object],
+        on_create_ga_in: Callable[[int, int, str], int | None],
         on_remove_ga: Callable[[int], None],
         take_requested_ga: Callable[[], int | None] | None = None,
-        on_create_range: Callable[[int | None, str, int | None], object] | None = None,
+        on_create_range: Callable[[int | None, str, int | None], int | None]
+        | None = None,
         on_remove_range: Callable[[int], None] | None = None,
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
         on_select_device_id: Callable[[int], None] | None = None,
@@ -287,7 +318,7 @@ class GroupAddressesPanel:
         notify: Callable[[str], None] = lambda _text: None,
         one_undo_step: UndoStep = no_undo_step,
         paste_dialog: PasteSpecialDialog | None = None,
-        on_create_free_range: Callable[[int | None, str, int, int], object]
+        on_create_free_range: Callable[[int | None, str, int, int], int | None]
         | None = None,
         read_gap: float = 0.1,
         clock: Callable[[], float] = time.monotonic,
@@ -397,6 +428,11 @@ class GroupAddressesPanel:
         # When set (from an external navigation request), the tree force-opens the ancestor folders
         # of this GA and scrolls to it for one frame, then clears it.
         self._reveal_ga_id: int | None = None
+        # What was added last, as (kind, id): the tree shows it once it holds it, opening the
+        # groups above (``_open_ranges``, for one frame) and scrolling to the first.
+        self._added: list[tuple[str, int]] = []
+        self._open_ranges: frozenset[int] = frozenset()
+        self._scroll_to: tuple[str, int] | None = None
         # The name and comment of the selected group address, and which one that is.
         self._selected_ga_named: int | None = None
         self._selected_ga_text: str = ""
@@ -451,6 +487,7 @@ class GroupAddressesPanel:
         self._selected_ga_text = ""
         self._selected_ga_comment = ""
         self._reveal_ga_id = None
+        self._added = []
         self._shortcut_row = None
         # Cached by the revision, which starts again in every project.
         self._hover_key = None
@@ -475,6 +512,8 @@ class GroupAddressesPanel:
                 self._selected_range_id = None
                 self._reveal_ga_id = requested
                 self._on_select_element("group_address", requested)
+
+        self._show_added(tree, real)
 
         if imgui.begin_popup_context_window("##ga_context"):
             self._render_create_menu_items()
@@ -771,10 +810,12 @@ class GroupAddressesPanel:
         label = f"{shown}##gr{node.id}"
         if self._filtering:
             imgui.set_next_item_open(True, imgui.Cond_.always)
-        elif self._reveal_ga_id is not None and self._range_contains_ga(
-            node, self._reveal_ga_id
+        elif node.id in self._open_ranges or (
+            self._reveal_ga_id is not None
+            and self._range_contains_ga(node, self._reveal_ga_id)
         ):
-            # Force-open the folders on the path to a GA we were asked to reveal.
+            # Force-open the folders on the path to a GA we were asked to reveal, and to what
+            # was added.
             imgui.set_next_item_open(True, imgui.Cond_.always)
         # Collapsed by default; a filter still force-opens matching ranges (above). A click selects
         # the range, the arrow and a double click open it.
@@ -797,6 +838,8 @@ class GroupAddressesPanel:
                 on_rename=lambda: self._on_select_element("group_range", node.id),
             )
         open_node = tree_node(label, flags)
+        if self._scroll_to == ("group_range", node.id):
+            _scroll_into_view()
         if row_chosen():
             self._selected_range_id = node.id
             if self._selection.lead is not None:
@@ -921,6 +964,8 @@ class GroupAddressesPanel:
         lead = self._selection.lead
         # Drawn wherever they are.
         always = {lead, self._reveal_ga_id}
+        if self._scroll_to is not None and self._scroll_to[0] == "group_address":
+            always.add(self._scroll_to[1])
         if dragged_ids("group_address"):
             always.add(self._held_ga_id)
         marked: frozenset[int] = frozenset()
@@ -977,6 +1022,8 @@ class GroupAddressesPanel:
                 self._name_selected(ga)
             if ga.id == self._reveal_ga_id:
                 imgui.set_scroll_here_y()
+            elif self._scroll_to == ("group_address", ga.id):
+                _scroll_into_view()
             # Context menu while the selectable is still the last item, so it binds to the row.
             self._render_ga_context_menu(ga, node)
             if self._on_move_ga is not None and (
@@ -1110,6 +1157,36 @@ class GroupAddressesPanel:
         if any(ga.id == ga_id for ga in node.group_addresses):
             return True
         return any(self._range_contains_ga(child, ga_id) for child in node.children)
+
+    def _show_added(self, tree: "list[GroupRangeInfo]", real: bool) -> None:
+        """Have the tree show what was added last: the groups above it open and the first of it
+        in view. A filter that would hide that one is taken off."""
+        self._open_ranges = frozenset()
+        self._scroll_to = None
+        if not self._added or not real:
+            # While another thread holds the project, the tree does not have it yet.
+            return
+        paths = _paths_to(tree, set(self._added))
+        # What is not there was undone or deleted meanwhile.
+        added = [element for element in self._added if element in paths]
+        self._added = []
+        if not added:
+            return
+        self._open_ranges = frozenset(ident for each in added for ident in paths[each])
+        self._scroll_to = added[0]
+        if added[0][0] == "group_range":
+            # Without a group address yet, it has none without a link.
+            self._only_without_link = False
+        self._update_matches(tree, search_words(self._filter_text))
+        if self._filtering and not self._matched(added[0], paths[added[0]]):
+            self._filter_text = ""
+
+    def _matched(self, element: tuple[str, int], path: tuple[int, ...]) -> bool:
+        """Whether the filter shows ``element``, which is in the groups ``path``."""
+        kind, ident = element
+        if kind == "group_range":
+            return ident in self._matches
+        return any(ga.id == ident for ga in self._matches.get(path[-1], ()))
 
     def _name_path(
         self, *, ga_id: int | None = None, range_id: int | None = None
@@ -1491,7 +1568,10 @@ class GroupAddressesPanel:
             if number is None:
                 return S.ADD_LIMIT_REACHED
             created = create(parent, row.name.strip() or default, number)
-            return None if created is not None else S.ADD_LIMIT_REACHED
+            if created is None:
+                return S.ADD_LIMIT_REACHED
+            self._added.append(("group_range", created))
+            return None
 
         add_rows(
             request,
@@ -1503,6 +1583,12 @@ class GroupAddressesPanel:
             self._one_undo_step,
             self._notify,
         )
+
+    def _create_ga_in(self, range_id: int, address: int, name: str) -> None:
+        """Create a group address the tree then shows."""
+        created = self._on_create_ga_in(range_id, address, name)
+        if created is not None:
+            self._added.append(("group_address", created))
 
     def _start_add_group_addresses(self, node: "GroupRangeInfo") -> None:
         """ "Add Group Addresses" to a middle group (a main group in two-level style): "Start
@@ -1525,7 +1611,7 @@ class GroupAddressesPanel:
                 lambda _row: group,
                 self._get_range_tree(),
                 style,
-                self._on_create_ga_in,
+                self._create_ga_in,
                 target,
                 self._one_undo_step,
                 self._notify,
@@ -1588,7 +1674,7 @@ class GroupAddressesPanel:
                 ),
                 now,
                 style,
-                self._on_create_ga_in,
+                self._create_ga_in,
                 target,
                 self._one_undo_step,
                 self._notify,
@@ -1654,7 +1740,7 @@ class GroupAddressesPanel:
                     return S.ADD_LIMIT_REACHED
                 end = start + row.capacity - 1
                 try:
-                    create(
+                    created = create(
                         parent_id,
                         row.name.strip() or S.GA_DEFAULT_GROUP_RANGE,
                         start,
@@ -1662,6 +1748,8 @@ class GroupAddressesPanel:
                     )
                 except ValueError as error:
                     return str(error)
+                if created is not None:
+                    self._added.append(("group_range", created))
                 taken.append((start, end))
                 return None
 
