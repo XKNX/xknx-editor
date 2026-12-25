@@ -116,6 +116,7 @@ with patch("editor_gui.runtime.load_master", side_effect=OSError):
 assert app._master_loader is not None
 assert app._master_info is None
 assert app._connection_service.keyring is app._keyring_plugin.service
+assert app._project_service.keyring is app._keyring_plugin.service
 assert app._plugin_api.notify == app._flash_toast
 assert app._plugin_api.warn == app._warn_toast
 
