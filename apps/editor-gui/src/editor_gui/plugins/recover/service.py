@@ -42,7 +42,9 @@ from editor_gui.programming import (
     classify_preflight,
     preflight_verdict,
 )
+from xknxeditor.proj.core.event_store import history_from, history_origin
 from xknxeditor.proj.core.medium import MediumError
+from xknxeditor.proj.models import HistoryOrigin
 from xknxeditor.recover import (
     AppId,
     RecoveryEffort,
@@ -140,6 +142,8 @@ class RecoverEntry:
     # The project session ``applied`` and ``device_id`` belong to: in another project, that id
     # is another device's.
     session: int | None = None
+    # The operation that produced the result, for a later automatic add or replacement.
+    origin: HistoryOrigin = "user"
 
     @property
     def recoverable(self) -> bool:
@@ -217,7 +221,9 @@ def _less_complete(recovered: RecoveredDevice, earlier: RecoveredDevice) -> bool
     )
 
 
-def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
+def _take_result(
+    entry: RecoverEntry, recovered: RecoveredDevice, origin: HistoryOrigin = "user"
+) -> None:
     """Give ``entry`` what was read off its device. An earlier result is not replaced
     by a less complete one."""
     from editor_gui.plugins.recover.strings import S
@@ -226,6 +232,7 @@ def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
     if earlier is not None and _less_complete(recovered, earlier):
         entry.kept_reason = S.KEPT_COMPLETE
         return
+    entry.origin = origin
     entry.recovered = recovered
     entry.state = _recovered_state(recovered)
     entry.error = None
@@ -366,6 +373,7 @@ class RecoverService:
         # How many values the search for the settings a device keeps no copy of tries.
         self.effort = RecoveryEffort.MEDIUM
         # A search again in what was read (no bus), run on a worker thread.
+        self._search_origin: HistoryOrigin = "user"
         self._search: Future[list[tuple[RecoverEntry, RecoveredDevice]]] | None = None
         # The product chosen for the device that search is for: taken with its result.
         self._chosen: CatalogCandidate | None = None
@@ -709,12 +717,16 @@ class RecoverService:
         self.recover_total = len(targets)
         self.recover_current = ""
         self.phase = "recovering"
-        self._pending = self._api.connection.run_async(self._recover(targets))
+        self._pending = self._api.connection.run_async(
+            self._recover(targets, history_origin.get())
+        )
         if self._pending is None:
             self.phase = "scanned"
             self._api.connection.end_operation()
 
-    async def _recover(self, targets: list[RecoverEntry]) -> list[RecoverEntry]:
+    async def _recover(
+        self, targets: list[RecoverEntry], origin: HistoryOrigin = "user"
+    ) -> list[RecoverEntry]:
         from editor_gui.plugins.recover.strings import S
 
         xknx = self._api.connection.xknx
@@ -749,7 +761,9 @@ class RecoverService:
                     master=self._api.connection.master,
                     factory_image=self._factory_image(entry.hardware2program_ref_id),
                 )
-                _take_result(entry, replace(recovered, observed_app_id=entry.app_id))
+                _take_result(
+                    entry, replace(recovered, observed_app_id=entry.app_id), origin
+                )
                 if self._log is not None:
                     self._log.info(
                         "device recovered",
@@ -1000,6 +1014,7 @@ class RecoverService:
         code_page = self._api.project.project_code_page()
         master = self._api.connection.master
         future: Future[list[tuple[RecoverEntry, RecoveredDevice]]] = Future()
+        self._search_origin = history_origin.get()
         self._search = future
 
         def run() -> None:
@@ -1071,6 +1086,7 @@ class RecoverService:
                     differing_bytes=recovered.parameters.differing_bytes,
                     differing_objects=recovered.parameters.differing_objects,
                 )
+            entry.origin = self._search_origin
             self._searched.append(entry)
 
     def _replace_searched(self) -> None:
@@ -1093,7 +1109,8 @@ class RecoverService:
             elif self._holds_loaded_key(entry.device_id):
                 entry.error = S.NOT_REPLACED_LOADED_KEY
             else:
-                self._add_recovered(entry, replace=entry.device_id)
+                with history_from(entry.origin):
+                    self._add_recovered(entry, replace=entry.device_id)
                 continue
             # The new result is not in the project: it can be added when asked for, but is not
             # added by itself next to what the user made of the device.
@@ -1248,6 +1265,7 @@ class RecoverService:
                 mask_version=device.mask_version,
                 app_id=device.observed_app_id or _app_id(device.application_id),
                 recovered=device,
+                origin=history_origin.get(),
             )
             self._identify_catalog(entry, application_id=device.application_id)
             if entry.application is not None:
@@ -1601,7 +1619,8 @@ class RecoverService:
                 continue
             entry.auto_tried = True
             if entry.selected:
-                self._add_recovered(entry)
+                with history_from(entry.origin):
+                    self._add_recovered(entry)
 
     def is_applied(self, entry: RecoverEntry) -> bool:
         """Whether ``entry`` was added to the project open now, or found in it."""

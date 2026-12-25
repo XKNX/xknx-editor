@@ -24,6 +24,7 @@ from editor_gui.plugins.mcp.tools.connection import (
     not_started,
     preflight_not_compared,
 )
+from xknxeditor.proj.core.event_store import history_from
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -255,6 +256,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def run_operation(what: str, begin: Any, timeout: float) -> dict[str, Any]:
         recover = service()
 
+        @history_from("mcp")
         def _start() -> str | None:
             if not recover.connected():
                 return "no"
@@ -382,7 +384,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         a product of another application_id (scan again). Returns recover_status; no bus or
         project edit."""
         recover = service()
-        ctx.run_on_ui(lambda: recover.choose_candidate(device_address, candidate_index))
+
+        @history_from("mcp")
+        def _choose() -> None:
+            recover.choose_candidate(device_address, candidate_index)
+
+        ctx.run_on_ui(_choose)
         # A search that has ended already still has its result to be taken.
         if recover.phase == "searching":
             wait(timeout)
@@ -525,6 +532,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         returns the state as recover_status does."""
         recover = service()
 
+        @history_from("mcp")
         def _start() -> str | None:
             if recover.busy:
                 return "busy"

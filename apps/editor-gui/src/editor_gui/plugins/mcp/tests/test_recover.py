@@ -263,10 +263,12 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         assert replaced["added"] == 1 and replaced["path"].endswith("p.xknx")
 
 
-@pytest.mark.parametrize("loaded_key", [False, True])
+@pytest.mark.parametrize(
+    ("loaded_key", "origin"), [(False, "mcp"), (False, "user"), (True, "mcp")]
+)
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_an_incomplete_device_is_searched_again(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, loaded_key: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, loaded_key: bool, origin: str
 ) -> None:
     mcp, service = _server(tmp_path)
     async with Client(mcp) as client:
@@ -332,7 +334,19 @@ async def test_an_incomplete_device_is_searched_again(
 
         monkeypatch.setattr("editor_gui.plugins.recover.service.search_again", search)
         await _data(client, "recover_set_search_effort", effort="medium")
-        result = await _data(client, "recover_search_again", timeout=30.0)
+        if origin == "mcp":
+            # The editor can take the result on a frame outside the waiting tool call.
+            from contextvars import Context
+
+            poll = service.poll
+            monkeypatch.setattr(service, "poll", lambda: Context().run(poll))
+            result = await _data(client, "recover_search_again", timeout=30.0)
+        else:
+            service.start_search_again()
+            assert service._search is not None
+            service._search.result(timeout=30)
+            service.poll()
+            result = await _data(client, "recover_status")
         assert result["phase"] == "recovered"
         again = result["entries"][0]
         assert again["status"] == "recovered"
@@ -345,6 +359,7 @@ async def test_an_incomplete_device_is_searched_again(
         assert again["applied"] is not loaded_key
         assert again["error"] == (S.NOT_REPLACED_LOADED_KEY if loaded_key else None)
         if not loaded_key:
+            assert project.history()[0].origin == origin
             return
         # Its key would be deleted with it, so it stays; the client gets the reason, not the key.
         assert project.loaded_key_ids() == {device.node_id}
@@ -689,3 +704,72 @@ async def test_the_product_of_a_device_read_can_be_chosen(
         after = result["entries"][0]
         assert (after["product_ref_id"], after["status"]) == ("P-b", "recovered")
         assert after["recovered"]["complete"] is True
+
+
+@pytest.mark.parametrize("origin", ["mcp", "user"])
+@pytest.mark.parametrize("read_back", [True, False], ids=["read_back", "snapshot"])
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_auto_apply_origin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, origin: str, read_back: bool
+) -> None:
+    from unittest.mock import AsyncMock, Mock
+
+    from xknxeditor.recover import snapshots_json
+
+    mcp, service = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        application = service._api.catalog.get_application(product["application_id"])
+        assert application is not None
+        device = RecoveredDevice(
+            address="1.1.3",
+            application_id=application.id,
+            device_address=0x1103,
+            group_addresses=[],
+            links=[],
+            group_objects={},
+            parameters=RecoveredParameters(values={}, unknown=[]),
+            mask_version=int(
+                str(application.program.mask_version).removeprefix("MV-"), 16
+            ),
+        )
+        service.auto_apply = True
+        if read_back:
+            service.entries = [
+                RecoverEntry(
+                    address=device.address,
+                    mask_version=0x07B0,
+                    application=application,
+                    product_ref_id=product["product_ref_id"],
+                    hardware2program_ref_id=product["hardware2program_ref_id"],
+                )
+            ]
+            _fake_bus(monkeypatch, service, [])
+            conn = service._api.connection
+            monkeypatch.setattr(type(conn), "xknx", property(lambda self: object()))
+            pending: Future[Any] = Future()
+            run = Mock(return_value=pending)
+            monkeypatch.setattr(conn, "run_async", run)
+            monkeypatch.setattr(
+                "editor_gui.plugins.recover.service.recover_device_at",
+                AsyncMock(return_value=device),
+            )
+            if origin == "mcp":
+                await _data(client, "recover_read_back", timeout=0)
+            else:
+                service.start_recover()
+            pending.set_result(await run.call_args.args[0])
+        else:
+            path = tmp_path / "site.json"
+            text = snapshots_json([device])
+            if origin == "mcp":
+                path.write_text(text, encoding="utf-8")
+                await _data(client, "recover_import_snapshot", path=str(path))
+            else:
+                service.import_snapshot(text, path.name)
+        # Auto-apply has to wait until a project is open.
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        service.poll()
+        assert service.entries[0].applied
+        assert service._api.project.history()[0].origin == origin
