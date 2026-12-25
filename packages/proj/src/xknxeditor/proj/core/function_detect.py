@@ -30,10 +30,22 @@ _SWITCH = frozenset({(1, 1)})
 _DIM = frozenset({(3, 7)})
 _VALUE = frozenset({(5, 1)})
 _MOVE = frozenset({(1, 8)})
-_STEP = frozenset({(1, 7), (1, 10)})
+_STEP = frozenset({(1, 7)})
+_START_STOP = frozenset({(1, 10)})
 _BLIND_CONTROL = frozenset({(3, 8)})
+# Open/close, as some push buttons stop a blind or turn its slats.
+_OPEN_CLOSE = frozenset({(1, 9)})
+# What a push button sends for each role.
+_SENT_FOR = {
+    "SwitchOnOff": _SWITCH,
+    "DimmingControl": _DIM,
+    "DimmingValue": _VALUE,
+    "MoveUpDown": _MOVE,
+    "StopStepUpDown": _STEP | _OPEN_CLOSE,
+    "": _BLIND_CONTROL,
+}
 # Those only an actuator receives: they have no state of the same type.
-_ACTUATOR = _DIM | _MOVE | _STEP | _BLIND_CONTROL
+_ACTUATOR = _DIM | _MOVE | _STEP | _START_STOP | _BLIND_CONTROL
 _COMMANDS = _SWITCH | _VALUE | _ACTUATOR
 # The state of a switched output: "switch" or "state".
 _SWITCH_STATE = frozenset({(1, 1), (1, 11)})
@@ -165,6 +177,18 @@ def _channel(
         """The first one, if it is linked: the next ones are for a colour (temperature)."""
         return linked(found[:1])
 
+    # What stops the blind or turns its slats. If none fits, one whose own type does: its group
+    # address may have a wrong one, unless another one it listens to has the right one. Never one
+    # of the type start/stop, which may start a run that measures the travel time.
+    step = linked(received(_STEP)) or linked(
+        [
+            o
+            for o in objects
+            if o.only_receives
+            and parse_dpt(o.datapoint_type) in _STEP
+            and all(parse_dpt(dpt) not in _STEP for _ga, dpt, _sends in o.links)
+        ]
+    )
     switch = linked(received(_SWITCH))
     value = main(received(_VALUE))
     move, control = linked(received(_MOVE)), linked(received(_BLIND_CONTROL))
@@ -191,7 +215,7 @@ def _channel(
             [
                 *(("MoveUpDown", o) for o in move),
                 *(("", o) for o in control),
-                *(("StopStepUpDown", o) for o in linked(received(_STEP))),
+                *(("StopStepUpDown", o) for o in step),
             ],
             [
                 (role, ga)
@@ -252,8 +276,9 @@ def detect_loads(
 ) -> list[DetectedLoad]:
     """The lights and blinds on the channels of ``objects``, which are all of each channel, also
     those without links. ``central`` are the group addresses
-    marked as central ones. Objects in no channel are left out: they are those of the whole
-    device, and nothing says which of them belong together."""
+    marked as central ones. Objects in no channel give none: they are those of the whole device,
+    and nothing says which of them belong together. They only tell which addresses are in use."""
+    objects = list(objects)
     grouped: dict[tuple[int, str], list[LinkedObject]] = {}
     for obj in objects:
         if obj.channel_id is not None:
@@ -284,22 +309,49 @@ def detect_loads(
                 for ga, _dpt, _sends in obj.links:
                     actuators.setdefault(ga, set()).add(index)
 
-    def own_address(obj: LinkedObject) -> int | None:
+    # The objects linked with each group address.
+    linked: dict[int, list[LinkedObject]] = {}
+    for obj in objects:
+        for ga, _dpt, _sends in obj.links:
+            linked.setdefault(ga, []).append(obj)
+    actuator_channels = {(c.device_id, c.channel_id) for c in channels}
+
+    def only_for(obj: LinkedObject, ga: int, sent: frozenset[tuple[int, int]]) -> bool:
+        """Whether push buttons, or others that send such a command, command ``obj`` on ``ga``,
+        and nothing else is linked with it."""
+        others = [other for other in linked[ga] if other is not obj]
+        return bool(others) and all(
+            other.sends
+            and other.sending_address == ga
+            # Not one that tells a state.
+            and (other.write or other.read is False)
+            and (other.device_id, other.channel_id) not in actuator_channels
+            and other.has_type(sent)
+            for other in others
+        )
+
+    def own_address(role: str, obj: LinkedObject) -> int | None:
         """The group address of the load itself among those the object listens to: the one that
-        commands the fewest channels, the first of equal ones."""
+        commands the fewest channels, the first of equal ones. If nothing else is linked with
+        that, it may be unused: then one that push buttons use for this object alone."""
         own = [
             ga
             for ga, _dpt, _sends in sorted(obj.links, key=lambda link: not link[2])
             if ga not in central and commanded[ga] < CENTRAL_MIN_CHANNELS
         ]
-        return min(own, key=lambda ga: commanded[ga], default=None)
+        if not own:
+            return None
+        first = min(own, key=lambda ga: commanded[ga])
+        if len(linked[first]) > 1:
+            return first
+        return next((ga for ga in own if only_for(obj, ga, _SENT_FOR[role])), first)
 
     loads: dict[int, DetectedLoad] = {}
     for index, channel in enumerate(channels):
         roles: dict[int, str] = {}
-        first = own_address(channel.commands[0][1])
+        first = own_address(*channel.commands[0])
         for role, obj in channel.commands:
-            ga = own_address(obj)
+            ga = own_address(role, obj)
             if ga is not None:
                 roles.setdefault(ga, role)
         # A channel whose first command is only a central one has no address of its own. One that

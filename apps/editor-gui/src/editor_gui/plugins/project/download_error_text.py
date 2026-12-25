@@ -8,6 +8,7 @@ import asyncio
 
 from xknx.exceptions import (
     CommunicationError,
+    ManagementConnectionError,
     ManagementConnectionRefused,
     ManagementConnectionTimeout,
 )
@@ -249,4 +250,7 @@ def _connection_error_text(error: BaseException) -> str | None:
         return S.CONNECTION_ENDED
     if isinstance(error, FrameNotSent | CommunicationError):
         return S.TELEGRAM_NOT_SENT
+    # xknx's error for a telegram it could not send: only its cause tells what went wrong.
+    if type(error) is ManagementConnectionError and error.__cause__ is not None:
+        return download_error_text(error.__cause__)
     return None

@@ -414,6 +414,13 @@ class GroupLinksMixin(Declared):
             return None
         return _shown_group_address(g)
 
+    def group_address_dpt(self, ga_id: int) -> str | None:
+        """The data point type of a group address, None without one or for an unknown id: much
+        faster than :meth:`get_group_address`, for many links in a row."""
+        if self._pid is None:
+            return None
+        return self._svc.group_address_datapoint_type(self._pid, ga_id)
+
     @io_guarded(list)
     def group_address_ids(self, address: str) -> list[int]:
         """The ids of the group addresses shown as ``address``, without reading the others if it

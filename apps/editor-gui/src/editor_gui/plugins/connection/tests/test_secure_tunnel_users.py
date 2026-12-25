@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 from typing import Any, ClassVar, cast
@@ -122,7 +123,12 @@ def _plugin(monkeypatch: pytest.MonkeyPatch, *, secure: bool = True) -> Any:
     plugin._log = _Log()
     plugin._api = SimpleNamespace(
         connection=service,
-        project=SimpleNamespace(is_open=False, generation=0, revision=0),
+        project=SimpleNamespace(
+            is_open=False,
+            generation=0,
+            data_secure_stamp=lambda: (0,),
+            reading=lambda: contextlib.nullcontext(True),
+        ),
     )
     plugin._state = ConnectionState.CONNECTING
     plugin._link_info = lambda: None

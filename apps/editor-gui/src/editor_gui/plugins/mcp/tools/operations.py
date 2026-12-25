@@ -58,6 +58,7 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "origin": item.origin,
         "message": item.message,
         "unconfirmed": item.unconfirmed,
+        "canceled_while_writing": item.canceled_while_writing,
         "details": [
             {"section": title, "rows": [_row(k, v) for k, v in rows]}
             for title, rows in item.details
@@ -208,7 +209,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
         the note of an unconfirmed one), unconfirmed (true for a finished master reset, or unload by
         one, the device did not confirm: it may have been reset or not; also for a restart, or a
-        complete download, whose device may not have restarted: ``message`` tells which), details
+        complete download, whose device may not have restarted: ``message`` tells which),
+        canceled_while_writing (true for a download or unload canceled after it had begun to write
+        the application: the device may be partially loaded or unloaded, ``message`` tells what to
+        do; false otherwise, also when only the individual address was written: a device whose
+        address was being downloaded may have it already), details
         (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
@@ -238,6 +243,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         compares each linked object's group addresses with the project. It runs in the
         editor's operations queue, labelled MCP: it waits behind the operations already queued
         (the wait counts toward ``timeout`` seconds) and the user can cancel it. Writes nothing.
+        It fails when the device keeps ending the connection before everything is read.
 
         Returns the ended operation as connection_operations lists it; its ``details`` are the
         readout's sections ("General", "Application Program", "Group Communication"), each

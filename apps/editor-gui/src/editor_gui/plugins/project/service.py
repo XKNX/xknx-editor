@@ -22,7 +22,6 @@ from collections.abc import (
     Generator,
     Iterable,
     Iterator,
-    Mapping,
 )
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -65,7 +64,7 @@ from editor_gui.plugins.project.applications_ahead import (
 )
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.device_loading import DeviceLoader
-from editor_gui.plugins.project.element_status import status_label, usage_label
+from editor_gui.plugins.project.element_status import status_label
 from editor_gui.plugins.project.extended_copy import (
     ExtendedCopyOptions,
     SourceKind,
@@ -87,7 +86,6 @@ from editor_gui.plugins.project.local_copy import (
 )
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
-    segment_display_name,
 )
 from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.paste import (
@@ -106,6 +104,16 @@ from editor_gui.plugins.project.service_mixins.app_change import AppChangeMixin
 from editor_gui.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
+from editor_gui.plugins.project.service_mixins.buildings import BuildingsMixin
+from editor_gui.plugins.project.service_mixins.buildings import (
+    ElementDetails as ElementDetails,
+)
+from editor_gui.plugins.project.service_mixins.buildings import (
+    format_bus_access as format_bus_access,
+)
+from editor_gui.plugins.project.service_mixins.buildings import (
+    interface_bus_access as interface_bus_access,
+)
 from editor_gui.plugins.project.service_mixins.carel import CarelMixin
 from editor_gui.plugins.project.service_mixins.carry_over import (
     CarryOverMixin,
@@ -113,12 +121,24 @@ from editor_gui.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
     matching_object,
 )
+from editor_gui.plugins.project.service_mixins.com_objects import (
+    ComObjectsMixin,
+    _co_instance_ref_from_row,
+)
+from editor_gui.plugins.project.service_mixins.com_objects import (
+    object_history_target as object_history_target,
+)
 from editor_gui.plugins.project.service_mixins.dali import DaliMixin
 from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
 )
 from editor_gui.plugins.project.service_mixins.downloads import IpSettings as IpSettings
 from editor_gui.plugins.project.service_mixins.functions import FunctionsMixin
+from editor_gui.plugins.project.service_mixins.group_addresses import (
+    GroupAddressesMixin,
+    _addresses_in,
+    _find_range,
+)
 from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
@@ -148,7 +168,6 @@ from editor_gui.plugins.project.service_mixins.mdt import MdtMixin
 from editor_gui.plugins.project.service_mixins.navigation import (
     NavigationMixin,
     _NavigationState,
-    _stored_kind,
 )
 from editor_gui.plugins.project.service_mixins.plugin_config import (
     MissingGroupAddresses as MissingGroupAddresses,
@@ -197,7 +216,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     IpSecureSettings as IpSecureSettings,
 )
 from editor_gui.plugins.project.service_mixins.security_rules import (
-    _int_or,
     _ProductSecurity,
     flags_let_send,
 )
@@ -215,7 +233,6 @@ from editor_gui.plugins.project.service_mixins.topology import (
     TopologyMixin,
     _Area,
     _Line,
-    _Segment,
 )
 from editor_gui.plugins.project.service_mixins.topology import (
     additional_address_error_text as additional_address_error_text,
@@ -223,7 +240,6 @@ from editor_gui.plugins.project.service_mixins.topology import (
 from editor_gui.plugins.project.service_mixins.topology import (
     line_display_name as line_display_name,
 )
-from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.unlisted_edits import (
     UnlistedEdit,
@@ -238,7 +254,6 @@ from xknxeditor.namespaces.intermediate import (
     ParameterInstanceRef,
 )
 from xknxeditor.namespaces.intermediate.access_t import Access
-from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
@@ -254,7 +269,6 @@ from xknxeditor.proj import (
     IndividualAddressInUseError,
     ProjectStorageError,
     ProjectWriteError,
-    ReservedGroupAddressError,
     WriteProblem,
     ensure_sqlite_writable,
 )
@@ -266,10 +280,8 @@ from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
     format_ga,
-    parse_ga,
     parse_ia,
 )
-from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.event_store import StepRefused
 from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
@@ -282,16 +294,16 @@ from xknxeditor.proj.core.medium import (
     MEDIUM_TP,
     MediumError,
     device_fits,
-    format_domain_address,
     medium_name,
-    parse_domain_address,
     sub_segment_media,
+)
+from xknxeditor.proj.core.medium import (
+    format_domain_address as format_domain_address,
 )
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 from xknxeditor.proj.core.product_data import Row
 from xknxeditor.proj.core.project_secrets import check_project_password
-from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS, BinaryDataEntry
-from xknxeditor.proj.core.space_rules import SpaceRuleError
+from xknxeditor.proj.core.service import BinaryDataEntry
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
@@ -311,19 +323,11 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         AdditionalAddressInfo,
         DeviceInfo,
-        ForcedSecurity,
-        FunctionInfo,
         GroupRangeInfo,
-        LinkAddress,
-        SpaceDeviceInfo,
-        SpaceInfo,
-        TradeInfo,
-        WrittenByAnotherProgramFrom,
     )
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
-    from xknxeditor.proj.models import ComObject as ComObjectRow
     from xknxeditor.proj.models import Device as DeviceRow
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 # How often the evaluation in the background looks whether the user paused (seconds).
@@ -335,16 +339,6 @@ _RECHECK_REST = 1.0
 
 # The file of a project not saved under a name yet (see ProjectService.new_untitled).
 _UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
-
-
-_FLAG_COLUMNS: dict[str, str] = {
-    "communication": "communication_flag",
-    "read": "read_flag",
-    "write": "write_flag",
-    "transmit": "transmit_flag",
-    "update": "update_flag",
-    "read_on_init": "read_on_init_flag",
-}
 
 
 def _preferred_medium(media: set[str]) -> str:
@@ -593,45 +587,6 @@ class _Recheck:
     generation: int
 
 
-def _co_instance_ref_from_row(
-    row: Any, ref_id: str | None = None
-) -> ComObjectInstanceRef | None:
-    def _e(v: bool | None) -> Enable | None:
-        return None if v is None else (Enable.ENABLED if v else Enable.DISABLED)
-
-    from xknxeditor.namespaces.intermediate import ComObjectPriority
-
-    priority = getattr(row, "priority", None)
-    datapoint_type = getattr(row, "datapoint_type_override", None)
-    if (
-        priority is None
-        and datapoint_type is None
-        and all(
-            getattr(row, col) is None
-            for col in (
-                "communication_flag",
-                "read_flag",
-                "write_flag",
-                "transmit_flag",
-                "update_flag",
-                "read_on_init_flag",
-            )
-        )
-    ):
-        return None
-    return ComObjectInstanceRef(
-        ref_id=ref_id if ref_id is not None else row.ref_id,
-        priority=ComObjectPriority(priority) if priority is not None else None,
-        datapoint_type=[datapoint_type] if datapoint_type else [],
-        communication_flag=_e(row.communication_flag),
-        read_flag=_e(row.read_flag),
-        write_flag=_e(row.write_flag),
-        transmit_flag=_e(row.transmit_flag),
-        update_flag=_e(row.update_flag),
-        read_on_init_flag=_e(row.read_on_init_flag),
-    )
-
-
 def _same_file(a: Path, b: Path) -> bool:
     """Whether ``a`` and ``b`` name the same file (also in another spelling or case)."""
     try:
@@ -835,20 +790,6 @@ def _renamed(
         return str(getattr(S, named)).format(target=target, name=name)
 
     return label
-
-
-def object_history_target(device: Device, co: ComObject) -> str:
-    """A group object as the history names it: the device's individual address (its name
-    without one), the object's number and name ("1.1.5 #1 Step")."""
-    return " ".join(
-        part
-        for part in (
-            device.individual_address or device.display_name,
-            f"#{co.number}",
-            co.name,
-        )
-        if part
-    )
 
 
 def _parameter_as_shown(
@@ -1139,98 +1080,6 @@ def _history_label(
     return event_type
 
 
-@dataclass(frozen=True)
-class ElementDetails:
-    """What the details of a selected area, line, segment, group range, group address or
-    building function show. ``title_kind`` names it in the tab ("area", "line", "segment",
-    "main_group", "middle_group", "group_range", "group_address", "function"); a line's address
-    shows after its area's (``prefix`` "1."), a middle group's after its main group's ("1/").
-    ``status`` is the element's "Status" for the kinds that have one, else None; a segment and a
-    function have no address (``has_address``). A line and a segment have a ``medium``, an RF or
-    PL one its ``domain_address`` as shown ("" for none). A group address and a main or middle
-    group have their own ``security`` ("Auto", "On" or "Off"), with the group above them that
-    forces one (``forced_by``); a group address is ``central`` or not."""
-
-    kind: str
-    element_id: int
-    title_kind: str
-    name: str
-    description: str
-    prefix: str
-    address: str
-    editable: bool = True
-    status: str | None = None
-    has_address: bool = True
-    medium: str | None = None
-    # The media its "Medium" offers but the rules refuse for it, with the reason (a segment on a
-    # line that is not IP cannot be IoT).
-    refused_media: dict[str, str] = field(default_factory=dict[str, str])
-    domain_address: str = ""
-    security: str | None = None
-    forced_by: "ForcedSecurity | None" = None
-    central: bool | None = None
-    # A group address's or a main or middle group's own "Written by Another Program" mark (None
-    # for other elements), and the group above it that marks it so (None for none).
-    written_by_another_program: bool | None = None
-    written_by_another_program_from: "WrittenByAnotherProgramFrom | None" = None
-    # A group address's data point type ("DPST-16-1", "" for none); None for other elements.
-    datapoint_type: str | None = None
-    # A trade's number (a free text); None for other elements.
-    number: str | None = None
-    # The backbone's IP routing: network latency (ms), multicast address, its security ("Auto",
-    # "On" or "Off"), and its bus connection: the ``Parameter`` of its ``<BusAccess>`` ("" for
-    # "Automatic") and as shown.
-    latency: int | None = None
-    multicast_address: str = ""
-    backbone_security: str | None = None
-    bus_access: str = ""
-    bus_connection: str = ""
-
-
-def format_bus_access(bus_access: dict[str, str] | None) -> str:
-    """A bus connection kept with a segment, as shown: its name and where it connects to
-    ("IP Tunneling (192.168.16.103:3671 Tcp)"); "" for none."""
-    from editor_gui.plugins.connection.configured import parse_fields, parse_parameter
-
-    if not bus_access:
-        return ""
-    parameter = bus_access.get("Parameter", "")
-    fields = parse_fields(parameter)
-    name = fields.get("name") or bus_access.get("Name", "") or fields.get("type", "")
-    tunnel = parse_parameter(parameter)
-    if tunnel is None:
-        return name
-    protocol = "" if tunnel.protocol == "Auto" else tunnel.protocol
-    return f"{name} ({tunnel.host}:{tunnel.port} {protocol})".replace(" )", ")")
-
-
-def interface_bus_access(name: str, host: str, port: int) -> str:
-    """The ``Parameter`` of the ``<BusAccess>`` of a KNXnet/IP interface tunnelled to over UDP."""
-    from editor_gui.plugins.connection.configured import ConfiguredConnection
-
-    return ConfiguredConnection(name, host, port, "Udp").to_parameter()
-
-
-def _addresses_in(node: "GroupRangeInfo") -> "list[CoreGroupAddressInfo]":
-    """The group addresses of a group and of every group below it."""
-    found = list(node.group_addresses)
-    for child in node.children:
-        found.extend(_addresses_in(child))
-    return found
-
-
-def _find_range(
-    nodes: "list[GroupRangeInfo]", range_id: int, depth: int
-) -> "tuple[GroupRangeInfo, int] | None":
-    for node in nodes:
-        if node.id == range_id:
-            return node, depth
-        found = _find_range(node.children, range_id, depth + 1)
-        if found is not None:
-            return found
-    return None
-
-
 @dataclass
 class DeviceConfigClipboard:
     """A copied device configuration for pasting onto another device of the same application.
@@ -1343,6 +1192,9 @@ class ProjectService(
     FunctionsMixin,
     TopologyMixin,
     NavigationMixin,
+    GroupAddressesMixin,
+    ComObjectsMixin,
+    BuildingsMixin,
     Declared,
 ):
     def __init__(self, catalog: "CatalogService") -> None:
@@ -1493,6 +1345,9 @@ class ProjectService(
         self.wake_ui: Callable[[], None] = lambda: None
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
+        # The products it was last decided with what is secured (see _products_for_security).
+        self._security_products: tuple[int, int] | None = None
+        self._sender_changes = 0  # see _note_senders
         # All group addresses with what they were read at (see _grouped_addresses), and the list
         # and the tree made of them, each with the read it was made of.
         self._grouped: (
@@ -2530,6 +2385,13 @@ class ProjectService(
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
+            selection = (
+                self._selected_node_id,
+                self._selected_node_ids,
+                self._selected_space_id,
+                self._selected_element,
+                self._comment_target,
+            )
             old = self.mirror_home
             self._saved_session = session
             try:
@@ -2539,6 +2401,13 @@ class ProjectService(
                 self.open(new_path, password, placed=True)
                 self._download_generation = session
                 self._navigation = navigation
+                (
+                    self._selected_node_id,
+                    self._selected_node_ids,
+                    self._selected_space_id,
+                    self._selected_element,
+                    self._comment_target,
+                ) = selection
             finally:
                 self._saved_session = None
         self._log.info("project saved as", path=str(new_path))
@@ -3086,13 +2955,16 @@ class ProjectService(
         """Replace the open project by the project file ``source`` (a restored backup) at the
         same location, and open it: with ``password`` when it is protected (raises
         ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes). When
-        ``source`` cannot be written there, the project as it was is opened again."""
+        ``source`` cannot be written there, the project as it was is opened again. The selected
+        device stays selected when it is the same one there."""
         if self._pid is None or self._path is None or self._working_path is None:
             raise ValueError("no project is open")
         check_project_password(source, password)
         home, working = self._path, self._working_path
         password_before = self.project_password
         with self._io_lock:
+            selected = self._selected_node_id
+            identity = self._device_identity(selected)
             self._teardown_current(write_back=False)
             try:
                 if working == home:
@@ -3101,9 +2973,37 @@ class ProjectService(
                     self._local_copy(home, working).replace(source)
             except OSError:
                 self.open(home, password_before, placed=True)
+                self._select_same_device(selected, identity)
                 raise
             self.open(home, password, placed=True)
+            self._select_same_device(selected, identity)
         self._log.info("project replaced", path=str(home), source=str(source))
+
+    def _device_identity(self, node_id: int | None) -> tuple[str | None, ...] | None:
+        """What tells, together with its node id, whether a device is the same one in another
+        state of the project: the id of a device whose adding was undone is given again. None
+        without such a device."""
+        device = self.find_device_by_node_id(node_id) if node_id is not None else None
+        if device is None:
+            return None
+        info = self.get_device_info(device.node_id)
+        return (
+            device.individual_address,
+            device.app.id if device.app else None,
+            info.product_ref_id if info is not None else None,
+        )
+
+    def _select_same_device(
+        self, node_id: int | None, identity: tuple[str | None, ...] | None
+    ) -> None:
+        """Select the device ``node_id`` when it still has ``identity`` (see
+        :meth:`_device_identity`)."""
+        if (
+            node_id is not None
+            and identity is not None
+            and self._device_identity(node_id) == identity
+        ):
+            self.selected_device = self.find_device_by_node_id(node_id)
 
     def _reset(self) -> None:
         self._navigation = _NavigationState()
@@ -3115,6 +3015,7 @@ class ProjectService(
         self._areas_cache = None
         self._lines_cache = None
         self._grouped = None
+        self._security_products = None
         self._ga_cache = None
         self._ga_tree_cache = None
         self._revision_cache.clear()
@@ -3224,6 +3125,7 @@ class ProjectService(
                     rebuilt.dynamic_ui  # noqa: B018 - evaluates it
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
+                self._note_senders(d, rebuilt)
                 self._forget_replaced(d)
                 return
 
@@ -3768,6 +3670,20 @@ class ProjectService(
                 if generation == self._load_generation and device is not None:
                     self._rechecked.append((job, device))
 
+    def _note_senders(self, before: Device, after: Device) -> None:
+        """``after`` takes the place of ``before``: other group objects of it may be able to send
+        (see ``data_secure_stamp``) without a write to the project's group objects."""
+        silent = [
+            {
+                co.db_id
+                for co in device.com_objects
+                if co.db_id is not None and not flags_let_send(co.flags)
+            }
+            for device in (before, after)
+        ]
+        if silent[0] != silent[1]:
+            self._sender_changes += 1
+
     @io_guarded(lambda: None)
     def take_rechecked_devices(self) -> None:
         """Take over the devices evaluated again in the background (main thread, every frame): a
@@ -3817,6 +3733,7 @@ class ProjectService(
                 self._prepare_calculation(device)
                 cache[index] = device
                 self._object_index = None
+                self._note_senders(job.device, device)
                 replaced = True
         self._store_snapshots()
         if replaced:
@@ -4149,6 +4066,16 @@ class ProjectService(
     def find_device_by_address(self, address: str) -> Device | None:
         return next((d for d in self.devices if d.individual_address == address), None)
 
+    def _products_for_security(self, pid: str) -> tuple[int, int]:
+        """What stands for the products that count for what is secured. Once they are others than
+        at the last call, it is decided anew: the core does so only after a write."""
+        products = (self._structure, self._catalog.generation)
+        if self._security_products != products:
+            if self._security_products is not None:
+                self._svc.set_security_context(pid, _ProductSecurity(self))
+            self._security_products = products
+        return products
+
     @io_guarded(list)
     def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
         """The one read of all group addresses for their list and their tree: the same list until
@@ -4156,12 +4083,11 @@ class ProjectService(
         or a change of the catalog, whose products count for what is secured."""
         if self._pid is None:
             return []
-        products = (self._structure, self._catalog.generation)
-        stamp = (*products, self._svc.address_writes(self._pid))
+        stamp = (
+            *self._products_for_security(self._pid),
+            self._svc.address_writes(self._pid),
+        )
         if self._grouped is None or self._grouped[0] != stamp:
-            if self._grouped is not None and self._grouped[0][:2] != products:
-                # What is secured is only decided again after a write, not for other products.
-                self._svc.set_security_context(self._pid, _ProductSecurity(self))
             self._grouped = (stamp, self._svc.grouped_addresses(self._pid))
         return self._grouped[1]
 
@@ -6007,1663 +5933,6 @@ class ProjectService(
             return device.display_name
         info = self.get_device_info(node_id)
         return info.name if info is not None else ""
-
-    def set_flag(self, device: Device, co_id: str, flag_name: str, value: bool) -> None:
-        if self._pid is None or self._edit_blocked(device.node_id):
-            return
-        co = device.find_com_object(co_id)
-        column = _FLAG_COLUMNS.get(flag_name)
-        if co is None or co.db_id is None or column is None:
-            return
-        row = self._find_com_object_row(co.db_id)
-        if row is None or (
-            getattr(row, column) == value
-            and getattr(row, column + "_override") == value
-        ):
-            return
-        target = object_history_target(device, co)
-        if self._set_native_object_fields(
-            device,
-            co_id,
-            {column: value, column + "_override": value},
-            S.HISTORY_EV_SET_FLAG,
-            {
-                "type": "SetComObjectFlag",
-                "data": {"target": target, "flag": column, "value": value},
-            },
-        ):
-            return
-        step = functools.partial(
-            self._svc.set_com_object_flag,
-            self._pid,
-            co.db_id,
-            column,
-            value,
-            target=target,
-        )
-        # Once it can send, the object takes a place in the tables of the devices that hear it.
-        starts_sending = not flags_let_send(co.flags) and flags_let_send(
-            replace(co.flags, **{flag_name: value})
-        )
-        if (
-            self._step_blocked(step)
-            or (starts_sending and self._tables_full(step))
-            or not step()
-        ):
-            return
-        # In place instead of a full rebuild (which would reset the Configure panel's tree/edit
-        # state): reflect on the live com-object and push the com-object's full override set into the
-        # live dynamic UI — exactly what a rebuild reconstructs from the DB — then bump non-structurally
-        # so revision-keyed panels (Health/Cockpit) refresh.
-        setattr(co.flags, flag_name, value)
-        device.edited_in_place = True
-        row = self._find_com_object_row(co.db_id)
-        if row is not None:
-            coir = _co_instance_ref_from_row(row, ref_id=co_id) or ComObjectInstanceRef(
-                ref_id=co_id
-            )
-            device.set_com_obj_instance_ref(co_id, coir)
-        self._bump(structural=False)
-
-    def set_com_object_datapoint_type(
-        self, device: Device, co_id: str, value: str | None
-    ) -> None:
-        """Pin (or clear with an empty/``None`` ``value``) the per-instance DatapointType of a group
-        object. ``value`` is a dotted code (``5.001``) or ETS token (``DPST-5-1``); clearing inherits
-        the application/product default again."""
-        if self._pid is None or self._edit_blocked(device.node_id):
-            return
-        co = device.find_com_object(co_id)
-        if co is None or co.db_id is None:
-            return
-        token = normalize_datapoint_type(value) if value else None
-        if not self._svc.set_com_object_datapoint_type(
-            self._pid, co.db_id, token, target=object_history_target(device, co)
-        ):
-            return
-        # Reflect on the live com-object. With a value, update the override and the resolved display
-        # DPT in place (non-structural bump keeps the Configure tree/edit state). On a clear, the
-        # default DPT is only known after a rebuild, so bump structurally to pull it from the catalog.
-        co.datapoint_type_override = token
-        row = self._find_com_object_row(co.db_id)
-        if row is not None:
-            device.set_com_obj_instance_ref(
-                co_id,
-                _co_instance_ref_from_row(row, co_id)
-                or ComObjectInstanceRef(ref_id=co_id),
-            )
-        if token:
-            co.dpt = dpt_from_token(token)
-        device.edited_in_place = True
-        self._bump(structural=token is None)
-
-    def set_com_object_priority(
-        self, device: Device, co_id: str, value: str | None
-    ) -> None:
-        """Set (or clear with ``None``, inherit the default) the per-instance Priority of a group
-        object."""
-        if self._pid is None or self._edit_blocked(device.node_id):
-            return
-        co = device.find_com_object(co_id)
-        if co is None or co.db_id is None:
-            return
-        from xknxeditor.proj.core.events import COM_OBJECT_PRIORITIES
-
-        if value is not None and value not in COM_OBJECT_PRIORITIES:
-            raise ValueError(f"Unknown com-object priority {value!r}")
-        row = self._find_com_object_row(co.db_id)
-        if row is None:
-            return
-        # The value stored already is no edit, unless the device cannot get it: then it is
-        # refused below like any other.
-        if row.priority == value and (
-            value is None or fixed_priority(device) in (None, value)
-        ):
-            return
-        target = object_history_target(device, co)
-        if self._set_native_object_fields(
-            device,
-            co_id,
-            {"priority": value},
-            S.HISTORY_EV_SET_PRIORITY,
-            {
-                "type": "SetComObjectPriority",
-                "data": {"target": target, "priority": value},
-            },
-        ):
-            return
-        if not self._svc.set_com_object_priority(
-            self._pid, co.db_id, value, target=target
-        ):
-            return
-        row = self._find_com_object_row(co.db_id)
-        if row is not None:
-            device.set_com_obj_instance_ref(
-                co_id,
-                _co_instance_ref_from_row(row, co_id)
-                or ComObjectInstanceRef(ref_id=co_id),
-            )
-        # Set: reflect in place (non-structural). Clear: the default is only known after a rebuild.
-        if value:
-            co.priority = value
-        device.edited_in_place = True
-        self._bump(structural=value is None)
-
-    def _set_native_object_fields(
-        self,
-        device: Device,
-        reference: str,
-        fields: Mapping[str, Any],
-        label: str,
-        label_as: Mapping[str, Any] | None = None,
-    ) -> bool:
-        """Change a group object of a device configured through a plug-in; ``label_as`` names
-        the step in the history as that event (worded when shown)."""
-        from editor_gui.plugin_providers import NativeObjectEditValidator, provider_for
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = provider_for(current)
-            if provider is None:
-                return False
-            if hasattr(provider, "validate_object_edit"):
-                cast(NativeObjectEditValidator, provider).validate_object_edit(
-                    current, fields
-                )
-            state = provider.read(current)
-            sources = (
-                state.objects if state.source_objects is None else state.source_objects
-            )
-            source = next((obj for obj in sources if obj.reference == reference), None)
-            if source is None:
-                raise ValueError("Group object has no unique compatible native role")
-            target = next(obj for obj in state.objects if obj.key == source.key)
-            self._configure_plugin(
-                current,
-                provider,
-                state,
-                label=label,
-                object_changes={target.reference: fields},
-                label_as=label_as,
-            )
-            return True
-
-    def set_com_object_description(
-        self, device: Device, co_id: str, value: str | None
-    ) -> None:
-        """Set (or clear with an empty/``None`` value) the per-instance Description of a group
-        object. The description is shown as a tooltip; it has no application default to fall back to,
-        so a clear just empties it."""
-        if self._pid is None:
-            return
-        co = device.find_com_object(co_id)
-        if co is None or co.db_id is None:
-            return
-        normalized = value or None
-        if not self._svc.set_com_object_description(
-            self._pid, co.db_id, normalized, target=object_history_target(device, co)
-        ):
-            return
-        co.description = normalized or ""
-        device.edited_in_place = True
-        self._bump(structural=False)
-
-    def _find_com_object_row(self, co_db_id: int) -> "ComObjectRow | None":
-        """The core ComObject ORM row for ``co_db_id`` (to rebuild its instance-ref overrides)."""
-        if self._pid is None:
-            return None
-        from xknxeditor.proj.models import ComObject as ComObjectRow
-
-        return self._svc.row(self._pid, ComObjectRow, co_db_id)
-
-    @property
-    @io_guarded(lambda: GroupAddressStyle.THREE_LEVEL)
-    @revision_cached
-    def group_address_style(self) -> GroupAddressStyle:
-        """The project's group-address style (three-level, two-level, free).
-
-        Read every frame by several panels (the Group Addresses tree once per row), so it is cached
-        by revision and IO-guarded: during a background import (which rewrites the schema on a
-        worker thread) it returns the default instead of querying the DB mid-DDL, which would raise
-        "malformed database schema"."""
-        if self._pid is None:
-            return GroupAddressStyle.THREE_LEVEL
-        return GroupAddressStyle(self._svc.project(self._pid).group_address_style)
-
-    def create_group_address(
-        self, address: str | None = None, name: str = "", dpt: str | None = None
-    ) -> int | None:
-        """Create a group address. ``address`` is a style-formatted string (e.g. ``"1/2/3"``); when
-        omitted, the next free address is allocated. Returns ``None`` on an invalid address and
-        raises ``GroupAddressInUseError`` (a ``ValueError``) for one the project has.
-        ``dpt`` (``"1.001"`` or ``"DPST-1-1"``) sets its data point type in the same undo step;
-        one that cannot be parsed raises ``ValueError`` before anything is created."""
-        if self._pid is None:
-            return None
-        if dpt:
-            normalize_datapoint_type(dpt)
-            with self.one_undo_step():
-                ga_id = self.create_group_address(address, name)
-                if ga_id is not None:
-                    self.set_group_address_dpt(ga_id, dpt)
-            return ga_id
-        if address:
-            style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
-            try:
-                value = parse_ga(address, style)
-            except (ValueError, IndexError):
-                self._log.warning("invalid group address", address=address)
-                return None
-        else:
-            value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
-        ga_id = self._svc.create_group_address(self._pid, _INSTALLATION, value, name)
-        self._bump(structural=False)
-        return ga_id
-
-    def create_group_address_value(self, value: int, name: str = "") -> int | None:
-        """Return the id of the group address with this raw value, creating it if absent.
-
-        Idempotent by value so recovering into a project that already contains a
-        group address does not create duplicate rows (as a plain create would)."""
-        if self._pid is None:
-            return None
-        existing = self._svc.find_group_address(self._pid, value)
-        if existing is not None:
-            return existing
-        ga_id = self._svc.create_group_address(self._pid, _INSTALLATION, value, name)
-        self._bump(structural=False)
-        return ga_id
-
-    def rename_group_address(self, ga_id: int, name: str) -> None:
-        if self._pid is None:
-            return
-        with self._native_group_edit():
-            self._svc.rename_group_address(self._pid, ga_id, name)
-        self._bump(structural=False)
-
-    def set_group_address_address(self, ga_id: int, address: str) -> bool:
-        """Renumber a group address (ETS-style change-address): its com-object links move with it.
-        ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
-        address or when another group address already uses it; raises
-        ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
-        the Security of the group it would be in, or has no room for it in its security tables."""
-        from xknxeditor.proj import GroupAddressSecurityError
-
-        if self._pid is None or self._address_blocked(ga_id):
-            return False
-        style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
-        try:
-            value = parse_ga(address, style)
-        except (ValueError, IndexError):
-            self._log.warning("invalid group address", address=address)
-            return False
-        # parse_ga composes bits leniently (e.g. "1/8/1" silently becomes "1/0/1", "32/0/1"
-        # overflows). Reject anything that does not round-trip back to the typed string, so a
-        # malformed address is refused rather than quietly stored as a different one.
-        if format_ga(value, style) != address.strip():
-            self._log.warning("malformed group address", address=address)
-            return False
-        step = functools.partial(
-            self._svc.set_group_address_address,
-            self._pid,
-            ga_id,
-            value,
-            requires_security=self.com_object_requires_security,
-        )
-        if self._step_blocked(step):
-            return False
-        if (reason := self._group_place_full(step)) is not None:
-            raise GroupAddressSecurityError(reason)
-        try:
-            with self._native_group_edit():
-                step()
-        except GroupAddressSecurityError as exc:
-            raise GroupAddressSecurityError(
-                self._new_place_refused(exc), mode=exc.mode
-            ) from exc
-        except ValueError:
-            return False
-        self._bump(structural=True)
-        return True
-
-    def move_group_address(self, ga_id: int, range_id: int) -> str | None:
-        """Put a group address into another group ("Move to"): it keeps its number within the
-        group when free, else gets the lowest free one; undoable. The reason it cannot be, or
-        None."""
-        moved, reason = self._place_group_address(
-            ga_id, range_id, self._native_group_edit
-        )
-        if moved:
-            self._bump()
-        return reason
-
-    def _place_group_address(
-        self,
-        ga_id: int,
-        range_id: int,
-        around: Callable[[], contextlib.AbstractContextManager[None]],
-    ) -> tuple[bool, str | None]:
-        """Move a group address (see :meth:`move_group_address`) without refreshing the views,
-        the edit made inside ``around()``: whether it was, and the reason it cannot be."""
-        from xknxeditor.proj import GroupAddressSecurityError
-
-        if self._pid is None or self._address_blocked(ga_id):
-            return False, None
-        try:
-            step = functools.partial(
-                self._svc.move_group_address,
-                self._pid,
-                ga_id,
-                range_id,
-                requires_security=self.com_object_requires_security,
-            )
-            if self._step_blocked(step):
-                return False, None
-            if (reason := self._group_place_full(step)) is not None:
-                return False, reason
-            with around():
-                step()
-        except KeyError as exc:
-            return False, str(exc.args[0])
-        except GroupAddressSecurityError as exc:
-            return False, self._new_place_refused(exc)
-        except ValueError as exc:
-            # The menu offers only groups that hold group addresses; others come from MCP.
-            return False, S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
-        return True, None
-
-    def move_group_range(self, range_id: int, parent_id: int | None) -> str | None:
-        """Put a middle group with its group addresses below another main group ("Move to"):
-        it keeps its number when free, else gets the lowest free one. A Free style range goes
-        into the range ``parent_id`` (None: to the top), keeping its addresses when they fit
-        there. Undoable. The reason it cannot be, or None."""
-        from xknxeditor.proj import GroupAddressSecurityError
-
-        if self._range_blocked(range_id):
-            return
-        if self._pid is None:
-            return None
-        try:
-            step = functools.partial(
-                self._svc.move_group_range,
-                self._pid,
-                range_id,
-                parent_id,
-                requires_security=self.com_object_requires_security,
-            )
-            if self._step_blocked(step):
-                return None
-            if (reason := self._group_place_full(step)) is not None:
-                return reason
-            with self._native_group_edit():
-                step()
-        except KeyError as exc:
-            return str(exc.args[0])
-        except GroupAddressSecurityError as exc:
-            return self._new_place_refused(exc)
-        except ValueError as exc:
-            # The menu offers only the places it may go; others come from MCP.
-            text = str(exc)
-            if "no free" in text:
-                return S.GROUP_MOVE_NO_FREE
-            if "does not fit" in text:
-                return S.GROUP_MOVE_NO_ROOM
-            if "into itself" in text:
-                return S.GROUP_MOVE_INTO_ITSELF
-            if "is taken" in text:
-                return S.GROUP_MOVE_ADDRESS_TAKEN
-            return text
-        self._bump()
-        return None
-
-    def set_group_address_dpt(self, ga_id: int, dpt: str | None) -> None:
-        if self._address_blocked(ga_id):
-            return
-        if self._pid is None:
-            return
-        if self._svc.set_group_address_datapoint_type(self._pid, ga_id, dpt or None):
-            self._bump(structural=False)
-
-    def set_element_dpt(self, ga_id: int, dpt: str) -> str | None:
-        """Set a group address's data point type ("" for none); the reason it cannot be, or
-        None."""
-        try:
-            self.set_group_address_dpt(ga_id, dpt.strip())
-        except ValueError as exc:
-            return str(exc)
-        return None
-
-    def set_group_address_security(self, ga_id: int, mode: str) -> None:
-        """Set a group address's Security mode (``"Auto"``/``"On"``/``"Off"``). ``"On"`` secures it
-        (a key is generated, so the project needs a password), ``"Off"`` does not, and ``"Auto"``
-        secures it while every linked device is commissioned securely (see the core
-        ``ga_security``). Raises ``GroupAddressSecurityError`` for ``"On"`` while a linked device
-        is not commissioned securely or the group address is assigned to a tunnel that is not
-        secured, or for ``"Off"`` while a linked group object requires security."""
-        from xknxeditor.proj import GroupAddressSecurityError
-
-        if self._pid is None or self._address_blocked(ga_id):
-            return
-        if mode == "Off":
-            try:
-                links = self._svc.group_address(self._pid, ga_id).links
-            except KeyError:
-                links = []
-            if any(self.com_object_requires_security(link) for link in links):
-                raise GroupAddressSecurityError(
-                    "a group object on the group address requires secure communication"
-                )
-        with self._io_lock:
-            step = functools.partial(
-                self._svc.set_group_address_security, self._pid, ga_id, mode
-            )
-            if self._step_blocked(step) or self._tables_full(step):
-                return
-            self._make_secured(step)
-        self._bump(structural=False)
-
-    def set_group_range_security(self, range_id: int, mode: str) -> None:
-        """Set a main or middle group's Security mode (``"Auto"``/``"On"``/``"Off"``): ``"On"`` and
-        ``"Off"`` force it on every group address below it. Raises
-        ``GroupAddressSecurityError`` for ``"On"`` while a device linked below it is not
-        commissioned securely or a group address below it is assigned to a tunnel that is not
-        secured, or for ``"Off"`` while a group object linked below it requires
-        security; ``ProjectPasswordRequired`` when it secures an address without a key."""
-        if self._range_blocked(range_id):
-            return
-        from xknxeditor.proj import GroupAddressSecurityError
-
-        if self._pid is None:
-            return
-        if mode == "Off":
-            found = _find_range(self.get_group_range_tree(), range_id, 0)
-            links = (
-                [link for ga in _addresses_in(found[0]) for link in ga.links]
-                if found is not None
-                else []
-            )
-            if any(self.com_object_requires_security(link) for link in links):
-                raise GroupAddressSecurityError(
-                    "a group object below the group requires secure communication"
-                )
-        with self._io_lock:
-            step = functools.partial(
-                self._svc.set_group_range_security, self._pid, range_id, mode
-            )
-            if self._step_blocked(step) or self._tables_full(step):
-                return
-            self._make_secured(step)
-        self._bump(structural=False)
-
-    def set_group_address_central(self, ga_id: int, central: bool) -> None:
-        """Mark a group address as central or not; undoable."""
-        if self._pid is None:
-            return
-        self._svc.set_group_address_central(self._pid, ga_id, central)
-        self._bump(structural=False)
-
-    def set_group_address_written_by_another_program(
-        self, ga_id: int, written: bool
-    ) -> None:
-        """Mark a group address as written by another program (a visualisation, Home Assistant)
-        or not: Health then counts it as having a value source. Editor data, not exported;
-        undoable."""
-        if self._pid is None:
-            return
-        with self._io_lock:
-            self._svc.set_group_address_written_by_another_program(
-                self._pid, ga_id, written
-            )
-        self._bump(structural=False)
-
-    def set_group_range_written_by_another_program(
-        self, range_id: int, written: bool
-    ) -> None:
-        """Mark a main or middle group as written by another program or not: every group address
-        below it, also one added later, counts so. Editor data, not exported; undoable."""
-        if self._pid is None:
-            return
-        with self._io_lock:
-            self._svc.set_group_range_written_by_another_program(
-                self._pid, range_id, written
-            )
-        self._bump(structural=False)
-
-    def set_element_written_by_another_program(
-        self, kind: str, element_id: int, written: bool
-    ) -> None:
-        """The "Written by Another Program" checkbox of a group address or a main or middle
-        group."""
-        if kind == "group_address":
-            self.set_group_address_written_by_another_program(element_id, written)
-        elif kind == "group_range":
-            self.set_group_range_written_by_another_program(element_id, written)
-
-    def set_element_security(self, kind: str, element_id: int, mode: str) -> str | None:
-        """Set the Security of a group address or a main or middle group; the reason it cannot
-        be, or None."""
-        from xknxeditor.proj import GroupAddressSecurityError, ProjectPasswordRequired
-
-        try:
-            if kind == "group_address":
-                self.set_group_address_security(element_id, mode)
-            elif kind == "group_range":
-                self.set_group_range_security(element_id, mode)
-        except ProjectPasswordRequired:
-            return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-        except GroupAddressSecurityError as exc:
-            if exc.bus_interface:
-                return str(exc)
-            if mode != "On":
-                return S.GA_SECURE_REQUIRED
-            return (
-                S.GA_SECURE_ON_REFUSED
-                if kind == "group_address"
-                else S.GROUP_SECURE_ON_REFUSED
-            )
-        return None
-
-    def remove_group_address(
-        self, ga_id: int, address: str = "", name: str = ""
-    ) -> None:
-        if self._pid is None or self._address_blocked(ga_id):
-            return
-        step = functools.partial(self._svc.remove_group_address, self._pid, ga_id)
-        if self._step_blocked(step):
-            return
-        with self.noticing_outgrown(), self._native_group_edit():
-            step()
-        self._bump(structural=False)
-
-    def create_group_range(
-        self, parent_id: int | None, name: str, number: int | None = None
-    ) -> int | None:
-        """Create an empty group-range folder (main group when ``parent_id`` is ``None``, else a
-        middle group under it), numbered ``number`` (None: the next free one). Returns ``None``
-        when the style has no such folder, it is full or ``number`` is taken."""
-        if self._pid is None:
-            return None
-        rid = self._svc.create_group_range(
-            self._pid, _INSTALLATION, parent_id, name, number
-        )
-        self._bump(structural=False)
-        return rid
-
-    def create_group_address_in(
-        self, range_id: int, address: int, name: str
-    ) -> int | None:
-        """Create the group address ``address`` in the group ``range_id``. Raises
-        ``ValueError`` when the address is outside it or in use (``GroupAddressInUseError``)."""
-        if self._pid is None:
-            return None
-        ga_id = self._svc.create_group_address_in(self._pid, range_id, address, name)
-        self._bump(structural=False)
-        return ga_id
-
-    def create_free_group_range(
-        self, parent_id: int | None, name: str, start: int, end: int
-    ) -> int | None:
-        """Create a group range of the Free style spanning ``start`` to ``end``, at the top or
-        in ``parent_id``. Raises ``ValueError`` when it does not fit there (see the core)."""
-        if self._pid is None:
-            return None
-        rid = self._svc.create_free_group_range(
-            self._pid, _INSTALLATION, parent_id, name, start, end
-        )
-        self._bump(structural=False)
-        return rid
-
-    def rename_group_range(self, range_id: int, name: str) -> None:
-        if self._pid is None:
-            return
-        self._svc.rename_group_range(self._pid, range_id, name)
-        self._bump(structural=False)
-
-    def import_group_addresses(
-        self, path: Path
-    ) -> tuple[int, int, int, list[str], list[str]]:
-        """Import a group address export (XML or CSV) into the open project as one undo step.
-
-        Returns ``(added, updated, skipped, invalid, repeated)``: three counts, the addresses left
-        out because they are not valid, and the addresses that are in the file more than once.
-        Raises ``ValueError`` for a file that cannot be read or uses another address style than the
-        project, and for one whose Security the devices linked to its group addresses cannot take:
-        nothing of it is imported then."""
-        from xknxeditor.proj import GroupAddressSecurityError
-        from xknxeditor.proj.core.ga_export import (
-            read_group_address_file,
-            repeated_addresses,
-        )
-
-        if self._pid is None:
-            raise ValueError("No project is open.")
-        try:
-            export = read_group_address_file(path)
-        except (OSError, ET.ParseError) as exc:
-            raise ValueError(str(exc)) from exc
-        if self.programming_conflict(None) is not None:
-            incoming = {ga.address for ga in export.addresses}
-            affected = {ga.id for ga in self.group_addresses if ga.raw in incoming}
-            # Changing a folder's security affects even the addresses omitted from the file.
-            pending = [(export.ranges, self.get_group_range_tree())]
-            while pending:
-                ranges, existing = pending.pop()
-                by_window = {(r.range_start, r.range_end): r for r in existing}
-                for group in ranges:
-                    match = by_window.get((group.range_start, group.range_end))
-                    if match is None:
-                        continue
-                    if group.security is not None and group.security != (
-                        match.security_mode or "Auto"
-                    ):
-                        affected.update(ga.id for ga in _addresses_in(match))
-                    pending.append((group.children, match.children))
-            if reason := self.group_address_conflict(affected):
-                raise ValueError(reason)
-        step = functools.partial(
-            self._svc.import_group_addresses,
-            self._pid,
-            _INSTALLATION,
-            export,
-            label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
-            requires_security=self.com_object_requires_security,
-        )
-        if reason := self._step_conflict(step) or self._tables_full_reason(step):
-            raise ValueError(reason)
-        try:
-            with self._native_group_edit():
-                event = step()
-        except GroupAddressSecurityError as exc:
-            if exc.mode != "On":
-                raise ValueError(S.GA_SECURE_REQUIRED) from exc
-            if exc.bus_interface:
-                raise ValueError(self._new_place_refused(exc)) from exc
-            raise ValueError(
-                S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
-            ) from exc
-        self._bump(structural=False)
-        self._log_left_out(path, export.invalid)
-        return (
-            event.added,
-            event.updated,
-            event.skipped,
-            list(export.invalid),
-            repeated_addresses(export),
-        )
-
-    def remove_group_range(self, range_id: int) -> None:
-        if self._range_blocked(range_id):
-            return
-        if self._pid is None:
-            return
-        step = functools.partial(self._svc.remove_group_range, self._pid, range_id)
-        if self._step_blocked(step):
-            return
-        with self.noticing_outgrown(), self._native_group_edit():
-            step()
-        self._bump(structural=False)
-
-    @contextlib.contextmanager
-    def _native_group_edit(self) -> Generator[None]:
-        """Keep embedded address records in the same undo step as project addresses."""
-        from editor_gui.plugin_providers import (
-            NativeGroupProvider,
-            provider_for,
-            providers,
-        )
-
-        # A target holds data under one of these names, and so does a device provider_for
-        # refuses. It is not asked about the others: it would load their application programs.
-        names = native_blob_names() | {
-            p.blob_name for p in providers() if hasattr(p, "update_groups")
-        }
-        targets = [
-            (device, provider)
-            for device in self.devices
-            if any(row.name in names for row in device.binary_data)
-            and (provider := provider_for(device)) is not None
-            and hasattr(provider, "update_groups")
-            and self.device_binary_data(device, provider.blob_name) is not None
-        ]
-        if not targets or self._pid is None:
-            yield
-            return
-        before = self._svc.group_address_labels(self._pid)
-        with self.one_undo_step(atomic=True):
-            yield
-            after = self._svc.group_address_labels(self._pid)
-            changes = {
-                old[0]: after.get(key)
-                for key, old in before.items()
-                if old != after.get(key)
-            }
-            if changes:
-                for device, provider in targets:
-                    data = cast(NativeGroupProvider, provider).update_groups(
-                        device, changes
-                    )
-                    if data is not None:
-                        self.persist_device_blob(device, provider.blob_name, data)
-
-    def link_com_object_to_ga(
-        self,
-        com_object_id: int,
-        group_address_id: int,
-        is_sending: bool = False,
-        *,
-        on_refused: Callable[[str], None] | None = None,
-    ) -> int | None:
-        """Link a group object to a group address; the id of the link, or None when it was
-        refused. ``on_refused`` gets the reason when KNX Secure does not allow the link."""
-        if self._pid is None or self._link_blocked(com_object_id, group_address_id):
-            return None
-        from xknxeditor.proj import GroupAddressSecurityError
-
-        def refuse(reason: str) -> None:
-            self._log.error(reason)
-            if on_refused is not None:
-                on_refused(reason)
-
-        with self._svc.address_for_link(
-            self._pid, group_address_id, com_object_id
-        ) as ga:
-            if ga is None:
-                return None
-            if self._link_would_unsecure(com_object_id, ga):
-                refuse(S.GA_SECURE_REQUIRED)
-                return None
-            full = self._security_tables_overflow(
-                com_object_id, ga, is_sending=is_sending
-            )
-            if full is not None:
-                refuse(S.GA_SECURE_TABLES_FULL.format(device=full))
-                return None
-            derive = self._dpt_to_derive_on_link(com_object_id, ga)
-            step = functools.partial(
-                self._svc.link_com_object,
-                self._pid,
-                com_object_id,
-                group_address_id,
-                sending=is_sending,
-                derive_datapoint_type=derive,
-                target=self._object_history_target_of(com_object_id),
-            )
-            if self._step_blocked(step):
-                return None
-            try:
-                with self.noticing_unsecured():
-                    link_id = step()
-            except GroupAddressSecurityError:
-                refuse(S.GA_SECURE_LINK_REFUSED)
-                return None
-        self._bump(structural=False)
-        return link_id
-
-    def set_com_object_sending(self, com_object_id: int, group_address_id: int) -> bool:
-        """Let a group object send on this one of the group addresses it is linked to, in place
-        of the one it sent on, as one undo step. Checked like a new link; refused also when the
-        device's plug-in configuration decides on it. Returns whether the object sends on the
-        group address now; raises ``ValueError`` when it is not linked to it."""
-        if self._pid is None:
-            return False
-        link = next(
-            (
-                link
-                for link in self.get_links_for_com_object(com_object_id)
-                if link.group_address_id == group_address_id
-            ),
-            None,
-        )
-        if link is None:
-            raise ValueError("The group object is not linked to this group address")
-        if link.is_sending:
-            return True
-        if self._plugin_decides_sending(com_object_id):
-            self._refuse_edit(S.PLUGIN_DECIDES_SENDING)
-            return False
-        with self._svc.address_for_link(
-            self._pid, group_address_id, com_object_id
-        ) as ga:
-            if ga is None:
-                return False
-            full = self._security_tables_overflow(com_object_id, ga, link.id)
-            if full is not None:
-                self._refuse_edit(S.GA_SECURE_TABLES_FULL.format(device=full))
-                return False
-            step = functools.partial(
-                self._svc.set_com_object_sending,
-                self._pid,
-                link.id,
-                target=self._object_history_target_of(com_object_id),
-            )
-            if self._step_blocked(step):
-                return False
-            # A type that differs is told, as on linking. The address keeps the one it has.
-            self._dpt_to_derive_on_link(com_object_id, ga)
-            step()
-        self._bump(structural=False)
-        return True
-
-    def _plugin_decides_sending(self, com_object_id: int) -> bool:
-        """Whether the plug-in configuration of the group object's device decides on which
-        address the object sends, so that the project's choice would not reach the device."""
-        from editor_gui.plugin_providers import SendingAddressProvider, provider_for
-
-        entry = self._objects_by_id().get(com_object_id)
-        if entry is None:
-            return False
-        device, co = entry
-        provider = provider_for(device)
-        return isinstance(
-            provider, SendingAddressProvider
-        ) and provider.decides_sending(device, co.id)
-
-    def _object_history_target_of(self, co_db_id: int) -> str:
-        """The group object with the database id ``co_db_id`` as the history names it ("" when
-        it is not shown)."""
-        entry = self._objects_by_id().get(co_db_id)
-        return object_history_target(*entry) if entry else ""
-
-    def _com_object_dpt_token(self, co_db_id: int) -> str | None:
-        """The ETS DPT token of a com-object (resolved via the cached device view-models)."""
-        entry = self._objects_by_id().get(co_db_id)
-        return entry[1].dpt.token if entry else None
-
-    def _dpt_to_derive_on_link(
-        self, com_object_id: int, ga: "LinkAddress"
-    ) -> str | None:
-        """DPT token to type the group address with on link, or ``None`` to leave it.
-
-        Only an empty group-address DPT is filled; a differing existing one is kept (and logged),
-        never overwritten.
-        """
-        token = self._com_object_dpt_token(com_object_id)
-        if not token:
-            return None
-        if not ga.datapoint_type:
-            return token
-        if ga.datapoint_type != token:
-            self._log.warning(
-                "linked com-object DPT differs from group address DPT; keeping existing",
-                group_address=format_ga(ga.address, self.group_address_style),
-                existing=ga.datapoint_type,
-                com_object=token,
-            )
-        return None
-
-    def unlink_com_object_from_ga(
-        self,
-        assignment_id: int,
-        com_object_id: int = 0,
-        group_address_id: int = 0,
-        is_sending: bool = False,
-    ) -> None:
-        if self._pid is None:
-            return
-        co_db_id = com_object_id or self._svc.com_object_of_link(
-            self._pid, assignment_id
-        )
-        if self.programming_conflict(None) is not None and any(
-            self._edit_blocked(node)
-            for node in self._svc.devices_affected_by_unlink(self._pid, assignment_id)
-        ):
-            return
-        step = functools.partial(
-            self._svc.unlink_com_object,
-            self._pid,
-            assignment_id,
-            target=self._object_history_target_of(co_db_id) if co_db_id else "",
-        )
-        if self._step_blocked(step):
-            return
-        with self.noticing_outgrown():
-            step()
-        self._bump(structural=False)
-
-    def create_function(
-        self, space_id: int, function_type: str, name: str
-    ) -> int | None:
-        if self._pid is None:
-            return None
-        fid = self._svc.create_function(self._pid, space_id, function_type, name)
-        self._bump(structural=False)
-        return fid
-
-    def remove_function(self, function_id: int) -> None:
-        if self._pid is None:
-            return
-        self._svc.remove_function(self._pid, function_id)
-        self._bump(structural=False)
-
-    def move_function(self, function_id: int, space_id: int) -> None:
-        """Put a building function into another space ("Move to"), after its functions;
-        undoable."""
-        if self._pid is None:
-            return
-        self._svc.move_function(self._pid, function_id, space_id)
-        self._bump(structural=False)
-
-    def rename_function(self, function_id: int, name: str) -> None:
-        if self._pid is None:
-            return
-        self._svc.rename_function(self._pid, function_id, name)
-        self._bump(structural=False)
-
-    def set_function_type(self, function_id: int, function_type: str) -> None:
-        if self._pid is None:
-            return
-        self._svc.set_function_type(self._pid, function_id, function_type)
-        self._bump(structural=False)
-
-    def add_function_group_address(
-        self, function_id: int, group_address_id: int, role: str = ""
-    ) -> int | None:
-        if self._pid is None:
-            return None
-        link_id = self._svc.add_function_group_address(
-            self._pid, function_id, group_address_id, role
-        )
-        self._bump(structural=False)
-        return link_id
-
-    def remove_function_group_address(self, link_id: int) -> None:
-        if self._pid is None:
-            return
-        self._svc.remove_function_group_address(self._pid, link_id)
-        self._bump(structural=False)
-
-    @io_guarded(list)
-    @revision_cached
-    def get_unassigned_devices(self) -> "list[SpaceDeviceInfo]":
-        # Per-frame read (Spaces panel "Without space" section): guard it like the other tree reads
-        # so it bails to an empty list while a background import holds the IO lock and rewrites the
-        # schema — an unguarded query races the DDL and SQLite raises "malformed database schema".
-        if self._pid is None:
-            return []
-        return self._svc.unassigned_devices(self._pid, _INSTALLATION)
-
-    def create_space(
-        self, parent_id: int | None, space_type: str, name: str, usage: str = ""
-    ) -> int | None:
-        """A new space; a room with its ``usage`` (a SpaceUsage id, "" for none). Raises
-        ``SpaceRuleError`` when its parent cannot hold its type (see ``space_rules``)."""
-        if self._pid is None:
-            return None
-        sid = self._svc.create_space(
-            self._pid,
-            _INSTALLATION,
-            space_type,
-            name,
-            parent_id,
-            usage=usage,
-            usage_text=usage_label(usage) if usage else "",
-        )
-        self._bump(structural=False)
-        return sid
-
-    def rename_space(self, space_id: int, name: str) -> None:
-        if self._pid is None:
-            return
-        self._svc.rename_space(self._pid, space_id, name)
-        self._bump(structural=False)
-
-    def _main_line(self, area_id: int) -> _Line | None:
-        """The main line (address 0) of the area ``area_id``."""
-        return next((ln for ln in self.get_lines(area_id) if ln.line_number == 0), None)
-
-    def find_topology(self, kind: str, element_id: int) -> "_Area | _Line | None":
-        """The area or line ``element_id``; None when it does not exist (any more)."""
-        if kind == "area":
-            return next((a for a in self.get_areas() if a.id == element_id), None)
-        self._ensure_topology_cache()
-        return next(
-            (
-                ln
-                for lines in (self._lines_cache or {}).values()
-                for ln in lines
-                if ln.id == element_id
-            ),
-            None,
-        )
-
-    def _backbone_details(self, area_id: int) -> "ElementDetails | None":
-        """The backbone (area 0 with its line 0.0) and the IP routing of the installation."""
-        area = self.find_topology("area", area_id)
-        if self._pid is None or not isinstance(area, _Area) or area.area_number != 0:
-            return None
-        main = self._main_line(area_id)
-        attributes = self._svc.installation_attributes(self._pid)
-        return ElementDetails(
-            "backbone",
-            area_id,
-            "backbone",
-            area.name,
-            area.description,
-            "",
-            "",
-            status=self.completion_status("area", area_id),
-            has_address=False,
-            medium=main.medium_type if main is not None else None,
-            latency=_int_or(attributes.get("IPRoutingLatencyTolerance"), 2000),
-            multicast_address=attributes.get("IPRoutingMulticastAddress")
-            or DEFAULT_MULTICAST_ADDRESS,
-            backbone_security=attributes.get("IPRoutingBackboneSecurity") or "Auto",
-            bus_access=((main.bus_access or {}).get("Parameter", "") if main else ""),
-            bus_connection=format_bus_access(main.bus_access if main else None),
-        )
-
-    def backbone_bus_connection(self) -> tuple[str, str] | None:
-        """The backbone's bus connection: its ``Parameter`` and its name as shown; None for
-        "Automatic" (or without a project). An online operation that finds no open connection
-        connects through it."""
-        area = next((a for a in self.get_areas() if a.area_number == 0), None)
-        main = self._main_line(area.id) if area is not None else None
-        access = main.bus_access if main is not None else None
-        if not access or not access.get("Parameter"):
-            return None
-        return access["Parameter"], format_bus_access(access)
-
-    def set_backbone_bus_connection(self, parameter: str) -> None:
-        """Set the backbone's bus connection: the ``Parameter`` of its ``<BusAccess>``, "" for
-        "Automatic"; undoable."""
-        area = next((a for a in self.get_areas() if a.area_number == 0), None)
-        main = self._main_line(area.id) if area is not None else None
-        if self._pid is None or main is None or main.main_segment_id is None:
-            return
-        self._svc.set_segment_bus_access(
-            self._pid, main.main_segment_id, parameter or None
-        )
-        self._bump(structural=False)
-
-    def set_element_backbone_security(self, mode: str) -> str | None:
-        """Set the security of the backbone's IP routing ("Auto", "On" or "Off"); the reason it
-        cannot be, or None."""
-        from xknxeditor.proj import ProjectPasswordRequired
-
-        try:
-            self.set_backbone_security(None if mode == "Auto" else mode)
-        except ProjectPasswordRequired:
-            return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-        return None
-
-    def set_ip_routing(
-        self, *, latency: int | None = None, multicast_address: str | None = None
-    ) -> str | None:
-        """Set the backbone's network latency (ms) or routing multicast address; the reason it
-        cannot be, or None. The devices whose download writes it have to be downloaded."""
-        if self._pid is None:
-            return None
-        if self._refuse_edit(self._routing_conflict()):
-            return None
-        try:
-            self._svc.set_ip_routing(
-                self._pid,
-                latency=latency,
-                multicast_address=multicast_address,
-                latency_devices=self.latency_devices() if latency is not None else (),
-                multicast_devices=self.multicast_address_devices()
-                if multicast_address is not None
-                else (),
-            )
-        except ValueError:
-            return (
-                S.MULTICAST_ADDRESS_INVALID
-                if multicast_address is not None
-                else S.LATENCY_INVALID
-            )
-        self._bump(structural=False)
-        return None
-
-    def _element_segment(self, kind: str, element_id: int) -> int | None:
-        """The segment whose medium an area, the backbone, a line or a segment shows: the main
-        segment of the main line, of the line, or the segment itself."""
-        if kind == "segment":
-            return element_id
-        if kind in ("area", "backbone"):
-            main = self._main_line(element_id)
-            return main.main_segment_id if main is not None else None
-        line = self.find_line(element_id) if kind == "line" else None
-        return line.main_segment_id if line is not None else None
-
-    def set_element_domain_address(
-        self, kind: str, element_id: int, text: str | None
-    ) -> str | None:
-        """Set the domain address of an RF, PL or IoT line or segment as entered (``text``), or
-        generate a new one (None); undoable. The reason it cannot be, or None."""
-        segment_id = self._element_segment(kind, element_id)
-        if segment_id is not None and self._segment_settings_blocked(segment_id):
-            return None
-        found = self.segment_medium(segment_id) if segment_id is not None else None
-        if self._pid is None or segment_id is None or found is None:
-            return None
-        try:
-            address = None if text is None else parse_domain_address(found[0], text)
-            self._svc.set_domain_address(self._pid, segment_id, address)
-        except MediumError as error:
-            return medium_error_text(error)
-        self._bump()
-        return None
-
-    def _refused_segment_media(self, segment: _Segment) -> dict[str, str]:
-        """The media a sub-segment may not be changed to, with the reason: IoT on a line that
-        is not IP (or IoT)."""
-        from xknxeditor.proj.core.medium import MEDIUM_IOT, MEDIUM_IP
-
-        line = self.find_line(segment.line_id)
-        if line is None or line.medium_type in (MEDIUM_IP, MEDIUM_IOT):
-            return {}
-        area = next((a for a in self.get_areas() if a.id == line.area_id), None)
-        prefix = f"{area.area_number}.{line.line_number}" if area is not None else ""
-        name = line_display_name(area.area_number if area else 0, line)
-        return {
-            MEDIUM_IOT: S.MEDIUM_ERROR_SUB_SEGMENT_IOT.format(
-                segment=segment_display_name(segment.name, segment.medium_type),
-                line=f"{prefix} {name}".strip(),
-            )
-        }
-
-    def element_details(self, kind: str, element_id: int) -> "ElementDetails | None":
-        """What the details of an area, line, segment, group range, group address or building
-        function show; None when it does not exist (any more)."""
-        if kind == "segment":
-            segment = self.find_segment(element_id)
-            if segment is None:
-                return None
-            return ElementDetails(
-                kind,
-                element_id,
-                "segment",
-                segment.name,
-                segment.description,
-                "",
-                "",
-                status=self.completion_status(kind, element_id),
-                has_address=False,
-                medium=segment.medium_type,
-                refused_media=self._refused_segment_media(segment),
-                domain_address=format_domain_address(
-                    segment.medium_type, segment.domain_address
-                ),
-            )
-        if kind == "backbone":
-            return self._backbone_details(element_id)
-        if kind in ("area", "line"):
-            element = self.find_topology(kind, element_id)
-            status = self.completion_status(kind, element_id)
-            if isinstance(element, _Area):
-                main = self._main_line(element.id)
-                return ElementDetails(
-                    kind,
-                    element_id,
-                    "area",
-                    element.name,
-                    element.description,
-                    "",
-                    str(element.area_number),
-                    status=status,
-                    medium=main.medium_type if main is not None else None,
-                    domain_address=format_domain_address(
-                        main.medium_type, main.domain_address
-                    )
-                    if main is not None
-                    else "",
-                )
-            if isinstance(element, _Line):
-                area = self.find_topology("area", element.area_id)
-                prefix = f"{area.area_number}." if isinstance(area, _Area) else ""
-                return ElementDetails(
-                    kind,
-                    element_id,
-                    "line",
-                    element.name,
-                    element.description,
-                    prefix,
-                    str(element.line_number),
-                    status=status,
-                    medium=element.medium_type,
-                    domain_address=format_domain_address(
-                        element.medium_type, element.domain_address
-                    ),
-                )
-            return None
-        if kind == "function":
-            function = self.find_function(element_id)
-            if function is None:
-                return None
-            return ElementDetails(
-                kind,
-                element_id,
-                "function",
-                function.name,
-                function.description,
-                "",
-                "",
-                status=self.completion_status(kind, element_id),
-                has_address=False,
-            )
-        if kind == "trade":
-            trade = self.find_trade(element_id)
-            if trade is None:
-                return None
-            return ElementDetails(
-                kind,
-                element_id,
-                "trade",
-                trade.name,
-                trade.description,
-                "",
-                "",
-                status=self.completion_status(kind, element_id),
-                has_address=False,
-                number=trade.number,
-            )
-        if kind == "group_address":
-            ga = self.get_group_address(element_id)
-            if ga is None:
-                return None
-            return ElementDetails(
-                kind,
-                element_id,
-                "group_address",
-                ga.name,
-                ga.description,
-                "",
-                ga.address,
-                security=ga.security_mode or "Auto",
-                forced_by=ga.forced_by,
-                central=ga.central,
-                datapoint_type=ga.datapoint_type or "",
-                written_by_another_program=ga.written_by_another_program,
-                written_by_another_program_from=ga.written_by_another_program_from,
-            )
-        if kind == "group_range":
-            found = _find_range(self.get_group_range_tree(), element_id, 0)
-            if found is None:
-                return None
-            node, depth = found
-            security = node.security_mode or "Auto"
-            if not node.address:  # Free style: groups without a number
-                return ElementDetails(
-                    kind,
-                    element_id,
-                    "group_range",
-                    node.name,
-                    node.description,
-                    "",
-                    f"{node.range_start}\u2013{node.range_end}",
-                    editable=False,
-                    security=security,
-                    forced_by=node.forced_by,
-                    written_by_another_program=node.written_by_another_program,
-                    written_by_another_program_from=node.written_by_another_program_from,
-                )
-            prefix, _, number = node.address.rpartition("/")
-            return ElementDetails(
-                kind,
-                element_id,
-                "middle_group" if depth else "main_group",
-                node.name,
-                node.description,
-                f"{prefix}/" if prefix else "",
-                number,
-                security=security,
-                forced_by=node.forced_by,
-                written_by_another_program=node.written_by_another_program,
-                written_by_another_program_from=node.written_by_another_program_from,
-            )
-        return None
-
-    def rename_element(self, kind: str, element_id: int, name: str) -> None:
-        details = self.element_details(kind, element_id)
-        if details is None or details.name == name:
-            return
-        if kind in ("area", "backbone"):
-            self.rename_area(element_id, details.name, name)
-        elif kind == "line":
-            self.rename_line(element_id, details.name, name)
-        elif kind == "segment":
-            self.rename_segment(element_id, name)
-        elif kind == "group_range":
-            self.rename_group_range(element_id, name)
-        elif kind == "group_address":
-            self.rename_group_address(element_id, name)
-        elif kind == "function" and name:
-            self.rename_function(element_id, name)
-        elif kind == "trade":
-            self.set_trade_field(element_id, "name", name)
-
-    def set_element_description(
-        self, kind: str, element_id: int, description: str
-    ) -> None:
-        if kind in ("area", "line", "backbone"):
-            self.set_topology_description(_stored_kind(kind), element_id, description)
-            return
-        details = self.element_details(kind, element_id)
-        if self._pid is None or details is None or details.description == description:
-            return
-        if kind == "segment":
-            self._svc.set_topology_description(self._pid, kind, element_id, description)
-        elif kind == "trade":
-            self._svc.set_trade_field(self._pid, element_id, "description", description)
-        elif kind == "function":
-            self._svc.set_function_description(self._pid, element_id, description)
-        else:
-            self._svc.set_group_description(self._pid, kind, element_id, description)
-        self._bump(structural=False)
-
-    def set_element_medium(
-        self, kind: str, element_id: int, medium_type: str
-    ) -> str | None:
-        """Change the medium of a line or a segment, of an area's main line (the backbone's
-        for the backbone); the reason it cannot be, or None."""
-        try:
-            if kind in ("area", "backbone"):
-                main = self._main_line(element_id)
-                if main is not None:
-                    self.set_line_medium(main.id, medium_type)
-            elif kind == "line":
-                self.set_line_medium(element_id, medium_type)
-            elif kind == "segment":
-                self.set_segment_medium(element_id, medium_type)
-        except MediumError as error:
-            return medium_error_text(error)
-        return None
-
-    def set_element_address(self, kind: str, element_id: int, text: str) -> str | None:
-        """Give the element another address; the reason it cannot be, or None."""
-        from xknxeditor.proj import GroupAddressSecurityError
-
-        if kind in ("area", "line"):
-            return self.set_topology_address(kind, element_id, text)
-        details = self.element_details(kind, element_id)
-        if self._pid is None or details is None or details.address == text.strip():
-            return None
-        if kind == "group_address":
-            try:
-                ok = self.set_group_address_address(element_id, text.strip())
-            except GroupAddressSecurityError as error:
-                return str(error)
-            return None if ok else S.GA_RENUMBER_FAILED
-        if self._range_blocked(element_id):
-            return None
-        middle = details.title_kind == "middle_group"
-        invalid = (
-            S.GROUP_MIDDLE_NUMBER_INVALID if middle else S.GROUP_MAIN_NUMBER_INVALID
-        )
-        try:
-            number = int(text.strip())
-        except ValueError:
-            return invalid
-        if not 0 <= number <= (7 if middle else 31):
-            return invalid
-        step = functools.partial(
-            self._svc.set_group_range_number, self._pid, element_id, number
-        )
-        # Also a coupler used as Security Proxy, which is linked to none of the addresses.
-        if self._step_blocked(step):
-            return None
-        reason = S.TOPOLOGY_ADDRESS_IN_USE.format(address=f"{details.prefix}{number}")
-        try:
-            with self._native_group_edit():
-                step()
-                # What fails now is a panel that cannot take the new addresses.
-                reason = S.GA_RENUMBER_FAILED
-        except ReservedGroupAddressError as error:
-            return S.GROUP_NUMBER_RESERVED.format(
-                address=error.address, reserved=error.reserved
-            )
-        except ValueError as error:
-            # A group that holds a group address or a group beside its own.
-            if "is taken" in str(error):
-                return S.GROUP_MOVE_ADDRESS_TAKEN
-            return reason
-        self._bump()
-        return None
-
-    def set_topology_description(
-        self, kind: str, element_id: int, description: str
-    ) -> None:
-        element = self.find_topology(kind, element_id)
-        if self._pid is None or element is None or element.description == description:
-            return
-        self._svc.set_topology_description(self._pid, kind, element_id, description)
-        self._bump(structural=False)
-
-    def set_topology_address(self, kind: str, element_id: int, text: str) -> str | None:
-        """Give an area or a line another address (its devices' addresses change with it); the
-        reason it cannot be, or None."""
-        if self._topology_blocked(kind, element_id, changes_addresses=True):
-            return
-        if self._pid is None:
-            return None
-        try:
-            address = int(text.strip())
-        except ValueError:
-            return S.TOPOLOGY_ADDRESS_INVALID
-        if not 0 <= address <= 15:
-            return S.TOPOLOGY_ADDRESS_INVALID
-        element = self.find_topology(kind, element_id)
-        current = (
-            None
-            if element is None
-            else element.area_number
-            if isinstance(element, _Area)
-            else element.line_number
-        )
-        if current is None or current == address:
-            return None
-        step = functools.partial(
-            self._svc.set_topology_address,
-            self._pid,
-            kind,
-            element_id,
-            address,
-            couplers=self._line_couplers(),
-        )
-        if self._step_blocked(step) or self._place_full(step):
-            return None
-        try:
-            step()
-        except ValueError:
-            return S.TOPOLOGY_ADDRESS_IN_USE.format(address=address)
-        self._bump()
-        return None
-
-    def find_space(self, space_id: int) -> "SpaceInfo | None":
-        """The space ``space_id`` of the building tree."""
-
-        def search(spaces: "list[SpaceInfo]") -> "SpaceInfo | None":
-            for space in spaces:
-                if space.id == space_id:
-                    return space
-                found = search(space.children)
-                if found is not None:
-                    return found
-            return None
-
-        return search(self.get_space_tree())
-
-    def find_function(self, function_id: int) -> "FunctionInfo | None":
-        """The building function ``function_id``."""
-
-        def search(spaces: "list[SpaceInfo]") -> "FunctionInfo | None":
-            for space in spaces:
-                for function in space.functions:
-                    if function.id == function_id:
-                        return function
-                found = search(space.children)
-                if found is not None:
-                    return found
-            return None
-
-        return search(self.get_space_tree())
-
-    def set_space_number(self, space_id: int, number: str) -> None:
-        if self._pid is None:
-            return
-        self._svc.set_space_number(self._pid, space_id, number)
-        self._bump(structural=False)
-
-    def set_space_description(self, space_id: int, description: str) -> None:
-        if self._pid is None:
-            return
-        self._svc.set_space_description(self._pid, space_id, description)
-        self._bump(structural=False)
-
-    def set_space_usage(self, space_id: int, usage: str) -> None:
-        """Set a room's use: a SpaceUsage id of the master data, "" for none."""
-        space = self.find_space(space_id)
-        if self._pid is None or space is None or space.usage == usage:
-            return
-        self._svc.set_space_usage(
-            self._pid, space_id, usage, usage_label(usage) if usage else ""
-        )
-        self._bump(structural=False)
-
-    def current_line(self, space_id: int) -> "tuple[int, SpaceInfo] | None":
-        """The Current Line of a space: the line's id and the space that sets it, the space itself
-        or the nearest one above it that has one; None when none has."""
-
-        def path(spaces: "list[SpaceInfo]") -> "list[SpaceInfo] | None":
-            for space in spaces:
-                if space.id == space_id:
-                    return [space]
-                below = path(space.children)
-                if below is not None:
-                    return [space, *below]
-            return None
-
-        for space in reversed(path(self.get_space_tree()) or []):
-            if space.default_line_id is not None:
-                return space.default_line_id, space
-        return None
-
-    def line_choices(self) -> list[tuple[int, str]]:
-        """Every line of the topology as its id and its text ("1.1 Name"), in address order; a
-        backbone or main line without a name is called after its medium ("1.0 TP main line")."""
-        return [
-            (
-                line.id,
-                f"{area.area_number}.{line.line_number} {line_display_name(area.area_number, line)}".rstrip(),
-            )
-            for area in sorted(self.get_areas(), key=lambda a: a.area_number)
-            for line in sorted(self.get_lines(area.id), key=lambda ln: ln.line_number)
-        ]
-
-    def set_space_default_line(self, space_id: int, line_id: int | None) -> None:
-        """Set a space's own Current Line, or clear it with ``line_id`` None; undoable."""
-        space = self.find_space(space_id)
-        if self._pid is None or space is None or space.default_line_id == line_id:
-            return
-        self._svc.set_space_default_line(self._pid, space_id, line_id)
-        self._bump(structural=False)
-
-    def move_space(self, space_id: int, new_parent_id: int | None) -> str | None:
-        """Put a space below another one (None: at the top level); undoable. The reason it
-        cannot go there, or None."""
-        if self._pid is None:
-            return None
-        try:
-            self._svc.move_space(self._pid, space_id, new_parent_id)
-        except SpaceRuleError as error:
-            return space_error_text(error)
-        self._bump(structural=False)
-        return None
-
-    def remove_space(self, space_id: int) -> None:
-        if self._pid is None:
-            return
-        self._svc.remove_space(self._pid, space_id)
-        self._bump(structural=False)
-
-    # --- trades ---------------------------------------------------------------------------
-
-    @io_guarded(list)
-    @revision_cached
-    def get_space_devices(self) -> "list[SpaceDeviceInfo]":
-        """Every device of the project, as the Buildings view lists them (to put into a
-        trade)."""
-        if self._pid is None:
-            return []
-        return self._svc.space_devices(self._pid, _INSTALLATION)
-
-    @io_guarded(list)
-    @revision_cached
-    def get_trade_tree(self) -> list["TradeInfo"]:
-        """The trades of the Buildings view, each with its sub-trades and devices."""
-        if self._pid is None:
-            return []
-        return self._svc.trade_tree(self._pid, _INSTALLATION)
-
-    def find_trade(self, trade_id: int) -> "TradeInfo | None":
-        """The trade ``trade_id``; None when it does not exist (any more)."""
-
-        def search(trades: "list[TradeInfo]") -> "TradeInfo | None":
-            for trade in trades:
-                if trade.id == trade_id:
-                    return trade
-                found = search(trade.children)
-                if found is not None:
-                    return found
-            return None
-
-        return search(self.get_trade_tree())
-
-    def create_trade(self, parent_id: int | None, name: str) -> int | None:
-        """A new trade below ``parent_id`` (at the top level for None); undoable."""
-        if self._pid is None:
-            return None
-        trade_id = self._svc.create_trade(self._pid, _INSTALLATION, name, parent_id)
-        self._bump(structural=False)
-        return trade_id
-
-    def set_trade_field(self, trade_id: int, field: str, value: str) -> None:
-        """Set a trade's name, number or description; undoable."""
-        if self._pid is None:
-            return
-        self._svc.set_trade_field(self._pid, trade_id, field, value)
-        self._bump(structural=False)
-
-    def move_trade(self, trade_id: int, new_parent_id: int | None) -> None:
-        """Put a trade below another one (None: at the top level); undoable. Raises
-        ``ValueError`` for a move into itself or below itself."""
-        if self._pid is None:
-            return
-        self._svc.move_trade(self._pid, trade_id, new_parent_id)
-        self._bump(structural=False)
-
-    def remove_trade(self, trade_id: int) -> None:
-        """Delete a trade with its sub-trades (the devices stay); undoable."""
-        if self._pid is None:
-            return
-        self._svc.remove_trade(self._pid, trade_id)
-        self._bump(structural=False)
-
-    def add_trade_device(self, trade_id: int, node_id: int) -> None:
-        """Put a device into a trade; undoable."""
-        if self._pid is None:
-            return
-        self._svc.add_trade_device(self._pid, trade_id, node_id)
-        self._bump(structural=False)
-
-    def remove_trade_device(self, trade_id: int, node_id: int) -> None:
-        """Take a device out of a trade (it stays in the project); undoable."""
-        if self._pid is None:
-            return
-        self._svc.remove_trade_device(self._pid, trade_id, node_id)
-        self._bump(structural=False)
-
-    def set_device_space(self, device_id: int, space_id: int | None) -> str | None:
-        """Put a device into a space (None: into none); undoable. The reason it cannot go
-        there (a space that holds no devices), or None."""
-        if self._pid is None:
-            return None
-        try:
-            self._svc.set_device_space(self._pid, device_id, space_id)
-        except SpaceRuleError as error:
-            return space_error_text(error)
-        self._bump(structural=False)
-        return None
 
     def undo(self) -> bool:
         if self._pid is None:

@@ -2,7 +2,8 @@
 elements with a name (empty: the kind's default name) and, for some kinds, a choice (a line's or
 a segment's medium, a room's use); rows are added with "Add Row" and removed with "-". Kinds with
 numbers (areas, lines, groups, group addresses) also choose where their numbers start
-("Generate Addresses"). It starts with one empty row every time.
+("Generate Addresses"). It starts with one empty row every time. The name of that row, and of
+each row added, takes the keyboard.
 
 A kind with room for only so many more (16 areas, 16 lines in an area, …) is given that
 ``limit``: the counts of all rows together stay within it ("The limit to add was reached."), and
@@ -179,6 +180,8 @@ class AddDialog:
         self._request = AddRequest()
         self._error = ""
         self._open = False
+        # The row whose name takes the keyboard when it is drawn next.
+        self._focus_row: int | None = None
 
     def open(
         self,
@@ -220,6 +223,7 @@ class AddDialog:
         self._request = one_row(choice, start_minimum, capacity or 0)
         self._error = ""
         self._open = True
+        self._focus_row = 0
         return True
 
     def cancel(self) -> None:
@@ -307,6 +311,9 @@ class AddDialog:
                 - remove_width
                 - style.item_spacing.x
             )
+            if index == self._focus_row:
+                self._focus_row = None
+                imgui.set_keyboard_focus_here()
             _, row.name = limited_input(
                 "##name", row.name, MAX_NAME, self._default_name(row)
             )
@@ -339,6 +346,7 @@ class AddDialog:
         imgui.begin_disabled(len(rows) >= MAX_ROWS or full)
         if imgui.button(S.ADD_ROW):
             rows.append(AddRow(choice=rows[-1].choice, capacity=self._capacity or 0))
+            self._focus_row = len(rows) - 1
         imgui.end_disabled()
 
     def _render_generate(self) -> None:

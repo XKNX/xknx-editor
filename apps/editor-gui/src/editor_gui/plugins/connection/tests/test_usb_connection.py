@@ -4,6 +4,7 @@ KNXnet/IP ones, and the bus monitor on them (against the simulated interface of 
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 from concurrent.futures import Future
 from pathlib import Path
@@ -145,6 +146,7 @@ def _plugin() -> Any:
     plugin._api = SimpleNamespace(
         connection=SimpleNamespace(
             use_serial_number=True,
+            keyring=None,
             busmonitor_active=False,
             tell_user=lambda _text: False,
             interrupted_for=None,
@@ -168,7 +170,13 @@ def _plugin() -> Any:
             interface_address=None,
             link_info=None,
         ),
-        project=SimpleNamespace(generation=0, revision=0, loading=False, is_open=False),
+        project=SimpleNamespace(
+            generation=0,
+            data_secure_stamp=lambda: (0,),
+            reading=lambda: contextlib.nullcontext(True),
+            loading=False,
+            is_open=False,
+        ),
     )
     plugin._state = ConnectionState.DISCONNECTED
     plugin.test_sent = sent

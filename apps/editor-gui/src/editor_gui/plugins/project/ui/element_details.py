@@ -28,6 +28,8 @@ from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.dpt_select import dpt_combo
 from editor_gui.widgets.limited_text import limited_input
+from editor_gui.widgets.text_layout import text_width, widest_word
+from editor_gui.widgets.wrapping import wrap_lines, wrapped_text
 from xknxeditor.proj.core.medium import has_domain_address
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
@@ -36,6 +38,8 @@ if TYPE_CHECKING:
 
 
 _Choices = list[tuple[str, str]]
+# A row of the details: its label, and what draws its field.
+_Row = tuple[str, Callable[[], None]]
 
 
 def bus_connection_choices(
@@ -148,6 +152,8 @@ class ElementDetailsPanel:
         self._configured_interfaces = configured_interfaces
         self._on_set_dpt = on_set_dpt
         self._dpt_names = dpt_names
+        # The width of the panel's content in this frame.
+        self._width = 0.0
         self._key: tuple[int, str, int] | None = None
         self._dpt = ""
         self._dpt_error = ""
@@ -186,84 +192,106 @@ class ElementDetailsPanel:
         imgui.pop_id()
 
     def _fields(self, details: ElementDetails) -> None:
-        label_width = label_column_width(
-            S.CONFIGURE_NAME,
-            S.SPACE_NUMBER,
-            S.CONFIGURE_DESCRIPTION,
-            S.GA_ADDRESS,
-            S.STATUS,
-            S.MEDIUM,
-            S.DOMAIN_ADDRESS,
-            S.GA_CENTRAL,
-            S.GA_WRITTEN_BY_ANOTHER_PROGRAM,
-            S.GA_SECURITY,
-            S.GA_DATA_TYPE,
-            S.NETWORK_LATENCY,
-            S.MULTICAST_ADDRESS,
-            S.BUS_CONNECTION,
-            S.DEVICE_COUNT,
-            S.CONFIGURE_BUS_CURRENT,
-        )
-        if not imgui.begin_table("##element_details", 2):
+        """The rows of the element shown, each a label and its field. The labels take the width
+        of the longest one, but leave the fields half of the panel: a longer label wraps. Where
+        the panel is too narrow for one of their words, every label stands above its field."""
+        rows = self._rows(details)
+        labels = [label for label, _field in rows]
+        self._width = imgui.get_content_region_avail().x
+        most = self._width / 2 - imgui.get_style().cell_padding.x * 2
+        above = any(widest_word(label) > most for label in labels)
+        if not imgui.begin_table("##element_details", 1 if above else 2):
             return
-        imgui.table_setup_column(
-            "##label", imgui.TableColumnFlags_.width_fixed, label_width
-        )
+        if not above:
+            imgui.table_setup_column(
+                "##label",
+                imgui.TableColumnFlags_.width_fixed,
+                min(label_column_width(*labels), most),
+            )
         imgui.table_setup_column("##field", imgui.TableColumnFlags_.width_stretch)
-        self._row(S.CONFIGURE_NAME)
-        self._name_field(details)
-        if details.latency is not None:
-            self._backbone_rows(details, details.latency)
-            self._bus_load_rows(details)
-            imgui.end_table()
-            return
-        if details.has_address:
-            self._row(S.GA_ADDRESS)
-            self._address_field(details)
-        self._row(S.CONFIGURE_DESCRIPTION)
-        self._description_field(details)
-        if details.number is not None:
-            self._row(S.SPACE_NUMBER)
-            self._number_field(details, details.number)
-        if details.status is not None:
-            self._row(S.STATUS)
-            chosen = status_combo("##element_status", details.status)
-            if chosen is not None:
-                self._on_set_status(details.kind, details.element_id, chosen)
-        # The medium below the status, as on the backbone.
-        if details.medium is not None:
-            self._row(S.MEDIUM)
-            self._medium_field(details, details.medium)
-            if has_domain_address(details.medium):
-                self._row(S.DOMAIN_ADDRESS)
-                self._domain_field(details)
-        if details.central is not None:
-            self._row(S.GA_CENTRAL)
-            changed, central = checkbox("##element_central", details.central)
-            if changed:
-                self._on_set_central(details.element_id, central)
-        if details.written_by_another_program is not None:
-            self._row(S.GA_WRITTEN_BY_ANOTHER_PROGRAM)
-            self._written_field(details, details.written_by_another_program)
-        if details.security is not None:
-            self._row(S.GA_SECURITY)
-            self._security_field(details, details.security)
-        if details.datapoint_type is not None:
-            self._row(S.GA_DATA_TYPE)
-            self._dpt_field(details, details.datapoint_type)
-        self._bus_load_rows(details)
+        for label, field in rows:
+            imgui.table_next_row()
+            imgui.table_next_column()
+            self._label(label, above)
+            if not above:
+                imgui.table_next_column()
+            field()
         imgui.end_table()
 
-    def _bus_load_rows(self, details: ElementDetails) -> None:
-        """A line's or a segment's number of devices and bus current."""
-        load = self._get_bus_load(details.kind, details.element_id)
-        if load is None:
+    @staticmethod
+    def _label(label: str, above: bool) -> None:
+        """The label of a row, on one line where it fits and else wrapped; beside its field,
+        its first line is level with the field's text."""
+        width = imgui.get_content_region_avail().x
+        if imgui.calc_text_size(label).x <= width:
+            if not above:
+                imgui.align_text_to_frame_padding()
+            imgui.text(label)
             return
-        devices, current = load
-        self._row(S.DEVICE_COUNT)
-        imgui.text_unformatted(str(devices))
-        self._row(S.CONFIGURE_BUS_CURRENT)
-        imgui.text_unformatted(current)
+        if not above:
+            padding = imgui.get_style().frame_padding.y
+            imgui.set_cursor_pos_y(imgui.get_cursor_pos_y() + padding)
+        wrapped_text(label, width)
+
+    def _rows(self, details: ElementDetails) -> list[_Row]:
+        """The label of each row of the element, and what draws its field."""
+        rows: list[_Row] = [(S.CONFIGURE_NAME, lambda: self._name_field(details))]
+        latency = details.latency
+        if latency is None and details.has_address:
+            rows.append((S.GA_ADDRESS, lambda: self._address_field(details)))
+        rows.append((S.CONFIGURE_DESCRIPTION, lambda: self._description_field(details)))
+        number = details.number
+        if number is not None:
+            rows.append((S.SPACE_NUMBER, lambda: self._number_field(details, number)))
+        status = details.status
+        if status is not None:
+            rows.append((S.STATUS, lambda: self._status_field(details, status)))
+        # The medium below the status, as on the backbone.
+        medium = details.medium
+        if medium is not None:
+            rows.append((S.MEDIUM, lambda: self._medium_field(details, medium)))
+            if latency is None and has_domain_address(medium):
+                rows.append((S.DOMAIN_ADDRESS, lambda: self._domain_field(details)))
+        if latency is not None:
+            rows += self._backbone_rows(details, latency)
+        central = details.central
+        if central is not None:
+            rows.append((S.GA_CENTRAL, lambda: self._central_field(details, central)))
+        written = details.written_by_another_program
+        if written is not None:
+            rows.append(
+                (
+                    S.GA_WRITTEN_BY_ANOTHER_PROGRAM,
+                    lambda: self._written_field(details, written),
+                )
+            )
+        security = details.security
+        if security is not None:
+            rows.append(
+                (S.GA_SECURITY, lambda: self._security_field(details, security))
+            )
+        dpt = details.datapoint_type
+        if dpt is not None:
+            rows.append((S.GA_DATA_TYPE, lambda: self._dpt_field(details, dpt)))
+        # A line's or a segment's number of devices and bus current.
+        load = self._get_bus_load(details.kind, details.element_id)
+        if load is not None:
+            devices, current = load
+            rows.append((S.DEVICE_COUNT, lambda: imgui.text_unformatted(str(devices))))
+            rows.append(
+                (S.CONFIGURE_BUS_CURRENT, lambda: imgui.text_unformatted(current))
+            )
+        return rows
+
+    def _status_field(self, details: ElementDetails, status: str) -> None:
+        chosen = status_combo("##element_status", status)
+        if chosen is not None:
+            self._on_set_status(details.kind, details.element_id, chosen)
+
+    def _central_field(self, details: ElementDetails, central: bool) -> None:
+        changed, value = checkbox("##element_central", central)
+        if changed:
+            self._on_set_central(details.element_id, value)
 
     def _number_field(self, details: ElementDetails, number: str) -> None:
         """A trade's number, a free text."""
@@ -277,11 +305,14 @@ class ElementDetailsPanel:
 
     def _domain_field(self, details: ElementDetails) -> None:
         """The domain address of an RF, PL or IoT line or segment, entered as it is shown, and
-        "Generate New" beside it; the reason an address is refused shows below them."""
+        "Generate New" beside it, or below it where that would leave the field less than half of
+        the panel; the reason an address is refused shows below them."""
         button = S.DOMAIN_ADDRESS_GENERATE
         style = imgui.get_style()
         button_width = imgui.calc_text_size(button).x + style.frame_padding.x * 2
-        imgui.set_next_item_width(-button_width - style.item_spacing.x)
+        beside = button_width + style.item_spacing.x
+        room = imgui.get_content_region_avail().x - beside >= self._width / 2
+        imgui.set_next_item_width(-beside if room else -1)
         before = self._domain
         _, self._domain = imgui.input_text("##element_domain", before)
         if imgui.is_item_activated():
@@ -298,7 +329,16 @@ class ElementDetailsPanel:
             )
         if not imgui.is_item_active():
             self._domain = details.domain_address
-        imgui.same_line()
+        if room:
+            imgui.same_line()
+        else:
+            # Its text goes on a second line where the button would be cut off at the edge.
+            inside = imgui.get_content_region_avail().x - style.frame_padding.x * 2
+            drawn = imgui.calc_text_size(button).x
+            if drawn > inside:
+                # ImGui draws it without kerning, so not quite as wide as it is wrapped.
+                width = inside * text_width(button) / drawn
+                button = "\n".join(wrap_lines(button, width))
         if imgui.button(f"{button}##element_domain_new"):
             self._domain_error = (
                 self._on_set_domain_address(details.kind, details.element_id, None)
@@ -336,20 +376,17 @@ class ElementDetailsPanel:
             imgui.text_colored(status_color("error"), self._dpt_error)
             imgui.pop_text_wrap_pos()
 
-    def _backbone_rows(self, details: ElementDetails, latency: int) -> None:
-        """The backbone: description, status, its medium (TP or IP), the network latency, the
-        multicast address and the security of the IP routing, and the bus connection."""
-        self._row(S.CONFIGURE_DESCRIPTION)
-        self._description_field(details)
-        if details.status is not None:
-            self._row(S.STATUS)
-            chosen = status_combo("##element_status", details.status)
-            if chosen is not None:
-                self._on_set_status(details.kind, details.element_id, chosen)
-        if details.medium is not None:
-            self._row(S.MEDIUM)
-            self._medium_field(details, details.medium)
-        self._row(S.NETWORK_LATENCY)
+    def _backbone_rows(self, details: ElementDetails, latency: int) -> list[_Row]:
+        """What only the backbone has: the network latency, the multicast address and the
+        security of the IP routing, and the bus connection."""
+        return [
+            (S.NETWORK_LATENCY, lambda: self._latency_field(latency)),
+            (S.MULTICAST_ADDRESS, lambda: self._multicast_field(details)),
+            (S.GA_SECURITY, lambda: self._backbone_security_field(details)),
+            (S.BUS_CONNECTION, lambda: self._bus_connection_field(details)),
+        ]
+
+    def _latency_field(self, latency: int) -> None:
         chosen = choice_combo(
             "##latency",
             [(str(value), text) for value, text in latency_options()],
@@ -357,7 +394,8 @@ class ElementDetailsPanel:
         )
         if chosen is not None:
             self._routing_error = self._on_set_ip_routing(int(chosen), None) or ""
-        self._row(S.MULTICAST_ADDRESS)
+
+    def _multicast_field(self, details: ElementDetails) -> None:
         imgui.set_next_item_width(-1)
         before = self._multicast
         _, self._multicast = imgui.input_text("##multicast", before)
@@ -376,7 +414,8 @@ class ElementDetailsPanel:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_colored(status_color("error"), self._routing_error)
             imgui.pop_text_wrap_pos()
-        self._row(S.GA_SECURITY)
+
+    def _backbone_security_field(self, details: ElementDetails) -> None:
         chosen = choice_combo(
             "##backbone_security",
             security_options(),
@@ -388,7 +427,8 @@ class ElementDetailsPanel:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_colored(status_color("error"), self._security_error)
             imgui.pop_text_wrap_pos()
-        self._row(S.BUS_CONNECTION)
+
+    def _bus_connection_field(self, details: ElementDetails) -> None:
         current, stored, configured, found = bus_connection_choices(
             details.bus_access,
             details.bus_connection,
@@ -455,14 +495,6 @@ class ElementDetailsPanel:
                 S.WRITTEN_BY_ANOTHER_PROGRAM_FROM.format(name=marked_by.name)
             )
             imgui.pop_text_wrap_pos()
-
-    @staticmethod
-    def _row(label: str) -> None:
-        imgui.table_next_row()
-        imgui.table_next_column()
-        imgui.align_text_to_frame_padding()
-        imgui.text(label)
-        imgui.table_next_column()
 
     def _name_field(self, details: ElementDetails) -> None:
         imgui.set_next_item_width(-1)

@@ -1041,8 +1041,7 @@ def perform_link(
     # A linked group object always sends on one of its group addresses: its first link sends.
     is_sending = bool(is_sending) or not any(link.is_sending for link in existing)
     co_dpt = getattr(co, "dpt", None)
-    ga_before = project.get_group_address(group_address_id)
-    ga_dpt_before = ga_before.datapoint_type if ga_before else None
+    ga_dpt_before = project.group_address_dpt(group_address_id)
     annotations = _link_annotations(
         getattr(co_dpt, "token", None),
         getattr(co_dpt, "code", None),

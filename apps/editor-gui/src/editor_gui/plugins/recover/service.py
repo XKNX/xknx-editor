@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from xknx.exceptions import CouldNotParseAddress
 
-from editor_gui.plugins.connection.service import refusals_shown
+from editor_gui.plugins.connection.service import SHOWN_IN_OPERATIONS, refusals_shown
 from editor_gui.plugins.recover.matching import (
     CatalogCandidate,
     OnlineVersion,
@@ -295,16 +295,28 @@ def _search_hooks(application: Application) -> _SearchHooks:
 
 
 def _error_text(error: BaseException) -> str:
-    """The text of a failed read or add, as the editor shows it (a medium rule and a lost
-    connection translated)."""
+    """The text of a failed read or add, as the editor shows it: in the user's language where it
+    has one that fits. The technical details go to the log."""
     from editor_gui.plugins.connection.lost_connection import connection_lost
+    from editor_gui.plugins.project.download_error_text import download_error_text
     from editor_gui.plugins.project.medium_text import medium_error_text
     from editor_gui.plugins.project.strings import S as PROJECT_S
+    from xknxeditor.download.errors import (
+        CompareMismatch,
+        LoadStateError,
+        TooManyEntries,
+    )
 
     if isinstance(error, MediumError):
         return medium_error_text(error)
     if connection_lost(error):
         return PROJECT_S.CONNECTION_LOST
+    # The texts of these tell what to do about a download. For a device that is only read, their
+    # own say more, e.g. which table it has no memory for.
+    if not isinstance(error, LoadStateError | CompareMismatch | TooManyEntries) and (
+        text := download_error_text(error)
+    ):
+        return text
     return str(error) or type(error).__name__
 
 
@@ -927,6 +939,13 @@ class RecoverService:
         # so programming/testing (or another scan) can use the tunnel again. The Operations
         # panel keeps it in its history with how it ended.
         if exc is not None:
+            if self._log is not None:
+                self._log.warning(
+                    "recover operation failed",
+                    phase=self.phase,
+                    error=str(exc) or type(exc).__name__,
+                    shown=SHOWN_IN_OPERATIONS,
+                )
             self._api.connection.end_operation("failed", _error_text(exc))
         elif future.cancelled() or self._cancel:
             self._api.connection.end_operation("canceled")

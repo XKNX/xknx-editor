@@ -23,7 +23,7 @@ from editor_gui.plugins.project import plugin as plugin_module
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui import element_details
+from editor_gui.plugins.project.ui import element_details, name_focus
 from editor_gui.plugins.project.ui.finished_edit import (
     _entered,  # pyright: ignore[reportPrivateUsage]
 )
@@ -975,3 +975,87 @@ def test_typing_in_another_window_goes_on_when_an_element_is_selected(
     window.fields.frames(2)
     assert typed == ["abc"]
     assert shown["##element_name"] == "Line"
+
+
+# --- in the narrow panel of the default layout, where long labels wrap ----------------------
+
+
+def _narrow(window: Window, width: float) -> None:
+    """Show the details in a part of the window as narrow as the panel beside a notebook's."""
+    draw = window.fields.draw
+
+    def in_part() -> None:
+        imgui.begin_child("narrow", imgui.ImVec2(width, 0))
+        draw()
+        imgui.end_child()
+
+    window.fields.draw = in_part
+
+
+@pytest.fixture
+def german() -> Iterator[None]:
+    before = get_locale()
+    set_locale("de")
+    yield
+    set_locale(before)
+
+
+# 236 is what the default layout leaves at 1280 x 800; at 130 the labels stand above the fields.
+@pytest.mark.usefixtures("german")
+@pytest.mark.parametrize("width", [236.0, 130.0])
+def test_f2_tab_and_leaving_a_field_in_a_narrow_panel(
+    window: Window, width: float
+) -> None:
+    _narrow(window, width)
+    group = window.show("main group")
+    steps = window.steps()
+    name_focus.request()
+    window.fields.frames(4)
+    assert "##element_name" in focused
+    # All of the name is selected, so typing replaces it.
+    for char in "Licht":
+        imgui.get_io().add_input_character(ord(char))
+        window.fields.frames()
+    window.fields.key(imgui.Key.tab)
+    window.fields.frames(3)
+    assert window.value(group, "name") == "Licht"
+    assert window.steps() == steps + 1
+    reached: list[str] = []
+    for _ in range(4):
+        reached.append(next(iter(focused)))
+        window.fields.key(imgui.Key.tab)
+    assert reached == [
+        "##element_address",
+        "##element_description",
+        "##element_written_elsewhere",
+        "##element_security",
+    ]
+
+
+@pytest.mark.usefixtures("german")
+@pytest.mark.parametrize("width", [236.0, 130.0])
+def test_generate_new_and_a_refused_domain_address_in_a_narrow_panel(
+    window: Window, width: float
+) -> None:
+    _narrow(window, width)
+    line = window.show("line")
+    window.project.remove_segment(window.elements["segment"][1])
+    assert not window.project.set_element_medium(*line, "MT-1")
+    window.fields.frames(3)
+    window.fields.enter("77", "##element_domain")
+    assert window.value(line, "domain") == "77"
+    new = next(i for i in window.fields.rects if i.endswith("##element_domain_new"))
+    # Tab goes from the field to the button below it.
+    window.tab_to("##element_domain")
+    window.fields.key(imgui.Key.tab)
+    assert new in focused
+    assert window.fields.rects[new][1] >= window.fields.rects["##element_domain"][3]
+    window.fields.key(imgui.Key.space)
+    window.fields.frames(3)
+    assert window.value(line, "domain") not in ("", "77")
+    texts.clear()
+    stored = window.value(line, "domain")
+    window.fields.enter("no address", "##element_domain")
+    window.fields.frames(3)
+    assert window.value(line, "domain") == stored
+    assert texts, "the reason shows below the field"

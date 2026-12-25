@@ -193,6 +193,10 @@ class QueueItem:
     # It ran to its end, but the device did not confirm it (a master reset, or an unload by one);
     # ``message`` says so.
     unconfirmed: bool = False
+    # Canceled after a download or unload had begun to write the application: the device may be
+    # partially loaded or unloaded; ``message`` says so. A cancel after only the individual
+    # address was written is not marked.
+    canceled_while_writing: bool = False
     # Result rows shown in the details: (section, [(label, value), ...]).
     details: list[tuple[str, list[tuple[str, str]]]] = field(
         default_factory=list[tuple[str, list[tuple[str, str]]]]
@@ -889,6 +893,7 @@ def _outcome(
     if isinstance(error, PartialDownloadError) and (
         stopped or isinstance(error.__cause__, asyncio.CancelledError)
     ):
+        item.canceled_while_writing = True
         if error.unload:
             return OperationState.CANCELED, S.UNLOAD_CANCELED_PARTIALLY_UNLOADED
         return OperationState.CANCELED, S.DOWNLOAD_CANCELED_PARTIALLY_LOADED

@@ -392,3 +392,38 @@ def test_the_evaluation_reads_nothing_from_the_open_project(
     proj._bump()
     assert proj.find_device_by_node_id(a) is replaced
     proj.close()
+
+
+def test_results_wait_while_another_thread_holds_the_project(tmp_path: Any) -> None:
+    """They change the devices, which an import or a save on a worker may be reading."""
+    cat, path, _ids = _project(tmp_path)
+    proj = _service(cat)
+    proj.open(path)
+    _from_other_code(proj)
+    proj.close()
+
+    proj = _service(cat)
+    proj.open(path)
+    end = time.monotonic() + 30.0
+    while not proj._rechecked:
+        assert time.monotonic() < end, "timed out"
+        time.sleep(0.02)
+    held, release = threading.Event(), threading.Event()
+
+    def hold() -> None:
+        with proj.io_lock:
+            held.set()
+            release.wait(30.0)
+
+    worker = threading.Thread(target=hold)
+    worker.start()
+    try:
+        assert held.wait(30.0)
+        proj.take_rechecked_devices()
+        assert proj._rechecked
+    finally:
+        release.set()
+        worker.join()
+    _rechecked(proj)
+    assert _stored_fingerprints(proj) == {code_fingerprint()}
+    proj.close()

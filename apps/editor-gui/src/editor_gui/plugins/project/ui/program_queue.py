@@ -180,7 +180,8 @@ class ProgramQueuePanel:
     def _render_item(self, item: QueueItem, *, active: bool) -> None:
         imgui.push_id(str(id(item)))
         right = imgui.get_cursor_pos_x() + imgui.get_content_region_avail().x
-        if item.state is OperationState.FAILED or item.unconfirmed:
+        marked = item.state is OperationState.FAILED or _in_doubt(item)
+        if marked:
             _warning_icon()
             imgui.same_line()
         imgui.text(
@@ -204,8 +205,7 @@ class ProgramQueuePanel:
             _render_serial_number_question(item)
         if item.script is not None and item.script.text:
             imgui.text_wrapped(item.script.text)
-        colored = item.state is OperationState.FAILED or item.unconfirmed
-        if colored:
+        if marked:
             imgui.push_style_color(imgui.Col_.text, _message_color(item))
         state = state_text(item, connecting)
         # A bus operation is named in the line above already. The tree's row (its narrow arrow
@@ -216,7 +216,7 @@ class ProgramQueuePanel:
             imgui.TreeNodeFlags_.span_avail_width
             | imgui.TreeNodeFlags_.no_tree_push_on_open,
         )
-        if colored:
+        if marked:
             imgui.pop_style_color()
         if is_open:
             imgui.indent(label_offset())
@@ -311,8 +311,16 @@ def _render_serial_number_question(item: QueueItem) -> None:
         answer_question(question, False)
 
 
+def _in_doubt(item: QueueItem) -> bool:
+    """It did not fail, but the device may not be as the operation should have left it."""
+    return item.unconfirmed or item.canceled_while_writing
+
+
 def _message_color(item: QueueItem) -> imgui.ImVec4:
-    return status_color("warning" if item.unconfirmed else "error")
+    # A cancel without a hint, in the language it was ended in.
+    if item.message == S.OPERATION_CANCELED_BY_USER:
+        return imgui.get_style_color_vec4(imgui.Col_.text)
+    return status_color("warning" if _in_doubt(item) else "error")
 
 
 def _render_details(item: QueueItem) -> None:
