@@ -212,6 +212,22 @@ class BackupStrings:
         return _("Restore")
 
     @property
+    def KEYS_MISSING_TEXT(self) -> str:
+        return _("Devices with a KNX Secure key that this backup does not have:")
+
+    @property
+    def KEYS_MISSING_HINT(self) -> str:
+        return _(
+            "Without its key, a device can only be used again after a reset by hand.\n\nThe "
+            "project as it is now, with the keys, is kept as a backup that is never deleted "
+            "automatically. Restore that backup to get the keys back."
+        )
+
+    @property
+    def BTN_RESTORE_ANYWAY(self) -> str:
+        return _("Restore Anyway")
+
+    @property
     def RESTORE_PASSWORD(self) -> str:
         return _(
             "The project had another password when this backup was made. Enter that password:"
@@ -298,6 +314,13 @@ class BackupStrings:
     @property
     def COPY_DAMAGED_TEXT(self) -> str:
         return _("The project {name} could not be opened. Its local copy is damaged.")
+
+    @property
+    def INACCESSIBLE_TEXT(self) -> str:
+        return _(
+            "The project file {name} cannot be accessed. Its drive or server may be unavailable, "
+            "or you may lack permission for its folder."
+        )
 
     @property
     def NOT_OPENED_TEXT(self) -> str:

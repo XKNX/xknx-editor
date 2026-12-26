@@ -21,12 +21,14 @@ _ROOMS = (
     "2;Socket;Kitchen;1/0/2;Plug\n"
     "3;Lamp;Kitchen;32/0/2;\n"
     "4;Socket 2;Kitchen;1/0/2;\n"
+    '"5;Fan;Kitchen;1/0/5;"\n'
 )
 _LEFT_OUT = {
     "invalid": ["32/0/2"],
     "repeated": ["1/0/2"],
     "left_out_columns": ["No.", "Room"],
     "unknown_types": ["Plug"],
+    "swallowed": ["1/0/5"],
 }
 
 
@@ -107,3 +109,18 @@ async def test_a_new_project_from_a_file(
     }
     assert load_settings("app")["recent_files"][0] == str(dest)
     assert _names(project) == {"1/0/1": "Ceiling", "1/0/2": "Socket 2"}
+
+
+async def test_a_file_that_is_no_table(
+    tmp_path: Path, built: tuple[Any, ProjectService]
+) -> None:
+    server, project = built
+    project.new(tmp_path / "p.xknx")
+    async with Client(server) as client:
+        with pytest.raises(ToolError, match="No group addresses were found"):
+            await _data(
+                client,
+                "project_import_group_addresses",
+                source=_table(tmp_path, "PK\x03\x04\x00\r;\r"),
+            )
+    assert _names(project) == {}

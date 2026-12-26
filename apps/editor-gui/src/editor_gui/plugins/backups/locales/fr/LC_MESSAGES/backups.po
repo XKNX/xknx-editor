@@ -202,6 +202,9 @@ msgstr "Le projet {name} n'a pas pu être ouvert. Sa copie locale est endommagé
 msgid "The project file {name} no longer exists."
 msgstr "Le fichier de projet {name} n'existe plus."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Impossible d'accéder au fichier de projet {name}. Son lecteur ou son serveur est peut-être indisponible, ou vous n'avez peut-être pas les droits d'accès à son dossier."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Le projet {name} n'a pas pu être ouvert. La raison figure dans le journal."
 
@@ -282,3 +285,12 @@ msgstr "On ne sait pas à partir de quel fichier de projet cette sauvegarde a é
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Cette sauvegarde a été créée à partir d'un autre fichier de projet :\n{backup_path}\n\nLe fichier de projet ouvert est :\n{open_path}\n\nC'est normal si le projet a été renommé ou déplacé, ou si la sauvegarde a été créée sur un autre ordinateur. Mais si vous travaillez avec les deux fichiers, {open} contiendra ensuite le projet de {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Participants dont la clé KNX Secure ne figure pas dans cette sauvegarde :"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle.\n\nLe projet tel qu'il est maintenant, avec les clés, est conservé comme sauvegarde qui n'est jamais supprimée automatiquement. Pour récupérer les clés, restaurez la sauvegarde de l'état actuel."
+
+msgid "Restore Anyway"
+msgstr "Restaurer quand même"

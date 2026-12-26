@@ -15,7 +15,7 @@ import sqlite3
 import tempfile
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Collection, Generator
 from concurrent.futures import Future
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -50,6 +50,10 @@ from editor_gui.plugins.backups.store import (
     still_at,
     user_name,
     write_backup,
+)
+from editor_gui.plugins.project.service_mixins.project_file import (
+    DeviceWithKey,
+    KeysLost,
 )
 
 if TYPE_CHECKING:
@@ -564,6 +568,8 @@ class BackupService:
         backup: Backup,
         password: str | None = None,
         progress: Callable[[int, int], None] | None = None,
+        *,
+        without_keys: Collection[DeviceWithKey] = (),
     ) -> tuple[int, ...]:
         """Replace the open project by the state of ``backup``, after saving its current state
         as a backup (so the restore can be taken back). ``password`` opens a backup protected
@@ -574,12 +580,13 @@ class BackupService:
         What the devices hold stays known: a part loaded or unloaded since the backup was made
         shows as not loaded unless its content is the same. Returns the node ids of the devices
         that need a download for that. When the state cannot be put in place, the project as it
-        was is open again (raises :class:`BackupError`)."""
-        from xknxeditor.proj.core.project_secrets import (
-            InvalidProjectPassword,
-            ProjectPasswordRequired,
-            check_project_password,
-        )
+        was is open again (raises :class:`BackupError`).
+
+        Their KNX Secure keys and serial numbers are kept too. The keys of devices the backup does
+        not have cannot be: that raises :class:`KeysLost`, with the project as it was, unless all
+        these devices are in ``without_keys`` (those of an earlier :class:`KeysLost`). The state
+        with them is always written as a new backup then, and pinned: nothing else has them."""
+        from xknxeditor.proj.core.project_secrets import check_project_password
 
         with (
             self._io_lock,
@@ -595,31 +602,28 @@ class BackupService:
                 raise BackupError(problem)
             password = password or self._project.project_password
             check_project_password(restored, password)
-            if not self._unchanged(self.root, meta):
+            with self._telling_failures(backup):
+                lost = self._project.keys_lost_by(restored, password)
+            if not set(lost) <= set(without_keys):
+                raise KeysLost(lost)
+            if lost or not self._unchanged(self.root, meta):
                 root = self.root
                 job = BackupJob(KIND_RESTORE, meta.source, root)
                 try:
                     copy = (
                         None if self._project.file_in_place else self._copy_open(meta)
                     )
-                    self._make_live(meta, root, KIND_RESTORE, "", job, copy)
+                    before = self._make_live(meta, root, KIND_RESTORE, "", job, copy)
+                    if lost:
+                        set_pinned(before, True)
+                        self._listing_stale = True
                 except Exception as e:
                     self._log_failed(job, e)
                     raise
             self._restoring = True
             try:
-                devices = self._project.replace_with(restored, password)
-            except (ProjectPasswordRequired, InvalidProjectPassword):
-                raise
-            except Exception as e:
-                reason = _reason(e)
-                self._log.error(
-                    "project not restored",
-                    backup=str(backup.path),
-                    error=f"{type(e).__name__}: {reason}",
-                    shown=True,
-                )
-                raise BackupError(reason) from e
+                with self._telling_failures(backup):
+                    devices = self._project.replace_with(restored, password, lost)
             finally:
                 self._restoring = False
         self._listing_stale = True
@@ -629,6 +633,29 @@ class BackupService:
             devices_to_download=len(devices),
         )
         return devices
+
+    @contextlib.contextmanager
+    def _telling_failures(self, backup: Backup) -> Generator[None]:
+        """What goes wrong inside, but the questions a restore can have, is a
+        :class:`BackupError` and logged."""
+        from xknxeditor.proj.core.project_secrets import (
+            InvalidProjectPassword,
+            ProjectPasswordRequired,
+        )
+
+        try:
+            yield
+        except (KeysLost, ProjectPasswordRequired, InvalidProjectPassword):
+            raise
+        except Exception as e:
+            reason = _reason(e)
+            self._log.error(
+                "project not restored",
+                backup=str(backup.path),
+                error=f"{type(e).__name__}: {reason}",
+                shown=True,
+            )
+            raise BackupError(reason) from e
 
     def restore_file(self, backup: Backup, path: Path) -> Path | None:
         """Write the project of ``backup`` to ``path`` (a project file that is damaged or gone);

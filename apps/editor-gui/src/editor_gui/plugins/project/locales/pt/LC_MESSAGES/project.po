@@ -3747,6 +3747,12 @@ msgstr[0] "{count} entrada omitida, porque o seu endereço não é válido: {add
 msgstr[1] "{count} de entradas omitidas, porque os seus endereços não são válidos: {addresses}"
 msgstr[2] "{count} entradas omitidas, porque os seus endereços não são válidos: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} entrada omitida, porque faltam aspas no ficheiro ou estão no lugar errado: {addresses}"
+msgstr[1] "{count} de entradas omitidas, porque faltam aspas no ficheiro ou estão no lugar errado: {addresses}"
+msgstr[2] "{count} entradas omitidas, porque faltam aspas no ficheiro ou estão no lugar errado: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Mais de uma vez no ficheiro (as entradas posteriores sobrescrevem as anteriores): {addresses}"
 

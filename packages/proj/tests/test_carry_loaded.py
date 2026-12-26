@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 import shutil
 import sqlite3
 from collections.abc import Iterator, Mapping
@@ -1338,7 +1339,8 @@ def test_the_open_project_is_only_read(site: Site) -> None:
     # It still works.
     site.value("8")
     site.undo()
-    path.unlink()
+    if os.name != "nt":  # Windows does not delete an open file.
+        path.unlink()
     assert site.carry(backup)[0].parts == {site.dev: (PAR,)}
 
 

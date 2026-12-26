@@ -110,3 +110,51 @@ def test_the_result_lists_the_first_addresses_and_the_log_all(
     (warning,) = _warnings(log)
     assert warning.payload["addresses"] == ", ".join(invalid)
     assert warning.payload["file"] == "in.csv"
+
+
+def test_the_result_names_the_addresses_a_stray_quotation_mark_has_swallowed(
+    project: ProjectService, log: LogService, tmp_path: Path
+) -> None:
+    path = tmp_path / "in.csv"
+    path.write_text('A;1/0/1;;;\n"B;1/0/2;;;Foto"\nC;1/0/3;;;\nX;32/0/1;;;\n')
+    assert _import(project, path) == (
+        "2 group addresses added, 0 updated.\n"
+        "1 entry left out, as its address is not valid: 32/0/1\n"
+        "1 entry left out, as a quotation mark in the file is missing or in the wrong place: "
+        "1/0/2"
+    )
+    assert [ga.name for ga in project.group_addresses] == ["A", "C"]
+    assert [w.payload["addresses"] for w in _warnings(log)] == ["32/0/1", "1/0/2"]
+    log.clear()
+    made = project.import_ga_export(path, tmp_path / "new.xknx")
+    assert (made.added, made.invalid, made.swallowed) == (2, ("32/0/1",), ("1/0/2",))
+    assert [w.payload["addresses"] for w in _warnings(log)] == ["32/0/1", "1/0/2"]
+
+
+@pytest.mark.parametrize(
+    ("name", "data", "message"),
+    [
+        ("in.xlsx", b"PK\x03\x04\x14\0\r\n\r;,", "No group addresses were found in it"),
+        ("in.xml", b'<?xml version="1.0" encoding="nope"?><a/>', "No group addresses"),
+        (
+            "in.xml",
+            b'<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">',
+            "no element found",
+        ),
+    ],
+    ids=["workbook", "unknown encoding", "cut off"],
+)
+def test_a_wrong_file_is_refused_with_a_message(
+    project: ProjectService, tmp_path: Path, name: str, data: bytes, message: str
+) -> None:
+    """Into the open project and as a new one, of which nothing is left."""
+    path = tmp_path / name
+    path.write_bytes(data)
+    assert _import(project, path).startswith(
+        f"The file could not be imported: {message}"
+    )
+    with pytest.raises(ValueError, match=message):
+        project.import_ga_export(path, tmp_path / "new.xknx")
+    assert project.path == tmp_path / "p.xknx"
+    assert project.group_addresses == []
+    assert not list(tmp_path.glob("new.xknx*"))

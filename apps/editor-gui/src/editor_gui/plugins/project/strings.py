@@ -5066,6 +5066,15 @@ class ProjectStrings:
             count,
         )
 
+    def GA_IMPORT_SWALLOWED(self, count: int) -> str:
+        return _.plural(
+            "{count} entry left out, as a quotation mark in the file is missing "
+            "or in the wrong place: {addresses}",
+            "{count} entries left out, as a quotation mark in the file is missing "
+            "or in the wrong place: {addresses}",
+            count,
+        )
+
     @property
     def GA_IMPORT_REPEATED(self) -> str:
         return _(

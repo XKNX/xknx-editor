@@ -1,6 +1,5 @@
 import contextlib
 import functools
-import xml.etree.ElementTree as ET
 from collections.abc import (
     Callable,
     Generator,
@@ -496,7 +495,7 @@ class GroupAddressesMixin(Declared):
         try:
             with explaining_csv():
                 export = read_group_address_file(path, csv_headings())
-        except (OSError, ET.ParseError) as exc:
+        except OSError as exc:
             raise ValueError(str(exc)) from exc
         if self.programming_conflict(None) is not None:
             incoming = {ga.address for ga in export.addresses}
@@ -539,7 +538,7 @@ class GroupAddressesMixin(Declared):
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        self._log_left_out(path, export.invalid, export.left_out, export.unknown_types)
+        self._log_left_out(path, export)
         return GroupAddressImport(
             event.added,
             event.updated,
@@ -548,6 +547,7 @@ class GroupAddressesMixin(Declared):
             repeated_addresses(export),
             list(export.left_out),
             list(export.unknown_types),
+            list(export.swallowed),
         )
 
     def remove_group_range(self, range_id: int) -> None:

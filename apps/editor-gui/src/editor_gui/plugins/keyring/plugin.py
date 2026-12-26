@@ -4,12 +4,15 @@ KNX Secure is used only occasionally, so it is not a docked tab: it lives as a m
 that opens a separate window on demand (the window carries the import + the interface/GA/device
 tables)."""
 
+from pathlib import Path
+
 from imgui_bundle import imgui
 
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.keyring.strings import S
 from editor_gui.plugins.keyring.ui import KeyringPanel
+from editor_gui.strings import S as APP_S
 from editor_gui.widgets.dialog import begin_tool_window
 
 
@@ -18,14 +21,17 @@ class KeyringPlugin:
 
     def __init__(self, api: PluginAPI, service: KeyringService | None = None) -> None:
         self._api = api
+        self._log = Logger(api.log, "keyring")
         if service is None:
             service = KeyringService()
-            service.set_logger(Logger(api.log, "keyring"))
+            service.set_logger(self._log)
         self._service = service
         self._panel = KeyringPanel(
             service=self._service,
             get_group_addresses=lambda: api.project.group_addresses,
-            export_project=api.project.export_keyring,
+            export_project=self._export_project,
+            get_session=lambda: api.project.download_generation,
+            refuse_export=self._refuse_export,
         )
         self._window_open = False
         self._was_loaded = False
@@ -42,6 +48,22 @@ class KeyringPlugin:
     @property
     def menu_label(self) -> str:
         return S.MENU_KEYRING
+
+    def _export_project(self, path: Path, password: str, session: int) -> bool:
+        """Write the key material of the project of ``session`` to ``path``; False when it is not
+        open any more."""
+        project = self._api.project
+        with project.io_lock:
+            if project.download_generation != session:
+                return False
+            project.export_keyring(path, password)
+        return True
+
+    def _refuse_export(self, path: str) -> None:
+        self._log.warning(
+            "export refused: another project is open", path=path, shown=True
+        )
+        self._api.tell_refused(APP_S.EXPORT_OTHER_PROJECT.format(path=path))
 
     def render_menu(self) -> None:
         """The KNX Secure menu's content (the app draws the menu itself, see ``menu_label``)."""

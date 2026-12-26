@@ -40,6 +40,12 @@ msgstr "Завантажити"
 msgid "Cancel"
 msgstr "Скасувати"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Неправильний пароль, або файл було змінено."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Файл пошкоджений або не є файлом в'язки ключів."
+
 msgid "Close"
 msgstr "Закрити"
 

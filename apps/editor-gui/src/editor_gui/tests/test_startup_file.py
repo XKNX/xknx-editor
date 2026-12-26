@@ -183,7 +183,9 @@ def _reopening(
     patch_app_global(monkeypatch, "others", list)
     stub = SimpleNamespace(
         _connection_session=SimpleNamespace(autostart=lambda: None),
-        _project_service=SimpleNamespace(can_open=lambda path: Path(path).is_file()),
+        _project_service=SimpleNamespace(
+            can_open=lambda path: Path(path).is_file(), access_error=lambda _path: None
+        ),
         _log=_Log(),
         no_connect=False,
         startup_file=None,

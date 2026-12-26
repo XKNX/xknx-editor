@@ -3622,6 +3622,10 @@ msgid "{count} entry left out, as its address is not valid: {addresses}"
 msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
 msgstr[0] "アドレスが無効なため、{count}件の項目を除外しました：{addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "ファイル内の引用符が不足しているか位置が正しくないため、{count}件の項目を除外しました：{addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "ファイル内で重複しています（後の項目が前の項目を上書きします）：{addresses}"
 

@@ -1,8 +1,12 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event
 
 from xknxeditor.proj import ProjectService
+from xknxeditor.proj.core import ga_security
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
@@ -78,6 +82,36 @@ def test_duplicate_individual_address_rejected(tmp_path: Path):
     svc.add_device(pid, seg, PRODUCT, address=5, name="A")
     with pytest.raises(ValueError, match="already used"):
         svc.add_device(pid, seg, PRODUCT, address=5, name="B")
+
+
+def test_devices_with_the_same_individual_address(tmp_path: Path) -> None:
+    """No edit gives a device the address of another one, but an imported project can have it."""
+    svc, pid = _new(tmp_path)
+    line_1_0, line_1_1 = svc.topology(pid, 0).areas[1].lines
+    first, second, beside = (
+        svc.add_device(pid, segment.id, PRODUCT, address=address, name="D")
+        for segment, address in (
+            (line_1_1.segments[0], 5),
+            (line_1_1.segments[0], 6),
+            (line_1_0.segments[0], 5),
+        )
+    )
+
+    def shared() -> list[bool]:
+        nodes = (first, second, beside)
+        return [svc.shares_individual_address(pid, node) for node in nodes]
+
+    assert shared() == [False, False, False]
+    row = svc.device_row(pid, second)
+    assert row is not None
+    row.address = 5
+    assert shared() == [True, True, False]
+    # Without a number they have none to share.
+    svc.park_device(pid, first)
+    svc.unlink_device(pid, beside)
+    assert shared() == [False, False, False]
+    with pytest.raises(KeyError):
+        svc.shares_individual_address(pid, 999_999)
 
 
 def test_three_level_group_addresses(tmp_path: Path):
@@ -618,6 +652,134 @@ def test_removing_a_group_keeps_a_sender(tmp_path: Path):
     assert _sending(svc, pid, co.id) == {l2: True}
     svc.undo(pid)
     assert _sending(svc, pid, co.id) == {l1: True, l2: False}
+
+
+def _linked_objects(
+    svc: ProjectService, pid: str, links: list[list[tuple[int, bool]]]
+) -> list[int]:
+    """A device with one group object per entry of ``links``, linked to these group addresses
+    (id, sending or not) in this order."""
+    refs = [(f"O-{n}_R-{n}", None) for n in range(1, len(links) + 1)]
+    seg = _backbone_segment(svc, pid)
+    svc.add_device(pid, seg, PRODUCT, address=None, name="D", com_objects=refs)
+    objects = [co.id for co in svc.devices(pid)[-1].com_objects]
+    for co, addresses in zip(objects, links, strict=True):
+        for ga, sending in addresses:
+            svc.link_com_object(pid, co, ga, sending=sending)
+    return objects
+
+
+def _main_group_0(svc: ProjectService, pid: str) -> int:
+    return next(r.id for r in svc.group_ranges(pid, 0) if r.range_end < 0x0800)
+
+
+@pytest.mark.parametrize("portion", [1, 2, 10_000])
+def test_removing_a_group_leaves_each_object_its_first_other_sender(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, portion: int
+) -> None:
+    """Also when the links do not fit into one statement."""
+    monkeypatch.setattr(ga_security, "_IN_ONE_STATEMENT", portion)
+    svc, pid = _new(tmp_path)
+    gone, gone_too = (svc.create_group_address(pid, 0, n, "Gone") for n in (1, 2))
+    kept, kept_too = (
+        svc.create_group_address(pid, 0, 0x0800 + n, "Kept") for n in (1, 2)
+    )
+    objects = _linked_objects(
+        svc,
+        pid,
+        [
+            # Sends on one that goes: the first of the others takes over.
+            [(gone, True), (kept_too, False), (kept, False)],
+            [(kept, False), (gone, True), (gone_too, False), (kept_too, False)],
+            # Sends on one that stays.
+            [(gone, False), (kept, False), (kept_too, True)],
+            # Nothing is left.
+            [(gone, True), (gone_too, False)],
+            # Not concerned.
+            [(kept, True), (kept_too, False)],
+        ],
+    )
+
+    def links() -> list[list[tuple[int, bool]]]:
+        return [
+            [
+                (ln.group_address_id, ln.is_sending)
+                for ln in svc.com_object_links(pid, co)
+            ]
+            for co in objects
+        ]
+
+    before, steps = links(), len(svc.history(pid))
+    svc.remove_group_range(pid, _main_group_0(svc, pid))
+    after = links()
+    assert after == [
+        [(kept_too, True), (kept, False)],
+        [(kept, True), (kept_too, False)],
+        [(kept, False), (kept_too, True)],
+        [],
+        [(kept, True), (kept_too, False)],
+    ]
+    assert len(svc.history(pid)) == steps + 1
+    assert svc.undo(pid) and links() == before
+    assert svc.redo(pid) and links() == after
+
+
+@contextmanager
+def _link_reads(svc: ProjectService, pid: str) -> Iterator[list[tuple[str, int]]]:
+    """Each read of links: its statement and how many values it takes."""
+    reads: list[tuple[str, int]] = []
+
+    def execute(
+        _conn: object,
+        _cursor: object,
+        statement: str,
+        values: tuple[object, ...],
+        *_: object,
+    ) -> None:
+        if statement.startswith("SELECT com_object_links."):
+            reads.append((statement, len(values)))
+
+    engine = svc._state(pid).engine  # pyright: ignore[reportPrivateUsage]
+    event.listen(engine, "before_cursor_execute", execute)
+    try:
+        yield reads
+    finally:
+        event.remove(engine, "before_cursor_execute", execute)
+
+
+def test_removing_a_group_names_its_links_a_fixed_number_of_times(
+    tmp_path: Path,
+) -> None:
+    """Not once per object that loses its sending link, of which a main group can have
+    thousands."""
+
+    def long_reads(count: int) -> int:
+        svc, pid = _new(tmp_path, f"p{count}")
+        gone = svc.create_group_address(pid, 0, 1, "Gone")
+        kept = svc.create_group_address(pid, 0, 0x0801, "Kept")
+        objects = _linked_objects(svc, pid, [[(gone, True), (kept, False)]] * count)
+        with _link_reads(svc, pid) as reads:
+            svc.remove_group_range(pid, _main_group_0(svc, pid))
+        assert all(list(_sending(svc, pid, co).values()) == [True] for co in objects)
+        return sum(values >= count for _statement, values in reads)
+
+    assert long_reads(10) == long_reads(30)
+
+
+def test_removing_a_group_address_reads_only_the_links_of_its_objects(
+    tmp_path: Path,
+) -> None:
+    """Many are removed one after the other: none of them reads the links of the project."""
+    svc, pid = _new(tmp_path)
+    gone = svc.create_group_address(pid, 0, 1, "Gone")
+    kept = svc.create_group_address(pid, 0, 0x0801, "Kept")
+    objects = _linked_objects(
+        svc, pid, [[(gone, True), (kept, False)], [(kept, True)], [(kept, True)]]
+    )
+    with _link_reads(svc, pid) as reads:
+        svc.remove_group_address(pid, gone)
+    assert reads and all("WHERE" in statement for statement, _values in reads)
+    assert [list(_sending(svc, pid, co).values()) for co in objects] == [[True]] * 3
 
 
 def test_failed_append_leaves_session_usable(tmp_path: Path):

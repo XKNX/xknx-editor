@@ -211,7 +211,7 @@ def _capability_name(value: object) -> str | None:
 
 
 def _unusable_text(error: CatalogUnusableError) -> str:
-    from editor_gui.strings import S
+    from editor_gui.messages import S
 
     return S.CATALOG_NOT_USABLE_NOW.format(error=error.detail)
 
@@ -319,7 +319,7 @@ class CatalogService:
 
     def _start_filling(self) -> None:
         from editor_gui import running_tasks
-        from editor_gui.strings import S
+        from editor_gui.messages import S
 
         self._filling = running_tasks.start(
             S.FILLING_CATALOG,
@@ -387,8 +387,8 @@ class CatalogService:
     def online_languages(self) -> list[str]:
         """The languages products are downloaded in (KNX language ids such as ``de-DE``): the
         preferred product language first, then the editor's languages."""
+        from editor_gui.i18n import get_locale
         from editor_gui.plugins.catalog.online_catalog import download_languages
-        from editor_gui.strings import get_locale
 
         if self._language:
             return [self._language]

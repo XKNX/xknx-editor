@@ -200,6 +200,9 @@ msgstr "无法打开项目 {name}。其本地副本已损坏。"
 msgid "The project file {name} no longer exists."
 msgstr "项目文件 {name} 已不存在。"
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "无法访问项目文件 {name}。其所在的驱动器或服务器可能不可用，或者您可能没有访问该文件夹的权限。"
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "无法打开项目 {name}。原因请查看日志。"
 
@@ -280,3 +283,12 @@ msgstr "不知道此备份是从哪个项目文件创建的。"
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "此备份是从另一个项目文件创建的：\n{backup_path}\n\n当前打开的项目文件是：\n{open_path}\n\n如果项目已重命名或移动，或者备份是在另一台计算机上创建的，则没有问题。但如果您同时使用这两个文件，恢复后 {open} 将包含 {backup} 中的项目。"
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "此备份中缺少其 KNX Secure 密钥的设备："
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "没有密钥，设备只有在手动复位后才能再次使用。\n\n项目的当前状态（包括密钥）会保留为永远不会被自动删除的备份。恢复该备份即可找回密钥。"
+
+msgid "Restore Anyway"
+msgstr "仍然恢复"

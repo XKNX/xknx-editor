@@ -40,6 +40,12 @@ msgstr "Ngarko"
 msgid "Cancel"
 msgstr "Anulo"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Fjalëkalim i gabuar, ose skedari është ndryshuar."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Skedari është i dëmtuar ose nuk është skedar keyring."
+
 msgid "Close"
 msgstr "Mbyll"
 

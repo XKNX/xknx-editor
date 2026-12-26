@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
+import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -17,6 +19,7 @@ from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.keyring import ui as ui_mod
 from editor_gui.plugins.keyring.plugin import KeyringPlugin
 from editor_gui.plugins.keyring.strings import S
@@ -32,6 +35,7 @@ from editor_gui.plugins.keyring.tests.rings import (
 from editor_gui.plugins.logger import LogService
 from editor_gui.plugins.logger.service import log_text
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.strings import S as APP_S
 from editor_gui.widgets import dialog
 from editor_gui.widgets.tests.screen import Screen
 from xknxeditor.datasecure import DecryptedKeyring, load_and_decrypt
@@ -45,6 +49,7 @@ _needs_permissions = pytest.mark.skipif(
 _NEW = "new-Password"
 _IMPORT_FIELD = "##keyring_pw"
 _EXPORT_FIELD = "##keyring_export_pw"
+_PALETTE = "Command palette"
 
 
 class _FileDialog:
@@ -78,8 +83,11 @@ class _Editor:
                 catalog=CatalogService.__new__(CatalogService),
                 connection=ConnectionService(),
                 log=self.log,
+                warn=lambda text: self.warnings.append(text),
             )
         )
+        self.warnings: list[str] = []  # the toasts
+        self.open_palette = False
         self.dialogs: list[_FileDialog] = []
         self.shown: list[str] = []  # every text drawn so far
 
@@ -100,6 +108,13 @@ class _Editor:
         self.plugin.render_menu()
         imgui.end()
         self.plugin.render_window()
+        # The app's command palette, which Ctrl+P opens over any dialog.
+        if self.open_palette:
+            imgui.open_popup("palette")
+            self.open_palette = False
+        if imgui.begin_popup("palette"):
+            imgui.text(_PALETTE)
+            imgui.end_popup()
         self.shown += self.screen.texts
 
     @property
@@ -161,6 +176,7 @@ def _imgui(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(1400, 900)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    io.config_flags |= imgui.ConfigFlags_.nav_enable_keyboard  # as the app does
     io.set_ini_filename("")
     io.config_mac_osx_behaviors = False  # Ctrl+A selects all on every system
     yield
@@ -218,9 +234,30 @@ def _damaged(ring: Path) -> str:
     return PASSWORD
 
 
+def _changed(ring: Path) -> str:
+    ring.write_bytes(ring.read_bytes().replace(b'"1.0.5"', b'"1.0.7"'))
+    return PASSWORD
+
+
+def _no_keyring(ring: Path) -> str:
+    ring.write_bytes(b"\xff\xd8\xff\xe0 a photo")
+    return PASSWORD
+
+
+def _missing(ring: Path) -> str:
+    ring.unlink()
+    return PASSWORD
+
+
 @pytest.mark.parametrize(
     ("spoil", "message"),
-    [(_wrong_password, "wrong password or altered content"), (_damaged, "ParseError")],
+    [
+        (_wrong_password, "Wrong password, or the file was changed."),
+        (_changed, "Wrong password, or the file was changed."),
+        (_damaged, "The file is damaged or is not a keyring file."),
+        (_no_keyring, "The file is damaged or is not a keyring file."),
+        (_missing, "The file could not be read: No such file or directory"),
+    ],
 )
 def test_a_failed_import_says_why_and_asks_again(
     editor: _Editor, ring: Path, spoil: Callable[[Path], str], message: str
@@ -232,7 +269,9 @@ def test_a_failed_import_says_why_and_asks_again(
     editor.screen.type(password)
     editor.screen.click(S.KEYRING_LOAD)
     assert editor.loaded is None and editor.asks()
-    assert any(message in text for text in editor.screen.texts)
+    assert message in editor.screen.texts
+    # The log has the technical reason.
+    assert "keyring not loaded" in log_text(editor.log.get_records())
 
     # Corrected in the same dialog.
     ring.write_bytes(good)
@@ -260,7 +299,7 @@ def test_a_failed_or_canceled_import_leaves_the_keyring_loaded_meanwhile(
     loaded = editor.loaded
     editor.screen.type("wrong-Password")
     editor.screen.click(S.KEYRING_LOAD)
-    assert any("wrong password" in text for text in editor.screen.texts)
+    assert S.KEYRING_WRONG_PASSWORD in editor.screen.texts
     assert editor.loaded is loaded and editor.plugin.service.path == ring
     editor.screen.click(S.BTN_CANCEL)
     assert editor.loaded is loaded and not editor.asks()
@@ -321,11 +360,7 @@ def _read_only(folder: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("block", "message"),
-    [
-        (_no_folder, "FileNotFoundError"),
-        pytest.param(_read_only, "PermissionError", marks=_needs_permissions),
-    ],
+    "block", [_no_folder, pytest.param(_read_only, marks=_needs_permissions)]
 )
 @pytest.mark.parametrize("from_project", [False, True])
 def test_an_export_that_cannot_be_written(
@@ -334,7 +369,6 @@ def test_an_export_that_cannot_be_written(
     tmp_path: Path,
     from_project: bool,
     block: Callable[[Path], None],
-    message: str,
 ) -> None:
     editor = secured
     editor.load(ring)
@@ -347,7 +381,10 @@ def test_an_export_that_cannot_be_written(
     editor.screen.type(_NEW)
     editor.screen.click(S.KEYRING_EXPORT_SAVE)
     assert editor.asks()
-    assert any(message in text for text in editor.screen.texts)
+    # The reason is in the words of the system, without the name of the Python error.
+    written, reason = CONNECTION_S.CONFIGURED_EXPORT_FAILED.split("{error}")
+    (failed,) = (t for t in editor.screen.texts if t.startswith(written))
+    assert len(failed) > len(written + reason) and "Error" not in failed
     assert editor.loaded is loaded
 
     # Possible again, the same dialog writes it.
@@ -386,6 +423,55 @@ def test_canceling_the_export_writes_nothing(
     assert editor.asks()
     assert sorted(tmp_path.iterdir()) == files
     assert editor.loaded is loaded
+
+
+def test_an_export_of_a_keyring_closed_meanwhile(
+    editor: _Editor, ring: Path, tmp_path: Path
+) -> None:
+    """An MCP client closes it while the password is asked for."""
+    editor.load(ring)
+    editor.choose(S.KEYRING_EXPORT)
+    editor.pick(tmp_path / "copy.knxkeys")
+    editor.plugin.service.clear()
+    editor.screen.type(_NEW)
+    editor.screen.click(S.KEYRING_EXPORT_SAVE)
+    assert editor.asks() and S.KEYRING_EMPTY in editor.screen.texts
+    editor.screen.click(S.BTN_CANCEL)
+    assert not editor.asks() and not (tmp_path / "copy.knxkeys").exists()
+
+
+# --- another popup in the place of the password dialog ----------------------------------
+
+
+@pytest.mark.parametrize("item", [S.KEYRING_IMPORT, S.KEYRING_EXPORT])
+def test_the_password_dialog_comes_back_after_the_command_palette(
+    editor: _Editor, ring: Path, tmp_path: Path, item: str
+) -> None:
+    out = tmp_path / "copy.knxkeys"
+    importing = item == S.KEYRING_IMPORT
+    if not importing:
+        editor.load(ring)
+
+    for _ in range(2):  # not only the first time
+        editor.choose(item)
+        editor.pick(ring if importing else out)
+        editor.screen.type(PASSWORD[:4])
+        editor.open_palette = True
+        # The palette stays until it is closed.
+        assert not editor.asks() and _PALETTE in editor.screen.texts
+        editor.press(imgui.Key.escape)
+        assert editor.asks() and _PALETTE not in editor.screen.texts
+        # With what was typed before.
+        editor.screen.type(PASSWORD[4:])
+        editor.screen.click(S.KEYRING_LOAD if importing else S.KEYRING_EXPORT_SAVE)
+        assert not editor.asks() and not editor.keeps(PASSWORD)
+        if importing:
+            assert editor.loaded is not None
+            assert material(editor.loaded) == _opened(ring, PASSWORD)
+            editor.plugin.service.clear()
+        else:
+            assert _opened(out, PASSWORD) == _opened(ring, PASSWORD)
+            out.unlink()
 
 
 # --- export from the project ------------------------------------------------------------
@@ -447,6 +533,101 @@ def test_export_from_the_project(secured: _Editor, tmp_path: Path) -> None:
     editor.screen.click(S.KEYRING_LOAD)
     assert editor.loaded is not None
     assert material(editor.loaded) == material(exported)
+
+
+def _refused(path: Path) -> list[str]:
+    return [APP_S.EXPORT_OTHER_PROJECT.format(path=path)]
+
+
+@pytest.mark.parametrize("closed", [False, True])
+@pytest.mark.parametrize("password_asked", [False, True])
+def test_another_project_is_not_exported(
+    secured: _Editor, tmp_path: Path, password_asked: bool, closed: bool
+) -> None:
+    """Opened by an MCP client, or the project closed, while the file or the password is asked
+    for."""
+    editor, out = secured, tmp_path / "Office.knxkeys"
+
+    def switch() -> None:
+        if closed:
+            editor.project.close()
+        else:
+            editor.project.new(tmp_path / "other.xknx", name="Other")
+
+    editor.choose(S.KEYRING_EXPORT_PROJECT)
+    if password_asked:
+        editor.pick(out)
+        editor.screen.type(_NEW)
+        switch()
+    else:
+        switch()
+        editor.pick(out)
+    assert not editor.asks() and not editor.keeps(_NEW)
+    # The dialog is really gone: nothing is left that takes the clicks of the other windows.
+    assert not imgui.get_current_context().open_popup_stack
+    assert editor.warnings == _refused(out) and not out.exists()
+
+
+def test_a_project_opened_while_the_export_waits_for_it_is_not_exported(
+    secured: _Editor, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another thread has the project when Export is pressed, and has opened another one once
+    the export gets it."""
+    editor, out = secured, tmp_path / "Office.knxkeys"
+    real = ui_mod.dialog_buttons
+    threads: list[threading.Thread] = []
+
+    def pressed(*labels: str) -> int | None:
+        clicked = real(*labels)
+        if clicked == 0:
+            locked = threading.Event()
+
+            def work() -> None:
+                with editor.project.io_lock:
+                    locked.set()
+                    time.sleep(0.2)
+                    editor.project.new(tmp_path / "other.xknx", name="Other")
+
+            threads.append(threading.Thread(target=work, daemon=True))
+            threads[-1].start()
+            assert locked.wait(timeout=10)
+        return clicked
+
+    editor.choose(S.KEYRING_EXPORT_PROJECT)
+    editor.pick(out)
+    editor.screen.type(_NEW)
+    monkeypatch.setattr(ui_mod, "dialog_buttons", pressed)
+    editor.screen.click(S.KEYRING_EXPORT_SAVE)
+    (thread,) = threads
+    thread.join(timeout=10)
+    assert not editor.asks() and not editor.keeps(_NEW)
+    assert editor.warnings == _refused(out) and not out.exists()
+
+
+def test_the_export_goes_on_after_save_as(secured: _Editor, tmp_path: Path) -> None:
+    editor, out = secured, tmp_path / "Office.knxkeys"
+    editor.choose(S.KEYRING_EXPORT_PROJECT)
+    editor.pick(out)
+    editor.screen.type(_NEW)
+    editor.project.save_as(tmp_path / "saved.xknx")
+    assert editor.asks()
+    editor.screen.click(S.KEYRING_EXPORT_SAVE)
+    assert load_and_decrypt(out, _NEW).group_keys == _project_keys(editor.project)[2]
+    assert not editor.asks() and editor.warnings == []
+
+
+def test_the_export_of_the_loaded_keyring_goes_on_with_another_project(
+    secured: _Editor, ring: Path, tmp_path: Path
+) -> None:
+    editor, out = secured, tmp_path / "copy.knxkeys"
+    editor.load(ring)
+    editor.choose(S.KEYRING_EXPORT)
+    editor.pick(out)
+    editor.screen.type(_NEW)
+    editor.project.close()
+    editor.screen.click(S.KEYRING_EXPORT_SAVE)
+    assert _opened(out, _NEW) == _opened(ring, PASSWORD)
+    assert not editor.asks() and editor.warnings == []
 
 
 def test_each_export_writes_its_own_keys(

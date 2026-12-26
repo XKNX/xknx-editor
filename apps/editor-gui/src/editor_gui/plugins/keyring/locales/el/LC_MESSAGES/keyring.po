@@ -40,6 +40,12 @@ msgstr "Φόρτωση"
 msgid "Cancel"
 msgstr "Άκυρο"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Λάθος κωδικός ή το αρχείο έχει τροποποιηθεί."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Το αρχείο είναι κατεστραμμένο ή δεν είναι αρχείο keyring."
+
 msgid "Close"
 msgstr "Κλείσιμο"
 

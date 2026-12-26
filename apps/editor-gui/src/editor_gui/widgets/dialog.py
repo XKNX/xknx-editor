@@ -383,6 +383,17 @@ def closed_by_error(title: str) -> bool:
     return True
 
 
+def keep_dialog_open(title: str) -> bool:
+    """Open the dialog ``title``, and again when another one has closed it: for a question that
+    has to be answered. ``False`` while another popup is open, which this one would close."""
+    if imgui.is_popup_open(title):
+        return True
+    if imgui.is_popup_open("", imgui.PopupFlags_.any_popup):
+        return False
+    imgui.open_popup(title)
+    return True
+
+
 def close_dialogs_here() -> None:
     """Close the dialogs and menus opened in the current window, e.g. because what they ask about
     is gone. Those of other windows stay open."""

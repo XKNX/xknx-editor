@@ -9,8 +9,8 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from editor_gui.messages import S
 from editor_gui.plugins.backups.store import BackupError
-from editor_gui.strings import S
 from xknxeditor.proj import ExportCancelled, ExportInputs
 
 if TYPE_CHECKING:

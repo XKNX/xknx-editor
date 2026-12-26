@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} kayıt, adresi geçerli olmadığı için dışarıda bırakıldı: {addresses}"
 msgstr[1] "{count} kayıt, adresi geçerli olmadığı için dışarıda bırakıldı: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} kayıt, dosyada bir tırnak işareti eksik veya yanlış yerde olduğu için dışarıda bırakıldı: {addresses}"
+msgstr[1] "{count} kayıt, dosyada bir tırnak işareti eksik veya yanlış yerde olduğu için dışarıda bırakıldı: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Dosyada birden fazla kez var (sonraki kayıtlar öncekilerin üzerine yazar): {addresses}"
 

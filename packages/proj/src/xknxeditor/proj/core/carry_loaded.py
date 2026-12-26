@@ -79,13 +79,28 @@ _OUTDATED_TABLE = ""
 class Carried:
     """What :func:`carry_loaded` changed. ``parts``: by device id, the parts (names of
     ``LOADED_FIELDS``) that no longer count as loaded. ``tables``: the devices that got another
-    ``filter_table_digest``, which only means something for couplers."""
+    ``filter_table_digest``, which only means something for couplers. ``lost_keys``: the devices
+    whose KNX Secure key the restored project does not have. ``protected``: it had no password and
+    was given that of the open project, as it holds a key now (see :mod:`.carry_keys`)."""
 
     parts: dict[int, tuple[str, ...]]
     tables: frozenset[int]
+    lost_keys: tuple[LostKey, ...] = ()
+    protected: bool = False
 
 
-class _Load:
+@dataclass(frozen=True)
+class LostKey:
+    """A device of the open project that holds a KNX Secure key the restored one does not have.
+    ``serial_number`` (as the project stores it) is set when the key is that of another device,
+    which it was before or after a replacement."""
+
+    device_id: int
+    name: str
+    serial_number: str = ""
+
+
+class Load:
     """The last load of a device as a project knows it: from the device's row, from the step that
     removed the device, or ``noted`` by an earlier restore. A ``past`` one only tells that something
     was loaded at an address: before the device was given another one, before an undo, or before it
@@ -101,6 +116,8 @@ class _Load:
         past: bool = False,
         raised: bool = False,
     ) -> None:
+        # As the project had them when it was read.
+        self.values = values
         self.device_id: int = values["id"]
         self.revision: int = values.get("loaded_revision") or 0
         # Noted for a device the restored project had too (see :class:`DeviceLoad`).
@@ -124,7 +141,7 @@ class _Load:
         self.used = bool(self.time or self.parts or (self.revision and not raised))
 
 
-def _dicts(data: Any) -> Iterator[dict[str, Any]]:
+def dicts(data: Any) -> Iterator[dict[str, Any]]:
     """Every dict in the data of a step, also those of the steps in a composite."""
     waiting = [data]
     while waiting:
@@ -196,7 +213,7 @@ def _undone_moves(moves: _Added, devices: _Added) -> _Added:
     ]
 
 
-class _Knowledge:
+class Knowledge:
     """What a project knows of its devices: those it has, those it removed and those an earlier
     restore noted (:class:`DeviceLoad`)."""
 
@@ -232,13 +249,21 @@ class _Knowledge:
         devices: _Added = []
         past: _Added = []
         undone: _Added = []
+        # The devices kept in the steps, by the id of the step and their place in its ``dicts``.
+        self.kept: dict[tuple[int, int], Load] = {}
         for step in self.steps:
-            for values in _dicts({"type": step.type, "data": step.data}):
+            found = dicts({"type": step.type, "data": step.data})
+            for place, values in enumerate(found):
                 kind, data = values.get("type"), values.get("data")
                 if kind == AddDevice.event_type and data:
                     if step.reverted:
                         past.append(({**data, "id": data["device_id"]}, step.timestamp))
                         added_again[data["device_id"]] = step.timestamp
+                        row = {
+                            "id": data["device_id"],
+                            "extra_subtrees": data.get("security"),
+                        }
+                        self.kept[step.id, place] = Load(row, "", step.timestamp)
                     else:
                         added[data["device_id"]] = step.timestamp
                 elif kind == MoveDevice.event_type and data and step.reverted:
@@ -253,7 +278,9 @@ class _Knowledge:
                 elif "__model__" in values:
                     removed.append(values)
                     if values["__model__"] == Device.__name__:
-                        devices.append((values, added.get(values["id"])))
+                        by = added.get(values["id"])
+                        devices.append((values, by))
+                        self.kept[step.id, place] = Load(values, "", by)
         # The topology with what was removed from it, by model and id.
         self._topology = {(row["__model__"], row["id"]): row for row in removed}
         for model in (Segment, Line, Area):
@@ -272,11 +299,11 @@ class _Knowledge:
         # The devices the project has, had or gets by a redo, by id and the step that added them.
         self.present = {(load.device_id, load.added) for load in self.loads + self.past}
         self.loads += [
-            _Load(row, row["address"], noted=True) for row in table if not row["raised"]
+            Load(row, row["address"], noted=True) for row in table if not row["raised"]
         ]
-        self.by_id: dict[int, list[_Load]] = defaultdict(list)
+        self.by_id: dict[int, list[Load]] = defaultdict(list)
         # By address and by serial number.
-        self.near: dict[tuple[str, str], list[_Load]] = defaultdict(list)
+        self.near: dict[tuple[str, str], list[Load]] = defaultdict(list)
         for load in self.loads:
             self.by_id[load.device_id].append(load)
         for load in (*self.loads, *self.past):
@@ -290,12 +317,12 @@ class _Knowledge:
         added: datetime.datetime | None = None,
         *,
         past: bool = False,
-    ) -> _Load:
+    ) -> Load:
         address = self.place(values) if past or values.get(_ADDRESS) else ""
         raised = (values["id"], values.get("loaded_revision")) in self.raised
-        return _Load(values, address, added, past=past, raised=raised)
+        return Load(values, address, added, past=past, raised=raised)
 
-    def has(self, load: _Load) -> bool:
+    def has(self, load: Load) -> bool:
         """Whether the project has the device of a load, had it or gets it by a redo. Of a noted
         load only the id is known."""
         if load.noted:
@@ -314,7 +341,7 @@ class _Knowledge:
         numbers = f"{area['address']}.{line['address']}.{device['address']}"
         return f"{area['installation_id']}/{numbers}"
 
-    def knows(self, load: _Load) -> bool:
+    def knows(self, load: Load) -> bool:
         """Whether the project, a backup, had this load already."""
         known = self.by_id.get(load.device_id, ())
         if load.past and load.noted:
@@ -327,7 +354,7 @@ class _Knowledge:
             own.time == load.time and load.revision <= own.revision + 1 for own in known
         )
 
-    def same(self, was: _Load) -> _Load | None:
+    def same(self, was: Load) -> Load | None:
         """The same load of the device, when nothing was loaded or unloaded since."""
         known = self.by_id.get(was.device_id, [])
         # Without a time only the same imported device has the same load.
@@ -348,6 +375,14 @@ class _Knowledge:
                 return None
             return own
         return next((load for load in noted if not load.shared), None)
+
+    def removed(self, was: Load) -> Load | None:
+        """The last load of a device the project removed."""
+        loads = self.kept.values()
+        mine = (
+            x for x in loads if (x.device_id, x.added) == (was.device_id, was.added)
+        )
+        return next(mine, None)
 
     def new_revision(self, device_id: int, own: int) -> int:
         """A revision that is new for a backup, so none of its steps marks a part as loaded again,
@@ -519,6 +554,8 @@ def _subtree(device: Device, name: str) -> str | None:
         for key in list(element.attrib):
             if key.startswith(("Loaded", "Sequence")):
                 del element.attrib[key]
+    if not root.attrib and not len(root):
+        return None
     return ET.canonicalize(ET.tostring(root, encoding="unicode"), strip_text=True)
 
 
@@ -529,10 +566,11 @@ def _without_load_data(attributes: dict[str, str] | None) -> dict[str, str] | No
 
 
 class _Carry:
-    def __init__(self, restored: Session, current: Session) -> None:
+    def __init__(
+        self, restored: Session, current: Session, backup: Knowledge, now: Knowledge
+    ) -> None:
         self.session = restored
-        # Read as the backup has it, before anything is changed.
-        self.backup, self.now = _Knowledge(restored), _Knowledge(current)
+        self.backup, self.now = backup, now
         self._contents, self._before = _Contents(restored), _Contents(current)
         self.raised = set(self.backup.raised)
 
@@ -542,7 +580,7 @@ class _Carry:
         self.raised.add((device_id, revision))
         return revision
 
-    def _taken(self, was: _Load, place: str) -> set[str]:
+    def _taken(self, was: Load, place: str) -> set[str]:
         """The parts the device cannot hold, because another one was loaded since at its address
         ``place`` or with its serial number."""
         near = [("address", place), ("serial", was.serial_number)]
@@ -566,7 +604,7 @@ class _Carry:
         here = all(load.address == place and not load.past for load in others)
         return {part for part in LOADED_FIELDS if part != _ADDRESS or not here}
 
-    def _own(self, was: _Load, load: _Load) -> bool:
+    def _own(self, was: Load, load: Load) -> bool:
         """Whether a load is one of the device itself."""
         if load.device_id != was.device_id:
             return False
@@ -583,8 +621,10 @@ class _Carry:
         if now and now.added != was.added:
             now = None
         held = same or now
+        # Of a device removed since, only the time is taken over.
+        last = held or self.now.removed(was)
         taken = self._taken(was, self.backup.place(_values(device)))
-        if not was.used and not (held and held.used):
+        if not was.used and not (last and last.used):
             return ()
         if same and not taken:
             # Noted since: what the coupler had when the project was opened.
@@ -606,7 +646,7 @@ class _Carry:
         for part in lost:
             setattr(device, part, False)
         device.loaded_revision = self._raise(device.id, was.revision)
-        device.last_download = held.time if held else None
+        device.last_download = last.time if last else None
         # Not None: opening the project would take its own table for the loaded one.
         table = held.digest if held and not taken else None
         device.filter_table_digest = table or _OUTDATED_TABLE
@@ -633,12 +673,12 @@ class _Carry:
     def history(self) -> None:
         """Carry over the devices the steps of the backup can bring back."""
         for step in self.backup.steps:
-            if not (step.reverted or any("__model__" in v for v in _dicts(step.data))):
+            if not (step.reverted or any("__model__" in v for v in dicts(step.data))):
                 continue
             # A new object: a change inside of the old one would not be written.
             data = deepcopy(step.data)
             changed = False
-            for values in _dicts({"type": step.type, "data": data}):
+            for values in dicts({"type": step.type, "data": data}):
                 if step.reverted and values.get("type") == AddDevice.event_type:
                     # With a new revision a redo does not mark the device as loaded again.
                     added = values["data"]
@@ -650,7 +690,7 @@ class _Carry:
             if changed:
                 step.data = data
 
-    def _entry(self, load: _Load, shared: bool) -> tuple[Any, ...]:
+    def _entry(self, load: Load, shared: bool) -> tuple[Any, ...]:
         """The values of a :class:`DeviceLoad`."""
         load_values = load.revision, load.time, load.address, load.serial_number
         return load.device_id, *load_values, shared, load.past
@@ -659,7 +699,7 @@ class _Carry:
         """Note the loads the restored project does not have, for a later restore. Those only its
         table has are dropped: the project before forgot them, maybe with a later load."""
         self.session.flush()
-        restored = [load for load in _Knowledge(self.session).loads if not load.noted]
+        restored = [load for load in Knowledge(self.session).loads if not load.noted]
         there = {load.key for load in restored}
         with_application = {load.key for load in restored if _APPLICATION in load.parts}
         noted: dict[tuple[Any, ...], None] = {}
@@ -669,7 +709,7 @@ class _Carry:
             else:
                 unloaded = _APPLICATION not in load.parts and not load.noted
                 # Version 0.18 did not count an unload, so revision 0 does not tell of one. With the
-                # application only loaded before it is noted too (see _Knowledge.same).
+                # application only loaded before it is noted too (see Knowledge.same).
                 known = (
                     load.time is None
                     or (unloaded and load.revision == 0)
@@ -694,11 +734,14 @@ class _Carry:
         )
 
 
-def carry_loaded(restored: Session, current: Session) -> Carried:
+def carry_loaded(
+    restored: Session, current: Session, backup: Knowledge, now: Knowledge
+) -> Carried:
     """Take what the devices hold from the project ``current`` over into the ``restored`` one,
-    which replaces it. Only ``restored`` is changed, the caller commits. Both sessions have no
-    security context, so both sides are computed alike."""
-    carry = _Carry(restored, current)
+    which replaces it. ``backup`` and ``now`` are what the two know, read before anything is
+    changed. Only ``restored`` is changed, the caller commits. Both sessions have no security
+    context, so both sides are computed alike."""
+    carry = _Carry(restored, current, backup, now)
     devices = carry.backup.devices.values()
     tables = {device.id: device.filter_table_digest for device in devices}
     parts = {device.id: lost for device in devices if (lost := carry.device(device))}

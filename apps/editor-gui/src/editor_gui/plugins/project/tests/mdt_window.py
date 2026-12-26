@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 from editor_gui.device import Device
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import mdt_dca
+from editor_gui.tests.slider_input import taken
 
 Rect = tuple[float, float, float, float]
 
@@ -104,9 +105,10 @@ class Window:
 
         return call
 
-    def _field(self, label: str, value: Any, *_args: Any) -> tuple[bool, Any]:
+    def _field(self, label: str, value: Any, *args: Any) -> tuple[bool, Any]:
         changed = label in self.enter
-        value = self.enter.pop(label, value)
+        if changed:
+            value = taken(self.enter.pop(label), args)
         self.values[label] = value
         return changed, value
 
