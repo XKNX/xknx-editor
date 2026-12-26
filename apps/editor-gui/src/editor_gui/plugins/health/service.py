@@ -22,10 +22,10 @@ from xknx.telegram import IndividualAddress
 from editor_gui.csv_file import csv_text
 from editor_gui.device import UnloadedDevice, device_label
 from editor_gui.dpt import dpt_from_token
+from editor_gui.i18n import get_locale, in_locale
 from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.project.ip_text import ip_fault_text
 from editor_gui.settings import load_settings, save_settings
-from editor_gui.strings import get_locale, in_locale
 from xknxeditor.proj.core.addressing import is_group_address, parse_ia
 from xknxeditor.proj.core.ip_settings import (
     IpFault,

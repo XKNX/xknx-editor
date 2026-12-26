@@ -202,6 +202,9 @@ msgstr "Proiectul {name} nu a putut fi deschis. Copia sa locală este deteriorat
 msgid "The project file {name} no longer exists."
 msgstr "Fișierul de proiect {name} nu mai există."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Fișierul de proiect {name} nu poate fi accesat. Este posibil ca unitatea sau serverul să nu fie disponibil ori să nu aveți permisiuni pentru folder."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Proiectul {name} nu a putut fi deschis. Motivul se află în jurnal."
 

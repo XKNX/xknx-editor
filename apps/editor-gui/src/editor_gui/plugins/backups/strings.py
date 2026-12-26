@@ -300,6 +300,13 @@ class BackupStrings:
         return _("The project {name} could not be opened. Its local copy is damaged.")
 
     @property
+    def INACCESSIBLE_TEXT(self) -> str:
+        return _(
+            "The project file {name} cannot be accessed. Its drive or server may be unavailable, "
+            "or you may lack permission for its folder."
+        )
+
+    @property
     def NOT_OPENED_TEXT(self) -> str:
         return _("The project {name} could not be opened. The reason is in the log.")
 

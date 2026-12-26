@@ -47,6 +47,7 @@ from editor_gui.export_snapshot import (
 from editor_gui.file_names import with_ending
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
+from editor_gui.messages import S as APP_S
 from editor_gui.parameter_search import is_changed, parameter_matches
 from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import (
@@ -72,7 +73,6 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.runtime.projects import OpenFailed, ProjectFiles
 from editor_gui.settings import config_dir, export_schema
-from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
 from editor_gui.word_search import (
     Words,
@@ -1974,6 +1974,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else:
                     reason = {
                         "missing": "The file does not exist.",
+                        "inaccessible": "The file cannot be accessed.",
                         "damaged": "The file is damaged or is not a project file.",
                         "damaged copy": "The editor's local copy of it is damaged.",
                         "other": "The reason is in the editor's log.",
@@ -2453,15 +2454,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and one with the names, and they are elsewhere, the headings count, in any order and in
         any language of the editor: name, address, description and data type.
 
-        Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types}:
-        ``skipped`` addresses that could not be placed in a group; ``invalid`` the entries left
-        out, as their address is not valid (the name of one without an address); ``repeated``
-        the addresses that are in the file more than once (later entries overwrite earlier ones);
+        Returns {added, updated, skipped, invalid, repeated, left_out_columns, unknown_types,
+        swallowed}: ``skipped`` addresses that could not be placed in a group; ``invalid`` the
+        entries left out, as their address is not valid (the name of one without an address);
+        ``repeated`` the addresses that are in the file more than once (later entries overwrite
+        earlier ones);
         ``left_out_columns`` the headings of the columns with content that were not taken over
         ("#5" for the fifth column when it has none); ``unknown_types`` the texts that are no
-        data type, so nothing was taken over for them. Tell the user about each that is not
-        empty. The call fails and changes nothing when the file has other columns (the message
-        names the expected ones) or uses another group address style than the project."""
+        data type, so nothing was taken over for them; ``swallowed`` the addresses of the entries
+        left out because a quotation mark in the CSV is missing or in the wrong place, which made
+        them part of another cell. Tell the user about each that is not empty. The call fails
+        and changes nothing when the file has other columns (the message names the expected ones)
+        or uses another group address style than the project."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: project.import_group_addresses(Path(source))._asdict(),
@@ -2478,7 +2482,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         An existing file at ``dest`` is replaced and the current project closed; this is NOT
         undoable with project_undo. When the import fails, the open project and the file at
         ``dest`` stay as they were. Returns {open, path, notices, added, invalid, repeated,
-        left_out_columns, unknown_types}: ``notices`` as in project_close, the others as in
+        left_out_columns, unknown_types, swallowed}: ``notices`` as in project_close, the others as in
         project_import_group_addresses."""
         result: dict[str, Any] = {}
 
@@ -2491,6 +2495,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 repeated=list(made.repeated),
                 left_out_columns=list(made.left_out),
                 unknown_types=list(made.unknown_types),
+                swallowed=list(made.swallowed),
             )
 
         notices = _switch(_import)

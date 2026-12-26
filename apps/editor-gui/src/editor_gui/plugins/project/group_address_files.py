@@ -4,13 +4,14 @@ the editor, and why a table could not be read, in the language of the window."""
 from __future__ import annotations
 
 import functools
+import xml.etree.ElementTree as ET
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, NamedTuple
 
+from editor_gui.i18n import in_locale
 from editor_gui.languages import LANGUAGES
 from editor_gui.plugins.project.messages import S
-from editor_gui.strings import in_locale
 
 if TYPE_CHECKING:
     from xknxeditor.proj.core.ga_export import CsvColumn, CsvHeadings
@@ -22,8 +23,8 @@ _VALUE_LENGTH = 60
 class GroupAddressImport(NamedTuple):
     """What an import into the open project gave: three counts, the addresses left out because they
     are not valid, the addresses that are in the file more than once, the headings of the columns
-    not taken over (``#5`` for the fifth column when it has none), and the texts that are no
-    datapoint type."""
+    not taken over (``#5`` for the fifth column when it has none), the texts that are no
+    datapoint type, and the addresses left out because of a stray quotation mark."""
 
     added: int
     updated: int
@@ -32,6 +33,7 @@ class GroupAddressImport(NamedTuple):
     repeated: list[str]
     left_out_columns: list[str]
     unknown_types: list[str]
+    swallowed: list[str]
 
 
 def _texts() -> dict[CsvColumn, tuple[str, ...]]:
@@ -71,11 +73,13 @@ def _column_names() -> dict[CsvColumn, str]:
 @contextmanager
 def explaining_csv() -> Generator[None]:
     """Around reading a group address file: the ``ValueError`` for a CSV with other columns names
-    the expected ones."""
+    the expected ones, and a damaged XML raises one too."""
     from xknxeditor.proj.core.ga_export import GaCsvMisfit, GaCsvNoAddresses
 
     try:
         yield
+    except ET.ParseError as exc:
+        raise ValueError(str(exc)) from exc
     except GaCsvNoAddresses as exc:
         raise ValueError(
             S.GA_IMPORT_NO_ADDRESSES.format(

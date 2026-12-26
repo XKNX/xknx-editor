@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from editor_gui.strings import create_translator
+from editor_gui.i18n import create_translator
 
 _locale_dir = Path(__file__).parent / "locales"
 _ = create_translator("recover", _locale_dir)

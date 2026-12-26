@@ -11,6 +11,7 @@ from xknx.telegram.address import GroupAddress
 
 from editor_gui import file_dialogs
 from editor_gui.device import address_order
+from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.keyring.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -19,9 +20,12 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
     focus_when_appearing,
+    keep_dialog_open,
 )
+from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.datasecure import KeyringSignatureError
 
 if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
@@ -42,30 +46,65 @@ def _key_preview(value: bytes | None) -> str:
     return f"{raw[:8]}…" if len(raw) > 8 else raw
 
 
+def _error_text(text: str) -> None:
+    """``text`` in the error color, wrapped in the dialog's width."""
+    imgui.push_style_color(imgui.Col_.text, status_color("error"))
+    imgui.text_wrapped(text)
+    imgui.pop_style_color()
+
+
+def _import_failure(error: Exception) -> str:
+    """Why a keyring was not loaded, for the user."""
+    if isinstance(error, KeyringSignatureError):
+        return S.KEYRING_WRONG_PASSWORD
+    if isinstance(error, OSError):
+        return CONNECTION_S.CONFIGURED_IMPORT_FAILED.format(
+            error=error.strerror or error
+        )
+    return S.KEYRING_NOT_A_KEYRING
+
+
+def _export_failure(error: Exception) -> str:
+    """Why a keyring was not exported, for the user."""
+    if isinstance(error, KeyringSignatureError):
+        # Closed since the file was asked for, e.g. by an MCP client.
+        return S.KEYRING_EMPTY
+    if isinstance(error, OSError):
+        return CONNECTION_S.CONFIGURED_EXPORT_FAILED.format(
+            error=error.strerror or error
+        )
+    return str(error) or type(error).__name__
+
+
 class KeyringPanel:
     def __init__(
         self,
         service: "KeyringService",
         get_group_addresses: "Callable[[], Sequence[_GroupAddressLike]]",
-        export_project: "Callable[[Path, str], object] | None" = None,
+        export_project: "Callable[[Path, str, int], bool] | None" = None,
+        get_session: GetSession = one_session,
+        refuse_export: Callable[[str], None] = lambda _path: None,
     ) -> None:
         self._service = service
         self._get_group_addresses = get_group_addresses
-        # Writes the open project's key material as a keyring (the "from project" export).
+        # Writes the key material of the project of a session as a keyring (the "from project"
+        # export); False when another project is open.
         self._export_project = export_project
-        self._export_from_project = False
+        self._get_session = get_session
+        # Tells that nothing was exported to a path, as another project is open.
+        self._refuse_export = refuse_export
         # import: file dialog -> password modal
         self._dialog: file_dialogs.OpenFileDialog | None = None
         self._pending_path: str | None = None
         self._password = ""
         self._error: str | None = None
-        self._prompt_open = False
         # export: save dialog -> new-password modal
         self._save_dialog: file_dialogs.SaveFileDialog | None = None
         self._pending_export_path: str | None = None
+        # The session of the project to export; None: the loaded keyring.
+        self._export_session: int | None = None
         self._export_password = ""
         self._export_error: str | None = None
-        self._export_prompt_open = False
 
     def has_keyring(self) -> bool:
         return self._service.keyring is not None
@@ -93,15 +132,9 @@ class KeyringPanel:
         Call every frame (from the app's overlay pass)."""
         self._poll_dialog()
         if closed_by_error(S.KEYRING_IMPORT):
-            self._pending_path = None
-            self._password = ""
-            self._error = None
-            self._prompt_open = False
-        if self._pending_path is None:
+            self._end_import()
+        if self._pending_path is None or not keep_dialog_open(S.KEYRING_IMPORT):
             return
-        if not self._prompt_open:
-            imgui.open_popup(S.KEYRING_IMPORT)
-            self._prompt_open = True
         if not begin_dialog(S.KEYRING_IMPORT, width=360.0):
             return
         imgui.text_disabled(Path(self._pending_path).name)
@@ -113,33 +146,30 @@ class KeyringPanel:
             imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
         )
         if self._error:
-            imgui.text_colored(status_color("error"), self._error)
+            _error_text(self._error)
         clicked = dialog_buttons(S.KEYRING_LOAD, S.BTN_CANCEL)
-        if (clicked == 0 or submitted) and self._pending_path:
+        if clicked == 0 or submitted:
             try:
                 self._service.load(Path(self._pending_path), self._password)
-                self._pending_path = None
-                self._password = ""
-                self._error = None
-                self._prompt_open = False
+                self._end_import()
                 imgui.close_current_popup()
-            except (
-                Exception
-            ) as e:  # KeyringSignatureError on a bad password / invalid file
-                self._error = f"{type(e).__name__}: {e}"
+            except Exception as e:
+                self._error = _import_failure(e)
         if clicked == 1:
-            self._pending_path = None
-            self._password = ""
-            self._error = None
-            self._prompt_open = False
+            self._end_import()
             imgui.close_current_popup()
         end_dialog()
+
+    def _end_import(self) -> None:
+        self._pending_path = None
+        self._password = ""
+        self._error = None
 
     # --- export (button in the window: save dialog + new-password modal) ---------------
 
     def begin_project_export(self, default_name: str) -> None:
         """Open the save dialog to export the open project's key material as a keyring."""
-        self._export_from_project = True
+        self._export_session = self._get_session()
         self._save_dialog = file_dialogs.save_file(
             S.KEYRING_EXPORT_PROJECT,
             f"{default_name}.knxkeys",
@@ -148,7 +178,7 @@ class KeyringPanel:
 
     def begin_export(self) -> None:
         """Open the save dialog to pick the target ``.knxkeys`` path."""
-        self._export_from_project = False
+        self._export_session = None
         default = "keyring.knxkeys"
         self._save_dialog = file_dialogs.save_file(
             S.KEYRING_EXPORT, default, [S.KEYRING_FILTER, "*.knxkeys", S.ALL_FILES, "*"]
@@ -171,18 +201,22 @@ class KeyringPanel:
         Call every frame (from the app's overlay pass)."""
         self._poll_save_dialog()
         if closed_by_error(S.KEYRING_EXPORT):
-            self._pending_export_path = None
-            self._export_password = ""
-            self._export_error = None
-            self._export_prompt_open = False
-        if self._pending_export_path is None:
+            self._end_export()
+        path, session = self._pending_export_path, self._export_session
+        if path is not None and session not in (None, self._get_session()):
+            # Another project is open than the one to export.
+            self._end_export()
+            self._refuse_export(path)
+            path = None
+        if path is not None and not keep_dialog_open(S.KEYRING_EXPORT):
             return
-        if not self._export_prompt_open:
-            imgui.open_popup(S.KEYRING_EXPORT)
-            self._export_prompt_open = True
         if not begin_dialog(S.KEYRING_EXPORT, width=360.0):
             return
-        imgui.text_disabled(Path(self._pending_export_path).name)
+        if path is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        imgui.text_disabled(Path(path).name)
         imgui.text_disabled(S.KEYRING_EXPORT_HINT)
         imgui.set_next_item_width(-1)
         focus_when_appearing()
@@ -192,33 +226,30 @@ class KeyringPanel:
             imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
         )
         if self._export_error:
-            imgui.text_colored(status_color("error"), self._export_error)
+            _error_text(self._export_error)
         can_export = bool(self._export_password)
         clicked = dialog_buttons(S.KEYRING_EXPORT_SAVE, S.BTN_CANCEL)
         if (clicked == 0 or submitted) and can_export:
             try:
-                if self._export_from_project and self._export_project is not None:
-                    self._export_project(
-                        Path(self._pending_export_path), self._export_password
-                    )
-                else:
-                    self._service.export(
-                        Path(self._pending_export_path), self._export_password
-                    )
-                self._pending_export_path = None
-                self._export_password = ""
-                self._export_error = None
-                self._export_prompt_open = False
+                if session is None or self._export_project is None:
+                    self._service.export(Path(path), self._export_password)
+                elif not self._export_project(
+                    Path(path), self._export_password, session
+                ):
+                    self._refuse_export(path)
+                self._end_export()
                 imgui.close_current_popup()
             except Exception as e:
-                self._export_error = f"{type(e).__name__}: {e}"
+                self._export_error = _export_failure(e)
         if clicked == 1:
-            self._pending_export_path = None
-            self._export_password = ""
-            self._export_error = None
-            self._export_prompt_open = False
+            self._end_export()
             imgui.close_current_popup()
         end_dialog()
+
+    def _end_export(self) -> None:
+        self._pending_export_path = None
+        self._export_password = ""
+        self._export_error = None
 
     # --- contents (shown in the window after a keyring is loaded) ----------
 

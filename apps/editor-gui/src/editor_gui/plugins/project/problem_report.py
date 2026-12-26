@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from editor_gui import feedback
+from editor_gui.i18n import in_english
 from editor_gui.plugins.logger.service import log_text
 from editor_gui.plugins.project.operation_text import operation_text
-from editor_gui.strings import in_english
 
 if TYPE_CHECKING:
     from editor_gui.plugins.logger.service import LogService

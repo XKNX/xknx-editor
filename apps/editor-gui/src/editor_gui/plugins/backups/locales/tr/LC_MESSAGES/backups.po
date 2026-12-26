@@ -201,6 +201,9 @@ msgstr "{name} projesi açılamadı. Projenin yerel kopyası hasarlı."
 msgid "The project file {name} no longer exists."
 msgstr "{name} proje dosyası artık mevcut değil."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "{name} proje dosyasına erişilemiyor. Sürücü veya sunucu kullanılamıyor olabilir ya da klasör için erişim izniniz olmayabilir."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "{name} projesi açılamadı. Nedeni günlükte yazıyor."
 

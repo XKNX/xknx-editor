@@ -202,6 +202,9 @@ msgstr "Projekt {name} nelze otevřít. Jeho místní kopie je poškozená."
 msgid "The project file {name} no longer exists."
 msgstr "Soubor projektu {name} již neexistuje."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "K souboru projektu {name} nelze získat přístup. Jednotka nebo server možná nejsou dostupné, nebo nemáte oprávnění k přístupu ke složce."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projekt {name} nelze otevřít. Důvod je uveden v protokolu."
 

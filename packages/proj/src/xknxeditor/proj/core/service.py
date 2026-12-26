@@ -4005,28 +4005,33 @@ class ProjectService:
         """A linked group object always sends on one of its group addresses: for each object
         that loses its sending link among ``removed_links`` but keeps others, the event that
         makes the first of those (in link order) its sending link."""
-        if not removed_links:
-            return []
         objects = {
             com_object_id
+            for ids in portions(removed_links)
             for (com_object_id,) in state.session.query(ComObjectLink.com_object_id)
-            .filter(ComObjectLink.id.in_(removed_links))
+            .filter(ComObjectLink.id.in_(ids))
             .filter(ComObjectLink.is_sending.is_(True))
         }
-        events: list[Event] = []
-        for com_object_id in sorted(objects):
-            remaining = (
-                state.session.query(ComObjectLink)
-                .filter(
-                    ComObjectLink.com_object_id == com_object_id,
-                    ComObjectLink.id.not_in(removed_links),
+        # Each object's first remaining link, and whether one of them sends.
+        remaining: dict[int, tuple[int, bool]] = {}
+        for ids in portions(objects):
+            for link_id, com_object_id, is_sending in (
+                state.session.query(
+                    ComObjectLink.id,
+                    ComObjectLink.com_object_id,
+                    ComObjectLink.is_sending,
                 )
+                .filter(ComObjectLink.com_object_id.in_(ids))
                 .order_by(ComObjectLink.id)
-                .all()
-            )
-            if remaining and not any(link.is_sending for link in remaining):
-                events.append(SetComObjectSending(link_id=remaining[0].id))
-        return events
+            ):
+                if link_id not in removed_links:
+                    first, sends = remaining.get(com_object_id, (link_id, False))
+                    remaining[com_object_id] = first, sends or is_sending
+        return [
+            SetComObjectSending(link_id=first)
+            for _com_object_id, (first, sends) in sorted(remaining.items())
+            if not sends
+        ]
 
     def devices_affected_by_commissioning(
         self, project_id: str, device_id: int, *, activating: bool
@@ -8528,6 +8533,29 @@ class ProjectService:
         if device is None:
             raise KeyError(f"No device with id {device_id}")
         return self._compose_ia(device)
+
+    def shares_individual_address(self, project_id: str, device_id: int) -> bool:
+        """Whether another device has the device's individual address too, which an imported
+        project can have. Raises ``KeyError`` for an unknown device."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        if device.address is None or device.segment is None:
+            return False
+        line = device.segment.line
+        return (
+            state.session.query(Device.id)
+            .join(Segment, Device.segment_id == Segment.id)
+            .join(Line, Segment.line_id == Line.id)
+            .join(Area, Line.area_id == Area.id)
+            .filter(
+                Area.address == line.area.address,
+                Line.address == line.address,
+                Device.address == device.address,
+                Device.id != device_id,
+            )
+            .first()
+            is not None
+        )
 
     def line_numbers_in_use(self, project_id: str, line_id: int) -> set[int]:
         """The device numbers the line's devices and their additional addresses use."""

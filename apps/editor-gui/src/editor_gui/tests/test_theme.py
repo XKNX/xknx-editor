@@ -15,6 +15,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import settings, theme
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
+from editor_gui.tests.slider_input import type_into_slider
 
 
 @pytest.mark.parametrize(
@@ -496,6 +497,35 @@ def test_the_settings_window_sets_the_font_scale_when_its_slider_is_released() -
     # The page does not grow under the mouse while the slider is dragged.
     assert set(scales[:-2]) == {1.0}
     assert slider.get() == 200
+
+
+@pytest.mark.usefixtures("context", "config")
+@pytest.mark.parametrize(
+    ("attribute", "typed", "expected"),
+    [
+        ("alpha", "90", 1.0),  # imgui ends the app at an opacity above 1
+        ("alpha", "0", 0.2),
+        ("alpha", "0.5", 0.5),
+        ("alpha", "nan", 1.0),  # not taken
+        ("curve_tessellation_max_error", "0", 0.1),
+        ("disabled_alpha", "-1", 0.0),
+    ],
+)
+def test_a_value_typed_into_a_theme_slider_stays_within_its_range(
+    attribute: str, typed: str, expected: float
+) -> None:
+    window = theme.ThemeWindow()
+    type_into_slider(window._render_rendering, f"##{attribute}", typed)  # pyright: ignore[reportPrivateUsage]
+    assert getattr(imgui.get_style(), attribute) == pytest.approx(expected)
+
+
+@pytest.mark.usefixtures("context", "config")
+def test_a_size_typed_into_the_theme_window_stays_within_its_range() -> None:
+    window = theme.ThemeWindow()
+    height = imgui.get_style().window_padding.y
+    type_into_slider(window._render_sizes, "##window_padding", "-5")  # pyright: ignore[reportPrivateUsage]
+    padding = imgui.get_style().window_padding
+    assert (padding.x, padding.y) == (0.0, height)
 
 
 @pytest.mark.usefixtures("context", "config")

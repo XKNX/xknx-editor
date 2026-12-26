@@ -200,6 +200,9 @@ msgstr "プロジェクト {name} を開けませんでした。プロジェク�
 msgid "The project file {name} no longer exists."
 msgstr "プロジェクトファイル {name} はもう存在しません。"
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "プロジェクトファイル {name} にアクセスできません。ドライブまたはサーバーが利用できないか、フォルダーへのアクセス権がない可能性があります。"
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "プロジェクト {name} を開けませんでした。理由はログに記録されています。"
 

@@ -96,7 +96,7 @@ def device_label(device: Device | UnloadedDevice) -> str:
 
 def priority_text(priority: str) -> str:
     """The shown name of a group object priority (stored as Low, High or Alert)."""
-    from editor_gui.widgets.strings import S
+    from editor_gui.widgets.messages import S
 
     names = {
         "Low": S.GROUP_OBJECTS_PRIORITY_LOW,
@@ -158,7 +158,7 @@ FLAG_LABELS = [
 
 def flag_letter(attr: str) -> str:
     """The flag's column letter in the current language (C R W T U I in English)."""
-    from editor_gui.strings import S
+    from editor_gui.messages import S
 
     return {
         "communication": S.FLAG_LETTER_COMMUNICATION,
@@ -172,7 +172,7 @@ def flag_letter(attr: str) -> str:
 
 def flag_name(attr: str) -> str:
     """The flag's name in the current language."""
-    from editor_gui.strings import S
+    from editor_gui.messages import S
 
     return {
         "communication": S.FLAG_NAME_COMMUNICATION,

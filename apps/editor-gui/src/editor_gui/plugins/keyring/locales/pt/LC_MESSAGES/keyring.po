@@ -40,6 +40,12 @@ msgstr "Carregar"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Senha errada ou ficheiro alterado."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "O ficheiro está danificado ou não é um ficheiro keyring."
+
 msgid "Close"
 msgstr "Fechar"
 

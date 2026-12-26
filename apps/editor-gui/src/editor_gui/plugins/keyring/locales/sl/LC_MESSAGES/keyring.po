@@ -31,6 +31,12 @@ msgstr "Naloži"
 msgid "Cancel"
 msgstr "Prekliči"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Napačno geslo ali pa je bila datoteka spremenjena."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Datoteka je poškodovana ali ni datoteka z zbirko ključev."
+
 msgid "Close"
 msgstr "Zapri"
 

@@ -201,6 +201,9 @@ msgstr "Projektia {name} ei voitu avata. Sen paikallinen kopio on vioittunut."
 msgid "The project file {name} no longer exists."
 msgstr "Projektitiedostoa {name} ei ole enää olemassa."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Projektitiedostoon {name} ei päästä käsiksi. Asema tai palvelin ei ehkä ole käytettävissä, tai sinulla ei ehkä ole oikeuksia kansioon."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projektia {name} ei voitu avata. Syy on lokissa."
 

@@ -3621,6 +3621,10 @@ msgid "{count} entry left out, as its address is not valid: {addresses}"
 msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
 msgstr[0] "{count} 个条目因地址无效而被省略：{addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} 个条目因文件中的引号缺失或位置错误而被省略：{addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "在文件中多次出现（后面的条目会覆盖前面的条目）：{addresses}"
 

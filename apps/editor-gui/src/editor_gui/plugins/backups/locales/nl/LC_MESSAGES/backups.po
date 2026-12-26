@@ -201,6 +201,9 @@ msgstr "Het project {name} kon niet worden geopend. De lokale kopie ervan is bes
 msgid "The project file {name} no longer exists."
 msgstr "Het projectbestand {name} bestaat niet meer."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Het projectbestand {name} is niet toegankelijk. Mogelijk is het station of de server niet beschikbaar of hebt u geen toegangsrechten voor de map."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Het project {name} kon niet worden geopend. De reden staat in het logboek."
 

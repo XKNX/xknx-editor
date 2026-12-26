@@ -40,6 +40,12 @@ msgstr "Lataa"
 msgid "Cancel"
 msgstr "Peruuta"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Väärä salasana, tai tiedostoa on muutettu."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Tiedosto on vioittunut tai se ei ole avainnipputiedosto."
+
 msgid "Close"
 msgstr "Sulje"
 

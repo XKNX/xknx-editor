@@ -203,6 +203,9 @@ msgstr "Projekta {name} ni bilo mogoče odpreti. Njegova lokalna kopija je pošk
 msgid "The project file {name} no longer exists."
 msgstr "Projektna datoteka {name} ne obstaja več."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Do projektne datoteke {name} ni mogoče dostopati. Pogon ali strežnik morda ni na voljo ali pa nimate dovoljenja za dostop do mape."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projekta {name} ni bilo mogoče odpreti. Razlog je naveden v dnevniku."
 

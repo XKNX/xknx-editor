@@ -201,6 +201,9 @@ msgstr "A projekt nem nyitható meg: {name}. A projekt helyi másolata sérült.
 msgid "The project file {name} no longer exists."
 msgstr "A projektfájl már nem létezik: {name}"
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "A projektfájl nem érhető el: {name}. Lehet, hogy a meghajtó vagy a kiszolgáló nem elérhető, vagy nincs jogosultsága a mappához."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "A projekt nem nyitható meg: {name}. Az ok a naplóban található."
 

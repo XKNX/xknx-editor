@@ -202,6 +202,9 @@ msgstr "Не удалось открыть проект {name}. Его лока�
 msgid "The project file {name} no longer exists."
 msgstr "Файл проекта {name} больше не существует."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Нет доступа к файлу проекта {name}. Возможно, диск или сервер недоступен либо у вас нет прав на доступ к папке."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Не удалось открыть проект {name}. Причина указана в журнале."
 

@@ -201,6 +201,9 @@ msgstr "Ekki tókst að opna verkefnið {name}. Staðbundið afrit þess er skem
 msgid "The project file {name} no longer exists."
 msgstr "Verkefnisskráin {name} er ekki lengur til."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Ekki fæst aðgangur að verkefnisskránni {name}. Hugsanlega er drifið eða þjónninn ekki tiltækur eða þú hefur ekki heimild til að opna möppuna."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Ekki tókst að opna verkefnið {name}. Ástæðan er í annálnum."
 

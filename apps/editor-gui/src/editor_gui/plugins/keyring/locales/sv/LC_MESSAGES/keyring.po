@@ -40,6 +40,12 @@ msgstr "Ladda"
 msgid "Cancel"
 msgstr "Avbryt"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Fel lösenord, eller så har filen ändrats."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Filen är skadad eller är inte en nyckelringsfil."
+
 msgid "Close"
 msgstr "Stäng"
 

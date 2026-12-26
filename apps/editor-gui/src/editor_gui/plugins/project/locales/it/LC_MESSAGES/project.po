@@ -3747,6 +3747,12 @@ msgstr[0] "{count} voce tralasciata perché il suo indirizzo non è valido: {add
 msgstr[1] "{count} di voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
 msgstr[2] "{count} voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} voce tralasciata perché nel file mancano delle virgolette o sono nel posto sbagliato: {addresses}"
+msgstr[1] "{count} di voci tralasciate perché nel file mancano delle virgolette o sono nel posto sbagliato: {addresses}"
+msgstr[2] "{count} voci tralasciate perché nel file mancano delle virgolette o sono nel posto sbagliato: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Più volte nel file (le voci successive sovrascrivono le precedenti): {addresses}"
 

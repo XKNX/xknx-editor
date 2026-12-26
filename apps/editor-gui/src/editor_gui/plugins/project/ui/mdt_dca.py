@@ -26,6 +26,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.slider import slider_int
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.mdt.layout import TILE_SIZES, TRANSPARENCY, Tile
@@ -745,7 +746,7 @@ class MdtDcaPanel:
         pages = cast(list[dict[str, Any]], view["pages"])
         labels = S.MDT_LAYOUT_FIELDS
         index = next((i for i, p in enumerate(pages) if p["number"] == state.page), 0)
-        _, page_number = imgui.slider_int(labels["page"], index + 1, 1, len(pages))
+        _, page_number = slider_int(labels["page"], index + 1, 1, len(pages))
         stored = pages[page_number - 1]
         if state.page != stored["number"]:
             state.page = stored["number"]
@@ -825,9 +826,7 @@ class MdtDcaPanel:
             state.tile = len(tiles) - 1
         if tiles:
             state.tile = min(state.tile, len(tiles) - 1)
-            _, selected = imgui.slider_int(
-                labels["tile"], state.tile + 1, 1, len(tiles)
-            )
+            _, selected = slider_int(labels["tile"], state.tile + 1, 1, len(tiles))
             state.tile = selected - 1
             tile = tiles[state.tile]
             _, tile["kind"] = combo(

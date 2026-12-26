@@ -3714,6 +3714,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} item weggelaten, omdat het adres niet geldig is: {addresses}"
 msgstr[1] "{count} items weggelaten, omdat de adressen niet geldig zijn: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} item weggelaten, omdat een aanhalingsteken in het bestand ontbreekt of op de verkeerde plaats staat: {addresses}"
+msgstr[1] "{count} items weggelaten, omdat een aanhalingsteken in het bestand ontbreekt of op de verkeerde plaats staat: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Meer dan eens in het bestand (latere items overschrijven eerdere): {addresses}"
 

@@ -202,6 +202,9 @@ msgstr "Não foi possível abrir o projeto {name}. A sua cópia local está dani
 msgid "The project file {name} no longer exists."
 msgstr "O ficheiro de projeto {name} já não existe."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Não é possível aceder ao ficheiro de projeto {name}. A unidade ou o servidor pode não estar disponível, ou pode não ter permissão para aceder à pasta."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Não foi possível abrir o projeto {name}. O motivo está no registo."
 

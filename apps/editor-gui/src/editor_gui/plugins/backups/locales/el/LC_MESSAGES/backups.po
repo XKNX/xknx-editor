@@ -201,6 +201,9 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name
 msgid "The project file {name} no longer exists."
 msgstr "Το αρχείο έργου {name} δεν υπάρχει πλέον."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Δεν είναι δυνατή η πρόσβαση στο αρχείο έργου {name}. Ίσως η μονάδα δίσκου ή ο διακομιστής δεν είναι διαθέσιμος ή δεν έχετε δικαιώματα πρόσβασης στον φάκελο."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name}. Η αιτία αναφέρεται στο αρχείο καταγραφής."
 

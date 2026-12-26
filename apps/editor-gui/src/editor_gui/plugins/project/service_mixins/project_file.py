@@ -10,7 +10,6 @@ import subprocess
 import threading
 from collections.abc import (
     Callable,
-    Collection,
 )
 from dataclasses import replace
 from pathlib import Path
@@ -22,6 +21,7 @@ from editor_gui.concurrency import (
 )
 from editor_gui.dali_lamps import LampNumbers
 from editor_gui.file_names import with_ending
+from editor_gui.messages import S as APP_S
 from editor_gui.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
@@ -43,7 +43,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _ProductSecurity,
 )
 from editor_gui.settings import config_dir
-from editor_gui.strings import S as APP_S
 from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
@@ -63,7 +62,7 @@ from xknxeditor.proj.core.carry_loaded import Carried
 from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
 )
-from xknxeditor.proj.core.ga_export import GaCsvExport, NewGaProject
+from xknxeditor.proj.core.ga_export import GaCsvExport, GaExport, NewGaProject
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
 from xknxeditor.proj.core.project_secrets import check_project_password
 
@@ -185,10 +184,12 @@ class ProjectFileMixin(Declared):
     def opened_file(self, path: Path) -> Path:
         """The project file :meth:`open` takes for ``path``: the file itself, also without the
         extension, as earlier versions saved a name with a dot. Else the one with ``.xknx`` added,
-        if there is one (or a local copy of it)."""
+        if there is one (or a local copy of it). A file that cannot be accessed counts as none
+        (see :meth:`access_error`)."""
         named = with_ending(path, ".xknx")
         for file in (path, named):
-            if file.is_file():
+            # Path.is_file() raises when the server is off or the folder may not be read.
+            if os.path.isfile(file):
                 return file
         for file in (path, named):
             if self._mirror_path(file).is_file():
@@ -199,17 +200,28 @@ class ProjectFileMixin(Declared):
         """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
         home = self.opened_file(path)
-        return home.is_file() or self._mirror_path(home).exists()
+        return os.path.isfile(home) or self._mirror_path(home).exists()
+
+    def access_error(self, path: Path) -> OSError | None:
+        """Why the system cannot tell whether there is a project file at ``path``: its server is
+        off, or its folder may not be read. ``None`` when it can, also when there is none."""
+        try:
+            self.opened_file(path).stat()
+        except (FileNotFoundError, NotADirectoryError):
+            return None
+        except OSError as e:
+            return e
+        return None
 
     def why_not_opened(self, path: Path) -> OpenProblem:
         """Why opening ``path`` failed, looked up afterwards. For a project on a network drive it
         is the local copy that was opened, so SQLite never reads the file on the drive here."""
         home = self.opened_file(path)
+        if not self.can_open(home):
+            return "missing" if self.access_error(home) is None else "inaccessible"
         opened = self._working_for(home)
         if opened != home and opened.is_file():
             return "damaged copy" if is_damaged(opened) else "other"
-        if not home.is_file():
-            return "missing"
         return "damaged" if opened == home and is_damaged(home) else "other"
 
     # Filesystem types that cannot host a reliable live SQLite db (locking is unreliable → hangs or
@@ -362,7 +374,7 @@ class ProjectFileMixin(Declared):
         mirror = self._mirror_path(path)
         if self._needs_mirror(path) or (
             mirror.is_file()
-            and (not path.exists() or self._local_copy(path, mirror).unwritten)
+            and (not os.path.exists(path) or self._local_copy(path, mirror).unwritten)
         ):
             return mirror
         return path
@@ -1116,36 +1128,37 @@ class ProjectFileMixin(Declared):
             finally:
                 Path(tmp).unlink(missing_ok=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
-        self._log_left_out(source, made.invalid, made.left_out, made.unknown_types)
+        self._log_left_out(source, made)
         return made
 
-    def _log_left_out(
-        self,
-        source: Path,
-        invalid: Collection[str],
-        columns: Collection[str],
-        unknown_types: Collection[str],
-    ) -> None:
+    def _log_left_out(self, source: Path, result: GaExport | NewGaProject) -> None:
         """The result dialog names the first of what was left out, the log has all of it."""
-        if invalid:
+        if result.invalid:
             self._log.warning(
                 "group addresses left out, as they are not valid",
                 file=source.name,
-                addresses=", ".join(invalid),
+                addresses=", ".join(result.invalid),
                 shown=True,
             )
-        if columns:
+        if result.swallowed:
+            self._log.warning(
+                "group addresses left out, as a quotation mark is missing or in the wrong place",
+                file=source.name,
+                addresses=", ".join(result.swallowed),
+                shown=True,
+            )
+        if result.left_out:
             self._log.warning(
                 "columns left out",
                 file=source.name,
-                columns=", ".join(columns),
+                columns=", ".join(result.left_out),
                 shown=True,
             )
-        if unknown_types:
+        if result.unknown_types:
             self._log.warning(
                 "data types left out, as they are not valid",
                 file=source.name,
-                data_types=", ".join(unknown_types),
+                data_types=", ".join(result.unknown_types),
                 shown=True,
             )
 

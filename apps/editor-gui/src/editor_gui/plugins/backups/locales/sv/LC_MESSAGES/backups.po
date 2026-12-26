@@ -201,6 +201,9 @@ msgstr "Projektet {name} kunde inte öppnas. Dess lokala kopia är skadad."
 msgid "The project file {name} no longer exists."
 msgstr "Projektfilen {name} finns inte längre."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Det går inte att komma åt projektfilen {name}. Enheten eller servern kanske inte är tillgänglig, eller så saknar du behörighet till mappen."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projektet {name} kunde inte öppnas. Orsaken står i loggen."
 

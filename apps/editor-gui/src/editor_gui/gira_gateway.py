@@ -925,7 +925,7 @@ def initialize_parameters(dyn: DynamicUI) -> None:
 
 
 def help_file(project: ProjectService, device: Device) -> HelpFile:
-    from editor_gui.strings import get_locale
+    from editor_gui.i18n import get_locale
 
     configuration(device)
     return project.manufacturer_help(

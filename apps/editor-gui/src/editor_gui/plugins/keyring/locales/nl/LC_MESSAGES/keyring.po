@@ -16,6 +16,12 @@ msgstr "Backbone"
 msgid "Cancel"
 msgstr "Annuleren"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Onjuist wachtwoord, of het bestand is gewijzigd."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Het bestand is beschadigd of is geen keyringbestand."
+
 msgid "Close"
 msgstr "Sluiten"
 

@@ -40,6 +40,12 @@ msgstr "Załaduj"
 msgid "Cancel"
 msgstr "Anuluj"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Nieprawidłowe hasło lub plik został zmieniony."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Plik jest uszkodzony lub nie jest plikiem kluczy."
+
 msgid "Close"
 msgstr "Zamknij"
 

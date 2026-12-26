@@ -201,6 +201,9 @@ msgstr "Projekti {name} nuk u hap dot. Kopja e tij lokale është e dëmtuar."
 msgid "The project file {name} no longer exists."
 msgstr "Skedari i projektit {name} nuk ekziston më."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Nuk mund të hyhet në skedarin e projektit {name}. Disku ose serveri mund të mos jetë i disponueshëm, ose mund të mos keni leje për dosjen."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projekti {name} nuk u hap dot. Arsyeja gjendet në regjistër."
 
