@@ -187,8 +187,8 @@ msgstr "Ny"
 msgid "Exists as \"{name}\""
 msgstr "Finns som ”{name}”"
 
-msgid "Named \"{name}\""
-msgstr "Heter ”{name}”"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Kopplad till ”{name}”: oklart om det är samma"
 
 msgid "Linked"
 msgstr "Kopplad"
@@ -367,3 +367,21 @@ msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} telegram från Home Assistant i Gruppövervakare"
 msgstr[1] "{count} telegram från Home Assistant i Gruppövervakare"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Oklart vilken våning det hör till"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Det som är oklart är inte markerat: rum och funktioner får nya nummer när ett projekt läses in igen och kan då vara kopplade till fel objekt i Home Assistant. Markera det bara om det är rätt."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Kopplad till {entity}, som har andra gruppadresser: oklart om den hör till den här funktionen"
+
+msgid "Unclear which area it belongs in"
+msgstr "Oklart vilket område den hör till"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "När ett projekt har lästs in igen kan även entiteter som fortfarande behövs finnas här. Kontrollera var och en innan du tar bort den."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} använder fortfarande gruppadressen för: {functions}"

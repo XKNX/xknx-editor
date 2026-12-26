@@ -187,8 +187,8 @@ msgstr "Nové"
 msgid "Exists as \"{name}\""
 msgstr "Existuje jako „{name}“"
 
-msgid "Named \"{name}\""
-msgstr "Jmenuje se „{name}“"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Propojeno s „{name}“: není jasné, zda je to totéž"
 
 msgid "Linked"
 msgstr "Propojeno"
@@ -369,3 +369,21 @@ msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} telegram z Home Assistantu ve Skupinovém monitoru"
 msgstr[1] "{count} telegramy z Home Assistantu ve Skupinovém monitoru"
 msgstr[2] "{count} telegramů z Home Assistantu ve Skupinovém monitoru"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Není jasné, do kterého patra patří"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Co není jasné, není zaškrtnuto: místnosti a funkce dostanou při novém načtení projektu nová čísla a v Home Assistant pak mohou být propojeny s nesprávnou položkou. Zaškrtněte ji, jen pokud je správná."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Propojeno s {entity}, která má jiné skupinové adresy: není jasné, zda patří k této funkci"
+
+msgid "Unclear which area it belongs in"
+msgstr "Není jasné, do které oblasti patří"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "Po novém načtení projektu zde mohou být uvedeny i entity, které jsou stále potřeba. Před odstraněním každou zkontrolujte."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} stále používá skupinovou adresu: {functions}"

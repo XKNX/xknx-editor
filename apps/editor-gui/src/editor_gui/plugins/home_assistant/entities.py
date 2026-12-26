@@ -230,6 +230,25 @@ def addresses_differ(
     return False
 
 
+def addresses_written(config: Mapping[str, Any]) -> set[str]:
+    """The group addresses (as printed) an entity's stored configuration writes to."""
+    found: set[str] = set()
+    for value in config.values():
+        if not isinstance(value, Mapping):
+            continue
+        part = cast("Mapping[str, Any]", value)
+        if not _is_group_address(part):
+            found |= addresses_written(part)
+        elif isinstance(address := part.get("write"), str):
+            found.add(address)
+    return found
+
+
+def main_address(candidate: EntityCandidate) -> str | None:
+    """The group address (as printed) the entity of ``candidate`` is known by."""
+    return candidate.group_addresses[0] if candidate.group_addresses else None
+
+
 def _is_group_address(config: Mapping[str, Any]) -> bool:
     """Whether ``config`` is the configuration of a group address (not a part with them)."""
     return "write" in config or "state" in config

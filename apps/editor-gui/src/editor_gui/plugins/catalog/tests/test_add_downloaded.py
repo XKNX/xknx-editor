@@ -375,8 +375,10 @@ def test_the_room_chosen_is_dropped_with_the_only_room(editor: Editor) -> None:
     project.device_target_space = room
     project.remove_space(room)
     editor.panel._render_space_picker()
-    # The next room gets the id of the one removed, but was never chosen.
-    assert project.create_space(building, "Room", "Bathroom") == room
+    assert project.device_target_space is None
+    # Nor is it chosen again when it comes back with its id.
+    assert project.undo()
+    assert project.find_space(room) is not None
     assert project.device_target_space is None
 
 

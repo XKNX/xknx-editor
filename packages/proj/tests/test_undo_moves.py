@@ -14,6 +14,7 @@ import pytest
 from sqlalchemy import event, text
 
 from xknxeditor.proj import ProjectService
+from xknxeditor.proj.core.events import CreateSpace
 
 _TABLES = (
     "areas",
@@ -130,9 +131,13 @@ def _room_out_of_removed_building(p: _Project) -> None:
 
 
 def _room_removed_and_new(p: _Project) -> None:
+    """As in the history of an earlier version, whose new room got the id of the removed one."""
     p.svc.remove_space(p.pid, p.room)
-    room = p.svc.create_space(p.pid, 0, "Room", "New", p.house)
-    assert room == p.room
+    installation = p.session.scalars(text("SELECT id FROM installations")).one()
+    room = p.room
+    p.svc._state(p.pid).store.append(
+        CreateSpace(installation, "Room", "New", p.house, space_id=room)
+    )
     p.svc.set_device_space(p.pid, p.device, room)
     p.svc.move_space(p.pid, room, p.svc.create_space(p.pid, 0, "Building", "New"))
 

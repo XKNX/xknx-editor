@@ -187,8 +187,8 @@ msgstr "Novo"
 msgid "Exists as \"{name}\""
 msgstr "Obstaja kot »{name}«"
 
-msgid "Named \"{name}\""
-msgstr "Imenuje se »{name}«"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Povezano z »{name}«: ni jasno, ali je isto"
 
 msgid "Linked"
 msgstr "Povezano"
@@ -371,3 +371,21 @@ msgstr[0] "{count} telegram iz Home Assistanta v Skupinskem monitorju"
 msgstr[1] "{count} telegrama iz Home Assistanta v Skupinskem monitorju"
 msgstr[2] "{count} telegrami iz Home Assistanta v Skupinskem monitorju"
 msgstr[3] "{count} telegramov iz Home Assistanta v Skupinskem monitorju"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Ni jasno, v katero nadstropje spada"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Kar ni jasno, ni označeno: prostori in funkcije ob ponovnem branju projekta dobijo nove številke in so lahko potem v Home Assistant povezani z napačnim elementom. Označite le, če je pravi."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Povezano z {entity}, ki ima druge skupinske naslove: ni jasno, ali spada k tej funkciji"
+
+msgid "Unclear which area it belongs in"
+msgstr "Ni jasno, v katero območje spada"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "Po ponovnem branju projekta so tu lahko navedene tudi entitete, ki so še potrebne. Preverite vsako, preden jo odstranite."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} še vedno uporablja skupinski naslov: {functions}"

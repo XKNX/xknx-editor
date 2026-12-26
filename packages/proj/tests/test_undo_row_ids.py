@@ -378,3 +378,40 @@ def test_the_highest_number_of_a_step() -> None:
     assert _highest_number({"renamed": [[4, "Light"]]}) == 0
     assert _highest_number({"domain_address": 2**47, "segment_id": 1}) == 1
     assert _highest_number({}) == 0
+
+
+@pytest.mark.parametrize("reopened", [False, True])
+def test_a_new_room_or_function_gets_no_id_of_a_removed_one(
+    tmp_path: Path, reopened: bool
+) -> None:
+    """Home Assistant remembers them by their ids, past the project."""
+    project = _Project(tmp_path / "rooms.xknx")
+    svc, pid = project.svc, project.pid
+    building = svc.create_space(pid, 0, "Building", "House")
+    floor = svc.create_space(pid, 0, "Floor", "Up", parent_id=building)
+    room = svc.create_space(pid, 0, "Room", "Bath", parent_id=floor)
+    lamp = svc.create_function(pid, building, "FT-1", "Lamp")
+    svc.remove_function(pid, lamp)
+    # With the room on it.
+    svc.remove_space(pid, floor)
+    if reopened:
+        project.reopen()
+        svc, pid = project.svc, project.pid
+    new = svc.create_space(pid, 0, "Room", "Kitchen", parent_id=building)
+    assert new not in (building, floor, room)
+    assert svc.create_function(pid, building, "FT-1", "Spot") != lamp
+    for _ in range(4):
+        project.undo()
+    names = {
+        table: dict(
+            svc._state(pid).session.execute(text(f"SELECT id, name FROM {table}")).all()  # pyright: ignore[reportArgumentType, reportCallIssue]
+        )
+        for table in ("spaces", "functions")
+    }
+    assert {names["spaces"][i] for i in (floor, room)} == {"Up", "Bath"}
+    assert names["functions"] == {lamp: "Lamp"}
+    for _ in range(4):
+        project.redo()
+    rooms = svc._state(pid).session.scalars(text("SELECT id FROM spaces"))
+    assert new in set(rooms)
+    svc.close(pid)
