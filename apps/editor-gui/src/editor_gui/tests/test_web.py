@@ -15,6 +15,7 @@ import urllib.request
 import zipfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import urlencode
 
@@ -304,6 +305,100 @@ def test_web_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert web.WebOptions(host="0.0.0.0").password() == "from the environment"
 
 
+@pytest.fixture
+def boxes(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The texts of the message boxes shown, on a computer with a desktop."""
+    shown: list[str] = []
+    monkeypatch.setattr(web.sys, "platform", "darwin")
+    monkeypatch.setattr(
+        "imgui_bundle.portable_file_dialogs.message",
+        lambda title, text, *_: (
+            shown.append(text) or SimpleNamespace(result=lambda: None)
+        ),
+    )
+    return shown
+
+
+@pytest.mark.parametrize("content", ["", "\nsecond line\n", "  \n"])
+@pytest.mark.parametrize("host", ["127.0.0.1", "0.0.0.0"])
+def test_a_password_file_without_a_password_ends_the_start(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    boxes: list[str],
+    content: str,
+    host: str,
+) -> None:
+    # The password of the environment does not stand in for the file the user named.
+    monkeypatch.setenv("XKNX_WEB_PASSWORD", "from the environment")
+    secret = tmp_path / "password.txt"
+    secret.write_text(content)
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(web.WebOptions(host=host, password_file=str(secret)))
+    assert ended.value.code == 2
+    assert str(secret) in capsys.readouterr().err
+    # Started from the desktop, nobody sees the terminal.
+    (box,) = boxes
+    assert str(secret) in box
+
+
+@pytest.mark.parametrize(
+    "given", [["--web-password-file="], ["--web-password-file", "password.txt"]]
+)
+def test_a_password_file_option_without_a_file_ends_the_start(
+    boxes: list[str], given: list[str]
+) -> None:
+    options = web.web_options(["app", "--web=0.0.0.0:8080", *given])
+    assert options is not None
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(options)
+    assert ended.value.code == 2
+    (box,) = boxes
+    assert "--web-password-file=FILE" in box
+
+
+def test_a_service_ends_without_a_message_box(boxes: list[str]) -> None:
+    options = web.WebOptions(password_file="", open_browser=False)
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(options)
+    assert ended.value.code == 2
+    assert boxes == []
+
+
+def test_an_empty_password_variable_ends_the_start_in_the_network(
+    monkeypatch: pytest.MonkeyPatch, boxes: list[str]
+) -> None:
+    monkeypatch.setenv("XKNX_WEB_PASSWORD", "")
+    with pytest.raises(SystemExit) as ended:
+        web.sign_in_password(web.WebOptions(host="0.0.0.0"))
+    assert ended.value.code == 2
+    assert len(boxes) == 1
+    # On this computer only, or behind a proxy that signs users in, no password is needed (a
+    # container template passes the variable on even when it is not filled in).
+    assert web.sign_in_password(web.WebOptions()) is None
+    behind = web.WebOptions(host="0.0.0.0", trust_proxy=True)
+    assert web.sign_in_password(behind) is None
+
+
+def test_the_network_without_a_password_is_told(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    monkeypatch.delenv("XKNX_WEB_PASSWORD", raising=False)
+    assert web.sign_in_password(web.WebOptions(host="0.0.0.0")) is None
+    assert "without a password" in capsys.readouterr().err
+    assert "without a password" in caplog.text
+    # With one, or on this computer only, there is nothing to tell.
+    secret = tmp_path / "password.txt"
+    secret.write_text("secret\n")
+    given = web.WebOptions(host="0.0.0.0", password_file=str(secret))
+    assert web.sign_in_password(given) == "secret"
+    assert web.sign_in_password(web.WebOptions()) is None
+    assert capsys.readouterr().err == ""
+
+
 def test_without_a_port_a_free_one_is_taken() -> None:
     with socket.socket() as taken:
         taken.bind(("127.0.0.1", 0))
@@ -324,6 +419,13 @@ def test_a_port_given_in_use_is_reported(monkeypatch: pytest.MonkeyPatch) -> Non
     with pytest.raises(SystemExit) as ended:
         web._port_in_use(web.WebOptions(port=8080, port_given=True))
     assert ended.value.code == 2
+
+
+def test_a_port_given_in_use_shows_in_a_message_box(boxes: list[str]) -> None:
+    with pytest.raises(SystemExit):
+        web._port_in_use(web.WebOptions(port=8080, port_given=True))
+    (box,) = boxes
+    assert "8080" in box
 
 
 def test_the_server_serves_on_its_socket(hub: WebHub) -> None:
@@ -1750,7 +1852,6 @@ def test_work_for_the_main_thread_starts_a_frame(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import threading
-    from types import SimpleNamespace
 
     from xknxeditor.app.concurrency import MainThreadExecutor
 
