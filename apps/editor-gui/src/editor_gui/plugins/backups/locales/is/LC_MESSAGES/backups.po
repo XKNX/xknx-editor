@@ -148,6 +148,11 @@ msgstr "Endurheimtir öryggisafrit…"
 msgid "Project restored to its state of {created}"
 msgstr "Verkefnið endurheimt í stöðuna frá {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} tæki inniheldur annað en þessi staða og það þarf að forrita það."
+msgstr[1] "{count} tæki innihalda annað en þessi staða og það þarf að forrita þau."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Ekki tókst að endurheimta öryggisafritið: {error}"
 
@@ -195,6 +200,9 @@ msgstr "Ekki tókst að opna verkefnið {name}. Staðbundið afrit þess er skem
 
 msgid "The project file {name} no longer exists."
 msgstr "Verkefnisskráin {name} er ekki lengur til."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Ekki fæst aðgangur að verkefnisskránni {name}. Hugsanlega er drifið eða þjónninn ekki tiltækur eða þú hefur ekki heimild til að opna möppuna."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Ekki tókst að opna verkefnið {name}. Ástæðan er í annálnum."
@@ -276,3 +284,12 @@ msgstr "Ekki er vitað úr hvaða verkefnisskrá þetta öryggisafrit var búið
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Þetta öryggisafrit var búið til úr annarri verkefnisskrá:\n{backup_path}\n\nOpna verkefnisskráin er:\n{open_path}\n\nÞað er í lagi ef verkefnið var endurnefnt eða fært, eða ef öryggisafritið var búið til á annarri tölvu. En ef þú vinnur með báðar skrárnar mun {open} síðan innihalda verkefnið úr {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Tæki með KNX Secure-lykil sem er ekki í þessu öryggisafriti:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Án lykilsins er aðeins hægt að nota tæki aftur eftir handvirka endurstillingu.\n\nVerkefnið eins og það er núna, með lyklunum, er geymt sem öryggisafrit sem er aldrei eytt sjálfkrafa. Endurheimtu það öryggisafrit til að fá lyklana aftur."
+
+msgid "Restore Anyway"
+msgstr "Endurheimta samt"

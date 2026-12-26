@@ -101,6 +101,7 @@ from editor_gui.app.lifecycle import (
 from editor_gui.app.menus import MenusMixin
 from editor_gui.app.menus import _bar_menu as _bar_menu  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.menus import menus_shown as menus_shown
+from editor_gui.app.minimized import draw_while_minimized
 from editor_gui.app.open_edits import OpenEditsMixin
 from editor_gui.app.palette import PaletteItem as PaletteItem
 from editor_gui.app.palette import PaletteMixin
@@ -921,6 +922,8 @@ def _main() -> None:
     options = web_options(sys.argv)
     if options is not None:
         enable_web_mode(runner_params, options)
+    else:
+        draw_while_minimized(runner_params)
     feedback.context = feedback.ReportContext(
         browser=web.active_hub is not None, home_assistant=host.home_assistant()
     )

@@ -105,6 +105,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.proj.core.coupler_rules import CouplerDevice, PlacementRules
     from xknxeditor.proj.core.export_inputs import ExportInputs, TreeRow
+    from xknxeditor.proj.core.ga_export import GaExport, NewGaProject
     from xknxeditor.proj.core.product_data import Row
     from xknxeditor.proj.core.service import (
         DeviceInfo,
@@ -279,11 +280,7 @@ class Declared:
             self, copy: Path | None = None
         ) -> "ProjectModelSnapshot | None": ...
         def _log_left_out(
-            self,
-            source: Path,
-            invalid: Collection[str],
-            columns: Collection[str],
-            unknown_types: Collection[str],
+            self, source: Path, result: GaExport | NewGaProject
         ) -> None: ...
         @contextlib.contextmanager
         def switching_project(self) -> Generator[None]: ...
@@ -644,7 +641,7 @@ class Declared:
             self,
             hardware2program_ref_id: str | None,
             segment_id: int,
-            label: str,
+            label: str | Callable[[], str],
             *,
             moving: Collection[int] = (),
             check_couplers: bool = True,

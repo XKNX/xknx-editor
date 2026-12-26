@@ -19,6 +19,7 @@ from editor_gui.device_info import (
     serial_to_project,
 )
 from editor_gui.error_text import error_text
+from editor_gui.i18n import in_english
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult
 from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.connection.service import refusals_shown
@@ -47,7 +48,6 @@ from editor_gui.plugins.project.program_queue import (
     ScriptRun,
     TestView,
 )
-from editor_gui.strings import in_english
 from xknxeditor.proj import ProjectWriteError
 
 if TYPE_CHECKING:

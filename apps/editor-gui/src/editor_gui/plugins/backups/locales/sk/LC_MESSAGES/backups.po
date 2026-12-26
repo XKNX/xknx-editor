@@ -148,6 +148,12 @@ msgstr "Obnovuje sa záloha…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekt obnovený do stavu z {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} zariadenie obsahuje niečo iné ako tento stav a treba ho naprogramovať."
+msgstr[1] "{count} zariadenia obsahujú niečo iné ako tento stav a treba ich naprogramovať."
+msgstr[2] "{count} zariadení obsahuje niečo iné ako tento stav a treba ich naprogramovať."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Zálohu sa nepodarilo obnoviť: {error}"
 
@@ -195,6 +201,9 @@ msgstr "Projekt {name} sa nepodarilo otvoriť. Jeho lokálna kópia je poškoden
 
 msgid "The project file {name} no longer exists."
 msgstr "Súbor projektu {name} už neexistuje."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "K súboru projektu {name} sa nedá získať prístup. Jednotka alebo server možno nie sú dostupné alebo nemáte oprávnenie na prístup k priečinku."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projekt {name} sa nepodarilo otvoriť. Dôvod je uvedený v denníku."
@@ -276,3 +285,12 @@ msgstr "Nie je známe, z ktorého súboru projektu bola táto záloha vytvorená
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Táto záloha bola vytvorená z iného súboru projektu:\n{backup_path}\n\nOtvorený súbor projektu je:\n{open_path}\n\nTo je v poriadku, ak bol projekt premenovaný alebo presunutý, alebo ak bola záloha vytvorená na inom počítači. Ak však pracujete s oboma súbormi, {open} bude potom obsahovať projekt z {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Zariadenia s kľúčom KNX Secure, ktorý táto záloha neobsahuje:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete.\n\nAktuálny stav projektu aj s kľúčmi zostane uložený ako záloha, ktorá sa nikdy neodstráni automaticky. Kľúče získate späť obnovením zálohy aktuálneho stavu."
+
+msgid "Restore Anyway"
+msgstr "Napriek tomu obnoviť"

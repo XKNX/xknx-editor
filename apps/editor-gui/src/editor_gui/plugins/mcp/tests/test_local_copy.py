@@ -13,6 +13,7 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._damage import damaged_page, damaged_text
+from editor_gui.plugins.project.tests._no_access import HOW, no_access
 
 from .test_server import _build, _data
 
@@ -224,3 +225,28 @@ async def test_a_client_is_told_that_the_folder_cannot_be_written(
             assert (await _data(client, "project_status"))["local_copy"] is True
     finally:
         home.parent.chmod(0o755)
+
+
+@pytest.mark.parametrize("how", HOW)
+async def test_a_client_is_told_that_the_file_cannot_be_accessed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, how: str
+) -> None:
+    mcp, project = _build(tmp_path)
+    copies = tmp_path / "copies"
+    copies.mkdir()
+    monkeypatch.setattr(project, "_mirror_dir", lambda: copies)
+    home, before = tmp_path / "share" / "p.xknx", tmp_path / "open.xknx"
+    home.parent.mkdir()
+    project.new(home)
+    project.close()
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(before))
+        with no_access(home.parent, how), pytest.raises(ToolError) as caught:
+            await client.call_tool("project_open", {"path": str(home)})
+        status = await _data(client, "project_status")
+    text = str(caught.value)
+    reason = "Permission denied" if how == "no permission" else "Host is down"
+    assert text.startswith(f"{home} could not be opened. ")
+    assert reason in text
+    assert "No project is open" not in text
+    assert status["path"] == str(before)

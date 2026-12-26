@@ -3834,6 +3834,13 @@ msgstr[1] "{count} vnosa izpuščena, ker njuna naslova nista veljavna: {address
 msgstr[2] "{count} vnosi izpuščeni, ker njihovi naslovi niso veljavni: {addresses}"
 msgstr[3] "{count} vnosov izpuščenih, ker njihovi naslovi niso veljavni: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} vnos izpuščen, ker v datoteki manjka narekovaj ali je na napačnem mestu: {addresses}"
+msgstr[1] "{count} vnosa izpuščena, ker v datoteki manjka narekovaj ali je na napačnem mestu: {addresses}"
+msgstr[2] "{count} vnosi izpuščeni, ker v datoteki manjka narekovaj ali je na napačnem mestu: {addresses}"
+msgstr[3] "{count} vnosov izpuščenih, ker v datoteki manjka narekovaj ali je na napačnem mestu: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Večkrat v datoteki (poznejši vnosi prepišejo prejšnje): {addresses}"
 
@@ -6488,6 +6495,9 @@ msgstr "Naslov {address} že uporablja druga naprava. Eni od njiju dodelite drug
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Naprava ni odgovorila na nobenega od znanih ključev. Preverite, ali je to prava naprava in ali ji pripada njen certifikat naprave v projektu ali naložena zbirka ključev."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Naprava odgovarja samo prek KNX Secure in zanjo ni znan noben ključ. Naložite zbirko ključev, ki vsebuje njen ključ, in nato znova zaženite postopek."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Ključ zaščitene hrbtenice IP dobi le zaščitena naprava. Dodajte certifikat te naprave v projekt in jo nato v celoti programirajte."

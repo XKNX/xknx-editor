@@ -627,3 +627,24 @@ def test_the_keys_of_the_tree(window: GatewayWindow) -> None:
     window.frame(key="delete")
     window.do(TREE_APPLY)
     check_one_step(window, before, history, ("scene", 2))
+
+
+@pytest.mark.parametrize("typed", [99, -20, 0])
+@pytest.mark.parametrize(
+    ("section", "label"),
+    [
+        ("effects", M.E64_EFFECTS),
+        ("effects", M.GIRA_GATEWAY_STEP),
+        ("scenes", S.DALI_SCENE),
+        ("scenes", M.DALI_CHANNEL),
+    ],
+)
+def test_the_page_is_drawn_on_after_a_number_that_does_not_exist_was_typed(
+    window: GatewayWindow, section: str, label: str, typed: int
+) -> None:
+    history = window.steps
+    window.inputs = {label: typed}
+    window.frame(section=section)
+    window.inputs = {}
+    window.frame(section=section)
+    assert window.steps == history

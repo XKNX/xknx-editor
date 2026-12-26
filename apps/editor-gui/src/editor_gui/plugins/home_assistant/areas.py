@@ -8,6 +8,9 @@ one home: with more than one building, a floor's name starts with its building's
 Each space is known to the integration by a key of the project and the space; the integration
 remembers which floor or area a key became (its "links"), so a renamed space renames its floor
 or area. A space whose key is not linked yet is matched to a floor or area of the same name.
+
+The key holds the space's number in the project, which reading the project in again gives anew. So
+a link to a floor or area of another name can be that of another space (see :class:`AreaRow`).
 """
 
 from __future__ import annotations
@@ -54,7 +57,8 @@ class AreaState(StrEnum):
     MATCH = "match"
     # Linked, with the same name.
     LINKED = "linked"
-    # Linked, but Home Assistant's has another name: it is renamed.
+    # Linked, but Home Assistant's has another name: the space was renamed, or the link is that
+    # of another space.
     RENAMED = "renamed"
 
 
@@ -64,6 +68,10 @@ class AreaRow:
     state: AreaState
     # The name Home Assistant's floor or area has (MATCH, LINKED, RENAMED).
     current_name: str = ""
+    # What is not certain, so that it is only applied when the user chooses it: whether the link
+    # is that of this space ("link"), or whether that of its floor is ("floor": a new area would
+    # go to the linked floor).
+    unclear: Literal["link", "floor"] | None = None
 
 
 def space_key(project_guid: str, space_id: int) -> str:
@@ -160,18 +168,23 @@ def compare(
         else {}
     )
     rows: list[AreaRow] = []
+    # The floors come before the areas on them.
+    unclear_floors: set[str] = set()
     for space in planned:
+        unclear = "floor" if space.floor_key in unclear_floors else None
         existing = floors if space.kind == "floor" else areas
         linked = existing.get(links.get(space.key, ""))
         if linked is not None:
             name = str(linked.get("name", ""))
-            rows.append(
-                AreaRow(
-                    space,
-                    AreaState.LINKED if name == space.name else AreaState.RENAMED,
-                    name,
-                )
-            )
+            if name == space.name:
+                rows.append(AreaRow(space, AreaState.LINKED, name))
+                continue
+            # Only written in another case: the same name, as for one not linked yet.
+            same_name = name.casefold() == space.name.casefold()
+            link = None if same_name else "link"
+            rows.append(AreaRow(space, AreaState.RENAMED, name, link))
+            if space.kind == "floor" and link:
+                unclear_floors.add(space.key)
             continue
         wanted = space.name.casefold()
         same = next(
@@ -183,9 +196,10 @@ def compare(
             None,
         )
         if same is not None:
-            rows.append(AreaRow(space, AreaState.MATCH, str(same.get("name", ""))))
+            name = str(same.get("name", ""))
+            rows.append(AreaRow(space, AreaState.MATCH, name, unclear))
         else:
-            rows.append(AreaRow(space, AreaState.NEW))
+            rows.append(AreaRow(space, AreaState.NEW, unclear=unclear))
     return rows
 
 

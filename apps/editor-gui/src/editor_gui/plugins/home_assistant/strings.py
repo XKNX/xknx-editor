@@ -304,7 +304,19 @@ class HomeAssistantStrings:
 
     @property
     def AREAS_RENAMED(self) -> str:
-        return _('Named "{name}"')
+        return _('Linked to "{name}": unclear whether that is the same one')
+
+    @property
+    def AREAS_UNCLEAR_FLOOR(self) -> str:
+        return _("Unclear which floor it belongs on")
+
+    @property
+    def UNCLEAR_HINT(self) -> str:
+        return _(
+            "What is unclear is not ticked: rooms and functions get new numbers when a project "
+            "is read in again, and can then be linked to the wrong one in Home Assistant. Only "
+            "tick it if it is the right one."
+        )
 
     @property
     def AREAS_LINKED(self) -> str:
@@ -395,6 +407,28 @@ class HomeAssistantStrings:
     @property
     def ENTITIES_ORPHANS(self) -> str:
         return _("Entities of Removed Functions")
+
+    @property
+    def ENTITIES_UNCLEAR(self) -> str:
+        return _(
+            "Linked to {entity}, which has other group addresses: unclear whether it belongs to "
+            "this function"
+        )
+
+    @property
+    def ENTITIES_UNCLEAR_AREA(self) -> str:
+        return _("Unclear which area it belongs in")
+
+    @property
+    def ENTITIES_ORPHANS_HINT(self) -> str:
+        return _(
+            "After a project was read in again, entities that are still needed can be listed "
+            "here too. Check each one before removing it."
+        )
+
+    @property
+    def ENTITIES_ORPHAN_IN_USE(self) -> str:
+        return _("{entity} still uses the group address of: {functions}")
 
     @property
     def MENU_TIME_SERVER(self) -> str:

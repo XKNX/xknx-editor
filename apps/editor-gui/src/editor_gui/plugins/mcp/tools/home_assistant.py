@@ -18,7 +18,7 @@ from editor_gui.plugins.home_assistant.imports import (
     HomeAssistantAddress,
     HomeAssistantSpace,
 )
-from editor_gui.plugins.home_assistant.service import EntityRow
+from editor_gui.plugins.home_assistant.service import EntityRow, OrphanEntity
 from editor_gui.plugins.mcp.context import (
     McpContext,
     ProjectBusyError,
@@ -49,6 +49,23 @@ _POLL_SECONDS = 0.25
 def _items(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """The list envelope of the list tools."""
     return {"items": rows, "count": len(rows)}
+
+
+def _wanted(row: EntityRow, function_ids: list[int] | None) -> bool:
+    """Whether ``row`` is one of ``function_ids``; without them each where nothing is unclear."""
+    if function_ids is None:
+        return row.unclear is None
+    return row.candidate.function_id in function_ids
+
+
+def _unclear_left(rows: list[EntityRow], function_ids: list[int] | None) -> str:
+    """For an error: that unclear ones of ``rows``, which could be taken, were left out."""
+    if function_ids is not None or not any(row.unclear for row in rows):
+        return ""
+    return (
+        "; pass the function_ids of the unclear ones of home_assistant_entities that are "
+        "right"
+    )
 
 
 def _refuse_unknown[K: (int, str)](
@@ -313,6 +330,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "level": planned.level,
             "state": row.state.value,
             "name_in_home_assistant": row.current_name or None,
+            "unclear": row.unclear,
         }
 
     @tool("read")
@@ -322,9 +340,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {items, count}; each item has {space_id, kind ("floor" or "area"), name (in Home
         Assistant; with several buildings a floor's starts with its building's), path,
         floor_space_id (an area's floor), level (a floor's, from its number), state,
-        name_in_home_assistant}. state: "new" (Home Assistant has none of this name), "match"
-        (it has one, not linked yet), "linked", or "renamed" (linked, but named otherwise
-        there)."""
+        name_in_home_assistant, unclear}. state: "new" (Home Assistant has none of this name),
+        "match" (it has one, not linked yet), "linked", or "renamed" (linked, but named otherwise
+        there). unclear (null: nothing) tells what is not certain, as spaces get new numbers when
+        a project is read in again: "link" ("renamed", by more than upper and lower case:
+        the space was renamed, or the floor or area is that of another space) or "floor" (not there or not linked yet, and the
+        link of its floor is unclear: it could get on a wrong floor)."""
         require_project(ctx)
         return _items(
             ctx.run_locked(lambda: [area_row(r) for r in service().area_rows()])
@@ -336,8 +357,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Create the floors and areas of the spaces ``space_ids`` in Home Assistant, link them
         to ones of the same name, or rename linked ones as here (Floors and Areas…, Apply);
-        without space_ids every one not linked as it is here. Nothing in Home Assistant is
-        removed. Waits until Home Assistant took them; returns {changed} and the rows as
+        without space_ids every one not linked as it is here, except the unclear ones (see
+        home_assistant_areas): pass their space_ids only if name_in_home_assistant is the right
+        one, as applying renames it. Nothing in Home Assistant is removed. Waits until Home Assistant took them; returns {changed} and the rows as
         home_assistant_areas gives them."""
         require_project(ctx)
         applied: list[int] = []
@@ -354,8 +376,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 r
                 for r in all_rows
                 if r.state is not AreaState.LINKED
-                and (space_ids is None or r.planned.space_id in space_ids)
+                and (
+                    r.unclear is None
+                    if space_ids is None
+                    else r.planned.space_id in space_ids
+                )
             ]
+            left_out = space_ids is None and any(r.unclear for r in all_rows)
+            if not rows and left_out:
+                raise ToolError(
+                    "nothing certain to apply: pass the space_ids of the unclear ones of "
+                    "home_assistant_areas that are right"
+                )
             if not rows:
                 raise ToolError("nothing to apply: every space is linked as it is here")
             if not ha.apply_areas(rows):
@@ -599,7 +631,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "reason": row.check or None,
             "source": candidate.source,
             "unmatched": list(candidate.unmatched),
+            "unclear": row.unclear,
         }
+
+    def orphan_row(orphan: OrphanEntity) -> dict[str, Any]:
+        return {"entity_id": orphan.entity_id, "functions": list(orphan.functions)}
 
     def suggestions_state() -> dict[str, Any]:
         ha = service()
@@ -650,11 +686,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {items, count, suggestions}; each item has {function_id, name, path,
         platform, knx (the configuration), group_addresses, area_id, state, entity_id,
         existing_entity_ids, reason, source ("home_assistant" or "editor": who made it),
-        unmatched (what of the function Home Assistant could not use)}. state: "new" (Home
+        unmatched (what of the function Home Assistant could not use), unclear}. state: "new" (Home
         Assistant takes it), "existing" (an entity uses its address already), "created"
         (entity_id), "changed" (created, but its function has other group addresses now:
         home_assistant_update_entities), "changed_not_downloaded" (the same, and devices of the
-        function have links to download first), "not_possible" (reason). suggestions: {source (of the items), supported
+        function have links to download first), "not_possible" (reason). unclear (null: nothing)
+        tells what is not certain, as functions and spaces get new numbers when a project is read
+        in again: "link" (changed, and the entity does not write to the function's main address,
+        or another function has that address too: it can be another function's entity) or "area"
+        (not created yet, and area_id can be another room's). suggestions: {source (of the items), supported
         (the KNX integration has function suggestions), hints (what it says about the
         functions, e.g. {state: "ok"}), error (why its suggestions could not be read)}."""
         require_project(ctx)
@@ -669,23 +709,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         function_ids: list[int] | None = None,
     ) -> dict[str, Any]:
         """Create the entities of the functions ``function_ids`` in Home Assistant (Entities from
-        Functions…, Create); without function_ids every "new" one of home_assistant_entities.
-        Only "new" ones are created. Waits until Home Assistant created them; returns {created}
+        Functions…, Create); without function_ids every "new" one of home_assistant_entities
+        that is not unclear. Only "new" ones are created. Waits until Home Assistant created them; returns {created}
         and the rows as home_assistant_entities gives them, with a reason for each one that was
         not created."""
         require_project(ctx)
         checked = checked_rows()
         refuse_unknown_functions(function_ids, checked)
-        rows = [
-            r
-            for r in checked
-            if r.check == ""
-            and r.created is None
-            and not r.existing
-            and (function_ids is None or r.candidate.function_id in function_ids)
+        new = [
+            r for r in checked if r.check == "" and r.created is None and not r.existing
         ]
+        rows = [r for r in new if _wanted(r, function_ids)]
         if not rows:
-            raise ToolError("nothing to create: no new entity among them")
+            changed = any(
+                r.changed
+                and (function_ids is None or r.candidate.function_id in function_ids)
+                for r in checked
+            )
+            raise ToolError(
+                "nothing to create: no new entity among them"
+                + _unclear_left(new, function_ids)
+                + (
+                    "; home_assistant_update_entities is for those that exist already and "
+                    "have other group addresses"
+                    if changed
+                    else ""
+                )
+            )
         done: list[int] = []
 
         def _create() -> int:
@@ -744,22 +794,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         have now (Entities from Functions…, Apply, for "changed" rows of
         home_assistant_entities); only entities whose devices have their links downloaded
         ("changed_not_downloaded": download those devices first), without function_ids all of
-        them. Their names and the rest stay. Returns the rows as home_assistant_entities."""
+        them that are not unclear: pass the function_ids of unclear ones only if entity_id is
+        the right one. Their names and the rest stay. Returns the rows as home_assistant_entities."""
         require_project(ctx)
 
         def _update(ha: HomeAssistantService) -> bool:
             current = ha.entity_rows()
             refuse_unknown_functions(function_ids, current)
-            rows = [
-                r
-                for r in current
-                if r.changed
-                and r.downloaded
-                and (function_ids is None or r.candidate.function_id in function_ids)
-            ]
+            changed = [r for r in current if r.changed and r.downloaded]
+            rows = [r for r in changed if _wanted(r, function_ids)]
             if not rows:
                 raise ToolError(
                     "nothing to update: no changed entity with downloaded devices"
+                    + _unclear_left(changed, function_ids)
                 )
             return ha.update_entities(rows)
 
@@ -771,10 +818,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def home_assistant_orphan_entities() -> dict[str, Any]:
         """The entities created for building functions the project no longer has (or that no
-        longer make an entity): {items: [{entity_id}], count}."""
+        longer make an entity): {items: [{entity_id, functions}], count}. After a project was read
+        in again, its functions have new numbers, and entities that are still needed can be listed
+        here too: functions are the paths of the project's functions whose main group address the
+        entity still writes to. Check each one before removing it."""
         require_project(ctx)
         orphans = ctx.run_locked(lambda: service().orphans())
-        return _items([{"entity_id": entity_id} for _key, entity_id in orphans])
+        return _items([orphan_row(o) for o in orphans])
 
     @tool("destructive", open_world=True)
     def home_assistant_remove_entities(entity_ids: list[str]) -> dict[str, Any]:
@@ -786,17 +836,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             removable = ha.orphans()
             _refuse_unknown(
                 entity_ids,
-                (eid for _key, eid in removable),
+                (o.entity_id for o in removable),
                 "no entity of a removed function",
             )
-            keys = [key for key, eid in removable if eid in entity_ids]
+            keys = [o.key for o in removable if o.entity_id in entity_ids]
             if not keys:
                 raise ToolError("pass at least one entity id")
             return ha.remove_entities(keys)
 
         request(_remove)
         orphans = ctx.run_locked(lambda: service().orphans())
-        return _items([{"entity_id": entity_id} for _key, entity_id in orphans])
+        return _items([orphan_row(o) for o in orphans])
 
     def served() -> dict[str, Any]:
         current = ctx.run_locked(lambda: service().time_server)

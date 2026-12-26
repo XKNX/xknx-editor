@@ -44,7 +44,7 @@ def test_live_levels_do_not_overwrite_scene_inputs(
         lambda label, **kw: label.endswith("###gira-gateway-" + section),
     )
 
-    def slider(label: str, value: int, low: int, high: int) -> tuple[bool, int]:
+    def slider(label: str, value: int, *_: object) -> tuple[bool, int]:
         if label == M.E64_BRIGHTNESS:
             return True, 78 if section == editor else 140
         if label == M.E64_COLOR_TEMPERATURE:

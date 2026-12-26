@@ -64,8 +64,8 @@ class PluginConfigMixin(Declared):
         return None
 
     def _plugin_read[T](self, name: str, device: Device, read: Callable[[], T]) -> T:
+        from editor_gui.i18n import get_locale
         from editor_gui.languages import plugin_language, product_language
-        from editor_gui.strings import get_locale
 
         stamp = (
             self.generation,

@@ -3714,6 +3714,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} item weggelaten, omdat het adres niet geldig is: {addresses}"
 msgstr[1] "{count} items weggelaten, omdat de adressen niet geldig zijn: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} item weggelaten, omdat een aanhalingsteken in het bestand ontbreekt of op de verkeerde plaats staat: {addresses}"
+msgstr[1] "{count} items weggelaten, omdat een aanhalingsteken in het bestand ontbreekt of op de verkeerde plaats staat: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Meer dan eens in het bestand (latere items overschrijven eerdere): {addresses}"
 
@@ -6345,6 +6350,9 @@ msgstr "Een ander apparaat gebruikt het adres {address} al. Geef een van de twee
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Het apparaat heeft op geen van de bekende sleutels geantwoord. Controleer of het het juiste apparaat is en of het apparaatcertificaat in het project of de geladen keyring erbij hoort."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Het apparaat antwoordt alleen met KNX Secure en er is geen sleutel voor bekend. Laad de keyring met de sleutel van het apparaat en start de bewerking opnieuw."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "De sleutel van de beveiligde IP-backbone wordt alleen aan een beveiligd apparaat gegeven. Voeg het apparaatcertificaat van dit apparaat toe aan het project en programmeer het daarna volledig."

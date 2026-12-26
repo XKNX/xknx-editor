@@ -23,8 +23,8 @@ from editor_gui.device import (
 )
 from editor_gui.device_info import application_version_text
 from editor_gui.float_format import same_number
+from editor_gui.messages import S
 from editor_gui.parameter_search import is_decimal, shows_as_text, value_display
-from editor_gui.strings import S
 from editor_gui.time_format import time_pattern, unit_ms
 from xknxeditor.prod.parser_v2.ui.parameter import TimeWidget
 

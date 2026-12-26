@@ -40,6 +40,12 @@ msgstr "加载"
 msgid "Cancel"
 msgstr "取消"
 
+msgid "Wrong password, or the file was changed."
+msgstr "密码错误，或文件已被更改。"
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "文件已损坏或不是密钥环文件。"
+
 msgid "Close"
 msgstr "关闭"
 

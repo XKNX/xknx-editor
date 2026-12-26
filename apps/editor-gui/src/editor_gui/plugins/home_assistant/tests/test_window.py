@@ -5,7 +5,8 @@ project, the service and the windows are the real ones, the integration is repla
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -149,18 +150,25 @@ def _id(key: str) -> int:
     return int(key.rpartition(":")[2])
 
 
-@pytest.fixture
-def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Env]:
+@contextmanager
+def window_env(folder: Path, monkeypatch: pytest.MonkeyPatch) -> Generator[_Env]:
+    """The editor inside Home Assistant with the menu and the windows drawn headless."""
     host.set_current(HostOptions(home_assistant=True))
     ctx = imgui.create_context()
     io = imgui.get_io()
     io.display_size = imgui.ImVec2(1200, 1000)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
-    env = _Env(monkeypatch, tmp_path)
+    env = _Env(monkeypatch, folder)
     yield env
     env.project.close()
     imgui.destroy_context(ctx)
     host.set_current(HostOptions())
+
+
+@pytest.fixture
+def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Env]:
+    with window_env(tmp_path, monkeypatch) as env:
+        yield env
 
 
 # --- entities ---
@@ -267,10 +275,12 @@ def test_only_ticked_entities_get_their_new_addresses(env: _Env) -> None:
         },
     )
     env.screen.choose_in_menu(S.MENU_ENTITIES)
-    changed = S.ENTITIES_CHANGED.format(entity="light.ceiling")
-    assert changed in env.screen.rows[ceiling]
-    assert env.screen.ticked() == {ceiling, wall}
-    env.screen.tick(wall)
+    # Other main addresses: they can be those of other functions.
+    unclear = S.ENTITIES_UNCLEAR.format(entity="light.ceiling")
+    assert unclear in env.screen.rows[ceiling]
+    assert env.screen.ticked() == set()
+    env.screen.tick(ceiling)
+    assert env.screen.ticked() == {ceiling}
     assert env.sent == []
     env.answer(checks={})
     env.screen.click(S.BTN_APPLY)
@@ -358,7 +368,9 @@ def test_only_the_ticked_floors_and_areas_are_applied(
     env: _Env, rooms: dict[str, str]
 ) -> None:
     screen = env.screen
-    assert screen.ticked() == {rooms[n] for n in ("Ground", "New", "Bath", "Hall")}
+    # Not the hall, whose link can be that of another space.
+    assert screen.ticked() == {rooms[n] for n in ("Ground", "New", "Bath")}
+    screen.tick(rooms["Hall"])
     screen.tick(rooms["Ground"])
     screen.tick(rooms["Bath"])
     assert env.sent == []
@@ -377,7 +389,7 @@ def test_only_the_ticked_floors_and_areas_are_applied(
 def test_without_a_ticked_floor_or_area_nothing_is_applied(
     env: _Env, rooms: dict[str, str]
 ) -> None:
-    for name in ("Ground", "New", "Bath", "Hall"):
+    for name in ("Ground", "New", "Bath"):
         env.screen.tick(rooms[name])
     env.screen.tick(rooms["New"])
     assert env.screen.ticked() == {rooms["New"]}

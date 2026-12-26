@@ -187,8 +187,8 @@ msgstr "新規"
 msgid "Exists as \"{name}\""
 msgstr "「{name}」として存在"
 
-msgid "Named \"{name}\""
-msgstr "名前は「{name}」"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "「{name}」にリンク済み: 同じものかどうか不明です"
 
 msgid "Linked"
 msgstr "リンク済み"
@@ -365,3 +365,21 @@ msgstr[0] "Home Assistant が過去 {hours} 時間に記録したテレグラム
 msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "グループ・モニターに Home Assistant からのテレグラム {count} 件"
+
+msgid "Unclear which floor it belongs on"
+msgstr "どのフロアに属するか不明です"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "不明なものにはチェックが入っていません。プロジェクトを再度読み込むと部屋と機能に新しい番号が付くため、Home Assistant で誤った対象にリンクされている場合があります。正しい対象の場合のみチェックしてください。"
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "{entity} にリンク済みですが、グループ・アドレスが異なります: この機能のものかどうか不明です"
+
+msgid "Unclear which area it belongs in"
+msgstr "どのエリアに属するか不明です"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "プロジェクトを再度読み込んだ後は、まだ必要なエンティティもここに表示されることがあります。削除する前に 1 つずつ確認してください。"
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} は次の機能のグループ・アドレスをまだ使用しています: {functions}"

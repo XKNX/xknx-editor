@@ -1,14 +1,10 @@
 """Shared widget strings (decoupled from any single plugin)."""
 
-from pathlib import Path
-
-from editor_gui.strings import BaseStrings, create_translator
-
-_locale_dir = Path(__file__).parent / "locales"
-_ = create_translator("widgets", _locale_dir)
+from editor_gui.strings import BaseStrings
+from editor_gui.widgets.messages import WidgetMessages, _
 
 
-class WidgetStrings(BaseStrings):
+class WidgetStrings(BaseStrings, WidgetMessages):
     @property
     def GROUP_OBJECTS_MODULES(self) -> str:
         return _("Modules")
@@ -514,18 +510,6 @@ class WidgetStrings(BaseStrings):
         return _("Not in the reference")
 
     @property
-    def GROUP_OBJECTS_PRIORITY_LOW(self) -> str:
-        return _("Low")
-
-    @property
-    def GROUP_OBJECTS_PRIORITY_HIGH(self) -> str:
-        return _("High")
-
-    @property
-    def GROUP_OBJECTS_PRIORITY_ALERT(self) -> str:
-        return _("Alert")
-
-    @property
     def RICH_TEXT_BOLD(self) -> str:
         return _("Bold")
 
@@ -581,11 +565,6 @@ class WidgetStrings(BaseStrings):
         return _(
             "More characters than the display shows in this field: it cuts the rest off."
         )
-
-    # A name field: what was typed or pasted beyond the limit was left out.
-    @property
-    def TEXT_CUT(self) -> str:
-        return _("Maximum length: {limit}. The text was shortened to fit.")
 
     # A name field with a text that was too long before (from an import), while it is edited.
     @property

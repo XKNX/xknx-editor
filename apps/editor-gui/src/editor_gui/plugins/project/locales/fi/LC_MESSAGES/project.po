@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} merkintä jätettiin pois, koska sen osoite ei ole kelvollinen: {addresses}"
 msgstr[1] "{count} merkintää jätettiin pois, koska niiden osoitteet eivät ole kelvollisia: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} merkintä jätettiin pois, koska tiedostosta puuttuu lainausmerkki tai se on väärässä paikassa: {addresses}"
+msgstr[1] "{count} merkintää jätettiin pois, koska tiedostosta puuttuu lainausmerkki tai se on väärässä paikassa: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Tiedostossa useammin kuin kerran (myöhemmät merkinnät korvaavat aiemmat): {addresses}"
 
@@ -6311,6 +6316,9 @@ msgstr "Toinen laite käyttää jo osoitetta {address}. Anna toiselle niistä to
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Laite ei vastannut millään tunnetuista avaimista. Tarkista, että laite on oikea ja että projektissa oleva laitteen varmenne tai ladattu avainnippu kuuluu sille."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Laite vastaa vain KNX Securella, eikä sille tunneta avainta. Lataa avainnippu, joka sisältää sen avaimen, ja käynnistä toiminto uudelleen."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Suojatun IP-runkoverkon avain annetaan vain suojatulle laitteelle. Lisää tämän laitteen varmenne projektiin ja ohjelmoi laite sitten kokonaan."

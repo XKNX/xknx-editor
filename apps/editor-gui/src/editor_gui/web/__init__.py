@@ -86,10 +86,6 @@ active_hub: WebHub | None = None
 # The browser UI's address, once it is served.
 page_url = ""
 
-# The zoom steps of the browser UI (as in the page's client.js).
-ZOOMS = (0.5, 0.67, 0.75, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0)
-
-
 # The areas drawn this frame whose view zooms itself (see pinch_area).
 _pinch_areas: list[tuple[float, float, float, float]] = []
 
@@ -108,27 +104,6 @@ _touch = [False]
 def touch_used() -> bool:
     """In the web mode: whether the app is used with a finger (handles to drag can be larger)."""
     return _touch[0]
-
-
-def zoom() -> float | None:
-    """The controlling browser's zoom of the app; None outside the web mode."""
-    return active_hub.zoom if active_hub is not None else None
-
-
-def zoom_step(direction: int) -> None:
-    """Zoom in (1), out (-1) or back to 100 % (0) in the controlling browser."""
-    hub = active_hub
-    if hub is None:
-        return
-    current = hub.zoom
-    if direction == 0:
-        target: float | None = 1.0
-    elif direction > 0:
-        target = next((z for z in ZOOMS if z > current + 0.001), None)
-    else:
-        target = next((z for z in reversed(ZOOMS) if z < current - 0.001), None)
-    if target is not None:
-        hub.set_zoom(target)
 
 
 @dataclass(frozen=True)

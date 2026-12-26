@@ -230,6 +230,36 @@ def addresses_differ(
     return False
 
 
+def addresses_written(config: Mapping[str, Any]) -> list[str]:
+    """The group addresses (as printed) an entity's configuration writes to, in its order."""
+    found: list[str] = []
+    for value in config.values():
+        if not isinstance(value, Mapping):
+            continue
+        part = cast("Mapping[str, Any]", value)
+        if not _is_group_address(part):
+            found += addresses_written(part)
+        elif isinstance(address := part.get("write"), str):
+            found.append(address)
+    return found
+
+
+# The parts of an entity's configuration with the address it is known by, the first one there is.
+_MAIN_PARTS = ("ga_switch", "ga_up_down", "target_temperature")
+
+
+def main_address(candidate: EntityCandidate) -> str | None:
+    """The group address (as printed) the entity of ``candidate`` is known by: the one it
+    switches, moves or sets the temperature with, else the first one it writes to. Not the first
+    of its ``group_addresses``: the KNX integration sorts those of its suggestions as text."""
+    knx = candidate.knx
+    parts = ({part: knx[part]} for part in _MAIN_PARTS if part in knx)
+    for config in (*parts, knx):
+        if written := addresses_written(config):
+            return written[0]
+    return None
+
+
 def _is_group_address(config: Mapping[str, Any]) -> bool:
     """Whether ``config`` is the configuration of a group address (not a part with them)."""
     return "write" in config or "state" in config

@@ -400,6 +400,30 @@ async def test_the_buildings_become_floors_and_areas(
         assert {r["state"] for r in result["items"]} == {"linked"}
         with pytest.raises(Exception, match="nothing to apply"):
             await client.call_tool("home_assistant_apply_areas", {})
+
+        # The floor and a new room on it: only done when asked for.
+        await _data(
+            client, "project_rename_space", space_id=floor["space_id"], name="Attic"
+        )
+        bath = await _data(
+            client,
+            "project_create_space",
+            space_type="Room",
+            name="Bath",
+            parent_id=floor["space_id"],
+        )
+        areas = await _data(client, "home_assistant_areas")
+        assert {r["name"]: (r["state"], r["unclear"]) for r in areas["items"]} == {
+            "Attic": ("renamed", "link"),
+            "Kitchen": ("linked", None),
+            "Bath": ("new", "floor"),
+        }
+        with pytest.raises(Exception, match="nothing certain to apply"):
+            await client.call_tool("home_assistant_apply_areas", {})
+        assert len(applied) == 2
+        chosen = [floor["space_id"], bath["space_id"]]
+        result = await _data(client, "home_assistant_apply_areas", space_ids=chosen)
+        assert result["changed"] == 2
     assert service.home_assistant_areas is not None
 
 
@@ -885,8 +909,24 @@ async def test_entities_follow_their_functions_time_server_and_keys(
             role="SwitchOnOff",
         )
         rows = (await _data(client, "home_assistant_entities"))["items"]
-        assert [r["state"] for r in rows] == ["changed"]
-        rows = (await _data(client, "home_assistant_update_entities"))["items"]
+        assert [(r["state"], r["unclear"]) for r in rows] == [("changed", "link")]
+        # Its main address changed: it could be another function's entity.
+        with pytest.raises(Exception, match="pass the function_ids of the unclear"):
+            await client.call_tool("home_assistant_update_entities", {})
+        assert configs["switch.socket"]["ga_switch"]["write"] == "1/1/1"
+        # It exists already: creating it is not what helps, with its id or without.
+        for chosen in ({}, {"function_ids": [function["function_id"]]}):
+            with pytest.raises(Exception, match="nothing to create") as refused:
+                await client.call_tool("home_assistant_create_entities", chosen)
+            assert "home_assistant_update_entities" in str(refused.value)
+            assert "pass the function_ids" not in str(refused.value)
+        rows = (
+            await _data(
+                client,
+                "home_assistant_update_entities",
+                function_ids=[function["function_id"]],
+            )
+        )["items"]
         assert [r["state"] for r in rows] == ["created"]
         assert configs["switch.socket"]["ga_switch"]["write"] == "1/1/2"
 
@@ -895,7 +935,7 @@ async def test_entities_follow_their_functions_time_server_and_keys(
             client, "project_remove_function", function_id=function["function_id"]
         )
         orphans = await _data(client, "home_assistant_orphan_entities")
-        assert orphans["items"] == [{"entity_id": "switch.socket"}]
+        assert orphans["items"] == [{"entity_id": "switch.socket", "functions": []}]
         left = await _data(
             client, "home_assistant_remove_entities", entity_ids=["switch.socket"]
         )

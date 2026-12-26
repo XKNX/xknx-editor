@@ -65,6 +65,7 @@ def guarded(
         state = imgui.internal.ErrorRecoveryState()
         imgui.internal.error_recovery_store_state(state)
         window = imgui.internal.get_current_window()
+        alpha = imgui.get_style().alpha
         try:
             call()
             # Something left open (a missing end_child) is an error too.
@@ -72,6 +73,9 @@ def guarded(
         except Exception as error:
             dialog = content_failed()
             _recover(state, window)
+            # For a begin_disabled(False) left open, imgui sets the opacity to 0: nothing would be
+            # drawn any more, and the desktop app would end.
+            imgui.get_style().alpha = alpha
             now = time.monotonic()
             if isinstance(error, ProjectWriteError) and not_saved is not None:
                 not_saved(error)

@@ -331,7 +331,7 @@ def test_a_shift_the_device_cannot_take_changes_nothing(
     # in the data.
     assert _shift(project, ids, 30 * 2048) == (
         0,
-        ["could not assign group address 31/1/2"],
+        ["31/1/2: failed"],
     )
     assert _blob(project, node, name) == original
     assert project.history() == history

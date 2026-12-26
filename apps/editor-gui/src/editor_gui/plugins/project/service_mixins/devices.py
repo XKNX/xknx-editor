@@ -12,7 +12,6 @@ from editor_gui.concurrency import (
 from editor_gui.device import (
     ComObject,
     Device,
-    UnloadedDevice,
     device_label,
 )
 from editor_gui.plugins.connection.messages import S as CONNECTION_S
@@ -1075,22 +1074,15 @@ class DevicesMixin(Declared):
         no security table larger. Not from or to 0, the number of the coupler that feeds a line,
         and not away from an address another device has too (an imported project can have that):
         the tables hold such an address only once."""
+        pid = cast(str, self._pid)
         try:
             area, line, number = parse_ia(address)
-            old = self._svc.device_placement(cast(str, self._pid), node_id).address
+            old = self._svc.device_placement(pid, node_id).address
         except (KeyError, ValueError):
             return False
-        place = f"{area}.{line}"
-        if not (old and number) or self.device_lines().get(node_id) != place:
+        if not (old and number) or self.device_lines().get(node_id) != f"{area}.{line}":
             return False
-        devices: list[Device | UnloadedDevice] = [
-            *self.devices,
-            *self.unloaded_devices,
-        ]
-        return not any(
-            device.individual_address == f"{place}.{old}" and device.node_id != node_id
-            for device in devices
-        )
+        return not self._svc.shares_individual_address(pid, node_id)
 
     def _address_refusal(self, address: str, error: Exception) -> str:
         """The message for an individual address the project did not accept."""

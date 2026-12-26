@@ -71,7 +71,7 @@ def regional_format() -> RegionalFormat:
     web = sys.modules.get("editor_gui.web")
 
     if getattr(web, "active_hub", None) is not None or not _system_has_locale():
-        from editor_gui.strings import get_locale
+        from editor_gui.i18n import get_locale
 
         return _language_format(get_locale())
     return _system_format()

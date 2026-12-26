@@ -1,4 +1,5 @@
-"""The main window: its title, changeable while the app runs, and bringing it to the front."""
+"""The main window: its title, changeable while the app runs, bringing it to the front, and the
+keyboard layout its keys have."""
 
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ from imgui_bundle import hello_imgui
 
 _glfw: ctypes.CDLL | None = None
 _GLFW_ICONIFIED = 0x00020002
+_GLFW_PRESS = 1
 _title: str | None = None
 
 
@@ -33,6 +35,10 @@ def _library() -> ctypes.CDLL | None:
         _glfw.glfwGetWindowAttrib.restype = ctypes.c_int
         _glfw.glfwPostEmptyEvent.argtypes = []
         _glfw.glfwPostEmptyEvent.restype = None
+        _glfw.glfwGetKeyName.argtypes = [ctypes.c_int, ctypes.c_int]
+        _glfw.glfwGetKeyName.restype = ctypes.c_char_p
+        _glfw.glfwGetKey.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        _glfw.glfwGetKey.restype = ctypes.c_int
     return _glfw
 
 
@@ -41,6 +47,27 @@ def _window() -> int:
     return cast(
         "int",
         hello_imgui.get_glfw_window_address(),  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+    )
+
+
+def key_name(place: int) -> str:
+    """The character the keyboard layout has on the key at ``place`` (GLFW's code: the character a US
+    keyboard has there), typed without Shift; "" when unknown. Call from the render thread."""
+    try:
+        library = _library() if _window() else None
+    except RuntimeError:  # hello_imgui does not run
+        return ""
+    name = library.glfwGetKeyName(place, 0) if library is not None else None
+    return name.decode("utf-8", "replace") if name else ""
+
+
+def key_held(place: int) -> bool:
+    """Whether the key at ``place`` (see :func:`key_name`) is held; call from the render thread."""
+    window = _window()
+    library = _library() if window else None
+    return (
+        library is not None
+        and library.glfwGetKey(ctypes.c_void_p(window), place) == _GLFW_PRESS
     )
 
 

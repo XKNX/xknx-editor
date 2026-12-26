@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} zë u la jashtë, sepse adresa e tij nuk është e vlefshme: {addresses}"
 msgstr[1] "{count} zëra u lanë jashtë, sepse adresat e tyre nuk janë të vlefshme: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} zë u la jashtë, sepse në skedar mungon një thonjëz ose është në vendin e gabuar: {addresses}"
+msgstr[1] "{count} zëra u lanë jashtë, sepse në skedar mungon një thonjëz ose është në vendin e gabuar: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Më shumë se një herë në skedar (zërat e mëvonshëm mbishkruajnë të mëparshmit): {addresses}"
 
@@ -6314,6 +6319,9 @@ msgstr "Një pajisje tjetër e përdor tashmë adresën {address}. Jepini njër�
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Pajisja nuk iu përgjigj asnjërit prej çelësave të njohur. Kontrolloni që të jetë pajisja e duhur dhe që certifikata e pajisjes në projekt ose keyring-u i ngarkuar t'i përkasë asaj."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Pajisja përgjigjet vetëm me KNX Secure dhe për të nuk njihet asnjë çelës. Ngarkoni keyring-un që përmban çelësin e saj dhe nisni përsëri veprimin."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Çelësi i backbone-it IP të siguruar i jepet vetëm një pajisjeje të siguruar. Shtoni certifikatën e kësaj pajisjeje në projekt dhe pastaj programojeni plotësisht."

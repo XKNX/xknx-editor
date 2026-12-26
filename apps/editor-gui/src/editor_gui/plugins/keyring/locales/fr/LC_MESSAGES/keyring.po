@@ -40,6 +40,12 @@ msgstr "Charger"
 msgid "Cancel"
 msgstr "Annuler"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Mot de passe incorrect, ou le fichier a été modifié."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Le fichier est endommagé ou n'est pas un fichier de trousseau de clés."
+
 msgid "Close"
 msgstr "Fermer"
 

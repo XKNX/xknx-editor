@@ -3747,6 +3747,12 @@ msgstr[0] "{count} voce tralasciata perché il suo indirizzo non è valido: {add
 msgstr[1] "{count} di voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
 msgstr[2] "{count} voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} voce tralasciata perché nel file mancano delle virgolette o sono nel posto sbagliato: {addresses}"
+msgstr[1] "{count} di voci tralasciate perché nel file mancano delle virgolette o sono nel posto sbagliato: {addresses}"
+msgstr[2] "{count} voci tralasciate perché nel file mancano delle virgolette o sono nel posto sbagliato: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Più volte nel file (le voci successive sovrascrivono le precedenti): {addresses}"
 
@@ -6394,6 +6400,9 @@ msgstr "Un altro dispositivo usa già l'indirizzo {address}. Assegnare un altro 
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Il dispositivo non ha risposto a nessuna delle chiavi note. Verificare che sia il dispositivo giusto e che il suo certificato del dispositivo nel progetto o il keyring caricato gli appartenga."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Il dispositivo risponde solo con KNX Secure e non è nota alcuna chiave per esso. Caricare il keyring che contiene la sua chiave, poi avviare di nuovo l'operazione."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "La chiave della dorsale IP protetta viene data solo a un dispositivo protetto. Aggiungere al progetto il certificato di questo dispositivo, poi programmarlo completamente."

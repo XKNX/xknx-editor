@@ -3622,6 +3622,10 @@ msgid "{count} entry left out, as its address is not valid: {addresses}"
 msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
 msgstr[0] "アドレスが無効なため、{count}件の項目を除外しました：{addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "ファイル内の引用符が不足しているか位置が正しくないため、{count}件の項目を除外しました：{addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "ファイル内で重複しています（後の項目が前の項目を上書きします）：{addresses}"
 
@@ -6232,6 +6236,9 @@ msgstr "アドレス {address} は既に別のデバイスが使用していま�
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "デバイスは既知のどのキーにも応答しませんでした。正しいデバイスであること、およびプロジェクトのデバイス証明書または読み込んだキーリングがこのデバイスのものであることを確認してください。"
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "デバイスは KNX Secure でのみ応答しますが、このデバイスのキーが分かりません。そのキーを含むキーリングを読み込んでから、操作をもう一度開始してください。"
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "保護された IP バックボーンのキーは、保護されたデバイスにのみ書き込まれます。このデバイスのデバイス証明書をプロジェクトに追加してから、完全にダウンロードしてください。"

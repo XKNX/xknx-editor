@@ -106,6 +106,29 @@ def test_what_home_assistant_has_already() -> None:
     assert [r.state for r in compare(planned, None)] == [AreaState.NEW] * 4
 
 
+def test_what_is_unclear_when_the_names_differ() -> None:
+    planned = plan_spaces([_house()], "g")
+
+    def unclear(floor: str) -> dict[str, str | None]:
+        state = {
+            "floors": [{"floor_id": "f1", "name": floor}],
+            "areas": [{"area_id": "a1", "name": "Hall"}],
+            "links": {"g:2": "f1", "g:5": "a1"},
+        }
+        return {r.planned.name: r.unclear for r in compare(planned, state)}
+
+    assert unclear("Attic") == {
+        "Ground Floor": "link",
+        "Kitchen": "floor",
+        # Linked with its name: it stays where it is.
+        "Hall": None,
+        # On no floor.
+        "Stairs": None,
+    }
+    # The same name in another case.
+    assert set(unclear("ground floor").values()) == {None}
+
+
 def test_what_is_sent_for_the_chosen_ones() -> None:
     planned = plan_spaces([_house()], "g")
     rows = [AreaRow(p, AreaState.NEW) for p in planned[:2]]

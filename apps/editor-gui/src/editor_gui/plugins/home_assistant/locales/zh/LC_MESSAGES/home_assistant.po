@@ -187,8 +187,8 @@ msgstr "新建"
 msgid "Exists as \"{name}\""
 msgstr "已存在为“{name}”"
 
-msgid "Named \"{name}\""
-msgstr "名为“{name}”"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "已关联到“{name}”：不确定是否为同一个"
 
 msgid "Linked"
 msgstr "已关联"
@@ -365,3 +365,21 @@ msgstr[0] "Home Assistant 在过去 {hours} 小时内记录的电报，显示在
 msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "组监视器中有 {count} 条来自 Home Assistant 的电报"
+
+msgid "Unclear which floor it belongs on"
+msgstr "不确定属于哪个楼层"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "不确定的项目未勾选：重新读入项目时，房间和功能会获得新的编号，之后在 Home Assistant 中可能关联到错误的对象。仅在对象正确时才勾选。"
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "已关联到 {entity}，但其组地址不同：不确定是否属于此功能"
+
+msgid "Unclear which area it belongs in"
+msgstr "不确定属于哪个区域"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "重新读入项目后，仍然需要的实体也可能列在这里。删除前请逐一检查。"
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} 仍在使用以下功能的组地址：{functions}"

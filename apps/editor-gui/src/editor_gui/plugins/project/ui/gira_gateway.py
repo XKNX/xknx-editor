@@ -48,6 +48,7 @@ from editor_gui.strings import S as AppStrings
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.slider import slider_int
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header, tree_node
 from xknxeditor.dali.gira_gateway import GiraGateway, GiraGatewayBusState
@@ -873,7 +874,7 @@ class GiraGatewayPanel:
                     else None
                 ),
             )
-        _, state.ecg = imgui.slider_int(M.E64_ECG, state.ecg, 1, 64)
+        _, state.ecg = slider_int(M.E64_ECG, state.ecg, 1, 64)
         _, state.name = imgui.input_text(S.E64_DESCRIPTION, state.name)
         _, state.groups = imgui.input_text(M.DALI_COL_GROUP, state.groups)
         if not state.profile.classic:
@@ -932,9 +933,7 @@ class GiraGatewayPanel:
                 ),
             )
         if not state.profile.classic:
-            _, state.target = imgui.slider_int(
-                S.GIRA_DALI_TARGET_SA, state.target, 1, 64
-            )
+            _, state.target = slider_int(S.GIRA_DALI_TARGET_SA, state.target, 1, 64)
             if imgui.button(S.GIRA_DALI_MOVE_OR_SWAP):
                 source, target = state.ecg, state.target
                 state.confirmation = (
@@ -988,7 +987,7 @@ class GiraGatewayPanel:
                 ),
             )
 
-        _, state.copy_target = imgui.slider_int(
+        _, state.copy_target = slider_int(
             M.DALI_CHANNEL + "###copy-target",
             state.copy_target,
             1,
@@ -1014,7 +1013,7 @@ class GiraGatewayPanel:
                 [M.DALI_COL_GROUP, M.DALI_GROUP_SINGLE],
             )
         maximum = 64 if state.channel_kind else 32
-        _, state.channel = imgui.slider_int(
+        _, state.channel = slider_int(
             M.DALI_CHANNEL, min(state.channel, maximum), 1, maximum
         )
 
@@ -1026,7 +1025,7 @@ class GiraGatewayPanel:
         stored: bool = False,
         scene: bool = False,
     ) -> None:
-        _, levels.brightness = imgui.slider_int(
+        _, levels.brightness = slider_int(
             M.E64_BRIGHTNESS,
             levels.brightness,
             0,
@@ -1039,7 +1038,7 @@ class GiraGatewayPanel:
             if changed:
                 levels.kelvin = RETAIN_COLOUR if retain else 2700
         imgui.begin_disabled(stored and levels.kelvin == RETAIN_COLOUR)
-        changed, kelvin = imgui.slider_int(
+        changed, kelvin = slider_int(
             M.E64_COLOR_TEMPERATURE,
             max(1000, levels.kelvin),
             1000,
@@ -1050,7 +1049,7 @@ class GiraGatewayPanel:
         imgui.end_disabled()
 
     def _scenes(self, device: Device, state: _State) -> None:
-        _, state.scene = imgui.slider_int(S.DALI_SCENE, min(state.scene, 16), 1, 16)
+        _, state.scene = slider_int(S.DALI_SCENE, min(state.scene, 16), 1, 16)
         values = state.values
         flag = state.scene * 1000 + SCENE_ENABLED
         enabled = values.get(flag) == "1"
@@ -1135,7 +1134,7 @@ class GiraGatewayPanel:
             )
 
     def _effects(self, device: Device, state: _State) -> None:
-        _, state.effect = imgui.slider_int(M.E64_EFFECTS, state.effect, 1, 16)
+        _, state.effect = slider_int(M.E64_EFFECTS, state.effect, 1, 16)
         values = state.values
         steps = list(read_effect(values, state.effect, profile=state.profile))
         enabled = values.get(EFFECT_ENABLED_BASE + state.effect) == "1"
@@ -1151,7 +1150,7 @@ class GiraGatewayPanel:
                     enabled=enabled,
                 ),
             )
-        changed, count = imgui.slider_int(S.E64_COUNT, len(steps), 1, 16)
+        changed, count = slider_int(S.E64_COUNT, len(steps), 1, 16)
         if changed:
             self._edit(
                 state,
@@ -1163,7 +1162,7 @@ class GiraGatewayPanel:
                 ),
             )
             return
-        _, state.step = imgui.slider_int(
+        _, state.step = slider_int(
             M.GIRA_GATEWAY_STEP, min(state.step, len(steps)), 1, len(steps)
         )
         self._channel(state)
@@ -1320,7 +1319,7 @@ class GiraGatewayPanel:
             same_line_if_fits(button_width(S.DALI_CANCEL))
             if imgui.button(S.DALI_CANCEL):
                 state.pending = ""
-        _, state.ecg = imgui.slider_int(M.E64_ECG, state.ecg, 1, 64)
+        _, state.ecg = slider_int(M.E64_ECG, state.ecg, 1, 64)
         self._levels(state, state.live_levels)
         if state.profile.classic:
             imgui.push_id("all-gear")
@@ -1365,7 +1364,7 @@ class GiraGatewayPanel:
                 if imgui.button(label + "###" + action + str(value)):
                     self._bus(device, state, action, number=state.channel, value=value)
         imgui.pop_id()
-        _, state.test_scene = imgui.slider_int(S.DALI_SCENE, state.test_scene, 1, 16)
+        _, state.test_scene = slider_int(S.DALI_SCENE, state.test_scene, 1, 16)
         if imgui.button(M.E64_CALL_SCENE):
             self._bus(device, state, "scene", number=state.test_scene)
         if imgui.button(M.DALI_PROGRAM_SCENES.removesuffix("…")):
@@ -1374,16 +1373,14 @@ class GiraGatewayPanel:
             self._bus(device, state, "scene_read", number=state.test_scene)
         if not state.profile.classic:
             imgui.push_id("effect-tests")
-            _, state.test_effect = imgui.slider_int(
-                M.E64_EFFECTS, state.test_effect, 1, 16
-            )
+            _, state.test_effect = slider_int(M.E64_EFFECTS, state.test_effect, 1, 16)
             count = len(
                 read_effect(state.values, state.test_effect, profile=state.profile)
             )
-            _, state.test_step = imgui.slider_int(
+            _, state.test_step = slider_int(
                 M.GIRA_GATEWAY_STEP, min(state.test_step, count), 1, count
             )
-            _, state.effect_speed = imgui.slider_int(
+            _, state.effect_speed = slider_int(
                 S.GIRA_GATEWAY_ACCELERATION, state.effect_speed, 1, 10
             )
             for label, action, value in (
@@ -1483,7 +1480,7 @@ class GiraGatewayPanel:
             if changed:
                 state.blink_count = 0 if continuous else 1
             if not continuous:
-                _, state.blink_count = imgui.slider_int(
+                _, state.blink_count = slider_int(
                     S.E64_COUNT, state.blink_count, 1, 255
                 )
         session = selection_test(self.project, device)

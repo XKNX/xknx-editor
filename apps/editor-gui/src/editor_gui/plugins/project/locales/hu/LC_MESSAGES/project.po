@@ -3712,6 +3712,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} bejegyzés kimaradt, mert a címe nem érvényes: {addresses}"
 msgstr[1] "{count} bejegyzés kimaradt, mert a címe nem érvényes: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} bejegyzés kimaradt, mert a fájlban egy idézőjel hiányzik vagy rossz helyen van: {addresses}"
+msgstr[1] "{count} bejegyzés kimaradt, mert a fájlban egy idézőjel hiányzik vagy rossz helyen van: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Többször szerepel a fájlban (a későbbi bejegyzések felülírják a korábbiakat): {addresses}"
 
@@ -6339,6 +6344,9 @@ msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Az eszköz egyik ismert kulcsra sem válaszolt. Ellenőrizze, hogy ez a megfelelő eszköz-e, és hogy a projektben lévő eszköztanúsítvány vagy a betöltött kulcskarika hozzá tartozik-e."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Az eszköz csak KNX Secure használatával válaszol, és nem ismert hozzá kulcs. Töltse be a kulcsát tartalmazó kulcskarikát, majd indítsa újra a műveletet."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "A biztonságos IP-gerinchálózat kulcsát csak biztonságos eszköz kapja meg. Adja hozzá ennek az eszköznek a tanúsítványát a projekthez, majd programozza be teljesen."
