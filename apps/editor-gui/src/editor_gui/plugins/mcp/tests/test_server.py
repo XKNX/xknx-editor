@@ -1865,7 +1865,11 @@ async def test_monitor_telegrams_limits_matching_frames(tmp_path: Path) -> None:
     ctx = _build_ctx(tmp_path)
     log = ctx.monitor.channels[MonitorKind.GROUP].log
     async with Client(build_server(ctx)) as client:
-        assert await _data(client, "monitor_telegrams") == {"items": [], "count": 0}
+        assert await _data(client, "monitor_telegrams") == {
+            "items": [],
+            "count": 0,
+            "missing": {"count": 0, "complete_from": None},
+        }
         code = CEMIMessageCode.L_DATA_IND
         dst = GroupAddress("1/2/3")
         write = _cemi(code, dst, GroupValueWrite(DPTBinary(1)), "1.1.1")

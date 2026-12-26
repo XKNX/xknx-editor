@@ -400,6 +400,16 @@ msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{count} kayıt yüklendi: {path}"
 msgstr[1] "{count} kayıt yüklendi: {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "Sınır nedeniyle {count} eski kayıt atlandı: görmek için sınırı Ayarlar > Monitor altında yükseltin ve dosyayı yeniden yükleyin"
+msgstr[1] "Sınır nedeniyle {count} eski kayıt atlandı: görmek için sınırı Ayarlar > Monitor altında yükseltin ve dosyayı yeniden yükleyin"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "Sınır nedeniyle {count} eski kayıt eksik (Ayarlar > Monitor). Tam olduğu başlangıç: {time}."
+msgstr[1] "Sınır nedeniyle {count} eski kayıt eksik (Ayarlar > Monitor). Tam olduğu başlangıç: {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "Başka bir çerçeve formatındaki {count} telegram atlandı"

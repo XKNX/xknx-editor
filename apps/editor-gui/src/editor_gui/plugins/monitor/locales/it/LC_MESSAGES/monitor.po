@@ -403,6 +403,18 @@ msgstr[0] "{count} voce caricata da {path}"
 msgstr[1] "{count} di voci caricate da {path}"
 msgstr[2] "{count} voci caricate da {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} voce precedente è stata omessa a causa del limite: aumentarlo in Impostazioni > Monitor e ricaricare il file per vederla"
+msgstr[1] "{count} di voci precedenti sono state omesse a causa del limite: aumentarlo in Impostazioni > Monitor e ricaricare il file per vederle"
+msgstr[2] "{count} voci precedenti sono state omesse a causa del limite: aumentarlo in Impostazioni > Monitor e ricaricare il file per vederle"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "Manca {count} voce precedente a causa del limite (Impostazioni > Monitor). Completo dal {time}."
+msgstr[1] "Mancano {count} di voci precedenti a causa del limite (Impostazioni > Monitor). Completo dal {time}."
+msgstr[2] "Mancano {count} voci precedenti a causa del limite (Impostazioni > Monitor). Completo dal {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} telegramma in un altro formato frame è stato ignorato"

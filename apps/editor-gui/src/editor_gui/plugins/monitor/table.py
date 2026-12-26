@@ -33,9 +33,11 @@ from editor_gui.plugins.monitor.formatting import (
     PRINT_WEIGHTS,
     Column,
     ProjectIndex,
+    date_text,
     format_cells,
     record_cells,
     sample_text,
+    time_text,
 )
 from editor_gui.plugins.monitor.frames import individual_address_text
 from editor_gui.plugins.monitor.messages import S as M
@@ -48,6 +50,7 @@ from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
+from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -57,6 +60,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.icon_button import ICON_INFO
 from editor_gui.widgets.tables import (
     begin_data_table,
     columns_width,
@@ -549,6 +553,20 @@ class TelegramView:
         if self.filtering:
             done = self._pos * 100 // max(len(self._source), 1)
             self._toolbar_text(f"({done}%)")
+        self._render_missing()
+
+    def _render_missing(self) -> None:
+        """An icon in the toolbar row while the oldest entries are missing because of the limit;
+        its tooltip says how many, and from when on there are all."""
+        missing = self._service.missing(self.kind)
+        start = missing.complete_from
+        if start is None:
+            return
+        self._toolbar_text(ICON_INFO, status_color("info"))
+        if imgui.is_item_hovered():
+            text = S.ENTRIES_MISSING(missing.entries)
+            time = f"{date_text(start)} {time_text(start)}"
+            wrapped_tooltip(text.format(count=missing.entries, time=time))
 
     def _render_state(self) -> bool:
         """The recording state in the toolbar row; returns whether the monitor records."""
@@ -1131,11 +1149,13 @@ class TelegramView:
         except (OSError, ValueError) as err:
             self._message = (S.IMPORT_FAILED.format(error=err), True)
             return
-        self._service.load(self.kind, result.records)
+        left_out = self._service.load(self.kind, result.records)
         self.selected = set()
         self.focused = None
-        count = len(result.records)
+        count = len(result.records) - left_out
         text = S.IMPORTED(count).format(count=count, path=path)
+        if left_out:
+            text += ". " + S.IMPORT_LEFT_OUT(left_out).format(count=left_out)
         if result.skipped:
             text += ". " + S.IMPORT_SKIPPED(result.skipped).format(count=result.skipped)
         self._message = (text, False)

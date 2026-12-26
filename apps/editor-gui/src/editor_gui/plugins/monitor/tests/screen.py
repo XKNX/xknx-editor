@@ -50,6 +50,8 @@ class Screen:
     # What the last frame showed.
     texts: list[str] = field(default_factory=list[str])
     buttons: dict[str, bool] = field(default_factory=dict[str, bool])
+    # Where each text is, its middle.
+    places: dict[str, imgui.ImVec2] = field(default_factory=dict[str, imgui.ImVec2])
     # The file dialogs opened so far.
     saving: list[SaveDialog] = field(default_factory=list[SaveDialog])
     opening: list[OpenDialog] = field(default_factory=list[OpenDialog])
@@ -97,11 +99,14 @@ class Screen:
         def text(*args: Any) -> None:
             self.texts.append(args[position])
             real(*args)
+            self.places[args[position]] = (
+                imgui.get_item_rect_min() + imgui.get_item_rect_max()
+            ) * 0.5
 
         return text
 
     def frame(self) -> None:
-        self.texts, self.buttons = [], {}
+        self.texts, self.buttons, self.places = [], {}, {}
         imgui.new_frame()
         imgui.set_next_window_size(imgui.ImVec2(*self.size))
         imgui.begin("monitor")
@@ -114,6 +119,14 @@ class Screen:
         self.frame()
         assert self._press is None, f"{label!r} not enabled in {self.buttons}"
         # What the click opened or changed.
+        self.frame()
+
+    def hover(self, text: str) -> None:
+        """Move the mouse onto ``text``, which the last frame showed."""
+        place = self.places[text]
+        imgui.get_io().add_mouse_pos_event(place.x, place.y)
+        # The window under the mouse is known from the frame before.
+        self.frame()
         self.frame()
 
     def shows(self, text: str) -> bool:

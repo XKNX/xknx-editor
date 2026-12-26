@@ -400,6 +400,16 @@ msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{count} oppføring lastet fra {path}"
 msgstr[1] "{count} oppføringer lastet fra {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} eldre oppføring ble utelatt på grunn av grensen: øk den i Innstillinger > Monitor og last filen på nytt for å se den"
+msgstr[1] "{count} eldre oppføringer ble utelatt på grunn av grensen: øk den i Innstillinger > Monitor og last filen på nytt for å se dem"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "{count} eldre oppføring mangler på grunn av grensen (Innstillinger > Monitor). Komplett fra {time}."
+msgstr[1] "{count} eldre oppføringer mangler på grunn av grensen (Innstillinger > Monitor). Komplett fra {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} telegram i et annet rammeformat ble hoppet over"

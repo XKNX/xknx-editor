@@ -32,6 +32,8 @@ from editor_gui.plugins.monitor.formatting import (
     raw_value_text,
     with_unit,
 )
+from editor_gui.plugins.monitor.records import ticks_to_datetime
+from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.regional import regional_format
 
 if TYPE_CHECKING:
@@ -159,12 +161,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         exclude_group_addresses and exclude_senders leave telegrams out in any case. Addresses are
         compared exactly, and need not be in the project; one that cannot be read raises an error,
         and an empty list is no filter. The filters set in the monitor's window do not count here.
-        limit selects the most recent entries of what is left (<=0 means all). Returns {items, count}; each item has {timestamp, source,
+        limit selects the most recent entries of what is left (<=0 means all). Returns {items, count, missing}; each item has {timestamp, source,
         destination, service, payload, fields, text, unit}. timestamp is ISO-formatted; service is "Read",
         "Write" or "Response"; payload is a raw payload string or null for reads. fields is the
         value as an object when the destination has a compound DPT in the project (see
         monitor_latest), else null. text and unit are the value as the window shows it (see
-        monitor_latest), null for reads. count is the returned count."""
+        monitor_latest), null for reads. count is the returned count. missing tells how many of its oldest
+        entries the monitor no longer has because of its limit, whatever was asked for: {count,
+        complete_from} (see monitor_missing_entries). With a count above 0, a telegram that is not
+        among the items can still have been on the bus before complete_from."""
         filters = AddressFilters(
             tuple(
                 AddressFilter(kind, _address(text, kind), hide)
@@ -198,7 +203,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
             for r in records
         ]
-        return {"items": items, "count": len(items)}
+        return {
+            "items": items,
+            "count": len(items),
+            "missing": _missing(MonitorKind.GROUP),
+        }
+
+    def _missing(kind: MonitorKind) -> dict[str, Any]:
+        count, start = monitor.missing(kind)
+        return {
+            "count": count,
+            "complete_from": None
+            if start is None
+            else ticks_to_datetime(start).astimezone().replace(tzinfo=None).isoformat(),
+        }
+
+    @tool("read")
+    def monitor_missing_entries() -> dict[str, dict[str, Any]]:
+        """How many of its oldest entries each monitor no longer has because of its limit (see
+        monitor_max_records), dropped while recording or left out of a loaded recording, as the
+        window tells it: {group, bus, activity}, each {count, complete_from}. complete_from is the
+        ISO-formatted local time from which on no entry is missing, null while count is 0. A higher
+        limit brings nothing back; the count starts again at 0 when the monitor is cleared or a
+        recording that fits is loaded."""
+        return {kind.value: _missing(kind) for kind in MonitorKind}
 
     @tool("read", open_world=True)
     def monitor_read_value(
@@ -238,8 +266,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(reason)
 
     def _kind(name: str) -> Any:
-        from editor_gui.plugins.monitor.service import MonitorKind
-
         try:
             return MonitorKind(name)
         except ValueError:
@@ -251,8 +277,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def monitor_max_records() -> dict[str, int]:
         """The most telegrams each monitor keeps (the Max field in its toolbar): {group, bus,
         activity}; the oldest tenth is dropped when one is exceeded."""
-        from editor_gui.plugins.monitor.service import MonitorKind
-
         return {kind.value: monitor.max_records(kind) for kind in MonitorKind}
 
     @tool("write")
@@ -260,8 +284,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set the most telegrams the monitor ``name`` (group, bus or activity) keeps, at
         least 10; it is trimmed down to it at once. Not part of the project's undo history.
         Returns the caps of all monitors (see monitor_max_records)."""
-        from editor_gui.plugins.monitor.service import MonitorKind
-
         monitor.set_max_records(_kind(name), max(value, 10))
         return {kind.value: monitor.max_records(kind) for kind in MonitorKind}
 

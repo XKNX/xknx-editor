@@ -397,6 +397,14 @@ msgid "{count} entry loaded from {path}"
 msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{path} から {count} 件のエントリを読み込みました"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "上限のため、古いエントリ {count} 件を読み込みませんでした。表示するには、設定 > Monitor で上限を上げてからファイルを再度読み込んでください"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "上限のため、古いエントリ {count} 件がありません (設定 > Monitor)。{time} 以降は完全です。"
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "別のフレーム・フォーマットのテレグラム {count} 件をスキップしました"

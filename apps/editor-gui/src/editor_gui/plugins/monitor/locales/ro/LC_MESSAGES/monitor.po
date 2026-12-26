@@ -406,6 +406,18 @@ msgstr[0] "{count} intrare încărcată din {path}"
 msgstr[1] "{count} intrări încărcate din {path}"
 msgstr[2] "{count} de intrări încărcate din {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} intrare mai veche a fost omisă din cauza limitei: măriți-o în Setări > Monitor și încărcați din nou fișierul pentru a o vedea"
+msgstr[1] "{count} intrări mai vechi au fost omise din cauza limitei: măriți-o în Setări > Monitor și încărcați din nou fișierul pentru a le vedea"
+msgstr[2] "{count} de intrări mai vechi au fost omise din cauza limitei: măriți-o în Setări > Monitor și încărcați din nou fișierul pentru a le vedea"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "Lipsește {count} intrare mai veche din cauza limitei (Setări > Monitor). Complet de la {time}."
+msgstr[1] "Lipsesc {count} intrări mai vechi din cauza limitei (Setări > Monitor). Complet de la {time}."
+msgstr[2] "Lipsesc {count} de intrări mai vechi din cauza limitei (Setări > Monitor). Complet de la {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} telegramă în alt format de cadru a fost omisă"

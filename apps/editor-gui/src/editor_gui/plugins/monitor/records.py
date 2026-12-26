@@ -163,6 +163,16 @@ class Replaced(NamedTuple):
     state: LogState
     # Whether records of them stayed in the log, after the new ones.
     kept: bool = False
+    # How many records, the oldest ones, did not fit into the log.
+    left_out: int = 0
+
+
+class Missing(NamedTuple):
+    """The oldest entries a log no longer has because of its cap."""
+
+    entries: int
+    # The time of the entry from which on the log has all of them; None when none are missing.
+    complete_from: int | None
 
 
 class LogPart(NamedTuple):
@@ -189,6 +199,12 @@ class TelegramLog:
         self._unsaved = False
         # The number of the first record since the log was last loaded or in a project's file.
         self._first_new = 1
+        # How many records the cap dropped since the log was last cleared or replaced, how many
+        # of them were recorded after _first_new, and the number of the record from which on
+        # none is missing.
+        self._dropped = 0
+        self._dropped_new = 0
+        self._complete = 1
 
     @property
     def generation(self) -> int:
@@ -206,8 +222,25 @@ class TelegramLog:
                 return
             self._max = value
             if self._max and len(self._records) > self._max:
-                del self._records[: len(self._records) - self._max]
+                self._drop(len(self._records) - self._max)
                 self._generation += 1
+
+    def _drop(self, count: int) -> None:
+        """Remove the oldest ``count`` records, but not all, and note it (with the lock held)."""
+        oldest = self._records[0].number
+        del self._records[:count]
+        self._dropped += count
+        self._dropped_new += max(oldest + count - max(oldest, self._first_new), 0)
+        self._complete = max(self._complete, self._records[0].number)
+
+    @property
+    def missing(self) -> Missing:
+        """What the cap dropped of the log, also when it was raised since."""
+        with self._lock:
+            if not self._dropped:
+                return Missing(0, None)
+            first = self._records[self._complete - self._records[0].number]
+            return Missing(self._dropped, first.ticks)
 
     def __len__(self) -> int:
         return len(self._records)
@@ -232,6 +265,7 @@ class TelegramLog:
         with self._lock:
             if in_project and upto is not None and upto[0] == self._generation:
                 self._first_new = upto[1]
+                self._dropped_new = 0
             if upto is None or upto == (self._generation, self._next_number):
                 self._unsaved = False
 
@@ -243,7 +277,7 @@ class TelegramLog:
             if record.is_telegram:
                 self._unsaved = True
             if self._max and len(self._records) > self._max:
-                del self._records[: max(self._max // 10, 1)]
+                self._drop(max(self._max // 10, 1))
                 self._generation += 1
 
     def last(self) -> MonitorRecord | None:
@@ -257,6 +291,8 @@ class TelegramLog:
             self._generation += 1
             self._unsaved = False
             self._first_new = 1
+            self._dropped = self._dropped_new = 0
+            self._complete = 1
 
     def replace(
         self,
@@ -274,10 +310,14 @@ class TelegramLog:
             previous, unsaved = self._records, self._unsaved
             new = [r for r in previous if r.number >= self._first_new]
             kept: list[MonitorRecord] = []
+            # What is missing of the records that stay is still missing afterwards.
+            dropped = 0
             if keep == "all":
-                kept = previous
+                kept, dropped = previous, self._dropped
             elif keep == "unsaved" and unsaved:
-                kept = new
+                kept, dropped = new, self._dropped_new
+            # How many of those that stay come before the one from which on none is missing.
+            before = max(self._complete - kept[0].number, 0) if kept else 0
             if kept:
                 held = {(r.kind, r.ticks, r.raw) for r in kept}
                 records = [r for r in records if (r.kind, r.ticks, r.raw) not in held]
@@ -292,13 +332,17 @@ class TelegramLog:
                 self._next_number += 1
                 record.cells = None
                 self._records.append(record)
-            if self._max:
-                self._records = self._records[-self._max :]
             self._generation += 1
             self._unsaved = bool(kept) and unsaved
             self._first_new = self._next_number - (len(new) if kept else 0)
+            self._dropped = dropped
+            self._dropped_new = self._dropped_new if kept else 0
+            self._complete = self._next_number - len(kept) + before if dropped else 1
+            left_out = max(len(self._records) - self._max, 0) if self._max else 0
+            if left_out:
+                self._drop(left_out)
             state = (self._generation, self._next_number)
-            return Replaced(previous, unsaved, state, bool(kept))
+            return Replaced(previous, unsaved, state, bool(kept), left_out)
 
     def snapshot(self) -> list[MonitorRecord]:
         with self._lock:

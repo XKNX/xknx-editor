@@ -403,6 +403,18 @@ msgstr[0] "{count} entrada carregada de {path}"
 msgstr[1] "{count} de entradas carregadas de {path}"
 msgstr[2] "{count} entradas carregadas de {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} entrada mais antiga foi omitida devido ao limite: aumente-o em Definições > Monitor e carregue o ficheiro novamente para a ver"
+msgstr[1] "{count} de entradas mais antigas foram omitidas devido ao limite: aumente-o em Definições > Monitor e carregue o ficheiro novamente para as ver"
+msgstr[2] "{count} entradas mais antigas foram omitidas devido ao limite: aumente-o em Definições > Monitor e carregue o ficheiro novamente para as ver"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "Falta {count} entrada mais antiga devido ao limite (Definições > Monitor). Completo a partir de {time}."
+msgstr[1] "Faltam {count} de entradas mais antigas devido ao limite (Definições > Monitor). Completo a partir de {time}."
+msgstr[2] "Faltam {count} entradas mais antigas devido ao limite (Definições > Monitor). Completo a partir de {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} telegrama noutro formato de quadro foi ignorado"

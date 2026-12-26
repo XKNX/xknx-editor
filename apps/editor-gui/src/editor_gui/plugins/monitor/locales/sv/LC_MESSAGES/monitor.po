@@ -400,6 +400,16 @@ msgid_plural "{count} entries loaded from {path}"
 msgstr[0] "{count} post inläst från {path}"
 msgstr[1] "{count} poster inlästa från {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} äldre post utelämnades på grund av gränsen: höj den i Inställningar > Monitor och läs in filen igen för att se den"
+msgstr[1] "{count} äldre poster utelämnades på grund av gränsen: höj den i Inställningar > Monitor och läs in filen igen för att se dem"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "{count} äldre post saknas på grund av gränsen (Inställningar > Monitor). Komplett från {time}."
+msgstr[1] "{count} äldre poster saknas på grund av gränsen (Inställningar > Monitor). Komplett från {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} telegram i ett annat telegramformat hoppades över"

@@ -403,6 +403,18 @@ msgstr[0] "{count} položka načtena z {path}"
 msgstr[1] "{count} položky načteny z {path}"
 msgstr[2] "{count} položek načteno z {path}"
 
+msgid "{count} older entry was left out because of the limit: raise it in Settings > Monitor and load the file again to see it"
+msgid_plural "{count} older entries were left out because of the limit: raise it in Settings > Monitor and load the file again to see them"
+msgstr[0] "{count} starší položka byla kvůli limitu vynechána: zobrazí se po jeho zvýšení v Nastavení > Monitor a novém načtení souboru"
+msgstr[1] "{count} starší položky byly kvůli limitu vynechány: zobrazí se po jeho zvýšení v Nastavení > Monitor a novém načtení souboru"
+msgstr[2] "{count} starších položek bylo kvůli limitu vynecháno: zobrazí se po jeho zvýšení v Nastavení > Monitor a novém načtení souboru"
+
+msgid "{count} older entry is missing because of the limit (Settings > Monitor). Complete from {time}."
+msgid_plural "{count} older entries are missing because of the limit (Settings > Monitor). Complete from {time}."
+msgstr[0] "{count} starší položka chybí kvůli limitu (Nastavení > Monitor). Úplné od {time}."
+msgstr[1] "{count} starší položky chybí kvůli limitu (Nastavení > Monitor). Úplné od {time}."
+msgstr[2] "{count} starších položek chybí kvůli limitu (Nastavení > Monitor). Úplné od {time}."
+
 msgid "{count} telegram in another frame format was skipped"
 msgid_plural "{count} telegrams in another frame format were skipped"
 msgstr[0] "{count} telegram v jiném formátu rámce byl přeskočen"
