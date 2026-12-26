@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 
 from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import Device
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operation_text import not_done
 from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
@@ -225,9 +226,9 @@ class SiemensDali2Panel:
                     self._start(
                         device,
                         asked.action,
-                        S.DALI_SCAN
+                        M.DALI_SCAN
                         if asked.action == "discover"
-                        else S.E64_SHORT_ADDRESS,
+                        else M.E64_SHORT_ADDRESS,
                         confirmed=asked,
                     )
                 imgui.close_current_popup()
@@ -380,21 +381,21 @@ class SiemensDali2Panel:
             imgui.begin_disabled(busy)
             if count > 1:
                 _, state.line = combo(
-                    S.DALI_CHANNEL,
+                    M.DALI_CHANNEL,
                     state.line,
-                    [S.DALI_CHANNEL_N.format(n=n + 1) for n in range(count)],
+                    [M.DALI_CHANNEL_N.format(n=n + 1) for n in range(count)],
                 )
             _, kind = combo(
-                S.E64_DEVICE, int(state.sensors), [S.E64_ECG, S.E64_INPUT_DEVICES]
+                S.E64_DEVICE, int(state.sensors), [M.E64_ECG, M.E64_INPUT_DEVICES]
             )
             state.sensors = bool(kind)
             if (state.line, state.sensors) != shown:
                 state.error = error = ""
             imgui.begin_disabled(not connected)
-            if imgui.button(S.E64_BUS_ACTIONS["read"]):
-                self._start(device, "read", S.E64_BUS_ACTIONS["read"])
-            same_line_if_fits(button_width(f"{S.DALI_SCAN}…"))
-            if imgui.button(f"{S.DALI_SCAN}…"):
+            if imgui.button(M.E64_BUS_ACTIONS["read"]):
+                self._start(device, "read", M.E64_BUS_ACTIONS["read"])
+            same_line_if_fits(button_width(f"{M.DALI_SCAN}…"))
+            if imgui.button(f"{M.DALI_SCAN}…"):
                 self._ask(device, "discover")
             imgui.end_disabled()
             imgui.end_disabled()
@@ -402,15 +403,15 @@ class SiemensDali2Panel:
                 imgui.text_disabled(S.SIEMENS_DALI_CONNECT_FIRST)
             if error:
                 imgui.text_colored(status_color("error"), error)
-            if busy and state.session is not None and imgui.button(S.DALI_STOP):
-                self._start(device, "stop", S.DALI_STOP)
+            if busy and state.session is not None and imgui.button(M.DALI_STOP):
+                self._start(device, "stop", M.DALI_STOP)
             self._confirm(device, state, connected)
             with self._lock:
                 scan = state.scans.get((state.line, state.sensors))
                 outdated = (state.line, state.sensors) in state.outdated
-            if outdated and error != S.SIEMENS_DALI2_OUTDATED:
+            if outdated and error != M.SIEMENS_DALI2_OUTDATED:
                 imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-                imgui.text_wrapped(S.SIEMENS_DALI2_OUTDATED)
+                imgui.text_wrapped(M.SIEMENS_DALI2_OUTDATED)
                 imgui.pop_style_color()
             if scan is None:
                 imgui.text_disabled(S.SIEMENS_DALI2_NO_SCAN)
@@ -419,10 +420,10 @@ class SiemensDali2Panel:
             imgui.begin_disabled(busy or not connected or not scan.devices)
             _, state.address = imgui.input_int(S.E64_ADDRESS, state.address)
             identify_actions: tuple[tuple[Action, str], ...] = (
-                ("blink", S.DALI_BLINK),
-                ("stop", S.DALI_STOP),
-                ("on", S.DALI_SWITCH_ON),
-                ("off", S.DALI_SWITCH_OFF),
+                ("blink", M.DALI_BLINK),
+                ("stop", M.DALI_STOP),
+                ("on", M.DALI_SWITCH_ON),
+                ("off", M.DALI_SWITCH_OFF),
             )
             legacy = uses_legacy_identification(device.app.id if device.app else None)
             if legacy:
@@ -436,15 +437,15 @@ class SiemensDali2Panel:
                     same_line_if_fits(button_width(label))
                 if imgui.button(label):
                     self._start(device, action, label)
-            _, state.target = imgui.input_int(S.E64_SHORT_ADDRESS, state.target)
+            _, state.target = imgui.input_int(M.E64_SHORT_ADDRESS, state.target)
             if imgui.button(f"{S.E64_APPLY}…"):
                 self._ask(device, "address")
             if not state.sensors:
                 imgui.separator_text(S.E64_TEST)
-                if imgui.button(S.E64_STATUS):
-                    self._start(device, "status", S.E64_STATUS)
+                if imgui.button(M.E64_STATUS):
+                    self._start(device, "status", M.E64_STATUS)
                 _, state.level = imgui.input_int(
-                    f"{S.E64_BRIGHTNESS} (DALI 0..254)", state.level
+                    f"{M.E64_BRIGHTNESS} (DALI 0..254)", state.level
                 )
                 if imgui.button(S.E64_TEST):
                     self._start(device, "level", S.E64_TEST)
@@ -456,12 +457,12 @@ class SiemensDali2Panel:
                     )
                     level = str(current.level) if current.level is not None else "?"
                     imgui.text_unformatted(
-                        f"{S.E64_STATUS}: {status}   {S.E64_BRIGHTNESS}: {level}"
+                        f"{M.E64_STATUS}: {status}   {M.E64_BRIGHTNESS}: {level}"
                     )
                     if current.status is not None and current.status & 3:
                         failed = [
                             label
-                            for bit, label in ((1, S.E64_ECG), (2, S.E64_LAMPS))
+                            for bit, label in ((1, M.E64_ECG), (2, S.E64_LAMPS))
                             if current.status & bit
                         ]
                         imgui.text_colored(
@@ -475,9 +476,9 @@ class SiemensDali2Panel:
             imgui.pop_id()
 
     def _colors(self, device: Device, state: _State) -> None:
-        imgui.separator_text(S.E64_COLOR)
+        imgui.separator_text(M.E64_COLOR)
         actions: tuple[tuple[Action, str], ...] = (
-            ("temperature", S.E64_COLOR_TEMPERATURE),
+            ("temperature", M.E64_COLOR_TEMPERATURE),
             ("rgbw", "RGBW"),
         )
         for action, label in actions:
@@ -488,7 +489,7 @@ class SiemensDali2Panel:
                 else:
                     _, channels = imgui.input_int4("RGBW (0..255)", list(state.rgbw))
                     state.rgbw = (channels[0], channels[1], channels[2], channels[3])
-                if imgui.button(S.E64_BUS_ACTIONS["read"]):
+                if imgui.button(M.E64_BUS_ACTIONS["read"]):
                     self._start(device, action, label)
                 same_line_if_fits(button_width(S.E64_TEST))
                 if imgui.button(S.E64_TEST):
@@ -497,11 +498,11 @@ class SiemensDali2Panel:
                     current = state.colors.get((state.line, state.address, action))
                 if isinstance(current, ColorTemperatureState):
                     imgui.text_unformatted(
-                        f"{S.E64_STATUS}: {current.kelvin if current.kelvin is not None else '?'} K"
+                        f"{M.E64_STATUS}: {current.kelvin if current.kelvin is not None else '?'} K"
                     )
                 elif isinstance(current, RgbwState):
                     imgui.text_unformatted(
-                        f"{S.E64_STATUS}: {current.red}, {current.green}, {current.blue}, {current.white}"
+                        f"{M.E64_STATUS}: {current.red}, {current.green}, {current.blue}, {current.white}"
                     )
             finally:
                 imgui.pop_id()
@@ -527,7 +528,7 @@ class SiemensDali2Panel:
             S.E64_ADDRESS,
             S.SIEMENS_DALI_COL_RANDOM,
             S.E64_FLAG,
-            S.CONFIGURE_APP_VERSION,
+            M.CONFIGURE_APP_VERSION,
             S.SIEMENS_DALI_COL_TYPE,
             S.SIEMENS_DALI_COL_MIN_DIM,
             S.E64_INSTANCE,

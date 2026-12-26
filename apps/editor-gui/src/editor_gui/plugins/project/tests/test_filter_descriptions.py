@@ -20,8 +20,8 @@ from editor_gui.plugins.mcp.tests.test_server import (
     _build,  # pyright: ignore[reportPrivateUsage]
     _data,  # pyright: ignore[reportPrivateUsage]
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import group_addresses, spaces, topology
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
 from editor_gui.plugins.project.ui.spaces import SpacesPanel

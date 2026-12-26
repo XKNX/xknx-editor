@@ -357,6 +357,167 @@ def test_the_state_key_follows_edits_and_undo(env: Env) -> None:
     assert env.project.state_key() != first
 
 
+# --- the project imported again -----------------------------------------------------------
+
+_KNXPROJ = (
+    Path(__file__).resolve().parents[7]
+    / "packages/proj/tests/fixtures/xknx_test_project_no_password.knxproj"
+)
+
+
+def _knxproj(dest: Path, name: str) -> Path:
+    """The test project named ``name``, as another state of the same project (same GUID)."""
+    with (
+        zipfile.ZipFile(_KNXPROJ) as source,
+        zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as archive,
+    ):
+        for member in source.namelist():
+            data = source.read(member)
+            if member.endswith("/project.xml"):
+                data, changed = re.subn(
+                    rb'(<ProjectInformation [^>]*?\bName=")[^"]*',
+                    rb"\g<1>" + name.encode(),
+                    data,
+                )
+                assert changed == 1
+            archive.writestr(member, data)
+    return dest
+
+
+@pytest.fixture
+def imported(env: Env, tmp_path: Path) -> Env:
+    """The project imported in its state "First", nothing edited since."""
+    env.project.import_knxproj(_knxproj(tmp_path / "first.knxproj", "First"), env.path)
+    env.guid = env.project.ensure_guid()
+    return env
+
+
+def _import_second(env: Env, tmp_path: Path) -> None:
+    env.later(minutes=5)
+    env.project.import_knxproj(
+        _knxproj(tmp_path / "second.knxproj", "Second"), env.path
+    )
+    assert env.project.ensure_guid() == env.guid
+
+
+def _drop_origin(path: Path) -> None:
+    """Make the project file ``path`` one of a version that did not store the origin."""
+    with closing(sqlite3.connect(path)) as db:
+        db.execute("DROP TABLE project_origins")
+        db.commit()
+
+
+def test_two_states_imported_have_different_keys(imported: Env, tmp_path: Path) -> None:
+    first = imported.project.state_key()
+    _import_second(imported, tmp_path)
+    second = imported.project.state_key()
+    assert second != first
+
+    # An edit and its undo lead back to the imported state, and so does opening it again.
+    imported.project.set_project_name("Edited")
+    assert imported.project.state_key() not in (first, second)
+    imported.project.undo()
+    assert imported.project.state_key() == second
+    imported.project.close()
+    imported.project.open(imported.path)
+    assert imported.project.state_key() == second
+
+
+def test_restore_keeps_the_state_imported_before(imported: Env, tmp_path: Path) -> None:
+    backup = _wait(imported.backups.create())
+    _import_second(imported, tmp_path)
+
+    imported.backups.restore(backup)
+    assert _name(imported) == "First"
+    assert imported.project.state_key() == backup.info.state
+    before = next(b for b in imported.made() if b.info.kind == KIND_RESTORE)
+    imported.later(minutes=5)
+    imported.backups.restore(before)
+    assert _name(imported) == "Second"
+
+
+def test_an_import_is_backed_up_on_close_once(imported: Env, tmp_path: Path) -> None:
+    _wait(imported.backups.create())
+    _import_second(imported, tmp_path)
+    imported.backups.set_settings(
+        BackupSettings(folder=str(imported.root), on_close=True)
+    )
+    imported.project.close()
+    made = imported.made()
+    assert [b.info.kind for b in made] == [KIND_CLOSE, KIND_MANUAL]
+    assert _saved_name(made[0], tmp_path) == "Second"
+
+    # Opened and closed without a change, and the same file imported once more.
+    imported.later(minutes=5)
+    imported.project.open(imported.path)
+    imported.project.close()
+    imported.project.import_knxproj(tmp_path / "second.knxproj", imported.path)
+    imported.project.close()
+    assert len(imported.made()) == 2
+
+
+def test_an_import_gets_an_interval_backup(imported: Env, tmp_path: Path) -> None:
+    _wait(imported.backups.create())
+    _import_second(imported, tmp_path)
+    imported.backups.set_settings(
+        BackupSettings(folder=str(imported.root), interval=True, interval_minutes=60)
+    )
+    imported.backups.tick()
+    assert len(imported.made()) == 1
+    imported.clock[0] += 61
+    imported.later(minutes=61)
+    imported.backups.tick()
+    made = imported.made()
+    assert [b.info.kind for b in made] == [KIND_INTERVAL, KIND_MANUAL]
+    assert _saved_name(made[0], tmp_path) == "Second"
+
+
+def test_projects_and_backups_of_an_older_version(
+    imported: Env, tmp_path: Path
+) -> None:
+    """Both states were imported by a version that did not store which one it was."""
+    _drop_origin(imported.path)
+    old = _wait(imported.backups.create())
+    _import_second(imported, tmp_path)
+    imported.project.close()
+    _drop_origin(imported.path)
+
+    # The project is given an origin of its own when opened, and keeps it.
+    imported.project.open(imported.path)
+    key = imported.project.state_key()
+    imported.project.close()
+    imported.project.open(imported.path)
+    assert imported.project.state_key() == key
+
+    imported.backups.restore(old)
+    assert _name(imported) == "First"
+    before = next(b for b in imported.made() if b.info.kind == KIND_RESTORE)
+    assert before.info.state == key
+    imported.later(minutes=5)
+    imported.backups.restore(before)
+    assert _name(imported) == "Second"
+    # The state of the old backup was no longer the newest one, so it was saved too.
+    assert _saved_name(imported.made()[0], tmp_path) == "First"
+
+
+@pytest.mark.skipif(
+    not hasattr(os, "geteuid") or os.geteuid() == 0,
+    reason="needs a user the write protection holds for",
+)
+def test_a_write_protected_project_without_an_origin_opens(imported: Env) -> None:
+    imported.project.close()
+    _drop_origin(imported.path)
+    imported.path.chmod(0o444)
+    try:
+        imported.project.open(imported.path)
+        assert _name(imported) == "First"
+        assert imported.project.state_key()
+        assert _errors(imported) == []
+        imported.project.close()
+    finally:
+        imported.path.chmod(0o644)
+
+
 # --- another program put a file in the place of the open project's ------------------------
 
 _not_on_windows = pytest.mark.skipif(

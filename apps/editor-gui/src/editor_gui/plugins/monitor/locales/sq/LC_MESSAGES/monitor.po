@@ -520,3 +520,54 @@ msgstr "Kliko për të hequr këtë filtër"
 
 msgid "Remove Address Filters"
 msgstr "Hiq filtrat e adresave"
+
+msgid "Not valid"
+msgstr "Jo e vlefshme"
+
+msgid "Forced: {value}"
+msgstr "E detyruar: {value}"
+
+msgid "Not forced"
+msgstr "Jo e detyruar"
+
+msgid "Increase"
+msgstr "Rrit"
+
+msgid "Decrease"
+msgstr "Ul"
+
+msgid "Up"
+msgstr "Lart"
+
+msgid "Down"
+msgstr "Poshtë"
+
+msgid "Scene {number}"
+msgstr "Skena {number}"
+
+msgid "Learn scene {number}"
+msgstr "Mëso skenën {number}"
+
+msgid "Fault"
+msgstr "Defekt"
+
+msgid "Monday"
+msgstr "E hënë"
+
+msgid "Tuesday"
+msgstr "E martë"
+
+msgid "Wednesday"
+msgstr "E mërkurë"
+
+msgid "Thursday"
+msgstr "E enjte"
+
+msgid "Friday"
+msgstr "E premte"
+
+msgid "Saturday"
+msgstr "E shtunë"
+
+msgid "Sunday"
+msgstr "E diel"

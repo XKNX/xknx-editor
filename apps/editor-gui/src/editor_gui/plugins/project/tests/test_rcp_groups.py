@@ -88,7 +88,7 @@ def test_links_follow_the_object_size_the_parameters_give(tmp_path, monkeypatch)
 def test_aggregate_object_edits_require_an_individual_control(
     tmp_path, monkeypatch, operation
 ):
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     with configured(tmp_path, monkeypatch) as (project, node, _group):
         device = current(project, node)
@@ -108,7 +108,7 @@ def test_aggregate_object_edits_require_an_individual_control(
 def test_compile_refuses_divergent_project_links(tmp_path, monkeypatch, operation):
     from dataclasses import replace
 
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     with configured(tmp_path, monkeypatch) as (project, node, _group):
         device = current(project, node)
@@ -315,7 +315,7 @@ def test_group_0_keeps_the_panel_and_the_project_together(
 
 
 def test_a_group_number_the_panel_cannot_take_changes_nothing(tmp_path, monkeypatch):
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     with configured(tmp_path, monkeypatch) as (project, node, group):
         assert project.create_group_range(None, "Floor", 2) is not None
@@ -337,7 +337,7 @@ def test_a_group_number_the_panel_cannot_take_changes_nothing(tmp_path, monkeypa
 def test_rows_show_product_defaults_and_an_address_example(tmp_path, monkeypatch):
     from types import SimpleNamespace
 
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from packages.vendor.tests.test_rcp_edit import editing_database
 
     with configured(tmp_path, monkeypatch) as (project, node, _group):
@@ -368,7 +368,7 @@ def test_rows_show_product_defaults_and_an_address_example(tmp_path, monkeypatch
 def test_the_panel_s_configuration_decides_the_sending_address(tmp_path, monkeypatch):
     """Another sending address in the project would only stop the next download, which refuses
     links that differ from the panel's."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     with configured(tmp_path, monkeypatch) as (project, node, group):
         obj = next(

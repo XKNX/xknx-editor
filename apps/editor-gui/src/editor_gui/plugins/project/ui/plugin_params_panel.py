@@ -28,6 +28,7 @@ from editor_gui.plugin_params import (
     mapping_for_device,
 )
 from editor_gui.plugin_providers import PluginConfirmation
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import EditHandler, Workspace
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
@@ -246,7 +247,7 @@ class PluginParamsPanel:
         # the device actually carries a vendor BLOB. One-click upload of the plug-in's
         # property-image to the gateway, bypassing the generic Parameters download.
         if self._on_program_dca is not None and _has_vendor_blob(device):
-            if imgui.button(f"{S.PLUGIN_PARAMS_PROGRAM_DCA}##dca_{device.node_id}"):
+            if imgui.button(f"{M.PLUGIN_PARAMS_PROGRAM_DCA}##dca_{device.node_id}"):
                 self._on_program_dca(device)
             imgui.same_line()
             imgui.text_disabled(S.PLUGIN_PARAMS_PROGRAM_DCA_HINT)
@@ -891,7 +892,7 @@ class PluginParamsPanel:
                     with Path(paths[0]).open("rb") as source:
                         data = source.read(_ACTION_FILE_LIMIT + 1)
                     if len(data) > _ACTION_FILE_LIMIT:
-                        raise OSError(S.PLUGIN_ACTION_FILE_TOO_LARGE)
+                        raise OSError(M.PLUGIN_ACTION_FILE_TOO_LARGE)
                 except OSError as exc:
                     self._edit_errors[device.node_id] = f"{action.label}: {exc}"
                 else:

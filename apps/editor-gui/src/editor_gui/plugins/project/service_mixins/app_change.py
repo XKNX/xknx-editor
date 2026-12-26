@@ -13,23 +13,40 @@ from editor_gui.device import (
 )
 from editor_gui.plugins.project.application_update import (
     ApplicationChangeLoss,
+    ApplicationUpdateLoss,
+    LostParameter,
     change_loss,
+    channel_names,
+    has_carried_settings,
+    has_other_value,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.com_objects import (
+    object_history_target,
+)
+from editor_gui.plugins.project.service_mixins.parameters import parameter_place
+from editor_gui.plugins.project.service_mixins.views import RemovedLink
 from xknxeditor.prod import Application
 
 if TYPE_CHECKING:
+    from collections.abc import Collection, Sequence
+
     from xknxeditor.catalog import ProgramSummary
+    from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
+    from xknxeditor.proj.models import ComObject as ComObjectRow
+    from xknxeditor.proj.models import Device as DeviceRow
 
 
 @dataclass(frozen=True)
 class UpdateApplicationResult:
     """Outcome of an application update: the version updated to and how many parameter/
-    com-object rows carried over vs were dropped as incompatible."""
+    com-object rows carried over vs were dropped as incompatible. ``lost`` names what of the
+    user's it did not carry over."""
 
     new_version: int
     kept: int
     dropped: int
+    lost: ApplicationUpdateLoss
 
 
 class AppChangeMixin(Declared):
@@ -138,8 +155,8 @@ class AppChangeMixin(Declared):
         without one, its old default, as an edit sets it (see ``carry_values``): a value the new
         version refuses is left out and logged, one whose calculations fail is kept and logged.
         Group objects of the same size carry over by ComObjectRef number with their flags,
-        priority, datapoint type and links. Returns the outcome, or ``None`` when there is no
-        such version or it cannot be resolved."""
+        priority, datapoint type, description and links. Returns the outcome, or
+        ``None`` when there is no such version or it cannot be resolved."""
         from editor_gui.plugins.project.application_update import (
             carry_com_objects,
             carry_parameters,
@@ -201,6 +218,7 @@ class AppChangeMixin(Declared):
             old_values, device.app.id, new_app.id, indexer
         ).values
         not_taken = 0
+        refused_refs: set[str] = set()
         probe = self._initial_device(device.name, new_app, [])
         ui = probe.dynamic_ui
         if ui is not None:
@@ -232,7 +250,8 @@ class AppChangeMixin(Declared):
                 failed,
             )
             values = carried.values
-            not_taken = len(stored & carried.not_taken)
+            refused_refs = stored & carried.not_taken
+            not_taken = len(refused_refs)
         # The change removes the binary data: what follows the parameters is made anew.
         binary_data = self._updated_binary_data(device, probe)
         probe.release_dynamic_ui()
@@ -260,6 +279,19 @@ class AppChangeMixin(Declared):
         )
         if self._step_blocked(step):
             return None
+        # Named while the device still has its old application.
+        lost = self._update_loss(
+            device,
+            row,
+            old_indexer,
+            {
+                old
+                for new, old in parameters.old_refs.items()
+                if new not in refused_refs
+            },
+            objects.lost,
+            binary_data or {},
+        )
         step()
         self._complete_ip_secrets(device.node_id, new_app, target.id)
         self._app_cache[target.id] = new_app
@@ -278,7 +310,58 @@ class AppChangeMixin(Declared):
             dropped=dropped,
         )
         return UpdateApplicationResult(
-            new_version=target.application_version, kept=kept, dropped=dropped
+            new_version=target.application_version,
+            kept=kept,
+            dropped=dropped,
+            lost=lost,
+        )
+
+    def _update_loss(
+        self,
+        device: Device,
+        row: "DeviceRow",
+        indexer: "ApplicationIndexer",
+        taken: "Collection[str]",
+        lost_objects: "Sequence[ComObjectRow]",
+        kept_data: "Collection[str]",
+    ) -> ApplicationUpdateLoss:
+        """What an update removes from ``device``, stored as ``row``, of the application
+        ``indexer`` indexes: the new one takes the parameters ``taken`` and the plug-in data
+        ``kept_data``, but not the group objects ``lost_objects``."""
+        parameters: list[LostParameter] = []
+        ui = None
+        for stored in row.parameters:
+            changed = stored.ref_id not in taken and has_other_value(stored, indexer)
+            if not changed and not stored.customized_text:
+                continue
+            ui = device.get_ui() if ui is None else ui
+            place, value = parameter_place(device, stored.ref_id, stored.value, ui)
+            if changed:
+                parameters.append(LostParameter(place, value))
+            if stored.customized_text:
+                parameters.append(LostParameter(place, stored.customized_text))
+        shown = {co.db_id: co for co in device.com_objects}
+        links: list[RemovedLink] = []
+        settings: list[str] = []
+        for lost in lost_objects:
+            co = shown.get(lost.id)
+            name = object_history_target(device, co) if co is not None else lost.ref_id
+            for link in lost.links:
+                group = self.get_group_address(link.group_address_id)
+                address = f"{group.address} {group.name}".strip() if group else "?"
+                links.append(RemovedLink(name, address))
+            if has_carried_settings(lost):
+                settings.append(name)
+        data = [r.name for r in row.binary_data if r.name not in kept_data]
+        data += [r.app_id for r in row.addin_data]
+        return ApplicationUpdateLoss(
+            parameters=tuple(parameters),
+            links=tuple(links),
+            group_objects=tuple(settings),
+            channels=tuple(
+                channel_names((row.extra_subtrees or {}).get("ChannelInstances"))
+            ),
+            plugin_data=tuple(dict.fromkeys(data)),
         )
 
     def _changed_bus_interfaces(

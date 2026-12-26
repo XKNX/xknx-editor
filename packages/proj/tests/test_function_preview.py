@@ -26,6 +26,7 @@ from xknxeditor.proj.core.service import GroupObjectFacts
 from xknxeditor.proj.models import (
     ComObject,
     Device,
+    GroupAddress,
     GroupRange,
     Installation,
     Segment,
@@ -96,7 +97,7 @@ def _preview(
         ),
         objects,
         addresses if addresses is not None else {ga: _known(ga) for ga in linked},
-        free,
+        {1: {address: address for address in free}},
         sizes=sizes or {},
         taken_names=taken_names or {},
     )
@@ -670,7 +671,7 @@ def test_what_cannot_be_previewed() -> None:
         request = FunctionRequest(
             function_type, name, chosen, space_id=1, group_range_id=1
         )
-        return preview_function(request, objects, {}, ())
+        return preview_function(request, objects, {}, {1: {}})
 
     with pytest.raises(ValueError, match="more than once"):
         preview("FT-1", "Lamp", 1, 1)
@@ -700,7 +701,14 @@ class _Project:
             *self.device((SWITCH, COMMAND), (SWITCH, TELLS)),
             *self.device((SWITCH, BUTTON)),
         ]
-        first = self.ga("1/2/0" if style is _STYLE else "1/0", "Other")
+        first = self.ga(
+            {
+                GroupAddressStyle.THREE_LEVEL: "1/2/0",
+                GroupAddressStyle.TWO_LEVEL: "1/0",
+                GroupAddressStyle.FREE: "1",
+            }[style],
+            "Other",
+        )
         self.group = self.svc.group_address(self.pid, first)
         self.range_id = self._leaf()
 
@@ -992,3 +1000,142 @@ def test_the_main_group_of_a_two_level_project(tmp_path: Path) -> None:
         preview.addresses[0].address, GroupAddressStyle.TWO_LEVEL
     )
     assert preview.addresses[0].text == "1/1"
+
+
+# --- a group of its own for the state ---------------------------------------------------------
+
+
+def _range(project: _Project, start: int, end: int, name: str) -> int:
+    return project.svc.create_free_group_range(project.pid, 0, None, name, start, end)
+
+
+def _group_of(project: _Project, address: str) -> int:
+    """The group of a new group address ``address``."""
+    row = project.svc.group_address(project.pid, project.ga(address, "Used"))
+    assert row is not None
+    session = project.svc._state(project.pid).session
+    return session.get_one(GroupAddress, row.id).group_range_id
+
+
+def _split(project: _Project, state_group: int, **changed: Any) -> FunctionPreview:
+    return project.preview(group_range_ids=((INFO, state_group),), **changed)
+
+
+def test_the_state_gets_the_same_number_in_its_own_group(project: _Project) -> None:
+    states = _group_of(project, "1/3/2")
+    project.ga("1/2/1", "Used")
+    preview = _split(project, states)
+    # 1/2/2 and 1/3/0 are free, but not the same number in both groups.
+    assert _texts(preview) == [
+        ("new", "1/2/3", "Lamp"),
+        ("new", "1/3/3", "Lamp Status"),
+    ]
+    assert preview.can_apply
+    assert preview.request.group_range_of(ON_OFF) == project.range_id
+    assert preview.request.group_range_of(INFO) == states
+
+
+def test_the_same_group_for_the_state_changes_nothing(project: _Project) -> None:
+    project.ga("1/2/2", "Used")
+    assert _texts(_split(project, project.range_id)) == _texts(project.preview())
+
+
+def test_a_single_new_address_is_the_first_free_one_of_its_group(
+    project: _Project,
+) -> None:
+    states = _group_of(project, "1/3/0")
+    # The first free one in the group of the command is 1/2/2.
+    project.ga("1/2/1", "Used")
+    light = project.ga("1/0/1", "Kitchen Light")
+    project.svc.link_com_object(
+        project.pid, project.objects[0], light, derive_datapoint_type=SWITCH
+    )
+    assert [text for _o, text, _n in _texts(_split(project, states))] == [
+        "1/0/1",
+        "1/3/1",
+    ]
+
+
+def test_without_a_common_number_each_gets_its_first_free_one(
+    project: _Project,
+) -> None:
+    states = _group_of(project, "1/3/0")
+    for number in range(1, 256):
+        if number != 7:
+            project.ga(f"1/2/{number}", "")
+    project.ga("1/3/7", "Used")
+    assert [text for _o, text, _n in _texts(_split(project, states))] == [
+        "1/2/7",
+        "1/3/1",
+    ]
+
+
+def test_the_full_group_is_named(project: _Project) -> None:
+    states = _group_of(project, "1/3/0")
+    for number in range(1, 256):
+        project.ga(f"1/3/{number}", "")
+    preview = _split(project, states)
+    assert [text for _o, text, _n in _texts(preview)] == ["1/2/1", ""]
+    (point,) = [p for p in preview.points if p.code == "no_free_address"]
+    assert point.blocking
+    assert point.group_range_ids == (states,)
+    assert INFO in point.message
+
+    swapped = project.preview(
+        group_range_id=states, group_range_ids=((INFO, project.range_id),)
+    )
+    assert [text for _o, text, _n in _texts(swapped)] == ["", "1/2/1"]
+    (point,) = [p for p in swapped.points if p.code == "no_free_address"]
+    assert point.group_range_ids == (states,)
+    assert ON_OFF in point.message
+
+
+def test_the_reserved_first_address_is_no_common_number(project: _Project) -> None:
+    """0/0/0 is no group address, so that 0/0 has no number 0 to share."""
+    first = _group_of(project, "0/0/5")
+    states = _group_of(project, "1/3/5")
+    preview = _split(project, states, group_range_id=first)
+    assert [text for _o, text, _n in _texts(preview)] == ["0/0/1", "1/3/1"]
+
+
+def test_the_group_for_the_state_is_one_that_holds_addresses(
+    project: _Project,
+) -> None:
+    main = project.svc.group_ranges(project.pid, 0)[0]
+    with pytest.raises(ValueError, match="middle group"):
+        _split(project, main.id)
+    with pytest.raises(KeyError, match="group range"):
+        _split(project, 999)
+
+
+def test_main_groups_of_a_two_level_project(tmp_path: Path) -> None:
+    project = _Project(tmp_path, GroupAddressStyle.TWO_LEVEL)
+    states = _group_of(project, "2/300")
+    for number in range(1, 301):
+        project.ga(f"1/{number}", "")
+    assert [text for _o, text, _n in _texts(_split(project, states))] == [
+        "1/301",
+        "2/301",
+    ]
+
+
+def test_group_ranges_of_a_free_project(tmp_path: Path) -> None:
+    """The number is the place in the range; ranges may lie in one another."""
+    project = _Project(tmp_path, GroupAddressStyle.FREE)
+    svc, pid = project.svc, project.pid
+    for node in svc.group_ranges(pid, 0):
+        svc.remove_group_range(pid, node.id)
+    lights = _range(project, 5000, 5099, "Lights")
+    states = _range(project, 6000, 6049, "States")
+    svc.create_group_address_in(pid, states, 6000, "Used")
+
+    def texts(state_group: int) -> list[str]:
+        preview = _split(project, state_group, group_range_id=lights)
+        return [text for _o, text, _n in _texts(preview)]
+
+    assert texts(states) == ["5001", "6001"]
+    # No number of the inner range is another address in the outer one, nor given twice.
+    same_start = svc.create_free_group_range(pid, 0, lights, "Inner", 5000, 5009)
+    assert texts(same_start) == ["5000", "5001"]
+    later = svc.create_free_group_range(pid, 0, lights, "Later", 5020, 5029)
+    assert texts(later) == ["5000", "5020"]

@@ -332,8 +332,8 @@ msgstr "拓扑检查"
 msgid "Project Diff"
 msgstr "项目比较"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "将打开的项目与另一个项目文件（.knxproj、.xknx 或备份）进行比较：哪些设备和组地址被添加、移除或更改。另一个项目为只读；不会修改任何内容。"
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "将打开的项目与另一个项目文件（.knxproj、.xknx 或备份）进行比较：设备、组地址、主组和中间组、房间、功能、拓扑和工程作业中有哪些内容被添加、移除或更改。另一个项目为只读；不会修改任何内容。"
 
 msgid "Choose Project to Compare…"
 msgstr "选择要比较的项目…"
@@ -359,8 +359,14 @@ msgstr "安全密钥不同"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "存储的设置不同（未显示为参数或组对象）"
 
-msgid "No differences in devices or group addresses."
-msgstr "设备或组地址没有差异。"
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "设备、组地址、主组和中间组、房间、功能、拓扑和工程作业没有差异。"
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "不比较：IP 设置、附加地址、安装提示、插件数据以及“由其他程序写入”。"
+
+msgid "Main and Middle Groups"
+msgstr "主组和中间组"
 
 msgid "Add Device Certificate"
 msgstr "添加设备证书"
@@ -1051,6 +1057,9 @@ msgstr "通道名称（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "更新应用程序失败"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "此更新移除了下列内容。“撤消”可将其恢复。"
 
 msgid "Copied"
 msgstr "已复制"
@@ -6363,6 +6372,9 @@ msgstr "新地址所属的组"
 msgid "Name of the State Address"
 msgstr "状态地址的名称"
 
+msgid "Group for the New State Address"
+msgstr "新状态地址所属的组"
+
 msgid "Filter group objects…"
 msgstr "过滤组对象…"
 
@@ -6485,3 +6497,10 @@ msgstr "{name} 状态"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} 个通道"
+
+msgid "Changed: {changed}"
+msgstr "已更改：{changed}"

@@ -15,6 +15,7 @@ from imgui_bundle import imgui
 from editor_gui import web
 from editor_gui.plugins.project import function_search
 from editor_gui.plugins.project.function_search import FunctionSearcher
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.project_model import ProjectModelSnapshot
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.product_data import BuildCancelled
@@ -305,23 +306,23 @@ def test_the_list_shows_what_apply_creates(user: _User) -> None:
     steps, revision = user.steps(), user.project.revision
     user.suggest()
     assert user.cells == {
-        "CH-1": ["Kitchen", "Lamp 10", S.SPACES_FN_TYPE_SWITCH, "Lamp 10 (3/0/1)"],
+        "CH-1": ["Kitchen", "Lamp 10", M.SPACES_FN_TYPE_SWITCH, "Lamp 10 (3/0/1)"],
         "CH-2": [
             S.SUGGEST_FUNCTIONS_CHOOSE_ROOM_OF.format(rooms="Hall, Kitchen"),
             "Lamp 2",
-            S.SPACES_FN_TYPE_SWITCH,
+            M.SPACES_FN_TYPE_SWITCH,
             "Lamp 2 (3/0/2)",
         ],
         "CH-3": [
             S.SUGGEST_FUNCTIONS_CHOOSE_ROOM,
             "Socket",
-            S.SPACES_FN_TYPE_SWITCH,
+            M.SPACES_FN_TYPE_SWITCH,
             "Socket (3/0/3)",
         ],
         "CH-4": [
             S.SUGGEST_FUNCTIONS_CHOOSE_ROOM,
             "Fan",
-            S.SPACES_FN_TYPE_SWITCH,
+            M.SPACES_FN_TYPE_SWITCH,
             "Fan (3/0/4)",
         ],
     }
@@ -351,7 +352,7 @@ def test_type_and_room_change_for_all_selected(user: _User) -> None:
     user.pick("##room", f"##room{_space(user.project, 'Bath').id}")
     for channel in ("CH-3", "CH-4"):
         assert user.cells[channel][0] == "Bath"
-        assert user.cells[channel][2] == S.SPACES_FN_TYPE_SOCKET
+        assert user.cells[channel][2] == M.SPACES_FN_TYPE_SOCKET
         assert user.values[f"##create{channel}"]
     assert user.cells["CH-1"][0] == "Kitchen"
     assert user.steps() == steps
@@ -448,10 +449,10 @@ def test_only_the_shown_ones_are_changed(user: _User) -> None:
     suggestions._filter = ""
     user.frames(3)
     assert [user.cells[f"CH-{n}"][2] for n in (1, 2, 3, 4)] == [
-        S.SPACES_FN_TYPE_SOCKET,
-        S.SPACES_FN_TYPE_SOCKET,
-        S.SPACES_FN_TYPE_SWITCH,
-        S.SPACES_FN_TYPE_SWITCH,
+        M.SPACES_FN_TYPE_SOCKET,
+        M.SPACES_FN_TYPE_SOCKET,
+        M.SPACES_FN_TYPE_SWITCH,
+        M.SPACES_FN_TYPE_SWITCH,
     ]
     user.press("##suggest_functions_none")
     assert not any("##suggestion" in label for label in user.selected)

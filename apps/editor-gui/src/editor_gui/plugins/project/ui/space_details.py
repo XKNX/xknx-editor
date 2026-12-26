@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.finished_edit import finished_edit
@@ -72,12 +73,12 @@ class SpaceDetailsPanel:
 
     def _fields(self, space: SpaceInfo) -> None:
         label_width = label_column_width(
-            S.CONFIGURE_NAME,
+            M.CONFIGURE_NAME,
             S.SPACE_USE,
             S.CONFIGURE_DESCRIPTION,
             S.SPACE_NUMBER,
             S.STATUS,
-            S.CURRENT_LINE,
+            M.CURRENT_LINE,
         )
         if not imgui.begin_table("##space_details", 2):
             return
@@ -85,7 +86,7 @@ class SpaceDetailsPanel:
             "##label", imgui.TableColumnFlags_.width_fixed, label_width
         )
         imgui.table_setup_column("##field", imgui.TableColumnFlags_.width_stretch)
-        self._row(S.CONFIGURE_NAME)
+        self._row(M.CONFIGURE_NAME)
         self._name_field(space)
         if space.space_type == "Room":
             self._row(S.SPACE_USE)
@@ -102,7 +103,7 @@ class SpaceDetailsPanel:
             chosen = status_combo("##space_status", status)
             if chosen is not None:
                 self._on_set_status(space.id, chosen)
-        self._row(S.CURRENT_LINE)
+        self._row(M.CURRENT_LINE)
         self._current_line_field(space)
         imgui.end_table()
 

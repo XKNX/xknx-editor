@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import socket
 from collections.abc import Awaitable, Callable, Iterable, Sequence
 from typing import Any
 
 from xknx import XKNX
+from xknx.io.connection import ConnectionType
 from xknx.io.gateway_scanner import GatewayDescriptor, GatewayScanner
 
 # The controller IP before any save or scan: none.
@@ -14,6 +16,33 @@ DEFAULT_CONTROLLER_IP = ""
 # What earlier versions had there. Their settings may still hold it without the user having
 # entered it, so the start only connects to it when a previous connection selected it.
 OLD_PLACEHOLDER_IP = "192.168.1.1"
+DEFAULT_GATEWAY_PORT = 3671
+
+
+def split_endpoint(address: str) -> tuple[str, int]:
+    """The host and port of an interface address as entered: ``host`` (port 3671) or
+    ``host:port``."""
+    text = address.strip()
+    host, colon, port = text.rpartition(":")
+    if colon and host and ":" not in host and port.isdigit() and 0 < int(port) < 65536:
+        return host, int(port)
+    return text, DEFAULT_GATEWAY_PORT
+
+
+def join_endpoint(host: str, port: int) -> str:
+    """An interface address as entered: the host, with ``:port`` when not 3671."""
+    return host if port == DEFAULT_GATEWAY_PORT else f"{host}:{port}"
+
+
+async def host_addresses(host: str) -> list[str]:
+    """The IPv4 addresses of ``host``, a name or an address; none when nobody knows it."""
+    try:
+        found = await asyncio.get_running_loop().getaddrinfo(
+            host, None, family=socket.AF_INET, type=socket.SOCK_DGRAM
+        )
+    except (OSError, UnicodeError):
+        return []
+    return [str(address[0]) for *_, address in found]
 
 
 def scan_addresses(adapters: Iterable[Any] | None = None) -> list[str]:
@@ -79,13 +108,50 @@ async def find_by_serial(
     return None
 
 
-def startup_gateway(
-    gateways: Sequence[GatewayDescriptor], preferred_ip: str | None
+def default_transport(gateway: GatewayDescriptor) -> ConnectionType:
+    """The connection type to use for ``gateway`` when none is chosen: TCP tunnelling when it is
+    offered (ETS prefers it for v2 interfaces), else UDP tunnelling, else routing."""
+    if gateway.supports_tunnelling_tcp:
+        return ConnectionType.TUNNELING_TCP
+    if gateway.supports_tunnelling:
+        return ConnectionType.TUNNELING
+    return ConnectionType.ROUTING
+
+
+def startup_transport(
+    gateway: GatewayDescriptor, chosen: ConnectionType
+) -> ConnectionType:
+    """The connection type the start uses for ``gateway``, the interface used last: UDP or TCP
+    as ``chosen`` while it is offered, else the one used when none is chosen."""
+    if chosen == ConnectionType.TUNNELING_TCP and gateway.supports_tunnelling_tcp:
+        return chosen
+    if chosen == ConnectionType.TUNNELING and gateway.supports_tunnelling:
+        return chosen
+    return default_transport(gateway)
+
+
+def last_gateway(
+    gateways: Sequence[GatewayDescriptor],
+    last_used: str | None,
+    addresses: Sequence[str] = (),
 ) -> GatewayDescriptor | None:
-    """Choose the last gateway if it answered the scan, otherwise the first answer."""
+    """The one of ``gateways`` that is the interface used last (``host`` or ``host:port``): at
+    its address, or at one of ``addresses`` its host name stands for. Of several there the one
+    with its port."""
+    if not last_used:
+        return None
+    host, port = split_endpoint(last_used)
+    there = [g for g in gateways if g.ip_addr == host or g.ip_addr in addresses]
+    return next((g for g in there if g.port == port), there[0] if there else None)
+
+
+def startup_gateway(
+    gateways: Sequence[GatewayDescriptor], clicked: str | None
+) -> GatewayDescriptor | None:
+    """Choose the gateway clicked last if it answered the scan, otherwise the first answer."""
     if not gateways:
         return None
-    return next((g for g in gateways if g.ip_addr == preferred_ip), gateways[0])
+    return last_gateway(gateways, clicked) or gateways[0]
 
 
 def fallback_ip(*, preferred_ip: str | None, controller_ip: str) -> str | None:

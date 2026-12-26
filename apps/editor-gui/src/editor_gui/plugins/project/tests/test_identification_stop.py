@@ -29,6 +29,7 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
 from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import QueueItem
@@ -603,12 +604,12 @@ def _panel_marks(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
 
     for start in (True, False):
         mdt = DaliCommissioningPanel(note(f"mdt {start}"))
-        mdt._start(device, "blink", S.DALI_BLINK, _blink(4, start))
+        mdt._start(device, "blink", M.DALI_BLINK, _blink(4, start))
         siemens = SiemensDali2Panel(
             note(f"siemens {start}"),
             _project=cast(Any, SimpleNamespace(generation=1, dali_lamps=LampNumbers())),
         )
-        siemens._start(device, "blink" if start else "stop", S.DALI_BLINK)
+        siemens._start(device, "blink" if start else "stop", M.DALI_BLINK)
         e64pro_bus.BusView().start(
             device,
             cast(Any, SimpleNamespace(generation=1)),

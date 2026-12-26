@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import PasteKind, PasteTarget
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.carry_over import shortfall_text
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_extended_copy import _plugin
 from editor_gui.strings import get_locale, set_locale
 from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP

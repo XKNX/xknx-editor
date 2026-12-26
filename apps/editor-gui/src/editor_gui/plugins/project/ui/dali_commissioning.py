@@ -22,6 +22,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import Device
 from editor_gui.identifying import IdentifyingOperation
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import failure
@@ -105,7 +106,7 @@ DaliChannelCount = Callable[[Device], int]
 def _group_items() -> list[str]:
     """The group choices: the group numbers, then single and unassigned."""
     return [str(i) for i in range(MAX_GROUP)] + [
-        S.DALI_GROUP_SINGLE,
+        M.DALI_GROUP_SINGLE,
         S.DALI_GROUP_UNASSIGNED,
     ]
 
@@ -122,7 +123,7 @@ def _task_text(task: str) -> str:
         "post-install": S.DALI_TASK_POST,
         "program-groups": S.DALI_TASK_GROUPS,
         "program-scenes": S.DALI_TASK_SCENES,
-        "replace": S.E64_BUS_ACTIONS["replace"],
+        "replace": M.E64_BUS_ACTIONS["replace"],
     }
     return texts.get(task, task)
 
@@ -530,9 +531,9 @@ class DaliCommissioningPanel:
         if channels > 1:
             imgui.begin_disabled(bool(busy))
             changed, new_channel = combo(
-                S.DALI_CHANNEL,
+                M.DALI_CHANNEL,
                 channel,
-                [S.DALI_CHANNEL_N.format(n=i + 1) for i in range(channels)],
+                [M.DALI_CHANNEL_N.format(n=i + 1) for i in range(channels)],
             )
             imgui.end_disabled()
             if changed and new_channel != channel:
@@ -540,12 +541,12 @@ class DaliCommissioningPanel:
                 return  # re-render next frame with the newly selected channel's state
 
         imgui.begin_disabled(bool(busy))
-        if imgui.button(S.DALI_SCAN):
+        if imgui.button(M.DALI_SCAN):
             self._start(
-                device, "scan", S.DALI_SCAN, lambda c: c.scan(), store_scan=True
+                device, "scan", M.DALI_SCAN, lambda c: c.scan(), store_scan=True
             )
         imgui.same_line()
-        if imgui.button(S.DALI_READ_TEMPLATES):
+        if imgui.button(M.DALI_READ_TEMPLATES):
             self._start_read_templates(device, channel, state)
         if not read_only:
             self._render_bus_actions(device, state)
@@ -594,7 +595,7 @@ class DaliCommissioningPanel:
             imgui.pop_style_color()
         warnings: list[str] = []
         if outdated:
-            warnings.append(S.DALI_SCAN_OUTDATED)
+            warnings.append(M.DALI_SCAN_OUTDATED)
         if state.lost_edits:
             names = _group_items()
             warnings.append(
@@ -633,7 +634,7 @@ class DaliCommissioningPanel:
             state.templates_read_at = time.strftime("%H:%M:%S")
 
         self._start(
-            device, "read-templates", S.DALI_READ_TEMPLATES, op, complete=complete
+            device, "read-templates", M.DALI_READ_TEMPLATES, op, complete=complete
         )
 
     def _render_templates(
@@ -649,7 +650,7 @@ class DaliCommissioningPanel:
         elif not readback.compared:
             imgui.text_disabled(S.DALI_TEMPLATES_NOT_COMPARED)
         if not readback.templates:
-            imgui.text_disabled(S.E64_NO_ENTRIES)
+            imgui.text_disabled(M.E64_NO_ENTRIES)
         for entry in readback.templates:
             index = entry.gateway.index
             title = S.DALI_TEMPLATE_NUMBER.format(number=index + 1)
@@ -682,14 +683,14 @@ class DaliCommissioningPanel:
         if not entry.commands:
             return
         columns = [
-            S.E64_TIME,
+            M.E64_TIME,
             S.E64_FUNCTION,
             S.E64_VALUE,
             S.E64_FADE_TIME,
             S.DALI_COL_WEEKDAYS,
         ]
         if entry.project is not None:
-            columns.append(S.E64_STATUS)
+            columns.append(M.E64_STATUS)
         flags = (
             imgui.TableFlags_.borders
             | imgui.TableFlags_.row_bg
@@ -730,20 +731,20 @@ class DaliCommissioningPanel:
     def _render_bus_actions(self, device: Device, state: _DeviceUi) -> None:
         """The buttons beside the scan, which switch or change the DALI bus."""
         imgui.same_line()
-        if imgui.button(S.DALI_ALL_ON):
-            self._start(device, "broadcast", S.DALI_ALL_ON, lambda c: c.broadcast(True))
+        if imgui.button(M.DALI_ALL_ON):
+            self._start(device, "broadcast", M.DALI_ALL_ON, lambda c: c.broadcast(True))
         imgui.same_line()
-        if imgui.button(S.DALI_ALL_OFF):
+        if imgui.button(M.DALI_ALL_OFF):
             self._start(
-                device, "broadcast", S.DALI_ALL_OFF, lambda c: c.broadcast(False)
+                device, "broadcast", M.DALI_ALL_OFF, lambda c: c.broadcast(False)
             )
         imgui.same_line()
-        if imgui.button(S.DALI_NEW_INSTALLATION):
+        if imgui.button(M.DALI_NEW_INSTALLATION):
             state.pending = "new"
         imgui.same_line()
-        if imgui.button(S.DALI_POST_INSTALLATION):
+        if imgui.button(M.DALI_POST_INSTALLATION):
             state.pending = "post"
-        if self._project is not None and imgui.button(S.E64_BUS_ACTIONS["replace"]):
+        if self._project is not None and imgui.button(M.E64_BUS_ACTIONS["replace"]):
             state.pending = "replace"
 
     def _install_progress(self, key: tuple[int, str]) -> Callable[[object], None]:
@@ -819,7 +820,7 @@ class DaliCommissioningPanel:
             self._start(
                 device,
                 "replace",
-                S.E64_BUS_ACTIONS["replace"],
+                M.E64_BUS_ACTIONS["replace"],
                 GuardedDaliOperation(
                     project, device, plan.expected, generation, execute, channel
                 ),
@@ -835,7 +836,7 @@ class DaliCommissioningPanel:
             self._start(
                 device,
                 "new-install",
-                S.DALI_NEW_INSTALLATION,
+                M.DALI_NEW_INSTALLATION,
                 lambda c: c.new_installation(on_progress=progress),
                 store_scan=True,
             )
@@ -843,7 +844,7 @@ class DaliCommissioningPanel:
             self._start(
                 device,
                 "post-install",
-                S.DALI_POST_INSTALLATION,
+                M.DALI_POST_INSTALLATION,
                 lambda c: c.post_installation(on_progress=progress),
                 store_scan=True,
             )
@@ -859,7 +860,7 @@ class DaliCommissioningPanel:
         self._start(
             device,
             "program-groups",
-            S.DALI_PROGRAM_GROUPS,
+            M.DALI_PROGRAM_GROUPS,
             lambda c: c.commission(assignments),
             assignments=assignments,
         )
@@ -875,7 +876,7 @@ class DaliCommissioningPanel:
         self._start(
             device,
             "program-scenes",
-            S.DALI_PROGRAM_SCENES,
+            M.DALI_PROGRAM_SCENES,
             lambda c: c.write_scenes(scenes, levels_only=True),
             scenes=scenes,
         )
@@ -912,7 +913,7 @@ class DaliCommissioningPanel:
             return
         imgui.table_setup_column("#", imgui.TableColumnFlags_.width_fixed, px(40.0))
         for col in (
-            S.DALI_COL_GROUP,
+            M.DALI_COL_GROUP,
             S.DALI_COL_TYPE,
             S.DALI_COL_LONG_ADDRESS,
             S.DALI_COL_ALARM,
@@ -945,19 +946,19 @@ class DaliCommissioningPanel:
                 continue
             imgui.table_next_column()
             imgui.begin_disabled(busy)
-            if imgui.button(f"{S.DALI_BLINK}##blink{ecg.slot}"):
+            if imgui.button(f"{M.DALI_BLINK}##blink{ecg.slot}"):
                 self._start(
                     device,
                     "blink",
-                    S.DALI_BLINK,
+                    M.DALI_BLINK,
                     _blink(ecg.slot, True),
                 )
             imgui.same_line()
-            if imgui.button(f"{S.DALI_STOP}##stop{ecg.slot}"):
+            if imgui.button(f"{M.DALI_STOP}##stop{ecg.slot}"):
                 self._start(
                     device,
                     "blink-stop",
-                    S.DALI_STOP,
+                    M.DALI_STOP,
                     _blink(ecg.slot, False),
                 )
             imgui.end_disabled()
@@ -967,7 +968,7 @@ class DaliCommissioningPanel:
 
         changed = any(ecg.slot in state.group_edits for ecg in present)
         imgui.begin_disabled(blocked or not changed)
-        if imgui.button(S.DALI_PROGRAM_GROUPS):
+        if imgui.button(M.DALI_PROGRAM_GROUPS):
             state.pending = "groups"
         imgui.end_disabled()
 
@@ -976,7 +977,7 @@ class DaliCommissioningPanel:
     ) -> None:
         groups_in_use = _groups_in_use(scan, state.group_edits)
         imgui.separator()
-        imgui.text(S.DALI_SCENES)
+        imgui.text(M.DALI_SCENES)
         hidden = {
             group
             for levels in state.scene_edits.values()
@@ -1029,7 +1030,7 @@ class DaliCommissioningPanel:
 
         planned = _scenes_from(state.scene_edits, groups_in_use)
         imgui.begin_disabled(blocked or not planned)
-        if imgui.button(S.DALI_PROGRAM_SCENES):
+        if imgui.button(M.DALI_PROGRAM_SCENES):
             state.pending = "scenes"
         imgui.end_disabled()
 
@@ -1037,13 +1038,13 @@ class DaliCommissioningPanel:
 def _function_text(function: str) -> str:
     """A template command's function as Plugin Config names it."""
     texts = {
-        "CallScene": S.E64_CALL_SCENE,
+        "CallScene": M.E64_CALL_SCENE,
         "CallEffect": S.E64_CALL_EFFECT,
-        "SetValue": S.E64_BRIGHTNESS,
+        "SetValue": M.E64_BRIGHTNESS,
         "SetMinValue": S.E64_MIN_BRIGHTNESS,
         "SetMaxValue": S.E64_MAX_BRIGHTNESS,
         "SetMaxOnValue": S.E64_SWITCH_ON_LIMIT,
-        "ColourTemp": S.E64_COLOR_TEMPERATURE,
+        "ColourTemp": M.E64_COLOR_TEMPERATURE,
     }
     return texts.get(function, function.removeprefix("Colour"))
 
@@ -1056,7 +1057,7 @@ def _value_text(text: CommandText) -> str:
         return f"{text.value} K"
     if text.function in ("CallScene", "CallEffect"):
         number, _, action = text.value.partition(" ")
-        words = {"start": S.E64_START, "stop": S.DALI_STOP}
+        words = {"start": S.E64_START, "stop": M.DALI_STOP}
         return f"{int(number) + 1} {words.get(action, '')}".rstrip()
     return text.value
 
@@ -1088,7 +1089,7 @@ def _template_settings(
         ),
         *(
             named(
-                f"{S.E64_ECG} {ecg + 1}" + (f" #{slots[ecg]}" if ecg in slots else ""),
+                f"{M.E64_ECG} {ecg + 1}" + (f" #{slots[ecg]}" if ecg in slots else ""),
                 readback.ecg_names.get(ecg),
             )
             for ecg in sorted(template.ecgs)

@@ -41,6 +41,7 @@ _UI_MODULES = {
     "editor_gui.plugins.connection.configured_ui",
     "editor_gui.plugins.monitor.statistics_view",
     "editor_gui.plugins.monitor.table",
+    "editor_gui.plugins.project.strings",
 }
 
 
@@ -220,6 +221,14 @@ master = MasterData(None)
 save_settings("monitor", {"persist": True})
 runtime = build_runtime(Path("catalog.xknxcatalog"), RuntimeHooks(), master=master)
 try:
+    ctx = runtime.mcp._context()
+    assert ctx.live_connection is runtime.connection_session.controller
+    assert ctx.api is runtime.api and ctx.run_on_ui == runtime.executor.run
+    assert ctx.monitor is runtime.monitor and ctx.keyring is runtime.keyring
+    assert ctx.backups is runtime.backups and ctx.recover is runtime.recover
+    assert ctx.home_assistant is runtime.home_assistant
+    runtime.mcp_settings.set_discovery("search")
+    assert ctx.tool_discovery() == "search"
     assert runtime.connection.master is master
     assert runtime.connection.load_master is None
     assert runtime.api.operations is runtime.operations

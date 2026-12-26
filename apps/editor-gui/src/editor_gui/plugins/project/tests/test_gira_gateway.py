@@ -888,7 +888,7 @@ def test_scene_readback_shows_colour_only_for_tunable_white(
             imgui.end_frame()
     finally:
         imgui.destroy_context(ctx)
-    colour = ui.S.E64_KEEP_COLOR if kelvin == RETAIN_COLOUR else f"{kelvin} K"
+    colour = ui.M.E64_KEEP_COLOR if kelvin == RETAIN_COLOUR else f"{kelvin} K"
     expected = "1: 80" + (f", {colour}" if profile.tunable_white else "")
     assert [text for text in texts if text.startswith("1: 80")] == [expected] * 2
 
@@ -997,6 +997,7 @@ def test_r3_xml_roundtrip_preserves_emergency_scenes_effects_and_links(project) 
 def test_r3_panel_hides_unavailable_controls(project, monkeypatch) -> None:
     from imgui_bundle import imgui
 
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import gira_gateway as ui
 
@@ -1026,7 +1027,7 @@ def test_r3_panel_hides_unavailable_controls(project, monkeypatch) -> None:
             imgui.end()
             imgui.end_frame()
         assert not panel._state(device).error
-        assert not any(S.E64_COLOR_TEMPERATURE in label for label in labels)
+        assert not any(M.E64_COLOR_TEMPERATURE in label for label in labels)
         assert S.GIRA_GATEWAY_SAVE_COLOUR not in labels
     finally:
         imgui.destroy_context(ctx)
@@ -1429,7 +1430,7 @@ def test_report_includes_empty_effect_steps_and_scene_calls(
     project: ProjectService,
 ) -> None:
     from editor_gui.gira_gateway import export_report
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
     from xknxeditor.dali.gira_gateway_model import (
         GiraGatewayEffectStep,
         GiraGatewayEffectValue,
@@ -1461,7 +1462,7 @@ def test_report_includes_empty_effect_steps_and_scene_calls(
     assert "04:35.6" in report and "2, 13" in report
     assert "Field 601011</td><td>7" in report
     assert "Field 21716</td><td>3" in report
-    assert S.E64_KEEP_COLOR in report and "900 K" not in report
+    assert M.E64_KEEP_COLOR in report and "900 K" not in report
     overview = export_report(project, device, overview=True)
     assert "04:35.6" not in overview
 

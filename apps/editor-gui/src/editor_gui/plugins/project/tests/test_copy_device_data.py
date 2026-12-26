@@ -15,6 +15,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
@@ -204,7 +205,7 @@ def test_a_copy_that_finds_no_fixed_address_says_so(
     assert "IPAddress" not in config
     assert (config["Assign"], config.get("SubnetMask")) == ("Fixed", mask)
     label = f"{proj.find_device_by_node_id(source).individual_address} Router"
-    assert lost == [(label, S.CONFIGURE_IP_ADDRESS)]
+    assert lost == [(label, M.CONFIGURE_IP_ADDRESS)]
 
 
 def test_a_fixed_address_that_is_missing_is_nothing_to_tell(
@@ -238,7 +239,7 @@ def test_the_ip_settings_of_a_device_that_shows_none_are_named(
     _set(proj, source, ip_config={"Assign": "Fixed", "IPAddress": "10.0.0.7"})
     (new,) = _duplicate(proj, source, lost, 1)
     assert _row(proj, new).ip_config is None
-    assert [what for _, what in lost] == [S.CONFIGURE_IP_CONFIG]
+    assert [what for _, what in lost] == [M.CONFIGURE_IP_CONFIG]
 
 
 @every_copy
@@ -328,7 +329,7 @@ def test_texts_without_room_for_the_additional_addresses_are_named(
     lost: Lost = []
     (new,) = _duplicate(proj, source, lost, 1)
     assert _texts(proj, new) == []
-    assert [what for _, what in lost] == [S.CONFIGURE_ADDITIONAL_ADDRESSES]
+    assert [what for _, what in lost] == [M.CONFIGURE_ADDITIONAL_ADDRESSES]
 
 
 @every_copy
@@ -338,7 +339,7 @@ def test_tunnel_settings_are_named_and_passwords_stay_with_the_source(
     source = _device(proj)
     interface = '<BusInterface RefId="BI-1" Password="secret" PasswordHash="abc"{} />'
     lost: Lost = []
-    for text, named in (("", []), (' Name="Laptop"', [S.TOOLS_REPLACE_TUNNELS])):
+    for text, named in (("", []), (' Name="Laptop"', [M.TOOLS_REPLACE_TUNNELS])):
         raw = f"<BusInterfaces>{interface.format(text)}</BusInterfaces>"
         _set(proj, source, extra_subtrees={"BusInterfaces": raw})
         (new,) = copy(proj, source, lost, 1)

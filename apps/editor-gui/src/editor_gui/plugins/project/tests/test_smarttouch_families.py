@@ -8,6 +8,7 @@ from functools import cache
 
 import pytest
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_smarttouch import (
@@ -69,7 +70,7 @@ def test_roomtouch_mounting_position(panel) -> None:
     read = proj.smarttouch(node_id)
     assert read["family"] == "roomtouch_vertical" and read["vertical"]
     assert read["has_main_homepage"] and proj.cursor == cursor + 1
-    assert latest_label(proj).endswith(S.SMARTTOUCH_CHANGE_MOUNTING)
+    assert latest_label(proj).endswith(M.SMARTTOUCH_CHANGE_MOUNTING)
     proj.smarttouch_add_page(node_id)
     proj.smarttouch_add_control(node_id, 1100, 1, 5)
     (_, page) = proj.smarttouch(node_id)["homepages"]

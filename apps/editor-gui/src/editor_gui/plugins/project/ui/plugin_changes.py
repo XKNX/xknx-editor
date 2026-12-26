@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import structlog
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 
@@ -56,7 +57,7 @@ class LinksQuestion:
         links = [f"{link.group_object}: {link.group_address}" for link in refused.links]
         if (more := len(links) - _LINKS_SHOWN) > 0:
             links = links[:_LINKS_SHOWN]
-            links.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+            links.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         self._pending[node_id] = _Pending(stamp, links, call)
 
     def drop(self, node_id: int) -> None:

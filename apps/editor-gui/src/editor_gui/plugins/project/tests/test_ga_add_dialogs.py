@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import add_dialog, group_addresses
@@ -90,10 +91,10 @@ def test_main_groups_middle_groups_and_addresses_are_added(
     clicks.button = S.BTN_OK
     _frames(panel)
     added = {k: v for k, v in _main(project).items() if k not in before}
-    assert added == {"5": S.GA_DEFAULT_MAIN_GROUP, "6": S.GA_DEFAULT_MAIN_GROUP}
+    assert added == {"5": M.GA_DEFAULT_MAIN_GROUP, "6": M.GA_DEFAULT_MAIN_GROUP}
     assert project.history()[0].display_text == (
-        S.HISTORY_EV_ADDED_MAIN_GROUPS(2).format(
-            count=2, target=S.PANEL_GROUP_ADDRESSES
+        M.HISTORY_EV_ADDED_MAIN_GROUPS(2).format(
+            count=2, target=M.PANEL_GROUP_ADDRESSES
         )
     )
     main = next(n for n in project.get_group_range_tree() if n.address == "5")
@@ -109,7 +110,7 @@ def test_main_groups_middle_groups_and_addresses_are_added(
     (middle,) = main.children
     assert (middle.address, middle.name) == ("5/0", "Lights")
     # Group addresses in it, from the address 10 within the group on.
-    clicks.open.add(f"5  {S.GA_DEFAULT_MAIN_GROUP}##gr{main.id}")
+    clicks.open.add(f"5  {M.GA_DEFAULT_MAIN_GROUP}##gr{main.id}")
     _frames(panel)
     clicks.context = f"##gr_ctx_{middle.id}"
     clicks.items.add(S.GA_ADD_GROUP_ADDRESSES)
@@ -123,7 +124,7 @@ def test_main_groups_middle_groups_and_addresses_are_added(
     main = next(n for n in project.get_group_range_tree() if n.address == "5")
     gas = main.children[0].group_addresses
     assert sorted(ga.address & 0xFF for ga in gas) == [10, 11, 12]
-    assert {ga.name for ga in gas} == {S.GA_DEFAULT_GROUP_ADDRESS}
+    assert {ga.name for ga in gas} == {M.GA_DEFAULT_GROUP_ADDRESS}
     assert project.undo()
     main = next(n for n in project.get_group_range_tree() if n.address == "5")
     assert main.children[0].group_addresses == []
@@ -175,8 +176,8 @@ def test_free_style_ranges_and_their_addresses_are_added(
             if (n.range_start, n.range_end) not in before
         ]
         assert [(n.range_start, n.range_end, n.name) for n in added] == [
-            (5000, 5099, S.GA_DEFAULT_GROUP_RANGE),
-            (5100, 5199, S.GA_DEFAULT_GROUP_RANGE),
+            (5000, 5099, M.GA_DEFAULT_GROUP_RANGE),
+            (5100, 5199, M.GA_DEFAULT_GROUP_RANGE),
         ]
         # Group addresses in the first one: "Start with" is the address itself.
         clicks.context = f"##gr_ctx_{added[0].id}"
@@ -227,8 +228,8 @@ def test_group_addresses_are_added_from_the_panel_into_the_chosen_group(
     _frames(panel)
     assert len(_group(project, "1/3").group_addresses) == 3
     assert project.history()[0].display_text == (
-        S.HISTORY_EV_ADDED_GROUP_ADDRESSES(2).format(
-            count=2, target=S.PANEL_GROUP_ADDRESSES
+        M.HISTORY_EV_ADDED_GROUP_ADDRESSES(2).format(
+            count=2, target=M.PANEL_GROUP_ADDRESSES
         )
     )
     # The same from the menu of the empty space, into another group.
@@ -240,7 +241,7 @@ def test_group_addresses_are_added_from_the_panel_into_the_chosen_group(
     clicks.button = S.BTN_OK
     _frames(panel)
     names = {ga.name for ga in _group(project, "1/2").group_addresses}
-    assert names == {"Light", S.GA_DEFAULT_GROUP_ADDRESS}
+    assert names == {"Light", M.GA_DEFAULT_GROUP_ADDRESS}
     assert notes == []
 
 

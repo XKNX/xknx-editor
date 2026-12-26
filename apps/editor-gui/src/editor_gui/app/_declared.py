@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
     from editor_gui.plugins.keyring import KeyringPlugin
     from editor_gui.plugins.logger import LogService
-    from editor_gui.plugins.mcp import McpServerPlugin
+    from editor_gui.plugins.mcp.settings import McpSettings
     from editor_gui.plugins.monitor import MonitorPlugin
     from editor_gui.plugins.project import ProjectPlugin, ProjectService
     from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -163,12 +163,8 @@ class Declared:
         _master_info: MasterDataInfo | None
         _runtime: Runtime
         _frame_work: FrameWork
-        _mcp_discovery: str
+        _mcp_config: McpSettings
         _mcp_error: str | None
-        _mcp_host: str
-        _mcp_plugin: McpServerPlugin
-        _mcp_port: str
-        _mcp_token: str
         _menu_widths: dict[str, float]
         _mirror_notice: str | None
         _monitor_plugin: MonitorPlugin
@@ -457,7 +453,6 @@ class Declared:
         def _run_short(self, text: str, fn: Callable[[], None]) -> None: ...
         def _save_as(self) -> None: ...
         def _save_layout_state(self) -> None: ...
-        def _save_mcp_settings(self, running: bool | None) -> None: ...
         def _set_context_help(self, shown: bool) -> None: ...
         def _set_export_method(self, method: str) -> None: ...
         def _set_export_schema(self, code: str) -> None: ...
