@@ -89,7 +89,8 @@ Either way, include `Knx.Ets.XmlSigning.dll` with its sibling assemblies so depe
 ### Behind a reverse proxy
 
 If a proxy in front authenticates users and forwards to the container, run it with trusted-proxy
-instead of a password, and restrict answering to the proxy's address:
+instead of a password, and restrict answering to the proxy's address. Without `XKNX_WEB_PROXY_IP`,
+anyone who reaches the port directly uses the editor without signing in:
 
 ```bash
 docker run -d --name xknx-editor \

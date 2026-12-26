@@ -337,6 +337,9 @@ proxy that signs users in itself; for HTTPS pass a certificate or terminate TLS 
 XKNX_WEB_PASSWORD='choose a password' ./XKNX-Editor-x86_64.AppImage --web=0.0.0.0:8080
 ```
 
+With `--web-trust-proxy`, also name the proxy with `--web-proxy-ip`, or anyone who reaches the port
+directly gets in without signing in.
+
 | Option | Meaning |
 |---|---|
 | `--web[=[host:]port]` | Serve the browser UI (default `127.0.0.1:8080`; a port given must be free) |

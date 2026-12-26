@@ -280,6 +280,24 @@ def _port_in_use(options: WebOptions) -> None:
     raise SystemExit(2)
 
 
+def tell_open_proxy(options: WebOptions, password: str | None) -> None:
+    """Tell that the sign-in of the proxy in front does not cover those who reach the editor
+    without it: in the network, trusting a proxy but not saying which one."""
+    if (
+        options.local
+        or not options.trust_proxy
+        or options.proxy_ips
+        or password is not None
+    ):
+        return
+    text = (
+        f"{options.host} is reachable from the network without the proxy in front: anyone "
+        "reaching it directly can use the editor. Answer only the proxy: --web-proxy-ip=IP."
+    )
+    print(f"XKNX Editor web UI: {text}", file=sys.stderr, flush=True)
+    logger.warning("web UI: %s", text)
+
+
 def windowless(runner_params: hello_imgui.RunnerParams) -> None:
     """Run without a window or a renderer (the browser draws), and with the input as the browser
     sends it."""
@@ -334,6 +352,7 @@ def enable_web_mode(
 
     password = sign_in_password(options)
     files = Path(options.files) if options.files else config_dir() / "files"
+    tell_open_proxy(options, password)
     hub = WebHub(
         files,
         password=password,

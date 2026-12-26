@@ -862,6 +862,21 @@ def test_only_this_computer_checks_the_name() -> None:
     assert not web.WebOptions(host="0.0.0.0").local_only(None)
 
 
+def test_a_trusted_proxy_that_is_not_named_is_told(
+    capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    web.tell_open_proxy(web.WebOptions(host="0.0.0.0", trust_proxy=True), None)
+    assert "--web-proxy-ip" in capsys.readouterr().err
+    assert "--web-proxy-ip" in caplog.text
+    # Nobody gets past the proxy, or there is a sign-in.
+    named = web.WebOptions(host="0.0.0.0", trust_proxy=True, proxy_ips=("192.0.2.1",))
+    web.tell_open_proxy(named, None)
+    web.tell_open_proxy(web.WebOptions(trust_proxy=True), None)
+    web.tell_open_proxy(web.WebOptions(host="0.0.0.0", trust_proxy=True), _PASSWORD)
+    web.tell_open_proxy(web.WebOptions(host="0.0.0.0"), None)
+    assert capsys.readouterr().err == ""
+
+
 def test_apply_input(context: imgui.IO) -> None:
     io = context
     for event in (
