@@ -6591,3 +6591,11 @@ msgstr "{name} staða"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} rás"
+msgstr[1] "{count} rásir"
+
+msgid "Changed: {changed}"
+msgstr "Breytt: {changed}"

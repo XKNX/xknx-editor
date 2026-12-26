@@ -6565,3 +6565,11 @@ msgstr "{name} tila"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanava"
+msgstr[1] "{count} kanavaa"
+
+msgid "Changed: {changed}"
+msgstr "Muutettu: {changed}"

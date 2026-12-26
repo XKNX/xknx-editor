@@ -6674,3 +6674,12 @@ msgstr "{name} stare"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} canal"
+msgstr[1] "{count} canale"
+msgstr[2] "{count} de canale"
+
+msgid "Changed: {changed}"
+msgstr "Modificat: {changed}"

@@ -6479,3 +6479,10 @@ msgstr "{name} 状態"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} チャンネル"
+
+msgid "Changed: {changed}"
+msgstr "変更：{changed}"

@@ -1885,14 +1885,55 @@ class ProjectMessages:
                 ).format(count=applied)
             )
         if left_out:
-            lines.append(
-                _.plural(
-                    "Not changed in {count} channel: {channels}",
-                    "Not changed in {count} channels: {channels}",
-                    len(left_out),
-                ).format(count=len(left_out), channels=", ".join(left_out))
-            )
+            lines.append(self._channels_left_out(left_out, left_out))
         return "\n".join(lines) or _("No matching parameter found in other channels")
+
+    def DRAG_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device",
+            "{count} devices",
+            count,
+        )
+
+    @staticmethod
+    def _channels_left_out(left_out: list[str], shown: list[str]) -> str:
+        return _.plural(
+            "Not changed in {count} channel: {channels}",
+            "Not changed in {count} channels: {channels}",
+            len(left_out),
+        ).format(count=len(left_out), channels=", ".join(shown))
+
+    def CHANNELS_OF_DEVICES_EDIT_RESULT(
+        self,
+        devices: int,
+        channels: int,
+        devices_left_out: list[str],
+        channels_left_out: list[str],
+    ) -> str:
+        """What an edit in all channels of all identical devices did: in how many devices and
+        channels the value was set (no channels: the parameter belongs to none), and the names of
+        the devices and channels that keep theirs (the first of a long list)."""
+        lines: list[str] = []
+        if devices:
+            parts = [self.DRAG_DEVICES(devices).format(count=devices)]
+            if channels:
+                parts.append(
+                    _.plural("{count} channel", "{count} channels", channels).format(
+                        count=channels
+                    )
+                )
+            lines.append(_("Changed: {changed}").format(changed=", ".join(parts)))
+            if not channels:
+                lines.append(_("No matching parameter found in other channels"))
+        if devices_left_out:
+            lines.append(self.DEVICES_LEFT_OUT(devices_left_out))
+        if channels_left_out:
+            lines.append(
+                self._channels_left_out(channels_left_out, channels_left_out[:10])
+            )
+            if (more := len(channels_left_out) - 10) > 0:
+                lines.append(self.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        return "\n".join(lines)
 
     def DEVICES_LEFT_OUT(self, devices: list[str]) -> str:
         """The devices that did not take the value of an edit of several devices (the first of

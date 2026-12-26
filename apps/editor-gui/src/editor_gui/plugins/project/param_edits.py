@@ -1,5 +1,6 @@
 """Parameter changes and plug-in collection edits shared by the project window and MCP."""
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from editor_gui.device import device_label
@@ -419,6 +420,47 @@ class ParamEdits(BulkEdits):
         )
         text = S.CHANNEL_EDIT_RESULT(len(edit.applied), edit.left_out)
         if edit.left_out:
+            self._api.tell_refused(text)
+        elif self._api.notify is not None:
+            self._api.notify(text)
+
+    def _handle_param_change_everywhere(
+        self, device: "Device", param_id: str, new_value: str
+    ) -> None:
+        """A parameter edit with both "Apply Changes to All Identical Devices" and "Apply Changes
+        to All Channels" on (one undo step)."""
+        project = self._api.project
+        with project.collect_removed_links() as removed:
+            edit = project.set_param_in_channels_on_matching(
+                device, param_id, new_value
+            )
+        if edit is None:
+            return
+        self._tell_removed_links(removed)
+
+        def labels(node_ids: Iterable[int]) -> dict[int, str]:
+            found = {n: project.find_device_by_node_id(n) for n in node_ids}
+            return {n: device_label(d) for n, d in found.items() if d is not None}
+
+        names = labels(edit.changed)
+        channels = [
+            f"{names.get(node_id, '')}: {channel}"
+            for node_id, changed in edit.changed.items()
+            for channel in changed.left_out
+        ]
+        devices = list(labels(edit.left_out).values())
+        self._api.log.info(
+            "parameter changed in all channels of identical devices",
+            plugin="project",
+            param=param_id,
+            devices=len(edit.changed),
+            channels=edit.channels,
+            left_out=", ".join([*devices, *channels]),
+        )
+        text = S.CHANNELS_OF_DEVICES_EDIT_RESULT(
+            len(edit.changed), edit.channels, devices, channels
+        )
+        if devices or channels:
             self._api.tell_refused(text)
         elif self._api.notify is not None:
             self._api.notify(text)

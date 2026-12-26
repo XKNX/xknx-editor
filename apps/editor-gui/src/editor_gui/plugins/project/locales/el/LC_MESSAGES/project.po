@@ -6568,3 +6568,11 @@ msgstr "{name} κατάσταση"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} κανάλι"
+msgstr[1] "{count} κανάλια"
+
+msgid "Changed: {changed}"
+msgstr "Άλλαξαν: {changed}"

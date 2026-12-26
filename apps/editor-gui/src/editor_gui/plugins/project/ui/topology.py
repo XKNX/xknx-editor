@@ -1552,7 +1552,7 @@ class TopologyPanel:
         dragged = self._dragged_devices(device)
         text = device.display_name
         if len(dragged.ids) > 1:
-            text = S.DRAG_DEVICES(len(dragged.ids)).format(count=len(dragged.ids))
+            text = M.DRAG_DEVICES(len(dragged.ids)).format(count=len(dragged.ids))
         drag_source(dragged, text)
 
     def _dragged_devices(self, device: Device) -> Dragged:

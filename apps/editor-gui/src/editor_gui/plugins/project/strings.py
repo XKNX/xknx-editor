@@ -910,13 +910,6 @@ class ProjectStrings:
     def COMMENT_NOTHING_SELECTED(self) -> str:
         return _("Select an element in a tree to see its comment.")
 
-    def DRAG_DEVICES(self, count: int) -> str:
-        return _.plural(
-            "{count} device",
-            "{count} devices",
-            count,
-        )
-
     @property
     def PASTE_TITLE(self) -> str:
         return _("Paste Special")

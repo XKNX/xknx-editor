@@ -6593,3 +6593,11 @@ msgstr "{name} állapot"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} csatorna"
+msgstr[1] "{count} csatorna"
+
+msgid "Changed: {changed}"
+msgstr "Módosítva: {changed}"

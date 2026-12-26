@@ -6478,3 +6478,10 @@ msgstr "{name} 状态"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} 个通道"
+
+msgid "Changed: {changed}"
+msgstr "已更改：{changed}"
