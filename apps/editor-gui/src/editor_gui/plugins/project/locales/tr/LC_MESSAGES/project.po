@@ -286,6 +286,9 @@ msgstr "Eklenti verisi {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Bulunan DALI cihazları ve atamaları"
 
+msgid "Line and individual address"
+msgstr "Linye ve bireysel adres"
+
 msgid "Not copied: {items}"
 msgstr "Kopyalanmadı: {items}"
 
@@ -1041,6 +1044,9 @@ msgstr "Kanal Adları ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Uygulama programı güncellenemedi"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Güncelleme aşağıda listelenenleri kaldırdı. Geri al onları geri getirir."
 
 msgid "Copied"
 msgstr "Kopyalandı"
@@ -6440,6 +6446,9 @@ msgstr "Yeni Adresler için Grup"
 msgid "Name of the State Address"
 msgstr "Durum Adresinin Adı"
 
+msgid "Group for the New State Address"
+msgstr "Yeni Durum Adresi için Grup"
+
 msgid "Filter group objects…"
 msgstr "Grup nesnelerini filtrele…"
 
@@ -6562,3 +6571,11 @@ msgstr "{name} durum"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanal"
+msgstr[1] "{count} kanal"
+
+msgid "Changed: {changed}"
+msgstr "Değiştirildi: {changed}"

@@ -18,6 +18,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui.device_info import serial_text
 from editor_gui.local_time import recent_text
 from editor_gui.plugins.project.device_info_view import Toned
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operation_text import (
     bus_operation_text,
     operation_text,
@@ -298,7 +299,7 @@ def _render_serial_number_question(item: QueueItem) -> None:
     if item.serial_number_owner is not None:
         imgui.push_style_color(imgui.Col_.text, status_color("warning"))
         imgui.text_wrapped(
-            S.SERIAL_NUMBER_ALREADY_USED.format(device=item.serial_number_owner)
+            M.SERIAL_NUMBER_ALREADY_USED.format(device=item.serial_number_owner)
         )
         imgui.pop_style_color()
     imgui.text_wrapped(
@@ -318,7 +319,7 @@ def _in_doubt(item: QueueItem) -> bool:
 
 def _message_color(item: QueueItem) -> imgui.ImVec4:
     # A cancel without a hint, in the language it was ended in.
-    if item.message == S.OPERATION_CANCELED_BY_USER:
+    if item.message == M.OPERATION_CANCELED_BY_USER:
         return imgui.get_style_color_vec4(imgui.Col_.text)
     return status_color("warning" if _in_doubt(item) else "error")
 
@@ -432,7 +433,7 @@ def operation_status(queue: ProgramQueue, connection: ConnectionService) -> str:
     waiting = queue.next_waiting
     if waiting is not None:
         target = f"{waiting.origin or ''} {waiting.address or waiting.name}".strip()
-        hint = f"{S.OPERATION_WAITING} ({queue.waiting_count}) {target}"
+        hint = f"{M.OPERATION_WAITING} ({queue.waiting_count}) {target}"
         return f"{text} | {hint}" if text else hint
     return text
 

@@ -4,13 +4,14 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.gira_gateway import configuration
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.gira_gateway_ui_helpers import render
 from editor_gui.plugins.project.tests.gira_gateway_ui_helpers import window as window
 from editor_gui.plugins.project.tests.test_gira_gateway import project as project
 from editor_gui.plugins.project.tests.test_gira_gateway import synthetic_application
 from editor_gui.plugins.project.ui import gira_gateway as ui
-from editor_gui.plugins.project.ui.gira_gateway import S
 from xknxeditor.dali.gira_gateway_model import (
     GiraGatewayEffectStep,
     GiraGatewayEffectValue,
@@ -44,9 +45,9 @@ def test_live_levels_do_not_overwrite_scene_inputs(
     )
 
     def slider(label: str, value: int, low: int, high: int) -> tuple[bool, int]:
-        if label == S.E64_BRIGHTNESS:
+        if label == M.E64_BRIGHTNESS:
             return True, 78 if section == editor else 140
-        if label == S.E64_COLOR_TEMPERATURE:
+        if label == M.E64_COLOR_TEMPERATURE:
             return True, 3100 if section == editor else 4200
         return False, value
 

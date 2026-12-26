@@ -9,6 +9,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.element_status import usage_label
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.project_diff import (
     DetailRow,
     DiffEntry,
@@ -331,15 +332,15 @@ def test_every_section_is_shown_with_what_differs_in_it(
     assert shown == [
         f"House  {fields['style']} '{S.GA_STYLE_THREE_LEVEL}' -> '{S.GA_STYLE_FREE}'",
         "1/2  Lights",
-        f"{S.SPACES_TYPE_ROOM} House > Hall  {fields['type']} '{S.SPACES_TYPE_ROOM}' -> "
-        f"'{S.SPACES_TYPE_FLOOR}', {fields['usage']} '{usage_label('SU-4')}' -> ''",
-        f"House > Lamp  {fields['type']} '{S.SPACES_FN_TYPE_SWITCH}' -> "
-        f"'{S.SPACES_FN_TYPE_DIM}'",
+        f"{M.SPACES_TYPE_ROOM} House > Hall  {fields['type']} '{M.SPACES_TYPE_ROOM}' -> "
+        f"'{M.SPACES_TYPE_FLOOR}', {fields['usage']} '{usage_label('SU-4')}' -> ''",
+        f"House > Lamp  {fields['type']} '{M.SPACES_FN_TYPE_SWITCH}' -> "
+        f"'{M.SPACES_FN_TYPE_DIM}'",
         "Light",
         "-",
         "1/1/1 (SwitchOnOff)",
         f"{S.TOOLS_DIFF_TOPOLOGY_TYPE['line']} 1.1  {fields['status']} "
-        f"'{S.STATUS_UNDEFINED}' -> '{S.STATUS_LOCKED}'",
+        f"'{M.STATUS_UNDEFINED}' -> '{M.STATUS_LOCKED}'",
         "Electrics",
         "Switch",
         "1.1.1",

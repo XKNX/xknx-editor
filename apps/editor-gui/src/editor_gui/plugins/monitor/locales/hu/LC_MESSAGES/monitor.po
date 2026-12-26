@@ -523,3 +523,54 @@ msgstr "Kattintson a szűrő eltávolításához"
 
 msgid "Remove Address Filters"
 msgstr "Címszűrők eltávolítása"
+
+msgid "Not valid"
+msgstr "Érvénytelen"
+
+msgid "Forced: {value}"
+msgstr "Kényszerítve: {value}"
+
+msgid "Not forced"
+msgstr "Nincs kényszerítve"
+
+msgid "Increase"
+msgstr "Növelés"
+
+msgid "Decrease"
+msgstr "Csökkentés"
+
+msgid "Up"
+msgstr "Fel"
+
+msgid "Down"
+msgstr "Le"
+
+msgid "Scene {number}"
+msgstr "Jelenet {number}"
+
+msgid "Learn scene {number}"
+msgstr "Jelenet betanítása: {number}"
+
+msgid "Fault"
+msgstr "Hiba"
+
+msgid "Monday"
+msgstr "Hétfő"
+
+msgid "Tuesday"
+msgstr "Kedd"
+
+msgid "Wednesday"
+msgstr "Szerda"
+
+msgid "Thursday"
+msgstr "Csütörtök"
+
+msgid "Friday"
+msgstr "Péntek"
+
+msgid "Saturday"
+msgstr "Szombat"
+
+msgid "Sunday"
+msgstr "Vasárnap"

@@ -42,12 +42,12 @@ from xknxeditor.dali.gira_test import (
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
+    from editor_gui.plugins.project.messages import ProjectMessages
     from editor_gui.plugins.project.service import ProjectService
-    from editor_gui.plugins.project.strings import ProjectStrings
 
 
-def _strings() -> ProjectStrings:
-    from editor_gui.plugins.project.strings import S
+def _strings() -> ProjectMessages:
+    from editor_gui.plugins.project.messages import S
 
     return S
 

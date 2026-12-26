@@ -520,3 +520,54 @@ msgstr "Poista tämä suodatin napsauttamalla"
 
 msgid "Remove Address Filters"
 msgstr "Poista osoitesuodattimet"
+
+msgid "Not valid"
+msgstr "Ei kelvollinen"
+
+msgid "Forced: {value}"
+msgstr "Pakko-ohjattu: {value}"
+
+msgid "Not forced"
+msgstr "Ei pakko-ohjattu"
+
+msgid "Increase"
+msgstr "Lisää"
+
+msgid "Decrease"
+msgstr "Vähennä"
+
+msgid "Up"
+msgstr "Ylös"
+
+msgid "Down"
+msgstr "Alas"
+
+msgid "Scene {number}"
+msgstr "Tilanne {number}"
+
+msgid "Learn scene {number}"
+msgstr "Opeta tilanne {number}"
+
+msgid "Fault"
+msgstr "Vika"
+
+msgid "Monday"
+msgstr "Maanantai"
+
+msgid "Tuesday"
+msgstr "Tiistai"
+
+msgid "Wednesday"
+msgstr "Keskiviikko"
+
+msgid "Thursday"
+msgstr "Torstai"
+
+msgid "Friday"
+msgstr "Perjantai"
+
+msgid "Saturday"
+msgstr "Lauantai"
+
+msgid "Sunday"
+msgstr "Sunnuntai"

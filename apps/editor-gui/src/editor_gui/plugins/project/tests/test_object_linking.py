@@ -3,8 +3,8 @@
 import pytest
 
 from editor_gui.device import ComObject
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 
 from .test_bulk_undo import _hold_io_lock, _plugin
 from .test_bulk_undo import proj as proj

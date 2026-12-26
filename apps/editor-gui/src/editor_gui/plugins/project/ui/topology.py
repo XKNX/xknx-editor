@@ -11,6 +11,7 @@ from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
 )
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -730,7 +731,7 @@ class TopologyPanel:
             self._render_unloaded_device_context_menu(device, device_path)
             if self._render_description(device) or not hovered:
                 return
-            imgui.set_tooltip(S.DEVICE_PRODUCT_DATA_MISSING)
+            imgui.set_tooltip(M.DEVICE_PRODUCT_DATA_MISSING)
             return
         tree_node(self._device_label(device), leaf(device))
         hovered = row_details_wanted()  # capture before the context menu below
@@ -1213,7 +1214,7 @@ class TopologyPanel:
         name = area.name
         if not name:
             medium = medium_name(main.medium_type) if main is not None else ""
-            text = S.BACKBONE_LINE_NAME if area.number == 0 else S.MAIN_LINE_NAME
+            text = M.BACKBONE_LINE_NAME if area.number == 0 else M.MAIN_LINE_NAME
             name = text.format(medium=medium).strip()
         return f"{area.number}.0 {name}"
 
@@ -1221,7 +1222,7 @@ class TopologyPanel:
     def _format_line_label(area: Area, line: Line) -> str:
         """A line as "1.1 Name"; one without a name is called after its medium ("1.1 TP
         line")."""
-        name = line.name or S.LINE_NAME.format(medium=medium_name(line.medium_type))
+        name = line.name or M.LINE_NAME.format(medium=medium_name(line.medium_type))
         return f"{area.number}.{line.number} {name}"
 
     @staticmethod
@@ -1235,13 +1236,13 @@ class TopologyPanel:
         name = area.name
         if not name:
             medium = medium_name(main.medium_type) if main is not None else ""
-            text = S.BACKBONE_LINE_NAME if area.number == 0 else S.MAIN_LINE_NAME
+            text = M.BACKBONE_LINE_NAME if area.number == 0 else M.MAIN_LINE_NAME
             name = text.format(medium=medium).strip()
         return name
 
     @staticmethod
     def _line_plain_name(line: Line) -> str:
-        return line.name or S.LINE_NAME.format(medium=medium_name(line.medium_type))
+        return line.name or M.LINE_NAME.format(medium=medium_name(line.medium_type))
 
     @staticmethod
     def _join_path(*parts: str) -> str:
@@ -1368,7 +1369,7 @@ class TopologyPanel:
         free = next((n for n in range(1, 16) if n not in used), 1)
         media = self._get_new_line_media(free, 0) or [MEDIUM_TP]
         choice = self._medium_choice(media, MEDIUM_TP)
-        target = S.PANEL_TOPOLOGY
+        target = M.PANEL_TOPOLOGY
         self._start(
             lambda request: self._add_areas(request, target),
             choice,
@@ -1377,7 +1378,7 @@ class TopologyPanel:
                 target,
                 lambda request: self._add_areas(request, target),
                 # An area without a name shows as its main line ("TP main line").
-                default_name=lambda row: S.MAIN_LINE_NAME.format(
+                default_name=lambda row: M.MAIN_LINE_NAME.format(
                     medium=medium_name(row.choice)
                 ),
                 choice=choice,
@@ -1399,10 +1400,10 @@ class TopologyPanel:
         def add(row: AddRow) -> str | None:
             number = pool.take()
             if number is None:
-                return S.ADD_LIMIT_REACHED
+                return M.ADD_LIMIT_REACHED
             return self._on_create_area(number, row.name.strip(), row.choice)
 
-        self._add_rows(request, S.HISTORY_EV_ADDED_AREAS, target, add)
+        self._add_rows(request, M.HISTORY_EV_ADDED_AREAS, target, add)
 
     def _start_add_lines(
         self, area: Area, lines: list[Line], main: Line | None
@@ -1426,7 +1427,7 @@ class TopologyPanel:
                 target,
                 lambda request: self._add_lines(request, area, target),
                 # One without a name shows after its medium ("TP line").
-                default_name=lambda row: S.LINE_NAME.format(
+                default_name=lambda row: M.LINE_NAME.format(
                     medium=medium_name(row.choice)
                 ),
                 choice=choice,
@@ -1440,7 +1441,7 @@ class TopologyPanel:
         with self._reading() as real:
             deleted = real and all(each.id != area.id for each in self._get_areas())
         if deleted:
-            self._notify(S.ELEMENT_DELETED)
+            self._notify(M.ELEMENT_DELETED)
             return
         pool = AddressPool(
             0,
@@ -1453,10 +1454,10 @@ class TopologyPanel:
         def add(row: AddRow) -> str | None:
             number = pool.take()
             if number is None:
-                return S.ADD_LIMIT_REACHED
+                return M.ADD_LIMIT_REACHED
             return self._on_create_line(area.id, number, row.name.strip(), row.choice)
 
-        self._add_rows(request, S.HISTORY_EV_ADDED_LINES, target, add)
+        self._add_rows(request, M.HISTORY_EV_ADDED_LINES, target, add)
 
     def _start_add_segments(self, area: Area, line: Line) -> None:
         media = list(sub_segment_media(line.medium_type))
@@ -1489,11 +1490,11 @@ class TopologyPanel:
         with self._reading() as real:
             deleted = real and line.id not in self._area_of_lines()
         if deleted:
-            self._notify(S.ELEMENT_DELETED)
+            self._notify(M.ELEMENT_DELETED)
             return
         self._add_rows(
             request,
-            S.HISTORY_EV_ADDED_SEGMENTS,
+            M.HISTORY_EV_ADDED_SEGMENTS,
             target,
             lambda row: self._on_add_segment(line, row.name.strip(), row.choice),
         )
@@ -1551,7 +1552,7 @@ class TopologyPanel:
         dragged = self._dragged_devices(device)
         text = device.display_name
         if len(dragged.ids) > 1:
-            text = S.DRAG_DEVICES(len(dragged.ids)).format(count=len(dragged.ids))
+            text = M.DRAG_DEVICES(len(dragged.ids)).format(count=len(dragged.ids))
         drag_source(dragged, text)
 
     def _dragged_devices(self, device: Device) -> Dragged:

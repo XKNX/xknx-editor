@@ -12,11 +12,11 @@ from editor_gui.device import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugin_providers import fixed_priority
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.security_rules import (
     flags_let_send,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.namespaces.intermediate import (
     ComObjectInstanceRef,
 )

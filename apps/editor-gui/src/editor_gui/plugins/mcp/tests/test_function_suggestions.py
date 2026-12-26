@@ -15,10 +15,10 @@ from editor_gui.device import Device as EditorDevice
 from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.project_model import ProjectModelSnapshot
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.space_text import default_function_name
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.proj.core.service import FunctionCandidate
 from xknxeditor.proj.models import (
     ComObject,

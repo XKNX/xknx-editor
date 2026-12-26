@@ -13,7 +13,7 @@ from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram import GroupAddress, IndividualAddress
 
 from editor_gui.dpt_fields import CompoundType, compound_type
-from editor_gui.dpt_formats import cached_master_formats
+from editor_gui.dpt_formats import DptFormat, cached_master_formats
 from editor_gui.plugins.connection.write_guard import protected_reason
 from editor_gui.plugins.mcp.compound_values import decode_value, encode_value
 from editor_gui.plugins.mcp.context import (
@@ -27,6 +27,12 @@ from editor_gui.plugins.monitor.address_filter import (
     AddressFilters,
     AddressKind,
 )
+from editor_gui.plugins.monitor.formatting import (
+    decoded_value,
+    raw_value_text,
+    with_unit,
+)
+from editor_gui.regional import regional_format
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -83,30 +89,49 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         except ProjectBusyError:
             return {}
 
+    def _formats() -> dict[str, DptFormat]:
+        return ctx.run_on_ui(lambda: cached_master_formats(ctx.api.connection.master))
+
     def _compound(dpt: str | None) -> CompoundType | None:
-        return ctx.run_on_ui(
-            lambda: compound_type(dpt, cached_master_formats(ctx.api.connection.master))
-        )
+        return compound_type(dpt, _formats())
+
+    def _shown(
+        payload: Any, dpt: str | None, formats: dict[str, DptFormat]
+    ) -> dict[str, str | None]:
+        """The value as the Group Monitor shows it."""
+        if payload is None:
+            return {"text": None, "unit": None}
+        text, unit = decoded_value(payload, dpt, formats, regional_format().decimal)
+        return {
+            "text": with_unit(text, unit) or raw_value_text(payload),
+            "unit": unit or None,
+        }
 
     def _seen(address: str, value: LiveValue, dpt: str | None) -> dict[str, Any]:
         if dpt is None and (raw := _raw(address)) is not None:
             dpt = _project_dpts().get(raw)
+        formats = _formats()
         return {
             "address": address,
             "service": value.service,
             "timestamp": value.timestamp.isoformat(),
             "payload": str(value.payload),
-            "fields": decode_value(_compound(dpt), value.payload),
+            "fields": decode_value(compound_type(dpt, formats), value.payload),
+            **_shown(value.payload, dpt, formats),
         }
 
     @tool("read")
     def monitor_latest(address: str, dpt: str | None = None) -> dict[str, Any]:
         """Read the cached value last seen on a group-address string such as "1/2/3"; no bus request
-        is sent. Returns {address, service, timestamp, payload, fields}; service is "Write" or
+        is sent. Returns {address, service, timestamp, payload, fields, text, unit}; service is "Write" or
         "Response", timestamp is ISO-formatted, and payload is a raw payload string. fields is the
         value of a compound type (a time, a colour, ...) as an object of its fields, which
         monitor_send_write takes as its value; a field that is not valid is null. It is decoded
-        with dpt, or the address's project DPT when omitted, and null for other types. Raises if
+        with dpt, or the address's project DPT when omitted, and null for other types.
+        text is the value as the Group Monitor shows it, e.g. "21.00 °C", "Increase 25%" or
+        "Monday, 13:30:05": in the language and the regional formats of the editor, with its unit,
+        and the raw octets in hex when there is no type or the value has another length. unit is
+        that unit alone, null for none and for a type of several fields. Raises if
         no value was seen; a cached value may be stale."""
         value = monitor.latest(address)
         if value is None:
@@ -128,10 +153,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         compared exactly, and need not be in the project; one that cannot be read raises an error,
         and an empty list is no filter. The filters set in the monitor's window do not count here.
         limit selects the most recent entries of what is left (<=0 means all). Returns {items, count}; each item has {timestamp, source,
-        destination, service, payload, fields}. timestamp is ISO-formatted; service is "Read",
+        destination, service, payload, fields, text, unit}. timestamp is ISO-formatted; service is "Read",
         "Write" or "Response"; payload is a raw payload string or null for reads. fields is the
         value as an object when the destination has a compound DPT in the project (see
-        monitor_latest), else null. count is the returned count."""
+        monitor_latest), else null. text and unit are the value as the window shows it (see
+        monitor_latest), null for reads. count is the returned count."""
         filters = AddressFilters(
             tuple(
                 AddressFilter(kind, _address(text, kind), hide)
@@ -146,8 +172,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         records = monitor.telegrams(limit=limit, addresses=filters)
         dpts = _project_dpts() if records else {}
+        formats = _formats() if records else {}
         compounds = {
-            dpt: _compound(dpt)
+            dpt: compound_type(dpt, formats)
             for dpt in {dpts.get(r.destination_raw) for r in records}
         }
         items = [
@@ -160,6 +187,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "fields": decode_value(
                     compounds[dpts.get(r.destination_raw)], r.payload
                 ),
+                **_shown(r.payload, dpts.get(r.destination_raw), formats),
             }
             for r in records
         ]
@@ -172,9 +200,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Send a GroupValueRead to a group-address string (e.g. "1/2/3") and wait up to timeout
         seconds for a fresh value. Requires an open connection; raises on timeout. Any Write or
         Response seen on that address since the request can satisfy the wait, including unrelated
-        traffic. Returns {address, service, timestamp, payload, fields}; timestamp is
-        ISO-formatted, payload is a raw payload string, and fields is the value of a compound type
-        as an object, decoded with dpt or the address's project DPT (see monitor_latest). This
+        traffic. Returns {address, service, timestamp, payload, fields, text, unit}; timestamp is
+        ISO-formatted, payload is a raw payload string, fields is the value of a compound type
+        as an object, and text and unit are the value as the Group Monitor shows it, decoded with
+        dpt or the address's project DPT (see monitor_latest). This
         sends a bus read without editing the project. A protected group address (Settings > Connection) is refused at once, in any spelling. On a group
         address secured where the connection is, a device commissioned securely that sends on it
         sends the read; refused when none can."""

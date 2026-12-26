@@ -286,6 +286,9 @@ msgstr "Dane wtyczki {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Znalezione urządzenia DALI i ich przypisania"
 
+msgid "Line and individual address"
+msgstr "Linia i adres indywidualny"
+
 msgid "Not copied: {items}"
 msgstr "Nie skopiowano: {items}"
 
@@ -1041,6 +1044,9 @@ msgstr "Nazwy kanałów ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizacja programu aplikacyjnego nie powiodła się"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Aktualizacja usunęła elementy wymienione poniżej. Polecenie Cofnij je przywraca."
 
 msgid "Copied"
 msgstr "Skopiowano"
@@ -6522,6 +6528,9 @@ msgstr "Grupa dla nowych adresów"
 msgid "Name of the State Address"
 msgstr "Nazwa adresu stanu"
 
+msgid "Group for the New State Address"
+msgstr "Grupa dla nowego adresu stanu"
+
 msgid "Filter group objects…"
 msgstr "Filtruj obiekty grupy…"
 
@@ -6644,3 +6653,12 @@ msgstr "{name} stan"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanał"
+msgstr[1] "{count} kanały"
+msgstr[2] "{count} kanałów"
+
+msgid "Changed: {changed}"
+msgstr "Zmieniono: {changed}"

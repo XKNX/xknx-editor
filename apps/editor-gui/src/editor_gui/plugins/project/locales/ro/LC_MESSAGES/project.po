@@ -642,6 +642,9 @@ msgstr "Date plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispozitivele DALI găsite și alocările lor"
 
+msgid "Line and individual address"
+msgstr "Linie și adresă fizică"
+
 msgid "Not copied: {items}"
 msgstr "Nu s-au copiat: {items}"
 
@@ -1208,6 +1211,9 @@ msgstr "Numele canalelor ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Actualizarea programului de aplicație a eșuat"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Actualizarea a eliminat elementele de mai jos. Anulare le restabilește."
 
 msgid "Copying…"
 msgstr "Se copiază…"
@@ -6549,6 +6555,9 @@ msgstr "Grupă pentru adrese noi"
 msgid "Name of the State Address"
 msgstr "Numele adresei de stare"
 
+msgid "Group for the New State Address"
+msgstr "Grupă pentru noua adresă de stare"
+
 msgid "Filter group objects…"
 msgstr "Filtrare obiecte de comunicare…"
 
@@ -6671,3 +6680,12 @@ msgstr "{name} stare"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} canal"
+msgstr[1] "{count} canale"
+msgstr[2] "{count} de canale"
+
+msgid "Changed: {changed}"
+msgstr "Modificat: {changed}"

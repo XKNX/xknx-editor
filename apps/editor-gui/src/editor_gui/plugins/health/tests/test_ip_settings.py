@@ -22,7 +22,7 @@ from editor_gui.plugins.health.service import (
     Severity,
 )
 from editor_gui.plugins.health.strings import S
-from editor_gui.plugins.project.strings import S as PS
+from editor_gui.plugins.project.messages import S as PS
 from editor_gui.plugins.project.tests.test_application_change import _setup
 from editor_gui.strings import in_locale
 from xknxeditor.proj.models import Device

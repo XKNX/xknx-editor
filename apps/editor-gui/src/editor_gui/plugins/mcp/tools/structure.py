@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import uuid4
 
@@ -29,6 +29,7 @@ from editor_gui.plugins.mcp.tools.project import (
     require_group_address_id,
     unsecured_ids,
 )
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.paste import (
     PasteError,
     PasteKind,
@@ -40,7 +41,6 @@ from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewO
 from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
 from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.proj.core.function_preview import ChosenObject, FunctionRequest
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.medium import MediumError
@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.project.function_search import FunctionSearch
-    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.service import ProjectService, RemovedLink
     from xknxeditor.proj.core.function_preview import FunctionPreview
     from xknxeditor.proj.core.service import FunctionCandidate, GroupRangeInfo
 
@@ -191,6 +191,14 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
             "name": ga.name if ga else None,
         }
 
+    def group_ref(range_id: int) -> dict[str, Any]:
+        group = _group_range(project, range_id)
+        return {
+            "group_range_id": range_id,
+            "address": group.node.address if group else None,
+            "name": group.node.name if group else None,
+        }
+
     by_role = {a.role: a for a in found.addresses}
     return {
         "function_type": found.request.function_type,
@@ -198,6 +206,11 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
         "space_id": found.request.space_id,
         "space_name": found.space_name,
         "group_range_id": found.request.group_range_id,
+        **(
+            {"state_group_range_id": found.request.group_range_of("InfoOnOff")}
+            if found.request.group_range_ids
+            else {}
+        ),
         "can_apply": found.can_apply,
         "objects": [
             {
@@ -250,6 +263,11 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
                 "blocking": p.blocking,
                 "objects": [refs[i] for i in p.com_object_ids],
                 "group_addresses": [address_ref(i) for i in p.group_address_ids],
+                **(
+                    {"group_ranges": [group_ref(i) for i in p.group_range_ids]}
+                    if p.group_range_ids
+                    else {}
+                ),
             }
             for p in found.points
         ],
@@ -407,14 +425,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX
         Secure table of a device that would outgrow what its application allows), none is
         changed. Returns {items, count}; each item has {node_id, ok, parameters_changed,
-        links_mapped, flags_refused, not_copied}, ok false for a target with another application;
-        flags_refused names the group objects that do not take all their flags (e.g. because a
+        links_mapped, flags_refused, not_copied, removed_links}, ok false for a
+        target with another application; flags_refused names the group objects that do not take all their flags (e.g. because a
         plug-in decides on them), which does not keep the rest back; the plug-in data of the
         source replaces that of the target (entries only the target has are removed, unless the
         source has none at all), and not_copied names what the target did not get
         ({device, what}): a DALI gateway that has such data keeps its own, which names the DALI
-        devices on its line, and so does an RCP panel without ``include_links``. With
-        unsecured_group_address_ids when links put group addresses in the clear that were
+        devices on its line, and so does an RCP panel without ``include_links``. removed_links
+        names the group address links the target lost ({group_object, group_address}), e.g.
+        because the parameters hide the group object; links replaced by those of the source are
+        not among them. With unsecured_group_address_ids when links put group addresses in the clear that were
         secured automatically."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
@@ -447,6 +467,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ):
                 for target in targets:
                     refused: list[str] = []
+                    removed: list[RemovedLink] = []
                     lost, on_lost = _lost()
                     ok, params, links = project.paste_device_config(
                         target,
@@ -456,6 +477,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         include_objects=include_object_flags,
                         refused=refused,
                         on_lost=on_lost,
+                        removed=removed,
                     )
                     results.append(
                         {
@@ -465,6 +487,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             "links_mapped": links,
                             "flags_refused": refused,
                             "not_copied": lost,
+                            "removed_links": [asdict(link) for link in removed],
                         }
                     )
             return {
@@ -512,7 +535,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices are numbered from the lowest free one of its Current Line (else of the target's);
         a coupler gets the number 0 on a line's main segment when that is free;
         devices copied where there is no line (a trade, a building part without Current Line)
-        get no individual address. ``links`` says what copies of devices, building parts,
+        get no individual address. A line copy has its source's medium (TP, RF, PL, IP), whatever
+        the area's main line has; when the area allows no line of it, the paste is refused with
+        nothing changed. A device whose hardware does not suit the medium of its new line is
+        copied onto no line, and ``not_copied`` names it.
+        ``links`` says what copies of devices, building parts,
         trades, functions, lines and segments link: nothing ("dont_copy"), the same group
         addresses ("keep") or new ones ("create_new": one per group address the sources link,
         per copy, in the middle group ``new_group`` like "1/2" (three-level style) or main group
@@ -936,6 +963,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         objects: list[FunctionObject],
         group_range_id: int | None = None,
         group_range: str | None = None,
+        state_group_range_id: int | None = None,
+        state_group_range: str | None = None,
         state_name: Name = "",
         switching_group_address_id: int | None = None,
         switching_group_address: str | None = None,
@@ -951,8 +980,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         new switching address, ``state_name`` that of a new state address (without it "<name>
         Status"). New addresses get the first free numbers of the middle group ``group_range_id``
         (from project_list_group_ranges) OR ``group_range`` (printed, like "1/2"; the main group in
-        a two-level project). ``objects`` are those of the actuator and the push buttons, each with
-        ``com_object_ref_id`` (from project_list_com_objects) and ``node_id`` OR ``device_address``.
+        a two-level project). A new state address can go into a group of its own,
+        ``state_group_range_id`` OR ``state_group_range`` (printed). Only when that is another group
+        and both addresses are new, both get the same number where one is free in both groups, like
+        1/1/3 and 1/2/3 (in the Free style counted from the start of the group range); otherwise
+        each gets the first free one of its group. ``objects`` are those of the actuator and the
+        push buttons, each with ``com_object_ref_id`` (from project_list_com_objects) and
+        ``node_id`` OR ``device_address``.
         Flags, datapoint type and channel tell whether an object is for the command (SwitchOnOff)
         or the state (InfoOnOff). Where they fit both (push buttons that can be read or also
         listen, objects without a datapoint type), its role is null: ask the user and pass ``role``
@@ -962,7 +996,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``state_group_address_id`` OR ``state_group_address``.
 
         Returns {function_type, name, space_id, space_name, group_range_id, can_apply, objects,
-        group_addresses, links, points}, plus ``preview_id`` when it can be applied:
+        group_addresses, links, points}, plus ``state_group_range_id`` when you passed a group for
+        the state, and ``preview_id`` when it can be applied:
         objects: {node_id, com_object_ref_id, name, role, reason (why it has the role or none)},
         plus ``hidden: true`` when the parameters of the device hide it now.
         group_addresses: {role, origin, group_address_id (null for a new one), address, name,
@@ -973,8 +1008,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is_sending}; action is keep (there already), add or make_sending (there, but not the one
         the object sends on), plus ``replaces_sending_group_address_id``, the group address the
         object would no longer send on.
-        points: {code, message, blocking, objects, group_addresses}. can_apply is false when one
-        is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
+        points: {code, message, blocking, objects, group_addresses}, plus ``group_ranges`` for
+        no_free_address: the full group as {group_range_id, address, name}. can_apply is false when
+        one is blocking: unclear_role, wrong_type (not one bit), no_direction, no_switching,
         several_addresses, several_states, same_address, sends_elsewhere (only to know when you
         chose the address), in_function, no_free_address, state_not_sent (for a new address). To
         know only: central_address, other_type, linked_elsewhere, shared_state (check that the
@@ -987,19 +1023,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     "pass exactly one of group_range_id or group_range (e.g. '1/2')"
                 )
-            wanted = (
-                group_range_id
-                if group_range is None
-                else group_range.strip().removesuffix("/*")
-            )
+            if state_group_range_id is not None and state_group_range is not None:
+                raise ToolError(
+                    "pass only one of state_group_range_id or state_group_range"
+                )
             if project.find_space(space_id) is None:
                 raise ToolError(f"no space with id {space_id}")
-            group = _group_range(project, wanted) if wanted else None
-            if group is None:
-                raise ToolError(
-                    f"no group range {wanted!r}; call project_list_group_ranges for the "
-                    "project's groups"
+
+            def group_id(range_id: int | None, printed: str | None) -> int:
+                wanted = (
+                    range_id if printed is None else printed.strip().removesuffix("/*")
                 )
+                group = _group_range(project, wanted) if wanted else None
+                if group is None:
+                    raise ToolError(
+                        f"no group range {wanted!r}; call project_list_group_ranges for the "
+                        "project's groups"
+                    )
+                return group.node.id
+
+            new_in = group_id(group_range_id, group_range)
+            state_in = (
+                None
+                if state_group_range_id is None and state_group_range is None
+                else group_id(state_group_range_id, state_group_range)
+            )
             use = {
                 role: require_group_address_id(project, ga_id, address)
                 for role, ga_id, address in (
@@ -1028,9 +1076,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     name,
                     tuple(chosen),
                     space_id,
-                    group.node.id,
+                    new_in,
                     state_name,
                     tuple(use.items()),
+                    () if state_in is None else (("InfoOnOff", state_in),),
                 )
             )
             if found is None:

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_extended_copy import (
     _plugin,
     _project,

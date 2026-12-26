@@ -642,6 +642,9 @@ msgstr "Údaje pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nájdené zariadenia DALI a ich priradenia"
 
+msgid "Line and individual address"
+msgstr "Línia a individuálna adresa"
+
 msgid "Not copied: {items}"
 msgstr "Neskopírované: {items}"
 
@@ -1208,6 +1211,9 @@ msgstr "Názvy kanálov ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizácia aplikačného programu zlyhala"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Aktualizácia odstránila nižšie uvedené položky. Funkcia Späť ich obnoví."
 
 msgid "Copying…"
 msgstr "Kopíruje sa…"
@@ -6549,6 +6555,9 @@ msgstr "Skupina pre nové adresy"
 msgid "Name of the State Address"
 msgstr "Názov adresy stavu"
 
+msgid "Group for the New State Address"
+msgstr "Skupina pre novú adresu stavu"
+
 msgid "Filter group objects…"
 msgstr "Filtrovať skupinové objekty…"
 
@@ -6671,3 +6680,12 @@ msgstr "{name} stav"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanál"
+msgstr[1] "{count} kanály"
+msgstr[2] "{count} kanálov"
+
+msgid "Changed: {changed}"
+msgstr "Zmenené: {changed}"

@@ -642,6 +642,9 @@ msgstr "Podatki vtičnika {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Najdene naprave DALI in njihove dodelitve"
 
+msgid "Line and individual address"
+msgstr "Linija in fizični naslov"
+
 msgid "Not copied: {items}"
 msgstr "Ni kopirano: {items}"
 
@@ -1211,6 +1214,9 @@ msgstr "Imena kanalov ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Posodobitev aplikacijskega programa ni uspela"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Posodobitev je odstranila spodaj navedeno. Razveljavi to obnovi."
 
 msgid "Copying…"
 msgstr "Kopiranje…"
@@ -6631,6 +6637,9 @@ msgstr "Skupina za nove naslove"
 msgid "Name of the State Address"
 msgstr "Ime naslova za stanje"
 
+msgid "Group for the New State Address"
+msgstr "Skupina za nov naslov za stanje"
+
 msgid "Filter group objects…"
 msgstr "Filtriraj komunikacijske objekte…"
 
@@ -6753,3 +6762,13 @@ msgstr "{name} stanje"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanal"
+msgstr[1] "{count} kanala"
+msgstr[2] "{count} kanali"
+msgstr[3] "{count} kanalov"
+
+msgid "Changed: {changed}"
+msgstr "Spremenjeno: {changed}"

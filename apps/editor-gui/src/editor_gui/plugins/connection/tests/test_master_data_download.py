@@ -20,8 +20,8 @@ import editor_gui.programming as programming
 from editor_gui import master_data
 from editor_gui.master_data import MasterDataLoader
 from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import MasterDataRequired
 from xknxeditor.download.merge import resolve_download_controls
 from xknxeditor.download.scope import DownloadScope

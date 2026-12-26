@@ -520,3 +520,54 @@ msgstr "Klicka för att ta bort detta filter"
 
 msgid "Remove Address Filters"
 msgstr "Ta bort adressfilter"
+
+msgid "Not valid"
+msgstr "Inte giltigt"
+
+msgid "Forced: {value}"
+msgstr "Tvångsstyrt: {value}"
+
+msgid "Not forced"
+msgstr "Inte tvångsstyrt"
+
+msgid "Increase"
+msgstr "Öka"
+
+msgid "Decrease"
+msgstr "Minska"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Down"
+msgstr "Ned"
+
+msgid "Scene {number}"
+msgstr "Scen {number}"
+
+msgid "Learn scene {number}"
+msgstr "Lär in scen {number}"
+
+msgid "Fault"
+msgstr "Störning"
+
+msgid "Monday"
+msgstr "Måndag"
+
+msgid "Tuesday"
+msgstr "Tisdag"
+
+msgid "Wednesday"
+msgstr "Onsdag"
+
+msgid "Thursday"
+msgstr "Torsdag"
+
+msgid "Friday"
+msgstr "Fredag"
+
+msgid "Saturday"
+msgstr "Lördag"
+
+msgid "Sunday"
+msgstr "Söndag"

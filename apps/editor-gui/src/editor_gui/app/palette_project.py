@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING
 
 from editor_gui.app.palette_search import PaletteItem
 from editor_gui.device import device_label
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.space_text import function_text, space_label
-from editor_gui.plugins.project.strings import S
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

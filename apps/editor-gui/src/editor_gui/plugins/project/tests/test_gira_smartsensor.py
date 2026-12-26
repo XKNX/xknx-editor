@@ -21,10 +21,10 @@ from editor_gui.plugin_providers import gira_lkext as lkext
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.strings import get_locale, set_locale
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.proj import export_knxproj

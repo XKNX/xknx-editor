@@ -33,6 +33,7 @@ from editor_gui.plugins.project.bulk_edits import LinkResult, shifted_ia
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.project_diff import (
     DiffEntry,
     DiffJob,
@@ -228,7 +229,7 @@ def _why_not_replace(target: Device | None, template: Device | None) -> str:
     if template is None:
         return f"{S.TOOLS_REPLACE_WITH}: {S.COMPARE_SELECT_DEVICE}"
     if target.node_id == template.node_id:
-        return S.TOOLS_REPLACE_ITSELF
+        return M.TOOLS_REPLACE_ITSELF
     return ""
 
 
@@ -634,7 +635,7 @@ class ToolsPanel:
                 # Refused or taken back: the device is still there, as it was.
                 self._status = S.TOOLS_NOTHING_CHANGED.format(reason="  ".join(errors))
             else:
-                self._status = S.TOOLS_REPLACE_DONE(count).format(count=count)
+                self._status = M.TOOLS_REPLACE_DONE(count).format(count=count)
                 if errors:
                     lost = "\n".join(f"- {error}" for error in errors)
                     self._status += f"\n{S.TOOLS_REPLACE_LOST}\n{lost}"
@@ -701,7 +702,7 @@ class ToolsPanel:
                 # Moved: the devices are no longer chosen, so a second click moves nothing.
                 self._selected_nodes.clear()
             self._status = self._summary(
-                S.TOOLS_SHIFT_DONE(count).format(count=count), errors
+                M.TOOLS_SHIFT_DONE(count).format(count=count), errors
             )
         imgui.end_disabled()
         self._render_status()
@@ -755,7 +756,7 @@ class ToolsPanel:
                 self._selected_gas.clear()
                 self._ga_counts = None
             self._status = self._summary(
-                S.TOOLS_SHIFT_GA_DONE(count).format(count=count), errors
+                M.TOOLS_SHIFT_GA_DONE(count).format(count=count), errors
             )
         imgui.end_disabled()
         self._render_status()

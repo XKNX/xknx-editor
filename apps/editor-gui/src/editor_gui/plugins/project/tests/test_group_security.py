@@ -85,7 +85,7 @@ def test_securing_needs_a_password(project: ProjectService) -> None:
 def test_a_group_is_not_forced_off_over_an_object_that_requires_security(
     project: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     main, middle, ga = _groups(project)
     svc, pid = project._svc, project._pid  # pyright: ignore[reportPrivateUsage]

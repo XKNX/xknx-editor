@@ -286,6 +286,9 @@ msgstr "插件数据 {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "找到的 DALI 设备及其分配"
 
+msgid "Line and individual address"
+msgstr "支线和物理地址"
+
 msgid "Not copied: {items}"
 msgstr "未复制：{items}"
 
@@ -1041,6 +1044,9 @@ msgstr "通道名称（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "更新应用程序失败"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "此更新移除了下列内容。“撤消”可将其恢复。"
 
 msgid "Copied"
 msgstr "已复制"
@@ -6353,6 +6359,9 @@ msgstr "新地址所属的组"
 msgid "Name of the State Address"
 msgstr "状态地址的名称"
 
+msgid "Group for the New State Address"
+msgstr "新状态地址所属的组"
+
 msgid "Filter group objects…"
 msgstr "过滤组对象…"
 
@@ -6475,3 +6484,10 @@ msgstr "{name} 状态"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} 个通道"
+
+msgid "Changed: {changed}"
+msgstr "已更改：{changed}"

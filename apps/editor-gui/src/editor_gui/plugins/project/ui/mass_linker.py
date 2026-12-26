@@ -29,6 +29,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import address_order, device_label, object_size_text
 from editor_gui.local_time import time_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.object_linking import shared_group_addresses
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
@@ -671,7 +672,7 @@ class MassLinkerPanel:
             S.ML_COL_OBJECT, imgui.TableColumnFlags_.width_stretch, 0.26
         )
         imgui.table_setup_column(
-            S.ML_COL_DPT, imgui.TableColumnFlags_.width_fixed, px(52.0)
+            M.ML_COL_DPT, imgui.TableColumnFlags_.width_fixed, px(52.0)
         )
         imgui.table_setup_column(
             S.ML_COL_TARGET_GA, imgui.TableColumnFlags_.width_stretch, 0.36
@@ -1038,7 +1039,7 @@ class MassLinkerPanel:
             S.ML_COL_OBJECT, imgui.TableColumnFlags_.width_stretch, 0.34
         )
         imgui.table_setup_column(
-            S.ML_COL_DPT, imgui.TableColumnFlags_.width_fixed, px(52.0)
+            M.ML_COL_DPT, imgui.TableColumnFlags_.width_fixed, px(52.0)
         )
         imgui.table_setup_column(
             S.ML_COL_TARGET_CO, imgui.TableColumnFlags_.width_stretch, 0.34
@@ -1385,7 +1386,7 @@ class MassLinkerPanel:
     def _do_link_ga_co(self, rows: list[_Row]) -> None:
         request = [(r.co, r.target_ga) for r in rows if r.target_ga is not None]
         count, errors = self._on_link_ga_co(request)
-        self._record(S.ML_LINK_GA_CO_DONE(count).format(count=count), errors)
+        self._record(M.ML_LINK_GA_CO_DONE(count).format(count=count), errors)
 
     def _do_link_co_co(self) -> None:
         """Link the pairs and note in their rows what became of them."""
@@ -1403,7 +1404,7 @@ class MassLinkerPanel:
             row.refused = (row.request, reason) if reason else None
             if not reason:
                 row.linked_addr = row.ga_addr.strip()
-        self._record(S.ML_LINK_CO_CO_DONE(count).format(count=count), errors)
+        self._record(M.ML_LINK_CO_CO_DONE(count).format(count=count), errors)
 
     def _record(self, summary: str, errors: list[str]) -> None:
         text = summary

@@ -286,6 +286,9 @@ msgstr "Dados do plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados e as suas atribuições"
 
+msgid "Line and individual address"
+msgstr "Linha e endereço individual"
+
 msgid "Not copied: {items}"
 msgstr "Não copiado: {items}"
 
@@ -1041,6 +1044,9 @@ msgstr "Nomes de Canais ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Falha ao atualizar o programa de aplicação"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "A atualização removeu o que está indicado abaixo. Anular restaura-o."
 
 msgid "Copied"
 msgstr "Copiado"
@@ -6528,6 +6534,9 @@ msgstr "Grupo para Novos Endereços"
 msgid "Name of the State Address"
 msgstr "Nome do Endereço de Estado"
 
+msgid "Group for the New State Address"
+msgstr "Grupo para o Novo Endereço de Estado"
+
 msgid "Filter group objects…"
 msgstr "Filtrar objetos de grupo…"
 
@@ -6650,3 +6659,12 @@ msgstr "{name} estado"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} canal"
+msgstr[1] "{count} de canais"
+msgstr[2] "{count} canais"
+
+msgid "Changed: {changed}"
+msgstr "Alterado: {changed}"

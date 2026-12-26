@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Kanaal"
+
+msgid "Description"
+msgstr "Beschrijving"
+
+msgid "Product"
+msgstr "Product"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Het product stelt de positionerings- en productinstellingen van het kanaal in, de motor zijn motorinstellingen. Wordt hetzelfde product of dezelfde motor opnieuw gekozen, dan worden ze opnieuw ingesteld."
+
+msgid "(changed)"
+msgstr "(gewijzigd)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Een instelling van het product heeft een andere waarde dan het product geeft."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Een instelling van de motor heeft een andere waarde dan de motor geeft."
+
+msgid "Copy to All Channels"
+msgstr "Naar alle kanalen kopiëren"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Geeft elk ander kanaal het product en de motor van dit kanaal met hun instellingen zoals ze hier zijn."
+
+msgid "Unknown ({text})"
+msgstr "Onbekend ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "Venetian blind open"
+msgstr "Jaloezie open"
+
+msgid "Venetian blind closed"
+msgstr "Jaloezie gesloten"
+
+msgid "Roller shutter"
+msgstr "Rolluik"
+
+msgid "Projection awning"
+msgstr "Markisolette"
+
+msgid "Patio awning"
+msgstr "Terrasscherm"
+
+msgid "Window"
+msgstr "Raam"
+
+msgid "Vertical awning"
+msgstr "Verticaal scherm"
+
+msgid "{product} open"
+msgstr "{product} open"
+
+msgid "{product} closed"
+msgstr "{product} gesloten"
+
+msgid "Standard"
+msgstr "Standaard"
+
+msgid "Change Griesser facade product"
+msgstr "Griesser-gevelproduct wijzigen"
+
+msgid "Change Griesser motor"
+msgstr "Griesser-motor wijzigen"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Het apparaat is geen Griesser-actor met gevelproducten."
+
+msgid "No channel is given."
+msgstr "Er is geen kanaal opgegeven."
+
+msgid "Give a product, a motor or both."
+msgstr "Geef een product, een motor of beide op."
+
+msgid "No library has this product."
+msgstr "Geen bibliotheek heeft dit product."
+
+msgid "The device has no channel {channel}."
+msgstr "Het apparaat heeft geen kanaal {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Het product van kanaal {channel} kan deze motor niet hebben."

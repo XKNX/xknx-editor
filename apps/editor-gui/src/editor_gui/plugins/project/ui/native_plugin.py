@@ -10,6 +10,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugin_providers import provider_named
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from xknxeditor.proj.core.whole_file import write_whole
@@ -92,7 +93,7 @@ class NativePluginPanel:
     ) -> None:
         if capabilities.configured:
             return
-        if rows.button(S.PLUGIN_NATIVE_SETUP):
+        if rows.button(M.PLUGIN_NATIVE_SETUP):
             key = (project.generation, device.node_id)
             self._change(project, key, lambda: project.setup_plugin(device))
         rows.explain(S.PLUGIN_NATIVE_SETUP_HINT)

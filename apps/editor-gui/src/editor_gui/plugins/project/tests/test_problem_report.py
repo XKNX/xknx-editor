@@ -20,6 +20,7 @@ from editor_gui.plugins.connection.service import EndedBusOperation
 from editor_gui.plugins.logger.service import LogRecord, LogService
 from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _build_project_plugin
 from editor_gui.plugins.project import plugin as plugin_module
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.problem_report import (
     NAME_REMOVED,
@@ -110,7 +111,7 @@ def _run(plugin: ProjectPlugin, **fields: Any) -> tuple[QueueItem, Future[Any]]:
         address="1.1.5",
         name="Kitchen Lamp",
         scope=None,
-        action=BusAction("restart", S.BTN_RESTART_DEVICE, lambda: bus),
+        action=BusAction("restart", M.BTN_RESTART_DEVICE, lambda: bus),
         **fields,
     )
     plugin.program_queue.enqueue(item)
@@ -393,9 +394,9 @@ def test_an_action_is_named_in_english(
     assert texts[0][0] == "Neustart"
     assert [what.split(" failed")[0] for _, what in texts] == [
         "Restart",
-        f"{S.RESET_POPUP_TITLE} ({S.RESET_FACTORY_KEEP_IA})",
+        f"{M.RESET_POPUP_TITLE} ({M.RESET_FACTORY_KEEP_IA})",
         # What the caller named it stays as it was shown.
-        f"{S.EDITOR_TAB_DALI}: Scannen",
+        f"{M.EDITOR_TAB_DALI}: Scannen",
     ]
 
 

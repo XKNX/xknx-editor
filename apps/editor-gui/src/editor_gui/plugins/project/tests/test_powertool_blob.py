@@ -118,7 +118,7 @@ def test_mismatched_or_corrupt_original_cannot_be_converted(tmp_path, monkeypatc
 def test_gui_selects_stored_without_an_import_button_or_mutation(tmp_path, monkeypatch):
     from imgui_bundle import imgui
 
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
 
     project, nid = native_project(tmp_path, monkeypatch)
@@ -140,7 +140,7 @@ def test_gui_selects_stored_without_an_import_button_or_mutation(tmp_path, monke
         imgui.end_frame()
         assert configuration(current(project, nid)).channels[0].function == "dim_rocker"
         assert project.cursor == before
-        assert S.PLUGIN_NATIVE_SETUP not in buttons
+        assert M.PLUGIN_NATIVE_SETUP not in buttons
         assert "Use Stored Plugin Configuration" not in buttons
         assert project.device_binary_data(current(project, nid), BLOB_NAME) is None
     finally:

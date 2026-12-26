@@ -286,6 +286,9 @@ msgstr "Të dhënat e plugin-it {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 
+msgid "Line and individual address"
+msgstr "Linja dhe adresa individuale"
+
 msgid "Not copied: {items}"
 msgstr "Nuk u kopjuan: {items}"
 
@@ -1041,6 +1044,9 @@ msgstr "Emrat e kanaleve ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Përditësimi i programit aplikativ dështoi"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Përditësimi hoqi sa renditet më poshtë. Zhbëj e rikthen."
 
 msgid "Copied"
 msgstr "U kopjua"
@@ -6443,6 +6449,9 @@ msgstr "Grupi për adresat e reja"
 msgid "Name of the State Address"
 msgstr "Emri i adresës së gjendjes"
 
+msgid "Group for the New State Address"
+msgstr "Grupi për adresën e re të gjendjes"
+
 msgid "Filter group objects…"
 msgstr "Filtro objektet e grupit…"
 
@@ -6565,3 +6574,11 @@ msgstr "{name} gjendja"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanal"
+msgstr[1] "{count} kanale"
+
+msgid "Changed: {changed}"
+msgstr "Ndryshuar: {changed}"

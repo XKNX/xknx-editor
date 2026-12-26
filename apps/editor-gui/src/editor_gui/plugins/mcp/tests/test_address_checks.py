@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
     make_duplicate,
     make_group_address,

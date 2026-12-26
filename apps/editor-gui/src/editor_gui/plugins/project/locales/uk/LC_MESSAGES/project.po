@@ -286,6 +286,9 @@ msgstr "Дані плагіна {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Знайдені пристрої DALI та їхні призначення"
 
+msgid "Line and individual address"
+msgstr "Лінія та індивідуальна адреса"
+
 msgid "Not copied: {items}"
 msgstr "Не скопійовано: {items}"
 
@@ -1041,6 +1044,9 @@ msgstr "Назви каналів ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Не вдалося оновити прикладну програму"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Оновлення видалило перелічене нижче. Команда «Відмінити» відновить це."
 
 msgid "Copied"
 msgstr "Скопійовано"
@@ -6523,6 +6529,9 @@ msgstr "Група для нових адрес"
 msgid "Name of the State Address"
 msgstr "Ім'я адреси стану"
 
+msgid "Group for the New State Address"
+msgstr "Група для нової адреси стану"
+
 msgid "Filter group objects…"
 msgstr "Фільтрувати групові об'єкти…"
 
@@ -6645,3 +6654,12 @@ msgstr "{name} стан"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} канал"
+msgstr[1] "{count} канали"
+msgstr[2] "{count} каналів"
+
+msgid "Changed: {changed}"
+msgstr "Змінено: {changed}"
