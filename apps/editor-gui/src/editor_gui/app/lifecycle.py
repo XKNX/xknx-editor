@@ -6,7 +6,7 @@ from pathlib import Path
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 
-from editor_gui import exit_notes, file_dialogs, web
+from editor_gui import exit_notes, file_dialogs, host, web
 from editor_gui.app._declared import Declared
 from editor_gui.file_names import with_ending
 from editor_gui.local_time import date_time_text
@@ -70,7 +70,9 @@ class LifecycleMixin(Declared):
         # unless Connect at Startup is off or --no-connect was given.
         self._connection_session.skip_startup_connect = self.no_connect
         self._connection_session.autostart()
-        if should_autostart(load_settings("mcp"), lambda text: self._log.warning(text)):
+        if host.current().mcp_managed or should_autostart(
+            load_settings("mcp"), lambda text: self._log.warning(text)
+        ):
             self._start_mcp(save=False)
         self._session_started = True
         self._exit_notes = exit_notes.load()

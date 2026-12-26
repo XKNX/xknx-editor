@@ -11,6 +11,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import (
     exit_notes,
     file_dialogs,
+    host,
     self_update,
     web,
 )
@@ -45,7 +46,10 @@ from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
+from editor_gui.plugins.home_assistant.plugin import (
+    HomeAssistantPlugin,
+    active_host_link,
+)
 from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin
@@ -56,7 +60,7 @@ from editor_gui.plugins.recover.plugin import RecoverPlugin
 from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
-from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.runtime import RuntimeHooks, RuntimeOptions, build_runtime
 from editor_gui.settings import export_schema, load_settings
 from editor_gui.settings_model import SettingsModel, SettingsPage
 from editor_gui.settings_window import SettingsWindow
@@ -483,6 +487,7 @@ class WiringMixin(Declared):
         settings = SettingsModel(self._settings_pages)
         hooks = RuntimeHooks(
             settings=settings,
+            host_link=active_host_link,
             wake=wake_frame,
             wake_for_request=wake_for_request,
             master_reloaded=self._set_master,
@@ -496,7 +501,17 @@ class WiringMixin(Declared):
             request_project_password=self._ask_project_password,
             request_vd_password=self._ask_vd_password,
         )
-        rt = build_runtime(catalog_path, hooks)
+        options = host.current()
+        rt = build_runtime(
+            catalog_path,
+            hooks,
+            options=RuntimeOptions(
+                home_assistant=options.home_assistant,
+                managed_mcp=(options.mcp_host or "127.0.0.1", options.mcp_port)
+                if options.mcp_port is not None
+                else None,
+            ),
+        )
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
         self._connection_session = rt.connection_session

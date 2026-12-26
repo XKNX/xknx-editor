@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, cast
 
-from editor_gui import host
 from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.home_assistant.service import HomeAssistantService
 from editor_gui.plugins.home_assistant.strings import S as ha_strings
@@ -15,6 +14,8 @@ from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.settings import load_settings, save_settings
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.health.service import HealthService
     from editor_gui.plugins.keyring.service import KeyringService
@@ -94,18 +95,15 @@ def _save_max_records(kind: MonitorKind, value: int) -> None:
     save_settings("monitor", data)
 
 
-def _host_link() -> HostLink | None:
-    from editor_gui import web
-
-    hub = web.active_hub
-    return hub.host_link if hub is not None else None
-
-
 def build_home_assistant(
-    api: PluginAPI, monitor: MonitorService | None = None
+    api: PluginAPI,
+    host_link: Callable[[], HostLink | None],
+    monitor: MonitorService | None = None,
+    *,
+    enabled: bool = False,
 ) -> HomeAssistantService:
     """Share Home Assistant's connection and telegrams with the Group Monitor."""
-    service = HomeAssistantService(api.project, _host_link)
+    service = HomeAssistantService(api.project, host_link)
     api.project.subscribe("closing", service.cancel_build)
     service.set_logger(Logger(api.log, "home_assistant"))
     api.project.home_assistant_uses = service.uses
@@ -128,9 +126,7 @@ def build_home_assistant(
     service.on_history = take_history
     # Without a connection of its own the editor sends over Home Assistant's.
     monitor.send_elsewhere = service.send_group
-    monitor.elsewhere_available = lambda: (
-        host.home_assistant() and service.can_send_group
-    )
+    monitor.elsewhere_available = lambda: enabled and service.can_send_group
     return service
 
 
