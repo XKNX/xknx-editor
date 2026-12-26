@@ -1172,7 +1172,7 @@ class Device:
         for index, part in enumerate(self._parts(handle)):
             address = addresses[index] if index < len(addresses) else 0
             params = list(part.params)
-            params[13] = self.group_ids.get(address) or own_ids.get(address, 0)
+            params[13] = self.group_ids.get(address, own_ids.get(address, 0))
             params[14] = address
             params[18] = internal[index] if index < len(internal) else 0
             self._records[part.handle] = replace(part, params=tuple(params))

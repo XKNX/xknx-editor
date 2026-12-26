@@ -412,6 +412,45 @@ class GroupLinksMixin(Declared):
             structural=True,
         )
 
+    def renumber_group_addresses(
+        self, addresses: Sequence[tuple[int, str]]
+    ) -> str | None:
+        """Give several group addresses (id and new address) another number in this order, each
+        as :meth:`set_group_address_address` does, one undo step: either all of them or none.
+        The address that cannot be assigned, or None. Raises as that does."""
+        if not addresses:
+            return None
+
+        def renumber(one: Callable[[int, str], bool]) -> None:
+            for ga_id, address in addresses:
+                if not one(ga_id, address):
+                    raise _NoneChanged(address)
+
+        refusal: ValueError | None = None
+        try:
+            try:
+                with self.one_undo_step(atomic=True), self._native_group_edit():
+                    try:
+                        renumber(
+                            functools.partial(
+                                self._renumber_group_address,
+                                around=contextlib.nullcontext,
+                            )
+                        )
+                    except ValueError as exc:
+                        refusal = exc
+                        raise
+            except ValueError:
+                if refusal is not None:
+                    raise
+                # The plug-in data of a device cannot take the new numbers. Only one address
+                # after the other tells which of them it refuses.
+                with self.one_undo_step(atomic=True):
+                    renumber(self.set_group_address_address)
+        except _NoneChanged as exc:
+            return str(exc)
+        return None
+
     def _addresses_directly_in(self, range_id: int) -> list[int]:
         """The ids of the group addresses in the group ``range_id`` itself."""
         stack = list(self.get_group_range_tree())
