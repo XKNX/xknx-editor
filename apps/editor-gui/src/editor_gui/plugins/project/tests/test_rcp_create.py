@@ -104,13 +104,13 @@ def test_failed_default_construction_leaves_project_unchanged(tmp_path, monkeypa
 def test_missing_product_data_explains_the_download_and_blocks_compiling(
     tmp_path, monkeypatch
 ):
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
 
     project, node_id = fresh_project(tmp_path, monkeypatch)
     entries: list[SimpleNamespace] = []
     cache = SimpleNamespace(status=lambda: tuple(entries), database=None)
     monkeypatch.setattr(rcp.PROVIDER, "_cache", lambda: cache)
-    hint = S.RCP_PRODUCT_DATA_MISSING.format(order_number="6136/30M-101")
+    hint = M.RCP_PRODUCT_DATA_MISSING.format(order_number="6136/30M-101")
     capabilities = project.plugin_capabilities(current(project, node_id))
     assert capabilities is not None and not capabilities.supported
     assert capabilities.reason == hint
@@ -139,6 +139,7 @@ def test_missing_product_data_explains_the_download_and_blocks_compiling(
 def test_download_button_opens_the_product_data_url(tmp_path, monkeypatch):
     from dataclasses import replace
 
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import plugin_files
 
@@ -162,7 +163,7 @@ def test_download_button_opens_the_product_data_url(tmp_path, monkeypatch):
     )
     plugin_files.PluginFilesPanel().render_products(rcp.PROVIDER, capabilities, rows)
     assert opened == ["https://example.invalid/tool"]
-    assert explained == [S.PLUGIN_FILES_PRODUCT_HINT, S.RCP_PRODUCT_FOLDER_HINT]
+    assert explained == [S.PLUGIN_FILES_PRODUCT_HINT, M.RCP_PRODUCT_FOLDER_HINT]
     project.close()
     project._catalog._service.close()
 
@@ -372,6 +373,7 @@ def test_panel_rows_offer_the_tool_files_but_no_json_configuration(
 ):
     from imgui_bundle import imgui
 
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
     from editor_gui.strings import S as AppS
@@ -413,10 +415,10 @@ def test_panel_rows_offer_the_tool_files_but_no_json_configuration(
             AppS.URL_PROMPT_BROWSE_FOLDER,
         ]
         assert buttons == [*files, S.SMARTTOUCH_BTN_IMPORT_PROJECT]
-        assert texts[0] == S.RCP_PRODUCT_DATA_MISSING.format(
+        assert texts[0] == M.RCP_PRODUCT_DATA_MISSING.format(
             order_number="6136/30M-101"
         )
-        assert S.RCP_PRODUCT_FOLDER_HINT in texts
+        assert M.RCP_PRODUCT_FOLDER_HINT in texts
         entries.append(
             ProductStatus(
                 7, "6136/30M-101", "PDB_6136_30M_101", "1.0.1.0", "", (), (), 0, 1
@@ -426,7 +428,7 @@ def test_panel_rows_offer_the_tool_files_but_no_json_configuration(
         render()
         assert buttons == [
             *files,
-            S.PLUGIN_NATIVE_SETUP,
+            M.PLUGIN_NATIVE_SETUP,
             S.SMARTTOUCH_BTN_IMPORT_PROJECT,
         ]
         assert S.PLUGIN_PRODUCT_LIST.format(products="6136/30M-101 (1.0.1.0)") in texts

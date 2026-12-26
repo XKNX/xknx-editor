@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import light_from_objects
 
@@ -206,14 +207,81 @@ def test_the_room_the_group_and_the_names(user: _User) -> None:
     assert space is not None
     (function,) = space.functions
     # Without a name it is named after its type.
-    assert function.name == S.SPACES_FN_TYPE_SWITCH
+    assert function.name == M.SPACES_FN_TYPE_SWITCH
     assert [(g.text, g.name) for g in function.group_addresses] == [
-        ("2/1/0", S.SPACES_FN_TYPE_SWITCH),
+        ("2/1/0", M.SPACES_FN_TYPE_SWITCH),
         ("2/1/2", "Is It On"),
     ]
     # The group is kept for the next light.
     user.start()
     assert user.combos["##light_group"].startswith("2/1")
+
+
+def _groups(user: _User) -> dict[str, int]:
+    """The middle groups by their number."""
+    tree = user.project.get_group_range_tree()
+    return {group.address: group.id for main in tree for group in main.children}
+
+
+def test_a_group_of_its_own_for_the_state(user: _User) -> None:
+    groups = _groups(user)
+    user.start()
+    user.choose(_object(user, "Beta", 0))
+    user.choose(_object(user, "Beta", 1))
+    # It is the one for switching until another one is chosen.
+    assert user.combos["##light_state_group"] == user.combos["##light_group"]
+    user.pick("##light_group", f"##light_group{groups['2/1']}")
+    assert user.combos["##light_state_group"].startswith("2/1")
+    user.pick("##light_state_group", f"##light_state_group{groups['1/2']}")
+    user.pick("##light_group", f"##light_group{groups['1/1']}")
+    assert user.combos["##light_state_group"].startswith("1/2")
+    name = M.SPACES_FN_TYPE_SWITCH
+    state = S.LIGHT_FROM_OBJECTS_STATE_OF.format(name=name)
+    assert {f"1/1/0  {name}", f"1/2/0  {state}"} <= set(user.lines)
+    user.create()
+    assert user.made() == [
+        (name, [("1/1/0", name, SWITCHING), ("1/2/0", state, STATE)])
+    ]
+    # Both are kept for the next light.
+    user.start()
+    assert user.combos["##light_group"].startswith("1/1")
+    assert user.combos["##light_state_group"].startswith("1/2")
+    # Choosing the one for switching makes it follow that again.
+    user.pick("##light_state_group", f"##light_state_group{groups['1/1']}")
+    user.pick("##light_group", f"##light_group{groups['2/1']}")
+    assert user.combos["##light_state_group"].startswith("2/1")
+
+
+def test_the_full_group_is_named(user: _User) -> None:
+    group = _groups(user)["1/2"]
+    user.start()
+    user.choose(_object(user, "Beta", 0))
+    user.choose(_object(user, "Beta", 1))
+    user.pick("##light_state_group", f"##light_state_group{group}")
+    for number in range(256):
+        if number != 1:
+            user.project.create_group_address(f"1/2/{number}", "")
+    user.frames(3)
+    assert user.buttons[0] is False
+    text = next(
+        t
+        for t in user.texts
+        if t.startswith(S.LIGHT_FROM_OBJECTS_POINTS["no_free_address"])
+    )
+    assert "(1/2" in text
+
+
+def test_the_group_of_the_state_that_is_gone(user: _User) -> None:
+    group = _groups(user)["1/2"]
+    user.start()
+    user.choose(_object(user, "Beta", 0))
+    user.pick("##light_state_group", f"##light_state_group{group}")
+    assert S.LIGHT_FROM_OBJECTS_CHANGED not in user.texts
+    user.project.remove_group_range(group)
+    user.frames(3)
+    assert S.LIGHT_FROM_OBJECTS_CHANGED in user.texts
+    assert user.combos["##light_state_group"].startswith("1/1")
+    assert user.buttons[0]
 
 
 def test_choosing_among_the_addresses_that_fit(user: _User) -> None:
@@ -248,7 +316,7 @@ def test_choosing_among_the_addresses_that_fit(user: _User) -> None:
 def test_a_project_that_changes_meanwhile(user: _User) -> None:
     user.start()
     user.choose(_object(user, "Beta", 0))
-    assert "1/1/0  " + S.SPACES_FN_TYPE_SWITCH in user.lines
+    assert "1/1/0  " + M.SPACES_FN_TYPE_SWITCH in user.lines
     # In the frame of the click, so that the user has not seen what it changes.
     dialog = user.panel("buildings")._light
     shown = dialog._preview
@@ -257,7 +325,7 @@ def test_a_project_that_changes_meanwhile(user: _User) -> None:
     assert user.made() == []
     user.frames(3)
     assert S.LIGHT_FROM_OBJECTS_CHANGED in user.texts
-    assert "1/1/3  " + S.SPACES_FN_TYPE_SWITCH in user.lines
+    assert "1/1/3  " + M.SPACES_FN_TYPE_SWITCH in user.lines
     user.create()
     assert user.made()[0][1][0][0] == "1/1/3"
 
@@ -397,7 +465,7 @@ def test_on_a_phone_the_whole_dialog_scrolls(user: _User) -> None:
     assert not parts()
     # Everything is still there.
     assert "##light_role" in user.combos
-    assert "1/1/0  " + S.SPACES_FN_TYPE_SWITCH in user.lines
+    assert "1/1/0  " + M.SPACES_FN_TYPE_SWITCH in user.lines
     assert user.buttons[0]
 
 

@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from editor_gui.device import com_object_display_name
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._tree_user import (
     CTRL,
@@ -282,7 +283,7 @@ def test_none_is_removed_when_one_is_refused(user: TreeUser) -> None:
     assert (_linked(user), user.steps()) == (sorted(_DEVICES), steps)
     (told,) = user.told
     lines = told.splitlines()
-    assert lines[0] == S.GA_NONE_REMOVED(2).format(count=2)
+    assert lines[0] == M.GA_NONE_REMOVED(2).format(count=2)
     assert [line.rsplit(": ", 1)[1] for line in lines[1:]] == [
         "busy Beta",
         "busy Delta",
@@ -294,7 +295,7 @@ def test_the_step_is_named_with_the_number(user: TreeUser) -> None:
     links = [link.id for link in user.project.get_assignments_for_ga(_ga(user, "One"))]
     assert user.project.remove_links([*links[:2], links[0]]) is None
     newest = max(user.project.history(), key=lambda entry: entry.id)
-    assert newest.display_text == S.HISTORY_EV_REMOVE_LINKS(2).format(count=2)
+    assert newest.display_text == M.HISTORY_EV_REMOVE_LINKS(2).format(count=2)
 
 
 def test_the_object_sends_on_its_other_address_after_undo_too(user: TreeUser) -> None:
@@ -320,7 +321,7 @@ def test_the_object_sends_on_its_other_address_after_undo_too(user: TreeUser) ->
 def test_a_link_that_is_gone_removes_none(user: TreeUser) -> None:
     links = [link.id for link in user.project.get_assignments_for_ga(_ga(user, "One"))]
     steps = user.steps()
-    assert user.project.remove_links([links[0], 9999]) == S.ELEMENT_DELETED
+    assert user.project.remove_links([links[0], 9999]) == M.ELEMENT_DELETED
     assert (_linked(user), user.steps()) == (sorted(_DEVICES), steps)
     assert user.project.remove_links([]) is None
 

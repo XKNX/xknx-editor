@@ -574,8 +574,8 @@ async def test_an_overwrite_running_too_long_tells_of_the_programming_mode(
 ) -> None:
     """Canceled, it could not switch the device off again."""
     from editor_gui.plugins.project.download_error_text import download_error_text
+    from editor_gui.plugins.project.messages import S
     from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
-    from editor_gui.plugins.project.strings import S
     from xknxeditor.download.errors import ProgrammingModeLeftOn
 
     ctx = _build_ctx(tmp_path)

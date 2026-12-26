@@ -512,3 +512,54 @@ msgstr "クリックするとこのフィルターを解除します"
 
 msgid "Remove Address Filters"
 msgstr "アドレスフィルターを解除"
+
+msgid "Not valid"
+msgstr "無効"
+
+msgid "Forced: {value}"
+msgstr "強制: {value}"
+
+msgid "Not forced"
+msgstr "強制なし"
+
+msgid "Increase"
+msgstr "増加"
+
+msgid "Decrease"
+msgstr "減少"
+
+msgid "Up"
+msgstr "上"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Scene {number}"
+msgstr "シーン {number}"
+
+msgid "Learn scene {number}"
+msgstr "シーン {number} を記憶"
+
+msgid "Fault"
+msgstr "故障"
+
+msgid "Monday"
+msgstr "月曜日"
+
+msgid "Tuesday"
+msgstr "火曜日"
+
+msgid "Wednesday"
+msgstr "水曜日"
+
+msgid "Thursday"
+msgstr "木曜日"
+
+msgid "Friday"
+msgstr "金曜日"
+
+msgid "Saturday"
+msgstr "土曜日"
+
+msgid "Sunday"
+msgstr "日曜日"

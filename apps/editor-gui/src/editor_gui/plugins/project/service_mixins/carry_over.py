@@ -9,14 +9,14 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import ComObject, Device, com_object_display_name
-from editor_gui.plugins.project.application_update import named_channels
+from editor_gui.plugins.project.application_update import channel_names
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import (
     device_attributes,
     device_row,
     device_texts,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import format_ga
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS, additional_address_entries
 from xknxeditor.proj.core.ip_settings import (
@@ -426,13 +426,26 @@ class CarryOverMixin(Declared):
         """Tell ``on_lost`` what ``copy`` did not get of ``source``."""
         if self._pid is None:
             return
-        address = self._svc.individual_address(self._pid, source.id)
-        label = " ".join(filter(None, [address, source.name or source.product_name]))
+        label = self._source_label(source)
         for what in data.lost:
             on_lost(label, what)
         missing = data.additional_texts[len(copy.additional_addresses) :]
         if any(any(texts.values()) for texts in missing):
             on_lost(label, S.CONFIGURE_ADDITIONAL_ADDRESSES)
+
+    def tell_on_no_line(self, source: DeviceRow, *, on_lost: "OnLost | None") -> None:
+        """Tell ``on_lost`` that the copy of ``source`` is on no line."""
+        if on_lost is not None:
+            on_lost(self._source_label(source), S.COPY_LOST_LINE)
+
+    def _source_label(self, source: DeviceRow) -> str:
+        """The device a copy is made of, as :data:`OnLost` is told it."""
+        address = (
+            self._svc.individual_address(self._pid, source.id)
+            if self._pid is not None
+            else None
+        )
+        return " ".join(filter(None, [address, source.name or source.product_name]))
 
     def device_place(self, node_id: int) -> DevicePlace | None:
         """What a replacement of the device takes over with :meth:`take_over_place`."""
@@ -456,7 +469,7 @@ class CarryOverMixin(Declared):
         assert self._pid is not None
         subtrees = row.extra_subtrees or {}
         lost = self._hidden_links(row)
-        if named_channels(subtrees.get("ChannelInstances")):
+        if channel_names(subtrees.get("ChannelInstances")):
             lost.append(S.TOOLS_REPLACE_CHANNEL_NAMES)
         if _has_tunnel_settings(subtrees.get("BusInterfaces")):
             lost.append(S.TOOLS_REPLACE_TUNNELS)

@@ -269,7 +269,8 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.modified import project_timestamp, stamp_project
 from xknxeditor.proj.core.object_tree import group_object_channels
-from xknxeditor.proj.core.paste import Allocation, place_range
+from xknxeditor.proj.core.origin import read_origin, store_origin
+from xknxeditor.proj.core.paste import Allocation, place_in_group, place_range
 from xknxeditor.proj.core.product_data import (
     Row,
     missing_programs,
@@ -3294,18 +3295,24 @@ class ProjectService:
         space = session.get(Space, request.space_id)
         if space is None or space.installation_id != inst.id:
             raise KeyError(f"No space with id {request.space_id}")
-        group = session.get(GroupRange, request.group_range_id)
-        if group is None or group.installation_id != inst.id:
-            raise KeyError(f"No group range with id {request.group_range_id}")
-        if style is not GroupAddressStyle.FREE:
-            start, end, _name = ranges_for(group.range_end, style)[-1]
-            # An imported first group may start at 0 instead of 1.
-            if group.range_end != end or group.range_start < start - 1:
-                raise ValueError(
-                    "New group addresses go into a middle group"
-                    if style is GroupAddressStyle.THREE_LEVEL
-                    else "New group addresses go into a main group"
-                )
+        groups: dict[int, GroupRange] = {}
+        for range_id in (
+            request.group_range_id,
+            *(range_id for _role, range_id in request.group_range_ids),
+        ):
+            group = session.get(GroupRange, range_id)
+            if group is None or group.installation_id != inst.id:
+                raise KeyError(f"No group range with id {range_id}")
+            if style is not GroupAddressStyle.FREE:
+                start, end, _name = ranges_for(group.range_end, style)[-1]
+                # An imported first group may start at 0 instead of 1.
+                if group.range_end != end or group.range_start < start - 1:
+                    raise ValueError(
+                        "New group addresses go into a middle group"
+                        if style is GroupAddressStyle.THREE_LEVEL
+                        else "New group addresses go into a main group"
+                    )
+            groups[range_id] = group
 
         facts: dict[int, Mapping[int, GroupObjectFacts]] = {}
 
@@ -3418,14 +3425,14 @@ class ProjectService:
             request,
             objects,
             {ga.id: known_address(ga) for ga in linked.values()},
-            itertools.islice(
-                (
-                    address
+            {
+                range_id: {
+                    place_in_group(address, group.range_start, style): address
                     for address in range(max(1, group.range_start), group.range_end + 1)
                     if address not in used
-                ),
-                len(FUNCTION_POINTS.get(request.function_type, ())),
-            ),
+                }
+                for range_id, group in groups.items()
+            },
             sizes={
                 object_id: known.object_size
                 for device_id in devices
@@ -7571,6 +7578,27 @@ class ProjectService:
             state.session.commit()
         return project.guid
 
+    def origin(self, project_id: str) -> str:
+        """Which state the project's history starts from (see :class:`ProjectOrigin`): the same
+        for two imports of the same file. Empty for a project of an earlier version that was not
+        given one yet."""
+        return read_origin(self._state(project_id).session, project_id)
+
+    def ensure_origin(self, project_id: str) -> str:
+        """The project's :meth:`origin`. A project without one is given a random one, so it is
+        taken for no other state; this is not an undoable step."""
+        session = self._state(project_id).session
+        origin = read_origin(session, project_id)
+        if not origin:
+            origin = str(uuid4())
+            try:
+                store_origin(session, project_id, origin)
+                session.commit()
+            except Exception:
+                session.rollback()
+                raise
+        return origin
+
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project
         can have thousands, read without building an object for each."""
@@ -7585,13 +7613,41 @@ class ProjectService:
         )
         return [(date, user, comment) for date, user, comment in rows]
 
-    def installations(self, project_id: str) -> list[Installation]:
-        return (
+    def installations(
+        self, project_id: str, *, with_contents: bool = False
+    ) -> list[Installation]:
+        """The project's installations; ``with_contents`` also loads their topology without the
+        devices, their groups without the group addresses, and their building parts, functions
+        and trades, each with its members, in the same go."""
+        query = (
             self._state(project_id)
             .session.query(Installation)
             .order_by(Installation.index)
-            .all()
         )
+        if with_contents:
+            query = query.options(
+                selectinload(Installation.areas)
+                .selectinload(Area.lines)
+                .selectinload(Line.segments),
+                selectinload(Installation.group_ranges),
+                selectinload(Installation.spaces)
+                .selectinload(Space.functions)
+                .selectinload(Function.group_addresses),
+                selectinload(Installation.trades).selectinload(Trade.devices),
+            )
+        return query.all()
+
+    def group_address_source_ids(self, project_id: str) -> dict[int, str]:
+        """The ``@Id`` every group address has from an imported project, by its id (those
+        without one are left out)."""
+        session = self._state(project_id).session
+        return {
+            ga_id: source_id
+            for ga_id, source_id in session.query(
+                GroupAddress.id, GroupAddress.source_id
+            )
+            if source_id
+        }
 
     def topology(self, project_id: str, installation: int) -> Installation:
         return self._installation(self._state(project_id), installation)

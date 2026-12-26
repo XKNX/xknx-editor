@@ -18,11 +18,11 @@ from editor_gui.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.project_info import (
     _INSTALLATION,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     format_ga,

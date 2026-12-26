@@ -539,3 +539,54 @@ msgstr "Kliknite za odstranitev tega filtra"
 
 msgid "Remove Address Filters"
 msgstr "Odstrani filtre naslovov"
+
+msgid "Not valid"
+msgstr "Ni veljavno"
+
+msgid "Forced: {value}"
+msgstr "Prisilno: {value}"
+
+msgid "Not forced"
+msgstr "Ni prisilno"
+
+msgid "Increase"
+msgstr "Povečaj"
+
+msgid "Decrease"
+msgstr "Zmanjšaj"
+
+msgid "Up"
+msgstr "Gor"
+
+msgid "Down"
+msgstr "Dol"
+
+msgid "Scene {number}"
+msgstr "Scena {number}"
+
+msgid "Learn scene {number}"
+msgstr "Nauči sceno {number}"
+
+msgid "Fault"
+msgstr "Okvara"
+
+msgid "Monday"
+msgstr "Ponedeljek"
+
+msgid "Tuesday"
+msgstr "Torek"
+
+msgid "Wednesday"
+msgstr "Sreda"
+
+msgid "Thursday"
+msgstr "Četrtek"
+
+msgid "Friday"
+msgstr "Petek"
+
+msgid "Saturday"
+msgstr "Sobota"
+
+msgid "Sunday"
+msgstr "Nedelja"

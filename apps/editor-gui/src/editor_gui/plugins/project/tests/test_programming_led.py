@@ -21,8 +21,8 @@ from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import service
 from editor_gui.plugins.connection.service import LinkInfo, LocalDevice
 from editor_gui.plugins.connection.tests.led_bus import LedBus, LedDevice, no_pauses
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.scope import DownloadScope
 

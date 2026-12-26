@@ -23,6 +23,7 @@ from editor_gui.plugins.base.logger import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import QueueItem
@@ -456,19 +457,19 @@ class Window(Editor):
         """Read the inventory the gateway holds."""
         modern = "-9A1" in self.shown.app.id
         self.click(
-            S.E64_BUS_ACTIONS["read"] if modern else S.SIEMENS_DALI_SCAN_BUS, index=0
+            M.E64_BUS_ACTIONS["read"] if modern else M.SIEMENS_DALI_SCAN_BUS, index=0
         )
         self.finish()
 
     def scan_starts(self) -> None:
         """Read the inventory, and go on without waiting for it."""
-        self.click(S.E64_BUS_ACTIONS["read"], index=0)
+        self.click(M.E64_BUS_ACTIONS["read"], index=0)
 
     def select(self, *, line: int = 0, sensors: bool = False) -> None:
         if line:
-            self.choose(S.DALI_CHANNEL_N.format(n=line + 1), S.DALI_CHANNEL)
+            self.choose(M.DALI_CHANNEL_N.format(n=line + 1), M.DALI_CHANNEL)
         if sensors:
-            self.choose(S.E64_INPUT_DEVICES, S.E64_DEVICE)
+            self.choose(M.E64_INPUT_DEVICES, S.E64_DEVICE)
 
 
 @contextmanager

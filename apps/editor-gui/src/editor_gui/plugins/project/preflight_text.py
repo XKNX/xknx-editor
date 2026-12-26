@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from editor_gui.device import flag_letter, object_size_text, priority_text
 from editor_gui.parameter_search import value_display
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.time_format import time_pattern
 from editor_gui.widgets.strings import S as W
 from xknxeditor.download.preflight import PropertyDiff, SegmentDiff

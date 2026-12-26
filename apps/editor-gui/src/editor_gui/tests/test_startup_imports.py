@@ -116,7 +116,7 @@ with patch("editor_gui.runtime.load_master", side_effect=OSError):
 assert app._home_assistant_plugin.service is app._runtime.home_assistant
 assert app._monitor_plugin.service is app._runtime.monitor
 assert app._connection_plugin.session is app._runtime.connection_session
-assert app._mcp_plugin._context_args["live_connection"] is app._runtime.connection_session.controller
+assert app._runtime.mcp._context_args["settings"] is app._settings_window.model
 assert app._runtime.master_loader is not None
 assert app._frame_work == app._runtime.frame_work()
 assert app._master_info is None

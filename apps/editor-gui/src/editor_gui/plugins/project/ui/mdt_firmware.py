@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.local_time import stamp_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
@@ -109,7 +110,7 @@ class MdtFirmwarePanel:
             read.about = _shown_state(project, target.node_id)
             changed = read.about is None or read.about[0] != target
             read.message = (
-                S.DEVICE_CHANGED
+                M.DEVICE_CHANGED
                 if changed and item.state is OperationState.FAILED
                 else item.message
             )
@@ -132,15 +133,15 @@ class MdtFirmwarePanel:
         read = self._operations.get(device.node_id)
         pending = read is not None and read.pending
         imgui.begin_disabled(pending or not device.individual_address)
-        if imgui.button(S.MDT_FIRMWARE_READ):
+        if imgui.button(M.MDT_FIRMWARE_READ):
             self._start(device, project)
         imgui.end_disabled()
-        same_line_if_fits(button_width(S.MDT_FIRMWARE_IMPORT))
+        same_line_if_fits(button_width(M.MDT_FIRMWARE_IMPORT))
         imgui.begin_disabled(self._open is not None)
-        if imgui.button(S.MDT_FIRMWARE_IMPORT):
+        if imgui.button(M.MDT_FIRMWARE_IMPORT):
             self._import_target = (project.generation, project.revision)
             self._open = file_dialogs.open_file(
-                title=S.MDT_FIRMWARE_IMPORT,
+                title=M.MDT_FIRMWARE_IMPORT,
                 filters=[S.CONFIGURE_FIRMWARE, "*.etsapp *.zip"],
             )
         imgui.end_disabled()
@@ -194,7 +195,7 @@ class MdtFirmwarePanel:
         labels = S.MDT_FIRMWARE_FIELDS
         for label, value in (
             (labels["hardware_key"], view["hardware_key"]),
-            (S.DEVICE_INFO_HARDWARE, view["hardware_type_hex"]),
+            (M.DEVICE_INFO_HARDWARE, view["hardware_type_hex"]),
         ):
             imgui.text_wrapped(f"{label}: {value or S.MDT_FIRMWARE_UNDETERMINED}")
         bootloader = view["bootloader"]

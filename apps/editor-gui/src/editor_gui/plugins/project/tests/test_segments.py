@@ -22,6 +22,7 @@ from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_media,
 )
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import (
     ProjectService,
     format_bus_access,
@@ -94,7 +95,7 @@ def test_a_segment_shows_its_details(project: ProjectService) -> None:
     assert line is not None
     # Stored without a name, shown after its medium (as the catalog lists it).
     assert [s.name for s in line.segments] == [""]
-    assert f"  1.1 {S.SEGMENT_NAME.format(medium='TP')}" in dict(
+    assert f"  1.1 {M.SEGMENT_NAME.format(medium='TP')}" in dict(
         project.segment_choices()
     ).get(segment_id, "")
     assert line.main_segment_id is not None
@@ -402,11 +403,11 @@ def test_the_tree_shows_the_backbone_the_areas_and_the_segments() -> None:
     # One without a name is called after its medium.
     assert panel._format_segment_label(
         area, line, line.segments[1]
-    ) == "1.1 " + S.SEGMENT_NAME.format(medium="TP")
+    ) == "1.1 " + M.SEGMENT_NAME.format(medium="TP")
     assert panel._format_line_label(area, line) == "1.1 L"
     # A line without a name is called after its medium.
     unnamed = Line(5, 1, 3, "")
-    assert panel._format_line_label(area, unnamed) == "1.3 " + S.LINE_NAME.format(
+    assert panel._format_line_label(area, unnamed) == "1.3 " + M.LINE_NAME.format(
         medium="TP"
     )
     # An area shows as its main line; one without a name is called after its medium.
@@ -419,7 +420,6 @@ def test_the_tree_shows_the_backbone_the_areas_and_the_segments() -> None:
 def test_segments_are_added_and_deleted_from_the_tree(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import add_dialog
     from editor_gui.plugins.project.ui import topology as topology_ui
 
@@ -501,7 +501,6 @@ def test_the_tree_selects_filters_takes_drops_and_compares(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from editor_gui.device import Device
-    from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import add_dialog
     from editor_gui.plugins.project.ui import topology as topology_ui
     from xknxeditor.proj.core.paste import Allocation

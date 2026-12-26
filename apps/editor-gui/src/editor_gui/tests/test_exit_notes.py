@@ -28,9 +28,9 @@ from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins import project_file
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.strings import S
 from editor_gui.tests._touch_app import Phone, Steps, run_app
 from editor_gui.tests.app_patch import patch_app_global

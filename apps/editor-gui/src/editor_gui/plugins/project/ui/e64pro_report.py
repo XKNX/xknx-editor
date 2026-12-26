@@ -9,6 +9,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugin_blob_readers.dali_backup.e64pro import ecg_names
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import cells, failure, table
@@ -47,7 +48,7 @@ class ReportView:
             self.error = self.error or reason
             self.operation = None
         imgui.begin_disabled(self.busy)
-        if imgui.button(S.E64_READ_REPORT):
+        if imgui.button(M.E64_READ_REPORT):
             self.busy = True
             self.error = ""
             self.operation = None
@@ -73,7 +74,7 @@ class ReportView:
                         self.error = str(exc)
 
             try:
-                self.operation = run(device, read, 0, S.E64_READ_REPORT, ended, False)
+                self.operation = run(device, read, 0, M.E64_READ_REPORT, ended, False)
             except Exception as exc:
                 self.busy = False
                 self.error = str(exc)
@@ -112,7 +113,7 @@ class ReportView:
                         summary.lamp_failure_rate,
                     ),
                     (
-                        S.E64_ECG,
+                        M.E64_ECG,
                         summary.ecgs,
                         summary.ecg_errors,
                         summary.ecg_failure_rate,
@@ -131,12 +132,12 @@ class ReportView:
         with table(
             "tests",
             [
-                S.E64_ECG,
+                M.E64_ECG,
                 S.E64_DATE,
                 S.E64_MODE,
                 S.E64_RESULT,
                 S.E64_ERRORS,
-                S.E64_STATUS,
+                M.E64_STATUS,
                 S.E64_EMERGENCY_STATUS,
                 S.E64_EMERGENCY_MODE,
                 S.E64_EMERGENCY_FAILURE,

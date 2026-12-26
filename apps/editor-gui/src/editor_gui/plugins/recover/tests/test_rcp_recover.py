@@ -141,8 +141,8 @@ def test_project_address_edits_preserve_recovered_memory(
 def test_recovery_is_not_exported_as_a_writable_attachment(
     tmp_path, monkeypatch, destination_kind
 ):
+    from editor_gui.plugins.project.messages import S
     from editor_gui.plugins.project.plugin_export import binary_data_for_export
-    from editor_gui.plugins.project.strings import S
     from xknxeditor.proj import export_knxproj
     from xknxeditor.proj.core.project_store_serialize import write_project_store
 

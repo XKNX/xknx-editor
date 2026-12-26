@@ -13,6 +13,7 @@ from editor_gui.device import UnloadedDevice
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import topology as topology_ui
@@ -111,7 +112,7 @@ def test_the_project_unlinks_a_device_in_one_undo_step(tmp_path: Path) -> None:
         assert node_id not in project.device_segments()
         assert project.history()[
             0
-        ].display_text == S.HISTORY_EV_UNLINK_DEVICE_OF.format(target="1.1.4 D4")
+        ].display_text == M.HISTORY_EV_UNLINK_DEVICE_OF.format(target="1.1.4 D4")
         project.undo()
         assert node_id in project.device_segments()
     finally:
@@ -170,7 +171,7 @@ def test_the_project_parks_a_device(tmp_path: Path) -> None:
         project.park_device(node_id)
         assert node_id in project.device_segments()
         assert project.parked_address(node_id) == "1.1.-"
-        assert project.history()[0].display_text == S.HISTORY_EV_PARK_DEVICE_OF.format(
+        assert project.history()[0].display_text == M.HISTORY_EV_PARK_DEVICE_OF.format(
             target="1.1.4 D4"
         )
         project.undo()

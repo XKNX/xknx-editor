@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -12,6 +13,8 @@ from editor_gui import host, main
 from editor_gui.host import HostOptions, host_options
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.mcp.plugin import DISCOVERY_TOKENS
+from editor_gui.plugins.mcp.settings import McpSettings
+from editor_gui.ports import PortInUseError
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.markdown import COMPACT, Layout
@@ -71,11 +74,10 @@ def test_home_assistant() -> None:
 
 def _app(**fields: Any) -> SimpleNamespace:
     stub = SimpleNamespace(
-        _mcp_host="127.0.0.1",
-        _mcp_port="8765",
-        _mcp_token="own-token",
+        _mcp_config=McpSettings(),
         _mcp_url=lambda: KnxGuiApp._mcp_url(stub),  # type: ignore[arg-type]
     )
+    stub._mcp_config.token = "own-token"
     stub.__dict__.update(fields)
     return stub
 
@@ -105,14 +107,32 @@ def test_mcp_token_of_another_launcher(monkeypatch: pytest.MonkeyPatch) -> None:
     assert KnxGuiApp._mcp_command_token(_app()) == "launcher-token"  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize("occupied", [True, False])
+def test_mcp_start_failure_is_shown_and_not_saved(occupied: bool) -> None:
+    app = MagicMock()
+    app._runtime.start_mcp.side_effect = (
+        PortInUseError(9100) if occupied else OSError("offline")
+    )
+    KnxGuiApp._start_mcp(app)  # pyright: ignore[reportPrivateUsage]
+    expected = (
+        S.MCP_PORT_IN_USE.format(port=9100)
+        if occupied
+        else S.MCP_START_FAILED.format(error="offline")
+    )
+    assert app._mcp_error == expected
+    app._flash_toast.assert_called_once_with(expected)
+    app._mcp_config.save.assert_not_called()
+
+
 def test_managed_mcp_settings_are_not_stored(monkeypatch: pytest.MonkeyPatch) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
     monkeypatch.setattr(
-        "editor_gui.app.settings_values.save_changed_settings",
+        "editor_gui.plugins.mcp.settings.save_changed_settings",
         lambda name, value, _defaults: saved.append((name, value)),
     )
-    stub = _app()
-    KnxGuiApp._save_mcp_settings(stub, running=True)  # type: ignore[arg-type]
+    config = McpSettings()
+    config.token = "own-token"
+    config.save(running=True)
     assert saved == [
         (
             "mcp",
@@ -125,7 +145,9 @@ def test_managed_mcp_settings_are_not_stored(monkeypatch: pytest.MonkeyPatch) ->
         )
     ]
     host.set_current(HostOptions(mcp_host="127.0.0.1", mcp_port=41000))
-    KnxGuiApp._save_mcp_settings(stub, running=False)  # type: ignore[arg-type]
+    managed = McpSettings()
+    assert (managed.host, managed.port, managed.token) == ("127.0.0.1", "41000", "")
+    managed.save(running=False)
     assert len(saved) == 1
 
 
@@ -234,8 +256,9 @@ def test_tool_discovery_is_stored_on_its_own(
     monkeypatch: pytest.MonkeyPatch, managed: bool, mode: str
 ) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
-    patch_app_global(
-        monkeypatch, "save_settings", lambda name, value: saved.append((name, value))
+    monkeypatch.setattr(
+        "editor_gui.plugins.mcp.settings.save_settings",
+        lambda name, value: saved.append((name, value)),
     )
     if managed:
         host.set_current(HostOptions(mcp_host="127.0.0.1", mcp_port=41000))
@@ -243,7 +266,7 @@ def test_tool_discovery_is_stored_on_its_own(
     from editor_gui.app.settings_pages import SettingsPagesMixin
 
     stub = SettingsPagesMixin()
-    stub._mcp_discovery = "all"  # pyright: ignore[reportPrivateUsage]
+    stub._mcp_config = McpSettings()  # pyright: ignore[reportPrivateUsage]
     settings = {s.key: s for s in stub._mcp_settings()}  # pyright: ignore[reportPrivateUsage]
     setting = settings["mcp_tool_discovery"]
     assert setting.get is not None and setting.set is not None
@@ -257,8 +280,8 @@ def test_tool_discovery_is_stored_on_its_own(
     ]
     setting.set(mode)
     # Kept also where the launcher sets up the server, whose other fields are not stored.
-    assert stub._mcp_discovery == mode
+    assert stub._mcp_config.discovery == mode
     assert saved == [("mcp_tools", {"discovery": mode})]
     with pytest.raises(ValueError):
         setting.set("everything")
-    assert stub._mcp_discovery == mode
+    assert stub._mcp_config.discovery == mode

@@ -19,8 +19,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from editor_gui.plugins.project.extended_copy import device_order
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.space_text import space_error_text
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import ProjectService as CoreService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.coupler_rules import PlacementRules
@@ -76,6 +76,8 @@ CopyDevice = Callable[[Device, int | None, int | None, int | None], int | None]
 # Lets the plug-in data of the copy (by id) of a device hold the group addresses the copy links:
 # by the id of one the source links that of the copy.
 CopyGroups = Callable[[Device, int, Mapping[int, int]], None]
+# Told of a device whose copy is on no line, as the medium of the segment does not suit it.
+OnNoLine = Callable[[Device], None]
 # Whether the product data a copy of the device is made with is there.
 HasProductData = Callable[[Device], bool]
 # What decides where a device of the hardware program (its ref id) may go.
@@ -225,7 +227,8 @@ class Paster:
     """Makes the copies of one paste (see the module) through the project service ``core``.
     ``pid`` is the open project, ``installation`` its installation, ``style`` its group
     address style; ``copy_device`` makes a device (see :data:`CopyDevice`), ``copy_groups``
-    completes it once it is linked (see :data:`CopyGroups`); ``has_product_data`` and
+    completes it once it is linked (see :data:`CopyGroups`), ``on_no_line`` is told of one that
+    is on no line (see :data:`OnNoLine`); ``has_product_data`` and
     ``placement_rules`` tell beforehand what becomes of a copy, ``ip_routers`` which devices are
     KNXnet/IP routers."""
 
@@ -238,6 +241,7 @@ class Paster:
         style: GroupAddressStyle,
         copy_device: CopyDevice,
         copy_groups: CopyGroups,
+        on_no_line: OnNoLine,
         has_product_data: HasProductData,
         placement_rules: RulesOf,
         ip_routers: Callable[[], set[int]],
@@ -250,6 +254,7 @@ class Paster:
         self._style = style
         self._copy_device = copy_device
         self._copy_groups = copy_groups
+        self._on_no_line = on_no_line
         self.has_product_data = has_product_data
         self.placement_rules = placement_rules
         self.ip_routers = ip_routers
@@ -857,14 +862,18 @@ class Paster:
         links: _Links,
     ) -> int | None:
         """A copy of ``source`` in the segment with the number (segment None: on no line, also
-        when the segment's medium does not suit it), with its fields, group objects and
-        links."""
+        when the segment's medium does not suit it, which is told), with its fields, group
+        objects and links."""
+        misplaced = False
         try:
             new_id = self._copy_device(source, segment_id, number, space_id)
         except MediumError:
+            misplaced = True
             new_id = self._copy_device(source, None, None, space_id)
         if new_id is None:
             return None
+        if misplaced:
+            self._on_no_line(source)
         copy = self.row(Device, new_id)
         self._core.set_fields(
             self._pid,
@@ -1236,7 +1245,8 @@ class Paster:
         count: int,
     ) -> list[int]:
         """Copies of lines in the area: the same line number when it is free there, else the
-        lowest free; with their segments and copies of their devices."""
+        lowest free; with the medium of their source, its segments and copies of its devices.
+        Raises ``PasteError`` when the area does not allow a line or segment of that medium."""
         sources = [self.row(Line, ident) for ident in ids]
         used = {line.address for line in self.row(Area, area_id).lines}
         if len(used - {0}) + len(sources) * count > len(_LINE_NUMBERS):
@@ -1255,21 +1265,25 @@ class Paster:
                 if number is None:
                     continue
                 used.add(number)
-                line_id = self._core.create_line(
-                    self._pid, area_id, number, source.name
-                )
+                segments = sorted(source.segments, key=lambda s: (s.number, s.id))
+                try:
+                    line_id = self._core.create_line(
+                        self._pid,
+                        area_id,
+                        number,
+                        source.name,
+                        medium_type=segments[0].medium_type,
+                    )
+                    copies = [
+                        self._line_segment(line_id),
+                        *(self._segment_copy(s, line_id) for s in segments[1:]),
+                    ]
+                except MediumError as exc:
+                    raise PasteError("medium", exc) from exc
                 self._set("line", line_id, _values(source, _LINE_FIELDS))
                 created.append(line_id)
-                segments = sorted(source.segments, key=lambda s: (s.number, s.id))
-                main_id = self._line_segment(line_id)
-                for segment in segments:
-                    segment_id = (
-                        main_id
-                        if segment is segments[0]
-                        else self._segment_copy(segment, line_id)
-                    )
-                    if segment_id is not None:
-                        self._copy_segment_devices(segment, segment_id, links)
+                for segment, segment_id in zip(segments, copies, strict=True):
+                    self._copy_segment_devices(segment, segment_id, links)
         return created
 
     def _paste_segments(
@@ -1302,14 +1316,12 @@ class Paster:
                 self._copy_segment_devices(source, segment_id, links)
         return created
 
-    def _segment_copy(self, source: Segment, line_id: int) -> int | None:
-        """A copy of the sub-segment ``source`` in the line; None when the line cannot have it."""
-        try:
-            segment_id = self._core.add_segment(
-                self._pid, line_id, medium_type=source.medium_type, name=source.name
-            )
-        except MediumError:
-            return None
+    def _segment_copy(self, source: Segment, line_id: int) -> int:
+        """A copy of the sub-segment ``source`` in the line. Raises ``MediumError`` when the
+        line cannot have it."""
+        segment_id = self._core.add_segment(
+            self._pid, line_id, medium_type=source.medium_type, name=source.name
+        )
         self._set("segment", segment_id, _values(source, _SEGMENT_FIELDS))
         return segment_id
 

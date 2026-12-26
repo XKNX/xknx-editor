@@ -523,3 +523,54 @@ msgstr "Klik om dit filter te verwijderen"
 
 msgid "Remove Address Filters"
 msgstr "Adresfilters verwijderen"
+
+msgid "Not valid"
+msgstr "Niet geldig"
+
+msgid "Forced: {value}"
+msgstr "Geforceerd: {value}"
+
+msgid "Not forced"
+msgstr "Niet geforceerd"
+
+msgid "Increase"
+msgstr "Verhogen"
+
+msgid "Decrease"
+msgstr "Verlagen"
+
+msgid "Up"
+msgstr "Omhoog"
+
+msgid "Down"
+msgstr "Omlaag"
+
+msgid "Scene {number}"
+msgstr "Scène {number}"
+
+msgid "Learn scene {number}"
+msgstr "Scène {number} aanleren"
+
+msgid "Fault"
+msgstr "Storing"
+
+msgid "Monday"
+msgstr "Maandag"
+
+msgid "Tuesday"
+msgstr "Dinsdag"
+
+msgid "Wednesday"
+msgstr "Woensdag"
+
+msgid "Thursday"
+msgstr "Donderdag"
+
+msgid "Friday"
+msgstr "Vrijdag"
+
+msgid "Saturday"
+msgstr "Zaterdag"
+
+msgid "Sunday"
+msgstr "Zondag"

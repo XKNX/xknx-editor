@@ -17,10 +17,10 @@ from editor_gui.plugins.project.extended_copy import (
     PageOptions,
     SourceKind,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import PasteOptions

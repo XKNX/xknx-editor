@@ -9,6 +9,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import IpSettings
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
@@ -158,7 +159,7 @@ def test_static_shows_its_addresses_and_keeps_rejected_text(
     # A missing address shows as 255.255.255.255, a missing MAC address as unknown.
     assert section.fields["##ip_subnet_mask"] == "255.255.255.255"
     assert section.fields[f"##ip_{S.CONFIGURE_IP_MAC}"] == S.CONFIGURE_IP_UNKNOWN
-    section.reply = S.CONFIGURE_IP_INVALID
+    section.reply = M.CONFIGURE_IP_INVALID
     section.typed = ("##ip_default_gateway", "1.2.3.")
     section.render()
     assert section.changes == [{"default_gateway": "1.2.3."}]

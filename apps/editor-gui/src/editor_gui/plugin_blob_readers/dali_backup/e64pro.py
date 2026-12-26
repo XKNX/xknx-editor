@@ -26,7 +26,7 @@ BACKUP_NAME = "Dalie64-Backup-Store"
 @lru_cache(maxsize=4)
 def document(data: bytes) -> ET.Element:
     """Shared read-only snapshot. Writers copy before touching it."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     root = parse_device(data)
     if root is None or root.get("type") != "e64pro":
@@ -54,7 +54,7 @@ def backup(device: Device) -> tuple[str, bytes] | None:
 
 def import_configuration(data: bytes, address: str, project: str) -> bytes:
     """Read a complete DCA device XML and bind its header to the destination."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     root = deepcopy(document(data))
     for container, tag in {"groups": "Group", "ecgs": "ECG", **SLOTS}.items():
@@ -91,7 +91,7 @@ def export_configuration(data: bytes) -> bytes:
 
 
 def slot_element(root: ET.Element, section: str, index: str) -> ET.Element:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if section not in SLOTS:
         raise ValueError(S.E64_INVALID_SELECTION)
@@ -114,7 +114,7 @@ def export_slot(data: bytes, section: str, index: str) -> bytes:
 
 
 def _import_slot(root: ET.Element, section: str, index: str, data: str) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     old = slot_element(root, section, index)
     try:
@@ -175,7 +175,7 @@ def _import_slot(root: ET.Element, section: str, index: str, data: str) -> None:
 
 
 def _validate_slot(slot: ET.Element, section: str, root: ET.Element) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     headers = {
         "scenes": ("knxScene", "fadeTime"),
@@ -219,7 +219,7 @@ DESCRIPTION_SECTIONS = (
 
 
 def _description(root: ET.Element, section: str, index: str, value: str) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if section not in (*DESCRIPTION_SECTIONS, "inputs"):
         raise ValueError(S.E64_INVALID_SELECTION)
@@ -318,7 +318,7 @@ def template_mode_parameters(
             continue
         _number(index, 15)
         if mode not in TEMPLATE_MODES:
-            from editor_gui.plugins.project.strings import S
+            from editor_gui.plugins.project.messages import S
 
             raise ValueError(S.E64_INVALID_VALUE)
         ref = dynamic.find_parameter_ref("name", f"PROP-TEMPLATE_MODE.{int(index) + 1}")
@@ -346,7 +346,7 @@ def sync_parameters(device: Device, values: dict[str, str]) -> bytes | None:
         if value is None:
             continue
         if value not in modes:
-            from editor_gui.plugins.project.strings import S
+            from editor_gui.plugins.project.messages import S
 
             raise ValueError(S.E64_INVALID_VALUE)
         if template.get("mode") != modes[value]:
@@ -377,7 +377,7 @@ def ecg_names(device: Device) -> dict[int, str]:
 
 
 def _xml_text(value: str) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if any(
         (cp < 32 and cp not in (9, 10, 13))
@@ -402,7 +402,7 @@ class Edit:
 
 def edit_from_ref(data: bytes, ref_id: str, value: str) -> Edit | None:
     """Translate a detail row reference to the structured edit addressing."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     from . import nested_leaves
 
@@ -433,7 +433,7 @@ def rows(slot: ET.Element, section: str) -> list[ET.Element]:
 
 
 def _number(text: str, maximum: int, minimum: int = 0) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if (
         not text.isascii()
@@ -516,7 +516,7 @@ def colour_modes(root: ET.Element, item: ET.Element) -> tuple[str, ...]:
 
 
 def _colour_value(kind: str, value: str) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if kind == "2":
         _number(value, 65535, 1)
@@ -542,7 +542,7 @@ def _colour_value(kind: str, value: str) -> None:
 
 
 def _set_colour(root: ET.Element, item: ET.Element, mode: str, value: str) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     modes = colour_modes(root, item)
     if mode not in modes:
@@ -557,7 +557,7 @@ def _set_colour(root: ET.Element, item: ET.Element, mode: str, value: str) -> No
 
 
 def _check_capacity(root: ET.Element, section: str, additional: int = 0) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if section == "templates":
         path, limit, message = "templates/Tpl/Commands/TplCmd", 300, S.E64_COMMAND_LIMIT
@@ -568,7 +568,7 @@ def _check_capacity(root: ET.Element, section: str, additional: int = 0) -> None
 
 
 def _validate_description(value: str) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     maximum = 60
     if len(value.encode("utf-16le")) // 2 > maximum:
@@ -578,7 +578,7 @@ def _validate_description(value: str) -> None:
 def _set(
     element: ET.Element, field: str, value: str, section: str, header: bool
 ) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if header:
         allowed = {
@@ -688,7 +688,7 @@ def fade_choices(cmd: ET.Element) -> list[str]:
 
 
 def apply(data: bytes, edit: Edit) -> bytes:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     root = deepcopy(document(data))
     if edit.action in (

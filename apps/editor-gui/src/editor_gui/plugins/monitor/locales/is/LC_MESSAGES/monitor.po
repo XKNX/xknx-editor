@@ -523,3 +523,54 @@ msgstr "Smelltu til að fjarlægja þessa síu"
 
 msgid "Remove Address Filters"
 msgstr "Fjarlægja vistfangasíur"
+
+msgid "Not valid"
+msgstr "Ógilt"
+
+msgid "Forced: {value}"
+msgstr "Þvingað: {value}"
+
+msgid "Not forced"
+msgstr "Ekki þvingað"
+
+msgid "Increase"
+msgstr "Auka"
+
+msgid "Decrease"
+msgstr "Minnka"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Down"
+msgstr "Niður"
+
+msgid "Scene {number}"
+msgstr "Sena {number}"
+
+msgid "Learn scene {number}"
+msgstr "Læra senu {number}"
+
+msgid "Fault"
+msgstr "Bilun"
+
+msgid "Monday"
+msgstr "Mánudagur"
+
+msgid "Tuesday"
+msgstr "Þriðjudagur"
+
+msgid "Wednesday"
+msgstr "Miðvikudagur"
+
+msgid "Thursday"
+msgstr "Fimmtudagur"
+
+msgid "Friday"
+msgstr "Föstudagur"
+
+msgid "Saturday"
+msgstr "Laugardagur"
+
+msgid "Sunday"
+msgstr "Sunnudagur"

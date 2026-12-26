@@ -12,7 +12,7 @@ from editor_gui.device_info import (
     hex_value,
     serial_text,
 )
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.programming import error_class_text
 from xknxeditor.download.load_state import LoadState
 

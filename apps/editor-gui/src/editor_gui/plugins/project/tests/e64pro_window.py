@@ -15,9 +15,9 @@ from imgui_bundle import imgui
 
 from editor_gui.device import Device
 from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import e64pro as ui
 from editor_gui.plugins.project.ui import e64pro_bus, e64pro_colour, e64pro_report
 from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel

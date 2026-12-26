@@ -18,11 +18,14 @@ from xknx.dpt.payload import DPTArray, DPTBinary
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from editor_gui import local_time
 from editor_gui.dpt_fields import CompoundField, compound_type
 from editor_gui.dpt_formats import DptFormat, SubtypeFormat
 from editor_gui.plugins.connection.write_guard import set_protected
 from editor_gui.plugins.mcp.context import McpContext, ProjectBusyError
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.mcp.tools import monitor
+from editor_gui.plugins.monitor import formatting
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import LiveValue, MonitorKind
 from editor_gui.regional import RegionalFormat
@@ -74,7 +77,12 @@ class Editor:
 
 
 @pytest.fixture
-async def editor(tmp_path: Path) -> AsyncIterator[Editor]:
+async def editor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[Editor]:
+    german = RegionalFormat(decimal=",", group=".", short_date="dd.MM.yyyy")
+    for module in (monitor, formatting, local_time):
+        monkeypatch.setattr(module, "regional_format", lambda: german)
     ctx = _build_ctx(tmp_path)
     async with Client(build_server(ctx)) as client:
         yield Editor(ctx, client)
@@ -355,6 +363,7 @@ async def test_the_type_comes_from_the_project(editor: Editor, tmp_path: Path) -
     editor.seen(payload)
     latest = await _data(client, "monitor_latest", address=ADDRESS)
     assert (latest["fields"], latest["payload"]) == (red, str(payload))
+    assert (latest["text"], latest["unit"]) == ("R 255, G 0, B 0", None)
     # The address in another spelling.
     assert (await _data(client, "monitor_latest", address="2563"))["fields"] == red
 
@@ -373,6 +382,14 @@ async def test_the_type_comes_from_the_project(editor: Editor, tmp_path: Path) -
     )
     items = (await _data(client, "monitor_telegrams"))["items"]
     assert [item["fields"] for item in items] == [red, None, None, None, None]
+    # As the window shows them: with the unit, raw without a type or of another length.
+    assert [(item["text"], item["unit"]) for item in items] == [
+        ("R 255, G 0, B 0", None),
+        ("21,50 °C", "°C"),
+        ("FF 00 00", None),
+        (None, None),
+        ("$01", None),
+    ]
 
 
 async def test_a_fresh_value_has_its_fields(editor: Editor) -> None:
@@ -385,6 +402,21 @@ async def test_a_fresh_value_has_its_fields(editor: Editor) -> None:
         editor.client, "monitor_read_value", address=ADDRESS, dpt="11.001"
     )
     assert value["fields"] == {"year": 1999, "month": 2, "day": 28}
+    assert (value["text"], value["unit"]) == ("28.02.1999", None)
+
+
+async def test_a_value_is_told_as_in_the_group_monitor(editor: Editor) -> None:
+    for payload, dpt, text, unit in (
+        (DPTArray((0x0C, 0x33)), "9.001", "21,50 °C", "°C"),
+        (DPTArray((128,)), "DPST-5-1", "50,2%", "%"),
+        (DPTBinary(1), "1.001", "On", None),
+        (DPTBinary(0b1011), "3.007", "Increase 25%", None),
+        (DPTBinary(1), None, "$01", None),
+    ):
+        editor.seen(payload)
+        latest = await _data(editor.client, "monitor_latest", address=ADDRESS, dpt=dpt)
+        assert (latest["text"], latest["unit"]) == (text, unit)
+        assert latest["payload"] == str(payload)
 
 
 async def test_the_monitor_is_read_while_a_project_opens(

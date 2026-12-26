@@ -15,7 +15,7 @@ from xknx.exceptions import (
 
 from editor_gui.device_info import serial_text
 from editor_gui.plugins.connection.lost_connection import connection_lost
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.download.communication_path import (
     CommunicationPathError,
     SecureSystemBroadcastBlocked,

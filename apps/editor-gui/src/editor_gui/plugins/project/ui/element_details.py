@@ -15,6 +15,7 @@ from editor_gui.plugins.project.medium_text import (
     line_media,
     segment_media,
 )
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.finished_edit import finished_edit
@@ -235,10 +236,10 @@ class ElementDetailsPanel:
 
     def _rows(self, details: ElementDetails) -> list[_Row]:
         """The label of each row of the element, and what draws its field."""
-        rows: list[_Row] = [(S.CONFIGURE_NAME, lambda: self._name_field(details))]
+        rows: list[_Row] = [(M.CONFIGURE_NAME, lambda: self._name_field(details))]
         latency = details.latency
         if latency is None and details.has_address:
-            rows.append((S.GA_ADDRESS, lambda: self._address_field(details)))
+            rows.append((M.GA_ADDRESS, lambda: self._address_field(details)))
         rows.append((S.CONFIGURE_DESCRIPTION, lambda: self._description_field(details)))
         number = details.number
         if number is not None:
@@ -256,7 +257,7 @@ class ElementDetailsPanel:
             rows += self._backbone_rows(details, latency)
         central = details.central
         if central is not None:
-            rows.append((S.GA_CENTRAL, lambda: self._central_field(details, central)))
+            rows.append((M.GA_CENTRAL, lambda: self._central_field(details, central)))
         written = details.written_by_another_program
         if written is not None:
             rows.append(
@@ -268,11 +269,11 @@ class ElementDetailsPanel:
         security = details.security
         if security is not None:
             rows.append(
-                (S.GA_SECURITY, lambda: self._security_field(details, security))
+                (M.GA_SECURITY, lambda: self._security_field(details, security))
             )
         dpt = details.datapoint_type
         if dpt is not None:
-            rows.append((S.GA_DATA_TYPE, lambda: self._dpt_field(details, dpt)))
+            rows.append((M.GA_DATA_TYPE, lambda: self._dpt_field(details, dpt)))
         # A line's or a segment's number of devices and bus current.
         load = self._get_bus_load(details.kind, details.element_id)
         if load is not None:
@@ -382,7 +383,7 @@ class ElementDetailsPanel:
         return [
             (S.NETWORK_LATENCY, lambda: self._latency_field(latency)),
             (S.MULTICAST_ADDRESS, lambda: self._multicast_field(details)),
-            (S.GA_SECURITY, lambda: self._backbone_security_field(details)),
+            (M.GA_SECURITY, lambda: self._backbone_security_field(details)),
             (S.BUS_CONNECTION, lambda: self._bus_connection_field(details)),
         ]
 
