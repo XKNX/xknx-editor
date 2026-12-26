@@ -269,6 +269,7 @@ from xknxeditor.proj.core.medium import (
 )
 from xknxeditor.proj.core.modified import project_timestamp, stamp_project
 from xknxeditor.proj.core.object_tree import group_object_channels
+from xknxeditor.proj.core.origin import read_origin, store_origin
 from xknxeditor.proj.core.paste import Allocation, place_in_group, place_range
 from xknxeditor.proj.core.product_data import (
     Row,
@@ -7576,6 +7577,27 @@ class ProjectService:
             project.guid = str(uuid4())
             state.session.commit()
         return project.guid
+
+    def origin(self, project_id: str) -> str:
+        """Which state the project's history starts from (see :class:`ProjectOrigin`): the same
+        for two imports of the same file. Empty for a project of an earlier version that was not
+        given one yet."""
+        return read_origin(self._state(project_id).session, project_id)
+
+    def ensure_origin(self, project_id: str) -> str:
+        """The project's :meth:`origin`. A project without one is given a random one, so it is
+        taken for no other state; this is not an undoable step."""
+        session = self._state(project_id).session
+        origin = read_origin(session, project_id)
+        if not origin:
+            origin = str(uuid4())
+            try:
+                store_origin(session, project_id, origin)
+                session.commit()
+            except Exception:
+                session.rollback()
+                raise
+        return origin
 
     def project_traces(self, project_id: str) -> list[tuple[str, str, str]]:
         """The project log entries as ``(date, user_name, comment)``, in document order: a project

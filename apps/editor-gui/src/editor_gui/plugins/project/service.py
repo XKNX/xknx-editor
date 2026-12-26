@@ -941,14 +941,15 @@ class ProjectService(
     @io_guarded(lambda: "")
     def state_key(self) -> str:
         """A key of the open project's state: it changes with every edit, undo, redo, new
-        password and change of its KNX Secure data, so a backup that has the same key holds the
-        same state. Empty with no project open, or while a background open or import holds the
-        project."""
+        password and change of its KNX Secure data, and with every other state that is imported,
+        so a backup that has the same key holds the same state. Empty with no project open, or
+        while a background open or import holds the project."""
         if self._pid is None:
             return ""
         at = (self._generation, self._version)
         if self._state_key[0] != at:
-            digest = hashlib.sha256()
+            # The history only tells what changed since the project was made or imported.
+            digest = hashlib.sha256(self._svc.origin(self._pid).encode())
             for entry in self._svc.history(self._pid):
                 if not entry.reverted:
                     digest.update(
@@ -961,7 +962,7 @@ class ProjectService(
             self._state_key = (at, digest.hexdigest())
         key = self._state_key[1]
         # Read every time: a group address key made when first needed is no new version. Without
-        # any, the key is that of the history alone, as in the backups made before.
+        # any, the key is that of the origin and the history alone.
         security = self._svc.security_digest(self._pid)
         return (
             hashlib.sha256(f"{key} {security}".encode()).hexdigest()
