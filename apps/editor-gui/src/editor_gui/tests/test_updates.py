@@ -529,21 +529,8 @@ _SHORT = _PAYLOAD[:-1]
 _FAILURES: dict[str, tuple[dict[str, Any], Callable[[], _Response], str]] = {
     "broken off": ({}, lambda: _BrokenOff(_PAYLOAD, len(_PAYLOAD)), "connection lost"),
     "incomplete": ({}, lambda: _Response(_SHORT, len(_PAYLOAD)), "incomplete"),
-    "incomplete, no digest": (
-        {"digest": None},
-        lambda: _Response(_SHORT, len(_PAYLOAD)),
-        "incomplete",
-    ),
-    "incomplete, no length sent": (
-        {"digest": None},
-        lambda: _Response(_SHORT),
-        "incomplete",
-    ),
-    "another size": (
-        {"digest": None},
-        lambda: _Response(_SHORT, len(_SHORT)),
-        "size",
-    ),
+    "incomplete, no length sent": ({}, lambda: _Response(_SHORT), "incomplete"),
+    "another size": ({}, lambda: _Response(_SHORT, len(_SHORT)), "size"),
     "another content": (
         {},
         lambda: _Response(b"?" + _PAYLOAD[1:], len(_PAYLOAD)),
@@ -653,7 +640,8 @@ def test_the_update_is_dropped_when_the_operations_end_before_the_answer(
 
 
 @pytest.mark.parametrize(
-    "way", ["no installation", "browser UI", "no installer for this system"]
+    "way",
+    ["no installation", "browser UI", "no installer for this system", "no digest"],
 )
 def test_where_the_app_cannot_update_itself_the_release_page_is_offered(
     app: _App,
@@ -668,6 +656,8 @@ def test_where_the_app_cannot_update_itself_the_release_page_is_offered(
         app._update_scope = None  # macOS, Linux, the portable ZIP
     elif way == "browser UI":
         monkeypatch.setattr(web, "active_hub", MagicMock(exit_request=""))
+    elif way == "no digest":
+        internet.releases = lambda: json.dumps([_release(digest=None)]).encode()
     else:
         monkeypatch.setattr(updates.platform, "machine", lambda: "ARM64")
     app.check()
