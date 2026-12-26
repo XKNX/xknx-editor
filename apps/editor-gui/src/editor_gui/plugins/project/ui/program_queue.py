@@ -79,6 +79,10 @@ class ProgramQueuePanel:
         # Scroll the History tab to its newest entry.
         self._show_newest = False
         self._was_active = False
+        # The user is in the History tab, which then stays where they scrolled to.
+        self._in_history = False
+        # The newest entry when nothing ran or waited last.
+        self._newest_seen: QueueItem | None = None
         # How high each entry was when last drawn, for the ones scrolled out of view: in the
         # Active tab (True), where it has a cancel button, and in the History tab.
         self._heights: dict[bool, WeakKeyDictionary[QueueItem, float]] = {
@@ -98,23 +102,40 @@ class ProgramQueuePanel:
         if active != self._was_active:
             self._was_active = active
             self._select = active
+            if not active and not self._in_history and self._refused_meanwhile():
+                self._show_newest = True
         if self._select and not active:
             self._select = False
             self._show_newest = True
+        if not active:
+            self._newest_seen = next(iter(self._get_history()), None)
         if not begin_tab_bar("##operations_tabs"):
             return
         select, self._select = self._select, None
         if imgui.begin_tab_item(
             f"{S.OPERATIONS_ACTIVE}###active", None, _tab_flags(select is True)
         )[0]:
+            self._in_history = False
             self._render_active()
             imgui.end_tab_item()
         if imgui.begin_tab_item(
             f"{S.OPERATIONS_HISTORY}###history", None, _tab_flags(select is False)
         )[0]:
+            # On its way to the front, the other tab is drawn one frame later.
+            self._in_history = select is not True
             self._render_history()
             imgui.end_tab_item()
         imgui.end_tab_bar()
+
+    def _refused_meanwhile(self) -> bool:
+        """Whether one of the operations that just ended could not start, but for those of a page
+        that refreshes itself."""
+        for item in self._get_history():
+            if item is self._newest_seen:
+                return False
+            if item.not_started and not item.background:
+                return True
+        return False
 
     def _render_active(self) -> None:
         items = self._get_active()
