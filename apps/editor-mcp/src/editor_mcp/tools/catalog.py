@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import io
 import json
 import re
 from dataclasses import asdict
@@ -32,6 +31,7 @@ from xknxeditor.app.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAI
 from xknxeditor.app.doc_links import domain_for as _domain_for
 from xknxeditor.app.doc_links import resolve_manual_url as _resolve_manual_url
 from xknxeditor.app.plugins.catalog.search_words import (
+from xknxeditor.app.doc_links import open_pdf
     having_words,
     product_search_text,
 )
@@ -538,8 +538,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         max_chars caps returned page/document text. find is a case-insensitive substring search;
         try German/English terms when needed. Use find when a PDF has no outline. Returns the source
         url for verification; this does not change the project."""
-        from pypdf import PdfReader
-
         # max_chars slices the returned text; a negative value would return almost the whole
         # document (Python's text[:negative]). Clamp to a positive value with a hard ceiling.
         max_chars = max(1, min(max_chars, 200_000))
@@ -548,30 +546,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not data[:5].startswith(b"%PDF"):
             return _read_text_doc(url, data, find, max_chars)
 
-        reader = PdfReader(io.BytesIO(data))
-        total = len(reader.pages)
-        result: dict[str, Any] = {"url": url, "total_pages": total}
-        if page is not None:
-            if not 1 <= page <= total:
-                raise ToolError(f"page {page} out of range (1..{total})")
-            text = reader.pages[page - 1].extract_text() or ""
+        with open_pdf(data) as reader:
+            total = len(reader.pages)
+            result: dict[str, Any] = {"url": url, "total_pages": total}
+            if page is not None:
+                if not 1 <= page <= total:
+                    raise ToolError(f"page {page} out of range (1..{total})")
+                text = reader.pages[page - 1].extract_text() or ""
+                return result | {
+                    "page": page,
+                    "text": text[:max_chars],
+                    "truncated": len(text) > max_chars,
+                }
+            if find:
+                needle = find.lower()
+                pages = [
+                    i + 1
+                    for i, pg in enumerate(reader.pages)
+                    if needle in (pg.extract_text() or "").lower()
+                ]
+                return result | {"find": find, "pages": pages}
             return result | {
-                "page": page,
-                "text": text[:max_chars],
-                "truncated": len(text) > max_chars,
+                "outline": _pdf_outline(reader),
+                "hint": "Pick a page from the outline and call again with page=N, or find='term' to locate a keyword.",
             }
-        if find:
-            needle = find.lower()
-            pages = [
-                i + 1
-                for i, pg in enumerate(reader.pages)
-                if needle in (pg.extract_text() or "").lower()
-            ]
-            return result | {"find": find, "pages": pages}
-        return result | {
-            "outline": _pdf_outline(reader),
-            "hint": "Pick a page from the outline and call again with page=N, or find='term' to locate a keyword.",
-        }
 
     @tool("read")
     def catalog_docs_cached() -> dict[str, Any]:
