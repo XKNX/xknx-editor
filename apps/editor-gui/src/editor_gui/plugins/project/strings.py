@@ -2980,6 +2980,10 @@ class ProjectStrings:
         return _("Image holds {value}")
 
     @property
+    def MDT_SYMBOL_DIFFERS(self) -> str:
+        return _("Differs from the project")
+
+    @property
     def GENERIC_PLUGIN_NOT_IN_MEMORY(self) -> str:
         return _("Not in memory")
 

@@ -792,7 +792,7 @@ class GiraGatewayPanel:
             "###gira-gateway-report-kind",
             state.report_kind,
             [
-                state.values.get(REPORT_COMPLETE_TITLE, S.EDITOR_TAB_PARAMETERS),
+                state.values.get(REPORT_COMPLETE_TITLE, M.CONFIGURE_PARAMETERS),
                 state.values.get(REPORT_OVERVIEW_TITLE, S.E64_GROUPS),
             ],
         )
