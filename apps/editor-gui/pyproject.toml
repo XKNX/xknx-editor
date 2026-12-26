@@ -27,6 +27,7 @@ dependencies = [
     "websockets>=17.3",
     "xknx>=4.1.1,<5",
     "xknxeditor-catalog",
+    "xknxeditor-dali",
     "xknxeditor-download",
     "xknxeditor-datasecure",
     "xknxeditor-namespaces",
@@ -59,6 +60,7 @@ packages = ["src/editor_gui"]
 xknx-editor-app = { workspace = true }
 xknx-editor-mcp = { workspace = true }
 xknxeditor-catalog = { workspace = true }
+xknxeditor-dali = { workspace = true }
 xknxeditor-download = { workspace = true }
 xknxeditor-datasecure = { workspace = true }
 xknxeditor-namespaces = { workspace = true }

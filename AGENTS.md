@@ -17,7 +17,7 @@ All Python commands must use `uv run` — do not activate the venv manually.
 
 ## Architecture
 
-UV monorepo: `packages/` holds eight core libraries; `apps/` holds applications.
+UV monorepo: `packages/` holds nine core libraries; `apps/` holds applications.
 
 **Package dependency order** (bottom to top):
 - `xknxeditor-namespaces` — foundation: KNX XML dataclass bindings for versions 10–14 and 20–23 (`files/`), one version-independent intermediate model (`intermediate/`) with `adapters` converting each version into it, plus `detect_version()`, `load_xml()`, `serialize_xml()`
@@ -26,8 +26,9 @@ UV monorepo: `packages/` holds eight core libraries; `apps/` holds applications.
 - `xknxeditor-proj` — project state management (event-sourced SQLite `.xknx`, `.knxproj` import/export and signing, group-address export), depends on namespaces and xknxproject
 - `xknxeditor-datasecure` — parses/serializes KNX keyring XML and decrypts, re-encrypts and signs it, depends on namespaces
 - `xknxeditor-download` — programs applications and individual addresses into real devices (load procedures, memory images, preflight, KNX Secure) over xknx, depends on namespaces and prod
-- `xknxeditor-dali` — commissioning of DALI gateways over KNX (MDT, Theben/IPAS, Siemens DALI-2; classic Siemens scan), depends on namespaces and download
-- `xknxeditor-recover` — reconstructs devices by reading them back from the bus, depends on prod, catalog, proj and download
+- `xknxeditor-dali` — commissioning of DALI gateways over KNX (MDT, Theben/IPAS, Siemens DALI-2; classic Siemens scan), depends on prod and download
+- `xknxeditor-vendor` — reproduces manufacturers' configuration tools (PowerTool, SmartTouch, ABB i-bus Tool, MDT, Carel, Griesser, …), which set up a device beyond its ETS parameters, depends on namespaces, prod and download
+- `xknxeditor-recover` — reconstructs devices by reading them back from the bus, depends on namespaces, prod, catalog and download
 - `apps/editor-gui` — project editor GUI app; consumes all packages; see `apps/editor-gui/AGENTS.md` (also for the browser UI, `--web`, which every GUI feature has to support)
 
 **Import paths** use the `xknxeditor` namespace package (src layout):
@@ -38,6 +39,7 @@ UV monorepo: `packages/` holds eight core libraries; `apps/` holds applications.
 - `from xknxeditor.datasecure import ...`
 - `from xknxeditor.download import ...`
 - `from xknxeditor.dali import ...`
+- `from xknxeditor.vendor import ...`
 - `from xknxeditor.recover import ...`
 
 **Outside `packages/` and `apps/`:** `scripts/build_ets_helpers.py` builds the .NET export helpers into `proj/core/_prebuilt/` (CI, before PyInstaller); `scripts/check_ha_xknxproject.py` checks daily that the editor writes project data for the xknxproject Home Assistant pins; `tools/` holds Windows-only generators whose output is committed (`jscript_oracle`, `vbscript_oracle`: golden results for the script runtimes in `packages/prod/tests/script`; `dotnet_regex_oracle`: .NET's answers for the text patterns in `packages/prod/tests/text_pattern`; `xknx_sans`: the bundled font and line-break table) and `download_cases` (local test cases from ETS recordings of downloads, compared offline); `docker/` and `unraid/` the browser-UI container image and its Unraid template.
@@ -47,7 +49,7 @@ UV monorepo: `packages/` holds eight core libraries; `apps/` holds applications.
 ## Code Style
 
 - Pyright strict mode; all public APIs must be fully typed
-- Ruff rules: E, W, F, I, UP, B, SIM, RUF — double quotes, 2-space indent, LF line endings
+- Ruff rules: E, W, F, I, UP, B, SIM, RUF — double quotes, 4-space indent, LF line endings
 - For display sorting, prefer standard-library natural sorting and a small character mapping. Do not add a collation dependency for perfect locale matching unless explicitly required.
 - Keep README changes brief and user-facing; omit fixes and minor behavior changes unless requested. For small features, one short sentence is enough; prefer updating an existing sentence over adding a paragraph. Keep AGENTS.md limited to essential, lasting rules.
 
@@ -94,6 +96,6 @@ Every new command-line option of the editor is documented in the same change: in
 
 ## Adding a New Package
 
-1. Create `packages/<name>/` with `pyproject.toml` (`name = "xknx-<name>"`), `src/xknxeditor/<name>/__init__.py`, `src/xknxeditor/<name>/py.typed`, and `tests/`
-2. Add `"xknx-<name>"` to root `pyproject.toml` dependencies
+1. Create `packages/<name>/` with `pyproject.toml` (`name = "xknxeditor-<name>"`), `src/xknxeditor/<name>/__init__.py`, `src/xknxeditor/<name>/py.typed`, and `tests/`
+2. In the root `pyproject.toml`, add `"xknxeditor-<name>"` to the dependencies and `[tool.uv.sources]`, and `packages/<name>/src` to `[tool.coverage.run]`; add it to `pyrightconfig.json` and to the list under "Architecture" too
 3. Run `uv sync`
