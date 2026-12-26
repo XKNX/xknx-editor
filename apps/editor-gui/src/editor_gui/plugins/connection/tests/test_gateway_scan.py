@@ -4,6 +4,7 @@ system routes multicast through a virtual network (WSL, Hyper-V, VPN) without an
 from __future__ import annotations
 
 import asyncio
+import socket
 from types import SimpleNamespace
 from typing import Any
 
@@ -16,6 +17,7 @@ from editor_gui.plugins.connection.discovery import (
     OLD_PLACEHOLDER_IP,
     fallback_ip,
     find_by_serial,
+    host_addresses,
     scan_addresses,
     search_gateways,
     startup_gateway,
@@ -117,3 +119,18 @@ def test_empty_discovery_tries_the_last_ip_then_the_configured_ip() -> None:
     old = OLD_PLACEHOLDER_IP
     assert fallback_ip(preferred_ip=None, controller_ip=old) is None
     assert fallback_ip(preferred_ip=old, controller_ip=old) == old
+
+
+def test_a_host_name_nobody_knows_has_no_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def getaddrinfo(host: str, *_args: object, **_kwargs: object) -> list[object]:
+        if host != "knx.example":
+            raise socket.gaierror
+        kind = (socket.AF_INET, socket.SOCK_DGRAM, 17, "")
+        return [(*kind, ("192.0.2.10", 0)), (*kind, ("192.0.2.11", 0))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", getaddrinfo)
+    found = ["192.0.2.10", "192.0.2.11"]
+    assert asyncio.run(host_addresses("knx.example")) == found
+    assert asyncio.run(host_addresses("other.example")) == []

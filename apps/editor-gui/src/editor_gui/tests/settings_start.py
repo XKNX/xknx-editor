@@ -42,6 +42,7 @@ FILES: dict[str, dict[str, Any]] = {
         "controller_ip": "192.0.2.1",
         "multicast_group": "239.1.2.3",
         "connection_type": "tunneling_tcp",
+        "last_interface": "192.0.2.2:3700",
         "preferred_gateway_ip": "192.0.2.2",
         "usb_interface": None,
         "usb_interface_addresses": {"0681:0014:": "1.1.250"},

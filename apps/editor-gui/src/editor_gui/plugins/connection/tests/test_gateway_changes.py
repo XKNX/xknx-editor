@@ -58,6 +58,7 @@ def _plugin(
     plugin._connection_type = ConnectionType.TUNNELING
     plugin._multicast_group = "224.0.23.12"
     plugin._selected_gateway = cast("Any", object())
+    plugin._last_interface = "192.168.0.221"
     plugin._preferred_gateway_ip = "192.168.0.221"
     plugin._connect_at_startup = True
     plugin._block_bus_writes_setting = False

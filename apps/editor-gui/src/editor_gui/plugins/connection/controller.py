@@ -15,9 +15,6 @@ from xknx.knxip.knxip_enum import KNXMedium
 
 from editor_gui.error_text import without_credentials
 from editor_gui.plugins.connection.attempt import ConnectAttempt
-from editor_gui.plugins.connection.busmonitor import (
-    DEFAULT_GATEWAY_PORT,
-)
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
     host_error,
@@ -25,10 +22,16 @@ from editor_gui.plugins.connection.configured import (
     unique_name,
 )
 from editor_gui.plugins.connection.discovery import (
+    DEFAULT_GATEWAY_PORT,
     fallback_ip,
+    host_addresses,
+    join_endpoint,
+    last_gateway,
     scan_addresses,
     search_gateways,
+    split_endpoint,
     startup_gateway,
+    startup_transport,
 )
 from editor_gui.plugins.connection.service import (
     ConnectionState as ConnectionState,
@@ -79,21 +82,6 @@ def gateway_services(gateway: GatewayDescriptor) -> list[str]:
 
 # Delay before the one-shot autostart re-scan (macOS Local Network permission grant window).
 _AUTOSTART_RETRY_SECONDS = 30.0
-
-
-def split_endpoint(address: str) -> tuple[str, int]:
-    """The host and port of an interface address as entered: ``host`` (port 3671) or
-    ``host:port``."""
-    text = address.strip()
-    host, colon, port = text.rpartition(":")
-    if colon and host and ":" not in host and port.isdigit() and 0 < int(port) < 65536:
-        return host, int(port)
-    return text, DEFAULT_GATEWAY_PORT
-
-
-def join_endpoint(host: str, port: int) -> str:
-    """An interface address as entered: the host, with ``:port`` when not 3671."""
-    return host if port == DEFAULT_GATEWAY_PORT else f"{host}:{port}"
 
 
 # The tunnelling transports, by their persisted/MCP name. Routing is handled on its own.
@@ -447,6 +435,7 @@ class ConnectionController:
         self._live.transport = connection_type or (
             ConnectionType.ROUTING if routing else ConnectionType.TUNNELING
         )
+        self._live.note_configured(controller_ip)
         self._live.save_settings()
         self._live.log.info(
             "connection settings saved",
@@ -681,7 +670,10 @@ class ConnectionController:
                 return
             if self.state != connect_from:
                 return
-            target = startup_gateway(
+            last_used = await self._last_used_gateway()
+            if self.discovery_context != context or self.state != connect_from:
+                return  # chosen while the host name was looked up
+            target = last_used or startup_gateway(
                 self._live.found_gateways, self._live.preferred_gateway_ip
             )
             if target is not None:
@@ -690,9 +682,12 @@ class ConnectionController:
                         "auto-connecting gateway",
                         name=target.name,
                         ip=target.ip_addr,
-                        preferred=target.ip_addr == self._live.preferred_gateway_ip,
+                        last_used=last_used is not None,
                     )
-                    self._live.start_gateway(target)
+                    if last_used is not None:
+                        self._start_last_used(last_used)
+                    else:
+                        self._live.start_gateway(target)
                 return
 
             self._live.tell(
@@ -701,7 +696,7 @@ class ConnectionController:
                 S.NO_INTERFACE_FOUND,
             )
             address = fallback_ip(
-                preferred_ip=self._live.preferred_gateway_ip,
+                preferred_ip=self._live.last_interface,
                 controller_ip=self._live.target_ip,
             )
             retry_from = ConnectionState.DISCONNECTED
@@ -736,6 +731,28 @@ class ConnectionController:
             if startup and not searches_again:
                 self._live.end_startup_search()
             self._live.scan_running = False
+
+    async def _last_used_gateway(self) -> GatewayDescriptor | None:
+        """The interface used last, when the search found it."""
+        found, last_used = self._live.found_gateways, self._live.last_interface
+        gateway = last_gateway(found, last_used)
+        if gateway is None and found and last_used:
+            addresses = await host_addresses(split_endpoint(last_used)[0])
+            gateway = last_gateway(found, last_used, addresses)
+        return gateway
+
+    def _start_last_used(self, gateway: GatewayDescriptor) -> None:
+        """Connect to the interface used last, found as ``gateway``, at the address, port and
+        over the connection type it was used with."""
+        last_used = self._live.last_interface
+        transport = startup_transport(gateway, self._live.transport)
+        if not last_used or join_endpoint(gateway.ip_addr, gateway.port) == last_used:
+            self._live.start_gateway(gateway, transport)
+            return
+        # Used by its host name, or through another port than it names itself.
+        self._live.target_ip = last_used
+        self._live.transport = transport
+        self._live.start_ip()
 
     def _autostart_usb(self, target: UsbTarget) -> None:
         """Connect the USB interface last used at startup, when it is plugged in."""

@@ -36,6 +36,7 @@ def plugin(monkeypatch: pytest.MonkeyPatch) -> Any:
     plugin._scanning = True
     plugin._autostart_retry_done = False
     plugin._retry_on_credentials = False
+    plugin._last_interface = None
     plugin._preferred_gateway_ip = None
     plugin._controller_ip = DEFAULT_CONTROLLER_IP
     plugin._multicast_group = "224.0.23.12"
@@ -117,10 +118,10 @@ async def test_fallback_in_progress_or_connected_skips_retry(
 ) -> None:
     search = AsyncMock(return_value=[])
     monkeypatch.setattr(controller, "search_gateways", search)
-    plugin._preferred_gateway_ip = "192.168.1.100"
+    plugin._last_interface = "192.168.1.100"
     plugin._controller_ip = "10.0.0.5"
     await plugin._scan_async(auto_connect=True)
-    assert plugin._controller_ip == plugin._preferred_gateway_ip
+    assert plugin._controller_ip == plugin._last_interface
     await plugin.pending.pop(0)
     plugin._state = state
     await plugin.pending.pop()
@@ -175,7 +176,7 @@ async def test_missing_usb_never_switches_to_ip(
         controller, "search_gateways", AsyncMock(return_value=[gateway])
     )
     plugin._usb_target = UsbTarget(1, 2, "saved", "USB")
-    plugin._preferred_gateway_ip = gateway.ip_addr
+    plugin._last_interface = gateway.ip_addr
     await plugin._scan_async(auto_connect=True)
     assert plugin._gateways == [gateway]
     plugin.connect_to_gateway.assert_not_called()
