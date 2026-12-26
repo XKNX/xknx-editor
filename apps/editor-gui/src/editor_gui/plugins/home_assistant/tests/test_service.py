@@ -267,6 +267,7 @@ def test_a_refused_project_is_tried_again_with_the_next_change(env: _Env) -> Non
 
 def test_a_project_that_cannot_be_built_is_reported(env: _Env) -> None:
     callbacks: list[Callable[[], None]] = []
+    wake = threading.Event()
 
     def broken(_project: object) -> dict[str, Any]:
         raise ValueError("no application")
@@ -276,13 +277,16 @@ def test_a_project_that_cannot_be_built_is_reported(env: _Env) -> None:
         lambda: cast("Any", env.link),
         capture=lambda project: lambda _: BuiltProjectModel(broken(project), {}),
         start_worker=callbacks.append,
+        wake=wake.set,
         clock=env.clock,
         persist=False,
     )
     env.report(None)
     assert env.service.send_now()
     assert env.service.state is LinkState.BUILDING
+    assert not wake.is_set()
     callbacks.pop()()
+    assert wake.is_set()
     env.service.poll()
     assert env.service.state is LinkState.FAILED
     assert env.service.error == "no application"

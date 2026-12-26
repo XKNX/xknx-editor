@@ -522,13 +522,17 @@ def test_sorted_by_a_column_a_changed_row_stays_in_its_place(user: _User) -> Non
 
 def test_the_window_goes_on_while_the_project_is_searched(user: _User) -> None:
     user.search.go.clear()
+    wake = threading.Event()
+    user.project.wake_ui = wake.set
     user.menu("##spaces_root", S.SUGGEST_FUNCTIONS)
+    user.until(lambda: bool(user.search.threads))
     user.frames(20)
     assert user.dialog_open and not user.cells
     assert user.buttons == [False, True]
     assert threading.current_thread() not in user.search.threads
+    assert not wake.is_set()
     user.search.go.set()
-    user.until(lambda: user.buttons[0])
+    user.until(lambda: wake.is_set() and user.buttons[0])
     assert len(user.search.threads) == 1
     # Opened again without a change it is there at once.
     user.press(S.BTN_CANCEL)

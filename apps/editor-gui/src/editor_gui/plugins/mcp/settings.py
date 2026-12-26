@@ -3,7 +3,6 @@
 from collections.abc import Callable
 from typing import Any
 
-from editor_gui import host
 from editor_gui.settings import load_settings, save_changed_settings, save_settings
 
 _DEFAULTS = {"host": "127.0.0.1", "port": "8765", "token": "", "running": False}
@@ -12,8 +11,6 @@ _DISCOVERY = ("all", "search", "catalog")
 
 def should_autostart(stored: dict[str, Any], warn: Callable[[str], None]) -> bool:
     """Restore a running server only when its saved credentials are readable."""
-    if host.current().mcp_managed:
-        return True
     if stored.get("running") is not True:
         return False
     if not isinstance(stored.get("token", ""), str):
@@ -25,15 +22,15 @@ def should_autostart(stored: dict[str, Any], warn: Callable[[str], None]) -> boo
 class McpSettings:
     """Live server and tool discovery settings, including launcher overrides."""
 
-    def __init__(self) -> None:
-        stored = load_settings("mcp")
-        options = host.current()
-        if options.mcp_managed:
+    def __init__(self, *, managed_endpoint: tuple[str, int] | None = None) -> None:
+        self._managed = managed_endpoint is not None
+        if managed_endpoint is not None:
             # The launcher supplies the token through XKNX_MCP_AUTH_TOKEN.
-            self.host = options.mcp_host or "127.0.0.1"
-            self.port = str(options.mcp_port)
+            self.host, port = managed_endpoint
+            self.port = str(port)
             self.token = ""
         else:
+            stored = load_settings("mcp")
             self.host = str(stored.get("host") or "127.0.0.1")
             self.port = str(stored.get("port") or "8765")
             self.token = str(stored.get("token") or "")
@@ -44,7 +41,7 @@ class McpSettings:
     def save(self, running: bool | None = None) -> None:
         """Host, port, token and whether the server runs (None: as it is stored), restored on the
         next start; nothing when the program that started the editor set up the server (--mcp)."""
-        if host.current().mcp_managed:
+        if self._managed:
             return
         data: dict[str, Any] = {
             "host": self.host,

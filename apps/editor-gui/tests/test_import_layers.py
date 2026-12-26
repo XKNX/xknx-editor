@@ -34,6 +34,8 @@ _UI_MODULES = {
     "editor_gui.main",
     "editor_gui.settings_window",
     "editor_gui.theme",
+    "editor_gui.web.wake",
+    "editor_gui.web.wake_frame",
     "editor_gui.window_title",
     # Plugin views and dialogs that live alongside their services.
     "editor_gui.plugins.bus_diagram.canvas",
@@ -67,6 +69,13 @@ def _editor_sources() -> Iterator[tuple[Path, str]]:
             continue
         if not _is_ui(module):
             yield path, module
+
+
+def _is_launcher(module: str) -> bool:
+    return any(
+        module == root or module.startswith(root + ".")
+        for root in ("editor_gui.host", "editor_gui.web")
+    )
 
 
 def _is_ui(module: str) -> bool:
@@ -105,10 +114,10 @@ class _Imports(ast.NodeVisitor):
         module = resolve_name("." * node.level + (node.module or ""), self.package)
         self.imports.append((node.lineno, module))
         # Also catch "from editor_gui import widgets" and "from ...project import ui".
-        if not _is_ui(module):
+        if not _is_ui(module) and not _is_launcher(module):
             for alias in node.names:
                 target = f"{module}.{alias.name}"
-                if _is_ui(target):
+                if _is_ui(target) or _is_launcher(target):
                     self.imports.append((node.lineno, target))
 
 
@@ -188,6 +197,17 @@ def test_editor_imports() -> None:
         visitor = _Imports(package)
         visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
         for line, module in visitor.imports:
+            if (
+                importer.startswith("editor_gui.runtime")
+                or importer
+                in (
+                    "editor_gui.plugins.connection.session",
+                    "editor_gui.plugins.mcp.settings",
+                )
+            ) and _is_launcher(module):
+                errors.append(
+                    f"{importer} must receive launcher settings and the host link at startup instead of importing {module}"
+                )
             if not _is_ui(module):
                 continue
             if (importer, module) in _EXCEPTIONS:
@@ -208,19 +228,24 @@ import sys
 from pathlib import Path
 
 sys.modules["imgui_bundle"] = None
-from editor_gui import host
-host.set_current(host.HostOptions(home_assistant=True))
 from editor_gui.plugins.monitor import persistence
 from editor_gui.settings import save_settings
-from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.runtime import RuntimeHooks, RuntimeOptions, build_runtime
 from editor_gui.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 master = MasterData(None)
 save_settings("monitor", {"persist": True})
-runtime = build_runtime(Path("catalog.xknxcatalog"), RuntimeHooks(), master=master)
+runtime = build_runtime(
+    Path("catalog.xknxcatalog"),
+    RuntimeHooks(),
+    options=RuntimeOptions(home_assistant=True, managed_mcp=("localhost", 41000)),
+    master=master,
+)
 try:
+    assert runtime.mcp_settings.host == "localhost"
+    assert runtime.mcp_settings.port == "41000"
     ctx = runtime.mcp._context()
     assert ctx.live_connection is runtime.connection_session.controller
     assert ctx.api is runtime.api and ctx.run_on_ui == runtime.executor.run
