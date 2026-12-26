@@ -61,7 +61,7 @@
     if (!mayReload()) return;
     // Without the server the browser would show its own error page, which does not come back.
     while (uploads > 0 || !(await serverAnswers())) await pause(1000);
-    location.reload();
+    reloadAsBefore();
   });
   lost.querySelector("button").addEventListener("click", () => {
     try {
@@ -80,6 +80,29 @@
     } catch (e) {
       return false;  // no storage: nothing would count the reloads
     }
+  }
+
+  // Which page this is, and whether it had control when it was last told (null: never told, a page
+  // just loaded). With this the server gives control back to the tab that had it, not to the one
+  // that connects first. It is kept here only: a duplicated tab gets a copy of sessionStorage.
+  const PAGE_KEY = "xknx-page";
+  let pageId = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  let hadControl = null;
+  try {
+    const before = JSON.parse(sessionStorage.getItem(PAGE_KEY));
+    sessionStorage.removeItem(PAGE_KEY);
+    if (before) {
+      pageId = String(before.id);
+      hadControl = before.control;
+    }
+  } catch (e) { /* no storage */ }
+
+  // A reload nobody asked for: the page stays the same one for the server.
+  function reloadAsBefore() {
+    try {
+      if (hadControl !== null) sessionStorage.setItem(PAGE_KEY, JSON.stringify({ id: pageId, control: hadControl }));
+    } catch (e) { /* no storage */ }
+    location.reload();
   }
 
   function pause(ms) {
@@ -382,6 +405,8 @@
     const url = new URL("ws", location.href);
     url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
     url.search = location.search;
+    url.searchParams.set("page", pageId);
+    if (hadControl !== null) url.searchParams.set("control", hadControl ? "1" : "0");
     return url.href;
   }
 
@@ -604,7 +629,7 @@
   function onEvent(ev) {
     if (ev.t === "texts") {
       // The app was started again with other page code: load it.
-      if (ev.build && pageBuild && ev.build !== pageBuild) location.reload();
+      if (ev.build && pageBuild && ev.build !== pageBuild) reloadAsBefore();
       pageBuild = ev.build || pageBuild;
       Object.assign(T, ev.texts);
     }
@@ -648,7 +673,7 @@
 
   function onControl(ev) {
     const was = controlling;
-    controlling = ev.control;
+    controlling = hadControl = ev.control;
     textInput = !!ev.text_input;
     pinchAreas = ev.pinch_areas || [];
     banner.hidden = controlling;

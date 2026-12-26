@@ -11,6 +11,10 @@ input of the controlling browser for the GUI thread.
   in itself is trusted. WebSockets and uploads from another site are refused (Origin check).
 - **Control**: one browser controls the app, also across a reload. Another one watches and can
   take over; it gets control right away when the controlling one was inactive for a while.
+  A page that only connects again does not take control from the tab the user worked in: each page
+  tells its own identity and whether it had control (``page`` and ``control`` in the address of its
+  WebSocket). That decides between the tabs of one browser, and after a restart of the server,
+  which knows nothing then. It never takes control from another browser that is connected.
 - **A silent network** closes no connection: the page asks every second, this thread answers with its
   time (``alive``), and the page sends the last one it got with its input (``seen``). Input held up
   on the way is dropped instead of carried out on whatever the app shows by then.
@@ -102,6 +106,8 @@ _BEAT_SECONDS = 0.5
 _MAX_BEAT_SECONDS = 1.0
 # What a page tells about itself, not what the user did on the picture shown: always taken.
 _NO_INPUT = frozenset({"caps", "size", "upload", "blocked"})
+# What a page sends on its own as well: the user need not have done anything in it.
+_UNASKED = _NO_INPUT | {"focus", "mods"}
 _MAX_UPLOAD = 2 * 1024**3
 # A wrong password costs this many seconds, one attempt after the other (not in parallel); this
 # many wrong ones from one address within the lockout time refuse that address until it passed.
@@ -125,6 +131,10 @@ class _Client:
     socket: WebSocket
     # The browser's session (its cookie): a reload is the same browser.
     session: str = ""
+    # The page's own identity: every tab and every load of the page has another one.
+    page: str = field(default_factory=lambda: secrets.token_urlsafe(16))
+    # Whether the page had control before it lost its connection (None: a newly loaded page).
+    had_control: bool | None = None
     ordered: deque[bytes] = field(default_factory=lambda: deque[bytes]())
     frame: Frame | None = None
     # The draw lists of the last frame this browser got (it keeps exactly those).
@@ -222,6 +232,10 @@ class WebHub:
         self._login_lock = asyncio.Lock()
         self._failed_logins: dict[str, list[float]] = {}
         self._controller_session: str | None = None
+        # The page the user worked in last. It stays the same when control only passes on to another
+        # tab of that browser, so that it gets control back.
+        self._controller_page: str | None = None
+        self._passing_on: asyncio.TimerHandle | None = None
         self._controller_active = 0.0
         self._controller_left = 0.0
         self.textures = TextureMirror()
@@ -522,13 +536,15 @@ class WebHub:
                 )
             client.wake.set()
 
-    def _set_controller(self, client: _Client | None) -> None:
+    def _set_controller(self, client: _Client, *, passed_on: bool = False) -> None:
+        """Give ``client`` control. ``passed_on``: only because no other browser has it."""
         if client is self._controller:
             return
         self._controller = client
-        if client is not None:
-            self._controller_session = client.session
-            self._controller_active = time.monotonic()
+        if not passed_on or self._controller_session not in (None, client.session):
+            self._controller_page = client.page
+        self._controller_session = client.session
+        self._controller_active = time.monotonic()
         # Nothing stays pressed from the previous browser.
         self._release()
         self._announce_control()
@@ -539,6 +555,9 @@ class WebHub:
     def _on_connect(self, client: _Client) -> None:
         """Control for a browser that connects: its own again (a reload), or free, or the
         controlling browser was inactive for too long; else it watches."""
+        if client.had_control is not None:
+            self._on_reconnect(client)
+            return
         returning = client.session == self._controller_session
         if self._controller is None:
             just_left = time.monotonic() - self._controller_left < _RETURN_SECONDS
@@ -550,6 +569,23 @@ class WebHub:
             return
         self._announce_control()
 
+    def _on_reconnect(self, client: _Client) -> None:
+        """Control for a page that was connected before: only if it had it, and no other browser
+        controls the app now. Nobody did anything in it, so nothing else gives it control at once."""
+        if self._controller_page is None:  # the server was started again
+            had_control = bool(client.had_control)
+        else:
+            had_control = client.page == self._controller_page
+        if had_control and (
+            self._controller is None or self._controller.session == client.session
+        ):
+            self._set_controller(client)
+            return
+        self._announce_control()
+        if self._controller is None and self._passing_on is None:
+            # The page that had control may still come.
+            self._pass_on_later()
+
     def _on_disconnect(self, client: _Client) -> None:
         if client is not self._controller:
             self._announce_control()
@@ -558,13 +594,19 @@ class WebHub:
         self._controller_left = time.monotonic()
         self._release()
         self._announce_control()
+        # Not back in a moment (a reload): the next browser gets control.
+        self._pass_on_later()
+
+    def _pass_on_later(self) -> None:
+        if self._passing_on is not None:
+            self._passing_on.cancel()
         if self._loop is not None:
-            # Not back in a moment (a reload): the next browser gets control.
-            self._loop.call_later(_RETURN_SECONDS, self._hand_over)
+            self._passing_on = self._loop.call_later(_RETURN_SECONDS, self._hand_over)
 
     def _hand_over(self) -> None:
+        self._passing_on = None
         if self._controller is None and self._clients:
-            self._set_controller(self._clients[0])
+            self._set_controller(self._clients[0], passed_on=True)
 
     def _host_allowed(self, connection: HTTPConnection) -> bool:
         """Which connections to answer. With ``proxy_ips`` set, only those from the proxy in front
@@ -750,6 +792,10 @@ class WebHub:
         # Without a cookie (blocked by the browser) the connection is a browser of its own.
         session = socket.cookies.get(_COOKIE) or secrets.token_urlsafe(32)
         client = _Client(socket, session)
+        if page := socket.query_params.get("page"):
+            client.page = page
+            had_control = socket.query_params.get("control")
+            client.had_control = None if had_control is None else had_control == "1"
         client.ordered.append(
             event_message({"t": "texts", "texts": page_texts(), "build": _PAGE_BUILD})
         )
@@ -863,6 +909,8 @@ class WebHub:
                     self._set_controller(client)
                 continue
             self._controller_active = time.monotonic()
+            if event.get("t") not in _UNASKED:
+                self._controller_page = client.page
             if event.get("t") == "caps":
                 self.auto_download = bool(event.get("download", True))
                 self.client_mac = bool(event.get("mac", False))
