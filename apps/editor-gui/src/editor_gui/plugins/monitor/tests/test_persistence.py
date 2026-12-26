@@ -16,15 +16,16 @@ from editor_gui.plugins.monitor.records import (
     RecordKind,
     TelegramLog,
 )
-from editor_gui.plugins.monitor.xmlio import export_row, export_xml
+from editor_gui.plugins.monitor.xmlio import export_row, export_xml, import_xml
 
 _RAW = bytes.fromhex("2900BCE0102F1820010081")
 
 
-def _telegrams(count: int) -> list[MonitorRecord]:
+def _telegrams(count: int, start: int = 0) -> list[MonitorRecord]:
+    """``count`` telegrams, one each second from the second ``start`` on."""
     return [
         MonitorRecord(kind=RecordKind.TELEGRAM, ticks=i * 10_000_000, raw=_RAW)
-        for i in range(count)
+        for i in range(start, start + count)
     ]
 
 
@@ -205,8 +206,7 @@ def test_missing_file_loads_empty(tmp_path: Path) -> None:
 @pytest.mark.parametrize("content", [b"", b"<CommunicationLog><Tel", b"<Other />"])
 @pytest.mark.parametrize("restored", [True, False])
 def test_a_damaged_file_is_kept(tmp_path: Path, content: bytes, restored: bool) -> None:
-    """Whether the project was opened with it, or the persistence was turned on with telegrams
-    recorded already, which are written without loading it."""
+    """Whether the log was loaded from it or is written to it without that."""
     path = tmp_path / "group.xml"
     path.write_bytes(content)
     log = _log(2)
@@ -337,6 +337,267 @@ def test_enabling_persist_keeps_current_recording(tmp_path, monkeypatch) -> None
     assert recording._persist and len(log) == 4  # kept
     # ...and written to this project's file.
     assert len(persistence.load(persistence.group_file("guid-c", "Haus C"))) == 4
+
+
+# --- telegrams recorded before the log belongs to a project ----------------
+
+
+def _seconds(records: list[MonitorRecord]) -> list[int]:
+    return [r.ticks // 10_000_000 for r in records if r.is_telegram]
+
+
+def _record(log: TelegramLog, count: int, start: int) -> None:
+    for record in _telegrams(count, start):
+        log.append(record)
+
+
+def _without_project(tmp_path, monkeypatch, saved: int = 0):
+    """A recording without a project. Project A, opened by setting ``is_open``, has ``saved``
+    telegrams in its file."""
+    recording, log = _project_log(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording._api.project.is_open = False
+    recording.autosave_tick()
+    file = persistence.group_file("guid-a", "Haus A")
+    if saved:
+        assert LogSaver(_log(saved)).save(file, 0)
+    return recording, log, file
+
+
+@pytest.mark.parametrize("closing", [True, False])
+def test_telegrams_recorded_before_the_first_project_stay(
+    tmp_path, monkeypatch, closing: bool
+) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=3)
+    log.append(MonitorRecord(kind=RecordKind.START, ticks=990_000_000))
+    _record(log, 2, start=100)
+    recording._api.project.is_open = True
+    recording.autosave_tick()
+    records = log.snapshot()
+    assert _seconds(records) == [0, 1, 2, 100, 101]
+    assert [r.kind for r in records].index(RecordKind.START) == 3
+    assert [r.number for r in records] == [1, 2, 3, 4, 5, 6]
+    # Not in the file yet, but the next save writes them.
+    assert log.has_unsaved and recording._saver.changed(0)
+    assert _seconds(persistence.load(file)) == [0, 1, 2]
+    if closing:
+        recording.flush_current()
+    else:
+        _autosave(recording)
+        _written(recording)
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 100, 101]
+    assert not log.has_unsaved and not recording._saver.changed(0)
+
+
+def test_telegrams_recorded_before_a_project_without_saved_ones_stay(
+    tmp_path, monkeypatch
+) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch)
+    _record(log, 2, start=100)
+    recording._api.project.is_open = True
+    recording.autosave_tick()
+    recording.flush_current()
+    assert _seconds(log.snapshot()) == [100, 101]
+    assert _seconds(persistence.load(file)) == [100, 101]
+
+
+@pytest.mark.parametrize("before", [0, 2])
+def test_a_telegram_arriving_while_the_file_is_read_stays(
+    tmp_path, monkeypatch, before: int
+) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=3)
+    _record(log, before, start=100)
+
+    def read(data: bytes):
+        _record(log, 1, start=200)
+        return import_xml(data)
+
+    recording._api.project.is_open = True
+    with monkeypatch.context() as patch:
+        patch.setattr(persistence, "import_xml", read)
+        recording.autosave_tick()
+    recording.flush_current()
+    expected = [0, 1, 2, *range(100, 100 + before), 200]
+    assert _seconds(log.snapshot()) == expected
+    assert _seconds(persistence.load(file)) == expected
+
+
+def test_a_recording_loaded_before_the_first_project_is_replaced(
+    tmp_path, monkeypatch
+) -> None:
+    """It is in a file of its own already."""
+    recording, log, _file = _without_project(tmp_path, monkeypatch, saved=3)
+    log.replace(_telegrams(2, 100))
+    recording._api.project.is_open = True
+    recording.autosave_tick()
+    assert _seconds(log.snapshot()) == [0, 1, 2]
+    assert not log.has_unsaved and not recording._saver.changed(0)
+
+
+@pytest.mark.parametrize("limit", [0, 10])
+def test_only_what_was_recorded_after_a_loaded_recording_stays(
+    tmp_path, monkeypatch, limit: int
+) -> None:
+    """The loaded one does not move into the project, nor push out its saved telegrams."""
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=9)
+    log.set_max_records(limit)
+    log.replace(_telegrams(10, 100))
+    _record(log, 1, start=200)
+    recording._api.project.is_open = True
+    recording.autosave_tick()
+    recording.flush_current()
+    assert _seconds(log.snapshot()) == [*range(9), 200]
+    assert _seconds(persistence.load(file)) == [*range(9), 200]
+
+
+def test_an_exported_part_of_the_recording_stays(tmp_path, monkeypatch) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=3)
+    _record(log, 2, start=100)
+    log.mark_saved(log.state)
+    _record(log, 1, start=200)
+    recording._api.project.is_open = True
+    recording.autosave_tick()
+    recording.flush_current()
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 100, 101, 200]
+
+
+def test_the_limits_keep_the_newest_of_both(tmp_path, monkeypatch) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=8)
+    log.set_max_records(10)
+    _record(log, 5, start=100)
+    recording._api.project.is_open = True
+    recording.autosave_tick()
+    assert _seconds(log.snapshot()) == [3, 4, 5, 6, 7, 100, 101, 102, 103, 104]
+    monkeypatch.setattr(persistence, "_MB", len(export_xml(_telegrams(6, 100))))
+    recording.set_max_file_mb(1)
+    recording.flush_current()
+    assert _seconds(persistence.load(file))[-5:] == [100, 101, 102, 103, 104]
+    assert len(persistence.load(file)) < 10
+
+
+@pytest.mark.parametrize("renamed", [True, False])
+def test_recorded_telegrams_stay_when_the_file_is_damaged(
+    tmp_path, monkeypatch, renamed: bool
+) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=3)
+    file.write_bytes(b"damaged")
+    _record(log, 2, start=100)
+
+    def locked(_path: Path, _target: Path) -> Path:
+        raise PermissionError("in use")
+
+    recording._api.project.is_open = True
+    with monkeypatch.context() as patch:
+        if not renamed:
+            patch.setattr(Path, "rename", locked)
+        recording.autosave_tick()
+    assert _seconds(log.snapshot()) == [100, 101]
+    recording.flush_current()
+    assert _seconds(persistence.load(file)) == [100, 101]
+    [kept] = recording._kept_files
+    assert kept.read_bytes() == b"damaged"
+
+
+def test_enabling_persist_keeps_the_saved_telegrams(tmp_path, monkeypatch) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=3)
+    recording._persist = False
+    recording._api.project.is_open = True
+    _record(log, 2, start=100)
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1, 2, 100, 101]
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 100, 101]
+    assert not log.has_unsaved
+
+
+def test_enabling_persist_keeps_the_saved_telegrams_after_a_start_entry(
+    tmp_path, monkeypatch
+) -> None:
+    """The log is not empty with the entry of a new connection alone."""
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=3)
+    recording._persist = False
+    recording._api.project.is_open = True
+    log.append(MonitorRecord(kind=RecordKind.START, ticks=990_000_000))
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1, 2]
+    assert _seconds(persistence.load(file)) == [0, 1, 2]
+    assert len(log) == len(persistence.load(file)) == 4
+
+
+def test_enabling_persist_keeps_an_exported_recording(tmp_path, monkeypatch) -> None:
+    recording, log, file = _without_project(tmp_path, monkeypatch, saved=3)
+    recording._persist = False
+    recording._api.project.is_open = True
+    _record(log, 2, start=100)
+    log.mark_saved()
+    recording.set_persist(True)
+    assert _seconds(log.snapshot()) == [0, 1, 2, 100, 101]
+    assert _seconds(persistence.load(file)) == [0, 1, 2, 100, 101]
+
+
+@pytest.mark.parametrize("more", [0, 2])
+@pytest.mark.parametrize("limit", [0, 10])
+def test_persist_off_and_on_doubles_nothing(
+    tmp_path, monkeypatch, more: int, limit: int
+) -> None:
+    """Also when the count limit dropped telegrams since that the file has."""
+    recording, log, file = _recording(tmp_path, monkeypatch, 10)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    log.set_max_records(limit)
+    recording.set_persist(False)
+    _record(log, more, start=100)
+    recording.set_persist(True)
+    expected = [*range(10), *range(100, 100 + more)]
+    if limit:
+        expected = expected[-10:]
+    assert _seconds(log.snapshot()) == expected
+    assert _seconds(persistence.load(file)) == expected
+
+
+@pytest.mark.parametrize("more", [0, 2])
+@pytest.mark.parametrize("limit", [0, 10])
+def test_persist_on_without_a_project_doubles_nothing_in_the_same_project(
+    tmp_path, monkeypatch, more: int, limit: int
+) -> None:
+    """Persist off with the project open, on again while none is, then the same project opens:
+    its telegrams are in the log and in the file."""
+    recording, log, file = _recording(tmp_path, monkeypatch, 10)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    log.set_max_records(limit)
+    recording.set_persist(False)
+    recording._api.project.is_open = False
+    _record(log, more, start=100)
+    recording.set_persist(True)
+    assert not recording.saved_with_project()
+    recording._api.project.is_open = True
+    recording.autosave_tick()
+    recording.flush_current()
+    expected = [*range(10), *range(100, 100 + more)]
+    if limit:
+        expected = expected[-10:]
+    assert _seconds(log.snapshot()) == expected
+    assert _seconds(persistence.load(file)) == expected
+
+
+@pytest.mark.parametrize("more", [0, 2])
+def test_saved_telegrams_of_another_project_do_not_move_to_the_next_one(
+    tmp_path, monkeypatch, more: int
+) -> None:
+    recording, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    monkeypatch.setattr(recording, "_save_setting", lambda *_: None)
+    recording.set_persist(False)
+    recording._api.project.is_open = False
+    recording.set_persist(True)
+    _record(log, more, start=100)
+    recording._api.project.is_open = True
+    _open(recording, "guid-b", "Haus B")
+    file_b = persistence.group_file("guid-b", "Haus B")
+    assert LogSaver(_log(2)).save(file_b, 0)
+    recording.autosave_tick()
+    recording.flush_current()
+    expected = [0, 1, *range(100, 100 + more)]
+    assert _seconds(log.snapshot()) == expected
+    assert _seconds(persistence.load(file_b)) == expected
+    assert len(persistence.load(file_a)) == 5
 
 
 # --- writing in the background --------------------------------------------

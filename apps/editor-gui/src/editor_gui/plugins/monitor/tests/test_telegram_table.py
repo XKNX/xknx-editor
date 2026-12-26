@@ -297,6 +297,17 @@ def test_a_range_does_not_start_in_a_log_that_is_gone(monitor: Table) -> None:
     assert monitor.marked == [other[5]]
 
 
+def test_a_mark_does_not_move_when_saved_telegrams_come_before(
+    monitor: Table,
+) -> None:
+    rows = recorded(monitor)
+    monitor.click(rows[1])
+    monitor.log.replace([telegram("5/0/1", seconds=100)], keep="unsaved")
+    monitor.frame()
+    assert len(monitor.log) == 1 + len(rows)
+    assert monitor.marked == []
+
+
 @pytest.mark.parametrize("extended", [False, True])
 def test_a_double_click_selects_the_sender(monitor: Table, extended: bool) -> None:
     chosen: list[int] = []
