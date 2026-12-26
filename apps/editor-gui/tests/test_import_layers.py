@@ -11,14 +11,6 @@ _ROOT = Path(__file__).resolve().parents[3]
 _SRC = _ROOT / "apps/editor-gui/src"
 _GUI = _SRC / "editor_gui"
 
-# Remove entries as the remaining shared text moves out of the UI.
-_EXCEPTIONS = {
-    # priority_text uses the group object widget's translated priority names.
-    ("editor_gui.device", "editor_gui.widgets.strings"),
-    # Bulk edits tell that a name was cut like the name fields do.
-    ("editor_gui.plugins.project.bulk_edits", "editor_gui.widgets.strings"),
-}
-
 # UI modules outside the dedicated UI packages.
 _UI_MODULES = {
     # Application windows, drawing and desktop integration.
@@ -79,10 +71,13 @@ def _is_launcher(module: str) -> bool:
 
 def _is_ui(module: str) -> bool:
     parts = module.split(".")
+    if parts[:3] == ["editor_gui", "widgets", "messages"]:
+        return False
     return (
         parts[0] == "imgui_bundle"
         or module in _UI_MODULES
-        or parts[:2] in (["editor_gui", "app"], ["editor_gui", "widgets"])
+        or parts[:2]
+        in (["editor_gui", "app"], ["editor_gui", "strings"], ["editor_gui", "widgets"])
         or (
             parts[:2] == ["editor_gui", "plugins"]
             and parts[3:4] in (["ui"], ["strings"])
@@ -133,7 +128,7 @@ class _Imports(ast.NodeVisitor):
 
 def test_translation_imports() -> None:
     """Shared messages only need the standard library and the translator."""
-    for path in (_GUI / "i18n.py", _GUI / "strings" / "__init__.py"):
+    for path in (_GUI / "i18n.py", _GUI / "messages.py", _GUI / "widgets/messages.py"):
         for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
             if isinstance(node, ast.Import):
                 modules = [alias.name for alias in node.names]
@@ -144,7 +139,7 @@ def test_translation_imports() -> None:
                 continue
             for module in modules:
                 assert module.partition(".")[0] in sys.stdlib_module_names or (
-                    path.parent.name == "strings" and module == "editor_gui.i18n"
+                    path.name == "messages.py" and module == "editor_gui.i18n"
                 ), f"{path}:{node.lineno}: unexpected translation dependency {module}"
 
 
@@ -199,6 +194,7 @@ import sys
 from importlib import import_module
 
 sys.modules["imgui_bundle"] = None
+sys.modules["editor_gui.strings"] = None
 for name in sys.stdin.read().splitlines():
     import_module(name)
 
@@ -233,7 +229,6 @@ def test_mcp_does_not_import_browser_ui() -> None:
 
 def test_editor_imports() -> None:
     errors: list[str] = []
-    unused = _EXCEPTIONS.copy()
     for path, importer in _editor_sources():
         package = ".".join(path.parent.relative_to(_SRC).parts)
         visitor = _Imports(package)
@@ -266,16 +261,12 @@ def test_editor_imports() -> None:
                 )
             if not _is_ui(module):
                 continue
-            if (importer, module) in _EXCEPTIONS:
-                unused.discard((importer, module))
-                continue
             errors.append(
                 f"{path.relative_to(_ROOT)}:{line}: {module}: "
                 f"{importer} must not import UI code. Move shared logic out of the UI."
             )
 
     assert not errors, "\n" + "\n".join(sorted(errors))
-    assert not unused, f"Remove obsolete import exceptions: {unused}"
 
 
 def test_runtime_edits_project_without_ui(tmp_path: Path) -> None:
@@ -287,6 +278,7 @@ from pathlib import Path
 os.environ["XDG_DATA_HOME"] = os.environ["WIN_PD_OVERRIDE_LOCAL_APPDATA"] = os.getcwd()
 
 sys.modules["imgui_bundle"] = None
+sys.modules["editor_gui.strings"] = None
 from editor_gui.plugins.monitor import persistence
 from editor_gui.settings import save_settings
 from editor_gui.runtime import RuntimeHooks, RuntimeOptions, build_runtime

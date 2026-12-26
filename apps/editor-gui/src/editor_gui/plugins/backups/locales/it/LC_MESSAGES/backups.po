@@ -202,6 +202,9 @@ msgstr "Impossibile aprire il progetto {name}. La sua copia locale è danneggiat
 msgid "The project file {name} no longer exists."
 msgstr "Il file di progetto {name} non esiste più."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Impossibile accedere al file di progetto {name}. L'unità o il server potrebbe non essere disponibile, oppure potrebbero mancare le autorizzazioni per la cartella."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Impossibile aprire il progetto {name}. Il motivo è riportato nel log."
 
@@ -282,3 +285,12 @@ msgstr "Non è noto da quale file di progetto è stato creato questo backup."
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Questo backup è stato creato da un altro file di progetto:\n{backup_path}\n\nIl file di progetto aperto è:\n{open_path}\n\nVa bene se il progetto è stato rinominato o spostato, o se il backup è stato creato su un altro computer. Ma se lavori con entrambi i file, {open} conterrà poi il progetto di {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Dispositivi con una chiave KNX Secure che questo backup non contiene:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo un ripristino manuale.\n\nIl progetto così com'è ora, con le chiavi, viene conservato come backup che non viene mai eliminato automaticamente. Ripristina quel backup per riavere le chiavi."
+
+msgid "Restore Anyway"
+msgstr "Ripristina comunque"

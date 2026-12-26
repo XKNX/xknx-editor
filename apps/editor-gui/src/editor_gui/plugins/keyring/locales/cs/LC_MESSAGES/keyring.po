@@ -40,6 +40,12 @@ msgstr "Načíst"
 msgid "Cancel"
 msgstr "Zrušit"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Nesprávné heslo, nebo byl soubor změněn."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Soubor je poškozený nebo není souborem se svazkem klíčů."
+
 msgid "Close"
 msgstr "Zavřít"
 

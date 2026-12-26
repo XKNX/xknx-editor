@@ -201,6 +201,9 @@ msgstr "Prosjektet {name} kunne ikke åpnes. Den lokale kopien av det er skadet.
 msgid "The project file {name} no longer exists."
 msgstr "Prosjektfilen {name} finnes ikke lenger."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Får ikke tilgang til prosjektfilen {name}. Stasjonen eller serveren er kanskje ikke tilgjengelig, eller du mangler kanskje tilgangsrettigheter til mappen."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Prosjektet {name} kunne ikke åpnes. Årsaken står i loggen."
 
@@ -281,3 +284,12 @@ msgstr "Det er ikke kjent hvilken prosjektfil denne sikkerhetskopien ble opprett
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Denne sikkerhetskopien ble opprettet fra en annen prosjektfil:\n{backup_path}\n\nDen åpne prosjektfilen er:\n{open_path}\n\nDet er i orden hvis prosjektet har fått nytt navn eller er flyttet, eller hvis sikkerhetskopien ble opprettet på en annen datamaskin. Men hvis du arbeider med begge filene, inneholder {open} deretter prosjektet fra {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Enheter med en KNX Secure-nøkkel som denne sikkerhetskopien ikke har:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Uten nøkkelen sin kan en enhet bare brukes igjen etter en manuell tilbakestilling.\n\nProsjektet slik det er nå, med nøklene, beholdes som en sikkerhetskopi som aldri slettes automatisk. Gjenopprett den sikkerhetskopien for å få nøklene tilbake."
+
+msgid "Restore Anyway"
+msgstr "Gjenopprett likevel"

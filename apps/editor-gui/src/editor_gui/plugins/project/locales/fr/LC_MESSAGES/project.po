@@ -3746,6 +3746,12 @@ msgstr[0] "{count} entrée ignorée, car son adresse n'est pas valide : {addres
 msgstr[1] "{count} d'entrées ignorées, car leurs adresses ne sont pas valides : {addresses}"
 msgstr[2] "{count} entrées ignorées, car leurs adresses ne sont pas valides : {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} entrée ignorée, car un guillemet manque dans le fichier ou est mal placé : {addresses}"
+msgstr[1] "{count} d'entrées ignorées, car un guillemet manque dans le fichier ou est mal placé : {addresses}"
+msgstr[2] "{count} entrées ignorées, car un guillemet manque dans le fichier ou est mal placé : {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Plusieurs fois dans le fichier (les entrées suivantes écrasent les précédentes) : {addresses}"
 

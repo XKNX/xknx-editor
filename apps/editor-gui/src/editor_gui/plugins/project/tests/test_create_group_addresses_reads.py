@@ -123,6 +123,34 @@ async def test_a_batch_reads_them_once(tmp_path: Path, atomic: bool) -> None:
             assert reads == [used]
 
 
+def test_the_place_of_the_device_is_read_once(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """For the names, however many group objects get a group address."""
+    device = proj.devices[0]
+    house = proj.create_space(None, "Building", "House")
+    floor = proj.create_space(house, "Floor", "Ground")
+    room = proj.create_space(floor, "Room", "Hall")
+    assert room is not None and proj.set_device_space(device.node_id, room) is None
+    objects = _objects(proj)[:3]
+    before = {ga.id for ga in proj.group_addresses}
+    read_tree = proj._svc.space_tree
+    reads: list[object] = []
+
+    def space_tree(*args: Any, **kwargs: Any) -> Any:
+        reads.append(args)
+        return read_tree(*args, **kwargs)
+
+    monkeypatch.setattr(proj._svc, "space_tree", space_tree)
+    template = "{building}/{floor}/{room} {address} {number} {n}"
+    done = _plugin(proj).auto_create_gas(proj.devices[0], objects, "", template)
+    assert (done.linked, done.refused) == (3, [])
+    assert len(reads) <= 1
+    assert [ga.name for ga in proj.group_addresses if ga.id not in before] == [
+        f"House/Ground/Hall 1.1.1 {co.number} {n}" for n, co in enumerate(objects, 1)
+    ]
+
+
 def test_a_rejected_pair_gives_its_address_to_the_next(proj: ProjectService) -> None:
     """The Mass Linker takes a pair back that cannot be linked, and goes on."""
     first, second = _objects(proj)[:2]

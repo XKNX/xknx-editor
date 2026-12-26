@@ -65,6 +65,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     monitor = ctx.monitor
 
+    def _refuse_broadcast(address: str) -> None:
+        """Refuse 0/0/0 in any spelling; what is no address at all is left to the sending."""
+        if _raw(address) == 0:
+            raise ToolError(
+                "not sent: 0/0/0 is the broadcast address, not a group address"
+            )
+
     def _refuse_protected(address: str) -> None:
         if reason := protected_reason(address):
             raise ToolError(f"not sent: {reason} (Settings > Connection)")
@@ -204,10 +211,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ISO-formatted, payload is a raw payload string, fields is the value of a compound type
         as an object, and text and unit are the value as the Group Monitor shows it, decoded with
         dpt or the address's project DPT (see monitor_latest). This
-        sends a bus read without editing the project. A protected group address (Settings > Connection) is refused at once, in any spelling. On a group
+        sends a bus read without editing the project. A protected group address (Settings > Connection) and the
+        broadcast address 0/0/0 are refused at once, in any spelling. On a group
         address secured where the connection is, a device commissioned securely that sends on it
         sends the read; refused when none can."""
         _require_connection()
+        _refuse_broadcast(address)
         _refuse_protected(address)
         _refuse_without_secure_sender(address, write=False)
         sent_at = datetime.now()
@@ -279,10 +288,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {status: "queued", address}; this does not confirm delivery or device action.
         This can actuate hardware and is not reversible with project_undo; it does not edit the
         project. Inspect fresh bus feedback to verify the effect. A protected group address
-        (Settings > Connection) is refused. On a group address secured where the connection is,
+        (Settings > Connection) and the broadcast address 0/0/0 are refused, in any spelling. On
+        a group address secured where the connection is,
         a device commissioned securely that sends on it sends the write; refused when none
         can."""
         _require_connection()
+        _refuse_broadcast(address)
         resolved = dpt
         if resolved is None:
             resolved = ctx.run_locked(
@@ -325,9 +336,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection. Returns {status: "queued", address} without waiting for a reply; monitor_read_value
         waits for a fresh value. When polling monitor_latest, check timestamp to avoid stale data.
         This sends a bus read without editing the project. A protected group address (Settings >
-        Connection) is refused. On a group address secured where the connection is, a device
+        Connection) and the broadcast address 0/0/0 are refused, in any spelling. On a group
+        address secured where the connection is, a device
         commissioned securely that sends on it sends the read; refused when none can."""
         _require_connection()
+        _refuse_broadcast(address)
         _refuse_protected(address)
         _refuse_without_secure_sender(address, write=False)
         monitor.send_read(address)

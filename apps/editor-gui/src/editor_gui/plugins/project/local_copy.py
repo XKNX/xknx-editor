@@ -44,7 +44,7 @@ _CHUNK = 1 << 20
 # The version to go on with when both changed.
 Choice = Literal["local", "network"]
 # Why a project could not be opened, as far as its files tell.
-OpenProblem = Literal["missing", "damaged", "damaged copy", "other"]
+OpenProblem = Literal["missing", "inaccessible", "damaged", "damaged copy", "other"]
 # What became of a copy when its project was closed.
 WriteBack = Literal["written", "unchanged", "conflict", "failed"]
 
@@ -286,7 +286,7 @@ class LocalCopy:
         if os.path.exists(self.home):
             return False
         # The folder of a drive that is not mounted may still be there, on the local disk.
-        return not self.home.parent.is_dir() or (
+        return not os.path.isdir(self.home.parent) or (
             common.network and not self._is_network(self.home)
         )
 

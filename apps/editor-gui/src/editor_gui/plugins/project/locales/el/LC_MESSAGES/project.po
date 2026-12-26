@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} καταχώριση παραλείφθηκε, επειδή η διεύθυνσή της δεν είναι έγκυρη: {addresses}"
 msgstr[1] "{count} καταχωρίσεις παραλείφθηκαν, επειδή οι διευθύνσεις τους δεν είναι έγκυρες: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} καταχώριση παραλείφθηκε, επειδή ένα εισαγωγικό στο αρχείο λείπει ή βρίσκεται σε λάθος θέση: {addresses}"
+msgstr[1] "{count} καταχωρίσεις παραλείφθηκαν, επειδή ένα εισαγωγικό στο αρχείο λείπει ή βρίσκεται σε λάθος θέση: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Περισσότερες από μία φορές στο αρχείο (οι μεταγενέστερες καταχωρίσεις αντικαθιστούν τις προηγούμενες): {addresses}"
 

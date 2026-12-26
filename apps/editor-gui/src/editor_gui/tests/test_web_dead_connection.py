@@ -84,7 +84,8 @@ def _cut(sock: socket.socket) -> None:
 def _watching(port: int) -> Iterator[list[bool]]:
     """A second browser that reads everything: what it was told about its control."""
     told: list[bool] = []
-    with connect(f"ws://localhost:{port}/ws", max_size=None) as browser:
+    # Not "localhost": Windows tries IPv6 first, and the stalled browser is gone by then.
+    with connect(f"ws://127.0.0.1:{port}/ws", max_size=None) as browser:
 
         def read() -> None:
             for received in browser:

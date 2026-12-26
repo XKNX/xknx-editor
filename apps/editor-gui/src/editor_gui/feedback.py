@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlencode
 
-from editor_gui import __version__, self_update, strings
+from editor_gui import __version__, i18n, self_update
 
 REPO_URL = "https://github.com/XKNX/xknx-editor"
 ISSUES_URL = f"{REPO_URL}/issues"
@@ -115,7 +115,7 @@ def environment() -> str:
     lines = [
         f"Installation: {installation()}",
         f"Used through: {USED_IN_BROWSER if context.browser else USED_IN_WINDOW}",
-        f"Interface language: {strings.get_locale()}",
+        f"Interface language: {i18n.get_locale()}",
         f"Python: {platform.python_version()}",
         f"xknx: {xknx}",
     ]

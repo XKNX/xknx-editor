@@ -201,6 +201,9 @@ msgstr "{name} projesi açılamadı. Projenin yerel kopyası hasarlı."
 msgid "The project file {name} no longer exists."
 msgstr "{name} proje dosyası artık mevcut değil."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "{name} proje dosyasına erişilemiyor. Sürücü veya sunucu kullanılamıyor olabilir ya da klasör için erişim izniniz olmayabilir."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "{name} projesi açılamadı. Nedeni günlükte yazıyor."
 
@@ -281,3 +284,12 @@ msgstr "Bu yedeğin hangi proje dosyasından oluşturulduğu bilinmiyor."
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Bu yedek başka bir proje dosyasından oluşturuldu:\n{backup_path}\n\nAçık olan proje dosyası:\n{open_path}\n\nProjenin adı değiştirildiyse, proje taşındıysa veya yedek başka bir bilgisayarda oluşturulduysa bu sorun değildir. Ancak her iki dosyayla da çalışıyorsanız {open} bundan sonra {backup} dosyasındaki projeyi içerir."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "KNX Secure anahtarı bu yedekte bulunmayan cihazlar:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Anahtarı olmadan bir cihaz ancak elle sıfırlandıktan sonra yeniden kullanılabilir.\n\nProjenin şimdiki hâli, anahtarlarla birlikte, hiçbir zaman otomatik olarak silinmeyen bir yedek olarak saklanır. Anahtarları geri almak için o yedeği geri yükleyin."
+
+msgid "Restore Anyway"
+msgstr "Yine de geri yükle"

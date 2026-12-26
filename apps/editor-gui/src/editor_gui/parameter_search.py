@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from editor_gui.float_format import format_float, same_number
 from editor_gui.local_time import format_date
+from editor_gui.messages import S
 from editor_gui.regional import regional_format
-from editor_gui.strings import S
 from editor_gui.time_format import format_time
 from editor_gui.word_search import Words, has_words, search_text
 from xknxeditor.namespaces.intermediate.access_t import Access

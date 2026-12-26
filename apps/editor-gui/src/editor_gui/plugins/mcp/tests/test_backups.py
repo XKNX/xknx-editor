@@ -22,6 +22,7 @@ from editor_gui import exit_notes
 from editor_gui import settings as app_settings
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups.store import read_backup, write_backup
+from editor_gui.plugins.backups.tests.secure_device import PASSWORD, give_key, held
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _lose_product,
@@ -54,6 +55,40 @@ def _server(tmp_path: Path, *, with_backups: bool = True) -> tuple[Any, Any]:
 async def _error(client: Client, tool: str, match: str, **args: Any) -> None:
     with pytest.raises(Exception, match=match):
         await client.call_tool(tool, args)
+
+
+async def test_restore_tells_whose_keys_the_backup_does_not_have(
+    tmp_path: Path,
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    project, path = ctx.api.project, tmp_path / "home.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(path))
+        made = await _data(client, "backup_create")
+        key = give_key(project, path)
+        (device,) = project.unloaded_devices
+        there = await _data(client, "backup_create")
+
+        with pytest.raises(Exception, match="without_keys=true") as error:
+            await client.call_tool(
+                "backup_restore", {"path": made["path"], "password": PASSWORD}
+            )
+        label = f"{device.individual_address} Sensor (node_id {device.node_id})"
+        assert label in str(error.value)
+        assert key not in str(error.value)
+        assert len((await _data(client, "backup_list"))["backups"]) == 2
+
+        # A new key of a device the backup has is kept without a question.
+        new = give_key(project, path)
+        restored = await client.call_tool("backup_restore", {"path": there["path"]})
+        assert held(project) == [new, key]
+        assert new not in str(restored) and "enc1:" not in str(restored)
+
+        await _data(client, "backup_restore", path=made["path"], without_keys=True)
+        assert project.unloaded_devices == []
+        backups = (await _data(client, "backup_list"))["backups"]
+        assert (backups[0]["kind"], backups[0]["pinned"]) == ("restore", True)
 
 
 async def test_settings_are_read_and_changed(tmp_path: Path) -> None:

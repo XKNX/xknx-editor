@@ -1,5 +1,5 @@
-"""MCP: nothing is sent to a protected group address (Settings > Connection), nor to a secured
-one no device can send."""
+"""MCP: nothing is sent to a protected group address (Settings > Connection), to a secured
+one no device can send, nor to the broadcast address."""
 
 from __future__ import annotations
 
@@ -64,3 +64,26 @@ async def test_a_secured_group_address_without_a_device_to_send_it(
                 await client.call_tool(tool, args)
         await client.call_tool("monitor_send_read", {"address": "1/0/2"})
     assert sent == ["1/0/2"]
+
+
+@pytest.mark.parametrize("address", ["0/0/0", "0/0", "0"])
+async def test_the_broadcast_address_is_refused(tmp_path: Path, address: str) -> None:
+    ctx = _build_ctx(tmp_path)
+    sent: list[str] = []
+    ctx.monitor.send_elsewhere = lambda address, _apci: sent.append(address) or True
+    ctx.monitor.elsewhere_available = lambda: True
+    mcp = build_server(ctx)
+    async with Client(mcp) as client:
+        for tool, args in (
+            ("monitor_send_read", {}),
+            ("monitor_read_value", {"timeout": 0.0}),
+            ("monitor_send_write", {"value": "1", "dpt": "1.001"}),
+            # refused for its address, also when the type is not known
+            ("monitor_send_write", {"value": "1"}),
+        ):
+            with pytest.raises(Exception, match="0/0/0 is the broadcast address"):
+                await client.call_tool(tool, {"address": address, **args})
+        assert sent == []
+        # the lowest group address there is
+        await client.call_tool("monitor_send_read", {"address": "0/0/1"})
+    assert sent == ["0/0/1"]

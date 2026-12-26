@@ -16,6 +16,7 @@ from xknxeditor.namespaces.intermediate import (
     DependentChannelChoose,
     Module,
     ParameterRefRef,
+    ParameterSeparator,
 )
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.ui import (
@@ -164,14 +165,28 @@ def _placed_parameters(
             yield from _placed_parameters(node.children, (*containers, node))
 
 
-def _channel_name(containers: _Containers, source: _Containers) -> str:
-    """The title of the outermost tab or page that is not the edited parameter's too."""
+def _title(node: UiTab | UiParameterBlock) -> str:
+    return " ".join((node.text or node.name or "").split())
+
+
+def _titled(containers: _Containers, source: _Containers) -> _Containers:
+    """The tabs and pages with a title that are not the edited parameter's too. The outermost one
+    names a channel."""
     shared = {id(node) for node in source}
-    for node in containers:
-        title = " ".join((node.text or node.name or "").split())
-        if title and id(node) not in shared:
-            return title
-    return ""
+    return tuple(n for n in containers if _title(n) and id(n) not in shared)
+
+
+def _name(titled: _Containers) -> str:
+    return _title(titled[0]) if titled else ""
+
+
+def _own_name(titled: _Containers, parts: Collection[str]) -> str:
+    """The name of a channel beside others on the same tab: the title of the outermost page that
+    shows nothing but its ``parts``."""
+    for node in titled:
+        if all(p.ref_id in parts for p in flatten_parameters(node.children)):
+            return _title(node)
+    return _name(titled)
 
 
 @dataclass(frozen=True, slots=True)
@@ -228,6 +243,51 @@ class _Twin:
     own: set[str]
 
 
+# A parameter, condition or module of a layout: its id, whether it is placed there (not only
+# tested) and the parameters tested around it.
+type _Leaf = tuple[str, bool, tuple[str, ...]]
+
+# What is around a parameter in its channel, whatever the ids and the order are.
+type _Place = tuple[object, ...]
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class ProductChannel:
+    """A ``Channel`` element of the product: of the application itself or of a module."""
+
+    # The parameters that decide whether the channel is shown at all.
+    chosen_by: frozenset[str]
+    # All it can show, with each place it is shown at.
+    places: dict[str, frozenset[_Place]]
+    _order: dict[str, set[int]]
+    # Label, type, whether it is placed and the number of conditions of everything in it.
+    _structure: list[tuple[str, object, bool, int]]
+    _has_modules: bool
+
+    def is_like(self, other: ProductChannel) -> bool:
+        """Whether both are declared alike from the first to the last place, but for single labels
+        (at most every tenth)."""
+        pairs = list(zip(self._structure, other._structure, strict=False))
+        return (
+            len(self._structure) == len(other._structure)
+            and not self._has_modules
+            and not other._has_modules
+            and all(a[1:] == b[1:] for a, b in pairs)
+            and 10 * sum(a[0] != b[0] for a, b in pairs) <= len(pairs)
+        )
+
+    def counterpart(self, ref_id: str, other: ProductChannel) -> str | None:
+        """The parameter of ``other`` with the same label at the same place, on the same page and
+        shown by the same settings. ``None`` when one of these differs, or when they do not tell
+        it from another parameter of its channel."""
+        place = self.places.get(ref_id)
+        here = [ref for ref, found in self.places.items() if found == place]
+        there = [ref for ref, found in other.places.items() if found == place]
+        if len(here) != 1 or len(there) != 1:
+            return None
+        return there[0] if self._order[ref_id] == other._order[there[0]] else None
+
+
 class ChannelLayout:
     """The channels and pages of an application (or module definition) as the product declares
     them: every parameter they can show, whatever the device is set to.
@@ -244,8 +304,12 @@ class ChannelLayout:
         self._types: dict[str, object] = {}
         # Every parameter, condition and module, in the same order in every channel: its id,
         # whether it is placed there (not only tested) and the parameters tested around it.
-        self._leaves: list[tuple[str, bool, tuple[str, ...]]] = []
+        self._leaves: list[_Leaf] = []
+        # The definition of each module placed here, by the id of the placement.
+        self.modules: dict[str, str] = {}
         self._sections: list[_Section] = []
+        self._pages: list[_Section] = []
+        self.channels: list[ProductChannel] = []
         self._shapes_of(dynamic, ())
         self._repeated = Counter(section.shape for section in self._sections)
 
@@ -282,6 +346,7 @@ class ChannelLayout:
             key = ("parameter", kind)
         elif isinstance(elem, Module):
             self._leaves.append((elem.id, True, tested))
+            self.modules[elem.id] = elem.ref_id
             key = ("module", elem.ref_id)
         elif isinstance(
             elem, (ChannelChoose, ComObjectParameterChoose, DependentChannelChoose)
@@ -305,7 +370,61 @@ class ChannelLayout:
         shape = self._shapes.setdefault(key, len(self._shapes))
         if isinstance(elem, (ApplicationProgramChannel, ComObjectParameterBlock)):
             self._sections.append(_Section(shape, start, len(self._leaves)))
+        if isinstance(elem, ComObjectParameterBlock):
+            self._pages.append(self._sections[-1])
+        if isinstance(elem, ApplicationProgramChannel):
+            self.channels.append(self._product_channel(elem, self._leaves[start:]))
         return shape
+
+    def _product_channel(
+        self, elem: ApplicationProgramChannel, leaves: list[_Leaf]
+    ) -> ProductChannel:
+        places: dict[str, set[_Place]] = {}
+        for ref_id, place in self._described(elem, ()):
+            places.setdefault(ref_id, set()).add(place)
+        order: dict[str, set[int]] = {}
+        for at, (ref_id, placed, _) in enumerate(leaves):
+            if placed:
+                order.setdefault(ref_id, set()).add(at)
+        chosen = frozenset[str].intersection(*(frozenset(leaf[2]) for leaf in leaves))
+        return ProductChannel(
+            chosen,
+            {ref_id: frozenset(found) for ref_id, found in places.items()},
+            order,
+            [
+                (*self._parameter(ref)[0], placed, len(tested) - len(chosen))
+                for ref, placed, tested in leaves
+            ],
+            any(ref in self.modules for ref, _, _ in leaves),
+        )
+
+    def _described(self, elem: object, around: _Place) -> Iterator[tuple[str, _Place]]:
+        """Every parameter an element can show, with its label and type, those of the settings
+        that show it, and the titles of the pages and headlines above it."""
+        headline: _Place = ()
+        for child in cast(list[object], getattr(elem, "choice", None) or []):
+            place = (*around, *headline)
+            if isinstance(child, ParameterSeparator):
+                headline = (("headline", (child.text or "").strip()),)
+            elif isinstance(child, ParameterRefRef):
+                kind, shown = self._parameter(child.ref_id)
+                if shown:
+                    yield child.ref_id, (*place, kind)
+            elif isinstance(
+                child, (ChannelChoose, ComObjectParameterChoose, DependentChannelChoose)
+            ):
+                kind = self._parameter(child.param_ref_id)[0]
+                tests = tuple(sorted(when.test or "" for when in child.when))
+                for when in child.when:
+                    test = ("else", *tests) if when.default else when.test
+                    yield from self._described(when, (*place, (kind, test)))
+            elif isinstance(child, ComObjectParameterBlock):
+                titled_by = child.text_parameter_ref_id
+                title = self._parameter(titled_by)[0][0] if titled_by else ""
+                page = ("page", (child.text or "").strip(), title)
+                yield from self._described(child, (*place, page))
+            else:
+                yield from self._described(child, place)
 
     def _outermost(self, at: int, sections: list[_Section]) -> _Section | None:
         """The largest of ``sections`` around a place."""
@@ -315,14 +434,41 @@ class ChannelLayout:
     def _places(self, ref_id: str) -> list[int]:
         return [i for i, leaf in enumerate(self._leaves) if leaf[:2] == (ref_id, True)]
 
-    def _unclear(self, places: list[int]) -> bool:
-        """Whether several pages have more than one of these places, so that nothing tells which
-        ones belong together (the scenes of two channels whose pages differ)."""
+    def _apart(self, places: list[int]) -> list[_Section | None]:
+        """The page of each of these places that keeps it apart from the others."""
         apart = [
             s for s in self._sections if not all(s.start <= at < s.end for at in places)
         ]
-        pages = Counter(self._outermost(at, apart) for at in places)
+        return [self._outermost(at, apart) for at in places]
+
+    def _unclear(self, places: list[int]) -> bool:
+        """Whether several pages have more than one of these places, so that nothing tells which
+        ones belong together (the scenes of two channels whose pages differ)."""
+        pages = Counter(self._apart(places))
         return len(pages) > 1 and max(pages.values()) > 1
+
+    def one_on_each_page(
+        self, module: str, reached: list[str], all_: list[str]
+    ) -> bool:
+        """Whether each page but that of ``module`` has one of the ``reached`` modules, which then
+        are its counterparts: the rest of ``all_`` are other scenes of these channels."""
+        refs = [module, *all_]
+        home, *others = self._apart(
+            [at for ref in refs for at in self._places(ref)[:1]]
+        )
+        pages = dict(zip(all_, others, strict=True))
+        return Counter(pages[ref] for ref in reached) == Counter({*others} - {home})
+
+    def page_of(self, ref_id: str) -> _Section | None:
+        """The outermost page a parameter is on."""
+        places = self._places(ref_id)[:1]
+        return next((self._outermost(at, self._pages) for at in places), None)
+
+    def channel_of(self, ref_id: str) -> _Section | None:
+        """The ``Channel`` element a parameter is in."""
+        channels = [s for s in self._sections if s not in self._pages]
+        places = self._places(ref_id)[:1]
+        return next((self._outermost(at, channels) for at in places), None)
 
     def unclear(self, ref_ids: list[str]) -> bool:
         """:meth:`_unclear` for parameters or modules."""
@@ -422,20 +568,29 @@ def _module_channels(
         placement = f"{definition}_{instance.placement}"
         twins = {twin.ref_id for twin in layout.twins(placement)[0]}
         if twins or beside:
-            if not twins and layout.unclear(
-                [placement, *(f"{definition}_{i.placement}" for i in beside)]
-            ):
-                # Only those that look the same, if there is one in each page.
+            left_out: list[_Channel] = []
+            placed = {other: f"{definition}_{other.placement}" for other in beside}
+            if not twins and layout.unclear([placement, *placed.values()]):
+                # Inputs listed on two pages, or the scenes of two outputs. Only those that look
+                # the same, if there is one in each page.
                 beside = {
                     other: None
                     for other in beside
                     if ((*instances[:depth], other, *instances[depth + 1 :]), tail)
                     in alike
                 }
-                if layout.unclear(
-                    [placement, *(f"{definition}_{i.placement}" for i in beside)]
+                reached = [placed[other] for other in beside]
+                if layout.unclear([placement, *reached]):
+                    beside = {}
+                if not beside or not layout.one_on_each_page(
+                    placement, reached, list(placed.values())
                 ):
-                    return []
+                    left_out = [
+                        (None, [p for p in shown if p[0][: depth + 1] == path])
+                        for other in placed
+                        if other not in beside
+                        for path in [(*instances[:depth], other)]
+                    ]
             channels: list[_Channel] = []
             for other in beside:
                 if twins and (
@@ -447,7 +602,7 @@ def _module_channels(
                 target = (*path, *instances[depth + 1 :]), tail
                 parts = [part for part in shown if part[0][: depth + 1] == path]
                 channels.append((target, parts))
-            return channels
+            return channels + left_out
         outer = definition
     return None
 
@@ -474,6 +629,7 @@ def _layout_channels(
             continue
         if len(same := layout.same_parameter(twin.ref_id, local)) == 1:
             targets[same[0]] = twin.own
+    beside: dict[_Section | None, str] = {}
     looks_same = [definition + part[1] for part in alike if part[0] == instances]
     if not layout.unclear([definition + tail, *looks_same]):
         taken = own.union(*targets.values(), *(twin.content for twin in twins))
@@ -481,7 +637,21 @@ def _layout_channels(
             around = layout.tested_around(ref_id)
             if not around & taken:
                 targets[ref_id] = around
+            elif not instances and ref_id not in taken and ref_id not in targets:
+                # Shown by a setting of a channel that is settled: another page of that one, or a
+                # channel beside it. Nothing tells, so it keeps its value and is named.
+                beside.setdefault(layout.page_of(ref_id), ref_id)
+    beside.pop(layout.page_of(definition + tail), None)
+    # Where the Channel elements are the channels, another page of a settled one is not.
+    home = layout.channel_of(definition + tail)
+    reached = {layout.channel_of(ref) for ref in (*targets, *(t.ref_id for t in twins))}
+    settled_channels = reached | {home} if reached - {home} else set[_Section | None]()
     channels: list[_Channel] = [(local[ref_id], []) for ref_id in targets]
+    channels += [
+        (None, [local[ref_id]])
+        for ref_id in beside.values()
+        if layout.channel_of(ref_id) not in settled_channels
+    ]
     settled = set[str]().union(*targets.values())
     for twin in hidden:
         if not twin.own & settled:
@@ -489,6 +659,126 @@ def _layout_channels(
             parts = [part for ref_id, part in local.items() if ref_id in twin.own]
             channels.append((None, parts))
     return channels
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _MixedChannel:
+    """A channel of a product that builds some from a module and others from parameters of their
+    own: what declares it, and what shows it."""
+
+    # The module definitions it is an instance of (one) or declared like.
+    definitions: frozenset[str]
+    declared: ProductChannel
+    chosen_by: frozenset[str]
+    # The module of an instance.
+    module: str | None
+
+
+# A channel as it is shown: with the instance of its module, of which a placement can have several.
+type _ShownChannel = tuple[_MixedChannel, tuple[_Instance, ...]]
+
+
+def _mixed_channels(
+    ui: DynamicUI,
+    ref: _ScopedRef,
+    shown: Collection[_ScopedRef],
+    known: list[_Channel],
+) -> list[_Channel]:
+    """The ``known`` channels and those still missing in a product that builds some channels from a
+    module and others, declared alike, from parameters of their own (channel A of an actuator). A
+    channel gets a target only when a single module is declared like it and a single parameter is
+    the same one there, and is left out otherwise."""
+    app = _layout(ui)
+    modules = {d: _layout(ui, d).channels for d in dict.fromkeys(app.modules.values())}
+    declared = {d: found[0] for d, found in modules.items() if len(found) == 1}
+    own: list[_MixedChannel] = []
+    for channel in app.channels:
+        like = frozenset(d for d, module in declared.items() if channel.is_like(module))
+        if like:
+            own.append(_MixedChannel(like, channel, channel.chosen_by, None))
+    if not own or len(ref[0]) > 1:
+        return known
+    channels = own + [
+        _MixedChannel(
+            frozenset({definition}),
+            declared[definition],
+            frozenset(app.tested_around(module) - {module}),
+            module,
+        )
+        for module, definition in app.modules.items()
+        if any(definition in channel.definitions for channel in own)
+    ]
+
+    app_refs = {tail for path, tail in shown if not path}
+
+    def channel_of(part: _ScopedRef) -> _ShownChannel | None:
+        path, tail = part
+        if path:
+            module = f"{_definition_id(ui.program.id, path[:1])}_{path[0].placement}"
+            return next(((c, path[:1]) for c in channels if c.module == module), None)
+        # Two functions of a channel can share a parameter: the one that is shown.
+        holding = [c for c in own if tail in c.declared.places]
+        shows = {c: len(app_refs & c.declared.places.keys()) for c in holding}
+        return (max(holding, key=shows.__getitem__), ()) if holding else None
+
+    source = channel_of(ref)
+    if source is None:
+        return known
+    kind = source[0].definitions
+    # What looks the same in the channel of the parameter itself can be its next alarm, or an
+    # output beside it: it keeps its value.
+    known = [
+        (None, [target])
+        if target is not None and channel_of(target) == source
+        else (target, parts)
+        for target, parts in known
+    ]
+    settled = {source}
+    for target, parts in known:
+        settled.update(c for p in (target, *parts) if p and (c := channel_of(p)))
+    parts_of: dict[_ShownChannel, list[_ScopedRef]] = {}
+    for part in shown:
+        if (channel := channel_of(part)) is not None and channel not in settled:
+            parts_of.setdefault(channel, []).append(part)
+
+    ref_id = (_definition_id(ui.program.id, ref[0]) if ref[0] else "") + ref[1]
+    targets: dict[_ShownChannel, _ScopedRef] = {}
+    for channel, path in parts_of:
+        if len(kind) == 1 and channel.definitions == kind:
+            twin = source[0].declared.counterpart(ref_id, channel.declared)
+            definition = _definition_id(ui.program.id, path) if path else ""
+            target = path, (twin or "").removeprefix(definition)
+            if twin is not None and target in shown:
+                targets[channel, path] = target
+
+    def is_named(channel: _MixedChannel) -> bool:
+        """Whether a channel without a target is one that could have it: of the same kind, or shown
+        by the setting of such a one instead of it (the same channel, set to another function),
+        unless that one is settled or has a target."""
+        if channel.definitions & kind:
+            return True
+        chosen = channel.chosen_by
+        instead = {
+            c
+            for c in channels
+            if chosen and c.chosen_by == chosen and c.definitions & kind
+        }
+        return bool(instead) and instead.isdisjoint(c for c, _ in (*settled, *targets))
+
+    found: list[_Channel] = []
+    named = set[str]()
+    for channel, parts in parts_of.items():
+        if channel in targets or is_named(channel[0]):
+            named |= channel[0].chosen_by
+            found.append((targets.get(channel), parts))
+    # A channel known only by the setting that chooses it is in ``found`` with all it shows.
+    return [
+        (target, parts)
+        for target, parts in known
+        if target is not None
+        or any(map(channel_of, parts))
+        or not any(tail in named for _, tail in parts)
+    ] + found
 
 
 def _other_channels(
@@ -500,7 +790,7 @@ def _other_channels(
     channels = _module_channels(ui, ref, shown, alike)
     if channels is None:
         channels = _layout_channels(ui, ref, shown, alike)
-    return channels
+    return _mixed_channels(ui, ref, shown, channels)
 
 
 def find_shown_counterparts(
@@ -539,14 +829,22 @@ def find_channel_targets(
     alike = [_split_ref(target) for target in channel_apply_targets(nodes, ref_id)]
     channels = _other_channels(ui, ref, shown, alike)
     names: dict[str, str] = {}
-    skipped: list[str] = []
+    left_out: list[tuple[_Containers, list[_ScopedRef]]] = []
     for target, parts in channels:
         found = shown.get(target) if target is not None else None
         if found is not None and found[0].access is Access.READ_WRITE:
-            names[found[0].ref_id] = _channel_name(found[1], source)
-        elif found is not None or parts:  # else the channel is not shown at all
-            containers = found[1] if found is not None else shown[parts[0]][1]
-            skipped.append(_channel_name(containers, source))
+            names[found[0].ref_id] = _name(_titled(found[1], source))
+        elif found is not None:
+            left_out.append((_titled(found[1], source), []))
+        elif parts:  # else the channel is not shown at all
+            left_out.append((_titled(shown[parts[0]][1], source), parts))
+    outermost = Counter(id(titled[0]) for titled, _ in left_out if titled)
+    skipped: list[str] = []
+    for titled, parts in left_out:
+        # What a module shows is all of a channel, unlike the setting of one that is hidden.
+        refs = {shown[part][0].ref_id for part in parts if part[0]}
+        beside = titled and outermost[id(titled[0])] > 1
+        skipped.append(_own_name(titled, refs) if refs and beside else _name(titled))
     return ChannelTargets(
         {p.ref_id: names[p.ref_id] for p, _ in placed if p.ref_id in names}, skipped
     )

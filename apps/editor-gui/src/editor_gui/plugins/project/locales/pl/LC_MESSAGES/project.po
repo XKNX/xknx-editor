@@ -3746,6 +3746,12 @@ msgstr[0] "Pominięto {count} wpis, ponieważ jego adres nie jest prawidłowy: {
 msgstr[1] "Pominięto {count} wpisy, ponieważ ich adresy nie są prawidłowe: {addresses}"
 msgstr[2] "Pominięto {count} wpisów, ponieważ ich adresy nie są prawidłowe: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "Pominięto {count} wpis, ponieważ w pliku brakuje cudzysłowu lub jest on w niewłaściwym miejscu: {addresses}"
+msgstr[1] "Pominięto {count} wpisy, ponieważ w pliku brakuje cudzysłowu lub jest on w niewłaściwym miejscu: {addresses}"
+msgstr[2] "Pominięto {count} wpisów, ponieważ w pliku brakuje cudzysłowu lub jest on w niewłaściwym miejscu: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Więcej niż raz w pliku (późniejsze wpisy nadpisują wcześniejsze): {addresses}"
 

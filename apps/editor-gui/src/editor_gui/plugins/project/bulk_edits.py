@@ -34,7 +34,7 @@ from editor_gui.plugins.project.service import (
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
-from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.widgets.messages import S as WIDGET_S
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,
@@ -149,6 +149,10 @@ class BulkEdits:
     def _ga_name_values(self, device: "Device", com_object: Any) -> dict[str, object]:
         """Placeholder values for the group-address name template (see :mod:`ga_name_template`),
         shared by the single-link suggestion and the bulk create flow."""
+        return {**self._ga_device_values(device), **self._ga_object_values(com_object)}
+
+    def _ga_device_values(self, device: "Device") -> dict[str, object]:
+        """Those of :meth:`_ga_name_values` that are the same for all objects of the device."""
         building, floor, room = self._device_space_fields(device.node_id)
         info = self._api.project.get_device_info(device.node_id)
         return {
@@ -162,6 +166,12 @@ class BulkEdits:
             "manufacturer": getattr(info, "manufacturer_name", "") or "",
             "order": getattr(info, "order_number", "") or "",
             "address": getattr(info, "individual_address", "") or "",
+        }
+
+    @staticmethod
+    def _ga_object_values(com_object: Any) -> dict[str, object]:
+        """Those of :meth:`_ga_name_values` that the group object gives."""
+        return {
             "object": com_object.name or "",
             "ganame": com_object.name or "",
             "function": getattr(com_object, "function_text", "") or "",
@@ -264,9 +274,14 @@ class BulkEdits:
                     address=start_address,
                 )
         cut = False
+        # Once for all objects: a new group address changes nothing in them.
+        of_device = self._ga_device_values(device)
         for co in com_objects:
-            values = self._ga_name_values(device, co)
-            values["n"] = result.linked + 1
+            values = {
+                **of_device,
+                **self._ga_object_values(co),
+                "n": result.linked + 1,
+            }
             name = render_name_template(name_template or "{object}", values) or (
                 co.name or f"{device.name} {co.number}"
             )

@@ -152,3 +152,22 @@ def test_a_device_without_pages_says_so(
 ) -> None:
     add_device(project, "M-0083_A-018C-10-0000")
     assert window.frame() == [S.MDT_NO_PAGES]
+
+
+@pytest.mark.parametrize(
+    ("field", "typed", "shown"),
+    [("tile", 99, 2), ("tile", -50, 1), ("page", 99, 2), ("page", -50, 1)],
+)
+def test_a_tile_or_page_that_does_not_exist_can_not_be_typed(
+    project: ProjectService, window: Window, field: str, typed: int, shown: int
+) -> None:
+    add_display(project, pages=2)
+    window.frame()
+    for _ in range(2):
+        window.click(S.BTN_ADD)
+        window.frame()
+    window.enter = {S.MDT_LAYOUT_FIELDS[field]: typed}
+    window.frame()
+    assert window.values[S.MDT_LAYOUT_FIELDS[field]] == shown
+    window.frame()
+    assert window.values[S.MDT_LAYOUT_FIELDS[field]] == shown

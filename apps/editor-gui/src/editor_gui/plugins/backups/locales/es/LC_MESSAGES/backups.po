@@ -202,6 +202,9 @@ msgstr "No se pudo abrir el proyecto {name}. Su copia local está dañada."
 msgid "The project file {name} no longer exists."
 msgstr "El archivo de proyecto {name} ya no existe."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "No se puede acceder al archivo de proyecto {name}. Es posible que la unidad o el servidor no estén disponibles o que no tenga permiso para acceder a la carpeta."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "No se pudo abrir el proyecto {name}. El motivo figura en el registro."
 
@@ -282,3 +285,12 @@ msgstr "No se sabe a partir de qué archivo de proyecto se creó esta copia de s
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Esta copia de seguridad se creó a partir de otro archivo de proyecto:\n{backup_path}\n\nEl archivo de proyecto abierto es:\n{open_path}\n\nEs correcto si se cambió el nombre del proyecto, si se movió o si la copia de seguridad se creó en otro equipo. Pero si trabaja con ambos archivos, {open} contendrá después el proyecto de {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Dispositivos con una clave KNX Secure que esta copia de seguridad no contiene:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Sin su clave, un dispositivo solo puede volver a usarse tras un restablecimiento manual.\n\nEl proyecto tal como está ahora, con las claves, se conserva como una copia de seguridad que nunca se elimina automáticamente. Restaure esa copia de seguridad para recuperar las claves."
+
+msgid "Restore Anyway"
+msgstr "Restaurar de todos modos"

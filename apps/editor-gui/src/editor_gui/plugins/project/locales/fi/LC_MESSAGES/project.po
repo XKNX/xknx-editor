@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} merkintä jätettiin pois, koska sen osoite ei ole kelvollinen: {addresses}"
 msgstr[1] "{count} merkintää jätettiin pois, koska niiden osoitteet eivät ole kelvollisia: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} merkintä jätettiin pois, koska tiedostosta puuttuu lainausmerkki tai se on väärässä paikassa: {addresses}"
+msgstr[1] "{count} merkintää jätettiin pois, koska tiedostosta puuttuu lainausmerkki tai se on väärässä paikassa: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Tiedostossa useammin kuin kerran (myöhemmät merkinnät korvaavat aiemmat): {addresses}"
 

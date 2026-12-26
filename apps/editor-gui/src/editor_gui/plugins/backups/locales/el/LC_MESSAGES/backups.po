@@ -201,6 +201,9 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name
 msgid "The project file {name} no longer exists."
 msgstr "Το αρχείο έργου {name} δεν υπάρχει πλέον."
 
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Δεν είναι δυνατή η πρόσβαση στο αρχείο έργου {name}. Ίσως η μονάδα δίσκου ή ο διακομιστής δεν είναι διαθέσιμος ή δεν έχετε δικαιώματα πρόσβασης στον φάκελο."
+
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name}. Η αιτία αναφέρεται στο αρχείο καταγραφής."
 
@@ -281,3 +284,12 @@ msgstr "Δεν είναι γνωστό από ποιο αρχείο έργου �
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Αυτό το αντίγραφο ασφαλείας δημιουργήθηκε από άλλο αρχείο έργου:\n{backup_path}\n\nΤο ανοιχτό αρχείο έργου είναι:\n{open_path}\n\nΑυτό είναι εντάξει, αν το έργο μετονομάστηκε ή μετακινήθηκε ή αν το αντίγραφο ασφαλείας δημιουργήθηκε σε άλλον υπολογιστή. Αν όμως εργάζεστε και με τα δύο αρχεία, το {open} θα περιέχει στη συνέχεια το έργο από το {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Συσκευές με κλειδί KNX Secure που δεν περιέχεται σε αυτό το αντίγραφο ασφαλείας:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Χωρίς το κλειδί της, μια συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά.\n\nΤο έργο όπως είναι τώρα, μαζί με τα κλειδιά, διατηρείται ως αντίγραφο ασφαλείας που δεν διαγράφεται ποτέ αυτόματα. Επαναφέρετε εκείνο το αντίγραφο ασφαλείας για να πάρετε πίσω τα κλειδιά."
+
+msgid "Restore Anyway"
+msgstr "Επαναφορά παρ' όλα αυτά"

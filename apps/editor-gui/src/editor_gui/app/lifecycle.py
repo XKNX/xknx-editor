@@ -8,6 +8,7 @@ from imgui_bundle import portable_file_dialogs as pfd
 
 from editor_gui import exit_notes, file_dialogs, host, web
 from editor_gui.app._declared import Declared
+from editor_gui.error_text import error_text
 from editor_gui.file_names import with_ending
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.mcp.settings import should_autostart
@@ -76,16 +77,27 @@ class LifecycleMixin(Declared):
             self._start_mcp(save=False)
         self._session_started = True
         self._exit_notes = exit_notes.load()
-        startup = self.startup_file or self._last_project_to_reopen()
+        startup = self.startup_file
+        if not startup:
+            # An error with the last project would end every start: the editor starts without it.
+            try:
+                startup = self._last_project_to_reopen()
+            except Exception as e:
+                self._log.error("last project not reopened", error=error_text(e))
         if startup is None:
             return
 
         def open_project() -> None:
-            self._do_open_project(
-                startup,
-                password_file=self.startup_password_file,
-                password=os.environ.get(PROJECT_PASSWORD_ENV) or None,
-            )
+            try:
+                self._do_open_project(
+                    startup,
+                    password_file=self.startup_password_file,
+                    password=os.environ.get(PROJECT_PASSWORD_ENV) or None,
+                )
+            except Exception as e:
+                self._log.error(
+                    "could not open project", path=startup, error=error_text(e)
+                )
 
         # What failed at the last exit is told first. Not so on a server, where a browser may
         # connect much later, or never: Home Assistant and MCP clients need the project before.

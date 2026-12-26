@@ -33,6 +33,7 @@ from editor_gui.plugins.project.tests._damage import (
     garbage,
     undecodable_schema,
 )
+from editor_gui.plugins.project.tests._no_access import HOW, no_access
 from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
 from xknxeditor.proj.db import ProjectStorageError
 
@@ -719,6 +720,65 @@ def test_the_copy_is_used_while_the_drive_is_away(
     assert _open_names(a) == ["A", "first"]
     a.close()
     assert _names(home) == ["A", "first"]
+
+
+@pytest.mark.parametrize("how", HOW)
+def test_the_copy_is_used_while_the_drive_cannot_be_accessed(
+    computer: Computer, home: Path, net: Path, how: str
+) -> None:
+    _create(computer("A"), home)
+    a = computer("A")
+    with no_access(net, how):
+        assert a.can_open(home)
+        assert a.can_open(home.with_suffix(""))
+        a.open(home)
+        assert _open_names(a) == ["first"]
+        assert a.take_notices() == [("warning", S.LOCAL_COPY_ONLY.format(home=home))]
+        # Another computer has no copy.
+        b = computer("B")
+        assert not b.can_open(home)
+        assert b.why_not_opened(home) == "inaccessible"
+        assert isinstance(b.access_error(home), OSError)
+        a.close()
+
+
+def test_an_unchanged_copy_is_not_reported_while_the_server_is_off(
+    computer: Computer, home: Path, net: Path
+) -> None:
+    a = computer("A")
+    _create(a, home)
+    a.open(home)
+    with no_access(net):
+        a.close()
+    assert a.last_write_back == "unchanged"
+    assert a.take_notices() == []
+
+
+def test_a_changed_copy_is_reported_while_the_server_is_off(
+    computer: Computer, home: Path, net: Path
+) -> None:
+    a = computer("A")
+    _create(a, home)
+    a.open(home)
+    _add(a, "A")
+    with no_access(net):
+        a.close()
+        assert a.last_write_back == "failed"
+        a.open(home)
+        assert _open_names(a) == ["A", "first"]
+        a.close()
+
+
+def test_a_missing_file_is_not_called_inaccessible(
+    computer: Computer, home: Path, tmp_path: Path
+) -> None:
+    a = computer("A")
+    in_a_file = tmp_path / "file" / "house.xknx"
+    in_a_file.parent.write_bytes(b"")
+    for path in (home, home.parent / "gone" / "house.xknx", in_a_file):
+        assert not a.can_open(path)
+        assert a.access_error(path) is None
+        assert a.why_not_opened(path) == "missing"
 
 
 def test_a_file_that_cannot_be_read_is_not_overwritten(

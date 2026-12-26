@@ -333,15 +333,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         name_contains: str | None = None, manufacturer_contains: str | None = None
     ) -> dict[str, Any]:
         """List local catalog product versions. name_contains searches as the catalog window does:
-        each of its words, in any order, has to be in the name, order number, version (as "V1.2")
-        or manufacturer of a product, whatever the spaces in those; "mdt akd" finds MDT's AKD
-        devices. manufacturer_contains matches a part of the manufacturer name. Both filters are
-        case-insensitive. Products that came with an imported project are listed too, when the
+        each of its words, in any order, has to be in the name, main name, order number, version
+        (as "V1.2") or manufacturer of a product, whatever the spaces in those; "mdt akd" finds
+        MDT's AKD devices. manufacturer_contains matches a part of the manufacturer name. Both
+        filters are case-insensitive. Products that came with an imported project are listed too, when the
         project brought their application program or they need none (a power supply; application_id
         is null then); without a catalog in the project, each product of a hardware is listed with
         each such program of it.
         Returns {items, count}; each item has {product_ref_id, hardware2program_ref_id, name,
-        order_number, application_id, application_version, manufacturer_id, manufacturer_name}.
+        main_name, order_number, application_id, application_version, manufacturer_id,
+        manufacturer_name}. name is the one the window shows: in the product language where the
+        product file has it, else the main name. main_name is the manufacturer's own, often English,
+        whatever the product language is.
         Pass product_ref_id and optional hardware2program_ref_id to project_add_device; pass
         application_id to catalog_get_application. Filter large catalogs to limit the response."""
 
@@ -361,6 +364,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "product_ref_id": p.product_ref_id,
                     "hardware2program_ref_id": p.hardware2program_ref_id,
                     "name": p.name,
+                    "main_name": p.main_name,
                     "order_number": p.order_number,
                     "application_id": p.application_id,
                     "application_version": p.application_version,
@@ -426,7 +430,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return (
                     product.manufacturer_name,
                     product.order_number,
-                    product.name,
+                    product.main_name or product.name,
                     product.manufacturer_id,
                 )
 
