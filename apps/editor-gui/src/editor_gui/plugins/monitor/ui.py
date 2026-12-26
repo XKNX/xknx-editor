@@ -9,8 +9,12 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.monitor.formatting import ProjectIndex, dpt_text
-from editor_gui.plugins.monitor.service import MonitorKind, decode_group_value
+from editor_gui.plugins.monitor.formatting import (
+    ProjectIndex,
+    dpt_code,
+    dpt_text,
+)
+from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.statistics_view import StatisticsView
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.table import TelegramView
@@ -325,16 +329,12 @@ class MonitorPanel:
                 imgui.table_set_column_index(1)
                 text_clipped_tooltip(ga.name)
                 imgui.table_set_column_index(2)
-                imgui.text_disabled(ga.datapoint_type or "")
-                latest = self._service.latest(ga.address)
+                imgui.text_disabled(dpt_code(ga.datapoint_type))
+                latest = self._service.latest_text(ga.address, ga.datapoint_type)
                 imgui.table_set_column_index(3)
-                text_clipped_tooltip(
-                    decode_group_value(latest.payload, ga.datapoint_type)
-                    if latest
-                    else ""
-                )
+                text_clipped_tooltip(latest[0] if latest else "")
                 imgui.table_set_column_index(4)
-                imgui.text_disabled(latest.time_str if latest else "")
+                imgui.text_disabled(latest[1] if latest else "")
 
         imgui.end_table()
 

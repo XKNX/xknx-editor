@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from xml.etree import ElementTree as ET
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 ROOTS = {
     "groups": "GRP_TEXT",

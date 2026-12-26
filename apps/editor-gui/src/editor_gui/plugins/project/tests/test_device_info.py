@@ -24,13 +24,13 @@ from editor_gui.device_info import (
     size_text,
 )
 from editor_gui.plugins.project.device_info_view import Toned, device_info_sections
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.recover import AppId, RawGroupCommunication
 from xknxeditor.recover.tables_decode import DecodedGroupObject, DecodedLink

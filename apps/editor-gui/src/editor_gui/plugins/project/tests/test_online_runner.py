@@ -16,10 +16,10 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
 from editor_gui.plugins.project.program_queue import QueueItem, ScriptRun
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.widgets.toasts import log_toast
 from xknxeditor.download import script_online
 from xknxeditor.prod.application import parse_application_xml

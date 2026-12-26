@@ -8,6 +8,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult, PreviewSegment
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
@@ -50,7 +51,7 @@ def test_read_button_and_save_use_device_bytes(tmp_path, monkeypatch):
     window.open(cast(Any, device))
     window._segments = {"x": b"abc"}
     context = imgui.create_context()
-    clicked = [S.MEMORY_READ]
+    clicked = [M.MEMORY_READ]
     monkeypatch.setattr(
         imgui, "button", lambda label: label.startswith(clicked[0] + "##")
     )

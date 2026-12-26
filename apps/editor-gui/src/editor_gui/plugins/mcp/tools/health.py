@@ -24,6 +24,7 @@ from editor_gui.plugins.health.service import (
     group_findings,
 )
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.parts import check_part, list_part
 from editor_gui.plugins.mcp.tools.project import (
     _ga_dict,  # pyright: ignore[reportPrivateUsage]
     _written_from_dict,  # pyright: ignore[reportPrivateUsage]
@@ -81,9 +82,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         severities: list[str] | None = None,
         checks: list[str] | None = None,
         include_hidden: bool = True,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """Project health findings as shown in Health and the device overview's issues column.
-        Returns {items, count, groups, hidden_checks}; each item has {severity, category,
+        Read a long list in parts with ``offset`` and ``limit``: ``total`` and ``groups`` count all
+        findings that match the filters, ``count`` those returned. An edit between two parts can
+        move entries.
+        Returns {items, count, total, groups, hidden_checks}; each item has {severity, category,
         message, device_node_id, ga_id, check}. ``check`` names the check that found it, one of
         duplicate_address, invalid_address (individual addresses), coupler_without_filter_table,
         duplicate_group_address, invalid_group_address, incomplete_ip_settings,
@@ -139,6 +145,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from an individual address that is no device of the project. This reads the project
         and the Group Monitor's recording, not the bus."""
         _check_args(severities, checks)
+        check_part(offset, limit)
 
         def _read() -> tuple[
             HealthSnapshot, frozenset[str], Mapping[str, str], Mapping[str, str]
@@ -156,8 +163,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             snapshot.findings(), hidden, category, severities, checks, include_hidden
         )
         return {
-            "items": [_finding_dict(f) for f in found],
-            "count": len(found),
+            **list_part(found, offset, limit, _finding_dict),
             "groups": [
                 {
                     "check": g.check,

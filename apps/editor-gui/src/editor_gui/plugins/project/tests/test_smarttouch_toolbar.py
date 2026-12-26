@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.smarttouch import Live, link_fits, touch_of
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_smarttouch import (
     APP_ID,
     blob,

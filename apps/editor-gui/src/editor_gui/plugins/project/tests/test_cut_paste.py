@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteKind, PasteTarget
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -231,5 +232,5 @@ def test_what_was_cut_moves_where_it_is_pasted(project: ProjectService) -> None:
     # What cannot go there is told.
     assert (
         project.move_pasted("space", [floor], PasteTarget("trade", lights))
-        == S.PASTE_CANNOT_MOVE
+        == M.PASTE_CANNOT_MOVE
     )

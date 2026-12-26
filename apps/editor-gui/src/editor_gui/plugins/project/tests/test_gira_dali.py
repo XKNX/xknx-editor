@@ -29,6 +29,7 @@ from editor_gui.gira_dali import (
     save_ecg_name,
     sync_bus_to_project,
 )
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure as configure_module
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
@@ -453,9 +454,9 @@ def test_gira_dali_panel_lifecycle() -> None:
     panel = GiraDaliPanel(runner, cast(Any, project_svc))
     panel._scan_bus(device, 0)
     assert len(runs) == 1
-    assert runs[0][2] == S.SIEMENS_DALI_SCAN_BUS
+    assert runs[0][2] == M.SIEMENS_DALI_SCAN_BUS
     assert runs[0][4] is False
-    assert panel._state(device).busy == S.SIEMENS_DALI_SCAN_BUS
+    assert panel._state(device).busy == M.SIEMENS_DALI_SCAN_BUS
     runs[0][3]()  # ended callback clears busy state
     assert panel._state(device).busy == ""
 
@@ -483,7 +484,7 @@ def test_gira_dali_panel_lifecycle() -> None:
             state_error=True,
         )
     )
-    assert (err_label, err_tone) == (S.LOAD_STATE_ERROR, "error")
+    assert (err_label, err_tone) == (M.LOAD_STATE_ERROR, "error")
 
 
 async def test_gira_dali_panel_test_edit_and_commissioning() -> None:
@@ -608,6 +609,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _render_siemens_dali=None,
         _render_abb_ibus=None,
         _render_carel=None,
+        _render_griesser=None,
         _render_gira_dali=rendered.append,
         _render_plugin_params=None,
     )

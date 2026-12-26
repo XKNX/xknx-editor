@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -300,7 +301,7 @@ def test_nothing_is_added_to_what_was_deleted_elsewhere(
     user.project.remove_group_range(ident)
     state, steps = user.state(), user.steps()
     user.press(S.BTN_OK)
-    assert user.told == [S.ELEMENT_DELETED]
+    assert user.told == [M.ELEMENT_DELETED]
     assert (user.state(), user.steps()) == (state, steps)
 
 
@@ -315,20 +316,20 @@ def test_what_was_deleted_is_not_pasted(user: TreeUser, row: str, cut: bool) -> 
     state, steps = user.state(), user.steps()
     user.press(_MIDDLE_12 if row == "Four" else _MAIN_1)
     user.hit(KEY.v, CTRL)
-    assert user.told == [S.ELEMENT_DELETED]
+    assert user.told == [M.ELEMENT_DELETED]
     assert (user.state(), user.steps()) == (state, steps)
 
 
 def test_the_project_names_what_is_gone_when_it_is_moved(user: TreeUser) -> None:
     project, steps = user.project, user.steps()
     target = PasteTarget("group_range", 3)
-    assert project.move_pasted("group_address", [99], target) == S.ELEMENT_DELETED
+    assert project.move_pasted("group_address", [99], target) == M.ELEMENT_DELETED
     room = PasteTarget("space", 4)
-    assert project.move_pasted("device", [99], room) == S.ELEMENT_DELETED
+    assert project.move_pasted("device", [99], room) == M.ELEMENT_DELETED
     gone = PasteTarget("space", 99)
-    assert project.move_pasted("device", [1], gone) == S.ELEMENT_DELETED
+    assert project.move_pasted("device", [1], gone) == M.ELEMENT_DELETED
     assert project.move_pasted("trade", [1], PasteTarget("trade", 99)) == (
-        S.ELEMENT_DELETED
+        M.ELEMENT_DELETED
     )
     assert user.steps() == steps
 

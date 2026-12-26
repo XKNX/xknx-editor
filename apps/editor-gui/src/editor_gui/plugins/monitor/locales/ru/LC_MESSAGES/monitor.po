@@ -528,3 +528,54 @@ msgstr "Нажмите, чтобы удалить этот фильтр"
 
 msgid "Remove Address Filters"
 msgstr "Удалить фильтры адресов"
+
+msgid "Not valid"
+msgstr "Недействительно"
+
+msgid "Forced: {value}"
+msgstr "Принудительно: {value}"
+
+msgid "Not forced"
+msgstr "Не принудительно"
+
+msgid "Increase"
+msgstr "Увеличить"
+
+msgid "Decrease"
+msgstr "Уменьшить"
+
+msgid "Up"
+msgstr "Вверх"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Scene {number}"
+msgstr "Сцена {number}"
+
+msgid "Learn scene {number}"
+msgstr "Запомнить сцену {number}"
+
+msgid "Fault"
+msgstr "Неисправность"
+
+msgid "Monday"
+msgstr "Понедельник"
+
+msgid "Tuesday"
+msgstr "Вторник"
+
+msgid "Wednesday"
+msgstr "Среда"
+
+msgid "Thursday"
+msgstr "Четверг"
+
+msgid "Friday"
+msgstr "Пятница"
+
+msgid "Saturday"
+msgstr "Суббота"
+
+msgid "Sunday"
+msgstr "Воскресенье"

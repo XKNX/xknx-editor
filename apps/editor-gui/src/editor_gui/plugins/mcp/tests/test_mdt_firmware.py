@@ -10,6 +10,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
     ORIGIN_MCP,
@@ -227,7 +228,7 @@ async def test_a_read_over_mcp_gives_what_the_window_reads(
     editor, window, tmp_path, prepare
 ):
     prepare(editor)
-    window.click(S.MDT_FIRMWARE_READ)
+    window.click(M.MDT_FIRMWARE_READ)
     item = window.item()
     editor.wait_for(item)
     assert item.state is OperationState.FINISHED
@@ -271,7 +272,7 @@ async def test_a_failed_read_over_mcp_tells_what_the_window_shows(
     editor.read()
     before = editor.project.mdt_firmware(editor.node)
     prepare(editor)
-    window.click(S.MDT_FIRMWARE_READ)
+    window.click(M.MDT_FIRMWARE_READ)
     message = editor.wait_for(window.item()).message
     assert message in window.draw()
     if editor.device.failure:
@@ -299,7 +300,7 @@ async def test_a_read_over_mcp_canceled_in_the_editor(editor, tmp_path):
         running = editor.operations.program_queue.current
         assert running.origin == ORIGIN_MCP
         editor.operations.cancel(running)
-        with pytest.raises(ToolError, match=S.OPERATION_CANCELED_BY_USER):
+        with pytest.raises(ToolError, match=M.OPERATION_CANCELED_BY_USER):
             await call
         assert editor.project.mdt_firmware(editor.node) == before
         editor.device.work()
@@ -332,7 +333,7 @@ async def test_a_catalog_that_cannot_be_imported_over_mcp_changes_nothing(
     stored = editor.stored()
     before = editor.project.mdt_firmware_catalog()
     async with _client(editor, tmp_path) as client:
-        with pytest.raises(ToolError, match=S.MDT_FIRMWARE_CATALOG_INVALID):
+        with pytest.raises(ToolError, match=M.MDT_FIRMWARE_CATALOG_INVALID):
             await _data(
                 client,
                 "project_import_mdt_firmware_catalog",

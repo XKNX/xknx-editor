@@ -642,6 +642,9 @@ msgstr "Údaje pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nájdené zariadenia DALI a ich priradenia"
 
+msgid "Line and individual address"
+msgstr "Línia a individuálna adresa"
+
 msgid "Not copied: {items}"
 msgstr "Neskopírované: {items}"
 
@@ -1209,6 +1212,9 @@ msgstr "Názvy kanálov ({count})"
 msgid "Updating the application program failed"
 msgstr "Aktualizácia aplikačného programu zlyhala"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Aktualizácia odstránila nižšie uvedené položky. Funkcia Späť ich obnoví."
+
 msgid "Copying…"
 msgstr "Kopíruje sa…"
 
@@ -1326,8 +1332,8 @@ msgstr "Stĺpce"
 msgid "Comments are encrypted"
 msgstr "Komentáre sú šifrované"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): ktoré zariadenia a skupinové adresy boli pridané, odstránené alebo zmenené. Druhý projekt sa len číta; nič sa nemení."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Porovnať otvorený projekt s iným súborom projektu (.knxproj, .xknx alebo záloha): čo bolo pridané, odstránené alebo zmenené v zariadeniach, skupinových adresách, hlavných a stredných skupinách, miestnostiach, funkciách, topológii a profesiách. Druhý projekt sa len číta; nič sa nemení."
 
 msgid "Custom Grid"
 msgstr "Vlastná mriežka"
@@ -1467,8 +1473,14 @@ msgstr "Bezpečnostný kľúč sa líši"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Uložené nastavenia sa líšia (nezobrazujú sa ako parameter ani skupinový objekt)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Žiadne rozdiely v zariadeniach ani skupinových adresách."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Žiadne rozdiely v zariadeniach, skupinových adresách, hlavných a stredných skupinách, miestnostiach, funkciách, topológii ani profesiách."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Neporovnáva sa: nastavenia IP, ďalšie adresy, pokyny na inštaláciu, údaje pluginov a „Zapisované iným programom“."
+
+msgid "Main and Middle Groups"
+msgstr "Hlavné a stredné skupiny"
 
 msgid "No project log entries"
 msgstr "Žiadne záznamy v denníku projektu"
@@ -6543,6 +6555,9 @@ msgstr "Skupina pre nové adresy"
 msgid "Name of the State Address"
 msgstr "Názov adresy stavu"
 
+msgid "Group for the New State Address"
+msgstr "Skupina pre novú adresu stavu"
+
 msgid "Filter group objects…"
 msgstr "Filtrovať skupinové objekty…"
 
@@ -6665,3 +6680,12 @@ msgstr "{name} stav"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanál"
+msgstr[1] "{count} kanály"
+msgstr[2] "{count} kanálov"
+
+msgid "Changed: {changed}"
+msgstr "Zmenené: {changed}"

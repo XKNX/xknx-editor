@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.smarttouch_window import (
@@ -319,7 +320,7 @@ def test_a_file_that_is_no_project_file_changes_nothing(
     _answer_files(monkeypatch, path)
     before, steps = outcome(project, node_id), len(project.history())
     window.click(S.SMARTTOUCH_BTN_IMPORT_PROJECT, S.GA_IMPORT_BUTTON)
-    assert window.message == S.SMARTTOUCH_INVALID_PROJECT_FILE
+    assert window.message == M.SMARTTOUCH_INVALID_PROJECT_FILE
     assert outcome(project, node_id) == before and len(project.history()) == steps
 
 
@@ -351,7 +352,7 @@ def test_what_is_full_takes_no_more(panels: Any, window: Window) -> None:
     before = outcome(project, node_id)
     assert len(before["panel"]["homepages"][0]["controls"]) == 3
     window.click("##cell12")
-    assert window.message == S.SMARTTOUCH_LIMIT_REACHED
+    assert window.message == M.SMARTTOUCH_LIMIT_REACHED
     # The panel takes two floors and four pages: the rows that add do nothing then.
     window.add(S.SMARTTOUCH_BTN_ADD_FLOOR)
     window.add(S.SMARTTOUCH_BTN_ADD_HOMEPAGE)

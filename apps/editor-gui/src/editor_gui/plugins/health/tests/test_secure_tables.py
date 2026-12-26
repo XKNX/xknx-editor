@@ -31,8 +31,8 @@ from editor_gui.plugins.health.service import (
 )
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.tests.test_outgrown_tables import Site, make_site
 from editor_gui.plugins.project.tests.test_sending_address import _addresses
 from xknxeditor.download.errors import TooManyEntries

@@ -20,6 +20,7 @@ a large installation, and it preserves the original group-range names.
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import logging
 import re
@@ -76,6 +77,7 @@ from xknxeditor.proj.core.import_notes import (
     dumps,
 )
 from xknxeditor.proj.core.knxproj_protect import is_password_protected
+from xknxeditor.proj.core.origin import store_origin
 from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
@@ -200,6 +202,8 @@ def import_knxproj(
     # Capture the archive's own product data (signed master + manufacturer members) so a later export
     # can re-emit it verbatim; ETS re-issues product ids on import, so the catalog cannot resolve them.
     master_xml, product_members = _capture_product_provenance(source)
+    # A random one when the file is gone meanwhile: then it is taken for no other state.
+    origin = _best_effort("source digest", lambda: _file_digest(source), str(uuid4()))
     # Project IDs are "P-" + 4 hex digits (spec Project Scheme §4.2.3, e.g. "P-02D7"); a longer
     # id yields a non-conformant P-XXXXXXXX folder that the importer can refuse to import.
     pid = project_id or f"P-{uuid4().hex[:4].upper()}"
@@ -230,6 +234,8 @@ def import_knxproj(
                 knx_master_xml=master_xml,
                 product_members=product_members,
             )
+            session.flush()
+            store_origin(session, pid, origin)
             if protecting:
                 # Encrypt the secrets in the same transaction, so none reaches the file in the clear.
                 salt = new_salt()
@@ -252,6 +258,11 @@ def import_knxproj(
         engine.dispose()
     logger.debug("import_knxproj done: pid=%s -> %s", pid, dest)
     return pid
+
+
+def _file_digest(path: Path | str) -> str:
+    with Path(path).open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
 
 
 def is_readable(source: Path | str, password: str | None) -> bool:

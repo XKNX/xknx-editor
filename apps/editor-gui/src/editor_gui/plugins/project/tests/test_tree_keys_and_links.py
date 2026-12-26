@@ -15,6 +15,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteError, PasteTarget, paste_error_text
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -234,7 +235,7 @@ def test_a_functions_group_addresses_are_rows_with_a_menu(
     second = project.create_group_address("1/1/6", "Wall")
     assert function_id is not None and first is not None and second is not None
     panel = _spaces_panel(project, notes, selected)
-    clicks.open.add(f"ƒ Light  [{S.SPACES_FN_TYPE_CUSTOM}]##fn{function_id}")
+    clicks.open.add(f"ƒ Light  [{M.SPACES_FN_TYPE_CUSTOM}]##fn{function_id}")
     _frames(panel.render)
     # "Link with…": a group address picked from the groups, without a role.
     clicks.context = f"##fnctx{function_id}"
@@ -301,7 +302,7 @@ def test_a_function_adds_group_addresses_it_is_linked_with(
     texts = sorted(ref.text for ref in _function(project, function_id).group_addresses)
     assert texts == ["1/2/0", "1/2/1", "1/2/5"]
     # One undo step for the row: the addresses and their links.
-    assert project.history()[0].display_text == S.HISTORY_EV_ADDED_GROUP_ADDRESSES(
+    assert project.history()[0].display_text == M.HISTORY_EV_ADDED_GROUP_ADDRESSES(
         2
     ).format(count=2, target="Light")
     assert project.undo()
@@ -584,13 +585,13 @@ def test_free_style_ranges_are_copied_and_cut(free: ProjectService) -> None:
     (child,) = copy.children
     assert (child.range_start, child.range_end, child.name) == (101, 150, "Hall")
     assert [ga.address for ga in child.group_addresses] == [110]
-    assert free.history()[0].display_text == S.HISTORY_EV_COPIED.format(
-        name="Lights", target=S.PANEL_GROUP_ADDRESSES
+    assert free.history()[0].display_text == M.HISTORY_EV_COPIED.format(
+        name="Lights", target=M.PANEL_GROUP_ADDRESSES
     )
     # Not into itself or a range in it.
     assert (
         paste("group_range", [lights], PasteTarget("group_range", hall), PasteOptions())
-        == S.GROUP_MOVE_INTO_ITSELF
+        == M.GROUP_MOVE_INTO_ITSELF
     )
     # Cut and pasted at the top: moved there.
     assert (
@@ -599,8 +600,8 @@ def test_free_style_ranges_are_copied_and_cut(free: ProjectService) -> None:
     )
     assert hall in [n.id for n in free.get_group_range_tree()]
     # A range too large for the place is told.
-    assert free.move_group_range(lights, copy.id) == S.GROUP_MOVE_NO_ROOM
-    assert free.move_group_range(lights, lights) == S.GROUP_MOVE_INTO_ITSELF
+    assert free.move_group_range(lights, copy.id) == M.GROUP_MOVE_NO_ROOM
+    assert free.move_group_range(lights, lights) == M.GROUP_MOVE_INTO_ITSELF
 
 
 def test_group_filter_scans_once_per_query_and_tree(

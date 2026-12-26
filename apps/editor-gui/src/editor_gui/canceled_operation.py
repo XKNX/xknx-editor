@@ -11,7 +11,7 @@ class CanceledWithHint(Exception):
 def gira_lock_hint(error: BaseException) -> str:
     """The sentence to add to ``error`` when it left a line of a Gira DALI gateway possibly
     locked, else ""."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from xknxeditor.dali.gira import line_may_be_locked
 
     return S.GIRA_DALI_MAY_BE_LOCKED if line_may_be_locked(error) else ""

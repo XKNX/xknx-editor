@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Κανάλι"
+
+msgid "Description"
+msgstr "Περιγραφή"
+
+msgid "Product"
+msgstr "Προϊόν"
+
+msgid "Motor"
+msgstr "Μοτέρ"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Το προϊόν ορίζει τις ρυθμίσεις τοποθέτησης και προϊόντος του καναλιού, το μοτέρ τις ρυθμίσεις μοτέρ του. Αν επιλεγεί ξανά το ίδιο προϊόν ή μοτέρ, ορίζονται εκ νέου."
+
+msgid "(changed)"
+msgstr "(τροποποιήθηκε)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Μια ρύθμιση του προϊόντος έχει άλλη τιμή από αυτήν που δίνει το προϊόν."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Μια ρύθμιση του μοτέρ έχει άλλη τιμή από αυτήν που δίνει το μοτέρ."
+
+msgid "Copy to All Channels"
+msgstr "Αντιγραφή σε όλα τα κανάλια"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Δίνει σε κάθε άλλο κανάλι το προϊόν και το μοτέρ αυτού του καναλιού με τις ρυθμίσεις τους όπως είναι εδώ."
+
+msgid "Unknown ({text})"
+msgstr "Άγνωστο ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Γενικά"
+
+msgid "Venetian blind open"
+msgstr "Περσίδα ανοιχτή"
+
+msgid "Venetian blind closed"
+msgstr "Περσίδα κλειστή"
+
+msgid "Roller shutter"
+msgstr "Ρολό"
+
+msgid "Projection awning"
+msgstr "Προβαλλόμενη τέντα"
+
+msgid "Patio awning"
+msgstr "Τέντα βεράντας"
+
+msgid "Window"
+msgstr "Παράθυρο"
+
+msgid "Vertical awning"
+msgstr "Κάθετη τέντα"
+
+msgid "{product} open"
+msgstr "{product} ανοιχτό"
+
+msgid "{product} closed"
+msgstr "{product} κλειστό"
+
+msgid "Standard"
+msgstr "Τυπικό"
+
+msgid "Change Griesser facade product"
+msgstr "Αλλαγή προϊόντος πρόσοψης Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Αλλαγή μοτέρ Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Η συσκευή δεν είναι ενεργοποιητής Griesser με προϊόντα πρόσοψης."
+
+msgid "No channel is given."
+msgstr "Δεν δόθηκε κανάλι."
+
+msgid "Give a product, a motor or both."
+msgstr "Δώστε ένα προϊόν, ένα μοτέρ ή και τα δύο."
+
+msgid "No library has this product."
+msgstr "Καμία βιβλιοθήκη δεν έχει αυτό το προϊόν."
+
+msgid "The device has no channel {channel}."
+msgstr "Η συσκευή δεν έχει κανάλι {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Το προϊόν του καναλιού {channel} δεν μπορεί να έχει αυτό το μοτέρ."

@@ -17,9 +17,9 @@ import pytest
 
 from editor_gui.export_snapshot import capture_export
 from editor_gui.plugins.health.service import HealthService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.project_model import build_project_model
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _device,
     _TwoLines,

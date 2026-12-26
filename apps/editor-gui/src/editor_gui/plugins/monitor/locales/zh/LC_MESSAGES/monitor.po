@@ -512,3 +512,54 @@ msgstr "点击可移除此过滤条件"
 
 msgid "Remove Address Filters"
 msgstr "移除地址过滤条件"
+
+msgid "Not valid"
+msgstr "无效"
+
+msgid "Forced: {value}"
+msgstr "强制：{value}"
+
+msgid "Not forced"
+msgstr "未强制"
+
+msgid "Increase"
+msgstr "增加"
+
+msgid "Decrease"
+msgstr "减少"
+
+msgid "Up"
+msgstr "向上"
+
+msgid "Down"
+msgstr "向下"
+
+msgid "Scene {number}"
+msgstr "场景 {number}"
+
+msgid "Learn scene {number}"
+msgstr "学习场景 {number}"
+
+msgid "Fault"
+msgstr "故障"
+
+msgid "Monday"
+msgstr "星期一"
+
+msgid "Tuesday"
+msgstr "星期二"
+
+msgid "Wednesday"
+msgstr "星期三"
+
+msgid "Thursday"
+msgstr "星期四"
+
+msgid "Friday"
+msgstr "星期五"
+
+msgid "Saturday"
+msgstr "星期六"
+
+msgid "Sunday"
+msgstr "星期日"

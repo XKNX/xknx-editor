@@ -18,8 +18,8 @@ from editor_gui import file_dialogs
 from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import Device
 from editor_gui.plugins.project.abb_ibus.strings import S, label
+from editor_gui.plugins.project.messages import S as PROJECT
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
-from editor_gui.plugins.project.strings import S as PROJECT
 from editor_gui.programming_abb_ibus import (
     GuardedOperation,
     format_value,

@@ -520,3 +520,54 @@ msgstr "Klikk for å fjerne dette filteret"
 
 msgid "Remove Address Filters"
 msgstr "Fjern adressefiltre"
+
+msgid "Not valid"
+msgstr "Ikke gyldig"
+
+msgid "Forced: {value}"
+msgstr "Tvangsstyrt: {value}"
+
+msgid "Not forced"
+msgstr "Ikke tvangsstyrt"
+
+msgid "Increase"
+msgstr "Øk"
+
+msgid "Decrease"
+msgstr "Reduser"
+
+msgid "Up"
+msgstr "Opp"
+
+msgid "Down"
+msgstr "Ned"
+
+msgid "Scene {number}"
+msgstr "Scene {number}"
+
+msgid "Learn scene {number}"
+msgstr "Lær scene {number}"
+
+msgid "Fault"
+msgstr "Feil"
+
+msgid "Monday"
+msgstr "Mandag"
+
+msgid "Tuesday"
+msgstr "Tirsdag"
+
+msgid "Wednesday"
+msgstr "Onsdag"
+
+msgid "Thursday"
+msgstr "Torsdag"
+
+msgid "Friday"
+msgstr "Fredag"
+
+msgid "Saturday"
+msgstr "Lørdag"
+
+msgid "Sunday"
+msgstr "Søndag"

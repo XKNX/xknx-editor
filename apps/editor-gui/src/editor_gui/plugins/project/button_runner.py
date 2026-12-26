@@ -8,7 +8,7 @@ from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.prod.script import AbortToken, ScriptAborted, ScriptError
 from xknxeditor.prod.script.button import run_offline_button
 from xknxeditor.prod.script.worker import default_worker

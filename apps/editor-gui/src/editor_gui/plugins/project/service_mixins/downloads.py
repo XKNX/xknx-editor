@@ -19,6 +19,7 @@ from editor_gui.device import (
 )
 from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.security_rules import (
     _bus_interfaces,
@@ -28,7 +29,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _tunnelling_interfaces,
     ip_secure_users,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.modified import project_timestamp
 
 if TYPE_CHECKING:

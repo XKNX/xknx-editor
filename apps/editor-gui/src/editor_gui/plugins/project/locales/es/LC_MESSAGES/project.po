@@ -286,6 +286,9 @@ msgstr "Datos del plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispositivos DALI encontrados y sus asignaciones"
 
+msgid "Line and individual address"
+msgstr "Línea y dirección individual"
+
 msgid "Not copied: {items}"
 msgstr "No se ha copiado: {items}"
 
@@ -316,8 +319,8 @@ msgstr "Comprobación de la Topología"
 msgid "Project Diff"
 msgstr "Comparación de Proyectos"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Compare el proyecto abierto con otro archivo de proyecto (.knxproj, .xknx o una copia de seguridad): qué dispositivos y direcciones de grupo se añadieron, eliminaron o modificaron. El otro proyecto es de solo lectura; no se modifica nada."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Compare el proyecto abierto con otro archivo de proyecto (.knxproj, .xknx o una copia de seguridad): qué se añadió, eliminó o modificó en dispositivos, direcciones de grupo, grupos principales e intermedios, habitaciones, funciones, topología y oficios. El otro proyecto es de solo lectura; no se modifica nada."
 
 msgid "Choose Project to Compare…"
 msgstr "Elegir Proyecto para Comparar…"
@@ -343,8 +346,14 @@ msgstr "La clave de seguridad difiere"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Los ajustes guardados difieren (no se muestran como parámetro ni objeto de grupo)"
 
-msgid "No differences in devices or group addresses."
-msgstr "No hay diferencias en dispositivos ni direcciones de grupo."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "No hay diferencias en dispositivos, direcciones de grupo, grupos principales e intermedios, habitaciones, funciones, topología ni oficios."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "No se compara: ajustes IP, direcciones adicionales, consejos de instalación, datos de plugins y «Escrita por Otro Programa»."
+
+msgid "Main and Middle Groups"
+msgstr "Grupos Principales e Intermedios"
 
 msgid "Add Device Certificate"
 msgstr "Añadir Certificado de Dispositivo"
@@ -1035,6 +1044,9 @@ msgstr "Nombres de Canales ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Error al actualizar el programa de aplicación"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "La actualización eliminó lo que se indica a continuación. Deshacer lo restaura."
 
 msgid "Copied"
 msgstr "Copiado"
@@ -6521,6 +6533,9 @@ msgstr "Grupo para las direcciones nuevas"
 msgid "Name of the State Address"
 msgstr "Nombre de la dirección de estado"
 
+msgid "Group for the New State Address"
+msgstr "Grupo para la nueva dirección de estado"
+
 msgid "Filter group objects…"
 msgstr "Filtrar objetos de grupo…"
 
@@ -6643,3 +6658,12 @@ msgstr "{name} estado"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} canal"
+msgstr[1] "{count} de canales"
+msgstr[2] "{count} canales"
+
+msgid "Changed: {changed}"
+msgstr "Cambiado: {changed}"

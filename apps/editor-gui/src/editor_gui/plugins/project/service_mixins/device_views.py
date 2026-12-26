@@ -6,6 +6,7 @@ from collections.abc import (
     Callable,
     Collection,
     Iterable,
+    Mapping,
 )
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
@@ -1088,10 +1089,12 @@ class DeviceViewsMixin(Declared):
         mine: "tuple[ProjectRead, DeviceSnap]",
         theirs: "tuple[ProjectRead, DeviceSnap]",
         resolve_app: "Callable[[str | None, str | None], Application | None]",
+        names: Mapping[str, str],
     ) -> "list[DetailRow]":
         """The parameters and group objects in which a device differs between two projects,
         each given as (project, device), as Compare Devices shows them; none when either device
-        cannot be built from its application."""
+        cannot be built from its application. ``names`` is what a group address of the other
+        project is called in the open one where that differs: a link with it is the same."""
         from editor_gui.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
@@ -1099,7 +1102,15 @@ class DeviceViewsMixin(Declared):
         )
         from editor_gui.plugins.project.project_diff import DetailRow
 
-        def snapshot(read: "ProjectRead", snap: "DeviceSnap") -> DeviceSnapshot | None:
+        def snapshot(
+            read: "ProjectRead", snap: "DeviceSnap", names: Mapping[str, str]
+        ) -> tuple[DeviceSnapshot, DeviceSnapshot] | None:
+            """The device as it is shown, and with its group addresses called by ``names``."""
+
+            def address(group_address_id: int) -> str:
+                text = read.address(group_address_id)
+                return names.get(text, text)
+
             row = read.rows[snap.id]
             app = resolve_app(
                 row.hardware2program_ref_id,
@@ -1115,23 +1126,26 @@ class DeviceViewsMixin(Declared):
                 release=False,
             )
             try:
-                return snapshot_device(device, read.links_of, read.address)
+                shown = snapshot_device(device, read.links_of, read.address)
+                if not names:
+                    return shown, shown
+                return shown, snapshot_device(device, read.links_of, address)
             finally:
                 device.release_dynamic_ui()
 
-        a = snapshot(*mine)
-        b = snapshot(*theirs)
+        a = snapshot(*mine, {})
+        b = snapshot(*theirs, names)
         if a is None or b is None:
             return []
-        result = diff_devices(a, b)
+        shown, compared = diff_devices(a[0], b[0]), diff_devices(a[0], b[1])
         return [
-            DetailRow(section, r.label, r.kind, r.a, r.b)
-            for section, section_rows in (
-                ("parameter", result.parameters),
-                ("group_object", result.com_objects),
+            DetailRow(section, r.label, same.kind, r.a, r.b)
+            for section, shown_rows, compared_rows in (
+                ("parameter", shown.parameters, compared.parameters),
+                ("group_object", shown.com_objects, compared.com_objects),
             )
-            for r in section_rows
-            if r.kind != "same"
+            for r, same in zip(shown_rows, compared_rows, strict=True)
+            if same.kind != "same"
         ]
 
     def _committed_device(self, row: Any) -> Device | None:

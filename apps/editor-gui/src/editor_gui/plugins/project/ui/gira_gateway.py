@@ -40,6 +40,7 @@ from editor_gui.gira_gateway import (
 )
 from editor_gui.identifying import IdentifyingOperation
 from editor_gui.native_pages import NativeConfirmationRequired, confirmed_native_changes
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as AppStrings
@@ -294,13 +295,13 @@ class GiraGatewayPanel:
 
                             status = cast(dict[str, int], result)
                             state.result = (
-                                f"{S.E64_ECG} {number}: "
+                                f"{M.E64_ECG} {number}: "
                                 + live_status_details(
                                     GiraEvgLiveState(
                                         0, number - 1, status["status"], True, False
                                     )
                                 )
-                                + f"; {S.E64_BRIGHTNESS}: {status['brightness']}"
+                                + f"; {M.E64_BRIGHTNESS}: {status['brightness']}"
                             )
                         elif result is not None:
                             state.result = str(result)
@@ -326,7 +327,7 @@ class GiraGatewayPanel:
                 future.exception(), asyncio.CancelledError
             ):
                 with self._lock:
-                    state.error = S.OPERATION_CANCELED
+                    state.error = M.OPERATION_CANCELED
             ended()
 
         session = selection_test(self.project, device)
@@ -361,7 +362,7 @@ class GiraGatewayPanel:
         state.operation = self.run(
             device,
             IdentifyingOperation(execute, operation.identifies),
-            S.GIRA_DALI_COMMISSIONING,
+            M.GIRA_DALI_COMMISSIONING,
             ended,
             action != "scan",
         )
@@ -374,11 +375,11 @@ class GiraGatewayPanel:
             return
         if operation.state is OperationState.CANCELED:
             # What the interrupted exchange raised is only the cancellation.
-            state.error = operation.message or S.OPERATION_CANCELED
+            state.error = operation.message or M.OPERATION_CANCELED
         elif operation.state is OperationState.FAILED:
             session = selection_test(self.project, device)
             if not state.error and (session is None or not session.error):
-                state.error = operation.message or S.OPERATION_FAILED
+                state.error = operation.message or M.OPERATION_FAILED
         elif operation.state is not OperationState.FINISHED:
             return
         state.operation = None
@@ -431,12 +432,12 @@ class GiraGatewayPanel:
             imgui.push_id("offline")
             self._offline(device, state)
             imgui.pop_id()
-        if collapsing_header(S.DALI_SCENES + "###gira-gateway-scenes"):
+        if collapsing_header(M.DALI_SCENES + "###gira-gateway-scenes"):
             imgui.push_id("scenes")
             self._scenes(device, state)
             imgui.pop_id()
         if not state.profile.classic and collapsing_header(
-            S.E64_EFFECTS + "###gira-gateway-effects"
+            M.E64_EFFECTS + "###gira-gateway-effects"
         ):
             imgui.push_id("effects")
             self._effects(device, state)
@@ -457,7 +458,7 @@ class GiraGatewayPanel:
                 state.confirmation = None
         imgui.end_disabled()
         if collapsing_header(
-            S.GIRA_DALI_COMMISSIONING + "###gira-gateway-bus",
+            M.GIRA_DALI_COMMISSIONING + "###gira-gateway-bus",
             flags=imgui.TreeNodeFlags_.default_open,
         ):
             imgui.push_id("bus")
@@ -593,10 +594,10 @@ class GiraGatewayPanel:
         if imgui.begin_child("gira-gateway-tree", imgui.ImVec2(0, 240)):
             for label, folder, kind in (
                 (S.E64_GROUPS, "groups", "channel"),
-                (S.DALI_GROUP_SINGLE, "singles", "channel"),
-                (S.E64_ECG, "ecgs", "ecg"),
-                (S.DALI_SCENES, "scenes", "scene"),
-                (S.E64_EFFECTS, "effects", "effect"),
+                (M.DALI_GROUP_SINGLE, "singles", "channel"),
+                (M.E64_ECG, "ecgs", "ecg"),
+                (M.DALI_SCENES, "scenes", "scene"),
+                (M.E64_EFFECTS, "effects", "effect"),
             ):
                 if state.profile.classic and folder in ("singles", "effects"):
                     continue
@@ -639,7 +640,7 @@ class GiraGatewayPanel:
                         row(kind, n, 1, f"{n}: {name}")
                         if kind == "channel" and n <= 32:
                             imgui.indent()
-                            row("members", n, 1, S.E64_ECG)
+                            row("members", n, 1, M.E64_ECG)
                             for ecg in ecgs:
                                 if n in ecg.groups:
                                     row(
@@ -660,7 +661,7 @@ class GiraGatewayPanel:
                                 len(read_effect(state.values, n, profile=state.profile))
                                 + 1,
                             ):
-                                row("step", n, step, f"{S.GIRA_GATEWAY_STEP} {step}")
+                                row("step", n, step, f"{M.GIRA_GATEWAY_STEP} {step}")
                             imgui.unindent()
                     imgui.tree_pop()
             if imgui.is_window_focused() and not imgui.get_io().want_text_input:
@@ -774,10 +775,10 @@ class GiraGatewayPanel:
             state.open_file = file_dialogs.open_file(
                 S.GIRA_GATEWAY_IMPORT_XML, filters=["XML", "*.xml"]
             )
-        same_line_if_fits(button_width(S.GIRA_GATEWAY_EXPORT_XML))
-        if imgui.button(S.GIRA_GATEWAY_EXPORT_XML):
+        same_line_if_fits(button_width(M.GIRA_GATEWAY_EXPORT_XML))
+        if imgui.button(M.GIRA_GATEWAY_EXPORT_XML):
             state.save_file = file_dialogs.save_file(
-                S.GIRA_GATEWAY_EXPORT_XML,
+                M.GIRA_GATEWAY_EXPORT_XML,
                 default_path=f"gira-{device.individual_address}.xml",
                 filters=["XML", "*.xml"],
             )
@@ -872,16 +873,16 @@ class GiraGatewayPanel:
                     else None
                 ),
             )
-        _, state.ecg = imgui.slider_int(S.E64_ECG, state.ecg, 1, 64)
+        _, state.ecg = imgui.slider_int(M.E64_ECG, state.ecg, 1, 64)
         _, state.name = imgui.input_text(S.E64_DESCRIPTION, state.name)
-        _, state.groups = imgui.input_text(S.DALI_COL_GROUP, state.groups)
+        _, state.groups = imgui.input_text(M.DALI_COL_GROUP, state.groups)
         if not state.profile.classic:
             types = {
-                n: S.GIRA_DALI_DEVICE_TYPES[n]
+                n: M.GIRA_DALI_DEVICE_TYPES[n]
                 for n in (0, 1, 2, 3, 4, 6, 7, 8)
                 if n != 8 or state.profile.tunable_white
             }
-            types[255] = S.GIRA_DALI_SINGLE_DEVICE_TYPES[254]
+            types[255] = M.GIRA_DALI_SINGLE_DEVICE_TYPES[254]
             codes = list(types)
             changed, index = combo(
                 S.DALI_COL_TYPE,
@@ -896,7 +897,7 @@ class GiraGatewayPanel:
             S.DALI_COL_LONG_ADDRESS, state.long_address
         )
         if not state.profile.classic:
-            _, state.single = checkbox(S.DALI_GROUP_SINGLE, state.single)
+            _, state.single = checkbox(M.DALI_GROUP_SINGLE, state.single)
         if imgui.button(S.E64_APPLY):
             self._edit(
                 state,
@@ -988,7 +989,7 @@ class GiraGatewayPanel:
             )
 
         _, state.copy_target = imgui.slider_int(
-            S.DALI_CHANNEL + "###copy-target",
+            M.DALI_CHANNEL + "###copy-target",
             state.copy_target,
             1,
             state.profile.channel_count,
@@ -1010,11 +1011,11 @@ class GiraGatewayPanel:
             _, state.channel_kind = combo(
                 S.SIEMENS_DALI_COL_TYPE + "###channel-kind",
                 state.channel_kind,
-                [S.DALI_COL_GROUP, S.DALI_GROUP_SINGLE],
+                [M.DALI_COL_GROUP, M.DALI_GROUP_SINGLE],
             )
         maximum = 64 if state.channel_kind else 32
         _, state.channel = imgui.slider_int(
-            S.DALI_CHANNEL, min(state.channel, maximum), 1, maximum
+            M.DALI_CHANNEL, min(state.channel, maximum), 1, maximum
         )
 
     def _levels(
@@ -1026,7 +1027,7 @@ class GiraGatewayPanel:
         scene: bool = False,
     ) -> None:
         _, levels.brightness = imgui.slider_int(
-            S.E64_BRIGHTNESS,
+            M.E64_BRIGHTNESS,
             levels.brightness,
             0,
             173 if scene and not state.profile.tunable_white else 254,
@@ -1034,12 +1035,12 @@ class GiraGatewayPanel:
         if not state.profile.tunable_white:
             return
         if stored:
-            changed, retain = checkbox(S.E64_KEEP_COLOR, levels.kelvin == RETAIN_COLOUR)
+            changed, retain = checkbox(M.E64_KEEP_COLOR, levels.kelvin == RETAIN_COLOUR)
             if changed:
                 levels.kelvin = RETAIN_COLOUR if retain else 2700
         imgui.begin_disabled(stored and levels.kelvin == RETAIN_COLOUR)
         changed, kelvin = imgui.slider_int(
-            S.E64_COLOR_TEMPERATURE,
+            M.E64_COLOR_TEMPERATURE,
             max(1000, levels.kelvin),
             1000,
             10000,
@@ -1083,7 +1084,7 @@ class GiraGatewayPanel:
                     (
                         ", "
                         + (
-                            S.E64_KEEP_COLOR
+                            M.E64_KEEP_COLOR
                             if entry.kelvin == RETAIN_COLOUR
                             else f"{entry.kelvin} K"
                         )
@@ -1134,7 +1135,7 @@ class GiraGatewayPanel:
             )
 
     def _effects(self, device: Device, state: _State) -> None:
-        _, state.effect = imgui.slider_int(S.E64_EFFECTS, state.effect, 1, 16)
+        _, state.effect = imgui.slider_int(M.E64_EFFECTS, state.effect, 1, 16)
         values = state.values
         steps = list(read_effect(values, state.effect, profile=state.profile))
         enabled = values.get(EFFECT_ENABLED_BASE + state.effect) == "1"
@@ -1163,7 +1164,7 @@ class GiraGatewayPanel:
             )
             return
         _, state.step = imgui.slider_int(
-            S.GIRA_GATEWAY_STEP, min(state.step, len(steps)), 1, len(steps)
+            M.GIRA_GATEWAY_STEP, min(state.step, len(steps)), 1, len(steps)
         )
         self._channel(state)
         self._levels(state, state.effect_levels, stored=True)
@@ -1175,7 +1176,7 @@ class GiraGatewayPanel:
                     (
                         ", "
                         + (
-                            S.E64_KEEP_COLOR
+                            M.E64_KEEP_COLOR
                             if entry.kelvin == RETAIN_COLOUR
                             else f"{entry.kelvin} K"
                         )
@@ -1262,12 +1263,12 @@ class GiraGatewayPanel:
                     ),
                 )
         for label, action in (
-            (S.SIEMENS_DALI_SCAN_BUS, "scan"),
-            (S.GIRA_DALI_SEARCH_FULL, "search"),
-            (S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES, "program_addresses"),
-            (S.DALI_PROGRAM_GROUPS, "program_groups"),
-            (S.GIRA_DALI_DELETE_GROUPS, "clear_groups"),
-            (S.GIRA_DALI_RESET_EVGS, "reset"),
+            (M.SIEMENS_DALI_SCAN_BUS, "scan"),
+            (M.GIRA_DALI_SEARCH_FULL, "search"),
+            (M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES, "program_addresses"),
+            (M.DALI_PROGRAM_GROUPS, "program_groups"),
+            (M.GIRA_DALI_DELETE_GROUPS, "clear_groups"),
+            (M.GIRA_DALI_RESET_EVGS, "reset"),
         ):
             if state.profile.classic and action in ("program_addresses", "reset"):
                 continue
@@ -1319,23 +1320,23 @@ class GiraGatewayPanel:
             same_line_if_fits(button_width(S.DALI_CANCEL))
             if imgui.button(S.DALI_CANCEL):
                 state.pending = ""
-        _, state.ecg = imgui.slider_int(S.E64_ECG, state.ecg, 1, 64)
+        _, state.ecg = imgui.slider_int(M.E64_ECG, state.ecg, 1, 64)
         self._levels(state, state.live_levels)
         if state.profile.classic:
             imgui.push_id("all-gear")
             imgui.separator_text(S.E64_ALL)
-            for label, value in ((S.DALI_SWITCH_ON, 1), (S.DALI_SWITCH_OFF, 0)):
+            for label, value in ((M.DALI_SWITCH_ON, 1), (M.DALI_SWITCH_OFF, 0)):
                 if imgui.button(label):
                     self._bus(device, state, "switch", number=255, value=value)
-            imgui.separator_text(S.E64_ECG)
+            imgui.separator_text(M.E64_ECG)
             imgui.pop_id()
         for label, action, value in (
-            (S.GIRA_DALI_IDENTIFY, "identify", 5),
+            (M.GIRA_DALI_IDENTIFY, "identify", 5),
             (S.GIRA_DALI_EMERGENCY_IDENT, "emergency_identify", 5),
-            (S.DALI_SWITCH_ON, "switch", 1),
-            (S.DALI_SWITCH_OFF, "switch", 0),
-            (S.E64_BRIGHTNESS, "brightness", state.live_levels.brightness),
-            (S.E64_COLOR_TEMPERATURE, "colour", 0),
+            (M.DALI_SWITCH_ON, "switch", 1),
+            (M.DALI_SWITCH_OFF, "switch", 0),
+            (M.E64_BRIGHTNESS, "brightness", state.live_levels.brightness),
+            (M.E64_COLOR_TEMPERATURE, "colour", 0),
             (S.GIRA_DALI_READ_LIVE_STATE, "status", 0),
             (S.GIRA_DALI_READ_LIVE_STATE + " (K)", "read_colour", 0),
         ):
@@ -1349,15 +1350,15 @@ class GiraGatewayPanel:
         self._channel(state)
         if not state.channel_kind:
             for label, action, value in (
-                (S.DALI_SWITCH_ON, "group_switch", 1),
-                (S.DALI_SWITCH_OFF, "group_switch", 0),
-                (S.E64_BRIGHTNESS, "group_brightness", state.live_levels.brightness),
-                (S.E64_COLOR_TEMPERATURE, "group_colour", 0),
+                (M.DALI_SWITCH_ON, "group_switch", 1),
+                (M.DALI_SWITCH_OFF, "group_switch", 0),
+                (M.E64_BRIGHTNESS, "group_brightness", state.live_levels.brightness),
+                (M.E64_COLOR_TEMPERATURE, "group_colour", 0),
                 (S.GIRA_DALI_READ_LIVE_STATE, "group_read_brightness", 0),
                 (S.GIRA_DALI_READ_LIVE_STATE + " (K)", "group_read_colour", 0),
                 (S.GIRA_DALI_DIM_UP, "group_dim", 9),
                 (S.GIRA_DALI_DIM_DOWN, "group_dim", 1),
-                (S.DALI_STOP, "group_dim", 0),
+                (M.DALI_STOP, "group_dim", 0),
             ):
                 if "colour" in action and not state.profile.tunable_white:
                     continue
@@ -1365,30 +1366,30 @@ class GiraGatewayPanel:
                     self._bus(device, state, action, number=state.channel, value=value)
         imgui.pop_id()
         _, state.test_scene = imgui.slider_int(S.DALI_SCENE, state.test_scene, 1, 16)
-        if imgui.button(S.E64_CALL_SCENE):
+        if imgui.button(M.E64_CALL_SCENE):
             self._bus(device, state, "scene", number=state.test_scene)
-        if imgui.button(S.DALI_PROGRAM_SCENES.removesuffix("…")):
+        if imgui.button(M.DALI_PROGRAM_SCENES.removesuffix("…")):
             state.pending = "scene_write"
-        if imgui.button(S.GIRA_DALI_LEARN_SCENE):
+        if imgui.button(M.GIRA_DALI_LEARN_SCENE):
             self._bus(device, state, "scene_read", number=state.test_scene)
         if not state.profile.classic:
             imgui.push_id("effect-tests")
             _, state.test_effect = imgui.slider_int(
-                S.E64_EFFECTS, state.test_effect, 1, 16
+                M.E64_EFFECTS, state.test_effect, 1, 16
             )
             count = len(
                 read_effect(state.values, state.test_effect, profile=state.profile)
             )
             _, state.test_step = imgui.slider_int(
-                S.GIRA_GATEWAY_STEP, min(state.test_step, count), 1, count
+                M.GIRA_GATEWAY_STEP, min(state.test_step, count), 1, count
             )
             _, state.effect_speed = imgui.slider_int(
                 S.GIRA_GATEWAY_ACCELERATION, state.effect_speed, 1, 10
             )
             for label, action, value in (
                 (S.E64_START, "effect_start", 0),
-                (S.DALI_STOP, "effect_stop", 0),
-                (S.GIRA_GATEWAY_STEP, "effect_step", state.test_step),
+                (M.DALI_STOP, "effect_stop", 0),
+                (M.GIRA_GATEWAY_STEP, "effect_step", state.test_step),
                 (S.GIRA_GATEWAY_ACCELERATION, "effect_speed", state.effect_speed),
                 (S.GIRA_DALI_READ_LIVE_STATE, "effect_status", 0),
             ):
@@ -1405,7 +1406,7 @@ class GiraGatewayPanel:
                 text = f"{entry.channel}: {entry.brightness}"
                 if state.profile.tunable_white:
                     text += ", " + (
-                        S.E64_KEEP_COLOR
+                        M.E64_KEEP_COLOR
                         if entry.kelvin == RETAIN_COLOUR
                         else f"{entry.kelvin} K"
                     )
@@ -1421,7 +1422,7 @@ class GiraGatewayPanel:
             imgui.end_disabled()
         scan = state.scan
         if scan is not None and self._outdated(device, state):
-            imgui.text_wrapped(S.DALI_SCAN_OUTDATED)
+            imgui.text_wrapped(M.DALI_SCAN_OUTDATED)
         elif scan is not None:
             imgui.text_unformatted(
                 f"{S.GIRA_DALI_BUS_PROJECT_ID}: {scan.project_id.hex()}"
@@ -1443,10 +1444,10 @@ class GiraGatewayPanel:
                 min_width=420,
             ):
                 for label in (
-                    S.E64_ECG,
+                    M.E64_ECG,
                     S.DALI_COL_LONG_ADDRESS,
                     S.DALI_COL_TYPE,
-                    S.DALI_COL_GROUP,
+                    M.DALI_COL_GROUP,
                 ):
                     imgui.table_setup_column(label)
                 data_table_headers()
@@ -1458,9 +1459,9 @@ class GiraGatewayPanel:
                         (
                             str(ecg.number),
                             f"{ecg.long_address:06X}",
-                            S.GIRA_DALI_DEVICE_TYPES.get(
+                            M.GIRA_DALI_DEVICE_TYPES.get(
                                 ecg.found_type & 127,
-                                S.GIRA_DALI_SINGLE_DEVICE_TYPES[254],
+                                M.GIRA_DALI_SINGLE_DEVICE_TYPES[254],
                             ),
                             ", ".join(map(str, ecg.groups)),
                         )
@@ -1472,7 +1473,7 @@ class GiraGatewayPanel:
     def _selection_test(self, device: Device, state: _State, connected: bool) -> None:
         imgui.push_id("selection-test")
         imgui.separator_text(S.E64_TEST)
-        _, state.test_numbers = imgui.input_text(S.E64_ECG, state.test_numbers)
+        _, state.test_numbers = imgui.input_text(M.E64_ECG, state.test_numbers)
         if state.profile.classic:
             if imgui.button(S.TOOLS_SELECT_ALL):
                 state.test_numbers = ", ".join(map(str, range(1, 65)))
@@ -1505,9 +1506,9 @@ class GiraGatewayPanel:
         imgui.end_disabled()
         imgui.begin_disabled(not connected or state.busy)
         for label, function, value in (
-            (S.DALI_SWITCH_ON, 1, 1),
-            (S.DALI_SWITCH_OFF, 1, 0),
-            (S.DALI_BLINK, 2, state.blink_count),
+            (M.DALI_SWITCH_ON, 1, 1),
+            (M.DALI_SWITCH_OFF, 1, 0),
+            (M.DALI_BLINK, 2, state.blink_count),
             (S.GIRA_DALI_EMERGENCY_IDENT, 3, 1),
         ):
             if state.profile.classic and function == 3:
@@ -1540,12 +1541,12 @@ class GiraGatewayPanel:
 
                 self._edit(state, select)
         imgui.end_disabled()
-        if running and imgui.button(S.DALI_STOP):
+        if running and imgui.button(M.DALI_STOP):
             assert session is not None
             session.stop()
         if session is not None and session.error:
             imgui.text_wrapped(session.error)
         if session is not None and session.effect_status:
             for effect, result in session.effect_status.items():
-                imgui.text_unformatted(f"{S.E64_EFFECTS} {effect}: {result}")
+                imgui.text_unformatted(f"{M.E64_EFFECTS} {effect}: {result}")
         imgui.pop_id()

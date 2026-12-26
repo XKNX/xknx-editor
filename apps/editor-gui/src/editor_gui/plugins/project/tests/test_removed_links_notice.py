@@ -22,10 +22,10 @@ from editor_gui.plugins.mcp.tests.test_server import (
     _build_ctx,
     _build_project_plugin,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.param_edits import _REMOVED_LINKS_SHOWN
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ParamMode, ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_device_reuse import _APP_ID, _fixture
 from editor_gui.web import frames
 from editor_gui.web.server import WebHub
@@ -233,14 +233,54 @@ def test_several_devices_make_one_notice(editor: _Editor, way: str) -> None:
     assert {node for node, _object, _group in removed} == set(editor.nodes)
 
 
+def test_all_channels_of_several_devices_make_one_notice(editor: _Editor) -> None:
+    editor.link_all(0)
+    editor.link_all(1)
+    before = editor.lines()
+    _use(editor, "both")
+    editor.edit(_FUNCTION, "2")
+    assert editor.notified == ["Changed: 2 devices, 4 channels"]
+    editor.notified.clear()
+    removed = _check_one_notice(editor, before)
+    assert len(removed) == 4
+    assert {node for node, _object, _group in removed} == set(editor.nodes)
+
+
+def test_a_channel_with_another_function_is_named_with_its_device(
+    editor: _Editor,
+) -> None:
+    """The edited channel of the second device has no such parameter: its other one gets the
+    value, and the message names the one left out."""
+    function = f"{_APP_ID}_MD-1_M-100_MI-1_P-2_R-2"
+    second = _FUNCTION.replace("M-100", "M-200")
+    editor.project.set_param(editor.device(1), function, "7")  # "Forced position"
+    before = [editor.device(1).get_param_value(ref) for ref in (_FUNCTION, second)]
+    _use(editor, "both")
+    editor.edit(_FUNCTION, "2")
+    assert editor.device(0).get_param_value(_FUNCTION) == "2"
+    assert editor.device(0).get_param_value(second) == "2"
+    assert editor.device(1).get_param_value(_FUNCTION) == before[0]
+    assert editor.device(1).get_param_value(second) == "2"
+    (message,) = editor.warned
+    name = device_label(editor.device(1))
+    assert message.split("\n") == [
+        "Changed: 2 devices, 3 channels",
+        f"Not changed in 1 channel: {name}: Channel 1 (...)",
+    ]
+    assert editor.project.undo()
+    assert [
+        editor.device(1).get_param_value(ref) for ref in (_FUNCTION, second)
+    ] == before
+
+
 def _use(editor: _Editor, way: str) -> None:
     panel = editor.plugin._configure_panel
     panel._multi_targets = editor.nodes if way == "selected" else []
-    panel._apply_all = way == "all"
-    panel._apply_all_channels = way == "channels"
+    panel._apply_all = way in ("all", "both")
+    panel._apply_all_channels = way in ("channels", "both")
 
 
-@pytest.mark.parametrize("way", ["one", "channels", "selected", "all"])
+@pytest.mark.parametrize("way", ["one", "channels", "selected", "all", "both"])
 def test_no_notice_without_a_removed_link(editor: _Editor, way: str) -> None:
     _use(editor, way)
     # Hides group objects, but none has a link.
@@ -257,14 +297,17 @@ def test_no_notice_without_a_removed_link(editor: _Editor, way: str) -> None:
     assert editor.links() == links
     # Of several devices, those that refused the value are named.
     names = [device_label(editor.device(index)) for index in (0, 1)]
-    refused = [S.DEVICES_LEFT_OUT(names)] if way in ("selected", "all") else []
+    refused = [S.DEVICES_LEFT_OUT(names)] if way in ("selected", "all", "both") else []
     assert (editor.warned, editor.logged()) == (refused, [])
     # Only the result of the two accepted edits, where there is one.
-    results = [S.CHANNEL_EDIT_RESULT(1, [])] * 2 if way == "channels" else []
-    assert editor.notified == results
+    result = {
+        "channels": S.CHANNEL_EDIT_RESULT(1, []),
+        "both": "Changed: 2 devices, 4 channels",
+    }.get(way)
+    assert editor.notified == ([] if result is None else [result] * 2)
 
 
-@pytest.mark.parametrize("way", ["channels", "selected", "all"])
+@pytest.mark.parametrize("way", ["channels", "selected", "all", "both"])
 def test_no_notice_for_a_change_taken_back(
     editor: _Editor, monkeypatch: pytest.MonkeyPatch, way: str
 ) -> None:
@@ -306,6 +349,97 @@ def test_one_undo_also_takes_back_an_input_accepted_afterwards(
     assert editor.device().get_param_value(_DEBOUNCE) == "20"
     _check_one_notice(editor, before)
     assert editor.device().get_param_value(_DEBOUNCE) == debounce
+
+
+def _paste(
+    editor: _Editor, targets: list[int], *, links: bool, objects: bool = True
+) -> None:
+    """Paste the configuration of the first device to the devices with these indexes."""
+    clip = editor.project.copy_device_config(editor.nodes[0])
+    editor.plugin._device_config_clipboard = clip
+    nodes = [editor.nodes[index] for index in targets]
+    editor.plugin._paste_config_into(nodes, True, links, objects)
+
+
+@pytest.mark.parametrize("targets", [[1], [1, 2]])
+def test_pasting_parameters_names_the_links_it_removed(
+    editor: _Editor, targets: list[int]
+) -> None:
+    editor.project.clone_device(editor.nodes[1])
+    editor.edit(_FUNCTION, "2")
+    for index in targets:
+        editor.link_all(index)
+    before = editor.lines()
+    _paste(editor, targets, links=False)
+    removed = _check_one_notice(editor, before)
+    assert sorted(node for node, _object, _group in removed) == [
+        editor.nodes[index] for index in targets
+    ]
+
+
+def test_pasting_shortens_a_long_list(editor: _Editor) -> None:
+    editor.project.clone_device(editor.nodes[1])
+    editor.edit(_COMBINE, "1")
+    editor.link_all(1)
+    editor.link_all(2)
+    before = editor.lines()
+    _paste(editor, [1, 2], links=False)
+    assert len(_check_one_notice(editor, before)) > _REMOVED_LINKS_SHOWN
+
+
+def test_pasted_links_replace_the_others_without_a_notice(editor: _Editor) -> None:
+    """Only the link of the group object the parameters hide is named."""
+    editor.edit(_FUNCTION, "2")
+    editor.link_all(0)
+    editor.link_all(1)
+    before = editor.lines()
+    shown = {obj.id for obj in editor.device().get_visible_com_objects()}
+    gone = [
+        line
+        for (node, obj, _group), line in before.items()
+        if node == editor.nodes[1] and obj not in shown
+    ]
+    assert len(gone) == 1
+    _paste(editor, [1], links=True)
+    assert len(before.keys() - editor.links()) > 1
+    (notice,) = editor.warned
+    assert notice.split("\n") == [S.PARAMETER_REMOVED_LINKS(1).format(count=1), *gone]
+
+
+@pytest.mark.parametrize("links", [False, True])
+def test_no_notice_when_pasting_removes_no_link(editor: _Editor, links: bool) -> None:
+    editor.link_all(0)
+    editor.link_all(1)
+    editor.edit(_DEBOUNCE, "20")
+    _paste(editor, [1], links=links)
+    assert editor.device(1).get_param_value(_DEBOUNCE) == "20"
+    assert editor.warned == []
+
+
+async def test_an_mcp_paste_names_the_links_per_device(editor: _Editor) -> None:
+    editor.project.clone_device(editor.nodes[1])
+    editor.edit(_FUNCTION, "2")
+    editor.link_all(1)
+    before = editor.lines()
+    async with Client(build_server(editor.ctx)) as client:
+        result = (
+            await client.call_tool(
+                "project_copy_device_configuration",
+                {
+                    "source_node_id": editor.nodes[0],
+                    "target_node_ids": editor.nodes[1:],
+                    "include_links": False,
+                },
+            )
+        ).data
+    (gone,) = before.keys() - editor.links()
+    linked, unlinked = result["items"]
+    assert [
+        f"{link['group_object']}: {link['group_address']}"
+        for link in linked["removed_links"]
+    ] == [before[gone]]
+    assert unlinked["removed_links"] == []
+    assert editor.warned == []
 
 
 def test_a_notice_without_the_warning_toast(editor: _Editor) -> None:

@@ -286,6 +286,9 @@ msgstr "Plugin-tiedot {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 
+msgid "Line and individual address"
+msgstr "Linja ja yksilöllinen osoite"
+
 msgid "Not copied: {items}"
 msgstr "Ei kopioitu: {items}"
 
@@ -316,8 +319,8 @@ msgstr "Topologian Tarkastus"
 msgid "Project Diff"
 msgstr "Projektien vertailu"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitä laitteita ja ryhmäosoitteita on lisätty, poistettu tai muutettu. Toista projektia vain luetaan; mitään ei muuteta."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Vertaa avointa projektia toiseen projektitiedostoon (.knxproj, .xknx tai varmuuskopio): mitä on lisätty, poistettu tai muutettu laitteissa, ryhmäosoitteissa, pää- ja keskiryhmissä, huoneissa, toiminnoissa, topologiassa ja vaihdoissa. Toista projektia vain luetaan; mitään ei muuteta."
 
 msgid "Choose Project to Compare…"
 msgstr "Valitse verrattava projekti…"
@@ -343,8 +346,14 @@ msgstr "Turva-avain poikkeaa"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Tallennetut asetukset poikkeavat (ei näytetä parametrina tai ryhmäobjektina)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Laitteissa tai ryhmäosoitteissa ei ole eroja."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Ei eroja laitteissa, ryhmäosoitteissa, pää- ja keskiryhmissä, huoneissa, toiminnoissa, topologiassa eikä vaihdoissa."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Ei verrata: IP-asetukset, lisäosoitteet, asennusvihjeet, plugin-tiedot ja ”Toisen ohjelman kirjoittama”."
+
+msgid "Main and Middle Groups"
+msgstr "Pää- ja keskiryhmät"
 
 msgid "Add Device Certificate"
 msgstr "Lisää Laitesertifikaatti"
@@ -1035,6 +1044,9 @@ msgstr "Kanavien nimet ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Sovellusohjelman päivitys epäonnistui"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Päivitys poisti alla luetellut kohteet. Peru palauttaa ne."
 
 msgid "Copied"
 msgstr "Kopioitu"
@@ -6434,6 +6446,9 @@ msgstr "Uusien osoitteiden ryhmä"
 msgid "Name of the State Address"
 msgstr "Tilaosoitteen nimi"
 
+msgid "Group for the New State Address"
+msgstr "Uuden tilaosoitteen ryhmä"
+
 msgid "Filter group objects…"
 msgstr "Suodata ryhmäobjekteja…"
 
@@ -6556,3 +6571,11 @@ msgstr "{name} tila"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanava"
+msgstr[1] "{count} kanavaa"
+
+msgid "Changed: {changed}"
+msgstr "Muutettu: {changed}"

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, cast
 from editor_gui.device import Device, address_order, device_label
 from editor_gui.languages import product_language
 from editor_gui.memory_read import MemoryReadResult
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.prod.baggage import Baggages
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.vendor.siemens_generic import (

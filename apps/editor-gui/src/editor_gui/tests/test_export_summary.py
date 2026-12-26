@@ -11,7 +11,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.main import KnxGuiApp
-from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.strings import S
 from xknxeditor.proj.core.knxproj_export import ExportResult
 

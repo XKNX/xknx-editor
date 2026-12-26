@@ -376,7 +376,7 @@ def tree_action(
     group: int | None = None,
 ) -> int:
     """Edit a channel, gear, scene, effect or step from the shared tree clipboard."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     current = project.find_device_by_node_id(device.node_id)
     if current is None:
@@ -1158,7 +1158,7 @@ def save_configuration(
     keep_ecg_names: bool = False,
 ) -> int:
     """Validate direct and calculated storage values and persist one undoable change."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     current = project.find_device_by_node_id(device.node_id)
     if current is None:
@@ -1259,7 +1259,7 @@ def export_report(
     project: ProjectService, device: Device, *, overview: bool = False
 ) -> str:
     """Produce a printable, self-contained configuration report with object links."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     values = configuration(device)
     profile = device_profile(device)
@@ -1521,7 +1521,7 @@ def import_xml(
     include_associations: bool = True,
 ) -> GiraGatewayImportResult:
     """Import parameters and replace listed object associations as one atomic edit."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     values = configuration(device)
     assert device.app is not None and device.dynamic_ui is not None

@@ -16,6 +16,7 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.dali_window import DaliWindow, lamp
 from editor_gui.plugins.project.tests.test_dali_window import (
@@ -104,7 +105,7 @@ def _change(slot: int = 0, group: int = 6) -> dict[str, Any]:
 
 
 def _scan(window: DaliWindow) -> None:
-    window.click(S.DALI_SCAN)
+    window.click(M.DALI_SCAN)
     window.settle()
 
 
@@ -131,7 +132,7 @@ def test_after_an_installation_over_mcp_the_window_waits_for_a_scan(
     window: DaliWindow, mcp: _Mcp, kind: str, failure: Exception | None
 ) -> None:
     _edit(window)
-    assert S.DALI_SCAN_OUTDATED not in window.texts
+    assert M.DALI_SCAN_OUTDATED not in window.texts
     window.gateway.found[0] = _SWAPPED
     window.gateway.failure = failure
     if failure is None:
@@ -140,7 +141,7 @@ def test_after_an_installation_over_mcp_the_window_waits_for_a_scan(
         with pytest.raises(Exception, match="no answer"):
             _BY_MCP[kind](mcp)
     assert window.gateway.sent == [(kind, 0)]
-    assert S.DALI_SCAN_OUTDATED in window.settle()
+    assert M.DALI_SCAN_OUTDATED in window.settle()
     assert window.groups()[0] == "7"  # the change is still there
     for button, question in (
         (GROUPS, S.DALI_CONFIRM_GROUPS),
@@ -159,7 +160,7 @@ def test_the_next_scan_keeps_the_changes_of_the_same_lamps_and_names_the_others(
     window.gateway.found[0] = _SWAPPED
     _BY_MCP["new"](mcp)
     _scan(window)
-    assert S.DALI_SCAN_OUTDATED not in window.texts
+    assert M.DALI_SCAN_OUTDATED not in window.texts
     assert S.DALI_GROUP_EDITS_LOST.format(changes="#0 (7)") in window.texts
     assert window.groups() == {0: "2", 1: "1", 2: "9"}
     window.confirm(GROUPS)
@@ -180,7 +181,7 @@ def test_a_question_open_during_the_installation_programs_nothing(
     _BY_MCP["new"](mcp)
     started = window.started
     window.click(S.DALI_CONTINUE)
-    assert S.DALI_SCAN_OUTDATED in window.settle()
+    assert M.DALI_SCAN_OUTDATED in window.settle()
     assert window.started == started and window.gateway.sent == [("new", 0)]
 
 
@@ -196,7 +197,7 @@ def test_what_the_window_queued_behind_the_installation_is_refused(
     window.confirm(button)
     window.release()
     call.result()
-    assert any(S.DALI_SCAN_OUTDATED in text for text in window.settle())
+    assert any(M.DALI_SCAN_OUTDATED in text for text in window.settle())
     assert window.gateway.sent == [("new", 0)]
     assert window.groups()[0] == "7"
     assert (
@@ -212,7 +213,7 @@ def test_an_installation_that_never_started_leaves_the_scan_good(
     window.connection.block_bus_writes = True
     mcp.fails("Block Bus Writes", _INSTALL, installation="new")
     window.connection.block_bus_writes = False
-    assert S.DALI_SCAN_OUTDATED not in window.settle()
+    assert M.DALI_SCAN_OUTDATED not in window.settle()
     window.confirm(GROUPS)
     assert window.gateway.sent == [("groups", 0, {0: (0, 7)})]
 
@@ -279,7 +280,7 @@ def test_the_other_channel_and_the_other_gateway_keep_their_scan(
     window.group(0, "8")
     mcp.call(_SCAN, device=1)
     _BY_MCP["new"](mcp)
-    assert S.DALI_SCAN_OUTDATED not in window.settle()
+    assert M.DALI_SCAN_OUTDATED not in window.settle()
     window.confirm(GROUPS)
     mcp.call(_PROGRAM, device=1, **_change())
     assert window.gateway.sent == [
@@ -288,12 +289,12 @@ def test_the_other_channel_and_the_other_gateway_keep_their_scan(
         ("groups", 0, {0: (0, 6)}),
     ]
     window.channel(0)
-    assert S.DALI_SCAN_OUTDATED in window.settle()
+    assert M.DALI_SCAN_OUTDATED in window.settle()
     _scan(window)
     mcp.call(_INSTALL, installation="new", channel=1)
-    assert S.DALI_SCAN_OUTDATED not in window.settle()
+    assert M.DALI_SCAN_OUTDATED not in window.settle()
     window.channel(1)
-    assert S.DALI_SCAN_OUTDATED in window.settle()
+    assert M.DALI_SCAN_OUTDATED in window.settle()
 
 
 def test_an_installation_of_the_project_before_changes_nothing_in_the_next(
@@ -309,6 +310,6 @@ def test_an_installation_of_the_project_before_changes_nothing_in_the_next(
     assert window.gateway.sent == [("new", 0)]
     assert window.project.dali_lamps.version(window.device.node_id, 0) == 0
     _edit(window)
-    assert S.DALI_SCAN_OUTDATED not in window.texts
+    assert M.DALI_SCAN_OUTDATED not in window.texts
     window.confirm(GROUPS)
     assert window.gateway.sent[1:] == [("groups", 0, {0: (0, 7)})]
