@@ -112,6 +112,7 @@ def test_classic_profile_and_independent_assignment_storage():
     assert GIRA_CLASSIC.help_files == {
         "en": "KnxDaliGateway_0409.chm",
         "de": "KnxDaliGateway_0407.chm",
+        "fr": "KnxDaliGateway_040C.chm",
     }
     values = {1123: "1", 32123: "1", 401: "Desk", 501: "1193046", 601: "16777344"}
     ecg = read_ecgs(values, profile=GIRA_CLASSIC)[0]

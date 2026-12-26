@@ -147,6 +147,26 @@ def test_foreign_files_are_refused(manufacturer: int, application: int) -> None:
         for_profile(GatewayXml(application, 18, manufacturer, {}))
 
 
+def test_hager_files_keep_their_manufacturer() -> None:
+    from xknxeditor.dali.gira_xml import for_profile
+    from xknxeditor.dali.profiles import gira_gateway_profile
+
+    hager = gira_gateway_profile("M-0009_A-C020-11-FB62-O000A")
+    assert hager is not None
+    document = GatewayXml(0xC020, 0x13, 9, {"Common": {65014: "2"}})
+    assert for_profile(document, hager) == GatewayXml(
+        0xC020, 0x11, 9, {"Common": {65014: "2"}}
+    )
+    for manufacturer, application in (
+        (8, 0xC020),
+        (9, 0xC017),
+        (9, 0xC00D),
+        (9, 0xC00C),
+    ):
+        with pytest.raises(ValueError, match="does not match"):
+            for_profile(GatewayXml(application, 0x11, manufacturer, {}), hager)
+
+
 @pytest.mark.parametrize("version", [17, 18, 19])
 def test_same_application_accepts_file_version_variants(version: int) -> None:
     from xknxeditor.dali.gira_xml import for_profile

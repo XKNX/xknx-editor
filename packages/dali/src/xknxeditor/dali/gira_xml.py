@@ -125,26 +125,26 @@ def for_profile(
     *,
     remove_individual_emergency: bool = False,
 ) -> GatewayXml:
-    """Convert a compatible Gira file, explicitly acknowledging emergency losses."""
+    """Convert a compatible file of the gateway's own manufacturer, explicitly acknowledging
+    emergency losses. Files of a sibling application are only known from Gira."""
     if profile.classic:
         if (
-            document.manufacturer != 8
+            document.manufacturer != profile.manufacturer
             or document.application != 0xC00C
             or not 0 <= document.version <= profile.version
         ):
             raise ValueError("XML application or version does not match this gateway")
         return replace(document, version=profile.version)
-    compatible = (
-        (
-            0xC020,
-            0xC00D,
-            0xC00C,
-            0xC017,
-        )
-        if profile.tunable_white
-        else (0xC00D, 0xC00C)
-    )
-    if document.manufacturer != 8 or document.application not in compatible:
+    if profile.manufacturer != 8:
+        compatible = (profile.application_number,)
+    elif profile.tunable_white:
+        compatible = (0xC020, 0xC00D, 0xC00C, 0xC017)
+    else:
+        compatible = (0xC00D, 0xC00C)
+    if (
+        document.manufacturer != profile.manufacturer
+        or document.application not in compatible
+    ):
         raise ValueError("XML application does not match this gateway")
     emergency = (
         int(document.parameters.get(EMERGENCY_INDIVIDUAL, "0"))
@@ -219,7 +219,13 @@ def for_profile(
                     continue
             converted.append(replace(entry, number=number))
         objects = tuple(converted)
-    return GatewayXml(profile.application_number, profile.version, 8, sections, objects)
+    return GatewayXml(
+        profile.application_number,
+        profile.version,
+        profile.manufacturer,
+        sections,
+        objects,
+    )
 
 
 def _integer(node: ET.Element, attribute: str | None = None) -> int:
