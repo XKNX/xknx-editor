@@ -36,6 +36,7 @@ from editor_gui.plugins.project.tests.test_application_update_defaults import (
 from editor_gui.plugins.project.ui import update_loss
 from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
 from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.proj.models import ComObject as ComObjectRow
 from xknxeditor.proj.models import Device as DeviceRow
 
 _SAME = {1: "1 Bit", 2: "1 Bit", 3: "1 Bit"}
@@ -207,6 +208,22 @@ def test_objects_of_another_size_or_missing_are_named(setup: _Setup) -> None:
 def test_an_object_without_anything_of_its_own_is_no_loss(setup: _Setup) -> None:
     setup.new_version(_CHANGED)
     assert not setup.update()
+
+
+def test_hidden_objects_of_two_channels_are_told_apart(setup: _Setup) -> None:
+    """Channels of the same module, which the device does not show now, share the ref id."""
+    setup.new_version(_SAME)
+    instances = [f"MD-1_M-{n}_MI-1_O-9_R-9" for n in (1, 2)]
+    ref_id = f"{OLD}_MD-1_O-9_R-9"
+    row = setup.row
+    for instance in (*instances, ""):
+        row.com_objects.append(
+            ComObjectRow(
+                ref_id=ref_id, instance_ref_id=instance, description_override="Hall"
+            )
+        )
+    lost = setup.update()
+    assert lost == ApplicationUpdateLoss(group_objects=(*instances, ref_id))
 
 
 def test_changed_parameters_the_new_version_does_not_take_are_named(

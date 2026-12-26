@@ -13,6 +13,7 @@ from xknxeditor.prod import Application, load, parse_application_xml
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 from xknxeditor.prod.parser_v2.ui.channel_parameters import (
     find_channel_targets,
+    find_shown_counterparts,
     flatten_parameters,
 )
 
@@ -165,6 +166,33 @@ def test_the_same_page_of_another_mode_counts_as_the_same_parameter() -> None:
     # The page "Drive" looks the same in both modes, with the same types.
     found = _find(_abb(), _ABB, "P-59_R-250", **_MODE_B)
     assert found == (["P-630_R-1102", "P-1148_R-1148", "P-1666_R-1666"], [])
+
+
+def _counterparts(
+    app: Application, ref_id: str, edits: list[tuple[str, str]]
+) -> list[str]:
+    ui = DynamicUI(app.program)
+    for ref, value in edits:
+        ui.edit_parameters([(ref, value)], validate=False)
+    assert ref_id not in {p.ref_id for p in flatten_parameters(ui.ui())}
+    return find_shown_counterparts(ui.ui(), ref_id, ui)
+
+
+def test_a_parameter_its_own_channel_does_not_show_is_found_in_the_others() -> None:
+    function = f"{_GIRA}M-100_MI-1_P-2_R-2"
+    pressed = f"{_GIRA}M-100_MI-1_UP-3_R-6"
+    second = pressed.replace("M-100", "M-200")
+    assert _counterparts(_gira(), pressed, [(function, "7")]) == [second]
+    # Neither channel has it: "When pressed" of "Forced position" is another parameter.
+    both = [(function, "7"), (function.replace("M-100", "M-200"), "7")]
+    assert _counterparts(_gira(), pressed, both) == []
+
+
+def test_the_same_goes_for_channels_with_parameters_of_their_own() -> None:
+    # B has no slats to adjust as roller shutter.
+    slats = [f"{_ABB}P-{n}_R-{n}" for n in (448, 609, 1127, 1645)]
+    mode_b = (f"{_ABB}P-594_R-594", "1")
+    assert _counterparts(_abb(), slats[1], [mode_b]) == [slats[0], *slats[2:]]
 
 
 _SYN = "M-00FA_A-0009-01-0000"

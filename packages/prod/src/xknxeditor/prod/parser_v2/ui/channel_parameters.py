@@ -491,6 +491,34 @@ def _layout_channels(
     return channels
 
 
+def _other_channels(
+    ui: DynamicUI,
+    ref: _ScopedRef,
+    shown: Collection[_ScopedRef],
+    alike: Collection[_ScopedRef],
+) -> list[_Channel]:
+    channels = _module_channels(ui, ref, shown, alike)
+    if channels is None:
+        channels = _layout_channels(ui, ref, shown, alike)
+    return channels
+
+
+def find_shown_counterparts(
+    nodes: list[UiNode], ref_id: str, ui: DynamicUI
+) -> list[str]:
+    """The ref ids of a parameter the device does not show itself in the channels where it is shown
+    and editable, in tree order: :func:`find_channel_targets` for a channel set to something else.
+    Only the product tells which parameter is the same one, as there is nothing to compare."""
+    shown = {_split_ref(p.ref_id): p for p in flatten_parameters(nodes)}
+    channels = _other_channels(ui, _split_ref(ref_id), shown, [])
+    targets = {target for target, _ in channels}
+    return [
+        p.ref_id
+        for ref, p in shown.items()
+        if ref in targets and p.access is Access.READ_WRITE
+    ]
+
+
 def find_channel_targets(
     nodes: list[UiNode], ref_id: str, ui: DynamicUI
 ) -> ChannelTargets:
@@ -509,9 +537,7 @@ def find_channel_targets(
     shown = {_split_ref(p.ref_id): (p, c) for p, c in placed}
     ref = _split_ref(ref_id)
     alike = [_split_ref(target) for target in channel_apply_targets(nodes, ref_id)]
-    channels = _module_channels(ui, ref, shown, alike)
-    if channels is None:
-        channels = _layout_channels(ui, ref, shown, alike)
+    channels = _other_channels(ui, ref, shown, alike)
     names: dict[str, str] = {}
     skipped: list[str] = []
     for target, parts in channels:
