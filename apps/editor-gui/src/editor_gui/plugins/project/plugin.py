@@ -49,6 +49,7 @@ from editor_gui.plugins.project.project_file_diff import start_project_diff
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
@@ -932,12 +933,13 @@ class ProjectPlugin(ParamEdits):
         include_objects: bool,
     ) -> None:
         """Paste the copied configuration to the devices ``node_ids``, as one undo step; one that
-        refuses it is told and the others get it."""
+        refuses it is told and the others get it. One notice names the links they lost."""
         clip = self._device_config_clipboard
         if clip is None:
             return
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
+        removed: list[RemovedLink] = []
         with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
@@ -952,6 +954,7 @@ class ProjectPlugin(ParamEdits):
                         include_objects=include_objects,
                         refused=refused,
                         on_lost=lambda _source, what, told=missing: told.append(what),
+                        removed=removed,
                     )
                     if ok:
                         # Of several targets each gets something else.
@@ -968,6 +971,7 @@ class ProjectPlugin(ParamEdits):
             self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
         if lost:
             self._report(not_copied_text(lost))
+        self._tell_removed_links(removed)
 
     def _on_duplicate_config(
         self,

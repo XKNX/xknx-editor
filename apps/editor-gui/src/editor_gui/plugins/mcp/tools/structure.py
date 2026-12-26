@@ -8,7 +8,7 @@ from __future__ import annotations
 import threading
 from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from typing import TYPE_CHECKING, Any, Literal
 from uuid import uuid4
 
@@ -57,7 +57,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.project.function_search import FunctionSearch
-    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.service import ProjectService, RemovedLink
     from xknxeditor.proj.core.function_preview import FunctionPreview
     from xknxeditor.proj.core.service import FunctionCandidate, GroupRangeInfo
 
@@ -425,14 +425,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX
         Secure table of a device that would outgrow what its application allows), none is
         changed. Returns {items, count}; each item has {node_id, ok, parameters_changed,
-        links_mapped, flags_refused, not_copied}, ok false for a target with another application;
-        flags_refused names the group objects that do not take all their flags (e.g. because a
+        links_mapped, flags_refused, not_copied, removed_links}, ok false for a
+        target with another application; flags_refused names the group objects that do not take all their flags (e.g. because a
         plug-in decides on them), which does not keep the rest back; the plug-in data of the
         source replaces that of the target (entries only the target has are removed, unless the
         source has none at all), and not_copied names what the target did not get
         ({device, what}): a DALI gateway that has such data keeps its own, which names the DALI
-        devices on its line, and so does an RCP panel without ``include_links``. With
-        unsecured_group_address_ids when links put group addresses in the clear that were
+        devices on its line, and so does an RCP panel without ``include_links``. removed_links
+        names the group address links the target lost ({group_object, group_address}), e.g.
+        because the parameters hide the group object; links replaced by those of the source are
+        not among them. With unsecured_group_address_ids when links put group addresses in the clear that were
         secured automatically."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
@@ -465,6 +467,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ):
                 for target in targets:
                     refused: list[str] = []
+                    removed: list[RemovedLink] = []
                     lost, on_lost = _lost()
                     ok, params, links = project.paste_device_config(
                         target,
@@ -474,6 +477,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         include_objects=include_object_flags,
                         refused=refused,
                         on_lost=on_lost,
+                        removed=removed,
                     )
                     results.append(
                         {
@@ -483,6 +487,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             "links_mapped": links,
                             "flags_refused": refused,
                             "not_copied": lost,
+                            "removed_links": [asdict(link) for link in removed],
                         }
                     )
             return {
