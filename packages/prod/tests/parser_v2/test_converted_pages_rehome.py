@@ -4,8 +4,8 @@ Ctrl setting 11, Detection 15, Measurement 20, Filter 25, Channel 1000, Scan rat
 of "Measurement"):
 - an application of the current format: the page it is nested in;
 - one converted from the older format: the page in front of it by display order;
-- a converted one with its own parameter dialog (a UI plug-in): the editor's own layout, the
-  selector chain and then display order into empty pages.
+- a converted one with its own parameter dialog (a UI plug-in): the editor's own layout, an
+  enclosing choose on a page's heading and then display order into empty pages.
 """
 
 from __future__ import annotations
@@ -78,6 +78,66 @@ def test_a_converted_application_with_its_own_dialog_keeps_the_editor_layout() -
     assert pages["Threshold"] == ["Use threshold"]
     # but not off a page the chain populated: "Filter" (25) stays on its channel
     assert pages["Channel"] == ["Scan rate", "Filter"]
+
+
+FILTER = b'<ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-v_R" />'
+
+
+def _dialog_pages(*replacements: tuple[bytes, bytes]) -> dict[str, list[str]]:
+    """The pages of the fixture with its own dialog, each replacement made exactly once."""
+    xml = XML
+    for old, new in replacements:
+        assert xml.count(old) == 1
+        xml = xml.replace(old, new)
+    program = parse_application_xml(xml, "M-00FA")[0].program
+    program.static.extension = ApplicationProgramStaticExtension(
+        ets_ui_plugin="{24733AED-35E4-4891-BF66-1812FF9CD337}"
+    )
+    return _pages(DynamicUI(program).ui())
+
+
+def _choose(selector: str, test: str, inner: bytes) -> bytes:
+    when = b'<when default="true">' if test == "" else f'<when test="{test}">'.encode()
+    return (
+        f'<choose ParamRefId="M-00FA_A-0003-01-0000_P-{selector}_R">'.encode()
+        + when
+        + inner
+        + b"</when></choose>"
+    )
+
+
+def test_a_choose_on_a_setting_of_another_page_does_not_move_a_parameter() -> None:
+    # "Filter" sits on "Channel" under a choose on "Ctrl setting", which is on "Controller" (a
+    # channel's on/off switch on a general page gating every page of the channel).
+    pages = _dialog_pages((FILTER, _choose("c", "", FILTER)))
+    assert pages["Channel"] == ["Scan rate", "Filter"]
+    assert pages["Controller"] == ["Ctrl setting"]
+
+
+def test_the_innermost_choose_on_a_page_heading_names_the_page() -> None:
+    # A choose on "Measurement" around one on "Ctrl setting": "Filter" goes to "Measurement",
+    # not to the empty "Threshold" page its display order would give it.
+    pages = _dialog_pages(
+        (FILTER, _choose("meas", "", _choose("c", "", FILTER))),
+        (
+            b'RefId="M-00FA_A-0003-01-0000_P-v" DisplayOrder="25"',
+            b'RefId="M-00FA_A-0003-01-0000_P-v" DisplayOrder="1201"',
+        ),
+    )
+    assert pages["Measurement"] == ["Detection", "Filter"]
+    assert "Filter" not in pages["Channel"]
+
+
+def test_a_parameter_placed_on_two_pages_stays_where_it_is_shown() -> None:
+    # "Filter" also sits on "Controller" under a choose on "Measurement", for another value of
+    # "Scan rate": the two placements name different pages, so the shown one stays on "Channel".
+    ctrl_setting = b'<ParameterRefRef RefId="M-00FA_A-0003-01-0000_P-c_R" />'
+    pages = _dialog_pages(
+        (FILTER, _choose("w", "0", FILTER)),
+        (ctrl_setting, ctrl_setting + _choose("w", "1", _choose("meas", "", FILTER))),
+    )
+    assert pages["Channel"] == ["Scan rate", "Filter"]
+    assert "Filter" not in pages["Measurement"]
 
 
 def test_spaces_in_front_of_a_page_title_indent_it() -> None:
