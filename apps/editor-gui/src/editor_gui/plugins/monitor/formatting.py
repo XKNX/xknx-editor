@@ -5,14 +5,20 @@ from __future__ import annotations
 
 import enum
 import math
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, time
+from decimal import Decimal
+from ipaddress import IPv6Address
 from typing import TYPE_CHECKING, Any, Protocol, cast
+
+from xknx.dpt.dpt import DPTBase, DPTComplex, DPTComplexData
+from xknx.dpt.payload import DPTArray, DPTBinary
 
 from editor_gui import local_time
 from editor_gui.dpt import lookup_or_make_dpt, transcoder_for
 from editor_gui.dpt_formats import BitFormat as BitFormat
+from editor_gui.dpt_formats import CompositeFormat, SubtypeFormat
 from editor_gui.dpt_formats import DptFormat as DptFormat
 from editor_gui.dpt_formats import EnumFormat as EnumFormat
 from editor_gui.dpt_formats import NumberFormat as NumberFormat
@@ -30,6 +36,8 @@ from editor_gui.plugins.monitor.records import (
     RecordKind,
 )
 from editor_gui.plugins.monitor.strings import S
+from editor_gui.regional import regional_format
+from editor_gui.title_case import field_title, option_text
 from editor_gui.word_search import search_text
 
 if TYPE_CHECKING:
@@ -301,6 +309,15 @@ def dpt_numbers(token: str | None) -> tuple[int, int | None] | None:
         return None
 
 
+def dpt_code(token: str | None) -> str:
+    """The number of a DPT as people write it, e.g. ``1.001``, ``5.xxx`` for a main type."""
+    numbers = dpt_numbers(token)
+    if numbers is None:
+        return ""
+    main, sub = numbers
+    return f"{main}.xxx" if sub is None else f"{main}.{sub:03d}"
+
+
 def dpt_text(token: str | None) -> str:
     """Number and name of a DPT, e.g. ``1.001 Switch``."""
     numbers = dpt_numbers(token)
@@ -309,7 +326,7 @@ def dpt_text(token: str | None) -> str:
     main, sub = numbers
     if sub is None:
         dpt = lookup_or_make_dpt(str(main))
-        return f"{main}.xxx {dpt.name}".strip()
+        return f"{dpt_code(token)} {dpt.name}".strip()
     dpt = lookup_or_make_dpt(f"{main}.{sub}")
     return f"{dpt.code} {dpt.name}".strip()
 
@@ -350,23 +367,54 @@ def with_unit(text: str, unit: str) -> str:
 def decoded_value_text(
     payload: Any,
     token: str | None,
-    formats: dict[str, DptFormat] | None = None,
+    formats: Mapping[str, DptFormat] | None = None,
     decimal: str = ",",
 ) -> str:
     """The value of ``payload`` in its DPT, with unit; empty when it cannot be decoded."""
+    return with_unit(*decoded_value(payload, token, formats or {}, decimal))
+
+
+def group_value_text(
+    payload: Any,
+    token: str | None,
+    formats: Mapping[str, DptFormat] | None = None,
+    decimal: str = ",",
+) -> str:
+    """The value of ``payload`` as every window shows it: decoded with its unit, or the raw octets
+    in hex when it is not a value of the DPT."""
+    text = decoded_value_text(payload, token, formats, decimal)
+    return text or raw_value_text(payload)
+
+
+def decoded_value(
+    payload: Any, token: str | None, formats: Mapping[str, DptFormat], decimal: str
+) -> tuple[str, str]:
+    """The value of ``payload`` in its DPT and its unit. The text is empty when it cannot be
+    decoded, the unit when there is none; the fields of a compound type have theirs in the text."""
     numbers = dpt_numbers(token)
     if numbers is None:
-        return ""
+        return "", ""
     main, sub = numbers
-    fmt = (formats or {}).get(f"DPST-{main}-{sub}") if sub is not None else None
+    if sub is None:
+        sub = _compound_subtype(main, formats)
+    fmt = formats.get(f"DPST-{main}-{sub}") if sub is not None else None
     if fmt is None and sub is not None:
         fmt = _SCALED.get((main, sub))
+    transcoder = transcoder_for(
+        f"DPST-{main}-{sub}" if sub is not None else f"DPT-{main}"
+    )
+    if not _fits(payload, transcoder, fmt):
+        return "", ""
     raw = getattr(payload, "value", None)
+    if main == 285 and isinstance(raw, tuple):
+        # KNX sends the address in network byte order.
+        octets = bytes(cast("tuple[int, ...]", raw))
+        return (str(IPv6Address(octets)) if len(octets) == 16 else ""), ""
     raw_int = _payload_int(raw)
     if isinstance(fmt, BitFormat) and raw_int is not None:
-        return fmt.set if raw_int & 0x01 else fmt.cleared
+        return (fmt.set if raw_int & 0x01 else fmt.cleared), ""
     if isinstance(fmt, EnumFormat) and raw_int is not None:
-        return fmt.texts.get(raw_int, str(raw_int))
+        return fmt.texts.get(raw_int, str(raw_int)), ""
     if (
         isinstance(fmt, NumberFormat)
         and fmt.coefficient is not None
@@ -376,20 +424,25 @@ def decoded_value_text(
             bits = 8 * len(cast("tuple[int, ...]", raw))
             raw_int -= (raw_int >> (bits - 1)) << bits
         digits = 2 if fmt.coefficient < 0.1 else 1
-        return with_unit(
-            format_number(raw_int * fmt.coefficient, digits, decimal), fmt.unit
-        )
-    transcoder = transcoder_for(
-        token if token and token.startswith("DP") else None
-    ) or (transcoder_for(f"DPST-{main}-{sub}") if sub is not None else None)
+        return format_number(raw_int * fmt.coefficient, digits, decimal), fmt.unit
+    if isinstance(fmt, CompositeFormat) and (
+        transcoder is None or transcoder.dpt_sub_number != sub
+    ):
+        # A type of several fields xknx does not know: not to be read as its main type.
+        used = [item for item in fmt.fields if item.kind != "reserved"]
+        if len(used) > 1:
+            return _composite_text(payload, fmt, decimal), ""
     if transcoder is None:
-        transcoder = transcoder_for(f"DPT-{main}")
-    if transcoder is None:
-        return ""
+        return "", ""
     try:
         value = transcoder.from_knx(payload)
     except Exception:
-        return ""
+        return "", ""
+    if isinstance(value, DPTComplexData):
+        data = value.as_dict()
+        if main == 2:
+            return _forced_text(sub, data, bool((raw_int or 0) & 0x01), fmt), ""
+        return _compound_text(main, sub, data, decimal), ""
     unit = (fmt.unit if isinstance(fmt, NumberFormat) else "") or (
         transcoder.unit or ""
     )
@@ -397,16 +450,52 @@ def decoded_value_text(
         cleared, set_ = (
             _BIT_TEXTS.get(sub or 0, ("0", "1")) if main == 1 else ("0", "1")
         )
-        return set_ if value else cleared
+        return (set_ if value else cleared), ""
     if isinstance(value, int):
-        return with_unit(str(value), unit)
+        return str(value), unit
     if isinstance(value, float):
-        return with_unit(format_number(value, _FLOAT_DIGITS.get(main), decimal), unit)
+        return format_number(value, _FLOAT_DIGITS.get(main), decimal), unit
     if isinstance(value, enum.Enum):
-        return str(value.name).replace("_", " ").title()
-    if isinstance(value, str):
-        return value
-    return str(cast(object, value))
+        return str(value.name).replace("_", " ").title(), ""
+    # Anything else has no text a person can read: its raw octets are shown.
+    return (value if isinstance(value, str) else ""), ""
+
+
+def _compound_subtype(main: int, formats: Mapping[str, DptFormat]) -> int | None:
+    """The subtype the values of a compound main type (``DPT-10``) are written in, None for a
+    simple type and one with several layouts."""
+    fmt = formats.get(f"DPT-{main}")
+    numbers = dpt_numbers(fmt.subtype) if isinstance(fmt, SubtypeFormat) else None
+    sub = numbers[1] if numbers is not None else _MAIN_SUBTYPES.get(main)
+    if sub is None:
+        return None
+    transcoder = transcoder_for(f"DPST-{main}-{sub}")
+    compound = transcoder is not None and issubclass(transcoder, DPTComplex)
+    return sub if compound else None
+
+
+def _fits(
+    payload: Any, transcoder: type[DPTBase] | None, fmt: DptFormat | None
+) -> bool:
+    """Whether ``payload`` has the length of its type, as far as that is known."""
+    if transcoder is not None:
+        try:
+            transcoder.validate_payload(payload)
+        except Exception:
+            return False
+        return True
+    width = 0
+    if isinstance(fmt, BitFormat):
+        width = 1
+    elif isinstance(fmt, EnumFormat | NumberFormat):
+        width = fmt.width
+    elif isinstance(fmt, CompositeFormat):
+        width = sum(item.width for item in fmt.fields)
+    if not width:
+        return True
+    if isinstance(payload, DPTBinary):
+        return width <= 6 and payload.value < 1 << width
+    return isinstance(payload, DPTArray) and 8 * len(payload.value) == width
 
 
 def _payload_int(raw: Any) -> int | None:
@@ -420,13 +509,237 @@ def _payload_int(raw: Any) -> int | None:
     return None
 
 
+# --- compound values -------------------------------------------------------------------------
+
+# How a compound main type is written without the master data.
+_MAIN_SUBTYPES = {2: 1, 3: 7, 10: 1, 11: 1, 18: 1, 19: 1, 232: 600, 251: 600}
+_FIELD_SEPARATOR = "; "
+# Units of the fields of xknx's compound types, which only names them in its documentation.
+_FIELD_UNITS = {
+    **dict.fromkeys(
+        (
+            "relative_power",
+            "power_reduction",
+            "relative_demand",
+            "position",
+            "lighting_level",
+            "percent",
+            "height_position",
+            "slats_position",
+            "probability",
+        ),
+        "%",
+    ),
+    **dict.fromkeys(("delay_time", "duration_test_discharge_time"), "min"),
+    **dict.fromkeys(("fade_time", "test_execution_time"), "s"),
+    **dict.fromkeys(
+        (
+            "automated_test_interval",
+            "lamp_emergency_time",
+            "lamp_total_operation_time",
+        ),
+        "h",
+    ),
+    "time_period": "ms",
+    "color_temperature": "K",
+    "energy": "Wh",
+    "longitude": "°",
+    "latitude": "°",
+}
+# The unit of all numbers of a type, by main type.
+_TEMPERATURES = (222, 275)
+# The unit of the forecast values (273.x), by subtype.
+_FORECAST_UNITS = {
+    1: "°C",
+    2: "m/s",
+    3: "%",
+    4: "g/m³",
+    5: "ppm",
+    6: "μg/m³",
+    7: "W/m²",
+}
+# Fraction digits of the fields with a fraction, 2 for any other.
+_FIELD_DIGITS = {
+    "x_axis": 5,
+    "y_axis": 5,
+    "longitude": 5,
+    "latitude": 5,
+    "fade_time": 1,
+}
+# The units of a metering value (229.001).
+_METERING_UNITS = {
+    "energy_wh": "Wh",
+    "energy_j": "J",
+    "volume_m3": "m³",
+    "mass_kg": "kg",
+    "power_w": "W",
+    "power_j_per_h": "J/h",
+    "volume_flow_m3_per_h": "m³/h",
+    "volume_flow_m3_per_min": "m³/min",
+    "volume_flow_m3_per_s": "m³/s",
+    "mass_flow_kg_per_h": "kg/h",
+}
+
+
+def _compound_text(
+    main: int,
+    sub: int | None,
+    data: Mapping[str, Any],
+    decimal: str,
+) -> str:
+    """The fields ``data`` of a compound value (see :func:`editor_gui.dpt_fields.decode_fields`):
+    in the short form of the common types, else each with its name and unit."""
+    match main:
+        case 3:
+            return _step_text(data, decimal)
+        case 10:
+            moment = time(data["hour"], data["minutes"], data["seconds"])
+            return _joined(S.weekday(data["day"]), local_time.time_text(moment))
+        case 11:
+            return _date_part(data)
+        case 18:
+            text = S.VALUE_LEARN_SCENE if data["learn"] else S.VALUE_SCENE
+            return text.format(number=data["scene_number"])
+        case 19:
+            return _date_time_text(data)
+        case 232 | 251:
+            colors = (
+                f"{name[0].upper()} {value}"
+                for name, value in data.items()
+                if value is not None
+            )
+            return ", ".join(colors) or S.VALUE_NOT_VALID
+        case _:
+            return _fields_text(main, sub, data, decimal)
+
+
+def _joined(*parts: str) -> str:
+    return ", ".join(part for part in parts if part)
+
+
+def _forced_text(
+    sub: int | None, data: Mapping[str, Any], on: bool, fmt: DptFormat | None
+) -> str:
+    """A value with priority (2.x); without control its value bit means nothing."""
+    if not data["control"]:
+        return S.VALUE_NOT_FORCED
+    if isinstance(fmt, CompositeFormat) and len(fmt.fields) == 2:
+        text = fmt.fields[1].set if on else fmt.fields[1].cleared
+    elif sub in _BIT_TEXTS:
+        # 2.001 to 2.012 are 1.001 to 1.012 with priority.
+        text = _BIT_TEXTS[sub][on]
+    else:
+        text = option_text(data["value"])
+    return S.VALUE_FORCED.format(value=text)
+
+
+def _step_text(data: Mapping[str, Any], decimal: str) -> str:
+    """A dimming or blind step (3.x): which way, and the part of the range it covers."""
+    code = int(data["step_code"])
+    if not code:
+        return S.VALUE_STOP
+    step = with_unit(format_number(round(100 / 2 ** (code - 1), 2), None, decimal), "%")
+    return f"{S.direction(data['control'])} {step}"
+
+
+def _date_part(data: Mapping[str, Any]) -> str:
+    """The date of ``data`` in the regional format, or what is valid of it."""
+    year, month, day = data["year"], data["month"], data["day"]
+    if month is None or day is None:
+        return "" if year is None else str(year)
+    # Without a year, a leap year: February 29 is a date too.
+    stored = f"{2000 if year is None else year:04d}-{month:02d}-{day:02d}"
+    return local_time.format_date(stored, year is not None, regional_format())
+
+
+def _date_time_text(data: Mapping[str, Any]) -> str:
+    """Date and time (19.001) without the parts that are not valid."""
+    clock = ""
+    if data["hour"] == 24:  # the end of the day, which Python's time does not know
+        clock = "24:00:00"
+    elif data["hour"] is not None:
+        clock = local_time.time_text(
+            time(data["hour"], data["minutes"], data["seconds"])
+        )
+    moment = " ".join(part for part in (_date_part(data), clock) if part)
+    text = _joined(S.weekday(data["day_of_week"]), moment) or S.VALUE_NOT_VALID
+    return _joined(text, S.VALUE_FAULT if data["fault"] else "")
+
+
+def _fields_text(
+    main: int, sub: int | None, data: Mapping[str, Any], decimal: str
+) -> str:
+    """``Comfort: 21,00 °C; Standby: Not valid``: the fields of any other compound type."""
+    parts: list[str] = []
+    for name, value in data.items():
+        if main == 229 and name in ("unit", "exponent"):
+            continue  # shown with the counter value
+        if main == 229 and name == "counter_value":
+            number = Decimal(value).scaleb(data["exponent"])
+            text = with_unit(
+                f"{number:f}".replace(".", decimal),
+                _METERING_UNITS.get(data["unit"], ""),
+            )
+        elif value is None:
+            text = S.VALUE_NOT_VALID
+        elif isinstance(value, bool):
+            text = S.YES if value else S.NO
+        elif isinstance(value, int | float):
+            unit = _FIELD_UNITS.get(name, "")
+            if main in _TEMPERATURES:
+                unit = "°C"
+            elif main == 273 and name.endswith("_value"):
+                unit = _FORECAST_UNITS.get(sub or 0, "")
+            if isinstance(value, float):
+                digits = _FIELD_DIGITS.get(name, 2)
+                text = with_unit(format_number(value, digits, decimal), unit)
+            else:
+                text = with_unit(str(value), unit)
+        else:
+            text = option_text(str(value))
+        parts.append(f"{field_title(name)}: {text}")
+    return _FIELD_SEPARATOR.join(parts)
+
+
+def _composite_text(payload: Any, fmt: CompositeFormat, decimal: str) -> str:
+    """The fields of a type only the master data describes (6.020), in the form of
+    :func:`_fields_text`; empty when it has one that cannot be read."""
+    raw = getattr(payload, "value", None)
+    if isinstance(raw, tuple):
+        number = int.from_bytes(bytes(cast("tuple[int, ...]", raw)), "big")
+    elif isinstance(raw, int):
+        number = raw
+    else:
+        return ""
+    rest = sum(item.width for item in fmt.fields)
+    parts: list[str] = []
+    for item in fmt.fields:
+        rest -= item.width
+        value = number >> rest & ((1 << item.width) - 1)
+        if item.kind == "reserved":
+            continue
+        if item.kind == "bit":
+            text = option_text(item.set if value else item.cleared)
+        elif item.kind == "enum":
+            text = option_text(dict(item.texts).get(value, str(value)))
+        elif item.kind in ("unsigned", "signed"):
+            if item.kind == "signed":
+                value -= (value >> (item.width - 1)) << item.width
+            shown = value * (item.coefficient or 1) + (item.offset or 0)
+            digits = None if isinstance(shown, int) or shown.is_integer() else 2
+            text = with_unit(format_number(shown, digits, decimal), item.unit)
+        else:
+            return ""
+        parts.append(f"{field_title(item.name)}: {text}" if item.name else text)
+    return _FIELD_SEPARATOR.join(parts)
+
+
 def info_text(frame: FrameInfo, dpt: str | None, index: ProjectIndex) -> str:
     """Decoded value of a group telegram, e.g. ``On``, falling back to the raw hex value when it
     can't be decoded; the APDU data of other services."""
     payload = frame.value_payload
     if payload is not None:
-        decoded = decoded_value_text(payload, dpt, index.formats, index.decimal)
-        return decoded or raw_value_text(payload)
+        return group_value_text(payload, dpt, index.formats, index.decimal)
     data = frame.apdu_data
     if data and not frame.is_group_value_service:
         return hex_text(data)
