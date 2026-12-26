@@ -1,5 +1,5 @@
 """The links of a device's group objects are read together, not object by object (#1136), and are
-the ones the project holds after every edit."""
+the ones the project holds after every edit; so are the group addresses they are shown with."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from threading import Thread
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from sqlalchemy import event
@@ -15,6 +17,7 @@ from editor_gui.device import Device
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.group_links import Assignment
 from xknxeditor.prod.application import parse_application_xml
@@ -377,3 +380,196 @@ def test_another_project_does_not_show_the_links_of_the_one_before(
     assert [project.get_links_for_com_object(i) for i in ids] == [[]] * len(ids)
     project.close()
     assert project.get_links_for_com_object(ids[0]) == []
+
+
+def _own_addresses(project: ProjectService, per_object: int = 1) -> None:
+    """Link every group object to ``per_object`` more group addresses of its own."""
+    ids = _object_ids(project)
+    with project.one_undo_step("own addresses", structural=False):
+        for n in range(len(ids) * per_object):
+            address = project.create_group_address_value(0x1000 + n, f"Own {n}")
+            assert address is not None
+            assert project.link_com_object_to_ga(ids[n % len(ids)], address)
+
+
+def _texts(
+    project: ProjectService, com_objects: list[int] | None = None
+) -> list[list[tuple[int, int, str, bool]]]:
+    """What the Group Objects table shows of the links of the objects (default: all)."""
+    plugin: Any = SimpleNamespace(_api=SimpleNamespace(project=project))
+    return [
+        ProjectPlugin._links_for_com_object(plugin, com_object)
+        for com_object in com_objects or _object_ids(project)
+    ]
+
+
+def _stored_texts(project: ProjectService) -> list[list[tuple[int, int, str, bool]]]:
+    """The same from a read of its own for each link and each group address."""
+    assert project.pid is not None
+    texts: list[list[tuple[int, int, str, bool]]] = []
+    for com_object in _object_ids(project):
+        shown: list[tuple[int, int, str, bool]] = []
+        for link in _stored(project, com_object):
+            ga = project._svc.group_address(project.pid, link.group_address_id)
+            text = f"{ga.text}  {ga.name}" if ga.name else ga.text
+            shown.append((link.id, ga.id, text, link.is_sending))
+        texts.append(shown)
+    return texts
+
+
+def test_the_statements_do_not_grow_with_the_linked_addresses(
+    new_project: Callable[..., ProjectService],
+) -> None:
+    counts: list[int] = []
+    for objects in (10, 60):
+        project = new_project(objects)
+        _own_addresses(project)
+        # As after any edit: nothing read before counts any more.
+        project._bump(structural=False)
+        with _statements(project) as statements:
+            texts = _texts(project)
+        assert len({text for shown in texts for _l, _g, text, _s in shown}) > objects
+        counts.append(len(statements))
+    few, many = counts
+    assert many == few > 0
+
+
+def test_the_linked_addresses_of_several_devices_are_read_once_each(
+    new_project: Callable[..., ProjectService],
+) -> None:
+    project = new_project(12, devices=3)
+    _own_addresses(project)
+    project._bump(structural=False)
+    with _statements(project) as statements:
+        first = _texts(project)
+    assert sum("group_addresses" in s for s in statements) == 3
+    # Devices open side by side do not take what was read from each other.
+    with _statements(project) as statements:
+        assert _texts(project) == first
+    assert statements == []
+
+
+def _rename_address(project: ProjectService) -> None:
+    project.rename_group_address(_address(project, "1/1/1"), "Renamed")
+
+
+def _clear_name(project: ProjectService) -> None:
+    project.rename_group_address(_address(project, "1/1/1"), "")
+
+
+def _renumber(project: ProjectService) -> None:
+    assert project.set_group_address_address(_address(project, "1/1/1"), "1/1/9")
+
+
+def _link_new_address(project: ProjectService) -> None:
+    with project.one_undo_step("new", structural=False):
+        address = project.create_group_address("2/1/1", "New")
+        assert address is not None
+        assert project.link_com_object_to_ga(_object_ids(project)[2], address)
+
+
+_ADDRESS_EDITS: dict[str, Callable[[ProjectService], None]] = {
+    "rename": _rename_address,
+    "clear the name": _clear_name,
+    "renumber": _renumber,
+    "link a new one": _link_new_address,
+}
+
+
+@pytest.mark.parametrize("name", (_EDITS | _ADDRESS_EDITS))
+def test_the_addresses_shown_are_those_stored_with_undo_and_redo(
+    new_project: Callable[..., ProjectService], name: str
+) -> None:
+    project = new_project(12, devices=2)
+    before = _texts(project)
+    assert before == _stored_texts(project)
+    assert before[0][1][2] == "1/1/1  GA 1/1/1"
+
+    (_EDITS | _ADDRESS_EDITS)[name](project)
+    after = _texts(project)
+    assert after == _stored_texts(project) != before
+
+    assert project.undo()
+    assert _texts(project) == _stored_texts(project) == before
+    assert project.redo()
+    assert _texts(project) == _stored_texts(project) == after
+
+
+def test_an_address_renamed_before_the_revision_moves_is_shown_as_it_is(
+    new_project: Callable[..., ProjectService],
+) -> None:
+    project = new_project(12)
+    first, second, *_ = _object_ids(project)
+    _texts(project, [first])
+    assert project.pid is not None
+    revision = project.revision
+    project._svc.rename_group_address(project.pid, _address(project, "1/1/3"), "Later")
+    assert project.revision == revision
+    ((shown,),) = _texts(project, [second])
+    assert shown[2] == "1/1/3  Later"
+
+
+def test_an_address_renamed_after_an_undo_is_shown_as_it_is(
+    new_project: Callable[..., ProjectService],
+) -> None:
+    project = new_project(12)
+    address = _address(project, "1/1/1")
+    project.rename_group_address(address, "First")
+    _texts(project)
+    # Not looked at in between: the new step has the number of the one undone.
+    assert project.undo()
+    project.rename_group_address(address, "Second")
+    assert _texts(project) == _stored_texts(project)
+
+
+def test_an_import_that_starts_after_the_links_were_read_leaves_them_out(
+    new_project: Callable[..., ProjectService],
+) -> None:
+    project = new_project(12)
+    com_object = _object_ids(project)[0]
+    links = project.get_links_for_com_object(com_object)
+    assert links
+    api = SimpleNamespace(
+        project=SimpleNamespace(
+            get_links_for_com_object=lambda _id: links,
+            linked_group_address=project.linked_group_address,
+        )
+    )
+    plugin: Any = SimpleNamespace(_api=api)
+    shown: list[object] = []
+    with project._io_lock, _statements(project) as statements:
+        window = Thread(
+            target=lambda: shown.append(
+                ProjectPlugin._links_for_com_object(plugin, com_object)
+            )
+        )
+        window.start()
+        window.join()
+        assert statements == []
+    assert shown == [[]]
+    # That is not kept.
+    assert _texts(project) == _stored_texts(project)
+
+
+def test_another_project_shows_its_own_addresses(
+    new_project: Callable[..., ProjectService], tmp_path: Path
+) -> None:
+    project = new_project(1)
+    com_objects, address = _object_ids(project), _address(project, "1/1/1")
+    while project.revision < 20:
+        project._bump(structural=False)
+    assert _texts(project)[0][1][1:3] == (address, "1/1/1  GA 1/1/1")
+    app = parse_application_xml(_application(1), "M-00FA")[0]
+
+    # Every project counts its ids from the start: the same ones mean another address here.
+    project.new(tmp_path / "other.xknx")
+    assert project.add_device("P-1", "HP-1", "Other", app) is not None
+    assert project.create_group_address("3/3/3", "Other") == address
+    assert _object_ids(project) == com_objects
+    assert project.link_com_object_to_ga(com_objects[0], address)
+    # The revisions start again too.
+    while project.revision < 20:
+        project._bump(structural=False)
+    assert project.revision == 20
+    ((shown,),) = _texts(project)
+    assert shown[1:] == (address, "3/3/3  Other", True)

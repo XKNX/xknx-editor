@@ -527,6 +527,41 @@ def test_links_of_a_com_object_come_with_those_of_its_device_when_asked_for(
     missing = max(co.id for d in (device, other) for co in d.com_objects) + 1
     assert svc.com_object_links_with_device(pid, missing, (device.id,)) == (None, {})
 
+    # The group addresses are those of the whole device, whichever object is asked for.
+    shown = {
+        ga: (svc.group_address(pid, ga).text, f"G{n}") for n, ga in ((1, g1), (2, g2))
+    }
+    assert svc.linked_addresses_of_device(pid, a) == shown
+    assert svc.linked_addresses_of_device(pid, unlinked) == shown
+    assert svc.linked_addresses_of_device(pid, elsewhere) == {g1: shown[g1]}
+    assert svc.linked_addresses_of_device(pid, missing) == {}
+
+
+@pytest.mark.parametrize(
+    ("style", "text"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, "1/2/3"),
+        (GroupAddressStyle.TWO_LEVEL, "1/515"),
+        (GroupAddressStyle.FREE, "2563"),
+    ],
+)
+def test_linked_addresses_are_written_in_the_style_of_the_project(
+    tmp_path: Path, style: GroupAddressStyle, text: str
+):
+    svc, pid = _new(tmp_path, style=style)
+    svc.add_device(
+        pid,
+        _backbone_segment(svc, pid),
+        PRODUCT,
+        address=1,
+        name="D",
+        com_objects=[("O-1_R-1", None)],
+    )
+    com_object = svc.devices(pid)[0].com_objects[0].id
+    ga = svc.create_group_address(pid, 0, 0x0A03, "G")
+    svc.link_com_object(pid, com_object, ga)
+    assert svc.linked_addresses_of_device(pid, com_object) == {ga: (text, "G")}
+
 
 def _sending(svc: ProjectService, pid: str, co_id: int) -> dict[int, bool]:
     return {ln.id: ln.is_sending for ln in svc.com_object_links(pid, co_id)}
