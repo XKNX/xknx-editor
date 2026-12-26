@@ -50,6 +50,7 @@ from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
+from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     QUESTION_WIDTH,
     begin_dialog,
@@ -59,6 +60,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.icon_button import ICON_INFO
 from editor_gui.widgets.tables import (
     begin_data_table,
     columns_width,
@@ -551,6 +553,20 @@ class TelegramView:
         if self.filtering:
             done = self._pos * 100 // max(len(self._source), 1)
             self._toolbar_text(f"({done}%)")
+        self._render_missing()
+
+    def _render_missing(self) -> None:
+        """An icon in the toolbar row while the oldest entries are missing because of the limit;
+        its tooltip says how many, and from when on there are all."""
+        missing = self._service.missing(self.kind)
+        start = missing.complete_from
+        if start is None:
+            return
+        self._toolbar_text(ICON_INFO)
+        if imgui.is_item_hovered():
+            text = S.ENTRIES_MISSING(missing.entries)
+            time = f"{date_text(start)} {time_text(start)}"
+            wrapped_tooltip(text.format(count=missing.entries, time=time))
 
     def _render_state(self) -> bool:
         """The recording state in the toolbar row; returns whether the monitor records."""
@@ -613,17 +629,6 @@ class TelegramView:
                 detail = self._connection.busmonitor_error_detail
                 if detail and imgui.is_item_hovered():
                     imgui.set_tooltip(detail)
-        missing = self._service.missing(self.kind)
-        if missing.complete_from is not None:
-            start = missing.complete_from
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(
-                status_color("warning"),
-                S.ENTRIES_MISSING(missing.entries).format(
-                    count=missing.entries, time=f"{date_text(start)} {time_text(start)}"
-                ),
-            )
-            imgui.pop_text_wrap_pos()
         if self._message is not None:
             text, error = self._message
             imgui.push_text_wrap_pos(0.0)

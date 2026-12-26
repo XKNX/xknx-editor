@@ -21,8 +21,10 @@ from editor_gui.plugins.monitor.records import (
 )
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
+from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.tests.test_telegram_view import Monitor, telegram
 from editor_gui.plugins.monitor.xmlio import export_xml
+from editor_gui.widgets.icon_button import ICON_INFO
 
 NOTHING = Missing(0, None)
 _LINK = LinkInfo("Home Assistant", "", 0, "IpTunneling")
@@ -156,8 +158,21 @@ def _note(count: int, seconds: float) -> str:
 
 
 def _notes(monitor: Monitor) -> list[str]:
-    monitor.screen.frame()
-    return [text for text in monitor.screen.texts if "(Settings > Monitor)" in text]
+    """What the icon in the toolbar says while the mouse is on it; [] without the icon."""
+    screen = monitor.screen
+    imgui.get_io().add_mouse_pos_event(-1, -1)
+    screen.frame()
+    screen.frame()
+    # Without the mouse on it only the icon is there, and no text.
+    assert _shown(screen) == []
+    if not screen.shows(ICON_INFO):
+        return []
+    screen.hover(ICON_INFO)
+    return _shown(screen)
+
+
+def _shown(screen: Screen) -> list[str]:
+    return [text for text in screen.texts if "(Settings > Monitor)" in text]
 
 
 def _load(monitor: Monitor, path: Path, count: int) -> None:
