@@ -21,6 +21,8 @@ class FileDialogs:
 
     def __init__(self) -> None:
         self.opened: list[str] = []
+        # The files told as written, which the browser UI downloads then.
+        self.written: list[str] = []
         self._ready = False
         self._result: Any = None
 
@@ -41,6 +43,9 @@ class FileDialogs:
     def answer(self, result: Any) -> None:
         """Close the open dialog with what the user chose; None: canceled."""
         self._ready, self._result = True, result
+
+    def saved(self, path: str) -> None:
+        self.written.append(path)
 
 
 class DrawList:

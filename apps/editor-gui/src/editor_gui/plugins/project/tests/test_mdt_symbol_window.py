@@ -322,11 +322,13 @@ def test_a_failed_export_is_told_until_one_succeeds(
     assert window.frame() == other
     window.shown = 0
     assert window.frame()[:-1] == shown
+    assert window.dialogs.written == []
 
     window.click(label)
     window.dialogs.answer(str(good))
     window.frame()
     assert window.frame() == shown
+    assert window.dialogs.written == [str(good)]
     assert good.stat().st_size > 0
 
 

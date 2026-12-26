@@ -857,7 +857,9 @@ def _import(window: E64Window, label: str, nth: int, path: Path) -> list[str]:
 def _export(window: E64Window, label: str, nth: int, path: Path) -> list[str]:
     window.click(label, nth)
     window.dialogs.answer(str(path))
-    return window.settle()
+    texts = window.settle()
+    assert window.dialogs.written == ([str(path)] if path.exists() else [])
+    return texts
 
 
 def test_a_whole_configuration_is_the_same_after_export_and_import(
