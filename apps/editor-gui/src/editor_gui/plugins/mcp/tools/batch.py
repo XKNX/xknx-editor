@@ -18,7 +18,7 @@ from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.full_tables import outgrown_tables
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
-from editor_gui.plugins.mcp.tools import carel, smarttouch
+from editor_gui.plugins.mcp.tools import carel, griesser, smarttouch
 from editor_gui.plugins.mcp.tools.details import (
     CommentKind,
     Status,
@@ -605,6 +605,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ValueError(carel.confirmation_message(question)) from question
         return {"node_id": device.node_id, **result}
 
+    def _op_set_griesser(p: dict[str, Any]) -> dict[str, Any]:
+        device = _device(p)
+        griesser.change(project, device.node_id, p)
+        return {"node_id": device.node_id}
+
     def _op_edit_smarttouch(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
         item = smarttouch.edit(project, device.node_id, str(p["action"]), p)
@@ -733,6 +738,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "set_mdt_symbol_library": (("new_library",), _op_mdt_library),
         "edit_smarttouch": (("action",), _op_edit_smarttouch),
         "edit_carel": (("action",), _op_edit_carel),
+        "set_griesser": (("channels",), _op_set_griesser),
         "edit_rcp": (("edits",), _op_edit_rcp),
         "edit_gira_smartsensor": (("edits",), _op_edit_gira_smartsensor),
         "setup_plugin": ((), lambda p: _op_plugin(p, "setup_plugin")),
@@ -976,6 +982,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           datapoint_type [confirm]), "set" (number, field, value), "set_general" (setting,
           value), "set_table" (table [name] [count]), "set_entry" (table, entry [value]
           [text]). A question fails the op: send it again with confirm: true.
+        - set_griesser: device, channels [library, product, motor] [from_channel] -> {node_id}.
+          The facade product and/or motor of a Griesser actuator's channels, or a copy of
+          one channel's, as project_griesser_set.
         - edit_smarttouch: device, action -> {node_id, id}. One change of a Busch-Jaeger
           (or ABB) touch panel, as the project_smarttouch_* tool of the same name: action
           "add" (kind [parent_id=1000, name, function_code, position]), "rename" (item_id,

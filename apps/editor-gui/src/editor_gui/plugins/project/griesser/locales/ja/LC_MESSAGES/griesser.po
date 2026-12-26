@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "チャンネル"
+
+msgid "Description"
+msgstr "説明"
+
+msgid "Product"
+msgstr "製品"
+
+msgid "Motor"
+msgstr "モーター"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "製品はチャンネルの位置決め設定と製品設定を、モーターはモーター設定を設定します。同じ製品またはモーターを再度選択すると、設定し直されます。"
+
+msgid "(changed)"
+msgstr "（変更あり）"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "製品の設定に、製品が与える値と異なる値があります。"
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "モーターの設定に、モーターが与える値と異なる値があります。"
+
+msgid "Copy to All Channels"
+msgstr "すべてのチャンネルにコピー"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "他のすべてのチャンネルに、このチャンネルの製品とモーターを現在の設定のまま適用します。"
+
+msgid "Unknown ({text})"
+msgstr "不明 ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "一般"
+
+msgid "Venetian blind open"
+msgstr "ベネチアンブラインド（開）"
+
+msgid "Venetian blind closed"
+msgstr "ベネチアンブラインド（閉）"
+
+msgid "Roller shutter"
+msgstr "ローラーシャッター"
+
+msgid "Projection awning"
+msgstr "プロジェクションオーニング"
+
+msgid "Patio awning"
+msgstr "パティオオーニング"
+
+msgid "Window"
+msgstr "窓"
+
+msgid "Vertical awning"
+msgstr "垂直オーニング"
+
+msgid "{product} open"
+msgstr "{product}（開）"
+
+msgid "{product} closed"
+msgstr "{product}（閉）"
+
+msgid "Standard"
+msgstr "標準"
+
+msgid "Change Griesser facade product"
+msgstr "Griesser ファサード製品の変更"
+
+msgid "Change Griesser motor"
+msgstr "Griesser モーターの変更"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "このデバイスはファサード製品を持つ Griesser アクチュエーターではありません。"
+
+msgid "No channel is given."
+msgstr "チャンネルが指定されていません。"
+
+msgid "Give a product, a motor or both."
+msgstr "製品、モーター、またはその両方を指定してください。"
+
+msgid "No library has this product."
+msgstr "この製品を持つライブラリはありません。"
+
+msgid "The device has no channel {channel}."
+msgstr "このデバイスにはチャンネル {channel} がありません。"
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "チャンネル {channel} の製品にはこのモーターを使用できません。"

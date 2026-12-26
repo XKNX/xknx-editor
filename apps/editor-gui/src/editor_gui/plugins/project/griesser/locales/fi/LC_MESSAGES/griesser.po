@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Kanava"
+
+msgid "Description"
+msgstr "Kuvaus"
+
+msgid "Product"
+msgstr "Tuote"
+
+msgid "Motor"
+msgstr "Moottori"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Tuote asettaa kanavan sijoittelu- ja tuoteasetukset, moottori sen moottoriasetukset. Kun sama tuote tai moottori valitaan uudelleen, ne asetetaan uudelleen."
+
+msgid "(changed)"
+msgstr "(muutettu)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Jollakin tuotteen asetuksella on eri arvo kuin tuote antaa."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Jollakin moottorin asetuksella on eri arvo kuin moottori antaa."
+
+msgid "Copy to All Channels"
+msgstr "Kopioi kaikkiin kanaviin"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Antaa kaikille muille kanaville tämän kanavan tuotteen ja moottorin asetuksineen sellaisina kuin ne ovat tässä."
+
+msgid "Unknown ({text})"
+msgstr "Tuntematon ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Yleinen"
+
+msgid "Venetian blind open"
+msgstr "Sälekaihdin auki"
+
+msgid "Venetian blind closed"
+msgstr "Sälekaihdin kiinni"
+
+msgid "Roller shutter"
+msgstr "Rullaluukku"
+
+msgid "Projection awning"
+msgstr "Markisoletti"
+
+msgid "Patio awning"
+msgstr "Terassimarkiisi"
+
+msgid "Window"
+msgstr "Ikkuna"
+
+msgid "Vertical awning"
+msgstr "Pystymarkiisi"
+
+msgid "{product} open"
+msgstr "{product} auki"
+
+msgid "{product} closed"
+msgstr "{product} kiinni"
+
+msgid "Standard"
+msgstr "Vakio"
+
+msgid "Change Griesser facade product"
+msgstr "Vaihda Griesser-julkisivutuote"
+
+msgid "Change Griesser motor"
+msgstr "Vaihda Griesser-moottori"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Laite ei ole Griesser-toimilaite, jolla on julkisivutuotteita."
+
+msgid "No channel is given."
+msgstr "Kanavaa ei ole annettu."
+
+msgid "Give a product, a motor or both."
+msgstr "Anna tuote, moottori tai molemmat."
+
+msgid "No library has this product."
+msgstr "Missään kirjastossa ei ole tätä tuotetta."
+
+msgid "The device has no channel {channel}."
+msgstr "Laitteella ei ole kanavaa {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Kanavan {channel} tuotteella ei voi olla tätä moottoria."

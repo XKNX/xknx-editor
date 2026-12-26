@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Kanál"
+
+msgid "Description"
+msgstr "Popis"
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Produkt nastavuje polohování a nastavení produktu kanálu, motor jeho nastavení motoru. Opětovným výběrem stejného produktu nebo motoru se nastaví znovu."
+
+msgid "(changed)"
+msgstr "(změněno)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Některé nastavení produktu má jinou hodnotu, než jakou dává produkt."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Některé nastavení motoru má jinou hodnotu, než jakou dává motor."
+
+msgid "Copy to All Channels"
+msgstr "Kopírovat do všech kanálů"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Dá všem ostatním kanálům produkt a motor tohoto kanálu s nastaveními, jak jsou zde."
+
+msgid "Unknown ({text})"
+msgstr "Neznámý ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Obecné"
+
+msgid "Venetian blind open"
+msgstr "Žaluzie otevřená"
+
+msgid "Venetian blind closed"
+msgstr "Žaluzie zavřená"
+
+msgid "Roller shutter"
+msgstr "Roleta"
+
+msgid "Projection awning"
+msgstr "Výklopná markýza"
+
+msgid "Patio awning"
+msgstr "Terasová markýza"
+
+msgid "Window"
+msgstr "Okno"
+
+msgid "Vertical awning"
+msgstr "Svislá markýza"
+
+msgid "{product} open"
+msgstr "{product} otevřeno"
+
+msgid "{product} closed"
+msgstr "{product} zavřeno"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Change Griesser facade product"
+msgstr "Změnit fasádní produkt Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Změnit motor Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Zařízení není aktor Griesser s fasádními produkty."
+
+msgid "No channel is given."
+msgstr "Není zadán žádný kanál."
+
+msgid "Give a product, a motor or both."
+msgstr "Zadejte produkt, motor nebo obojí."
+
+msgid "No library has this product."
+msgstr "Tento produkt nemá žádná knihovna."
+
+msgid "The device has no channel {channel}."
+msgstr "Zařízení nemá kanál {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Produkt kanálu {channel} nemůže mít tento motor."

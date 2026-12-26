@@ -33,8 +33,10 @@ from editor_gui.os_open import open_url
 from editor_gui.plugins.health.service import datapoint_type_size
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.carel.strings import S as CAREL
+from editor_gui.plugins.project.griesser.strings import S as GRIESSER
 from editor_gui.plugins.project.operation_text import reset_presets
 from editor_gui.plugins.project.service_mixins.carel import is_carel
+from editor_gui.plugins.project.service_mixins.griesser import is_griesser
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -417,6 +419,7 @@ class ConfigurePanel:
         render_siemens_dali: Callable[[Device], None] | None = None,
         render_abb_ibus: Callable[[Device], None] | None = None,
         render_carel: Callable[[Device], None] | None = None,
+        render_griesser: Callable[[Device], None] | None = None,
         render_plugin_params: Callable[[Device], None] | None = None,
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
@@ -671,6 +674,7 @@ class ConfigurePanel:
         self._render_siemens_dali = render_siemens_dali
         self._render_abb_ibus = render_abb_ibus
         self._render_carel = render_carel
+        self._render_griesser = render_griesser
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
@@ -1653,6 +1657,14 @@ class ConfigurePanel:
                 and imgui.begin_tab_item(f"{CAREL.TAB}###editor_tab_carel")[0]
             ):
                 self._render_carel(device)
+                imgui.end_tab_item()
+
+            if (
+                self._render_griesser is not None
+                and is_griesser(device)
+                and imgui.begin_tab_item(f"{GRIESSER.TAB}###editor_tab_griesser")[0]
+            ):
+                self._render_griesser(device)
                 imgui.end_tab_item()
 
             if (

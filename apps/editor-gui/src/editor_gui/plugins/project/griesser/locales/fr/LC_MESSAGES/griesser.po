@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Product"
+msgstr "Produit"
+
+msgid "Motor"
+msgstr "Moteur"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Le produit définit les réglages de positionnement et de produit du canal, le moteur ses réglages de moteur. Choisir à nouveau le même produit ou moteur les redéfinit."
+
+msgid "(changed)"
+msgstr "(modifié)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Un réglage du produit a une autre valeur que celle donnée par le produit."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Un réglage du moteur a une autre valeur que celle donnée par le moteur."
+
+msgid "Copy to All Channels"
+msgstr "Copier dans tous les canaux"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Donne à tous les autres canaux le produit et le moteur de ce canal avec leurs réglages tels qu'ils sont ici."
+
+msgid "Unknown ({text})"
+msgstr "Inconnu ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library} : {product}"
+
+msgid "General"
+msgstr "Général"
+
+msgid "Venetian blind open"
+msgstr "Store vénitien ouvert"
+
+msgid "Venetian blind closed"
+msgstr "Store vénitien fermé"
+
+msgid "Roller shutter"
+msgstr "Volet roulant"
+
+msgid "Projection awning"
+msgstr "Store textile à projection"
+
+msgid "Patio awning"
+msgstr "Store textile de coin-terrasse"
+
+msgid "Window"
+msgstr "Fenêtre"
+
+msgid "Vertical awning"
+msgstr "Store textile vertical"
+
+msgid "{product} open"
+msgstr "{product} ouvert"
+
+msgid "{product} closed"
+msgstr "{product} fermé"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Change Griesser facade product"
+msgstr "Modifier le produit de façade Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Modifier le moteur Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "L'appareil n'est pas un actionneur Griesser avec produits de façade."
+
+msgid "No channel is given."
+msgstr "Aucun canal n'est indiqué."
+
+msgid "Give a product, a motor or both."
+msgstr "Indiquez un produit, un moteur ou les deux."
+
+msgid "No library has this product."
+msgstr "Aucune bibliothèque ne contient ce produit."
+
+msgid "The device has no channel {channel}."
+msgstr "L'appareil n'a pas de canal {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Le produit du canal {channel} ne peut pas avoir ce moteur."
