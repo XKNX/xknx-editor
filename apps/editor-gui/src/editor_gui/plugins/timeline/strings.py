@@ -1,18 +1,9 @@
-"""Timeline plugin strings."""
+"""Timeline window texts in the same gettext domain as the service messages."""
 
-from pathlib import Path
-
-from editor_gui.strings import create_translator
-
-_locale_dir = Path(__file__).parent / "locales"
-_ = create_translator("timeline", _locale_dir)
+from editor_gui.plugins.timeline.messages import _
 
 
 class TimelineStrings:
-    @property
-    def PANEL_TIMELINE(self) -> str:
-        return _("Timeline")
-
     @property
     def TIMELINE_EMPTY(self) -> str:
         return _("No project open")

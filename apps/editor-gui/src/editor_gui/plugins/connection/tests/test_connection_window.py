@@ -32,6 +32,7 @@ from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.configured import ConfiguredConnection
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import SecureTunnel
 from editor_gui.plugins.connection.strings import S
@@ -510,8 +511,8 @@ async def test_a_wrong_password_says_so_and_the_right_one_connects(
     await window.open_menu()
     await window.connect(_A)
     assert window.conn.state is ConnectionState.ERROR
-    assert S.CONNECT_SECURE_REFUSED in window.draw()
-    assert S.CONNECT_SECURE_REFUSED in window.logged("error")
+    assert M.CONNECT_SECURE_REFUSED in window.draw()
+    assert M.CONNECT_SECURE_REFUSED in window.logged("error")
     _assert_no_secret(window, caplog)
     window.service.project_tunnels = _tunnels(_PASSWORD)
     await window.connect(_A)
@@ -534,7 +535,7 @@ async def test_without_the_password_it_connects_once_a_keyring_has_it(
     await window.open_menu()
     await window.connect(_A)
     assert window.conn.state is ConnectionState.ERROR
-    assert S.CONNECT_SECURE_NO_CREDENTIALS in window.draw()
+    assert M.CONNECT_SECURE_NO_CREDENTIALS in window.draw()
     # Nothing was opened without a password, secured or not.
     assert window.network.links == []
     # A keyring without this interface changes nothing.
@@ -561,7 +562,7 @@ async def test_another_choice_ends_the_wait_for_the_password(
     window.service.keyring = _keyring("1.1.10")
     window.conn.tick()
     assert window.conn.state is ConnectionState.ERROR
-    assert S.CONNECT_NOT_REACHED in window.draw()
+    assert M.CONNECT_NOT_REACHED in window.draw()
     assert [link.target for link in window.network.links] == [_B]
 
 
@@ -571,17 +572,17 @@ async def test_another_choice_ends_the_wait_for_the_password(
 @pytest.mark.parametrize(
     ("error", "reason"),
     [
-        (_refused(OSError()), lambda: S.CONNECT_NOT_REACHED),
-        (_refused(RequestResponseError("timeout")), lambda: S.CONNECT_NOT_REACHED),
+        (_refused(OSError()), lambda: M.CONNECT_NOT_REACHED),
+        (_refused(RequestResponseError("timeout")), lambda: M.CONNECT_NOT_REACHED),
         (
             _refused(
                 RequestResponseError("", error_code=ErrorCode.E_NO_MORE_CONNECTIONS)
             ),
-            lambda: S.CONNECT_NO_FREE_TUNNEL,
+            lambda: M.CONNECT_NO_FREE_TUNNEL,
         ),
         (
             _refused(RequestResponseError("", error_code=ErrorCode.E_CONNECTION_TYPE)),
-            lambda: S.CONNECT_REFUSED.format(code="E_CONNECTION_TYPE"),
+            lambda: M.CONNECT_REFUSED.format(code="E_CONNECTION_TYPE"),
         ),
         (CommunicationError("something else"), lambda: "something else"),
     ],
@@ -596,7 +597,7 @@ async def test_a_failed_connect_says_why_and_can_be_tried_again(
     await window.connect(_A)
     assert window.conn.state is ConnectionState.ERROR
     shown = window.draw()
-    assert S.STATUS_CONNECTION_FAILED in shown and reason() in shown
+    assert M.STATUS_CONNECTION_FAILED in shown and reason() in shown
     assert reason() in window.logged("error")
     assert window.network.open == []
     async with Client(build_server(window.ctx)) as client:
@@ -653,10 +654,10 @@ async def test_a_connection_lost_for_good_says_why_until_it_is_canceled(
     window.network.fail(_A, _refused(OSError()))
     window.network.links[0].set_link(False)
     await until(lambda: len(window.network.links) >= 3)  # tried more than once
-    assert S.CONNECT_NOT_REACHED in window.logged("error")
+    assert M.CONNECT_NOT_REACHED in window.logged("error")
     # Between two attempts the menu shows the failure, during one Cancel.
     await until(lambda: window.conn.state is ConnectionState.ERROR)
-    assert S.CONNECT_NOT_REACHED in window.draw()
+    assert M.CONNECT_NOT_REACHED in window.draw()
     window.conn.disconnect()
     await window.settled()
     tried = len(window.network.links)
@@ -795,13 +796,13 @@ async def test_retry_says_when_the_configured_connection_is_gone(
 ) -> None:
     await _fail(window, "configured")
     window.conn.set_configured_connections(now)
-    assert S.RETRY_CONFIGURED_GONE in window.draw()
+    assert M.RETRY_CONFIGURED_GONE in window.draw()
     window.retry()  # clicked in the frame it was deleted in
     async with Client(build_server(window.ctx)) as client:
         status = await _data(client, "connection_status")
         assert status["retry"] == {
             "target": f"Office ({_A}:3700 UDP)",
-            "refused": S.RETRY_CONFIGURED_GONE,
+            "refused": M.RETRY_CONFIGURED_GONE,
         }
         with pytest.raises(ToolError, match="was deleted or its address"):
             await client.call_tool("connection_retry", {})
@@ -861,7 +862,7 @@ async def test_a_retry_that_fails_can_be_tried_again_as_before(window: _Window) 
     await window.settled()
     assert window.conn.retry_target == f"Office ({_A}:3700 UDP)"
     window.conn.set_configured_connections([])
-    assert window.conn.retry_refusal == S.RETRY_CONFIGURED_GONE
+    assert window.conn.retry_refusal == M.RETRY_CONFIGURED_GONE
 
 
 async def test_retry_keeps_to_its_own_of_two_connections_to_one_interface(
@@ -901,9 +902,9 @@ async def test_retry_says_when_the_usb_interface_is_unplugged(window: _Window) -
     window.network.usb = [other]
     window.retry()
     await window.settled()
-    assert window.conn.connect_error == S.RETRY_USB_GONE
-    assert S.RETRY_USB_GONE in window.draw()
-    assert S.RETRY_USB_GONE in window.logged("error")
+    assert window.conn.connect_error == M.RETRY_USB_GONE
+    assert M.RETRY_USB_GONE in window.draw()
+    assert M.RETRY_USB_GONE in window.logged("error")
     assert len(window.network.links) == 1
     # Plugged in again it connects.
     window.network.usb = [other, _DEVICE]
@@ -980,7 +981,7 @@ async def test_retry_knows_when_a_router_was_secured_meanwhile(window: _Window) 
     window.retry()
     await window.settled()
     # Not opened in the clear.
-    assert window.conn.connect_error == S.CONNECT_SECURE_NO_CREDENTIALS
+    assert window.conn.connect_error == M.CONNECT_SECURE_NO_CREDENTIALS
     assert len(window.network.links) == 1
 
 
@@ -1034,7 +1035,7 @@ async def test_retry_says_when_the_projects_connection_is_gone(
     else:
         project.close()
     for _ in range(2):  # before and after the editor notices the change
-        assert S.RETRY_PROJECT_GONE in window.draw()
+        assert M.RETRY_PROJECT_GONE in window.draw()
         window.retry()
         window.conn.tick()
     assert window.conn.state is ConnectionState.ERROR
@@ -1921,7 +1922,7 @@ async def test_when_all_tunnels_are_in_use_it_says_so_until_one_is_free(
         window.conn._controller_ip = f"127.0.0.1:{server.port}"
         window.conn.connect(connection_type=connection_type)
         await window.settled()
-        assert window.conn.connect_error == S.CONNECT_NO_FREE_TUNNEL
+        assert window.conn.connect_error == M.CONNECT_NO_FREE_TUNNEL
         await other.stop()
         await until(lambda: server.tunnels == [])
         window.conn.connect(connection_type=connection_type)

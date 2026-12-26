@@ -17,9 +17,9 @@ from editor_gui.plugins.monitor.formatting import (
     ProjectIndex,
     format_cells,
 )
+from editor_gui.plugins.monitor.messages import S
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.test_service import FakeConnection
 
 _TP1 = encode_tp1(source=0x1101, destination=0x0A03, group=True, tpdu=b"\x00\x81")

@@ -9,8 +9,8 @@ from typing import Any, cast
 import pytest
 
 from editor_gui.device import ComObjectFlags
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import Finding, HealthService, Severity
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.commissioning import pending_download_text
 from editor_gui.plugins.project.service_mixins.downloads import (
     RouterWithoutSecuredRouting,

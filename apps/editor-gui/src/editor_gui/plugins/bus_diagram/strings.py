@@ -1,18 +1,10 @@
-"""Bus Diagram plugin strings."""
+"""Bus diagram window texts in the same gettext domain as the service messages."""
 
-from pathlib import Path
-
-from editor_gui.strings import create_translator, modifier_key
-
-_locale_dir = Path(__file__).parent / "locales"
-_ = create_translator("bus_diagram", _locale_dir)
+from editor_gui.plugins.bus_diagram.messages import _
+from editor_gui.strings import modifier_key
 
 
 class BusDiagramStrings:
-    @property
-    def PANEL_BUS_DIAGRAM(self) -> str:
-        return _("Bus Diagram")
-
     @property
     def BUS_DIAGRAM_EMPTY(self) -> str:
         return _("No project open")

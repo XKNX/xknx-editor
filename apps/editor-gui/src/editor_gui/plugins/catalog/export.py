@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from editor_gui.plugins.catalog.strings import S
+from editor_gui.plugins.catalog.messages import S
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

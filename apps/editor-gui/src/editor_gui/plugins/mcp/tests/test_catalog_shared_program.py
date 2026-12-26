@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_gui.plugins.catalog.messages import S
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.tests._catalog_window import (
     BLACK,
     NEW,

@@ -1,8 +1,8 @@
 """Cockpit plugin: a site-wide commissioning overview docked in the main area."""
 
 from editor_gui.plugins.base import PanelDefinition, PluginAPI
+from editor_gui.plugins.cockpit.messages import S
 from editor_gui.plugins.cockpit.service import CockpitService
-from editor_gui.plugins.cockpit.strings import S
 from editor_gui.plugins.cockpit.ui import CockpitPanel
 
 

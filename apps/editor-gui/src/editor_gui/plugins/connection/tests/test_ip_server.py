@@ -29,6 +29,7 @@ from editor_gui.plugins.connection.ip_server import (
     parse_tunnel_addresses,
     suggest_tunnel_addresses,
 )
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import UsbTarget
@@ -295,12 +296,12 @@ class TestServer:
         await plugin._connect_async()
         try:
             assert not plugin.ip_server_running
-            assert plugin.ip_server_error == S.IP_SERVER_NOT_LOCAL
-            assert plugin.ip_server_refusal() == S.IP_SERVER_NOT_LOCAL
+            assert plugin.ip_server_error == M.IP_SERVER_NOT_LOCAL
+            assert plugin.ip_server_refusal() == M.IP_SERVER_NOT_LOCAL
         finally:
             await plugin._disconnect_async()
         plugin._usb_target = None
-        assert plugin.ip_server_refusal() == S.IP_SERVER_NEEDS_USB
+        assert plugin.ip_server_refusal() == M.IP_SERVER_NEEDS_USB
 
     async def test_stopped_for_the_bus_monitor(self, fake_hid: FakeHIDModule) -> None:
         plugin, _ = await _connected(fake_hid, _settings())

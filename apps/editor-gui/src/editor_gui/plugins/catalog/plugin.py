@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.catalog.export import ExportRefused, export_products
+from editor_gui.plugins.catalog.messages import S
 from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
 )
-from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import CatalogPanel
 from editor_gui.plugins.catalog.ui.alternative import AlternativeCatalogPanel
 from editor_gui.plugins.project.medium_text import medium_error_text

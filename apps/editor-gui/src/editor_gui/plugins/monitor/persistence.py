@@ -14,8 +14,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.backups.store import project_folder
+from editor_gui.plugins.monitor.messages import S
 from editor_gui.plugins.monitor.records import LogState, MonitorRecord, TelegramLog
-from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.xmlio import document, export_row, import_xml
 from editor_gui.settings import config_dir, load_settings, save_settings
 

@@ -13,6 +13,7 @@ from xknx.dpt.payload import DPTBinary
 from editor_gui.device import UnloadedDevice
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import (
     CHECK_DUPLICATE_ADDRESS,
     CHECK_DUPLICATE_GROUP_ADDRESS,
@@ -25,7 +26,6 @@ from editor_gui.plugins.health.service import (
     Severity,
     datapoint_type_size,
 )
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests.test_application_change import _setup

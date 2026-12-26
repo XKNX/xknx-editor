@@ -5,7 +5,7 @@ from __future__ import annotations
 from xknx.exceptions import IPSecureError, RequestResponseError
 
 from .busmonitor import rejection_reason
-from .strings import S
+from .messages import S
 
 
 def connect_failure_reason(error: BaseException) -> str | None:

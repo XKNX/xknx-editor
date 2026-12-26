@@ -33,13 +33,13 @@ from editor_gui.plugins.connection.discovery import (
     startup_gateway,
     startup_transport,
 )
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.service import (
     ConnectionState as ConnectionState,
 )
 from editor_gui.plugins.connection.service import (
     LinkInfo,
 )
-from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
     ObservableUSBInterfaceThreaded,
     UsbTarget,

@@ -32,7 +32,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Any, cast
 
-from editor_gui.plugins.backups.strings import S
+from editor_gui.plugins.backups.messages import S
 from xknxeditor.proj.core.whole_file import whole_file
 
 # The layout of ``backup.json``, counted up when it changes; a reader skips backups of a later

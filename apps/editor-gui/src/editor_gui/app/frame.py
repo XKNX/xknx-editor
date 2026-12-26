@@ -16,7 +16,7 @@ from editor_gui.dock_menus import render_section_menus
 from editor_gui.draw_guard import protect_drawing
 from editor_gui.local_time import iso_date_text
 from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection.strings import S as _connection_strings
+from editor_gui.plugins.connection.messages import S as _connection_strings
 from editor_gui.plugins.project.ui.program_queue import operation_status
 from editor_gui.settings import SettingsProblem, take_problems
 from editor_gui.strings import S

@@ -7,7 +7,7 @@ from editor_gui.plugins.bus_diagram.flow import (
     device_group_objects,
     project_hubs,
 )
-from editor_gui.plugins.bus_diagram.strings import S
+from editor_gui.plugins.bus_diagram.messages import S
 from editor_gui.plugins.bus_diagram.ui import BusDiagramPanel
 
 

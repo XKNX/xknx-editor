@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import UnloadedDevice, address_order
 from editor_gui.local_time import stamp_text
-from editor_gui.plugins.cockpit.strings import S
+from editor_gui.plugins.cockpit.messages import S
 from editor_gui.plugins.health.service import HealthService, Severity
 from editor_gui.plugins.project.commissioning import LOADED_PARTS
 from editor_gui.strings import get_locale

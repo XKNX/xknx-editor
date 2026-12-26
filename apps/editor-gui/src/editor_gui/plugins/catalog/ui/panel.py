@@ -15,6 +15,7 @@ from editor_gui.device_info import application_version_text
 from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.languages import product_text_languages
 from editor_gui.local_time import MISSING, date_text, parse_stamp, stamp_text
+from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.online_catalog import (
     BLOCKED_NO_MARKET,
     OnlineCatalogError,
@@ -1373,7 +1374,7 @@ class CatalogPanel:
                 add = self._pending_adds.popleft()
             if add.session != self._get_session():
                 # It is in the local catalog now, but its line is another one in this project.
-                self._tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
+                self._tell_refused(M.CATALOG_ADD_OTHER_PROJECT)
                 return
             local = (
                 self._find_local_product(add.item_id)
@@ -1383,7 +1384,7 @@ class CatalogPanel:
         finally:
             self._catalog_lock.release()
         if local is None:
-            self._tell_refused(S.CATALOG_ADD_NO_APP)
+            self._tell_refused(M.CATALOG_ADD_NO_APP)
             return
         if add.number > 1 and self._on_add_several is not None:
             self._on_add_several(local, add.segment, add.space, add.number)

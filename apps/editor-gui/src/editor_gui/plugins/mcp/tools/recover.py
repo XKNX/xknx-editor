@@ -39,7 +39,7 @@ _SLOW = 600.0
 
 def _status_code(state: str) -> str:
     """A stable code for an entry's state (the window shows it translated)."""
-    from editor_gui.plugins.recover.strings import S
+    from editor_gui.plugins.recover.messages import S
 
     return {
         S.STATE_FOUND: "found",

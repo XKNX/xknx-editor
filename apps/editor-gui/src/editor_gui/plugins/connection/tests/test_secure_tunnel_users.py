@@ -15,12 +15,12 @@ from xknx.knxip.error_code import ErrorCode
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection import session as session_module
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.service import (
     ConnectionService,
     ConnectionState,
     SecureTunnel,
 )
-from editor_gui.plugins.connection.strings import S
 
 # user 2 -> tunnel 1.1.251, 3 -> 1.1.254, 4 -> 1.1.253 (the project's mapping)
 _TUNNELS = [

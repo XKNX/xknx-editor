@@ -18,7 +18,7 @@ from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
-from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.messages import S
 
 DEFAULT_PORT = 3671
 Protocol = Literal["Auto", "Udp", "Tcp"]

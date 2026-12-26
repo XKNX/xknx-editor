@@ -19,6 +19,7 @@ from editor_gui.host import HostOptions
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.home_assistant.messages import S as M
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
 from editor_gui.plugins.home_assistant.service import (
     CREATED_BY,
@@ -502,7 +503,7 @@ def test_spaces_get_a_new_building_when_the_project_has_none(env: _Env) -> None:
     assert env.shows(S.SPACES_NEW_BUILDING)
     env.screen.click(S.BTN_ADD_TO_PROJECT)
     buildings = [name for _, kind, name in env.spaces() if kind == "Building"]
-    assert buildings == [S.DEFAULT_BUILDING]
+    assert buildings == [M.DEFAULT_BUILDING]
     assert env.project.undo()
     assert env.spaces() == []
 
@@ -664,7 +665,7 @@ def test_the_time_server_gets_the_chosen_addresses_after_apply(env: _Env) -> Non
     assert message["addresses"] == {"time": None, "date": None, "datetime": "1/1/3"}
     assert env.told == []
     env.answer(error=None)
-    assert env.told == [S.DONE_TIME_SERVER]
+    assert env.told == [M.DONE_TIME_SERVER]
 
 
 @pytest.mark.usefixtures("clock")
@@ -718,7 +719,7 @@ def test_the_keys_are_sent_after_send(env: _Env) -> None:
     (message,) = env.sent
     assert message["type"] == "set_keyring"
     env.answer(error=None)
-    assert env.told == [S.DONE_KEYS]
+    assert env.told == [M.DONE_KEYS]
     assert env.screen.dialog() is None
 
 

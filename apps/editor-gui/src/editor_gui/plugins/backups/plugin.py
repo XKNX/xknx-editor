@@ -16,6 +16,7 @@ from imgui_bundle import imgui
 from editor_gui import exit_notes, file_dialogs, running_tasks
 from editor_gui.file_names import with_ending
 from editor_gui.local_time import date_time_text
+from editor_gui.plugins.backups.messages import S as M
 from editor_gui.plugins.backups.service import BackupJob, BackupService
 from editor_gui.plugins.backups.settings import (
     EXPIRE_DAYS,
@@ -236,7 +237,7 @@ class BackupsPlugin:
 
         def look() -> None:
             reason = {
-                "missing": S.MISSING_TEXT,
+                "missing": M.MISSING_TEXT,
                 "damaged": S.DAMAGED_TEXT,
                 "damaged copy": S.COPY_DAMAGED_TEXT,
                 "other": S.NOT_OPENED_TEXT,
@@ -389,7 +390,7 @@ class BackupsPlugin:
         self._render_actions(None if self._busy else selected, actions)
 
     def _render_progress(self, job: BackupJob) -> None:
-        text = S.STEP.get(job.step, S.STEP["copy"])
+        text = M.STEP.get(job.step, M.STEP["copy"])
         if job.total:
             imgui.progress_bar(job.done / job.total, imgui.ImVec2(-1, 0), text)
         else:

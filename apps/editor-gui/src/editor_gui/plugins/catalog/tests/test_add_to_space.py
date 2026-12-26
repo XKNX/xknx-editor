@@ -11,6 +11,7 @@ from typing import Any, cast
 
 import pytest
 
+from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.project.medium_text import medium_error_text
@@ -122,7 +123,7 @@ def test_a_device_whose_product_data_breaks_the_schema_is_not_added() -> None:
     )
     product = ProductSummary("P", "H", "Switch", None, None, "M-1", None)
     plugin._add(product, cast(Any, SimpleNamespace(name="App")), 3)  # pyright: ignore[reportPrivateUsage]
-    assert refused == [S.CATALOG_ADD_NO_APP] and notices == []
+    assert refused == [M.CATALOG_ADD_NO_APP] and notices == []
 
 
 def test_a_device_goes_on_the_line_chosen() -> None:
@@ -174,7 +175,7 @@ def test_a_device_shows_its_products_name_in_the_product_language() -> None:
     plugin._add(product, cast(Any, SimpleNamespace(name="App")), None)  # pyright: ignore[reportPrivateUsage]
     assert added[0]["name"] == ""
     assert added[0]["product"].product_name == "Dimmaktor 4fach"
-    assert notices == [S.CATALOG_ADD_OK.format(name="Dimmaktor 4fach")]
+    assert notices == [M.CATALOG_ADD_OK.format(name="Dimmaktor 4fach")]
 
 
 def test_a_product_without_an_application_is_added() -> None:
@@ -200,7 +201,7 @@ def test_a_product_without_an_application_is_added() -> None:
     assert [(a["app"], a["space_id"], a["segment_id"]) for a in added] == [
         (None, 3, 12)
     ]
-    assert refused == [] and notices == [S.CATALOG_ADD_OK.format(name="Power Supply")]
+    assert refused == [] and notices == [M.CATALOG_ADD_OK.format(name="Power Supply")]
 
 
 def test_a_device_is_added_behind_the_progress_dialog() -> None:
@@ -240,7 +241,7 @@ def test_a_device_is_added_behind_the_progress_dialog() -> None:
     product = ProductSummary("P", "H", "Dimmer", None, "M-1_A-1", "M-1", None)
     plugin._on_select(product)  # pyright: ignore[reportPrivateUsage]
     # Nothing in this frame: the task waits for its worker.
-    assert events == [] and [text for text, _ in tasks] == [S.ADDING_DEVICE]
+    assert events == [] and [text for text, _ in tasks] == [M.ADDING_DEVICE]
     tasks[0][1]()
     assert events == ["load", "add"]
     (ask,) = on_main
@@ -442,7 +443,7 @@ def test_an_online_product_is_added_and_downloaded_first_when_not_local(
     panel.add_downloaded()
     panel._add_online("empty")  # pyright: ignore[reportPrivateUsage]
     panel.add_downloaded()
-    assert len(to_line) == 2 and refused == [S.CATALOG_ADD_NO_APP]
+    assert len(to_line) == 2 and refused == [M.CATALOG_ADD_NO_APP]
     # "Download to Local Catalog" only downloads.
     panel._start_download("other")  # pyright: ignore[reportPrivateUsage]
     panel.add_downloaded()

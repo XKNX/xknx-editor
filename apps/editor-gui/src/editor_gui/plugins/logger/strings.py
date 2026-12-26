@@ -1,16 +1,10 @@
-from pathlib import Path
+"""Logger window texts in the same gettext domain as the service messages."""
 
-from editor_gui.strings import BaseStrings, create_translator
-
-_locale_dir = Path(__file__).parent / "locales"
-_ = create_translator("logger", _locale_dir)
+from editor_gui.plugins.logger.messages import _
+from editor_gui.strings import BaseStrings
 
 
 class LoggerStrings(BaseStrings):
-    @property
-    def PANEL_LOGGER(self) -> str:
-        return _("Logs")
-
     @property
     def FILTER_PLACEHOLDER(self) -> str:
         return _("Filter…")
