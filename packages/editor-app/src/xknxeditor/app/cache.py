@@ -1,10 +1,11 @@
-"""The app's cache folder: parsed product data, what an export computed from it, and
-documentation fetched for the AI tools.
+"""The app's cache folder: parsed product data, what an export computed from it, documentation
+fetched for the AI tools, and the helper programs built on this computer.
 
 Everything in it is made again when needed (product data is parsed again from the catalog's
-product files, documentation downloaded again), so it can be cleared at any time; afterwards only
-the first use of each product is slower. Not for anything that has to survive, like the downloaded
-KNX master data an export needs offline (that stays in :func:`xknxeditor.app.settings.config_dir`)."""
+product files, documentation downloaded again, a helper built again), so it can be cleared at any
+time; afterwards only the first use of each product is slower. Not for anything that has to survive,
+like the downloaded KNX master data an export needs offline (that stays in
+:func:`xknxeditor.app.settings.config_dir`)."""
 
 from __future__ import annotations
 
@@ -37,6 +38,12 @@ def repeat_index_dir() -> Path:
 def docs_cache_dir() -> Path:
     """Documentation (device manuals) the AI tools fetched."""
     return cache_dir() / "docs"
+
+
+def helper_build_dir() -> Path:
+    """The helper programs that read keys from, or export through, the KNX authoring tool, built on
+    this computer when none came with the app."""
+    return cache_dir() / "helpers"
 
 
 def move_product_cache(old: Path) -> None:

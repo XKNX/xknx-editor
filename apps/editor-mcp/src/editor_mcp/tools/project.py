@@ -39,6 +39,7 @@ from editor_mcp.full_tables import outgrown_tables
 from editor_mcp.loaded_keys import removed_loaded_keys
 from editor_mcp.parts import check_part, list_part, part_of
 from xknxeditor.app import running_tasks
+from xknxeditor.app.cache import helper_build_dir
 from xknxeditor.app.device import (
     UnloadedDevice,
     com_object_display_name,
@@ -2739,6 +2740,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 sign = sign_local(
                     staged,
                     dest,
+                    build_dir=helper_build_dir(),
                     password=prepared.password or None,
                     accept_untested=accept_untested,
                 )
