@@ -194,6 +194,8 @@ class QueueItem:
     # It ran to its end, but the device did not confirm it (a master reset, or an unload by one);
     # ``message`` says so.
     unconfirmed: bool = False
+    # It could not start (no connection, writing to the bus blocked …); ``message`` says why.
+    not_started: bool = False
     # Canceled after a download or unload had begun to write the application: the device may be
     # partially loaded or unloaded; ``message`` says so. A cancel after only the individual
     # address was written is not marked.
@@ -818,6 +820,7 @@ class ProgramQueue:
         if future is None:
             # Could not start (e.g. not connected / device gone): drop it and try the next.
             self._current = None
+            item.not_started = True
             self._end(item, OperationState.FAILED)
             return
         item.future = future
@@ -922,9 +925,11 @@ def _outcome(
     ):
         # A taken over serial number starts the download again (see ProjectPlugin).
         return OperationState.CANCELED, None
-    if isinstance(error, OperationNotStarted) and item.message:
+    if isinstance(error, OperationNotStarted):
         # Connected for it, it did not start: for the reason it gave.
-        return OperationState.FAILED, None
+        item.not_started = True
+        if item.message:
+            return OperationState.FAILED, None
     if error is not None:
         message = getattr(error, "message", None)
         text = (error_text(error) if error_text is not None else None) or (
