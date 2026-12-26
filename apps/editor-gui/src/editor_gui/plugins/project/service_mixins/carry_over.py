@@ -28,11 +28,31 @@ from xknxeditor.proj.models import ComObject as ObjectRow
 from xknxeditor.proj.models import Device as DeviceRow
 
 if TYPE_CHECKING:
+    from editor_gui.plugins.project.paste import Shortfall
     from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
 
-__all__ = ["CarryOverMixin", "CopiedData", "DevicePlace", "ObjectSettings"]
+__all__ = [
+    "CarryOverMixin",
+    "CopiedData",
+    "DevicePlace",
+    "ObjectSettings",
+    "shortfall_text",
+]
 
 _ADDITIONAL_TEXTS = ("name", "description", "comment")
+
+
+def shortfall_text(shortfall: "Shortfall") -> str:
+    """What the copy of a device lacks, and why, as :data:`OnLost` is told it."""
+    if shortfall == "product_data":
+        return S.COPY_LOST_DEVICE
+    if shortfall == "current_line":
+        return S.COPY_LOST_CURRENT_LINE.format(
+            setting=S.CURRENT_LINE, tab=S.PANEL_DEVICE
+        )
+    if shortfall == "free_address":
+        return S.COPY_LOST_ADDRESS
+    return S.COPY_LOST_LINE
 
 
 @dataclass(frozen=True)
@@ -433,10 +453,12 @@ class CarryOverMixin(Declared):
         if any(any(texts.values()) for texts in missing):
             on_lost(label, S.CONFIGURE_ADDITIONAL_ADDRESSES)
 
-    def tell_on_no_line(self, source: DeviceRow, *, on_lost: "OnLost | None") -> None:
-        """Tell ``on_lost`` that the copy of ``source`` is on no line."""
+    def tell_shortfall(
+        self, source: DeviceRow, shortfall: "Shortfall", *, on_lost: "OnLost | None"
+    ) -> None:
+        """Tell ``on_lost`` that ``source`` has no copy, or its copy no line or address."""
         if on_lost is not None:
-            on_lost(self._source_label(source), S.COPY_LOST_LINE)
+            on_lost(self._source_label(source), shortfall_text(shortfall))
 
     def _source_label(self, source: DeviceRow) -> str:
         """The device a copy is made of, as :data:`OnLost` is told it."""

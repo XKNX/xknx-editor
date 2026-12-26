@@ -645,6 +645,22 @@ msgstr "Najdene naprave DALI in njihove dodelitve"
 msgid "Line and individual address"
 msgstr "Linija in fizični naslov"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linija in fizični naslov: del stavbe nima nastavitve »{setting}«, nastavite jo na zavihku »{tab}«"
+
+msgid "Individual address: the line has no free one"
+msgstr "Fizični naslov: linija nima prostega"
+
+msgid "Device without product data"
+msgstr "Naprava brez podatkov izdelka"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} in še {count} naprava"
+msgstr[1] "{names} in še {count} napravi"
+msgstr[2] "{names} in še {count} naprave"
+msgstr[3] "{names} in še {count} naprav"
+
 msgid "Not copied: {items}"
 msgstr "Ni kopirano: {items}"
 

@@ -78,7 +78,7 @@ class SpaceDetailsPanel:
             S.CONFIGURE_DESCRIPTION,
             S.SPACE_NUMBER,
             S.STATUS,
-            S.CURRENT_LINE,
+            M.CURRENT_LINE,
         )
         if not imgui.begin_table("##space_details", 2):
             return
@@ -103,7 +103,7 @@ class SpaceDetailsPanel:
             chosen = status_combo("##space_status", status)
             if chosen is not None:
                 self._on_set_status(space.id, chosen)
-        self._row(S.CURRENT_LINE)
+        self._row(M.CURRENT_LINE)
         self._current_line_field(space)
         imgui.end_table()
 

@@ -3,11 +3,11 @@ trades, functions, group addresses, middle and main groups, lines and segments, 
 options of :class:`~xknxeditor.proj.core.paste.PasteOptions` say.
 
 A copy has its source's name and texts. Devices keep their device number in a line where it is
-free and get the lowest free one otherwise; the devices of a copied building part are numbered
-from the lowest free one of its line. A coupler on the main segment of a line gets 0 when that is
-free, no other pasted device does. A device copied where there is no line (a trade, a building
-part without a Current Line) gets no individual address. Copies of devices and functions link
-what the options say (see :class:`_Links`).
+free and get the lowest free one otherwise; the devices of a copied building part go to the
+Current Line of their own room, numbered from its lowest free one. A coupler on the main segment
+of a line gets 0 when that is free, no other pasted device does. A device copied where there is
+no line (a trade, a building part without a Current Line) gets no individual address. Copies of
+devices and functions link what the options say (see :class:`_Links`).
 """
 
 from __future__ import annotations
@@ -76,8 +76,12 @@ CopyDevice = Callable[[Device, int | None, int | None, int | None], int | None]
 # Lets the plug-in data of the copy (by id) of a device hold the group addresses the copy links:
 # by the id of one the source links that of the copy.
 CopyGroups = Callable[[Device, int, Mapping[int, int]], None]
-# Told of a device whose copy is on no line, as the medium of the segment does not suit it.
-OnNoLine = Callable[[Device], None]
+# Why a device has no copy, or its copy no line or no individual address: its product data is
+# missing, the medium of the line does not suit it, the building part has no Current Line, or the
+# line has no free address.
+Shortfall = Literal["product_data", "medium", "current_line", "free_address"]
+# Told of a device whose copy falls short, once per copy.
+OnShortfall = Callable[[Device, Shortfall], None]
 # Whether the product data a copy of the device is made with is there.
 HasProductData = Callable[[Device], bool]
 # What decides where a device of the hardware program (its ref id) may go.
@@ -227,8 +231,8 @@ class Paster:
     """Makes the copies of one paste (see the module) through the project service ``core``.
     ``pid`` is the open project, ``installation`` its installation, ``style`` its group
     address style; ``copy_device`` makes a device (see :data:`CopyDevice`), ``copy_groups``
-    completes it once it is linked (see :data:`CopyGroups`), ``on_no_line`` is told of one that
-    is on no line (see :data:`OnNoLine`); ``has_product_data`` and
+    completes it once it is linked (see :data:`CopyGroups`), ``on_shortfall`` is told of one that
+    is missing or has no place on a line (see :data:`OnShortfall`); ``has_product_data`` and
     ``placement_rules`` tell beforehand what becomes of a copy, ``ip_routers`` which devices are
     KNXnet/IP routers."""
 
@@ -241,7 +245,7 @@ class Paster:
         style: GroupAddressStyle,
         copy_device: CopyDevice,
         copy_groups: CopyGroups,
-        on_no_line: OnNoLine,
+        on_shortfall: OnShortfall,
         has_product_data: HasProductData,
         placement_rules: RulesOf,
         ip_routers: Callable[[], set[int]],
@@ -254,7 +258,7 @@ class Paster:
         self._style = style
         self._copy_device = copy_device
         self._copy_groups = copy_groups
-        self._on_no_line = on_no_line
+        self._on_shortfall = on_shortfall
         self.has_product_data = has_product_data
         self.placement_rules = placement_rules
         self.ip_routers = ip_routers
@@ -561,7 +565,14 @@ class Paster:
                     if segment_id is not None
                     else None
                 )
-                new_id = self._device_copy(source, segment_id, number, space_id, links)
+                new_id = self._told_copy(
+                    source,
+                    segment_id,
+                    number,
+                    space_id,
+                    links,
+                    needs_line=target.kind != "trade",
+                )
                 if new_id is None:
                     continue
                 if target.kind == "trade" and target.element_id is not None:
@@ -873,7 +884,7 @@ class Paster:
         if new_id is None:
             return None
         if misplaced:
-            self._on_no_line(source)
+            self._on_shortfall(source, "medium")
         copy = self.row(Device, new_id)
         self._core.set_fields(
             self._pid,
@@ -897,6 +908,32 @@ class Paster:
                 targets[link.group_address_id] = ga_id
         self._copy_groups(source, new_id, targets)
         links.secure_new()
+        return new_id
+
+    def _told_copy(
+        self,
+        source: Device,
+        segment_id: int | None,
+        number: int | None,
+        space_id: int | None,
+        links: _Links,
+        *,
+        needs_line: bool = True,
+    ) -> int | None:
+        """:meth:`_device_copy`, telling when there is no copy, or it has no line or no individual
+        address (``needs_line`` False: it is not meant to have them)."""
+        new_id = self._device_copy(source, segment_id, number, space_id, links)
+        if new_id is None:
+            self._on_shortfall(source, "product_data")
+        elif needs_line and segment_id is None:
+            self._on_shortfall(source, "current_line")
+        elif (
+            needs_line
+            and number is None
+            # Else on no line because of its medium: told already.
+            and self.row(Device, new_id).segment_id is not None
+        ):
+            self._on_shortfall(source, "free_address")
         return new_id
 
     @staticmethod
@@ -927,23 +964,13 @@ class Paster:
             count,
             self._device_addresses(devices) + _function_addresses(functions),
         )
-        target_segment = (
-            self._core.current_line_segment(self._pid, parent_id)
-            if parent_id is not None
-            else None
-        )
         created: list[int] = []
         for _ in range(count):
             links.next_copy()
             for source in sources:
-                segment_id = (
-                    self._line_segment(source.default_line_id)
-                    if source.default_line_id is not None
-                    else target_segment
-                )
                 new_id = self._space_copy(source, parent_id, links)
                 created.append(new_id)
-                self._place_devices(source, new_id, segment_id, links)
+                self._place_devices(source, new_id, links)
         return created
 
     def _line_segment(self, line_id: int) -> int:
@@ -969,12 +996,12 @@ class Paster:
             self._space_copy(child, new_id, links)
         return new_id
 
-    def _place_devices(
-        self, source: Space, copy_id: int, segment_id: int | None, links: _Links
-    ) -> None:
+    def _place_devices(self, source: Space, copy_id: int, links: _Links) -> None:
         """Copies of the devices of ``source`` and the building parts below it into the
-        matching parts of its copy ``copy_id``, numbered from the lowest free number of the
-        segment's line (a coupler 0) in the order of their individual addresses."""
+        matching parts of its copy ``copy_id``, each on the Current Line of its part (as a
+        device added there: the part's own, else that of the nearest part above it), numbered
+        from the lowest free number of that line (a coupler 0) in the order of their individual
+        addresses."""
         copies: dict[int, int] = {}
 
         def match(origin: Space, copy: Space) -> None:
@@ -985,14 +1012,18 @@ class Paster:
                 match(child, child_copy)
 
         match(source, self.row(Space, copy_id))
+        # The copied parts have the Current Lines of their sources.
+        segments = {
+            origin: self._core.current_line_segment(self._pid, copy)
+            for origin, copy in copies.items()
+        }
         for device in sorted(_space_devices(source), key=device_order):
             assert device.space_id is not None
+            segment_id = segments[device.space_id]
             number = (
                 self._new_number(device, segment_id) if segment_id is not None else None
             )
-            self._device_copy(
-                device, segment_id, number, copies.get(device.space_id), links
-            )
+            self._told_copy(device, segment_id, number, copies[device.space_id], links)
 
     def _paste_functions(
         self,
@@ -1054,7 +1085,7 @@ class Paster:
         for device in sorted(
             (link.device for link in source.devices), key=device_order
         ):
-            copy = self._device_copy(device, None, None, None, links)
+            copy = self._told_copy(device, None, None, None, links, needs_line=False)
             if copy is not None:
                 self._core.add_trade_device(self._pid, new_id, copy)
         return new_id
@@ -1329,7 +1360,7 @@ class Paster:
         self, source: Segment, segment_id: int, links: _Links
     ) -> None:
         for device in sorted(source.devices, key=device_order):
-            self._device_copy(
+            self._told_copy(
                 device,
                 segment_id,
                 self._kept_number(device, segment_id),

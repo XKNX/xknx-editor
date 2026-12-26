@@ -289,6 +289,20 @@ msgstr "Bulunan DALI cihazları ve atamaları"
 msgid "Line and individual address"
 msgstr "Linye ve bireysel adres"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linye ve bireysel adres: bina bölümünde \"{setting}\" ayarlı değil, \"{tab}\" sekmesinde ayarlayın"
+
+msgid "Individual address: the line has no free one"
+msgstr "Bireysel adres: hatta boş adres yok"
+
+msgid "Device without product data"
+msgstr "Ürün verileri olmayan cihaz"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} ve {count} cihaz daha"
+msgstr[1] "{names} ve {count} cihaz daha"
+
 msgid "Not copied: {items}"
 msgstr "Kopyalanmadı: {items}"
 

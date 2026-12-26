@@ -289,6 +289,20 @@ msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 msgid "Line and individual address"
 msgstr "Linja dhe adresa individuale"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linja dhe adresa individuale: pjesa e ndërtesës nuk ka \"{setting}\", caktojeni te skeda \"{tab}\""
+
+msgid "Individual address: the line has no free one"
+msgstr "Adresa individuale: linja nuk ka asnjë të lirë"
+
+msgid "Device without product data"
+msgstr "Pajisje pa të dhëna produkti"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} dhe {count} pajisje tjetër"
+msgstr[1] "{names} dhe {count} pajisje të tjera"
+
 msgid "Not copied: {items}"
 msgstr "Nuk u kopjuan: {items}"
 

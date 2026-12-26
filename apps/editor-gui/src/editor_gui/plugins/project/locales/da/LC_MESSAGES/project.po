@@ -289,6 +289,20 @@ msgstr "Fundne DALI-enheder og deres tildelinger"
 msgid "Line and individual address"
 msgstr "Linje og individuel adresse"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linje og individuel adresse: bygningsafsnittet har ingen \"{setting}\", angiv den på fanen \"{tab}\""
+
+msgid "Individual address: the line has no free one"
+msgstr "Individuel adresse: linjen har ingen ledig"
+
+msgid "Device without product data"
+msgstr "Enhed uden produktdata"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} og {count} enhed mere"
+msgstr[1] "{names} og {count} enheder mere"
+
 msgid "Not copied: {items}"
 msgstr "Ikke kopieret: {items}"
 
