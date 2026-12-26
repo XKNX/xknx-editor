@@ -1,5 +1,6 @@
 """The branches of the project trees stay open or closed as the user left them, whatever happens to
-their names and counts, and are as before once a filter is cleared."""
+their names and counts. What a filter opened to show what it found stays open once it is cleared, but
+the devices without a place and the functions are as before."""
 
 from __future__ import annotations
 
@@ -139,54 +140,60 @@ def test_devices_on_no_line_stay_as_they_are(at: _Users, opened: bool) -> None:
     assert user.shows("Echo")
 
 
-# The branches to open or close first, and texts that find something in some of them.
-_FILTERED = [
-    ("group addresses", ("##gr1", "##gr2"), ("three", "four", "o")),
-    ("group addresses", (), ("one",)),
-    ("buildings", ("##sp5", "##trade1"), ("beta", "kitchen", "alpha")),
-    ("buildings", ("##sp2",), ("beta",)),
-    ("buildings", (), ("foxtrot", "g")),
-    ("buildings", ("##unassigned",), ("foxtrot", "beta")),
-    ("topology", ("##line_4", "##unassigned"), ("golf", "foxtrot", "a")),
-    ("topology", ("##segment_5", "##area_2"), ("foxtrot", "delta")),
-    ("topology", (), ("golf",)),
+# The branches to close first (those of Group Addresses are closed anyway), a text, what it finds,
+# and what is in a closed branch it finds nothing in.
+_FOUND = [
+    ("group addresses", (), "three", "Three", "One"),
+    ("buildings", ("##sp4", "##sp5"), "beta", "Beta", "Alpha"),
+    # In the trade, with the room of the same device closed.
+    ("buildings", ("##sp4",), "lighting", "Alpha", "Light"),
+    ("topology", ("##line_3", "##line_4"), "delta", "Delta", "Alpha"),
+    ("topology", ("##line_3", "##area_2"), "delta", "Delta", "Alpha"),
+    ("topology", ("##line_3", "##segment_5"), "foxtrot", "Foxtrot", "Alpha"),
 ]
 
 
-@pytest.mark.parametrize(("tree", "toggled", "texts"), _FILTERED)
-def test_clearing_the_filter_brings_back_the_branches(
-    at: _Users, tree: str, toggled: tuple[str, ...], texts: tuple[str, ...]
+@pytest.mark.parametrize(("tree", "closed", "text", "found", "hidden"), _FOUND)
+def test_what_the_filter_found_stays_shown_once_it_is_cleared(
+    at: _Users, tree: str, closed: tuple[str, ...], text: str, found: str, hidden: str
 ) -> None:
     user = at(tree)
-    for row in toggled:
+    for row in closed:
         user.arrow(row)
-    rows = _rows(user)
-    # One text after the other, and each on its own.
-    for text in (*texts, "", *(part for each in texts for part in (each, ""))):
-        user.filter(tree, text)
-        if text:
-            word = text if len(text) == 1 else text.capitalize()
-            assert len(word) == 1 or user.shows(word)
-        else:
-            assert _rows(user) == rows
-    # They open and close as ever.
+    assert not user.shows(found) and not user.shows(hidden)
+    user.filter(tree, text)
+    assert user.shows(found) and not user.shows(hidden)
+    user.filter(tree, "")
+    assert user.shows(found) and not user.shows(hidden)
+
+
+# Texts that find something in the branch: also all of it, when its count stays the same.
+_AS_BEFORE = [
+    ("buildings", "##unassigned", ("foxtrot", "delta")),
+    ("buildings", "##fn1", ("one",)),
+    ("topology", "##unassigned", ("golf",)),
+]
+
+
+@pytest.mark.parametrize("toggled", [True, False])
+@pytest.mark.parametrize(("tree", "branch", "texts"), _AS_BEFORE)
+def test_devices_without_a_place_and_functions_are_as_before_the_filter(
+    at: _Users, tree: str, branch: str, texts: tuple[str, ...], toggled: bool
+) -> None:
+    user = at(tree)
     if toggled:
-        user.arrow(toggled[-1])
-        assert _rows(user) != rows
-        user.arrow(toggled[-1])
-        assert _rows(user) == rows
-
-
-def test_what_is_shown_while_filtering_stays_shown(at: _Users) -> None:
-    """A room asked for from elsewhere, which the filter shows too."""
-    user = at("buildings")
-    user.arrow("##sp2")
-    assert not user.shows("Kitchen")
-    user.filter("buildings", "Kitchen")
-    user.project.request_building_element("space", 4)
-    user.frames(3)
-    user.filter("buildings", "")
-    assert user.shows("Kitchen") and user.shows("Hall")
+        user.arrow(branch)
+    rows = _rows(user)
+    for text in texts:
+        user.filter(tree, text)
+        assert user.shows(text.capitalize())
+    user.filter(tree, "")
+    assert _rows(user) == rows
+    # The branch opens and closes as ever.
+    user.arrow(branch)
+    assert _rows(user) != rows
+    user.arrow(branch)
+    assert _rows(user) == rows
 
 
 @pytest.mark.parametrize(
@@ -230,10 +237,14 @@ def test_the_groups_to_link_a_function_with_stay_open(at: _Users) -> None:
         user.project.rename_group_range(ident, "Another Name")
         assert _rows(user) == rows
     panel = user.panel("buildings")
+    assert not user.shows("Four")
     panel._link_filter = "four"
-    assert _rows(user) != rows
+    user.frames(3)
+    assert user.shows("Four") and not user.shows("Two")
     panel._link_filter = ""
-    assert _rows(user) == rows
+    # What was found stays shown, the others are as before.
+    assert set(_rows(user)) > set(rows)
+    assert user.shows("Four") and user.shows("Two") and not user.shows("Three")
 
 
 def test_the_devices_to_pick_objects_from_stay_closed(

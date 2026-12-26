@@ -93,7 +93,6 @@ from editor_gui.widgets.project_session import (
     one_session,
 )
 from editor_gui.widgets.tree import (
-    ForcedOpen,
     begin_tree_area,
     context_menu,
     keyboard_moved_here,
@@ -437,7 +436,6 @@ class GroupAddressesPanel:
         # groups above (``_open_ranges``, for one frame) and scrolling to the first.
         self._added: list[tuple[str, int]] = []
         self._open_ranges: frozenset[int] = frozenset()
-        self._forced_open = ForcedOpen()
         self._scroll_to: tuple[str, int] | None = None
         # The name and comment of the selected group address, and which one that is.
         self._selected_ga_named: int | None = None
@@ -821,19 +819,15 @@ class GroupAddressesPanel:
         number = getattr(node, "address", "")
         shown = f"{number}  {base}" if number else base
         label = node_label(shown, f"gr{node.id}")
-        # Force-open the folders on the path to a GA we were asked to reveal, to what was added,
-        # and to the addresses without a link: these stay open, those of the text filter do not.
-        revealed = (
-            self._only_without_link
-            or node.id in self._open_ranges
-            or (
-                self._reveal_ga_id is not None
-                and self._range_contains_ga(node, self._reveal_ga_id)
-            )
-        )
-        self._forced_open.next_node(
-            label, found=bool(self._filter_text.strip()), revealed=revealed
-        )
+        if self._filtering:
+            imgui.set_next_item_open(True, imgui.Cond_.always)
+        elif node.id in self._open_ranges or (
+            self._reveal_ga_id is not None
+            and self._range_contains_ga(node, self._reveal_ga_id)
+        ):
+            # Force-open the folders on the path to a GA we were asked to reveal, and to what
+            # was added.
+            imgui.set_next_item_open(True, imgui.Cond_.always)
         # Collapsed by default; a filter still force-opens matching ranges (above). A click selects
         # the range, the arrow and a double click open it.
         flags = (
