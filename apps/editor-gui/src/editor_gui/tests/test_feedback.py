@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 import yaml
 
-from editor_gui import __version__, feedback, host, self_update, web
+from editor_gui import __version__, feedback, self_update
 from editor_gui.main import KnxGuiApp
 from editor_gui.tests.app_patch import patch_app_global
 
@@ -40,12 +40,11 @@ def _query(url: str) -> dict[str, str]:
 @pytest.fixture
 def clean(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
     """No container, no Home Assistant, a frozen build, no special environment."""
-    monkeypatch.setattr(host, "home_assistant", lambda: False)
+    monkeypatch.setattr(feedback, "context", feedback.ReportContext())
     monkeypatch.setattr(feedback, "_in_container", lambda: False)
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     for name in ("APPIMAGE", "XKNX_SOFTWARE_GL", "XKNX_KEYEXTRACT_DIR"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setattr(web, "active_hub", None)
     return monkeypatch
 
 
@@ -113,7 +112,7 @@ def test_hosted_and_source_installations(clean: pytest.MonkeyPatch) -> None:
     assert feedback.installation() == feedback.FROM_SOURCE
     clean.setattr(feedback, "_in_container", lambda: True)
     assert feedback.installation() == feedback.DOCKER
-    clean.setattr(host, "home_assistant", lambda: True)
+    clean.setattr(feedback, "context", feedback.ReportContext(home_assistant=True))
     assert feedback.installation() == feedback.HOME_ASSISTANT
 
 
@@ -171,11 +170,23 @@ def test_environment(clean: pytest.MonkeyPatch) -> None:
     assert lines[4].startswith("xknx: ") and lines[4] != "xknx: unknown"
     assert len(lines) == 5
 
-    clean.setattr(web, "active_hub", object())
+    clean.setattr(feedback, "context", feedback.ReportContext(browser=True))
     clean.setenv("XKNX_SOFTWARE_GL", "1")
     lines = feedback.environment().splitlines()
     assert lines[1] == f"Used through: {feedback.USED_IN_BROWSER}"
     assert lines[-1] == "Software OpenGL: yes"
+
+
+def test_home_assistant_in_a_browser(clean: pytest.MonkeyPatch) -> None:
+    clean.setattr(
+        feedback, "context", feedback.ReportContext(browser=True, home_assistant=True)
+    )
+    clean.setattr(feedback, "_in_container", lambda: True)
+    environment = _query(feedback.bug_report_url())["environment"]
+    assert environment.splitlines()[:2] == [
+        "Installation: Home Assistant",
+        "Used through: The browser (web interface)",
+    ]
 
 
 def test_bug_report_url_fills_the_forms_text_fields(clean: pytest.MonkeyPatch) -> None:

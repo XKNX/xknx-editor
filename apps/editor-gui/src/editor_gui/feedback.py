@@ -12,10 +12,11 @@ import os
 import platform
 import sys
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlencode
 
-from editor_gui import __version__, host, self_update, strings, web
+from editor_gui import __version__, self_update, strings
 
 REPO_URL = "https://github.com/XKNX/xknx-editor"
 ISSUES_URL = f"{REPO_URL}/issues"
@@ -42,6 +43,17 @@ USED_IN_WINDOW = "The editor's window"
 USED_IN_BROWSER = "The browser (web interface)"
 
 
+@dataclass(frozen=True)
+class ReportContext:
+    """How the app was started, common to GUI and MCP reports."""
+
+    browser: bool = False
+    home_assistant: bool = False
+
+
+context = ReportContext()
+
+
 def _in_container() -> bool:
     # Docker writes /.dockerenv; the editor's image also sets XKNX_KEYEXTRACT_DIR.
     return Path("/.dockerenv").exists() or "XKNX_KEYEXTRACT_DIR" in os.environ
@@ -54,7 +66,7 @@ def _software_gl() -> bool:
 
 def installation() -> str:
     """How the editor runs, as the bug report form's installation option names it."""
-    if host.home_assistant():
+    if context.home_assistant:
         return HOME_ASSISTANT
     if _in_container():
         return DOCKER
@@ -102,7 +114,7 @@ def environment() -> str:
         xknx = "unknown"
     lines = [
         f"Installation: {installation()}",
-        f"Used through: {USED_IN_BROWSER if web.active_hub is not None else USED_IN_WINDOW}",
+        f"Used through: {USED_IN_BROWSER if context.browser else USED_IN_WINDOW}",
         f"Interface language: {strings.get_locale()}",
         f"Python: {platform.python_version()}",
         f"xknx: {xknx}",
