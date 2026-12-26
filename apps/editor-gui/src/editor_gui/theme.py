@@ -3,6 +3,7 @@ window to customize both."""
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -682,6 +683,11 @@ def _color_field(index: int, color: imgui.ImVec4, flags: int) -> imgui.ImVec4 | 
     return changed_color
 
 
+# A value typed into a slider (Ctrl+click) is kept within its range like a dragged one ("nan" is
+# still let through): imgui ends the app at an opacity above 1.
+_TYPED_IN_RANGE = imgui.SliderFlags_.always_clamp
+
+
 def _slider(owner: object, setting: _Setting, column: float) -> bool:
     """The slider of ``setting`` on ``owner``; whether it changed."""
     _label(setting.label(), column)
@@ -694,15 +700,23 @@ def _slider(owner: object, setting: _Setting, column: float) -> bool:
             setting.minimum,
             setting.maximum,
             setting.format,
+            _TYPED_IN_RANGE,
         )
+        changed = changed and all(map(math.isfinite, pair))
         if changed:
             setattr(owner, setting.attribute, imgui.ImVec2(pair[0], pair[1]))
         return changed
     # A negative adjustment keeps the theme's value: the slider says so until it is moved.
     text = S.THEME_DEFAULT.replace("%", "%%") if value < 0 else setting.format
     changed, number = imgui.slider_float(
-        widget_id, float(value), setting.minimum, setting.maximum, text
+        widget_id,
+        float(value),
+        setting.minimum,
+        setting.maximum,
+        text,
+        _TYPED_IN_RANGE,
     )
+    changed = changed and math.isfinite(number)
     if changed:
         setattr(owner, setting.attribute, number)
     return changed

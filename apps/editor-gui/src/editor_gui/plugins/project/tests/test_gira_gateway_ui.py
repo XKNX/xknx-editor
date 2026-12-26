@@ -149,7 +149,7 @@ async def test_live_command_uses_selected_address_and_level(
     monkeypatch.setattr(
         imgui,
         "slider_int",
-        lambda label, value, low, high: (label in settings, settings.get(label, value)),
+        lambda label, value, *_: (label in settings, settings.get(label, value)),
     )
     command = AsyncMock(return_value=None)
     monkeypatch.setattr(ui.GiraGateway, method, command)

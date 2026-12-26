@@ -148,6 +148,11 @@ msgstr "Gendanner sikkerhedskopien…"
 msgid "Project restored to its state of {created}"
 msgstr "Projektet er gendannet til dets tilstand fra {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} enhed indeholder noget andet end denne tilstand og skal programmeres."
+msgstr[1] "{count} enheder indeholder noget andet end denne tilstand og skal programmeres."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Sikkerhedskopien kunne ikke gendannes: {error}"
 
@@ -195,6 +200,9 @@ msgstr "Projektet {name} kunne ikke åbnes. Dets lokale kopi er beskadiget."
 
 msgid "The project file {name} no longer exists."
 msgstr "Projektfilen {name} findes ikke længere."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Der er ikke adgang til projektfilen {name}. Drevet eller serveren er muligvis ikke tilgængelig, eller du har måske ikke adgangsrettigheder til mappen."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projektet {name} kunne ikke åbnes. Årsagen står i loggen."
@@ -276,3 +284,12 @@ msgstr "Det vides ikke, hvilken projektfil denne sikkerhedskopi blev oprettet fr
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Denne sikkerhedskopi blev oprettet fra en anden projektfil:\n{backup_path}\n\nDen åbne projektfil er:\n{open_path}\n\nDet er i orden, hvis projektet er blevet omdøbt eller flyttet, eller hvis sikkerhedskopien blev oprettet på en anden computer. Men hvis du arbejder med begge filer, indeholder {open} derefter projektet fra {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Enheder med en KNX Secure-nøgle, som denne sikkerhedskopi ikke har:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Uden sin nøgle kan en enhed først bruges igen efter en manuel nulstilling.\n\nProjektet, som det er nu, med nøglerne, bevares som en sikkerhedskopi, der aldrig slettes automatisk. Gendan den sikkerhedskopi for at få nøglerne tilbage."
+
+msgid "Restore Anyway"
+msgstr "Gendan alligevel"

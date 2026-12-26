@@ -168,7 +168,7 @@ class Declared:
         _mcp: McpServerPlugin
         _mcp_config: McpSettings
         _mcp_error: str | None
-        _menu_widths: dict[str, float]
+        _menu_widths: dict[tuple[str, float], float]
         _mirror_notice: str | None
         _monitor_plugin: MonitorPlugin
         _myknx_2fa_prompt: bool

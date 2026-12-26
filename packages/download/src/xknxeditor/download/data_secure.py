@@ -110,6 +110,10 @@ class KeysNotAccepted(SecureProgrammingError):
     """The device answered none of the keys known for it."""
 
 
+class KeyRequired(SecureProgrammingError):
+    """The device only takes secured management, and no key is known for it."""
+
+
 class BackboneKeyNotWritten(SecureProgrammingError):
     """The installation's backbone key would go to a device in the clear."""
 

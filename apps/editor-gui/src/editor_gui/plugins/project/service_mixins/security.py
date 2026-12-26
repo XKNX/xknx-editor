@@ -150,6 +150,17 @@ def _all_outgrown(
             yield OutgrownTables(device, size[0], limits[0], size[1], limits[1])
 
 
+def _any_grown(
+    before: Mapping[int, tuple[int, int]], after: Mapping[int, tuple[int, int]]
+) -> bool:
+    """Whether a security table is larger by the sizes ``after`` a step than ``before`` it."""
+    return any(
+        size[n] > before.get(node_id, (0, 0))[n]
+        for node_id, size in after.items()
+        for n in (0, 1)
+    )
+
+
 def _outgrown(
     devices: Mapping[int, Device],
     before: Mapping[int, tuple[int, int]],
@@ -581,6 +592,9 @@ class SecurityMixin(Declared):
                 except (KeyError, ValueError):
                     return None
                 after = self._svc.security_table_sizes(self._pid)
+            # Reading the devices builds them again after an edit: only for a table that grows.
+            if not _any_grown(before, after):
+                return None
             devices = {device.node_id: device for device in self.devices}
             device = _outgrown(devices, before, after)
         if device is None:

@@ -3,7 +3,7 @@ from typing import NamedTuple
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import feedback, host
+from editor_gui import feedback, host, zoom
 from editor_gui.app._declared import Declared
 from editor_gui.app.language import product_language_items
 from editor_gui.app.menus import _view_menu_windows  # pyright: ignore[reportPrivateUsage]
@@ -113,6 +113,14 @@ class PaletteMixin(Declared):
             (self._can_undo(), edit, S.MENU_UNDO, SHORTCUT.UNDO, self._undo),
             (self._can_redo(), edit, S.MENU_REDO, SHORTCUT.REDO, self._redo),
             (True, view, S.MENU_RESTORE_LAYOUT, "", self._restore_default_layout),
+            *(
+                (zoom.can_step(way), view, label, keys, lambda way=way: zoom.step(way))
+                for way, label, keys in (
+                    (1, S.MENU_ZOOM_IN, SHORTCUT.ZOOM_IN),
+                    (-1, S.MENU_ZOOM_OUT, SHORTCUT.ZOOM_OUT),
+                    (0, S.MENU_ZOOM_RESET, SHORTCUT.ZOOM_RESET),
+                )
+            ),
             (
                 True,
                 view,

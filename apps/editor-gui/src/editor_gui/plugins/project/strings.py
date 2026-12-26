@@ -2065,10 +2065,6 @@ class ProjectStrings:
     def TOOLS_SELECTED_COUNT(self) -> str:
         return _("{sel} of {total} selected")
 
-    @property
-    def TOOLS_SHIFT_INVALID(self) -> str:
-        return _("(out of range)")
-
     def TOOLS_SHIFT_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} address will change",
@@ -5067,6 +5063,15 @@ class ProjectStrings:
         return _.plural(
             "{count} entry left out, as its address is not valid: {addresses}",
             "{count} entries left out, as their addresses are not valid: {addresses}",
+            count,
+        )
+
+    def GA_IMPORT_SWALLOWED(self, count: int) -> str:
+        return _.plural(
+            "{count} entry left out, as a quotation mark in the file is missing "
+            "or in the wrong place: {addresses}",
+            "{count} entries left out, as a quotation mark in the file is missing "
+            "or in the wrong place: {addresses}",
             count,
         )
 

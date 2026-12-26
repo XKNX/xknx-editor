@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from editor_gui.strings import S
+from editor_gui.messages import S
 from xknxeditor.proj.core import import_notes
 from xknxeditor.proj.core.import_notes import ImportLoss
 

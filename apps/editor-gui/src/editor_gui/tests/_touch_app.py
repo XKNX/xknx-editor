@@ -14,7 +14,7 @@ import zipfile
 from collections.abc import Callable, Generator
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from editor_gui.main import KnxGuiApp
@@ -127,6 +127,9 @@ class Phone:
         self._clock = clock
         self._fingers = fingers
         self.hub = hub
+        from editor_gui.web.server import _Client
+
+        self._page: Any = _Client(cast("Any", None))  # nothing is sent to it
         self.rects: dict[str, tuple[float, float, float, float]] = {}
         self.drawing: dict[str, tuple[float, float, float, float]] = {}
         self.sent: set[str] = set()
@@ -145,7 +148,9 @@ class Phone:
 
     def send(self, **event: Any) -> None:
         self.sent.add(event["t"])
-        self.hub._receive(self.hub._controller, json.dumps([event]))  # type: ignore[arg-type]  # pyright: ignore
+        hub: Any = self.hub
+        hub._controller = self._page  # connected, again after a lost connection
+        hub._receive(self._page, json.dumps([event]))
 
     def finger(self, phase: str, x: float, y: float) -> None:
         self.send(t="touch", p=phase, x=x, y=y, ms=self._clock[0] * 1000)
@@ -153,7 +158,7 @@ class Phone:
     def lose_connection(self) -> None:
         """The page is gone, without a word about the finger on it."""
         hub: Any = self.hub
-        hub._loop.call_soon_threadsafe(hub._on_disconnect, None)
+        hub._loop.call_soon_threadsafe(hub._on_disconnect, self._page)
 
     def show_on(self, width: float, height: float) -> Steps:
         """The browser's window gets this size."""

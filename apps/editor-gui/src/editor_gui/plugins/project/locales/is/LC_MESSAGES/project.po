@@ -3711,6 +3711,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} færslu sleppt því vistfang hennar er ekki gilt: {addresses}"
 msgstr[1] "{count} færslum sleppt því vistföng þeirra eru ekki gild: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} færslu sleppt því gæsalöpp vantar í skrána eða hún er á röngum stað: {addresses}"
+msgstr[1] "{count} færslum sleppt því gæsalöpp vantar í skrána eða hún er á röngum stað: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Oftar en einu sinni í skránni (síðari færslur skrifa yfir fyrri): {addresses}"
 
@@ -6337,6 +6342,9 @@ msgstr "Annað tæki notar nú þegar vistfangið {address}. Gefðu öðru þeir
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Tækið svaraði engum af þekktu lyklunum. Athugaðu hvort þetta sé rétta tækið og hvort tækjaskírteini þess í verkefninu eða hlaðna lyklakippan tilheyri því."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Tækið svarar aðeins með KNX Secure og enginn lykill er þekktur fyrir það. Hladdu lyklakippunni sem inniheldur lykil þess og byrjaðu aðgerðina aftur."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Lykill varða IP-grunnnetsins er aðeins settur í varið tæki. Bættu tækjaskírteini þessa tækis við verkefnið og forritaðu það síðan að fullu."

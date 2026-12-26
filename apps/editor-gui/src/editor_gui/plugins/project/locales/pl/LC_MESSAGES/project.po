@@ -3746,6 +3746,12 @@ msgstr[0] "Pominięto {count} wpis, ponieważ jego adres nie jest prawidłowy: {
 msgstr[1] "Pominięto {count} wpisy, ponieważ ich adresy nie są prawidłowe: {addresses}"
 msgstr[2] "Pominięto {count} wpisów, ponieważ ich adresy nie są prawidłowe: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "Pominięto {count} wpis, ponieważ w pliku brakuje cudzysłowu lub jest on w niewłaściwym miejscu: {addresses}"
+msgstr[1] "Pominięto {count} wpisy, ponieważ w pliku brakuje cudzysłowu lub jest on w niewłaściwym miejscu: {addresses}"
+msgstr[2] "Pominięto {count} wpisów, ponieważ w pliku brakuje cudzysłowu lub jest on w niewłaściwym miejscu: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Więcej niż raz w pliku (późniejsze wpisy nadpisują wcześniejsze): {addresses}"
 
@@ -6386,6 +6392,9 @@ msgstr "Adresu {address} używa już inne urządzenie. Nadaj jednemu z nich inny
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Urządzenie nie odpowiedziało na żaden ze znanych kluczy. Sprawdź, czy to właściwe urządzenie oraz czy jego certyfikat urządzenia w projekcie lub załadowany plik kluczy do niego należy."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Urządzenie odpowiada tylko przez KNX Secure, a nie jest znany żaden klucz do niego. Załaduj plik kluczy zawierający jego klucz, a następnie uruchom operację ponownie."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Klucz zabezpieczonej sieci szkieletowej IP otrzymuje tylko zabezpieczone urządzenie. Dodaj certyfikat tego urządzenia do projektu, a następnie zaprogramuj je w całości."

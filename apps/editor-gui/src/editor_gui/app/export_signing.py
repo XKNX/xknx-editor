@@ -21,6 +21,7 @@ from editor_gui.widgets.dialog import (
     closed_by_error,
     dialog_buttons,
     end_dialog,
+    keep_dialog_open,
     outlined_tabs,
     tab_page,
 )
@@ -48,17 +49,6 @@ __all__ = [
     "resolve_oauth_credentials",
     "save_myknx_oauth_credentials",
 ]
-
-
-def _keep_popup_open(title: str) -> bool:
-    """Open the dialog ``title``, and again when another one has closed it: for a question that
-    has to be answered. ``False`` while another popup is open, which this one would close."""
-    if imgui.is_popup_open(title):
-        return True
-    if imgui.is_popup_open("", imgui.PopupFlags_.any_popup):
-        return False
-    imgui.open_popup(title)
-    return True
 
 
 def _myknx_product_name(product: dict[str, object], pid: str) -> str:
@@ -275,7 +265,7 @@ class ExportSigningMixin(Declared):
             # Another project is open than the one to export.
             self._refuse_export(pending[0])
             self._export_pending = pending = None
-        if pending is not None and not _keep_popup_open(S.MYKNX_SIGN_TITLE):
+        if pending is not None and not keep_dialog_open(S.MYKNX_SIGN_TITLE):
             return
         if self._myknx_prompt_requested:
             self._myknx_prompt_requested = False
@@ -662,7 +652,7 @@ class ExportSigningMixin(Declared):
             # Another project is open than the one to export.
             self._refuse_export(pending[0])
             self._signing_warning_pending = pending = None
-        if pending is not None and not _keep_popup_open(S.SIGNING_WARNING_TITLE):
+        if pending is not None and not keep_dialog_open(S.SIGNING_WARNING_TITLE):
             return
         if not begin_dialog(S.SIGNING_WARNING_TITLE, width=520.0):
             return

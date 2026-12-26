@@ -20,7 +20,11 @@ from xknxeditor.download.communication_path import (
     CommunicationPathError,
     SecureSystemBroadcastBlocked,
 )
-from xknxeditor.download.data_secure import BackboneKeyNotWritten, KeysNotAccepted
+from xknxeditor.download.data_secure import (
+    BackboneKeyNotWritten,
+    KeyRequired,
+    KeysNotAccepted,
+)
 from xknxeditor.download.errors import (
     AddressNotAnswering,
     AddressNotTaken,
@@ -182,6 +186,8 @@ def _device_error_text(error: BaseException) -> str | None:
         return S.RESTART_NOT_TAKEN.format(address=error.address)
     if isinstance(error, KeysNotAccepted):
         return S.KEYS_NOT_ACCEPTED
+    if isinstance(error, KeyRequired):
+        return S.KEY_REQUIRED
     if isinstance(error, BackboneKeyNotWritten):
         return S.BACKBONE_KEY_NOT_WRITTEN
     if isinstance(error, ToolKeyNotTaken):

@@ -519,11 +519,21 @@ class HomeAssistantPlugin:
             imgui.ImVec2(0, px(340.0)),
         ):
             imgui.table_setup_column("##chosen", imgui.TableColumnFlags_.width_fixed)
-            imgui.table_setup_column(S.ENTITIES_COLUMN_FUNCTION)
-            imgui.table_setup_column(S.AREAS_COLUMN_KIND)
-            imgui.table_setup_column(S.ENTITIES_COLUMN_ADDRESSES)
-            imgui.table_setup_column(S.AREAS_AREA)
-            imgui.table_setup_column(S.AREAS_COLUMN_STATE)
+            imgui.table_setup_column(
+                S.ENTITIES_COLUMN_FUNCTION, imgui.TableColumnFlags_.width_stretch, 1.7
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_KIND, imgui.TableColumnFlags_.width_stretch, 0.6
+            )
+            imgui.table_setup_column(
+                S.ENTITIES_COLUMN_ADDRESSES, imgui.TableColumnFlags_.width_stretch, 1.0
+            )
+            imgui.table_setup_column(
+                S.AREAS_AREA, imgui.TableColumnFlags_.width_stretch, 0.9
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_STATE, imgui.TableColumnFlags_.width_stretch, 2.2
+            )
             data_table_headers()
             for row in rows:
                 candidate = row.candidate
@@ -536,11 +546,11 @@ class HomeAssistantPlugin:
                 if changed:
                     self._entities_choice[candidate.key, row.unclear] = chosen
                 imgui.table_next_column()
-                imgui.text(candidate.path)
+                imgui.text_wrapped(candidate.path)
                 imgui.table_next_column()
                 imgui.text(candidate.platform)
                 imgui.table_next_column()
-                imgui.text(", ".join(candidate.group_addresses))
+                imgui.text_wrapped(", ".join(candidate.group_addresses))
                 imgui.table_next_column()
                 if row.area_id is not None:
                     imgui.text(area_names.get(row.area_id, row.area_id))
@@ -623,9 +633,15 @@ class HomeAssistantPlugin:
             imgui.ImVec2(0, px(320.0)),
         ):
             imgui.table_setup_column("##chosen", imgui.TableColumnFlags_.width_fixed)
-            imgui.table_setup_column(S.AREAS_COLUMN_SPACE)
-            imgui.table_setup_column(S.AREAS_COLUMN_KIND)
-            imgui.table_setup_column(S.AREAS_COLUMN_STATE)
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_SPACE, imgui.TableColumnFlags_.width_stretch, 1.0
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_KIND, imgui.TableColumnFlags_.width_stretch, 0.45
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_STATE, imgui.TableColumnFlags_.width_stretch, 1.95
+            )
             data_table_headers()
             for row in rows:
                 planned = row.planned

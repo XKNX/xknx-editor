@@ -148,6 +148,11 @@ msgstr "Sicherung wird wiederhergestellt…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekt auf seinen Stand vom {created} zurückgesetzt"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} Gerät enthält etwas anderes als dieser Stand und muss programmiert werden."
+msgstr[1] "{count} Geräte enthalten etwas anderes als dieser Stand und müssen programmiert werden."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Die Sicherung konnte nicht wiederhergestellt werden: {error}"
 
@@ -195,6 +200,9 @@ msgstr "Das Projekt {name} konnte nicht geöffnet werden. Die lokale Kopie davon
 
 msgid "The project file {name} no longer exists."
 msgstr "Die Projektdatei {name} existiert nicht mehr."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Auf die Projektdatei {name} kann nicht zugegriffen werden. Möglicherweise ist das Laufwerk oder der Server nicht verfügbar, oder Ihnen fehlt die Berechtigung für den Ordner."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Das Projekt {name} konnte nicht geöffnet werden. Der Grund steht im Log."
@@ -276,3 +284,12 @@ msgstr "Es ist nicht bekannt, aus welcher Projektdatei diese Sicherung erstellt 
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Diese Sicherung wurde aus einer anderen Projektdatei erstellt:\n{backup_path}\n\nDie geöffnete Projektdatei ist:\n{open_path}\n\nDas ist in Ordnung, wenn das Projekt umbenannt oder verschoben wurde oder wenn die Sicherung auf einem anderen Computer erstellt wurde. Wenn Sie aber mit beiden Dateien arbeiten, enthält {open} danach das Projekt aus {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Geräte mit einem KNX-Secure-Schlüssel, der in dieser Sicherung fehlt:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Ohne seinen Schlüssel lässt sich ein Gerät erst nach einem Zurücksetzen von Hand wieder verwenden.\n\nDas Projekt, wie es jetzt ist, bleibt mit den Schlüsseln als Sicherung erhalten, die nie automatisch gelöscht wird. Um die Schlüssel zurückzubekommen, stellen Sie die Sicherung des jetzigen Stands wieder her."
+
+msgid "Restore Anyway"
+msgstr "Trotzdem wiederherstellen"

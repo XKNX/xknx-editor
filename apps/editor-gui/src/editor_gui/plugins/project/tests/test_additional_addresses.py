@@ -445,7 +445,9 @@ def test_a_refused_shift_tells_its_reason_once(
     _press(monkeypatch, S.TOOLS_SHIFT_RUN)
     _frame(panel, panel._render_shift_ia_tab)
     assert told == [M.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)]
-    # Beside the message, the panel only counts the error.
+    # Beside the message, the panel counts the error and names the address.
     done, error = M.TOOLS_SHIFT_DONE(0), S.TOOLS_ERRORS(1)
-    assert panel._status == f"{done.format(count=0)}  {error.format(count=1)}"
+    assert panel._status == (
+        f"{done.format(count=0)}  {error.format(count=1)}\n{taken}: {M.OPERATION_FAILED}"
+    )
     assert proj.history() == history

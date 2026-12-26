@@ -626,7 +626,7 @@ class WiringMixin(Declared):
         self._status_full = False
         self._status_reserved = 0.0
         # Width each menu takes in the menu bar, by its label (see gui_menu).
-        self._menu_widths: dict[str, float] = {}
+        self._menu_widths: dict[tuple[str, float], float] = {}
         # After a layout switch: the order the tabs are moved into (window ids), from the frame
         # the new layout is built until a later one.
         self._tab_order: list[str] = []

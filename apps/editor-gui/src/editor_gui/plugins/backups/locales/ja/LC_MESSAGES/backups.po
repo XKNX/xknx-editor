@@ -148,6 +148,10 @@ msgstr "バックアップを復元しています…"
 msgid "Project restored to its state of {created}"
 msgstr "プロジェクトを {created} の状態に復元しました"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} 台のデバイスの内容がこの状態と異なるため、ダウンロードが必要です。"
+
 msgid "The backup could not be restored: {error}"
 msgstr "バックアップを復元できませんでした：{error}"
 
@@ -195,6 +199,9 @@ msgstr "プロジェクト {name} を開けませんでした。プロジェク�
 
 msgid "The project file {name} no longer exists."
 msgstr "プロジェクトファイル {name} はもう存在しません。"
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "プロジェクトファイル {name} にアクセスできません。ドライブまたはサーバーが利用できないか、フォルダーへのアクセス権がない可能性があります。"
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "プロジェクト {name} を開けませんでした。理由はログに記録されています。"
@@ -276,3 +283,12 @@ msgstr "このバックアップがどのプロジェクトファイルから作
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "このバックアップは別のプロジェクトファイルから作成されました：\n{backup_path}\n\n開いているプロジェクトファイル：\n{open_path}\n\nプロジェクトの名前を変更した場合や移動した場合、または別のコンピューターでバックアップを作成した場合は問題ありません。ただし、両方のファイルで作業している場合、復元後の {open} の内容は {backup} のプロジェクトになります。"
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "このバックアップに KNX Secure キーが含まれていないデバイス:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "キーがないと、デバイスは手動でリセットするまで再び使用できません。\n\nキーを含む現在の状態のプロジェクトは、自動的に削除されないバックアップとして保管されます。キーを取り戻すには、そのバックアップを復元してください。"
+
+msgid "Restore Anyway"
+msgstr "それでも復元"

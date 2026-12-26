@@ -298,3 +298,117 @@ def test_the_description_and_security_of_a_group_are_kept(tmp_path: Path) -> Non
             } == {("Main", "About main", "Off"), ("Middle", "About middle", None)}
     finally:
         engine.dispose()
+
+
+def _export_rows(tmp_path: Path, name: str, rows: list[tuple[str, str, str]]) -> Path:
+    """A CSV in the layout of the editor's own export from (address, name, security). Its columns:
+    main, middle and address name, address, central, unfiltered, description, datapoint type and
+    security."""
+    lines: list[str] = []
+    for text, label, security in rows:
+        level = 2 if "-" not in text else 0 if text.split("/")[1] == "-" else 1
+        names = ["", "", ""]
+        names[level] = label
+        cells = [*names, text, "", "", "", "", security]
+        lines.append("\t".join(f'"{cell}"' for cell in cells) + "\n")
+    path = tmp_path / name
+    path.write_text("".join(lines), encoding="utf-8")
+    return path
+
+
+# What an open project has already, also in the group a middle group above 7 runs over into.
+_EXISTING = {
+    THREE: [
+        ("0/-/-", "Central", "Auto"),
+        ("1/-/-", "Light", "Auto"),
+        ("2/-/-", "Heating", "Auto"),
+        ("2/0/-", "Valves", "Auto"),
+        ("2/0/1", "Valve", "Auto"),
+    ],
+    TWO: [("1/-", "Light", "Auto"), ("1/1", "Lamp", "Auto")],
+}
+_POSSIBLE = {
+    THREE: [
+        ("0/-/-", "Central 2", "Auto"),
+        ("1/7/-", "Garden", "On"),
+        ("1/7/1", "Terrace", "Auto"),
+        ("31/-/-", "Last", "Auto"),
+    ],
+    TWO: [("0/-", "First", "Auto"), ("31/-", "Last", "On"), ("1/2", "New", "Auto")],
+}
+
+
+@pytest.mark.parametrize("security", ["Auto", "On"])
+@pytest.mark.parametrize(
+    ("style", "impossible"),
+    [
+        (THREE, "1/8/-"),
+        (THREE, "0/16/-"),
+        (THREE, "40/-/-"),
+        (THREE, "32/-/-"),
+        (THREE, "40/2/-"),
+        (TWO, "32/-"),
+    ],
+)
+def test_a_row_of_a_group_that_cannot_exist_changes_nothing_and_is_named(
+    tmp_path: Path, style: GroupAddressStyle, impossible: str, security: str
+) -> None:
+    good = _export_rows(tmp_path, "good.csv", _POSSIBLE[style])
+    bad = _export_rows(
+        tmp_path, "bad.csv", [*_POSSIBLE[style], (impossible, "Scenes", security)]
+    )
+    export = read_group_address_file(bad)
+    assert export.invalid == (impossible,)
+    assert export.ranges == read_group_address_file(good).ranges
+
+    new = {source: tmp_path / f"new-{source.stem}.xknx" for source in (good, bad)}
+    made = {source: import_ga_export(source, dest) for source, dest in new.items()}
+    assert (made[good].invalid, made[bad].invalid) == ((), (impossible,))
+    assert made[bad].added == made[good].added
+    assert _content(new[bad]) == _content(new[good])
+
+    existing = _export_rows(tmp_path, "existing.csv", _EXISTING[style])
+    opened: list[object] = []
+    for source in (good, bad):
+        path = tmp_path / f"open-{source.stem}.xknx"
+        svc = ProjectService()
+        pid = svc.create(path, group_address_style=style)
+        svc.import_group_addresses(pid, 0, read_group_address_file(existing))
+        svc.import_group_addresses(pid, 0, read_group_address_file(source))
+        svc.close(pid)
+        opened.append(_content(path))
+    assert opened[1] == opened[0]
+
+
+def test_the_first_and_last_groups_are_taken_over(tmp_path: Path) -> None:
+    source = _export_rows(tmp_path, "good.csv", _POSSIBLE[THREE])
+    dest = tmp_path / "p.xknx"
+    assert import_ga_export(source, dest).invalid == ()
+    groups, _addresses = _content(dest)
+    # start, end, name, security, parent
+    assert {(1, 2047, "Central 2", None, None), (63488, 65535, "Last", None, None)} < {
+        *groups
+    }
+    assert [g[:4] for g in groups if g[2] == "Garden"] == [(3840, 4095, "Garden", "On")]
+
+
+@pytest.mark.parametrize("layout", CSV_LAYOUTS)
+def test_impossible_groups_are_named_in_every_layout(
+    tmp_path: Path, layout: str
+) -> None:
+    rows = [("Light", "1", "", ""), ("Far", "40", "2", ""), ("Scenes", "1", "8", "")]
+    rows.append(("Lamp", "1", "0", "1"))
+    lines: list[str] = []
+    for name, *numbers in rows:
+        level = sum(bool(number) for number in numbers) - 1
+        names = [name if at == level else "" for at in range(3)]
+        cells = names if layout.startswith("3/") else [name]
+        text = "/".join(number or "-" for number in numbers)
+        cells = [*cells, *(numbers if layout.endswith("/3") else [text])]
+        lines.append(";".join([*cells, "", "", "", "", ""]) + "\n")
+    source = tmp_path / "in.csv"
+    source.write_text("".join(lines), encoding="utf-8")
+    export = read_group_address_file(source)
+    assert export.invalid == ("40/2/-", "1/8/-")
+    assert [(r.name, r.children) for r in export.ranges] == [("Light", ())]
+    assert [a.name for a in export.addresses] == ["Lamp"]

@@ -90,9 +90,17 @@ class KeyringService:
         Verification runs over the original bytes (authoritative), then the model
         is parsed for metadata and re-export.
         """
-        data = path.read_bytes()
-        decrypted = load_and_decrypt(data, password)  # raises KeyringSignatureError
-        self._model = load_keyring(data)
+        try:
+            data = path.read_bytes()
+            decrypted = load_and_decrypt(data, password)  # raises KeyringSignatureError
+            model = load_keyring(data)
+        except Exception as e:
+            # The user gets a sentence instead of this.
+            self._log.info(
+                "keyring not loaded", path=str(path), error=f"{type(e).__name__}: {e}"
+            )
+            raise
+        self._model = model
         self._created = ElementTree.fromstring(data).get("Created")
         self._decrypted = decrypted
         self._password = password

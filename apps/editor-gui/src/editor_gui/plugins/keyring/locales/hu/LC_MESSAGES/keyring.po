@@ -31,6 +31,12 @@ msgstr "Betöltés"
 msgid "Cancel"
 msgstr "Mégse"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Hibás jelszó, vagy a fájl módosult."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "A fájl sérült, vagy nem kulcskarikafájl."
+
 msgid "Close"
 msgstr "Bezárás"
 

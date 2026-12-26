@@ -13,10 +13,10 @@ from editor_gui.device import (
     Device,
     device_label,
 )
+from editor_gui.messages import S as APP_S
 from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.settings import config_dir
-from editor_gui.strings import S as APP_S
 
 if TYPE_CHECKING:
     from editor_gui.programming_mdt import FirmwareReadTarget, SymbolReadTarget

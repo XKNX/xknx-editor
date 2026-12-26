@@ -19,6 +19,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui import gira_gateway as ui
+from editor_gui.tests.slider_input import taken
 from xknxeditor.dali.gira_gateway import GiraGatewayBusState
 from xknxeditor.dali.gira_gateway_model import (
     CHANNEL_ENABLED,
@@ -292,8 +293,8 @@ class GatewayWindow:
             self.buttons.append(label)
         return self._take(label)
 
-    def _input(self, label: str, current: Any, *_: Any) -> tuple[bool, Any]:
-        new = self.inputs.get(label, current)
+    def _input(self, label: str, current: Any, *args: Any) -> tuple[bool, Any]:
+        new = taken(self.inputs[label], args) if label in self.inputs else current
         # A text field and a slider can have the same label.
         if _disabled() or new == current or type(new) is not type(current):
             return False, current
