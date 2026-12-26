@@ -11,12 +11,21 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from imgui_bundle import hello_imgui, imgui
+from xknx.dpt import DPTBinary
+from xknx.telegram.apci import GroupValueWrite
 
 from editor_gui import web
+from editor_gui.plugins.connection.busmonitor import build_busmon_ind, encode_tp1
+from editor_gui.plugins.connection.service import BusmonitorState, ConnectionService
+from editor_gui.plugins.monitor.service import MonitorKind
+from editor_gui.plugins.monitor.tests.test_service import _raw as telegram_cemi
+from editor_gui.web import wake as web_wake
 from editor_gui.web.server import WebHub
+from editor_gui.web.wake import TelegramWake
 from editor_gui.widgets import dialog
 from editor_gui.widgets.animation import animation_time
 
@@ -32,6 +41,9 @@ class _App:
         self.hub: WebHub
         # What the browser sends: when, and the events.
         self.input: list[tuple[float, list[dict[str, Any]]]] = []
+        # What other threads do meanwhile: when, and the call.
+        self.calls: list[tuple[float, Callable[[], None]]] = []
+        self.frames = 0
         self.double_clicks = 0
         self.steps = 0
         # The signal handlers, and each time the app's own question was drawn in a dialog.
@@ -39,7 +51,11 @@ class _App:
         self.nested: list[bool] = []
 
     def pass_time(self, seconds: float) -> None:
-        self.now += seconds
+        end = self.now + seconds
+        while self.calls and self.calls[0][0] <= end:
+            self.now, call = self.calls.pop(0)
+            call()
+        self.now = end
         while self.input and self.input[0][0] <= self.now:
             at, events = self.input.pop(0)
             for event in events:
@@ -78,6 +94,7 @@ class _App:
             imgui.end()
             imgui.render()
             after()
+            self.frames += 1
             self.pass_time(self.frame_seconds)
 
 
@@ -85,14 +102,20 @@ class _App:
 def app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[_App]:
     app = _App()
 
+    def next_due() -> float:
+        return min(
+            app.input[0][0] if app.input else float("inf"),
+            app.calls[0][0] if app.calls else float("inf"),
+        )
+
     class Wake(threading.Event):
-        """Waiting moves the simulated time on, up to the next input."""
+        """Waiting moves the simulated time on, up to the next input or call."""
 
         def wait(self, timeout: float | None = None) -> bool:
             assert timeout is not None
             end = app.now + timeout
-            while not self.is_set() and app.input and app.input[0][0] <= end:
-                app.pass_time(max(app.input[0][0] - app.now, 0.0))
+            while not self.is_set() and (due := next_due()) <= end:
+                app.pass_time(max(due - app.now, 0.0))
             if not self.is_set():
                 app.pass_time(end - app.now)
             return self.is_set()
@@ -113,6 +136,7 @@ def app(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[_App]:
         "time",
         SimpleNamespace(monotonic=lambda: app.now, sleep=app.pass_time, time=time.time),
     )
+    monkeypatch.setattr(web_wake, "time", SimpleNamespace(monotonic=lambda: app.now))
     context = imgui.create_context()
     io = imgui.get_io()
     io.set_ini_filename("")
@@ -264,3 +288,129 @@ def test_stop_in_the_tray_asks_the_app(
     stops[0]()  # a double click on it is no answer to the question
     assert hub.exit_request == "ask"
     assert not app.params.app_shall_exit
+
+
+class _Bus:
+    """Telegrams of the editor's own connection, shown as a count in the app's window."""
+
+    def __init__(self, app: _App, *, wake: bool = True) -> None:
+        self.app = app
+        self.connection = ConnectionService()
+        self.received: list[float] = []
+        self.shown: list[float] = []
+        self.connection.add_raw_cemi_listener(self._record)
+        self.connection.add_busmonitor_listener(self._record)
+        if wake:
+            waker = TelegramWake()
+            self.connection.add_raw_cemi_listener(waker)
+            self.connection.add_busmonitor_listener(waker)
+
+    def _record(self, *_frame: object) -> None:
+        self.received.append(self.app.now)
+
+    def draw(self) -> None:
+        self.shown += [self.app.now] * (len(self.received) - len(self.shown))
+        imgui.text(str(len(self.received)))
+
+    def send(self, *after: float, busmonitor: bool = False) -> None:
+        dispatch = (
+            self.connection.dispatch_busmonitor_cemi
+            if busmonitor
+            else self.connection.dispatch_raw_cemi
+        )
+        self.app.calls += [
+            (self.app.now + seconds, lambda: dispatch(b"")) for seconds in after
+        ]
+
+    def frames(self, seconds: float) -> int:
+        """How many frames are drawn during the next ``seconds``."""
+        before = self.app.frames
+        self.app.run(seconds, self.draw)
+        return self.app.frames - before
+
+    @property
+    def longest_delay(self) -> float:
+        return max(b - a for a, b in zip(self.received, self.shown, strict=True))
+
+
+@pytest.mark.parametrize("busmonitor", [False, True])
+@pytest.mark.parametrize("silence", [2.1, 6.2])
+def test_the_first_telegram_after_a_silence_shows_at_once(
+    app: _App, busmonitor: bool, silence: float
+) -> None:
+    bus = _Bus(app)
+    # The frames have come out the same for two seconds: only one a second is drawn.
+    bus.send(*(6.3 + silence * n for n in range(5)), busmonitor=busmonitor)
+    app.run(33.0, bus.draw)
+    assert len(bus.shown) == 5
+    assert bus.longest_delay < 0.05
+
+
+@pytest.mark.parametrize("gap", [0.02, 0.1, 0.5, 1.9])
+def test_steady_telegrams_draw_no_more_frames(app: _App, gap: float) -> None:
+    def frames(wake: bool) -> int:
+        bus = _Bus(app, wake=wake)
+        app.run(6.0, bus.draw)
+        bus.send(*(gap * n for n in range(1, int(24 / gap))))
+        # The first one after the silence is drawn earlier, and so are the frames after it.
+        app.run(3.0, bus.draw)
+        return bus.frames(20.0)
+
+    assert abs(frames(True) - frames(False)) <= 1
+
+
+def test_telegrams_draw_no_frames_without_a_browser(
+    app: _App, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(WebHub, "connected", False)
+    bus = _Bus(app)
+    app.run(4.0, bus.draw)
+    unseen = bus.frames(20.0)
+    bus.send(3.0, 6.1, 9.2, 12.3, 15.4)
+    assert bus.frames(20.0) == unseen
+    assert len(bus.shown) == 5
+
+
+def test_a_telegram_wakes_nothing_in_the_desktop_window(
+    app: _App, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    app.hub.wake.clear()
+    monkeypatch.setattr(web, "active_hub", None)
+    _Bus(app).connection.dispatch_raw_cemi(b"")
+    assert not app.hub.wake.is_set()
+
+
+def test_the_editor_has_recorded_the_telegram_when_it_wakes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The frame drawn then has to show it already."""
+    from editor_gui.main import KnxGuiApp
+
+    with patch("editor_gui.runtime.load_master", side_effect=OSError):
+        app: Any = KnxGuiApp(tmp_path / "c.xknxcatalog")
+    monitor = app._runtime.monitor
+    now = [100.0]
+    monkeypatch.setattr(web_wake, "time", SimpleNamespace(monotonic=lambda: now[0]))
+    recorded: list[tuple[int, int]] = []
+
+    def wake() -> None:
+        group, bus = (
+            sum(entry.is_telegram for entry in monitor.channels[kind].log.snapshot())
+            for kind in (MonitorKind.GROUP, MonitorKind.BUS)
+        )
+        recorded.append((group, bus))
+
+    hub = SimpleNamespace(connected=True, wake=SimpleNamespace(set=wake))
+    monkeypatch.setattr(web, "active_hub", hub)
+    connection = app._connection_service
+    telegram = telegram_cemi("1/2/3", GroupValueWrite(DPTBinary(1)))
+    connection.dispatch_raw_cemi(telegram)
+    connection.dispatch_raw_cemi(telegram)  # no silence before this one
+    now[0] += 10.0
+    connection.set_busmonitor_state(BusmonitorState.RUNNING)
+    connection.dispatch_busmonitor_cemi(
+        build_busmon_ind(
+            encode_tp1(source=0x1101, destination=0x0A03, group=True, tpdu=b"\x00\x81")
+        )
+    )
+    assert recorded == [(1, 0), (2, 1)]
