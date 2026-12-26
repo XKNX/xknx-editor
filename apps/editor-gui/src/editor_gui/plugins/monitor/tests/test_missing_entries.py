@@ -24,6 +24,7 @@ from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.tests.test_telegram_view import Monitor, telegram
 from editor_gui.plugins.monitor.xmlio import export_xml
+from editor_gui.theme import status_color
 from editor_gui.widgets.icon_button import ICON_INFO
 
 NOTHING = Missing(0, None)
@@ -184,6 +185,23 @@ def _load(monitor: Monitor, path: Path, count: int) -> None:
     monitor.ask_import()
     monitor.screen.opening[-1].choose(path)
     monitor.screen.frame()
+
+
+def test_the_icon_has_the_color_of_an_information(
+    monitor: Monitor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    drawn: dict[str, tuple[float, float, float]] = {}
+    colored = imgui.text_colored
+
+    def record(color: imgui.ImVec4, text: str) -> None:
+        drawn[text] = (color.x, color.y, color.z)
+        colored(color, text)
+
+    monkeypatch.setattr(imgui, "text_colored", record)
+    monitor.record(*(telegram("1/2/3", seconds=second) for second in range(11)))
+    monitor.screen.frame()
+    info = status_color("info")
+    assert drawn[ICON_INFO] == (info.x, info.y, info.z)
 
 
 def test_the_window_says_what_was_dropped_while_recording(monitor: Monitor) -> None:

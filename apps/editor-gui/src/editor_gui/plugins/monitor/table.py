@@ -562,7 +562,7 @@ class TelegramView:
         start = missing.complete_from
         if start is None:
             return
-        self._toolbar_text(ICON_INFO)
+        self._toolbar_text(ICON_INFO, status_color("info"))
         if imgui.is_item_hovered():
             text = S.ENTRIES_MISSING(missing.entries)
             time = f"{date_text(start)} {time_text(start)}"
