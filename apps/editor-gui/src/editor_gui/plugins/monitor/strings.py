@@ -127,6 +127,10 @@ class MonitorStrings:
     def MONITOR_UNKNOWN_ADDRESS(self) -> str:
         return _("Enter a group address of the project to send to it.")
 
+    @property
+    def MONITOR_INVALID_ADDRESS(self) -> str:
+        return _("Not a valid group address")
+
     # --- toolbar -------------------------------------------------------------
 
     @property

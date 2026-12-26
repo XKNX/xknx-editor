@@ -136,8 +136,6 @@ class MonitorPanel:
     def _render_group_command_bar(self, index: ProjectIndex) -> None:
         self._prefill_from_selection(index)
         connected = self._is_connected()
-        raw = index.group_address_raw(self._cmd_address) if self._cmd_address else None
-        entry = index.group_addresses.get(raw) if raw is not None else None
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(S.MONITOR_ADDRESS_LABEL)
         imgui.same_line()
@@ -145,12 +143,19 @@ class MonitorPanel:
         _, self._cmd_address = imgui.input_text_with_hint(
             "##mon_cmd_address", S.MONITOR_ADDRESS_HINT, self._cmd_address
         )
+        # Only now: everything below goes by the text as it is after this frame's typing.
+        raw = index.group_address_raw(self._cmd_address)
+        entry = index.group_addresses.get(raw) if raw is not None else None
+        invalid = raw is None and bool(self._cmd_address.strip())
         if entry is not None:
             kind = dpt_text(entry.dpt) or entry.name
             same_line_if_fits(text_width(kind))
             imgui.text_disabled(kind)
             if imgui.is_item_hovered():
                 imgui.set_tooltip(entry.name)
+        elif invalid:
+            same_line_if_fits(text_width(S.MONITOR_INVALID_ADDRESS))
+            imgui.text_colored(status_color("error"), S.MONITOR_INVALID_ADDRESS)
         # The value with its label; in the next line where the panel is narrow.
         same_line_if_fits(text_width(S.MONITOR_VALUE_LABEL) + px(_VALUE_ROOM))
         imgui.align_text_to_frame_padding()
@@ -162,7 +167,7 @@ class MonitorPanel:
             submitted = self._cmd_value.render(token, index.formats, inline=True)
         else:
             imgui.text_disabled("-")
-        address = entry.address if entry is not None else self._cmd_address.strip()
+        address = index.group_address_text(raw) if raw is not None else ""
         protected = self._refusal(address) if raw is not None else ""
         same_line_if_fits(button_width(S.MONITOR_WRITE))
         can_write = (
@@ -178,12 +183,16 @@ class MonitorPanel:
         imgui.end_disabled()
         if protected:
             imgui.set_item_tooltip(protected)
+        elif invalid:
+            imgui.set_item_tooltip(S.MONITOR_INVALID_ADDRESS)
         elif not can_write and connected:
             imgui.set_item_tooltip(S.MONITOR_UNKNOWN_ADDRESS)
         same_line_if_fits(button_width(S.MONITOR_READ))
         imgui.begin_disabled(not connected or raw is None or bool(protected))
         read = imgui.button(f"{S.MONITOR_READ}##mon_cmd_read")
         imgui.end_disabled()
+        if invalid:
+            imgui.set_item_tooltip(S.MONITOR_INVALID_ADDRESS)
         if protected:
             imgui.set_item_tooltip(protected)
             imgui.push_text_wrap_pos(0.0)

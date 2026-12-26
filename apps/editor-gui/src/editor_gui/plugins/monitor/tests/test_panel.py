@@ -23,6 +23,7 @@ from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.ui import MonitorPanel
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 # A received write of 1 to 3/0/32.
 _RAW = bytes.fromhex("2900BCE0102F1820010081")
@@ -42,8 +43,8 @@ class Panel:
             lambda address, payload: self.sent.append((address, payload)),
         )
         self.service = MonitorService(self.connection)
-        addresses = [("3/0/32", "Kitchen"), ("1/2/4", "Garage")]
-        index = ProjectIndex(
+        addresses = [("3/0/32", "Kitchen"), ("1/2/4", "Garage"), ("1/1/44", "Lamp")]
+        self.index = index = ProjectIndex(
             group_addresses={
                 GroupAddress(address).raw: GroupAddressEntry(address, name, "DPST-1-1")
                 for address, name in addresses
@@ -166,8 +167,119 @@ def test_the_group_objects_tab_finds_every_word_in_any_order(panel: Panel) -> No
         ("3/0 KITCHEN", ["3/0/32"]),
         ("garage", ["1/2/4"]),
         ("garage 3/0", []),
-        (" ", ["3/0/32", "1/2/4"]),
+        (" ", ["3/0/32", "1/2/4", "1/1/44"]),
     ):
         panel.panel._filter = text  # pyright: ignore[reportPrivateUsage]
         panel.screen.frame()
         assert listed[-1] == expected, text
+
+
+def _type_address(panel: Panel, text: str) -> None:
+    panel.panel._cmd_address = text  # pyright: ignore[reportPrivateUsage]
+    panel.screen.frame()
+
+
+def _press_enter_in_the_value_field(panel: Panel, monkeypatch: Any) -> None:
+    """Enter as the value field reports it; without a field nothing can be pressed."""
+    value = panel.panel._cmd_value  # pyright: ignore[reportPrivateUsage]
+    real = value.render
+
+    def render(*args: Any, **kwargs: Any) -> bool:
+        real(*args, **kwargs)
+        return True
+
+    with monkeypatch.context() as patch:
+        patch.setattr(value, "render", render)
+        panel.screen.frame()
+
+
+_IMPOSSIBLE = [
+    "1/1/300",
+    "1/9/44",
+    "33/1/44",
+    "33/0/5",
+    "1/8/5",
+    "1/2049",
+    "1/2348",
+    "9/1/300",
+    "70000",
+    "-1",
+    "-1/1/44",
+    "0/0/0",
+    "abc",
+]
+
+
+@pytest.mark.parametrize("text", _IMPOSSIBLE)
+def test_an_impossible_group_address_is_refused(
+    panel: Panel, monkeypatch: pytest.MonkeyPatch, text: str
+) -> None:
+    _type_address(panel, text)
+    assert not panel.screen.buttons[_WRITE] and not panel.screen.buttons[_READ]
+    assert panel.screen.shows(S.MONITOR_INVALID_ADDRESS)
+    _press_enter_in_the_value_field(panel, monkeypatch)
+    assert panel.sent == []
+
+
+@pytest.mark.parametrize("style", [None, *GroupAddressStyle])
+@pytest.mark.parametrize("text", ["1/1/44", "1/300", "2348", "1 / 1 / 44"])
+def test_write_read_and_enter_reach_the_typed_address(
+    panel: Panel,
+    monkeypatch: pytest.MonkeyPatch,
+    text: str,
+    style: GroupAddressStyle | None,
+) -> None:
+    raw = 0x092C
+    panel.index.ga_style = style
+    del panel.index.group_addresses[raw]
+    panel.index.group_addresses[raw] = GroupAddressEntry(
+        panel.index.group_address_text(raw), "Lamp", "DPST-1-1"
+    )
+    _type_address(panel, text)
+    assert not panel.screen.shows(S.MONITOR_INVALID_ADDRESS)
+    panel.screen.click(_WRITE)
+    panel.screen.click(_READ)
+    _press_enter_in_the_value_field(panel, monkeypatch)
+    assert [
+        (GroupAddress(address).raw, type(sent)) for address, sent in panel.sent
+    ] == [
+        (raw, GroupValueWrite),
+        (raw, GroupValueRead),
+        (raw, GroupValueWrite),
+    ]
+
+
+@pytest.mark.parametrize("text", ["9/1/30", "9/286", "18718", "9 / 1 / 30"])
+def test_an_address_the_project_does_not_have_can_only_be_read(
+    panel: Panel, monkeypatch: pytest.MonkeyPatch, text: str
+) -> None:
+    _type_address(panel, text)
+    assert not panel.screen.buttons[_WRITE]
+    assert not panel.screen.shows(S.MONITOR_INVALID_ADDRESS)
+    _press_enter_in_the_value_field(panel, monkeypatch)
+    panel.screen.click(_READ)
+    assert panel.sent == [("9/1/30", GroupValueRead())]
+
+
+def test_an_empty_address_is_not_called_invalid(panel: Panel) -> None:
+    for text in ("", "  "):
+        _type_address(panel, text)
+        assert not panel.screen.buttons[_WRITE] and not panel.screen.buttons[_READ]
+        assert not panel.screen.shows(S.MONITOR_INVALID_ADDRESS)
+
+
+def test_a_click_right_after_typing_goes_by_the_new_text(
+    panel: Panel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The field takes the last key in the frame that also draws the buttons."""
+    _type_address(panel, "1/1/30")
+    real = imgui.input_text_with_hint
+
+    def typed(label: str, hint: str, text: str, *args: Any) -> tuple[bool, str]:
+        changed, text = real(label, hint, text, *args)
+        return (True, "1/1/300") if label == "##mon_cmd_address" else (changed, text)
+
+    monkeypatch.setattr(imgui, "input_text_with_hint", typed)
+    panel.screen.frame()
+    assert not panel.screen.buttons[_WRITE] and not panel.screen.buttons[_READ]
+    assert panel.screen.shows(S.MONITOR_INVALID_ADDRESS)
