@@ -187,8 +187,8 @@ msgstr "Új"
 msgid "Exists as \"{name}\""
 msgstr "Létezik ezen a néven: „{name}”"
 
-msgid "Named \"{name}\""
-msgstr "Neve: „{name}”"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Összekapcsolva ezzel: „{name}”, de nem egyértelmű, hogy ugyanaz-e"
 
 msgid "Linked"
 msgstr "Összekapcsolva"
@@ -367,3 +367,21 @@ msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} távirat a Home Assistantból a Csoportmonitorban"
 msgstr[1] "{count} távirat a Home Assistantból a Csoportmonitorban"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Nem egyértelmű, melyik emelethez tartozik"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Ami nem egyértelmű, nincs bejelölve: a helyiségek és funkciók új számot kapnak, amikor egy projektet újra beolvasnak, és ekkor a Home Assistantban rossz elemhez kapcsolódhatnak. Csak akkor jelölje be, ha a megfelelő."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Összekapcsolva ezzel: {entity}, amelynek más csoportcímei vannak; nem egyértelmű, hogy ehhez a funkcióhoz tartozik-e"
+
+msgid "Unclear which area it belongs in"
+msgstr "Nem egyértelmű, melyik területhez tartozik"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "Egy projekt újbóli beolvasása után itt olyan entitások is szerepelhetnek, amelyekre még szükség van. Eltávolítás előtt ellenőrizze mindegyiket."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} még használja ennek a csoportcímét: {functions}"

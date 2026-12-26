@@ -39,6 +39,7 @@ from editor_gui.plugins.backups.store import (
 )
 from editor_gui.plugins.backups.strings import S
 from editor_gui.plugins.backups.tests.screen import Screen
+from editor_gui.plugins.backups.tests.secure_device import PASSWORD, give_key
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
@@ -50,6 +51,7 @@ from editor_gui.plugins.project.tests._damage import (
     damaged_text,
     undecodable_schema,
 )
+from editor_gui.plugins.project.tests._no_access import HOW, no_access
 from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.widgets import dialog
@@ -248,6 +250,31 @@ def test_restore_after_confirming(env: Env) -> None:
     assert len(env.notes) == 2
 
 
+@pytest.mark.parametrize(
+    ("devices", "told"),
+    [
+        ((), ""),
+        (
+            (7,),
+            "\n1 device holds something other than this state and needs a download.",
+        ),
+        (
+            (7, 9),
+            "\n2 devices hold something other than this state and need a download.",
+        ),
+    ],
+)
+def test_a_restore_tells_how_many_devices_need_a_download(
+    env: Env, monkeypatch: pytest.MonkeyPatch, devices: tuple[int, ...], told: str
+) -> None:
+    backup = env.backup()
+    env.notes.clear()
+    monkeypatch.setattr(env.plugin.service, "restore", lambda *_args, **_more: devices)
+    env.plugin._restore(backup, None)  # pyright: ignore[reportPrivateUsage]
+    restored = S.RESTORED.format(created=when(backup.info.created))
+    assert env.notes == [restored + told]
+
+
 def test_restore_asks_for_the_password_the_project_had(env: Env) -> None:
     env.project.set_project_password("old")
     backup = env.backup()
@@ -413,6 +440,25 @@ def test_a_project_without_a_backup_is_told_in_a_dialog(env: Env, state: str) ->
     assert not env.shown(popup)
     assert env.opened == []
     assert env.notes == env.warnings == []
+
+
+@pytest.mark.parametrize("how", HOW)
+def test_no_backup_is_offered_for_a_file_that_cannot_be_accessed(
+    env: Env, how: str
+) -> None:
+    home = env.path.with_name("share") / "home.xknx"
+    home.parent.mkdir()
+    env.project.new(home)
+    env.backup()
+    env.project.close()
+    with no_access(home.parent, how):
+        # Neither that it no longer exists nor that it has no backup.
+        assert _offered(env, home) == S.INACCESSIBLE_TEXT.format(name="home.xknx")
+    popup = f"{S.DAMAGED_TITLE}###backup_damaged"
+    assert env.shown(popup)
+    env.frames(key=imgui.Key.escape)
+    assert not env.shown(popup)
+    assert env.opened == env.warnings == []
 
 
 @pytest.mark.parametrize("on_drive", [True, False])
@@ -871,6 +917,79 @@ def test_a_wrong_password_for_a_backup_is_told_and_asked_again(
     assert env.project.project_password == "old"
 
 
+def test_a_restore_that_leaves_a_key_behind_names_the_devices(
+    env: Env, screen: Screen
+) -> None:
+    backup = env.backup()
+    keys = [give_key(env.project, env.path, name) for name in ("Sensor", "Blinds")]
+    before = _files(env.root)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.KEYS_MISSING_TEXT in screen.texts
+    assert S.KEYS_MISSING_HINT in screen.texts
+    shown = "\n".join(screen.texts)
+    names = [d.individual_address for d in env.project.unloaded_devices]
+    assert len(names) == 2
+    assert all(name and f"{name} " in shown for name in names)
+    assert not any(key in shown for key in keys)
+
+    screen.click(S.BTN_CANCEL)
+    assert S.BTN_RESTORE_ANYWAY not in screen.rects
+    assert len(env.project.unloaded_devices) == 2
+    assert _files(env.root) == before
+
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.project.unloaded_devices == []
+    env.plugin.service.wait_idle(30)
+    kept = next(b for b in env.plugin.service.list_now() if b.info.kind == "restore")
+    assert kept.pinned
+
+
+def test_the_whole_name_of_a_device_is_shown(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    backup = env.backup()
+    name = (
+        "Blind actuator, first floor, distribution board north, row 3, channel A to H"
+    )
+    give_key(env.project, env.path, name)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    hidden: list[float] = []
+    real = imgui.end_child
+
+    def end_child() -> None:
+        hidden.append(imgui.get_scroll_max_y())
+        real()
+
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.KEYS_MISSING_TEXT in screen.texts
+    env.frames()
+    monkeypatch.setattr(imgui, "end_child", end_child)
+    env.frames()
+    assert hidden and hidden[-1] == 0
+
+
+def test_a_backup_with_another_password_is_asked_for_its_password_first(
+    env: Env, screen: Screen
+) -> None:
+    give_key(env.project, env.path)
+    backup = env.backup()
+    give_key(env.project, env.path, "Blinds")
+    env.project.set_project_password("new")
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    screen.type(PASSWORD)
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.KEYS_MISSING_TEXT in screen.texts
+    screen.click(S.BTN_RESTORE_ANYWAY)
+    assert env.project.project_password == PASSWORD
+
+
 def test_the_password_dialog_canceled(env: Env, screen: Screen) -> None:
     env.project.set_project_password("old")
     backup = env.backup()
@@ -1082,8 +1201,9 @@ def test_exiting_asks_about_a_restore_and_an_export(
     backup = env.backup()
     release = threading.Event()
 
-    def wait(*_args: object) -> None:
+    def wait(*_args: object, **_more: object) -> tuple[int, ...]:
         release.wait(30)
+        return ()
 
     monkeypatch.setattr(env.plugin.service, "restore", wait)
     monkeypatch.setattr(env.plugin.service, "export", wait)

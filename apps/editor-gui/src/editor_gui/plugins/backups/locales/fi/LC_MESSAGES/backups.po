@@ -148,6 +148,11 @@ msgstr "Palautetaan varmuuskopiota…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekti palautettu tilaan {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} laitteen sisältö poikkeaa tästä tilasta, ja se on ohjelmoitava."
+msgstr[1] "{count} laitteen sisältö poikkeaa tästä tilasta, ja ne on ohjelmoitava."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Varmuuskopiota ei voitu palauttaa: {error}"
 
@@ -195,6 +200,9 @@ msgstr "Projektia {name} ei voitu avata. Sen paikallinen kopio on vioittunut."
 
 msgid "The project file {name} no longer exists."
 msgstr "Projektitiedostoa {name} ei ole enää olemassa."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Projektitiedostoon {name} ei päästä käsiksi. Asema tai palvelin ei ehkä ole käytettävissä, tai sinulla ei ehkä ole oikeuksia kansioon."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Projektia {name} ei voitu avata. Syy on lokissa."
@@ -276,3 +284,12 @@ msgstr "Ei ole tiedossa, mistä projektitiedostosta tämä varmuuskopio luotiin.
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Tämä varmuuskopio luotiin toisesta projektitiedostosta:\n{backup_path}\n\nAvoinna oleva projektitiedosto on:\n{open_path}\n\nTämä on kunnossa, jos projekti on nimetty uudelleen tai siirretty tai jos varmuuskopio luotiin toisella tietokoneella. Mutta jos käytät molempia tiedostoja, tiedostossa {open} on sen jälkeen projekti tiedostosta {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Laitteet, joiden KNX Secure -avainta ei ole tässä varmuuskopiossa:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen.\n\nProjektin nykyinen tila avaimineen säilyy varmuuskopiona, jota ei koskaan poisteta automaattisesti. Saat avaimet takaisin palauttamalla sen varmuuskopion."
+
+msgid "Restore Anyway"
+msgstr "Palauta silti"

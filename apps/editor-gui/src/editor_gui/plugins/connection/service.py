@@ -2949,7 +2949,9 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> Future[Any] | None:
         """Read a device's identity, load states (of a ``coupler`` also its filter table's) and,
         if asked, its group communication tables, secured with the device's tool key when the
-        loaded keyring has one. The future's result is an :class:`~editor_gui.device_info.DeviceInfo`."""
+        project or the loaded keyring has one. The keyring's is also used for a device the project
+        has no loaded key for, when it only takes secured management. The future's result is an
+        :class:`~editor_gui.device_info.DeviceInfo`."""
         if self.not_connected("device_info"):
             return None
         if not device.individual_address:
@@ -2962,6 +2964,13 @@ class ConnectionService(ConnectionStateMonitor):
         if not self.begin_operation("device_info", device.individual_address):
             self._refuse_busy(device=device.name)
             return None
+        security = self._security_for(device)
+        # The project may plan a Tool Key the device was given by another program since.
+        key_if_secured = (
+            self.keyring.device_security(device.individual_address)
+            if security is None and self.keyring is not None
+            else None
+        )
         self._log.info("Reading device info", device=device.name)
         future = self.run_async(
             read_device_info(
@@ -2969,7 +2978,8 @@ class ConnectionService(ConnectionStateMonitor):
                 device.individual_address,
                 resolve_application,
                 group_communication=group_communication,
-                security=self._security_for(device),
+                security=security,
+                key_if_secured=key_if_secured,
                 interface_max_apdu=self.interface_max_apdu_length,
                 coupler=coupler,
             )

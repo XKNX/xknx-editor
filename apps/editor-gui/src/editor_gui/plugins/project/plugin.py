@@ -704,6 +704,7 @@ class ProjectPlugin(ParamEdits):
             get_copy_targets=api.project.extended_copy_targets,
             get_copy_level=api.project.extended_copy_level,
             get_loaded_key_ids=api.project.loaded_key_ids,
+            get_unloaded_devices=lambda: api.project.unloaded_devices,
             load_copy_options=self.extended_copy_options,
             save_copy_options=self.remember_extended_copy_options,
         )

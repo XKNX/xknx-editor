@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # What a device that only takes secured management answers in the clear: it tells no mask.
-_NO_MASK = 0xFFFF
+NO_MASK = 0xFFFF
 # The mask of products that are no bus device ("Dummy"): it says nothing about a device.
 _DUMMY_MASK = "MV-0001"
 
@@ -105,7 +105,7 @@ class DeviceMaskCheck:
     def refuses(self, descriptor: int) -> bool:
         """Whether a device that answers this descriptor is of another type; not one that
         does not tell its mask."""
-        return descriptor != _NO_MASK and not self.fits(descriptor)
+        return descriptor != NO_MASK and not self.fits(descriptor)
 
     def error(self, descriptor: int) -> IncompatibleMaskVersion:
         """The error for a device with another ``descriptor``."""

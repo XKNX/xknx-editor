@@ -187,8 +187,8 @@ msgstr "Do të krijohet"
 msgid "Exists as \"{name}\""
 msgstr "Ekziston si “{name}”"
 
-msgid "Named \"{name}\""
-msgstr "Quhet “{name}”"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Lidhur me “{name}”: e paqartë nëse është i njëjti"
 
 msgid "Linked"
 msgstr "Lidhur"
@@ -367,3 +367,21 @@ msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} telegram nga Home Assistant në Monitorin e grupeve"
 msgstr[1] "{count} telegrame nga Home Assistant në Monitorin e grupeve"
+
+msgid "Unclear which floor it belongs on"
+msgstr "E paqartë në cilin kat bën pjesë"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Ajo që është e paqartë nuk është e shënuar: dhomat dhe funksionet marrin numra të rinj kur një projekt lexohet përsëri dhe atëherë mund të jenë të lidhura me elementin e gabuar në Home Assistant. Shënojeni vetëm nëse është i duhuri."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Lidhur me {entity}, që ka adresa të tjera grupesh: e paqartë nëse i përket këtij funksioni"
+
+msgid "Unclear which area it belongs in"
+msgstr "E paqartë në cilën zonë bën pjesë"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "Pasi një projekt është lexuar përsëri, këtu mund të shfaqen edhe entitete që nevojiten ende. Kontrolloni secilin përpara se ta hiqni."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} përdor ende adresën e grupit të: {functions}"

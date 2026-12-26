@@ -187,8 +187,8 @@ msgstr "Nou"
 msgid "Exists as \"{name}\""
 msgstr "Există ca „{name}”"
 
-msgid "Named \"{name}\""
-msgstr "Se numește „{name}”"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Asociat cu „{name}”: neclar dacă este același"
 
 msgid "Linked"
 msgstr "Asociat"
@@ -369,3 +369,21 @@ msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} telegramă din Home Assistant în Monitor de grup"
 msgstr[1] "{count} telegrame din Home Assistant în Monitor de grup"
 msgstr[2] "{count} de telegrame din Home Assistant în Monitor de grup"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Neclar cărui etaj îi aparține"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Ce este neclar nu este bifat: încăperile și funcțiile primesc numere noi când un proiect este citit din nou și pot fi atunci asociate cu elementul greșit în Home Assistant. Bifați numai dacă este cel corect."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Asociată cu {entity}, care are alte adrese de grup: neclar dacă aparține acestei funcții"
+
+msgid "Unclear which area it belongs in"
+msgstr "Neclar cărui spațiu îi aparține"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "După ce un proiect a fost citit din nou, aici pot apărea și entități care sunt încă necesare. Verificați-o pe fiecare înainte de a o elimina."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} folosește încă adresa de grup a: {functions}"

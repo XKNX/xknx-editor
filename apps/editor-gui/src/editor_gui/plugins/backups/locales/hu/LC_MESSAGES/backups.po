@@ -148,6 +148,11 @@ msgstr "A biztonsági mentés visszaállítása…"
 msgid "Project restored to its state of {created}"
 msgstr "A projekt visszaállítva erre az állapotra: {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} készülék tartalma eltér ettől az állapottól, ezért programozni kell."
+msgstr[1] "{count} készülék tartalma eltér ettől az állapottól, ezért programozni kell."
+
 msgid "The backup could not be restored: {error}"
 msgstr "A biztonsági mentés nem állítható vissza: {error}"
 
@@ -195,6 +200,9 @@ msgstr "A projekt nem nyitható meg: {name}. A projekt helyi másolata sérült.
 
 msgid "The project file {name} no longer exists."
 msgstr "A projektfájl már nem létezik: {name}"
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "A projektfájl nem érhető el: {name}. Lehet, hogy a meghajtó vagy a kiszolgáló nem elérhető, vagy nincs jogosultsága a mappához."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "A projekt nem nyitható meg: {name}. Az ok a naplóban található."
@@ -276,3 +284,12 @@ msgstr "Nem ismert, hogy ez a biztonsági mentés melyik projektfájlból kész�
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Ez a biztonsági mentés egy másik projektfájlból készült:\n{backup_path}\n\nA megnyitott projektfájl:\n{open_path}\n\nEz rendben van, ha a projektet átnevezték vagy áthelyezték, vagy ha a biztonsági mentés egy másik számítógépen készült. De ha mindkét fájllal dolgozik, akkor ezután a(z) {open} fájl a(z) {backup} projektjét fogja tartalmazni."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Készülékek, amelyek KNX Secure kulcsa nincs meg ebben a biztonsági mentésben:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra.\n\nA projekt jelenlegi állapota a kulcsokkal együtt olyan biztonsági mentésként marad meg, amely soha nem törlődik automatikusan. A kulcsok visszaszerzéséhez azt a biztonsági mentést állítsa vissza."
+
+msgid "Restore Anyway"
+msgstr "Visszaállítás mindenképp"

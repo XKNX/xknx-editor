@@ -787,6 +787,7 @@ class GroupAddressesPanel:
                 )
             self._import_message += _left_out_text(
                 result.invalid,
+                result.swallowed,
                 result.repeated,
                 result.left_out_columns,
                 result.unknown_types,
@@ -797,7 +798,11 @@ class GroupAddressesPanel:
         """Tell what a group address file opened as a new project gave."""
         added_text = S.GA_IMPORT_ADDED(made.added).format(count=made.added)
         self._import_message = f"{added_text}." + _left_out_text(
-            made.invalid, made.repeated, made.left_out, made.unknown_types
+            made.invalid,
+            made.swallowed,
+            made.repeated,
+            made.left_out,
+            made.unknown_types,
         )
         self._open_import_result = True
 
@@ -1968,16 +1973,21 @@ def _style_text(style: "GroupAddressStyle") -> str:
 
 def _left_out_text(
     invalid: Sequence[str],
+    swallowed: Sequence[str],
     repeated: Sequence[str],
     columns: Sequence[str],
     unknown_types: Sequence[str],
 ) -> str:
-    """The lines of an import's result on the addresses that are not valid or repeated, and on the
-    columns and data types that were not taken over."""
+    """The lines of an import's result on the addresses that are not valid, lost to a stray
+    quotation mark or repeated, and on the columns and data types that were not taken over."""
     text = ""
     if invalid:
         text += "\n" + S.GA_IMPORT_INVALID(len(invalid)).format(
             count=len(invalid), addresses=_first_of(invalid)
+        )
+    if swallowed:
+        text += "\n" + S.GA_IMPORT_SWALLOWED(len(swallowed)).format(
+            count=len(swallowed), addresses=_first_of(swallowed)
         )
     if repeated:
         text += "\n" + S.GA_IMPORT_REPEATED.format(addresses=_first_of(repeated))

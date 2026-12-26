@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} kayıt, adresi geçerli olmadığı için dışarıda bırakıldı: {addresses}"
 msgstr[1] "{count} kayıt, adresi geçerli olmadığı için dışarıda bırakıldı: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} kayıt, dosyada bir tırnak işareti eksik veya yanlış yerde olduğu için dışarıda bırakıldı: {addresses}"
+msgstr[1] "{count} kayıt, dosyada bir tırnak işareti eksik veya yanlış yerde olduğu için dışarıda bırakıldı: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Dosyada birden fazla kez var (sonraki kayıtlar öncekilerin üzerine yazar): {addresses}"
 
@@ -6311,6 +6316,9 @@ msgstr "{address} adresini zaten başka bir cihaz kullanıyor. İkisinden birine
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Cihaz bilinen anahtarların hiçbirine yanıt vermedi. Doğru cihaz olduğunu ve projedeki cihaz sertifikasının veya yüklü anahtarlığın ona ait olduğunu kontrol edin."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Cihaz yalnızca KNX Secure ile yanıt veriyor ve onun için bilinen bir anahtar yok. Anahtarını içeren anahtarlığı yükleyin, ardından işlemi yeniden başlatın."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Güvenli IP omurgasının anahtarı yalnızca güvenli bir cihaza verilir. Bu cihazın sertifikasını projeye ekleyin, ardından cihazı tamamen programlayın."

@@ -31,6 +31,12 @@ msgstr "Încărcare"
 msgid "Cancel"
 msgstr "Revocare"
 
+msgid "Wrong password, or the file was changed."
+msgstr "Parolă greșită sau fișierul a fost modificat."
+
+msgid "The file is damaged or is not a keyring file."
+msgstr "Fișierul este deteriorat sau nu este un fișier keyring."
+
 msgid "Close"
 msgstr "Închidere"
 

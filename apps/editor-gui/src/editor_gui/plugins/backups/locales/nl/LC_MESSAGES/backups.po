@@ -148,6 +148,11 @@ msgstr "Back-up wordt hersteld…"
 msgid "Project restored to its state of {created}"
 msgstr "Project hersteld naar de stand van {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} apparaat bevat iets anders dan deze stand en moet worden geprogrammeerd."
+msgstr[1] "{count} apparaten bevatten iets anders dan deze stand en moeten worden geprogrammeerd."
+
 msgid "The backup could not be restored: {error}"
 msgstr "De back-up kon niet worden hersteld: {error}"
 
@@ -195,6 +200,9 @@ msgstr "Het project {name} kon niet worden geopend. De lokale kopie ervan is bes
 
 msgid "The project file {name} no longer exists."
 msgstr "Het projectbestand {name} bestaat niet meer."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Het projectbestand {name} is niet toegankelijk. Mogelijk is het station of de server niet beschikbaar of hebt u geen toegangsrechten voor de map."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Het project {name} kon niet worden geopend. De reden staat in het logboek."
@@ -276,3 +284,12 @@ msgstr "Het is niet bekend van welk projectbestand deze back-up is gemaakt."
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Deze back-up is van een ander projectbestand gemaakt:\n{backup_path}\n\nHet geopende projectbestand is:\n{open_path}\n\nDat is in orde als het project is hernoemd of verplaatst, of als de back-up op een andere computer is gemaakt. Maar als u met beide bestanden werkt, bevat {open} daarna het project uit {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Apparaten met een KNX Secure-sleutel die deze back-up niet bevat:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te gebruiken.\n\nHet project zoals het nu is, met de sleutels, blijft bewaard als back-up die nooit automatisch wordt verwijderd. Herstel die back-up om de sleutels terug te krijgen."
+
+msgid "Restore Anyway"
+msgstr "Toch herstellen"

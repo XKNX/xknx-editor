@@ -2,7 +2,7 @@
 
 import datetime
 
-from sqlalchemy import Boolean, Date, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Date, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -186,6 +186,18 @@ class UncatalogedProduct(Base):
         String, primary_key=True, index=True
     )
     name: Mapped[str | None] = mapped_column(Text)
+
+
+class TranslatedName(Base):
+    """The names of a product (``Product/@Text``) or of a catalog item (``CatalogItem/@Name``) in
+    other languages than its own, by language identifier in lower case, in the order of the file.
+
+    Without foreign keys, as :class:`UncatalogedProduct`: an older editor does not know it."""
+
+    __tablename__ = "translated_names"
+
+    ref_id: Mapped[str] = mapped_column(String, primary_key=True)
+    names: Mapped[dict[str, str]] = mapped_column(JSON, nullable=False)
 
 
 class CatalogMarker(Base):

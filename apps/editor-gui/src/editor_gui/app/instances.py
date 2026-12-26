@@ -376,7 +376,7 @@ class InstancesMixin(Declared):
         first. What is being typed is stored before, in the next frames; then the app exits by
         itself. Called outside a frame: nothing is drawn here."""
         if edit_open():
-            # No frames, which store it, are drawn while the window is minimized.
+            # Asked from the taskbar, the window may be minimized.
             bring_to_front()
             self._after_open_edit(self._exit_if_allowed)
             return False

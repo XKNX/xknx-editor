@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from editor_gui.strings import S
+from editor_gui.messages import S
 
 if TYPE_CHECKING:
     from xknxeditor.prod.vd import LeftOut

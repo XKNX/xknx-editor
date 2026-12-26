@@ -430,6 +430,7 @@ async def read_device_info(
     *,
     group_communication: bool,
     security: DeviceSecurity | None = None,
+    key_if_secured: DeviceSecurity | None = None,
     interface_max_apdu: int | None = None,
     coupler: bool = False,
 ) -> DeviceInfo:
@@ -437,11 +438,19 @@ async def read_device_info(
 
     The tables are located through the application the device reports, as resolved by
     ``resolve_application``. System B devices are read without one when it cannot be resolved.
-    With ``security`` (the device's tool key) every request is sent secured. A ``coupler`` is also
-    asked for the load state of its filter table.
+    With ``security`` (the device's tool key) every request is sent secured. ``key_if_secured`` is a
+    key it is not known to hold: it is first asked for its descriptor in the clear, and read with
+    that key only when it takes nothing but secured management. A ``coupler`` is also asked for the
+    load state of its filter table.
+
+    Raises :class:`~xknxeditor.download.data_secure.KeyRequired` when the device only takes secured
+    management and there is no key: it is asked nothing more, as it would refuse nearly every read,
+    and may log each as an unauthorized access.
     """
     from xknx.telegram import IndividualAddress
 
+    from xknxeditor.download.data_secure import KeyRequired
+    from xknxeditor.download.mask_check import NO_MASK
     from xknxeditor.download.programmer import (
         DEFAULT_MAX_APDU_LENGTH,
         MAX_COMMUNICATION_APDU_LENGTH,
@@ -454,6 +463,16 @@ async def read_device_info(
     try:
         readout = _Readout(manager, connection, apdu_overhead(security))
         info.mask_version = await readout.programmer.read_device_descriptor()
+        if info.mask_version == NO_MASK and security is None:
+            if key_if_secured is None:
+                raise KeyRequired(f"{address} only answers with KNX Secure.")
+            with contextlib.suppress(Exception):
+                await manager.close()
+            security = key_if_secured
+            manager = management_session(xknx, IndividualAddress(address), security)
+            connection = await manager.open()
+            readout = _Readout(manager, connection, apdu_overhead(security))
+            info.mask_version = await readout.programmer.read_device_descriptor()
         # A BCU 1 has no properties: it leaves each read unanswered for 6 s.
         if not _is_bcu1(info.mask_version):
             for name, property_id, meaning in _DEVICE_OBJECT:

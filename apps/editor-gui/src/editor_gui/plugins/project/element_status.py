@@ -3,9 +3,9 @@ the user interface."""
 
 from __future__ import annotations
 
+from editor_gui.i18n import get_locale
 from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
-from editor_gui.strings import get_locale
 from xknxeditor.proj.models import COMPLETION_STATUSES
 
 # The text of "no use" in the drop-down.

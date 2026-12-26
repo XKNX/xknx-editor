@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from editor_gui.strings import create_translator
+from editor_gui.i18n import create_translator
 
 _locale_dir = Path(__file__).parent / "locales"
 _ = create_translator("project", _locale_dir)
@@ -788,6 +788,10 @@ class ProjectMessages:
     @property
     def TOPOLOGY_ADDRESS_INVALID(self) -> str:
         return _("The address is a number from 0 to 15.")
+
+    @property
+    def TOOLS_SHIFT_INVALID(self) -> str:
+        return _("(out of range)")
 
     @property
     def TOPOLOGY_ADDRESS_IN_USE(self) -> str:
@@ -2735,6 +2739,13 @@ class ProjectMessages:
             "The device answered none of the keys known for it. Check that it is the right "
             "device, and that its device certificate in the project or the loaded keyring "
             "belongs to it."
+        )
+
+    @property
+    def KEY_REQUIRED(self) -> str:
+        return _(
+            "The device only answers with KNX Secure, and no key is known for it. Load the "
+            "keyring that has its key, then start the operation again."
         )
 
     @property

@@ -187,8 +187,8 @@ msgstr "Nýtt"
 msgid "Exists as \"{name}\""
 msgstr "Er til sem „{name}“"
 
-msgid "Named \"{name}\""
-msgstr "Heitir „{name}“"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Tengt við „{name}“: óljóst hvort það er það sama"
 
 msgid "Linked"
 msgstr "Tengt"
@@ -367,3 +367,21 @@ msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} skeyti úr Home Assistant í Hópvöktun"
 msgstr[1] "{count} skeyti úr Home Assistant í Hópvöktun"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Óljóst á hvaða hæð það á heima"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Ekki er hakað við það sem er óljóst: herbergi og aðgerðir fá ný númer þegar verkefni er lesið inn aftur og geta þá verið tengd við rangan hlut í Home Assistant. Hakaðu aðeins við ef það er sá rétti."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Tengt við {entity}, sem hefur önnur hópvistföng: óljóst hvort hún tilheyrir þessari aðgerð"
+
+msgid "Unclear which area it belongs in"
+msgstr "Óljóst á hvaða svæði hún á heima"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "Eftir að verkefni var lesið inn aftur geta einingar sem enn er þörf á líka verið hér. Athugaðu hverja þeirra áður en þú fjarlægir hana."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} notar enn hópvistfang: {functions}"

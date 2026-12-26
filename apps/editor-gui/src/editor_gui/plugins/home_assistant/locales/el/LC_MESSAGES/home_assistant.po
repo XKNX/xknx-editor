@@ -187,8 +187,8 @@ msgstr "Νέο"
 msgid "Exists as \"{name}\""
 msgstr "Υπάρχει ως «{name}»"
 
-msgid "Named \"{name}\""
-msgstr "Ονομάζεται «{name}»"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Συνδεδεμένο με «{name}»: δεν είναι σαφές αν είναι το ίδιο"
 
 msgid "Linked"
 msgstr "Συνδεδεμένο"
@@ -367,3 +367,21 @@ msgid "{count} telegram from Home Assistant in the Group Monitor"
 msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} τηλεγράφημα από το Home Assistant στην Παρακολούθηση Ομάδων"
 msgstr[1] "{count} τηλεγραφήματα από το Home Assistant στην Παρακολούθηση Ομάδων"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Δεν είναι σαφές σε ποιον όροφο ανήκει"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Ό,τι δεν είναι σαφές δεν είναι επιλεγμένο: οι χώροι και οι λειτουργίες παίρνουν νέους αριθμούς όταν ένα έργο διαβάζεται ξανά και τότε μπορεί να είναι συνδεδεμένοι με λάθος στοιχείο στο Home Assistant. Επιλέξτε το μόνο αν είναι το σωστό."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Συνδεδεμένο με {entity}, που έχει άλλες διευθύνσεις ομάδων: δεν είναι σαφές αν ανήκει σε αυτή τη λειτουργία"
+
+msgid "Unclear which area it belongs in"
+msgstr "Δεν είναι σαφές σε ποια περιοχή ανήκει"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "Αφού ένα έργο διαβαστεί ξανά, εδώ μπορεί να εμφανίζονται και οντότητες που χρειάζονται ακόμη. Ελέγξτε την καθεμία πριν την αφαιρέσετε."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "Το {entity} χρησιμοποιεί ακόμη τη διεύθυνση ομάδας: {functions}"

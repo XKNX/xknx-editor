@@ -10,9 +10,9 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from editor_gui.device import flag_letter, object_size_text, priority_text
+from editor_gui.messages import S as SHARED
 from editor_gui.parameter_search import value_display
 from editor_gui.plugins.project.messages import S
-from editor_gui.strings import S as SHARED
 from editor_gui.time_format import time_pattern
 from xknxeditor.download.preflight import PropertyDiff, SegmentDiff
 from xknxeditor.download.tables import memory_object_size_name

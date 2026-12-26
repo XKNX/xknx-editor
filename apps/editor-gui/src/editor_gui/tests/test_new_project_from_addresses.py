@@ -155,3 +155,13 @@ def test_a_file_that_cannot_be_read_shows_no_result(app: _AddressApp) -> None:
     assert not app.shows_result
     assert app.open_project == "A"
     assert [r.level for r in app.log.get_records()].count("error") == 1
+
+
+def test_groups_that_cannot_exist_are_named(app: _AddressApp) -> None:
+    text = app.open_as_new_project(["1/7/-", "1/7/1", "1/8/-", "40/-/-"])
+    assert text.splitlines() == [
+        "1 group address added.",
+        "2 entries left out, as their addresses are not valid: 1/8/-, 40/-/-",
+    ]
+    (main_group,) = app._project_service.get_group_range_tree()
+    assert [middle.range_start for middle in main_group.children] == [3840]

@@ -3685,6 +3685,11 @@ msgid_plural "{count} entries left out, as their addresses are not valid: {addre
 msgstr[0] "{count} post utelämnad, eftersom adressen inte är giltig: {addresses}"
 msgstr[1] "{count} poster utelämnade, eftersom adresserna inte är giltiga: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} post utelämnad, eftersom ett citattecken i filen saknas eller står på fel plats: {addresses}"
+msgstr[1] "{count} poster utelämnade, eftersom ett citattecken i filen saknas eller står på fel plats: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Mer än en gång i filen (senare poster skriver över tidigare): {addresses}"
 
@@ -6311,6 +6316,9 @@ msgstr "En annan enhet använder redan adressen {address}. Ge en av de två en a
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Enheten svarade inte på någon av de kända nycklarna. Kontrollera att det är rätt enhet och att dess enhetscertifikat i projektet eller den inlästa nyckelringen hör till den."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Enheten svarar bara med KNX Secure, och ingen nyckel är känd för den. Läs in nyckelringen som innehåller dess nyckel och starta åtgärden igen."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Nyckeln till det säkrade IP-stamnätet ges bara till en säkrad enhet. Lägg till enhetscertifikatet för den här enheten i projektet och programmera den sedan fullständigt."

@@ -13,11 +13,11 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import UnloadedDevice, address_order
 from editor_gui.device_info import serial_from_project, serial_text
+from editor_gui.i18n import get_locale
 from editor_gui.local_time import stamp_text
 from editor_gui.plugins.cockpit.messages import S
 from editor_gui.plugins.health.service import HealthService, Severity
 from editor_gui.plugins.project.commissioning import LOADED_PARTS
-from editor_gui.strings import get_locale
 
 _SEVERITY_RANK = {Severity.ERROR: 0, Severity.WARNING: 1, Severity.INFO: 2}
 # The colon that ends the device a finding starts with ("1.1.2  Name: 10 unlinked ..."): with a

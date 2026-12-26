@@ -1,5 +1,6 @@
 import functools
 from collections.abc import (
+    Callable,
     Collection,
 )
 from dataclasses import dataclass, field
@@ -808,8 +809,13 @@ class TopologyMixin(Declared):
         device = self._coupler_device(hardware2program_ref_id)
         if device is None:
             return None
-        found = self.find_device_by_node_id(node_id)
-        return device, device_label(found) if found is not None else str(node_id)
+        return device, self._label_of(node_id, str(node_id))
+
+    def _label_of(self, node_id: int, otherwise: str) -> str:
+        """A device as the lists show it, or ``otherwise`` when it could not be built. After an
+        edit this builds all devices again, so ask only when the name is shown."""
+        device = self.find_device_by_node_id(node_id)
+        return device_label(device) if device is not None else otherwise
 
     def move_line(self, line_id: int, area_id: int) -> str | None:
         """Put a sub line into another area ("Move to"), one undo step: it keeps its number when
@@ -877,7 +883,7 @@ class TopologyMixin(Declared):
         self,
         hardware2program_ref_id: str | None,
         segment_id: int,
-        label: str,
+        label: str | Callable[[], str],
         *,
         moving: Collection[int] = (),
         check_couplers: bool = True,
@@ -886,7 +892,8 @@ class TopologyMixin(Declared):
         a coupler or KNXnet/IP router by the rules of ``coupler_rules`` (unless not
         ``check_couplers``; ``moving`` are the devices being moved there), any other device when
         its hardware does not support the segment's medium. A device whose hardware the catalog
-        lacks or lists without media is not checked."""
+        lacks or lists without media is not checked. A ``label`` that takes long to make is given
+        as a function, which is not called for a device whose medium suits."""
         if not hardware2program_ref_id:
             return
         target = self.segment_medium(segment_id)
@@ -901,7 +908,7 @@ class TopologyMixin(Declared):
                 self._pid,
                 segment_id,
                 device,
-                label,
+                label() if callable(label) else label,
                 ip_routers=ip_routers,
                 moving=moving,
                 line_names=self._line_names(),
@@ -909,7 +916,8 @@ class TopologyMixin(Declared):
         if rules.fits(medium):
             return
         raise MediumError(
-            "device_line_medium" if main else "device_segment_medium", device=label
+            "device_line_medium" if main else "device_segment_medium",
+            device=label() if callable(label) else label,
         )
 
     def placement_rules(self, hardware2program_ref_id: str | None) -> PlacementRules:
@@ -939,11 +947,10 @@ class TopologyMixin(Declared):
         )
         if line is None or line.id == placement.line_id or line.main_segment_id is None:
             return
-        device = self.find_device_by_node_id(node_id)
         self.check_device_medium(
             placement.hardware2program_ref_id,
             line.main_segment_id,
-            device_label(device) if device is not None else address,
+            functools.partial(self._label_of, node_id, address),
             check_couplers=False,
         )
 
@@ -1016,10 +1023,11 @@ class TopologyMixin(Declared):
         placement = self._svc.device_placement(self._pid, node_id)
         if placement.segment_id == segment_id:
             return
-        device = self.find_device_by_node_id(node_id)
-        label = device_label(device) if device is not None else str(node_id)
         self.check_device_medium(
-            placement.hardware2program_ref_id, segment_id, label, moving={node_id}
+            placement.hardware2program_ref_id,
+            segment_id,
+            functools.partial(self._label_of, node_id, str(node_id)),
+            moving={node_id},
         )
         target_line = next(
             (

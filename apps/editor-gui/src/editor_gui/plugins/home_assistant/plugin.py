@@ -61,6 +61,11 @@ def _question_title() -> str:
     return f"{S.QUESTION_TITLE}###home_assistant_question"
 
 
+# A row by its key and what is unclear about it: a choice made before that became unclear (Home
+# Assistant reported it later, say) does not count for it.
+type _Choice = tuple[str, str | None]
+
+
 class HomeAssistantPlugin:
     name = "home_assistant"
 
@@ -80,9 +85,11 @@ class HomeAssistantPlugin:
         # The question of the open window, and whether it was not declined yet when it opened.
         self._question: tuple[str, ...] | None = None
         self._question_waiting = False
-        # The floors and areas dialog: asked for, and the keys of the spaces chosen in it.
+        # The floors and areas dialog: asked for, what the user chose themselves, and whether
+        # anything else is chosen by default (until something was applied).
         self._areas_requested = False
-        self._areas_chosen: set[str] = set()
+        self._areas_choice: dict[_Choice, bool] = {}
+        self._areas_by_default = True
         # Home Assistant's floors and areas (by id) and group addresses (raw) the user chose not
         # to add (all are chosen by default), and the building chosen for them.
         self._spaces_unchosen: set[str] = set()
@@ -90,10 +97,9 @@ class HomeAssistantPlugin:
         self._addresses_requested = False
         self._addresses_unchosen: set[int] = set()
         self._service.on_areas_applied = self._areas_applied
-        # The entities dialog: asked for, and the candidates the user chose otherwise than
-        # chosen by default.
+        # The entities dialog: asked for, and what the user chose themselves.
         self._entities_requested = False
-        self._entities_toggled: set[str] = set()
+        self._entities_choice: dict[_Choice, bool] = {}
         # The entities of removed functions chosen to be removed (never by default).
         self._orphans_chosen: set[str] = set()
         self._service.on_entities_created = self._entities_created
@@ -122,7 +128,8 @@ class HomeAssistantPlugin:
             self._api.notify(S.ENTITIES_DONE.format(count=count))
 
     def _areas_applied(self, changed: int) -> None:
-        self._areas_chosen.clear()
+        self._areas_choice.clear()
+        self._areas_by_default = False
         if self._api.notify is not None:
             self._api.notify(S.AREAS_APPLIED.format(count=changed))
 
@@ -343,12 +350,8 @@ class HomeAssistantPlugin:
         self._render_question()
         if self._areas_requested:
             self._areas_requested = False
-            # Chosen by default: whatever is not in Home Assistant as it is here.
-            self._areas_chosen = {
-                row.planned.key
-                for row in self._service.area_rows()
-                if row.state is not AreaState.LINKED
-            }
+            self._areas_choice.clear()
+            self._areas_by_default = True
             self._spaces_unchosen.clear()
             self._building_index = 0
             imgui.open_popup(_areas_title())
@@ -360,7 +363,7 @@ class HomeAssistantPlugin:
         self._render_addresses()
         if self._entities_requested:
             self._entities_requested = False
-            self._entities_toggled.clear()
+            self._entities_choice.clear()
             self._orphans_chosen.clear()
             self._forget_request_error()
             imgui.open_popup(_entities_title())
@@ -481,11 +484,22 @@ class HomeAssistantPlugin:
 
     def _entity_chosen(self, row: EntityRow) -> bool:
         """Chosen by default: what Home Assistant takes and has no entity of yet, and created
-        ones whose group addresses changed; the user's own choice otherwise."""
+        ones whose group addresses changed, unless something is unclear; the user's own choice
+        otherwise."""
         if not _actionable(row):
             return False
-        default = row.changed or (row.check == "" and not row.existing)
-        return default != (row.candidate.key in self._entities_toggled)
+        default = row.unclear is None and (
+            row.changed or (row.check == "" and not row.existing)
+        )
+        return self._entities_choice.get((row.candidate.key, row.unclear), default)
+
+    def _area_chosen(self, row: AreaRow) -> bool:
+        """Chosen by default: whatever is not in Home Assistant as it is here, unless something
+        is unclear; the user's own choice otherwise."""
+        if row.state is AreaState.LINKED:
+            return False
+        default = self._areas_by_default and row.unclear is None
+        return self._areas_choice.get((row.planned.key, row.unclear), default)
 
     def _render_entities(self) -> None:
         if not begin_dialog(_entities_title(), width=760.0):
@@ -505,11 +519,21 @@ class HomeAssistantPlugin:
             imgui.ImVec2(0, px(340.0)),
         ):
             imgui.table_setup_column("##chosen", imgui.TableColumnFlags_.width_fixed)
-            imgui.table_setup_column(S.ENTITIES_COLUMN_FUNCTION)
-            imgui.table_setup_column(S.AREAS_COLUMN_KIND)
-            imgui.table_setup_column(S.ENTITIES_COLUMN_ADDRESSES)
-            imgui.table_setup_column(S.AREAS_AREA)
-            imgui.table_setup_column(S.AREAS_COLUMN_STATE)
+            imgui.table_setup_column(
+                S.ENTITIES_COLUMN_FUNCTION, imgui.TableColumnFlags_.width_stretch, 1.7
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_KIND, imgui.TableColumnFlags_.width_stretch, 0.6
+            )
+            imgui.table_setup_column(
+                S.ENTITIES_COLUMN_ADDRESSES, imgui.TableColumnFlags_.width_stretch, 1.0
+            )
+            imgui.table_setup_column(
+                S.AREAS_AREA, imgui.TableColumnFlags_.width_stretch, 0.9
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_STATE, imgui.TableColumnFlags_.width_stretch, 2.2
+            )
             data_table_headers()
             for row in rows:
                 candidate = row.candidate
@@ -517,33 +541,46 @@ class HomeAssistantPlugin:
                 imgui.table_next_row()
                 imgui.table_next_column()
                 imgui.begin_disabled(not _actionable(row))
-                changed, _chosen = checkbox("##chosen", self._entity_chosen(row))
+                changed, chosen = checkbox("##chosen", self._entity_chosen(row))
                 imgui.end_disabled()
                 if changed:
-                    self._entities_toggled ^= {candidate.key}
+                    self._entities_choice[candidate.key, row.unclear] = chosen
                 imgui.table_next_column()
-                imgui.text(candidate.path)
+                imgui.text_wrapped(candidate.path)
                 imgui.table_next_column()
                 imgui.text(candidate.platform)
                 imgui.table_next_column()
-                imgui.text(", ".join(candidate.group_addresses))
+                imgui.text_wrapped(", ".join(candidate.group_addresses))
                 imgui.table_next_column()
                 if row.area_id is not None:
                     imgui.text(area_names.get(row.area_id, row.area_id))
                 else:
                     imgui.text_disabled(S.ENTITIES_NO_AREA)
                 imgui.table_next_column()
-                imgui.text_wrapped(_entity_state_text(row))
+                for text in _entity_state_texts(row):
+                    imgui.text_wrapped(text)
                 imgui.pop_id()
             imgui.end_table()
+        if any(row.unclear for row in rows):
+            imgui.text_wrapped(S.UNCLEAR_HINT)
         orphans = service.orphans()
         if orphans:
             imgui.spacing()
             imgui.separator_text(S.ENTITIES_ORPHANS)
-            for key, entity_id in orphans:
-                changed, _ = checkbox(entity_id, key in self._orphans_chosen)
+            imgui.text_wrapped(S.ENTITIES_ORPHANS_HINT)
+            for orphan in orphans:
+                changed, _ = checkbox(
+                    orphan.entity_id, orphan.key in self._orphans_chosen
+                )
                 if changed:
-                    self._orphans_chosen ^= {key}
+                    self._orphans_chosen ^= {orphan.key}
+                if orphan.functions:
+                    imgui.text_wrapped(
+                        S.ENTITIES_ORPHAN_IN_USE.format(
+                            entity=orphan.entity_id,
+                            functions=", ".join(orphan.functions),
+                        )
+                    )
         self._render_connection_lost()
         busy = service.entities_creating or service.requesting
         if busy:
@@ -556,7 +593,7 @@ class HomeAssistantPlugin:
         chosen = [row for row in rows if self._entity_chosen(row)]
         new = [row for row in chosen if row.created is None]
         changed_rows = [row for row in chosen if row.created is not None]
-        removed = [key for key, _entity in orphans if key in self._orphans_chosen]
+        removed = [o.key for o in orphans if o.key in self._orphans_chosen]
         clicked = dialog_buttons(
             S.BTN_APPLY,
             app_strings.BTN_CLOSE,
@@ -573,7 +610,8 @@ class HomeAssistantPlugin:
             if removed:
                 service.remove_entities(removed)
             # What the user left out stays left out.
-            self._entities_toggled -= {row.candidate.key for row in chosen}
+            for row in chosen:
+                self._entities_choice.pop((row.candidate.key, row.unclear), None)
             self._orphans_chosen.clear()
         elif clicked == 1:
             imgui.close_current_popup()
@@ -595,34 +633,38 @@ class HomeAssistantPlugin:
             imgui.ImVec2(0, px(320.0)),
         ):
             imgui.table_setup_column("##chosen", imgui.TableColumnFlags_.width_fixed)
-            imgui.table_setup_column(S.AREAS_COLUMN_SPACE)
-            imgui.table_setup_column(S.AREAS_COLUMN_KIND)
-            imgui.table_setup_column(S.AREAS_COLUMN_STATE)
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_SPACE, imgui.TableColumnFlags_.width_stretch, 1.0
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_KIND, imgui.TableColumnFlags_.width_stretch, 0.45
+            )
+            imgui.table_setup_column(
+                S.AREAS_COLUMN_STATE, imgui.TableColumnFlags_.width_stretch, 1.95
+            )
             data_table_headers()
             for row in rows:
                 planned = row.planned
                 imgui.push_id(planned.key)
                 imgui.table_next_row()
                 imgui.table_next_column()
-                linked = row.state is AreaState.LINKED
-                imgui.begin_disabled(linked)
-                changed, chosen = checkbox(
-                    "##chosen", planned.key in self._areas_chosen and not linked
-                )
+                imgui.begin_disabled(row.state is AreaState.LINKED)
+                changed, chosen = checkbox("##chosen", self._area_chosen(row))
                 imgui.end_disabled()
                 if changed:
-                    if chosen:
-                        self._areas_chosen.add(planned.key)
-                    else:
-                        self._areas_chosen.discard(planned.key)
+                    self._areas_choice[planned.key, row.unclear] = chosen
                 imgui.table_next_column()
                 imgui.text(planned.path)
                 imgui.table_next_column()
                 imgui.text(S.AREAS_FLOOR if planned.kind == "floor" else S.AREAS_AREA)
                 imgui.table_next_column()
-                imgui.text(_area_state_text(row))
+                imgui.text_wrapped(_area_state_text(row))
+                if row.unclear == "floor":
+                    imgui.text_wrapped(S.AREAS_UNCLEAR_FLOOR)
                 imgui.pop_id()
             imgui.end_table()
+        if any(row.unclear for row in rows):
+            imgui.text_wrapped(S.UNCLEAR_HINT)
         self._render_spaces_from_home_assistant()
         self._render_connection_lost()
         if service.areas_applying:
@@ -631,12 +673,7 @@ class HomeAssistantPlugin:
             imgui.text_colored(
                 status_color("error"), S.AREAS_FAILED.format(error=service.areas_error)
             )
-        chosen = [
-            row
-            for row in rows
-            if row.planned.key in self._areas_chosen
-            and row.state is not AreaState.LINKED
-        ]
+        chosen = [row for row in rows if self._area_chosen(row)]
         clicked = dialog_buttons(
             S.BTN_APPLY,
             app_strings.BTN_CLOSE,
@@ -946,6 +983,17 @@ def _actionable(row: EntityRow) -> bool:
     return row.check == ""
 
 
+def _entity_state_texts(row: EntityRow) -> list[str]:
+    """What Home Assistant has of ``row``, and what is unclear about it."""
+    if row.unclear == "link":
+        text = S.ENTITIES_UNCLEAR.format(entity=row.created)
+        return [text] if row.downloaded else [text, S.ENTITIES_CHANGED_WAIT]
+    text = _entity_state_text(row)
+    # Only what can be created goes into an area.
+    unclear_area = row.unclear == "area" and _actionable(row)
+    return [text, S.ENTITIES_UNCLEAR_AREA] if unclear_area else [text]
+
+
 def _entity_state_text(row: EntityRow) -> str:
     if row.created is not None and row.changed:
         if not row.downloaded:
@@ -965,10 +1013,11 @@ def _entity_state_text(row: EntityRow) -> str:
 def _area_state_text(row: AreaRow) -> str:
     if row.state is AreaState.NEW:
         return S.AREAS_NEW
-    if row.state is AreaState.MATCH:
-        return S.AREAS_MATCH.format(name=row.current_name)
-    if row.state is AreaState.RENAMED:
+    if row.unclear == "link":
         return S.AREAS_RENAMED.format(name=row.current_name)
+    # Of the same name, linked or not (then at most written in another case).
+    if row.state in (AreaState.MATCH, AreaState.RENAMED):
+        return S.AREAS_MATCH.format(name=row.current_name)
     return S.AREAS_LINKED
 
 

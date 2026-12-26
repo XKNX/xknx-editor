@@ -50,6 +50,9 @@ from .gira_dali_window import Gateway, GiraWindow, imgui_screen
 from .test_gira_dali import _gateway_app
 
 _WAIT = 20.0
+# How long a state may take on a busy runner. Longer than ``_WAIT``, which other tests also use for
+# what hangs and for what has to stay well below it.
+_REACHED_WITHIN = 60.0
 # Siemens gateways that blink only while the operation runs, and until they are stopped.
 _SIEMENS_APPS = ("M-0001_A-9A1C-01-33CF", "M-0001_A-9A1C-30-B1F5")
 
@@ -167,7 +170,7 @@ class _Editor:
 
     def until(self, reached: Callable[[], bool]) -> None:
         """Draw frames until ``reached``."""
-        deadline = time.monotonic() + _WAIT
+        deadline = time.monotonic() + _REACHED_WITHIN
         while not reached():
             assert time.monotonic() < deadline
             self.main.drain()

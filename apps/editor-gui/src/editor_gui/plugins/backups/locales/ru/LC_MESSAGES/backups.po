@@ -148,6 +148,12 @@ msgstr "Восстановление резервной копии…"
 msgid "Project restored to its state of {created}"
 msgstr "Проект восстановлен в состояние на {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} устройство содержит не то, что в этом состоянии, и его нужно запрограммировать."
+msgstr[1] "{count} устройства содержат не то, что в этом состоянии, и их нужно запрограммировать."
+msgstr[2] "{count} устройств содержат не то, что в этом состоянии, и их нужно запрограммировать."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Не удалось восстановить резервную копию: {error}"
 
@@ -195,6 +201,9 @@ msgstr "Не удалось открыть проект {name}. Его лока�
 
 msgid "The project file {name} no longer exists."
 msgstr "Файл проекта {name} больше не существует."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Нет доступа к файлу проекта {name}. Возможно, диск или сервер недоступен либо у вас нет прав на доступ к папке."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Не удалось открыть проект {name}. Причина указана в журнале."
@@ -276,3 +285,12 @@ msgstr "Неизвестно, из какого файла проекта соз
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Эта резервная копия создана из другого файла проекта:\n{backup_path}\n\nОткрытый файл проекта:\n{open_path}\n\nЭто нормально, если проект был переименован или перемещён либо если резервная копия создана на другом компьютере. Но если вы работаете с обоими файлами, {open} после этого будет содержать проект из {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Устройства с ключом KNX Secure, которого нет в этой резервной копии:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Без своего ключа устройство можно снова использовать только после сброса вручную.\n\nТекущее состояние проекта вместе с ключами сохранится как резервная копия, которая никогда не удаляется автоматически. Чтобы вернуть ключи, восстановите копию текущего состояния."
+
+msgid "Restore Anyway"
+msgstr "Всё равно восстановить"

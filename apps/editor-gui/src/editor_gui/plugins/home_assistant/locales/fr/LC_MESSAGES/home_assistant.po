@@ -187,8 +187,8 @@ msgstr "Nouveau"
 msgid "Exists as \"{name}\""
 msgstr "Existe sous le nom « {name} »"
 
-msgid "Named \"{name}\""
-msgstr "Nommé « {name} »"
+msgid "Linked to \"{name}\": unclear whether that is the same one"
+msgstr "Lié à « {name} » : pas certain que ce soit le même"
 
 msgid "Linked"
 msgstr "Lié"
@@ -369,3 +369,21 @@ msgid_plural "{count} telegrams from Home Assistant in the Group Monitor"
 msgstr[0] "{count} télégramme de Home Assistant dans le Moniteur de groupes"
 msgstr[1] "{count} de télégrammes de Home Assistant dans le Moniteur de groupes"
 msgstr[2] "{count} télégrammes de Home Assistant dans le Moniteur de groupes"
+
+msgid "Unclear which floor it belongs on"
+msgstr "Étage d’appartenance incertain"
+
+msgid "What is unclear is not ticked: rooms and functions get new numbers when a project is read in again, and can then be linked to the wrong one in Home Assistant. Only tick it if it is the right one."
+msgstr "Ce qui est incertain n’est pas coché : les pièces et les fonctions reçoivent de nouveaux numéros lorsqu’un projet est relu, et peuvent alors être liées au mauvais élément dans Home Assistant. Ne le cochez que si c’est le bon."
+
+msgid "Linked to {entity}, which has other group addresses: unclear whether it belongs to this function"
+msgstr "Liée à {entity}, qui a d’autres adresses de groupe : pas certain qu’elle appartienne à cette fonction"
+
+msgid "Unclear which area it belongs in"
+msgstr "Pièce d’appartenance incertaine"
+
+msgid "After a project was read in again, entities that are still needed can be listed here too. Check each one before removing it."
+msgstr "Après la relecture d’un projet, des entités encore nécessaires peuvent aussi figurer ici. Vérifiez chacune avant de la supprimer."
+
+msgid "{entity} still uses the group address of: {functions}"
+msgstr "{entity} utilise encore l’adresse de groupe de : {functions}"

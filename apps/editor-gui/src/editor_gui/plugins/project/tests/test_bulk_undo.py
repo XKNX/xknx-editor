@@ -21,6 +21,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import ComObject
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
+from editor_gui.plugins.project.medium_text import medium_error_text
 from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import (
@@ -38,6 +39,7 @@ from editor_gui.plugins.project.tests._mass_linker_frame import (
 from editor_gui.plugins.project.ui import mass_linker
 from editor_gui.plugins.project.ui.mass_linker import _Row  # pyright: ignore[reportPrivateUsage]
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.medium import MediumError
 
 
 @pytest.fixture
@@ -421,6 +423,15 @@ def test_shift_aborts_before_moving_the_unreserved_address(
     assert shift([first, second], 1) == (2, [])
 
 
+def _device_builds(proj: ProjectService) -> list[str]:
+    """Filled with an entry for each time all devices are built from now on."""
+    builds: list[str] = []
+    proj.build_progress = lambda done, _total, label: (
+        builds.append(label) if done == 1 else None
+    )
+    return builds
+
+
 def test_a_group_address_shift_builds_the_devices_once(proj: ProjectService) -> None:
     node = _device(proj).node_id
     nodes = [node, *proj.clone_device(node, 2)]
@@ -431,10 +442,7 @@ def test_a_group_address_shift_builds_the_devices_once(proj: ProjectService) -> 
         _join_group(proj, each, ga_id)
         ids.append(ga_id)
     assert len(proj.devices) == 3
-    builds: list[str] = []
-    proj.build_progress = lambda done, _total, label: (
-        builds.append(label) if done == 1 else None
-    )
+    builds = _device_builds(proj)
     steps = len(proj.history())
     assert _plugin(proj).tools_shift_group_addresses(ids, 1) == (3, [])
     assert len(proj.devices) == 3
@@ -443,6 +451,95 @@ def test_a_group_address_shift_builds_the_devices_once(proj: ProjectService) -> 
     assert len(proj.history()) == steps + 1
     newest = max(proj.history(), key=lambda entry: entry.id)
     assert newest.display_text == M.TOOLS_SHIFT_GA_DONE(3).format(count=3)
+
+
+def _addresses_of(proj: ProjectService, nodes: list[int]) -> list[str]:
+    by_id = {d.node_id: d.individual_address for d in proj.devices}
+    return [by_id[node] for node in nodes]
+
+
+def test_an_address_shift_builds_the_devices_once(proj: ProjectService) -> None:
+    node = _device(proj).node_id
+    nodes = [node, *proj.clone_device(node, 3)]
+    before = _addresses_of(proj, nodes)
+    assert before == ["1.1.1", "1.1.2", "1.1.3", "1.1.4"]
+    builds, steps = _device_builds(proj), len(proj.history())
+    assert _plugin(proj).tools_shift_addresses(nodes, 1) == (4, [])
+    after = _addresses_of(proj, nodes)
+    assert len(builds) <= 1
+    assert after == ["1.1.2", "1.1.3", "1.1.4", "1.1.5"]
+    assert len(proj.history()) == steps + 1
+    assert proj.undo() and _addresses_of(proj, nodes) == before
+    assert proj.redo() and _addresses_of(proj, nodes) == after
+
+
+def _new_segment(proj: ProjectService, number: int, medium: str) -> int:
+    """The main segment of a new line 1.``number``."""
+    area = next(a.id for a in proj.get_areas() if a.area_number == 1)
+    line_id = proj.create_line(area, number, "", medium)
+    segment = next(ln for ln in proj.get_lines(area) if ln.id == line_id)
+    assert segment.main_segment_id is not None
+    return segment.main_segment_id
+
+
+@pytest.mark.parametrize("secure", [False, True])
+@pytest.mark.parametrize("by", ["Move to", "drop on the line"])
+def test_moving_devices_to_a_line_builds_the_devices_once(
+    proj: ProjectService, by: str, secure: bool
+) -> None:
+    if secure:
+        nodes = list(_secure_pair(proj))
+        nodes += proj.clone_device(nodes[0], 2)
+        # Each of them is a sender in the security table of the others.
+        ga = proj.create_group_address("0/0/1", "Shared")
+        assert ga is not None
+        for node in nodes:
+            _join_group(proj, node, ga)
+    else:
+        nodes = [_device(proj).node_id]
+        nodes += proj.clone_device(nodes[0], 3)
+    segment = _new_segment(proj, 2, "MT-0")
+    before = _addresses_of(proj, nodes)
+    plugin = _plugin(proj)
+    devices = {d.node_id: d for d in proj.devices}
+    builds, steps = _device_builds(proj), len(proj.history())
+    with proj.one_undo_step():
+        for node in nodes:
+            if by == "Move to":
+                proj.move_device_to_segment(node, segment)
+            else:
+                plugin._on_move_device(devices[node], 1, 2)  # pyright: ignore[reportPrivateUsage]
+    after = _addresses_of(proj, nodes)
+    assert len(builds) <= 1
+    assert after == ["1.2.1", "1.2.2", "1.2.3", "1.2.4"]
+    assert len(proj.history()) == steps + 1
+    assert proj.undo() and _addresses_of(proj, nodes) == before
+    assert proj.redo() and _addresses_of(proj, nodes) == after
+
+
+@pytest.mark.parametrize("by", ["segment", "address"])
+def test_a_refused_move_names_the_device_as_the_step_has_it(
+    proj: ProjectService, by: str
+) -> None:
+    """An edit before it in the same step gave the device another address."""
+    device = _device(proj)
+    node, name = device.node_id, device.display_name
+    line, rf_line = _new_segment(proj, 2, "MT-0"), _new_segment(proj, 3, "MT-2")
+    before = proj.history()
+    with (
+        pytest.raises(MediumError) as refused,
+        proj.one_undo_step(atomic=True),
+    ):
+        proj.move_device_to_segment(node, line)
+        if by == "segment":
+            proj.move_device_to_segment(node, rf_line)
+        else:
+            proj.set_device_individual_address(node, "1.2.1", "1.3.1")
+    assert medium_error_text(refused.value) == medium_error_text(
+        MediumError("device_line_medium", device=f"1.2.1  {name}")
+    )
+    assert proj.history() == before
+    assert _addresses_of(proj, [node]) == ["1.1.1"]
 
 
 @pytest.mark.parametrize("raising", [False, True], ids=["window", "MCP"])
@@ -470,7 +567,7 @@ def test_a_group_address_shift_refused_midway_changes_nothing(
             raise_on_refusal.reset(token)
         assert told == []
     else:
-        refused = "could not assign group address 0/0/2"
+        refused = f"0/0/2: {M.OPERATION_FAILED}"
         assert shift([first, second], 1) == (0, [refused])
         assert told == ["busy"]
     assert proj.history() == before and proj.can_redo()

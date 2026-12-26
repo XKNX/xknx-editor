@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
+
+from editor_gui import window_title as window_module
 from editor_gui.main import window_title
 from editor_gui.strings import S
 
@@ -34,3 +38,23 @@ def test_without_a_name_and_a_file_only_the_app_is_named() -> None:
     assert window_title("House", None) == S.WINDOW_TITLE.format(
         project="House", app=S.APP_TITLE
     )
+
+
+def test_the_keyboard_layout_is_unknown_without_a_window() -> None:
+    assert window_module.key_name(ord("]")) == ""
+
+
+def test_glfw_tells_the_keyboard_layout(monkeypatch: pytest.MonkeyPatch) -> None:
+    names = {ord("]"): "+", ord(";"): "ö"}
+    library = SimpleNamespace(
+        glfwGetKeyName=lambda key, _scancode: (
+            names[key].encode() if key in names else None
+        ),
+        glfwGetKey=lambda _window, key: int(key == ord("]")),
+    )
+    monkeypatch.setattr(window_module, "_window", lambda: 1)
+    monkeypatch.setattr(window_module, "_library", lambda: library)
+    assert [window_module.key_name(ord(c)) for c in "];'"] == ["+", "ö", ""]
+    assert [window_module.key_held(ord(c)) for c in "];"] == [True, False]
+    monkeypatch.setattr(window_module, "_library", lambda: None)
+    assert not window_module.key_held(ord("]"))

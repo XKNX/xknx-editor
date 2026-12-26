@@ -148,6 +148,12 @@ msgstr "A restaurar a cópia de segurança…"
 msgid "Project restored to its state of {created}"
 msgstr "Projeto restaurado para o estado de {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} dispositivo contém algo diferente deste estado e precisa de ser programado."
+msgstr[1] "{count} de dispositivos contêm algo diferente deste estado e precisam de ser programados."
+msgstr[2] "{count} dispositivos contêm algo diferente deste estado e precisam de ser programados."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Não foi possível restaurar a cópia de segurança: {error}"
 
@@ -195,6 +201,9 @@ msgstr "Não foi possível abrir o projeto {name}. A sua cópia local está dani
 
 msgid "The project file {name} no longer exists."
 msgstr "O ficheiro de projeto {name} já não existe."
+
+msgid "The project file {name} cannot be accessed. Its drive or server may be unavailable, or you may lack permission for its folder."
+msgstr "Não é possível aceder ao ficheiro de projeto {name}. A unidade ou o servidor pode não estar disponível, ou pode não ter permissão para aceder à pasta."
 
 msgid "The project {name} could not be opened. The reason is in the log."
 msgstr "Não foi possível abrir o projeto {name}. O motivo está no registo."
@@ -276,3 +285,12 @@ msgstr "Não se sabe a partir de que ficheiro de projeto esta cópia de seguran�
 
 msgid "This backup was made from another project file:\n{backup_path}\n\nThe open project file is:\n{open_path}\n\nThat is fine if the project was renamed or moved, or if the backup was made on another computer. But if you work with both files, {open} will then hold the project from {backup}."
 msgstr "Esta cópia de segurança foi criada a partir de outro ficheiro de projeto:\n{backup_path}\n\nO ficheiro de projeto aberto é:\n{open_path}\n\nNão há problema se o nome do projeto foi alterado, se o projeto foi movido ou se a cópia de segurança foi criada noutro computador. Mas se trabalha com ambos os ficheiros, {open} passará a conter o projeto de {backup}."
+
+msgid "Devices with a KNX Secure key that this backup does not have:"
+msgstr "Dispositivos com uma chave KNX Secure que esta cópia de segurança não contém:"
+
+msgid "Without its key, a device can only be used again after a reset by hand.\n\nThe project as it is now, with the keys, is kept as a backup that is never deleted automatically. Restore that backup to get the keys back."
+msgstr "Sem a sua chave, um dispositivo só pode voltar a ser usado após uma reposição manual.\n\nO projeto tal como está agora, com as chaves, é mantido como uma cópia de segurança que nunca é eliminada automaticamente. Restaure essa cópia de segurança para recuperar as chaves."
+
+msgid "Restore Anyway"
+msgstr "Restaurar mesmo assim"

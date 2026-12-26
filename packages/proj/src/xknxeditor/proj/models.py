@@ -436,6 +436,8 @@ class Device(_SourcePuid, Base):
     )
     # Counts what changed the device or its loaded state for good (a download, an unload, a
     # reset): undo marks a part as loaded again only while it is what it was at the edit.
+    # With ``last_download`` it tells which load a device holds. Restoring a backup takes both over
+    # from the project before, with a higher count (see :mod:`.core.carry_loaded`).
     # The default in the database is for editors up to 0.18.0, which add a device without it.
     loaded_revision: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
@@ -983,6 +985,34 @@ class DeviceExportInputSnapshot(Base):
     )
     key: Mapped[str] = mapped_column(String, nullable=False)
     data: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class DeviceLoad(Base):
+    """The last load of a device that restoring a backup took out of the project, or left there in
+    another state (see :mod:`.core.carry_loaded`). Without it, going back to the later state could
+    not tell that nothing was loaded since. Created by its first write (see ``created_on_write``).
+    Not part of the undo history and not exported."""
+
+    __tablename__ = "device_loads"
+    __table_args__ = {"info": {"created_on_write": True}}  # noqa: RUF012
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # The device's id in the project it was in. No foreign key: it may be in no row here.
+    device_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    loaded_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    last_download: Mapped[str | None] = mapped_column(String)
+    # The individual address it was loaded with (with the installation, empty when that is not
+    # known) and its serial number: another device with one of them holds something else since.
+    address: Mapped[str] = mapped_column(String, nullable=False, default="")
+    serial_number: Mapped[str] = mapped_column(String, nullable=False, default="")
+    # The restored project had the device too. It can have loaded it again and forgotten that, so
+    # the entry alone does not tell that nothing was loaded since.
+    shared: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Only tells that something was loaded at the address: the device was given another one after
+    # that, was unloaded, or its download was cut off.
+    past: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # No load: a restore counted the device's revision up to this one.
+    raised: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
 HistoryOrigin = Literal["user", "mcp"]

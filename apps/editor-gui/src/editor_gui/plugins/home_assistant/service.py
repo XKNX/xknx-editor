@@ -23,18 +23,20 @@ import secrets
 import tempfile
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui.local_time import parse_stamp
 from editor_gui.plugins.home_assistant.areas import (
     AreaRow,
+    AreaState,
     by_id,
     compare,
     plan_spaces,
@@ -44,9 +46,11 @@ from editor_gui.plugins.home_assistant.areas import (
 from editor_gui.plugins.home_assistant.entities import (
     EntityCandidate,
     addresses_differ,
+    addresses_written,
     entity_candidates,
     entity_request,
     existing_entities,
+    main_address,
     suggestion_candidates,
 )
 from editor_gui.plugins.home_assistant.imports import (
@@ -211,6 +215,23 @@ class EntityRow:
     # Every device on its group addresses has its links downloaded (an entity follows its
     # function only then: before, the devices still use the old addresses).
     downloaded: bool = True
+    # What is not certain, so that nothing is done for it unless the user chooses it: whether the
+    # created entity is that of this function ("link": the function's number, which the link is
+    # kept by, can have been another function's when the project was read in), or whether the
+    # area is that of its room ("area").
+    unclear: Literal["link", "area"] | None = None
+
+
+@dataclass(frozen=True)
+class OrphanEntity:
+    """An entity created for a building function that the open project does not have by the number
+    it had then."""
+
+    key: str
+    entity_id: str
+    # The functions of the project (their paths) whose main address it writes to: it can still
+    # be needed.
+    functions: tuple[str, ...] = ()
 
 
 type ModelWork = Callable[[threading.Event], BuiltProjectModel]
@@ -707,6 +728,13 @@ class HomeAssistantService:
         planned = plan_spaces(self._project.get_space_tree(), guid)
         return spaces_to_add(planned, self.home_assistant_areas)
 
+    def _area_links(self) -> dict[str, str]:
+        """Home Assistant's floors and areas by the key of the space they are linked to."""
+        links = (self.home_assistant_areas or {}).get("links")
+        if not isinstance(links, dict):
+            return {}
+        return {str(k): str(v) for k, v in cast("dict[object, object]", links).items()}
+
     def buildings(self) -> list[SpaceInfo]:
         """The project's buildings (where floors and rooms from Home Assistant go)."""
         return [s for s in self._project.get_space_tree() if s.space_type == BUILDING]
@@ -716,23 +744,24 @@ class HomeAssistantService:
     ) -> int:
         """Add Home Assistant's floors (``spaces``) as floors of the building ``building_id``
         (None: the first one; a new one named like Home Assistant's home when there is none)
-        and its areas as rooms on their floors (on no floor: in the building), one undo step;
+        and its areas as rooms on their floors (on no floor, or one only linked to a floor of
+        another name here: in the building), one undo step;
         then link them to the floors and areas they were made from. Returns how many spaces
         were added."""
         guid = self.project_guid()
         if guid is None or not spaces:
             return 0
         tree = self._project.get_space_tree()
-        planned = plan_spaces(tree, guid)
+        rows = self.area_rows()
+        planned = [row.planned for row in rows]
         state = self.home_assistant_areas or {}
-        # The project's floors by Home Assistant's floor: linked, or of the same name.
+        # The project's floors by Home Assistant's floor: linked, or of the same name. A link
+        # to a floor of another name can be that of another space.
+        links = self._area_links()
         floor_spaces: dict[str, int] = {}
-        links = state.get("links")
-        if isinstance(links, dict):
-            for key, ha_id in cast("dict[object, object]", links).items():
-                prefix, _, space_id = str(key).rpartition(":")
-                if prefix == guid and space_id.isdecimal():
-                    floor_spaces.setdefault(str(ha_id), int(space_id))
+        for row in rows:
+            if row.planned.kind == "floor" and row.state is AreaState.LINKED:
+                floor_spaces.setdefault(links[row.planned.key], row.planned.space_id)
         by_name = {p.name.casefold(): p.space_id for p in planned if p.kind == "floor"}
         for ha_id, floor in by_id(state.get("floors"), "floor_id").items():
             if (sid := by_name.get(str(floor.get("name", "")).casefold())) is not None:
@@ -921,15 +950,24 @@ class HomeAssistantService:
             )
         else:
             candidates = entity_candidates(tree, guid, self._lookup)
-        links = (self.home_assistant_areas or {}).get("links")
-        area_links = (
-            {str(k): str(v) for k, v in cast("dict[object, object]", links).items()}
-            if isinstance(links, dict)
-            else {}
-        )
+        area_links = self._area_links()
+        planned = plan_spaces(tree, guid)
+        unclear_areas = {
+            row.planned.key
+            for row in compare(planned, self.home_assistant_areas)
+            if row.unclear == "link" and row.planned.kind == "area"
+        }
         users = {raw: usage.users for raw, usage in self.usage.items()}
+        mains = Counter(main_address(c) for c in candidates)
         return [
-            self._entity_row(c, area_links.get(c.space_key), users) for c in candidates
+            self._entity_row(
+                c,
+                area_links.get(c.space_key),
+                users,
+                area_unclear=c.space_key in unclear_areas,
+                main_shared=mains[main_address(c)] > 1,
+            )
+            for c in candidates
         ]
 
     def _entity_row(
@@ -937,11 +975,24 @@ class HomeAssistantService:
         candidate: EntityCandidate,
         area_id: str | None,
         users: dict[int, tuple[dict[str, Any], ...]],
+        *,
+        area_unclear: bool,
+        main_shared: bool,
     ) -> EntityRow:
+        """``area_unclear``: the area may be that of another room. ``main_shared``: another
+        function has the same main address."""
         created = self.entity_links.get(candidate.key)
-        changed = created is not None and addresses_differ(
-            candidate.knx, self.entity_configs.get(created)
-        )
+        config = self.entity_configs.get(created) if created is not None else None
+        changed = addresses_differ(candidate.knx, config)
+        unclear: Literal["link", "area"] | None = None
+        if created is None:
+            unclear = "area" if area_unclear else None
+        elif changed and (
+            main_shared
+            or main_address(candidate) not in addresses_written(config or {})
+        ):
+            # With the function's main address, which no other function has, it is its entity.
+            unclear = "link"
         return EntityRow(
             candidate=candidate,
             area_id=area_id,
@@ -953,6 +1004,7 @@ class HomeAssistantService:
             created=created,
             changed=changed,
             downloaded=not changed or self.downloaded(candidate.group_address_ids),
+            unclear=unclear,
         )
 
     def check_entities(self, rows: list[EntityRow]) -> None:
@@ -1095,19 +1147,24 @@ class HomeAssistantService:
                 return False
         return True
 
-    def orphans(self) -> list[tuple[str, str]]:
+    def orphans(self) -> list[OrphanEntity]:
         """The entities created for building functions the open project no longer has (or that
-        no longer make one): (key, entity id)."""
+        no longer make one). A project that was read in again has its functions with other
+        numbers, so some can still be needed."""
         guid = self.project_guid()
         if guid is None:
             return []
-        current = {row.candidate.key for row in self.entity_rows()}
+        candidates = [row.candidate for row in self.entity_rows()]
+        current = {candidate.key for candidate in candidates}
         prefix = f"{guid}:function:"
-        return [
-            (key, entity_id)
-            for key, entity_id in sorted(self.entity_links.items())
-            if key.startswith(prefix) and key not in current
-        ]
+        found: list[OrphanEntity] = []
+        for key, entity_id in sorted(self.entity_links.items()):
+            if not key.startswith(prefix) or key in current:
+                continue
+            written = addresses_written(self.entity_configs.get(entity_id) or {})
+            paths = tuple(c.path for c in candidates if main_address(c) in written)
+            found.append(OrphanEntity(key, entity_id, paths))
+        return found
 
     def update_entities(self, rows: list[EntityRow]) -> bool:
         """Give the created entities of ``rows`` their functions' group addresses."""

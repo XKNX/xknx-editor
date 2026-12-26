@@ -3773,6 +3773,12 @@ msgstr[0] "{count} položka vynechaná, pretože jej adresa nie je platná: {add
 msgstr[1] "{count} položky vynechané, pretože ich adresy nie sú platné: {addresses}"
 msgstr[2] "{count} položiek vynechaných, pretože ich adresy nie sú platné: {addresses}"
 
+msgid "{count} entry left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgid_plural "{count} entries left out, as a quotation mark in the file is missing or in the wrong place: {addresses}"
+msgstr[0] "{count} položka vynechaná, pretože v súbore chýba úvodzovka alebo je na nesprávnom mieste: {addresses}"
+msgstr[1] "{count} položky vynechané, pretože v súbore chýba úvodzovka alebo je na nesprávnom mieste: {addresses}"
+msgstr[2] "{count} položiek vynechaných, pretože v súbore chýba úvodzovka alebo je na nesprávnom mieste: {addresses}"
+
 msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
 msgstr "Viackrát v súbore (neskoršie položky prepíšu skoršie): {addresses}"
 
@@ -6413,6 +6419,9 @@ msgstr "Adresu {address} už používa iné zariadenie. Dajte jednému z nich in
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Zariadenie neodpovedalo na žiadny zo známych kľúčov. Skontrolujte, či ide o správne zariadenie a či k nemu patrí jeho certifikát zariadenia v projekte alebo načítaný zväzok kľúčov."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Zariadenie odpovedá len cez KNX Secure a nie je preň známy žiadny kľúč. Načítajte zväzok kľúčov, ktorý obsahuje jeho kľúč, a spustite operáciu znova."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Kľúč zabezpečenej chrbticovej siete IP dostane len zabezpečené zariadenie. Pridajte certifikát tohto zariadenia do projektu a potom ho úplne naprogramujte."
