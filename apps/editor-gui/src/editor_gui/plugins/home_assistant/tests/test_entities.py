@@ -164,6 +164,28 @@ def test_roles_not_stored_come_from_the_datapoint_types() -> None:
     assert light.group_addresses == ("1/1/1",)
 
 
+def test_the_first_of_two_addresses_with_the_same_role_is_used() -> None:
+    """As in the KNX integration's suggestions: the others are left out."""
+    tree = _room(
+        _function(
+            10,
+            "Ceiling",
+            "FT-1",
+            (4, "InfoOnOff"),
+            (1, "SwitchOnOff"),
+            (9, "SwitchOnOff"),
+            (3, "InfoOnOff"),
+        )
+    )
+    (light,) = entity_candidates(tree, "g", _lookup)
+    assert light.knx == {
+        "ga_switch": {"write": "1/1/1", "state": "1/1/4", "passive": []}
+    }
+    assert light.main_raw == 0x0901
+    # Nor are the devices of the others waited for.
+    assert set(light.group_address_ids) == {4, 1}
+
+
 def test_what_is_sent_and_what_exists_already() -> None:
     (light,) = entity_candidates(
         _room(_function(10, "Ceiling", "FT-1", (1, "SwitchOnOff"))), "g", _lookup

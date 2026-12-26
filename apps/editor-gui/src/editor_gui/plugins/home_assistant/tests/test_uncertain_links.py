@@ -464,6 +464,80 @@ def test_a_left_over_entity_names_the_suggested_function_that_needs_it(
     )
 
 
+def _uses(env: _Env, usage: dict[str, list[str]]) -> None:
+    """The entities Home Assistant has on each group address (as printed)."""
+    raw = {ga.address: ga.raw for ga in env.project.group_addresses}
+    env.report(
+        "usage",
+        group_addresses={
+            str(raw[address]): {
+                "users": [{"kind": "entity", "entity_id": e} for e in entities]
+            }
+            for address, entities in usage.items()
+        },
+    )
+
+
+def test_a_suggested_function_gets_no_second_entity_on_its_main_address(
+    env: _Env, suggested: _Suggested
+) -> None:
+    """An entity added before by hand; the project was read in again with another status, or
+    room temperature, which is sorted first."""
+    _suggest(env, {suggested.function: (suggested.platform, suggested.after)})
+    main = "2/1/20" if suggested.platform == "light" else "3/1/20"
+    _uses(env, {main: ["x.by_hand"]})
+    screen = env.screen
+    screen.choose_in_menu(S.MENU_ENTITIES)
+    env.answer(checks={suggested.key: None})
+    assert screen.ticked() == set()
+    shown = S.ENTITIES_EXISTING.format(entities="x.by_hand")
+    assert shown in screen.rows[suggested.key]
+    sent = len(env.sent)
+    screen.click(S.BTN_APPLY)
+    assert env.sent[sent:] == []
+
+
+def test_an_entity_on_a_secondary_address_is_not_that_of_the_suggested_function(
+    env: _Env, suggested: _Suggested
+) -> None:
+    """Such as a sensor of the room temperature, which is sorted first."""
+    (row,) = env.service.entity_rows()
+    _uses(env, {row.candidate.group_addresses[0]: ["sensor.other"]})
+    env.screen.choose_in_menu(S.MENU_ENTITIES)
+    env.answer(checks={suggested.key: None})
+    (row,) = env.service.entity_rows()
+    assert row.existing == ()
+    assert env.screen.ticked() == {suggested.key}
+
+
+def test_the_entity_of_a_function_on_a_floor_gets_no_area(env: _Env) -> None:
+    floor = env.space("Floor", "Ground")
+    kitchen = env.space("Room", "Kitchen", _id(floor))
+    hall, spot = env.light(floor, "Hall", 0x0901), env.light(kitchen, "Spot", 0x0902)
+    env.connect()
+    env.report(
+        "areas",
+        floors=[{"floor_id": "ground", "name": "Ground"}],
+        areas=[{"area_id": "kitchen", "name": "Kitchen"}],
+        links={floor: "ground", kitchen: "kitchen"},
+    )
+    env.screen.choose_in_menu(S.MENU_ENTITIES)
+    env.answer(checks={hall: None, spot: None})
+    env.screen.click(S.BTN_APPLY)
+    (message,) = env.sent
+    areas = {e["key"]: e["area_id"] for e in message["entities"]}
+    assert areas == {hall: None, spot: "kitchen"}
+
+
+def test_an_entity_is_not_put_into_an_area_that_is_gone(env: _Env) -> None:
+    kitchen = env.space("Room", "Kitchen")
+    env.light(kitchen, "Spot", 0x0901)
+    env.connect()
+    env.report("areas", floors=[], areas=[], links={kitchen: "kitchen"})
+    (row,) = env.service.entity_rows()
+    assert row.area_id is None
+
+
 def test_an_area_is_not_added_to_a_floor_that_is_unclear(
     env: _Env,
 ) -> None:

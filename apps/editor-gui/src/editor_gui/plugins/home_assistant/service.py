@@ -202,7 +202,7 @@ class EntityRow:
     """A building function's entity and what Home Assistant has of it."""
 
     candidate: EntityCandidate
-    # The area its room became (None: not linked).
+    # The area its room became (None: not linked, or directly on a floor).
     area_id: str | None
     # The entities of Home Assistant on the address it switches with.
     existing: tuple[str, ...]
@@ -950,24 +950,27 @@ class HomeAssistantService:
             )
         else:
             candidates = entity_candidates(tree, guid, self._lookup)
-        area_links = self._area_links()
-        planned = plan_spaces(tree, guid)
-        unclear_areas = {
-            row.planned.key
-            for row in compare(planned, self.home_assistant_areas)
-            if row.unclear == "link" and row.planned.kind == "area"
+        links = self._area_links()
+        # The spaces with an area there is: one on a floor itself has none (its link is that of
+        # the floor).
+        area_rows = {
+            row.planned.key: row
+            for row in compare(plan_spaces(tree, guid), self.home_assistant_areas)
+            if row.planned.kind == "area"
+            and row.state in (AreaState.LINKED, AreaState.RENAMED)
         }
         users = {raw: usage.users for raw, usage in self.usage.items()}
         mains = Counter(main_address(c) for c in candidates)
         return [
             self._entity_row(
                 c,
-                area_links.get(c.space_key),
+                links[c.space_key] if area is not None else None,
                 users,
-                area_unclear=c.space_key in unclear_areas,
+                area_unclear=area is not None and area.unclear == "link",
                 main_shared=mains[main_address(c)] > 1,
             )
             for c in candidates
+            for area in (area_rows.get(c.space_key),)
         ]
 
     def _entity_row(

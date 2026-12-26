@@ -24,7 +24,11 @@ from typing import Any, cast
 
 from editor_gui.plugins.home_assistant.areas import space_key
 from xknxeditor.proj.core.function_roles import function_roles
-from xknxeditor.proj.core.service import FunctionInfo, SpaceInfo
+from xknxeditor.proj.core.service import (
+    FunctionGroupAddressInfo,
+    FunctionInfo,
+    SpaceInfo,
+)
 
 
 @dataclass(frozen=True)
@@ -130,7 +134,7 @@ class EntityCandidate:
     # Where the function is in the buildings, and the key of its space (for the area).
     path: str
     space_key: str
-    # The group address it switches with (raw): an entity using it exists already.
+    # The group address it is known by (raw; see main_address): an entity using it exists already.
     main_raw: int | None = None
     # The ids of the group addresses it uses (their devices are the ones to download).
     group_address_ids: tuple[int, ...] = ()
@@ -164,18 +168,20 @@ def _candidate(
             for link, k in zip(links, known, strict=True)
         ],
     )
-    by_role = {
-        role: (link.text, k[1] if k else None)
-        for role, link, k in zip(named, links, known, strict=True)
-        if role
-    }
+    # Of several addresses with the same role the first one counts, as in the KNX integration's
+    # suggestions; the others are not used.
+    by_role: dict[str, tuple[FunctionGroupAddressInfo, int | None]] = {}
+    for role, link, k in zip(named, links, known, strict=True):
+        if role:
+            by_role.setdefault(role, (link, k[1] if k else None))
     if any(role not in by_role for role in kind.required):
         return None
     knx: dict[str, Any] = {}
-    used: list[str] = []
+    # Printed address -> id.
+    used: dict[str, int] = {}
     for role, key, slot in roles:
         if (found := by_role.get(role)) is not None:
-            address = found[0]
+            address = found[0].text
             *parts, name = key.split(".")
             part = knx
             for step in parts:
@@ -183,8 +189,7 @@ def _candidate(
             part.setdefault(name, {"write": None, "state": None, "passive": []})[
                 slot
             ] = address
-            if address not in used:
-                used.append(address)
+            used[address] = found[0].group_address_id
     return EntityCandidate(
         key=function_key(project_guid, function.id),
         function_id=function.id,
@@ -195,13 +200,7 @@ def _candidate(
         path=f"{path} / {function.name}",
         space_key=space_key(project_guid, space.id),
         main_raw=by_role[kind.required[0]][1],
-        group_address_ids=tuple(
-            dict.fromkeys(
-                link.group_address_id
-                for role, link in zip(named, links, strict=True)
-                if role and any(role == r for r, _key, _slot in roles)
-            )
-        ),
+        group_address_ids=tuple(used.values()),
     )
 
 
@@ -252,7 +251,10 @@ def main_address(candidate: EntityCandidate) -> str | None:
     """The group address (as printed) the entity of ``candidate`` is known by: the one it
     switches, moves or sets the temperature with, else the first one it writes to. Not the first
     of its ``group_addresses``: the KNX integration sorts those of its suggestions as text."""
-    knx = candidate.knx
+    return _main_address(candidate.knx)
+
+
+def _main_address(knx: Mapping[str, Any]) -> str | None:
     parts = ({part: knx[part]} for part in _MAIN_PARTS if part in knx)
     for config in (*parts, knx):
         if written := addresses_written(config):
@@ -372,6 +374,7 @@ def _suggested(
         )
     )
     known = [addresses.get(address) for address in used]
+    main = addresses.get(_main_address(cast("dict[str, Any]", knx)) or "")
     unmatched: object = platform_config.get("unmatched")
     name: object = suggestion.get("suggested_name")
     return EntityCandidate(
@@ -383,8 +386,7 @@ def _suggested(
         group_addresses=used,
         path=f"{path} / {function.name}",
         space_key=space_key(project_guid, space.id),
-        # The address it is known by: the first it uses.
-        main_raw=known[0][0] if known and known[0] is not None else None,
+        main_raw=main[0] if main is not None else None,
         group_address_ids=tuple(k[1] for k in known if k is not None),
         source=SOURCE_HOME_ASSISTANT,
         unmatched=tuple(
