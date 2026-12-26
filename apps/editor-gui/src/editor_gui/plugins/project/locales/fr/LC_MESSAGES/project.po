@@ -6517,12 +6517,6 @@ msgstr[0] "{count} objet de groupe a été ignoré, car son indicateur est verro
 msgstr[1] "{count} d'objets de groupe ont été ignorés, car leur indicateur est verrouillé."
 msgstr[2] "{count} objets de groupe ont été ignorés, car leur indicateur est verrouillé."
 
-msgid "Light from Group Objects…"
-msgstr "Lampe à partir d'objets de groupe…"
-
-msgid "Light from Group Objects"
-msgstr "Lampe à partir d'objets de groupe"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Choisissez les objets de groupe de l'actionneur et des boutons-poussoirs. Ce qui sera créé est affiché ci-dessous."
 
@@ -6622,12 +6616,6 @@ msgstr "Il envoie actuellement sur une autre adresse de groupe et ne ferait alor
 msgid "It stays linked with other group addresses too."
 msgstr "Il reste aussi lié à d'autres adresses de groupe."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Adresse de groupe centrale ou commandant de nombreux appareils : non utilisée pour cette lampe."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Le type de données de l'adresse de groupe ne convient pas : non utilisée pour cette lampe."
-
 msgid "Switching and state have the same group address."
 msgstr "La commutation et l'état ont la même adresse de groupe."
 
@@ -6669,3 +6657,87 @@ msgstr[2] "{count} canaux"
 
 msgid "Changed: {changed}"
 msgstr "Modifié : {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} variation"
+
+msgid "{name} Brightness"
+msgstr "{name} luminosité"
+
+msgid "{name} Brightness Status"
+msgstr "{name} état de la luminosité"
+
+msgid "Dimming"
+msgstr "Variation"
+
+msgid "Brightness State"
+msgstr "État de la luminosité"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Choisissez son utilisation : ses indicateurs et son type de données ne l'indiquent pas."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Son type de données ne correspond pas à son utilisation."
+
+msgid "Two uses have the same group address."
+msgstr "Deux utilisations ont la même adresse de groupe."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Aucun objet de groupe qui reçoit la commande n'est choisi, par exemple celui d'un actionneur."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Aucun objet de groupe n'est choisi pour la variation ou la luminosité."
+
+msgid "Function from Group Objects…"
+msgstr "Fonction à partir d'objets de groupe…"
+
+msgid "Function from Group Objects"
+msgstr "Fonction à partir d'objets de groupe"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Adresse de groupe centrale ou commandant de nombreux appareils : non utilisée pour cette fonction."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Le type de données de l'adresse de groupe ne convient pas : non utilisée pour cette fonction."
+
+msgid "{name} Stop"
+msgstr "{name} arrêt"
+
+msgid "{name} Target Position"
+msgstr "{name} position cible"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} position cible des lamelles"
+
+msgid "{name} Position Status"
+msgstr "{name} état de la position"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} état de la position des lamelles"
+
+msgid "Up/Down"
+msgstr "Montée/descente"
+
+msgid "Stop/Step"
+msgstr "Arrêt/pas"
+
+msgid "Target Position"
+msgstr "Position cible"
+
+msgid "Target Slat Position"
+msgstr "Position cible des lamelles"
+
+msgid "Current Position"
+msgstr "Position actuelle"
+
+msgid "Current Slat Position"
+msgstr "Position actuelle des lamelles"
+
+msgid "No group object for up and down is chosen."
+msgstr "Aucun objet de groupe n'est choisi pour la montée et la descente."
+
+msgid "No group object for the stop is chosen."
+msgstr "Aucun objet de groupe n'est choisi pour l'arrêt."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX n'a pas de rôle pour cela dans ce type de fonction : l'adresse de groupe et ses liaisons sont créées, mais ne font pas partie de la fonction."

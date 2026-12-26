@@ -185,15 +185,13 @@ from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
 from xknxeditor.proj.core.function_detect import (
     LinkedObject,
     detect_loads,
-    is_switch,
     may_be_load,
-    parse_dpt,
 )
 from xknxeditor.proj.core.function_preview import (
     FunctionPreview,
     FunctionRequest,
     KnownAddress,
-    new_state_name,
+    is_command_of,
     preview_function,
 )
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
@@ -3388,9 +3386,7 @@ class ProjectService:
                 for object_id, obj in found
                 if obj.only_receives
                 and obj.device_id not in senders.values()
-                and (
-                    is_switch(obj) or parse_dpt(obj.datapoint_type) in (None, (1, None))
-                )
+                and is_command_of(request.function_type, obj)
             }
             return KnownAddress(
                 ga.address,
@@ -3416,7 +3412,7 @@ class ProjectService:
             .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
             .filter(
                 GroupRange.installation_id == inst.id,
-                GroupAddress.name.in_((request.name.strip(), new_state_name(request))),
+                GroupAddress.name.in_(request.new_names),
             )
             .order_by(GroupAddress.address)
         ):

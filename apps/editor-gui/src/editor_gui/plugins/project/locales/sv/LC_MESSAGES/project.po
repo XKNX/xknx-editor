@@ -6428,12 +6428,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} gruppobjekt utelämnades eftersom dess flagga är låst."
 msgstr[1] "{count} gruppobjekt utelämnades eftersom deras flagga är låst."
 
-msgid "Light from Group Objects…"
-msgstr "Skapa lampa från gruppobjekt…"
-
-msgid "Light from Group Objects"
-msgstr "Skapa lampa från gruppobjekt"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Välj gruppobjekten för aktorn och tryckknapparna. Nedan visas vad som skapas."
 
@@ -6533,12 +6527,6 @@ msgstr "Det sänder nu på en annan gruppadress och skulle sedan bara lyssna på
 msgid "It stays linked with other group addresses too."
 msgstr "Det förblir även kopplat till andra gruppadresser."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "En central gruppadress eller en som styr många: används inte för den här lampan."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Gruppadressens datatyp passar inte: används inte för den här lampan."
-
 msgid "Switching and state have the same group address."
 msgstr "Till/från och status har samma gruppadress."
 
@@ -6579,3 +6567,87 @@ msgstr[1] "{count} kanaler"
 
 msgid "Changed: {changed}"
 msgstr "Ändrat: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} dimring"
+
+msgid "{name} Brightness"
+msgstr "{name} ljusstyrka"
+
+msgid "{name} Brightness Status"
+msgstr "{name} ljusstyrkestatus"
+
+msgid "Dimming"
+msgstr "Dimring"
+
+msgid "Brightness State"
+msgstr "Ljusstyrkestatus"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Välj vad det används för: flaggorna och datatypen visar det inte."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Dess datatyp passar inte det som det används för."
+
+msgid "Two uses have the same group address."
+msgstr "Två användningar har samma gruppadress."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Inget gruppobjekt som tar emot kommandot är valt, t.ex. på en aktor."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Inget gruppobjekt för dimring eller ljusstyrka är valt."
+
+msgid "Function from Group Objects…"
+msgstr "Skapa funktion från gruppobjekt…"
+
+msgid "Function from Group Objects"
+msgstr "Skapa funktion från gruppobjekt"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "En central gruppadress eller en som styr många: används inte för den här funktionen."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Gruppadressens datatyp passar inte: används inte för den här funktionen."
+
+msgid "{name} Stop"
+msgstr "{name} stopp"
+
+msgid "{name} Target Position"
+msgstr "{name} målposition"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} målposition lameller"
+
+msgid "{name} Position Status"
+msgstr "{name} positionsstatus"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} positionsstatus lameller"
+
+msgid "Up/Down"
+msgstr "Upp/ned"
+
+msgid "Stop/Step"
+msgstr "Stopp/steg"
+
+msgid "Target Position"
+msgstr "Målposition"
+
+msgid "Target Slat Position"
+msgstr "Målposition lameller"
+
+msgid "Current Position"
+msgstr "Aktuell position"
+
+msgid "Current Slat Position"
+msgstr "Aktuell position lameller"
+
+msgid "No group object for up and down is chosen."
+msgstr "Inget gruppobjekt för upp och ned är valt."
+
+msgid "No group object for the stop is chosen."
+msgstr "Inget gruppobjekt för stopp är valt."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX har ingen roll för det i den här typen av funktion: gruppadressen och kopplingarna skapas, men ingår inte i funktionen."

@@ -6456,12 +6456,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} kommunikációs objektum kimaradt, mert a flagje zárolva van."
 msgstr[1] "{count} kommunikációs objektum kimaradt, mert a flagje zárolva van."
 
-msgid "Light from Group Objects…"
-msgstr "Lámpa kommunikációs objektumokból…"
-
-msgid "Light from Group Objects"
-msgstr "Lámpa kommunikációs objektumokból"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Válassza ki az aktor és a nyomógombok kommunikációs objektumait. Alább látható, mi jön létre."
 
@@ -6561,12 +6555,6 @@ msgstr "Jelenleg egy másik csoportcímre küld; azt utána már csak figyelné.
 msgid "It stays linked with other group addresses too."
 msgstr "Más csoportcímekkel is összekapcsolva marad."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Központi vagy sok fogyasztót kapcsoló csoportcím: a program nem használja ehhez a lámpához."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "A csoportcím adattípusa nem megfelelő: a program nem használja a címet ehhez a lámpához."
-
 msgid "Switching and state have the same group address."
 msgstr "A kapcsolásnak és az állapotnak ugyanaz a csoportcíme."
 
@@ -6607,3 +6595,87 @@ msgstr[1] "{count} csatorna"
 
 msgid "Changed: {changed}"
 msgstr "Módosítva: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} fényerő-szabályozás"
+
+msgid "{name} Brightness"
+msgstr "{name} fényerő"
+
+msgid "{name} Brightness Status"
+msgstr "{name} fényerő állapota"
+
+msgid "Dimming"
+msgstr "Fényerő-szabályozás"
+
+msgid "Brightness State"
+msgstr "Fényerő állapota"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Válassza ki, mire szolgál: a flagjeiből és az adattípusából nem derül ki."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Az adattípusa nem felel meg a felhasználásának."
+
+msgid "Two uses have the same group address."
+msgstr "Két felhasználásnak ugyanaz a csoportcíme."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Nincs kiválasztva olyan kommunikációs objektum, amely fogadja a parancsot, például egy aktoré."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Nincs kiválasztva kommunikációs objektum a fényerő-szabályozáshoz vagy a fényerőhöz."
+
+msgid "Function from Group Objects…"
+msgstr "Funkció kommunikációs objektumokból…"
+
+msgid "Function from Group Objects"
+msgstr "Funkció kommunikációs objektumokból"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Központi vagy sok eszközt vezérlő csoportcím: a program nem használja ehhez a funkcióhoz."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "A csoportcím adattípusa nem megfelelő: a program nem használja a címet ehhez a funkcióhoz."
+
+msgid "{name} Stop"
+msgstr "{name} leállítás"
+
+msgid "{name} Target Position"
+msgstr "{name} célpozíció"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} lamella célpozíciója"
+
+msgid "{name} Position Status"
+msgstr "{name} pozíció állapota"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} lamellapozíció állapota"
+
+msgid "Up/Down"
+msgstr "Fel/le"
+
+msgid "Stop/Step"
+msgstr "Leállítás/léptetés"
+
+msgid "Target Position"
+msgstr "Célpozíció"
+
+msgid "Target Slat Position"
+msgstr "Lamella célpozíciója"
+
+msgid "Current Position"
+msgstr "Aktuális pozíció"
+
+msgid "Current Slat Position"
+msgstr "Lamella aktuális pozíciója"
+
+msgid "No group object for up and down is chosen."
+msgstr "Nincs kiválasztva kommunikációs objektum a fel- és lemozgatáshoz."
+
+msgid "No group object for the stop is chosen."
+msgstr "Nincs kiválasztva kommunikációs objektum a leállításhoz."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "A KNX-ben ennek nincs szerepe az ilyen típusú funkcióban: a csoportcíme és az összekapcsolásai létrejönnek, de nem részei a funkciónak."

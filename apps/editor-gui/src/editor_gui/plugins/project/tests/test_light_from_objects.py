@@ -1,4 +1,4 @@
-""" "Light from Group Objects…" of a room with a real mouse and keyboard: what is created is what the
+""" "Function from Group Objects…" of a room with a real mouse and keyboard: what is created is what the
 dialog shows."""
 
 from __future__ import annotations
@@ -14,7 +14,15 @@ from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import light_from_objects
 
-from ._light import STATE, SWITCHING, make_actuator
+from ._light import (
+    DIMMING,
+    STATE,
+    SWITCHING,
+    VALUE_STATE,
+    make_actuator,
+    make_blind,
+    make_dimming,
+)
 from ._tree_user import KEY, TreeUser, build_project, tree_user
 from .test_device_config_copy_paste import _com_object
 
@@ -548,3 +556,204 @@ def test_enter_in_a_drop_down_does_not_create(user: _User) -> None:
     assert user.buttons == [True, True]
     assert user.combos["##light_room"] != "Kitchen"
     assert user.made() == []
+
+
+# --- a dimmable light ----------------------------------------------------------------------
+
+
+def _start_dimmable(user: _User) -> tuple[list[int], list[int]]:
+    """The dialog for a dimmable light, and the group objects of a dimmer and a push button."""
+    imgui.get_io().display_size = imgui.ImVec2(1280, 1100)
+    dimmer = make_dimming(user.project, user.id("Beta"), actuator=True)
+    button = make_dimming(user.project, user.id("Alpha"))
+    user.frames(3)
+    user.start()
+    user.pick("##light_type", "##light_typeFT-6")
+    return list(dimmer), list(button)
+
+
+def test_a_dimmable_light(user: _User) -> None:
+    (switching, steps, shown), (output, dims, _value) = _start_dimmable(user)
+    # Each new address has its name and group in the table that shows it.
+    assert "##light_state_name" not in user.drawn
+    for number in (switching, steps, output, dims):
+        user.choose(number)
+    roles = S.LIGHT_FROM_OBJECTS_ROLES
+    # The push button can be read, but what dims is no state.
+    assert [user.combos["##light_role" + "+" * i] for i in range(4)] == [
+        roles[SWITCHING],
+        roles[DIMMING],
+        roles[SWITCHING],
+        roles[DIMMING],
+    ]
+    user.choose(shown)
+    assert user.buttons[0] is False
+    points = S.LIGHT_FROM_OBJECTS_POINTS_OF_MANY
+    assert any(points["unclear_role"] in t for t in user.texts)
+    user.press("##light_role++++")
+    # Only what a percentage can be for.
+    drawn = {label.partition("##light_role")[2] for label in user.drawn}
+    offered = drawn & roles.keys()
+    assert offered == {"DimmingValue", VALUE_STATE}
+    user.press(f"##light_role{VALUE_STATE}")
+    user.type("##light_name", "Spots")
+    group = _groups(user)["1/2"]
+    user.pick(f"##light_group{DIMMING}", f"##light_group{DIMMING}{group}")
+    user.type(f"##light_name{VALUE_STATE}", "How Bright")
+
+    steps_before = user.steps()
+    user.create()
+    assert user.steps() == steps_before + 1
+    assert user.made() == [
+        (
+            "Spots",
+            [
+                ("1/1/0", "Spots", SWITCHING),
+                (
+                    "1/2/0",
+                    S.LIGHT_FROM_OBJECTS_NAMES[DIMMING].format(name="Spots"),
+                    DIMMING,
+                ),
+                ("1/1/3", "How Bright", VALUE_STATE),
+            ],
+        )
+    ]
+    user.project.undo()
+    assert user.made() == []
+
+
+def test_the_type_decides_what_can_be_chosen(user: _User) -> None:
+    (switching, steps, shown), _button = _start_dimmable(user)
+    rows = {label for label in user.drawn if label.startswith("##light_row")}
+    assert {f"##light_row{n}" for n in (switching, steps, shown)} <= rows
+    user.choose(switching)
+    user.choose(steps)
+    assert user.buttons[0]
+    user.pick("##light_type", "##light_typeFT-1")
+    rows = {label for label in user.drawn if label.startswith("##light_row")}
+    assert f"##light_row{switching}" in rows
+    assert not {f"##light_row{n}" for n in (steps, shown)} & rows
+    # What was chosen stays, with what is wrong with it: the user may have picked the wrong type.
+    assert user.buttons[0] is False
+    assert any(S.LIGHT_FROM_OBJECTS_POINTS["wrong_type"] in t for t in user.texts)
+    assert S.LIGHT_FROM_OBJECTS_CHANGED not in user.texts
+    user.pick("##light_type", "##light_typeFT-6")
+    assert user.buttons[0]
+
+
+def test_a_use_of_the_other_type_is_not_asked_for(user: _User) -> None:
+    (switching, _steps, shown), _button = _start_dimmable(user)
+    user.choose(switching)
+    user.choose(shown)
+    user.pick("##light_role+", f"##light_role{VALUE_STATE}")
+    user.pick(f"##light_group{VALUE_STATE}", f"##light_group{VALUE_STATE}{_groups(user)['1/2']}")  # fmt: skip
+    user.pick("##light_type", "##light_typeFT-1")
+    dialog = user.panel("buildings")._light
+    assert dialog._error == ""
+    assert dialog._preview.request.group_range_ids == ()
+    user.pick("##light_type", "##light_typeFT-6")
+    assert dialog._preview.request.group_range_ids == (
+        (VALUE_STATE, _groups(user)["1/2"]),
+    )
+
+
+def test_only_switched_objects_make_no_dimmable_light(user: _User) -> None:
+    (switching, _steps, _shown), _button = _start_dimmable(user)
+    user.choose(switching)
+    assert user.buttons[0] is False
+    assert any(
+        S.LIGHT_FROM_OBJECTS_POINTS_OF_MANY["no_dimming"] in t for t in user.texts
+    )
+
+
+def test_what_is_missing_names_what_it_is_for(user: _User) -> None:
+    (switching, steps, _shown), _button = _start_dimmable(user)
+    user.choose(switching)
+    user.choose(steps)
+    roles = S.LIGHT_FROM_OBJECTS_ROLES
+    text = f"{S.LIGHT_FROM_OBJECTS_POINTS['no_state']} ({roles[STATE]}, {roles[VALUE_STATE]})"
+    assert text in user.texts
+
+
+def test_the_type_is_kept_for_the_next_light(user: _User, tmp_path: Path) -> None:
+    _start_dimmable(user)
+    user.hit(KEY.escape)
+    user.start()
+    assert user.combos["##light_type"] == M.SPACES_FN_TYPE_DIM
+    # Not for another project.
+    user.panel("buildings")._light.forget_project()
+    user.frames(3)
+    user.start()
+    assert user.combos["##light_type"] == M.SPACES_FN_TYPE_SWITCH
+
+
+@pytest.mark.parametrize("width", [380, 1280])
+def test_the_uses_are_not_cut_off(user: _User, width: int) -> None:
+    """Those of the brightness and its state begin alike."""
+    (_switching, _steps, shown), _button = _start_dimmable(user)
+    user.choose(shown)
+    user.pick("##light_role", f"##light_role{VALUE_STATE}")
+    imgui.get_io().display_size = imgui.ImVec2(width, 1100)
+    user.frames(5)
+    text = S.LIGHT_FROM_OBJECTS_ROLES[VALUE_STATE]
+    low, high = user.drawn["##light_role"]
+    room = high.x - low.x - (high.y - low.y) - 2 * imgui.get_style().frame_padding.x
+    assert room >= imgui.calc_text_size(text).x - 1
+
+
+# --- a blind and a socket ------------------------------------------------------------------
+
+
+def test_a_blind(user: _User) -> None:
+    imgui.get_io().display_size = imgui.ImVec2(1280, 1100)
+    move, stop, position = make_blind(user.project, user.id("Beta"), actuator=True)
+    up_down, step, _value = make_blind(user.project, user.id("Alpha"))
+    user.frames(3)
+    user.start()
+    user.pick("##light_type", "##light_typeFT-7")
+    user.type("##light_name", "Window")
+    for number in (move, stop, up_down, step):
+        user.choose(number)
+    assert user.buttons[0]
+    user.choose(position)
+    # Nothing tells whether it is the height or the slats.
+    assert user.buttons[0] is False
+    target = "TargetPositionBlindsPercentage"
+    user.pick("##light_role++++", f"##light_role{target}")
+    roles, points = S.LIGHT_FROM_OBJECTS_ROLES, S.LIGHT_FROM_OBJECTS_POINTS_OF_MANY
+    assert f"{points['not_in_function']} ({roles[target]})" in user.texts
+    # Its address is named and placed as the others, that for up/down has the blind's name.
+    assert f"##light_group{target}" in user.combos
+    assert "##light_groupMoveUpDown" not in user.combos
+    user.create()
+    assert user.made() == [
+        (
+            "Window",
+            [
+                ("1/1/0", "Window", "MoveUpDown"),
+                (
+                    "1/1/3",
+                    S.LIGHT_FROM_OBJECTS_NAMES["StopStepUpDown"].format(name="Window"),
+                    "StopStepUpDown",
+                ),
+            ],
+        )
+    ]
+    (link,) = user.project.get_links_for_com_object(position)
+    made = user.project.get_group_address(link.group_address_id)
+    assert made is not None
+    assert made.name == S.LIGHT_FROM_OBJECTS_NAMES[target].format(name="Window")
+
+
+def test_a_socket_has_the_fields_of_a_switched_light(user: _User) -> None:
+    user.start()
+    user.pick("##light_type", "##light_typeFT-10")
+    assert "##light_state_name" in user.drawn
+    user.choose(_object(user, "Beta", 0))
+    user.choose(_object(user, "Beta", 1))
+    user.create()
+    name = M.SPACES_FN_TYPE_SOCKET
+    state = S.LIGHT_FROM_OBJECTS_STATE_OF.format(name=name)
+    assert user.made() == [
+        (name, [("1/1/0", name, SWITCHING), ("1/1/3", state, STATE)])
+    ]

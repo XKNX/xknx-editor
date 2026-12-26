@@ -6511,12 +6511,6 @@ msgstr[0] "Пропущено {count} груповий об'єкт, оскіль
 msgstr[1] "Пропущено {count} групові об'єкти, оскільки їхній прапорець заблоковано."
 msgstr[2] "Пропущено {count} групових об'єктів, оскільки їхній прапорець заблоковано."
 
-msgid "Light from Group Objects…"
-msgstr "Світильник із групових об'єктів…"
-
-msgid "Light from Group Objects"
-msgstr "Світильник із групових об'єктів"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Виберіть групові об'єкти актуатора й кнопок. Нижче показано, що буде створено."
 
@@ -6616,12 +6610,6 @@ msgstr "Зараз об'єкт надсилає на іншу групову а�
 msgid "It stays linked with other group addresses too."
 msgstr "Об'єкт залишиться зв'язаним і з іншими груповими адресами."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Центральна групова адреса або адреса, що перемикає багато об'єктів: для цього світильника не використовується."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Тип даних групової адреси не підходить: для цього світильника не використовується."
-
 msgid "Switching and state have the same group address."
 msgstr "Перемикання і стан мають ту саму групову адресу."
 
@@ -6663,3 +6651,87 @@ msgstr[2] "{count} каналів"
 
 msgid "Changed: {changed}"
 msgstr "Змінено: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} димування"
+
+msgid "{name} Brightness"
+msgstr "{name} яскравість"
+
+msgid "{name} Brightness Status"
+msgstr "{name} стан яскравості"
+
+msgid "Dimming"
+msgstr "Димування"
+
+msgid "Brightness State"
+msgstr "Стан яскравості"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Виберіть призначення: з прапорців і типу даних його не видно."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Тип даних об'єкта не відповідає його призначенню."
+
+msgid "Two uses have the same group address."
+msgstr "Два призначення мають ту саму групову адресу."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Не вибрано групового об'єкта, який отримує команду, наприклад об'єкта актуатора."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Не вибрано групового об'єкта для димування чи яскравості."
+
+msgid "Function from Group Objects…"
+msgstr "Функція із групових об'єктів…"
+
+msgid "Function from Group Objects"
+msgstr "Функція із групових об'єктів"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Центральна групова адреса або адреса, що керує багатьма об'єктами: для цієї функції не використовується."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Тип даних групової адреси не підходить: для цієї функції не використовується."
+
+msgid "{name} Stop"
+msgstr "{name} стоп"
+
+msgid "{name} Target Position"
+msgstr "{name} цільове положення"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} цільове положення ламелей"
+
+msgid "{name} Position Status"
+msgstr "{name} стан положення"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} стан положення ламелей"
+
+msgid "Up/Down"
+msgstr "Вгору/вниз"
+
+msgid "Stop/Step"
+msgstr "Стоп/крок"
+
+msgid "Target Position"
+msgstr "Цільове положення"
+
+msgid "Target Slat Position"
+msgstr "Цільове положення ламелей"
+
+msgid "Current Position"
+msgstr "Поточне положення"
+
+msgid "Current Slat Position"
+msgstr "Поточне положення ламелей"
+
+msgid "No group object for up and down is chosen."
+msgstr "Не вибрано групового об'єкта для руху вгору і вниз."
+
+msgid "No group object for the stop is chosen."
+msgstr "Не вибрано групового об'єкта для зупинки."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "У KNX для нього немає ролі у функції цього типу: групова адреса і зв'язки створюються, але до функції не входять."

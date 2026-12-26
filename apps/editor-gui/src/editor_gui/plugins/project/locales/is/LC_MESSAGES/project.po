@@ -6454,12 +6454,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} samskiptahlut var sleppt þar sem flagg hans er læst."
 msgstr[1] "{count} samskiptahlutum var sleppt þar sem flagg þeirra er læst."
 
-msgid "Light from Group Objects…"
-msgstr "Ljós úr samskiptahlutum…"
-
-msgid "Light from Group Objects"
-msgstr "Ljós úr samskiptahlutum"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Veldu samskiptahluti stýribúnaðarins og þrýstihnappanna. Það sem verður búið til sést hér að neðan."
 
@@ -6559,12 +6553,6 @@ msgstr "Hann sendir núna á annað hópvistfang og myndi eftir þetta aðeins h
 msgid "It stays linked with other group addresses too."
 msgstr "Hann er áfram tengdur við önnur hópvistföng líka."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Miðlægt hópvistfang, eða vistfang sem stýrir mörgu: ekki notað fyrir þetta ljós."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Gagnagerð hópvistfangsins passar ekki: ekki notað fyrir þetta ljós."
-
 msgid "Switching and state have the same group address."
 msgstr "Rofun og staða eru með sama hópvistfangið."
 
@@ -6605,3 +6593,87 @@ msgstr[1] "{count} rásir"
 
 msgid "Changed: {changed}"
 msgstr "Breytt: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} deyfing"
+
+msgid "{name} Brightness"
+msgstr "{name} birtustig"
+
+msgid "{name} Brightness Status"
+msgstr "{name} staða birtustigs"
+
+msgid "Dimming"
+msgstr "Deyfing"
+
+msgid "Brightness State"
+msgstr "Staða birtustigs"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Veldu til hvers hann er notaður: flögg hans og gagnagerð sýna það ekki."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Gagnagerð hans passar ekki við notkunina."
+
+msgid "Two uses have the same group address."
+msgstr "Tvenns konar notkun er með sama hópvistfangið."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Enginn samskiptahlutur sem tekur við skipuninni er valinn, t.d. á stýribúnaði."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Enginn samskiptahlutur fyrir deyfingu eða birtustig er valinn."
+
+msgid "Function from Group Objects…"
+msgstr "Aðgerð úr samskiptahlutum…"
+
+msgid "Function from Group Objects"
+msgstr "Aðgerð úr samskiptahlutum"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Miðlægt hópvistfang, eða vistfang sem stýrir mörgu: ekki notað fyrir þessa aðgerð."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Gagnagerð hópvistfangsins passar ekki: ekki notað fyrir þessa aðgerð."
+
+msgid "{name} Stop"
+msgstr "{name} stöðvun"
+
+msgid "{name} Target Position"
+msgstr "{name} markstaða"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} markstaða rimla"
+
+msgid "{name} Position Status"
+msgstr "{name} staða"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} staða rimla"
+
+msgid "Up/Down"
+msgstr "Upp/niður"
+
+msgid "Stop/Step"
+msgstr "Stöðvun/skref"
+
+msgid "Target Position"
+msgstr "Markstaða"
+
+msgid "Target Slat Position"
+msgstr "Markstaða rimla"
+
+msgid "Current Position"
+msgstr "Núverandi staða"
+
+msgid "Current Slat Position"
+msgstr "Núverandi staða rimla"
+
+msgid "No group object for up and down is chosen."
+msgstr "Enginn samskiptahlutur fyrir upp og niður er valinn."
+
+msgid "No group object for the stop is chosen."
+msgstr "Enginn samskiptahlutur fyrir stöðvun er valinn."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX hefur ekkert hlutverk fyrir þetta í þessari gerð aðgerðar: hópvistfangið og tengingarnar verða til en tilheyra ekki aðgerðinni."

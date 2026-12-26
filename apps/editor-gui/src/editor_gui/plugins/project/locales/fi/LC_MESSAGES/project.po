@@ -6428,12 +6428,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} ryhmäobjekti ohitettiin, koska sen merkki on lukittu."
 msgstr[1] "{count} ryhmäobjektia ohitettiin, koska niiden merkki on lukittu."
 
-msgid "Light from Group Objects…"
-msgstr "Valo ryhmäobjekteista…"
-
-msgid "Light from Group Objects"
-msgstr "Valo ryhmäobjekteista"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Valitse toimilaitteen ja painikkeiden ryhmäobjektit. Luotavat kohteet näkyvät alla."
 
@@ -6533,12 +6527,6 @@ msgstr "Se lähettää nyt toiseen ryhmäosoitteeseen ja tämän jälkeen vain k
 msgid "It stays linked with other group addresses too."
 msgstr "Se pysyy linkitettynä myös muihin ryhmäosoitteisiin."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Keskitetty ryhmäosoite tai osoite, joka kytkee monta kohdetta: ei käytetä tähän valoon."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Ryhmäosoitteen tietotyyppi ei sovi: ei käytetä tähän valoon."
-
 msgid "Switching and state have the same group address."
 msgstr "Kytkennällä ja tilalla on sama ryhmäosoite."
 
@@ -6579,3 +6567,87 @@ msgstr[1] "{count} kanavaa"
 
 msgid "Changed: {changed}"
 msgstr "Muutettu: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} himmennys"
+
+msgid "{name} Brightness"
+msgstr "{name} kirkkaus"
+
+msgid "{name} Brightness Status"
+msgstr "{name} kirkkauden tila"
+
+msgid "Dimming"
+msgstr "Himmennys"
+
+msgid "Brightness State"
+msgstr "Kirkkauden tila"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Valitse käyttötarkoitus: merkit ja tietotyyppi eivät kerro sitä."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Sen tietotyyppi ei sovi käyttötarkoitukseen."
+
+msgid "Two uses have the same group address."
+msgstr "Kahdella käyttötarkoituksella on sama ryhmäosoite."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Komennon vastaanottavaa ryhmäobjektia, esim. toimilaitteen, ei ole valittu."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Himmennyksen tai kirkkauden ryhmäobjektia ei ole valittu."
+
+msgid "Function from Group Objects…"
+msgstr "Toiminto ryhmäobjekteista…"
+
+msgid "Function from Group Objects"
+msgstr "Toiminto ryhmäobjekteista"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Keskitetty ryhmäosoite tai osoite, joka ohjaa monta kohdetta: ei käytetä tähän toimintoon."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Ryhmäosoitteen tietotyyppi ei sovi: ei käytetä tähän toimintoon."
+
+msgid "{name} Stop"
+msgstr "{name} pysäytys"
+
+msgid "{name} Target Position"
+msgstr "{name} kohdeasento"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} säleiden kohdeasento"
+
+msgid "{name} Position Status"
+msgstr "{name} asennon tila"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} säleiden asennon tila"
+
+msgid "Up/Down"
+msgstr "Ylös/alas"
+
+msgid "Stop/Step"
+msgstr "Pysäytys/askel"
+
+msgid "Target Position"
+msgstr "Kohdeasento"
+
+msgid "Target Slat Position"
+msgstr "Säleiden kohdeasento"
+
+msgid "Current Position"
+msgstr "Nykyinen asento"
+
+msgid "Current Slat Position"
+msgstr "Säleiden nykyinen asento"
+
+msgid "No group object for up and down is chosen."
+msgstr "Ylös- ja alasajon ryhmäobjektia ei ole valittu."
+
+msgid "No group object for the stop is chosen."
+msgstr "Pysäytyksen ryhmäobjektia ei ole valittu."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX:ssä ei ole sille roolia tämäntyyppisessä toiminnossa: ryhmäosoite ja linkit luodaan, mutta ne eivät kuulu toimintoon."

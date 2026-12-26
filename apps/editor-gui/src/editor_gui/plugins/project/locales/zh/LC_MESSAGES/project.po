@@ -6341,12 +6341,6 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "已跳过 {count} 个组对象，因为其标志已锁定。"
 
-msgid "Light from Group Objects…"
-msgstr "从组对象创建灯光…"
-
-msgid "Light from Group Objects"
-msgstr "从组对象创建灯光"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "请选择执行器和按钮的组对象。将创建的内容显示在下方。"
 
@@ -6446,12 +6440,6 @@ msgstr "它目前在另一个组地址上发送，创建后在那个地址上将
 msgid "It stays linked with other group addresses too."
 msgstr "它与其他组地址的链接也会保留。"
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "这是中央组地址或同时开关多个设备的组地址：不用于此灯光。"
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "组地址的数据类型不合适：不用于此灯光。"
-
 msgid "Switching and state have the same group address."
 msgstr "开关和状态的组地址相同。"
 
@@ -6491,3 +6479,87 @@ msgstr[0] "{count} 个通道"
 
 msgid "Changed: {changed}"
 msgstr "已更改：{changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} 调光"
+
+msgid "{name} Brightness"
+msgstr "{name} 亮度"
+
+msgid "{name} Brightness Status"
+msgstr "{name} 亮度状态"
+
+msgid "Dimming"
+msgstr "调光"
+
+msgid "Brightness State"
+msgstr "亮度状态"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "请选择用途：从其标志和数据类型无法判断。"
+
+msgid "Its data type does not fit what it is used for."
+msgstr "其数据类型与用途不符。"
+
+msgid "Two uses have the same group address."
+msgstr "两种用途的组地址相同。"
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "未选择接收命令的组对象，例如执行器的组对象。"
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "未选择用于调光或亮度的组对象。"
+
+msgid "Function from Group Objects…"
+msgstr "从组对象创建功能…"
+
+msgid "Function from Group Objects"
+msgstr "从组对象创建功能"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "这是中央组地址或同时控制多个设备的组地址：不用于此功能。"
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "组地址的数据类型不合适：不用于此功能。"
+
+msgid "{name} Stop"
+msgstr "{name} 停止"
+
+msgid "{name} Target Position"
+msgstr "{name} 目标位置"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} 叶片目标位置"
+
+msgid "{name} Position Status"
+msgstr "{name} 位置状态"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} 叶片位置状态"
+
+msgid "Up/Down"
+msgstr "上/下"
+
+msgid "Stop/Step"
+msgstr "停止/步进"
+
+msgid "Target Position"
+msgstr "目标位置"
+
+msgid "Target Slat Position"
+msgstr "叶片目标位置"
+
+msgid "Current Position"
+msgstr "当前位置"
+
+msgid "Current Slat Position"
+msgstr "当前叶片位置"
+
+msgid "No group object for up and down is chosen."
+msgstr "未选择用于升降的组对象。"
+
+msgid "No group object for the stop is chosen."
+msgstr "未选择用于停止的组对象。"
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX 的此类功能没有对应的角色：会创建其组地址和链接，但它们不属于该功能。"

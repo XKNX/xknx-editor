@@ -6462,12 +6462,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} groepsobject is overgeslagen, omdat de vlag vergrendeld is."
 msgstr[1] "{count} groepsobjecten zijn overgeslagen, omdat hun vlag vergrendeld is."
 
-msgid "Light from Group Objects…"
-msgstr "Lamp aanmaken uit groepsobjecten…"
-
-msgid "Light from Group Objects"
-msgstr "Lamp aanmaken uit groepsobjecten"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Kies de groepsobjecten van de actor en de drukknoppen. Hieronder ziet u wat er wordt aangemaakt."
 
@@ -6567,12 +6561,6 @@ msgstr "Het zendt nu op een ander groepsadres en zou naar dat adres dan alleen n
 msgid "It stays linked with other group addresses too."
 msgstr "Het blijft ook aan andere groepsadressen gekoppeld."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Een centraal groepsadres of een dat veel tegelijk schakelt: niet gebruikt voor deze lamp."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Het datatype van het groepsadres past niet: niet gebruikt voor deze lamp."
-
 msgid "Switching and state have the same group address."
 msgstr "Schakelen en status hebben hetzelfde groepsadres."
 
@@ -6613,3 +6601,87 @@ msgstr[1] "{count} kanalen"
 
 msgid "Changed: {changed}"
 msgstr "Gewijzigd: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} dimmen"
+
+msgid "{name} Brightness"
+msgstr "{name} helderheid"
+
+msgid "{name} Brightness Status"
+msgstr "{name} helderheidsstatus"
+
+msgid "Dimming"
+msgstr "Dimmen"
+
+msgid "Brightness State"
+msgstr "Helderheidsstatus"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Kies waarvoor het wordt gebruikt: dat blijkt niet uit vlaggen en datatype."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Het datatype past niet bij het gebruik."
+
+msgid "Two uses have the same group address."
+msgstr "Twee toepassingen hebben hetzelfde groepsadres."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Er is geen groepsobject gekozen dat de opdracht ontvangt, zoals dat van een actor."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Er is geen groepsobject voor dimmen of voor de helderheid gekozen."
+
+msgid "Function from Group Objects…"
+msgstr "Functie aanmaken uit groepsobjecten…"
+
+msgid "Function from Group Objects"
+msgstr "Functie aanmaken uit groepsobjecten"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Een centraal groepsadres of een dat veel tegelijk aanstuurt: niet gebruikt voor deze functie."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Het datatype van het groepsadres past niet: niet gebruikt voor deze functie."
+
+msgid "{name} Stop"
+msgstr "{name} stop"
+
+msgid "{name} Target Position"
+msgstr "{name} doelpositie"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} doelpositie lamellen"
+
+msgid "{name} Position Status"
+msgstr "{name} positiestatus"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} lamelpositiestatus"
+
+msgid "Up/Down"
+msgstr "Op/neer"
+
+msgid "Stop/Step"
+msgstr "Stop/stap"
+
+msgid "Target Position"
+msgstr "Doelpositie"
+
+msgid "Target Slat Position"
+msgstr "Doelpositie lamellen"
+
+msgid "Current Position"
+msgstr "Huidige positie"
+
+msgid "Current Slat Position"
+msgstr "Huidige lamelpositie"
+
+msgid "No group object for up and down is chosen."
+msgstr "Er is geen groepsobject voor op en neer gekozen."
+
+msgid "No group object for the stop is chosen."
+msgstr "Er is geen groepsobject voor het stoppen gekozen."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX heeft daar in dit type functie geen rol voor: het groepsadres en de koppelingen worden aangemaakt, maar horen niet bij de functie."
