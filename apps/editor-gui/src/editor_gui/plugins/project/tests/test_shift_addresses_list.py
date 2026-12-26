@@ -11,6 +11,7 @@ import pytest
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
@@ -58,6 +59,7 @@ class _Window:
         self.drawn: dict[int, float] = {}
         self.texts: dict[int, list[str]] = {}
         self.notes: list[str] = []
+        self.warnings: list[str] = []
         self.shifted: list[tuple[list[int], int]] = []
         self.enabled = False
         self.pressed = ""
@@ -103,7 +105,10 @@ class _Window:
             text(value)
 
         def record_colored(color: Any, value: str) -> None:
-            self.texts[row[0]].append(value)
+            if value.startswith("  ->"):
+                self.texts[row[0]].append(value)
+            else:
+                self.warnings.append(value)
             colored(color, value)
 
         def record_button(label: str, *args: Any) -> bool:
@@ -127,6 +132,7 @@ class _Window:
             self.drawn.clear()
             self.texts.clear()
             self.notes.clear()
+            self.warnings.clear()
             imgui.get_io().delta_time = 1 / 60
             imgui.new_frame()
             imgui.set_next_window_pos(imgui.ImVec2(0, 0))
@@ -183,6 +189,10 @@ def _counts(selected: int, total: int, valid: int) -> tuple[str, str]:
         S.TOOLS_SELECTED_COUNT.format(sel=selected, total=total),
         S.TOOLS_SHIFT_COUNT(valid).format(count=valid),
     )
+
+
+def _hidden(count: int) -> str:
+    return S.TOOLS_SHIFT_HIDDEN(count).format(count=count)
 
 
 def test_as_many_rows_are_drawn_with_many_addresses(
@@ -263,6 +273,9 @@ def test_a_checked_address_out_of_view_is_kept_counted_and_shifted(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     window = _Window(monkeypatch, _addresses(500))
+    # Past the others: next to them, one would get an address that is in use.
+    window.panel._shift_offset = 1000
+    window.frames()
     assert not window.enabled
     window.click(2)
     window.scroll(1e9)
@@ -273,10 +286,10 @@ def test_a_checked_address_out_of_view_is_kept_counted_and_shifted(
     assert window.counts == _counts(2, 500, 2)
     assert window.enabled
     window.scroll(0.0)
-    assert window.texts[2] == ["0/0/3  Light 2", "  ->  0/0/4"]
+    assert window.texts[2] == ["0/0/3  Light 2", "  ->  0/3/235"]
     assert window.texts[3] == ["0/0/4  Light 3"]
     window.press(S.TOOLS_SHIFT_GA_RUN)
-    assert window.shifted == [([1002, 1497], 1)]
+    assert window.shifted == [([1002, 1497], 1000)]
     # Shifted: none is checked any more, so a second click moves nothing.
     assert window.selected == set()
     assert not window.enabled
@@ -286,6 +299,7 @@ def test_all_and_none_take_what_the_filter_shows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     window = _Window(monkeypatch, _addresses(500))
+    window.panel._shift_offset = 1000
     window.press(f"{S.TOOLS_SELECT_ALL}##ga_all")
     assert window.selected == set(range(500))
     assert window.counts == _counts(500, 500, 500)
@@ -293,12 +307,19 @@ def test_all_and_none_take_what_the_filter_shows(
     window.frames(2)
     found = {n for n in (49, *range(490, 500)) if n % 9 != 4}
     assert window.drawn.keys() == found
-    # Only those shown are said to be shifted, as before.
-    assert window.counts == _counts(500, 500, len(found))
+    # Every checked one is shifted, also those the filter hides.
+    assert window.counts == _counts(500, 500, 500)
+    assert window.warnings == [_hidden(500 - len(found))]
     window.press(f"{S.TOOLS_SELECT_NONE}##ga_none")
     assert window.selected == set(range(500)) - found
-    assert window.counts == _counts(500 - len(found), 500, 0)
-    assert not window.enabled
+    # No row shown is checked, and the click still shifts all the others.
+    left = 500 - len(found)
+    assert window.counts == _counts(left, 500, left)
+    assert window.warnings == [_hidden(left)]
+    assert window.enabled
+    window.press(S.TOOLS_SHIFT_GA_RUN)
+    assert [len(ids) for ids, _offset in window.shifted] == [left]
+    assert window.warnings == [] and not window.enabled
 
 
 def test_the_offset_and_the_project_change_what_is_valid(
@@ -306,16 +327,44 @@ def test_the_offset_and_the_project_change_what_is_valid(
 ) -> None:
     window = _Window(monkeypatch, _addresses(300, first=65535 - 299))
     window.press(f"{S.TOOLS_SELECT_ALL}##ga_all")
-    assert window.counts == _counts(300, 300, 299)
+    # One would leave the range: none is shifted then. The click tells which one.
+    assert window.counts == _counts(300, 300, 0)
+    assert window.warnings == [M.TOOLS_SHIFT_INVALID]
+    assert window.enabled
     window.scroll(1e9)
-    assert window.texts[299][1] == f"  ->  {S.TOOLS_SHIFT_INVALID}"
+    assert window.texts[299][1] == f"  ->  {M.TOOLS_SHIFT_INVALID}"
     window.panel._shift_offset = 10
     window.frames()
-    assert window.counts == _counts(300, 300, 290)
+    assert window.counts == _counts(300, 300, 0)
     # The service returns another list after a change.
     window.addresses = window.addresses[:-100]
     window.frames(2)
     assert window.counts == _counts(200, 200, 200)
+    assert window.warnings == []
+    window.panel._shift_offset = 0
+    window.frames()
+    assert window.counts == _counts(200, 200, 0)
+    assert not window.enabled
+
+
+def test_an_address_in_use_is_told_until_it_is_free(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _Window(monkeypatch, _addresses(300))
+    window.click(2)
+    window.frames()
+    assert window.counts == _counts(1, 300, 0)
+    assert window.warnings == [M.TOPOLOGY_ADDRESS_IN_USE.format(address="0/0/4")]
+    assert window.enabled
+    # Another offset, and the project without the address that is in the way.
+    window.panel._shift_offset = 500
+    window.frames()
+    assert window.counts == _counts(1, 300, 1)
+    window.panel._shift_offset = 1
+    window.addresses = [g for g in window.addresses if g.id != 1003]
+    window.frames(2)
+    assert window.counts == _counts(1, 299, 1)
+    assert window.warnings == []
 
 
 def test_the_keyboard_reaches_the_rows_out_of_view(

@@ -81,6 +81,7 @@ from .errors import (
     UnsupportedProcedureError,
     VerificationError,
 )
+from .mask_check import NO_MASK
 from .rf_commissioning import (
     domain_address_serial_number_write,
     domain_and_individual_address_write2,
@@ -134,8 +135,6 @@ _PROGRAMMING_MODE_QUESTIONS = 2
 _PID_SERIAL_NUMBER = 11
 # BCU 1 masks (001xh) have no interface objects to read the serial number from.
 _BCU1_MASK = 0x0010
-# The descriptor a device in Security Mode answers in the clear.
-_NO_MASK = 0xFFFF
 # The masks of System B, on each medium (MV-07B0, MV-17B0, …).
 _SYSTEM_B_SUFFIX = "7B0"
 
@@ -802,7 +801,7 @@ async def _send_restart(
         if mask & 0xFFF0 != _BCU1_MASK:
             with contextlib.suppress(ManagementConnectionError, DownloadError):
                 serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
-        if mask != _NO_MASK:
+        if mask != NO_MASK:
             restarted = True
             await programmer.restart()
     except RestartNotTaken as exc:

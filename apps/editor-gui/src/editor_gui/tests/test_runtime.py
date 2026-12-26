@@ -108,7 +108,7 @@ def test_closing_the_runtime_stops_filling_the_catalog(app: MagicMock) -> None:
     app._runtime.close()
     order = [call[0] for call in app.services.mock_calls]
     assert (
-        order.index("mcp.stop")
+        order.index("stop_clients")
         < order.index("connection_session.shutdown")
         < order.index("project.close")
     )

@@ -28,8 +28,13 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.csv_file import csv_text, write_csv
 from editor_gui.device import device_label
+from editor_gui.device_info import serial_from_project, serial_text
 from editor_gui.os_open import open_path
-from editor_gui.plugins.project.bulk_edits import LinkResult, shifted_ia
+from editor_gui.plugins.project.bulk_edits import (
+    LinkResult,
+    address_used_twice,
+    shifted_ia,
+)
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
@@ -61,7 +66,7 @@ from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
-    from editor_gui.device import ComObject, Device
+    from editor_gui.device import ComObject, Device, UnloadedDevice
     from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
     from xknxeditor.proj.core.service import DeviceInfo
 
@@ -164,6 +169,10 @@ class _ShownAddresses:
     ids: set[int]
 
 
+# How many reasons the summary of a bulk edit lists.
+_ERRORS_SHOWN = 5
+
+
 @dataclass
 class _ShiftCounts:
     """What Shift Addresses counts, for one offset and style, until a check mark changes."""
@@ -171,10 +180,14 @@ class _ShiftCounts:
     shown: _ShownAddresses
     offset: int
     style: GroupAddressStyle
-    # The selected ones of all, the selected ones shown, and those of them that can be moved.
+    # The selected ones of all, the selected ones shown, and those that can be moved: of all, and
+    # of those the filter hides.
     selected: int
     checked: int
     valid: int
+    hidden: int
+    # The new address another one has or would get, if any: none is moved then.
+    taken: str | None
 
 
 def shifted_ga(raw: int, offset: int, style: GroupAddressStyle) -> str | None:
@@ -308,6 +321,7 @@ class ToolsPanel:
             None
         ),
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
+        get_unloaded_devices: Callable[[], Sequence[UnloadedDevice]] = tuple,
     ) -> None:
         """``compare`` is the "Compare Devices" tab, after "Replace Device";
         ``get_project_generation`` changes whenever another project is opened or the project
@@ -317,7 +331,8 @@ class ToolsPanel:
         level, ``get_copy_level``) and starts with ``load_copy_options`` of the kind of source,
         keeping them with ``save_copy_options`` once used. ``get_loaded_key_ids`` gives the
         devices (ids) that hold a KNX Secure key of the project, which Replace Device warns
-        of."""
+        of, ``get_unloaded_devices`` those without product data, whose addresses Shift Addresses
+        counts as in use."""
         self._copy_tab = ExtendedCopyTab(
             get_style=get_group_address_style,
             get_segments=get_segment_choices,
@@ -342,6 +357,7 @@ class ToolsPanel:
         self._on_navigate = on_navigate
         self._on_replace_device = on_replace_device
         self._get_loaded_key_ids = get_loaded_key_ids
+        self._get_unloaded_devices = get_unloaded_devices
         self._get_space_path = get_space_path
         self._get_device_gas = get_device_gas
         self._get_group_addresses = get_group_addresses
@@ -671,7 +687,6 @@ class ToolsPanel:
         shown = self._filtered(devices, "shift")
         self._device_toolbar(devices, shown)
         # One list = multi-select + live preview: checked rows show -> new (red if invalid).
-        valid = 0
         if imgui.begin_child("##shift_list", px_vec2(0.0, 260.0), True):
             for d in shown:
                 selected = d.node_id in self._selected_nodes
@@ -684,16 +699,30 @@ class ToolsPanel:
                 if selected and new is None:
                     imgui.same_line()
                     imgui.text_colored(
-                        status_color("error"), f"  ->  {S.TOOLS_SHIFT_INVALID}"
+                        status_color("error"), f"  ->  {M.TOOLS_SHIFT_INVALID}"
                     )
                 elif selected:
-                    valid += 1
                     imgui.same_line()
                     imgui.text(f"  ->  {new}")
         imgui.end_child()
-        imgui.text_disabled(S.TOOLS_SHIFT_COUNT(valid).format(count=valid))
+        # Every checked device is shifted, also one the filter hides.
         selected = self._selected_devices(devices)
-        imgui.begin_disabled(valid == 0 or self._shift_offset == 0)
+        valid = {
+            d.node_id: new
+            for d in selected
+            if (new := shifted_ia(d.individual_address, self._shift_offset)) is not None
+        }
+        after = [valid.get(d.node_id, d.individual_address) for d in devices]
+        # Devices without product data are not moved: only a new address can meet theirs.
+        wanted = set(valid.values())
+        after += wanted & {d.individual_address for d in self._get_unloaded_devices()}
+        self._render_shift_count(
+            len(selected),
+            len(valid),
+            len(valid.keys() - {d.node_id for d in shown}),
+            address_used_twice(address for address in after if address),
+        )
+        imgui.begin_disabled(not valid or self._shift_offset == 0)
         if imgui.button(S.TOOLS_SHIFT_RUN, imgui.ImVec2(-1, 0)):
             count, errors = self._on_shift_addresses(
                 [d.node_id for d in selected], self._shift_offset
@@ -745,9 +774,11 @@ class ToolsPanel:
                 for index in range(clipper.display_start, clipper.display_end):
                     self._render_address_to_shift(shown.rows[index], style)
         imgui.end_child()
-        valid = self._count_addresses(shown, style).valid
-        imgui.text_disabled(S.TOOLS_SHIFT_COUNT(valid).format(count=valid))
-        imgui.begin_disabled(valid == 0 or self._shift_offset == 0)
+        counts = self._count_addresses(shown, style)
+        self._render_shift_count(
+            counts.selected, counts.valid, counts.hidden, counts.taken
+        )
+        imgui.begin_disabled(counts.valid == 0 or self._shift_offset == 0)
         if imgui.button(S.TOOLS_SHIFT_GA_RUN, imgui.ImVec2(-1, 0)):
             count, errors = self._on_shift_group_addresses(
                 [g.id for g in gas if g.id in self._selected_gas], self._shift_offset
@@ -760,6 +791,32 @@ class ToolsPanel:
             )
         imgui.end_disabled()
         self._render_status()
+
+    def _render_shift_count(
+        self, selected: int, valid: int, hidden: int, taken: str | None
+    ) -> None:
+        """How many addresses the click changes, and how many of them the filter hides, for the
+        ``selected`` ones of which ``valid`` can be moved (``hidden`` of these out of sight);
+        ``taken``: a new address that is already in use."""
+        # All or nothing: one that would leave the range, or get an address in use, keeps all of
+        # them where they are.
+        moving = selected > 0 and self._shift_offset != 0
+        refused = valid < selected
+        in_use = taken if moving and not refused else None
+        changing = valid if moving and not refused and in_use is None else 0
+        imgui.text_disabled(S.TOOLS_SHIFT_COUNT(changing).format(count=changing))
+        if refused:
+            note, color = M.TOOLS_SHIFT_INVALID, status_color("error")
+        elif in_use is not None:
+            note = M.TOPOLOGY_ADDRESS_IN_USE.format(address=in_use)
+            color = status_color("error")
+        elif changing and hidden:
+            note = S.TOOLS_SHIFT_HIDDEN(hidden).format(count=hidden)
+            color = status_color("warning")
+        else:
+            return
+        same_line_if_fits(imgui.calc_text_size(note).x)
+        imgui.text_colored(color, note)
 
     def _addresses_to_shift(self, gas: Sequence[GroupAddressRow]) -> _ShownAddresses:
         needle = self._ga_filter.strip().lower()
@@ -783,16 +840,21 @@ class ToolsPanel:
             or counts.style != style
         ):
             chosen = self._selected_gas
-            checked = [g for g in shown.rows if g.id in chosen]
+            selected = [g for g in shown.source if g.id in chosen]
+            valid = [g for g in selected if shifted_ga(g.raw, offset, style)]
+            moved = {g.id for g in valid}
+            twice = address_used_twice(
+                g.raw + offset if g.id in moved else g.raw for g in shown.source
+            )
             counts = _ShiftCounts(
                 shown,
                 offset,
                 style,
-                selected=sum(g.id in chosen for g in shown.source),
-                checked=len(checked),
-                valid=sum(
-                    shifted_ga(g.raw, offset, style) is not None for g in checked
-                ),
+                selected=len(selected),
+                checked=sum(g.id in shown.ids for g in selected),
+                valid=len(valid),
+                hidden=sum(g.id not in shown.ids for g in valid),
+                taken=None if twice is None else format_ga(twice, style),
             )
             self._ga_counts = counts
         return counts
@@ -817,7 +879,7 @@ class ToolsPanel:
         imgui.same_line()
         if new is None:
             error = status_color("error")
-            imgui.text_colored(error, f"  ->  {S.TOOLS_SHIFT_INVALID}")
+            imgui.text_colored(error, f"  ->  {M.TOOLS_SHIFT_INVALID}")
         else:
             imgui.text(f"  ->  {new}")
 
@@ -1012,7 +1074,7 @@ class ToolsPanel:
                 manufacturer=info.manufacturer_name,
                 product=info.product_name,
                 hardware=info.hardware_name,
-                serial=info.serial_number,
+                serial=serial_text(serial_from_project(info.serial_number)) or "",
             )
         # Lazily resolve the two expensive fields only when the user selected them.
         if "location" in self._label_fields:
@@ -1270,11 +1332,14 @@ class ToolsPanel:
 
     @staticmethod
     def _summary(done: str, errors: list[str]) -> str:
-        return done + (
-            "  " + S.TOOLS_ERRORS(len(errors)).format(count=len(errors))
-            if errors
-            else ""
-        )
+        """What a bulk edit did, and why it could not do the rest."""
+        if not errors:
+            return done
+        lines = [f"{done}  {S.TOOLS_ERRORS(len(errors)).format(count=len(errors))}"]
+        lines += errors[:_ERRORS_SHOWN]
+        if (more := len(errors) - _ERRORS_SHOWN) > 0:
+            lines.append(M.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        return "\n".join(lines)
 
     def _show_status(self, text: str) -> None:
         self._status = text

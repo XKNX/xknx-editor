@@ -3582,6 +3582,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresse ændres"
 msgstr[1] "{count} adresser ændres"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "{count} af dem er skjult af filteret"
+msgstr[1] "{count} af dem er skjult af filteret"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} adresse forskudt"
@@ -6306,6 +6311,9 @@ msgstr "En anden enhed bruger allerede adressen {address}. Giv en af de to en an
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Enheden svarede ikke på nogen af de kendte nøgler. Kontrollér, at det er den rigtige enhed, og at dens enhedscertifikat i projektet eller den indlæste nøglering hører til den."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Enheden svarer kun med KNX Secure, og der kendes ingen nøgle til den. Indlæs den nøglering, der indeholder dens nøgle, og start handlingen igen."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Nøglen til den sikrede IP-backbone gives kun til en sikret enhed. Føj enhedscertifikatet for denne enhed til projektet, og programmér den derefter fuldstændigt."

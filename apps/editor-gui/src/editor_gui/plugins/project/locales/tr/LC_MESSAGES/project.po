@@ -3582,6 +3582,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres değişecek"
 msgstr[1] "{count} adres değişecek"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Bunlardan {count} tanesi filtre tarafından gizleniyor"
+msgstr[1] "Bunlardan {count} tanesi filtre tarafından gizleniyor"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} adres kaydırıldı"
@@ -6306,6 +6311,9 @@ msgstr "{address} adresini zaten başka bir cihaz kullanıyor. İkisinden birine
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Cihaz bilinen anahtarların hiçbirine yanıt vermedi. Doğru cihaz olduğunu ve projedeki cihaz sertifikasının veya yüklü anahtarlığın ona ait olduğunu kontrol edin."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Cihaz yalnızca KNX Secure ile yanıt veriyor ve onun için bilinen bir anahtar yok. Anahtarını içeren anahtarlığı yükleyin, ardından işlemi yeniden başlatın."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Güvenli IP omurgasının anahtarı yalnızca güvenli bir cihaza verilir. Bu cihazın sertifikasını projeye ekleyin, ardından cihazı tamamen programlayın."

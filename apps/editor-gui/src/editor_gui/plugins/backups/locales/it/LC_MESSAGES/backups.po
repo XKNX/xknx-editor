@@ -148,6 +148,12 @@ msgstr "Ripristino del backup…"
 msgid "Project restored to its state of {created}"
 msgstr "Progetto ripristinato allo stato del {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} dispositivo contiene qualcosa di diverso da questo stato e deve essere programmato."
+msgstr[1] "{count} di dispositivi contengono qualcosa di diverso da questo stato e devono essere programmati."
+msgstr[2] "{count} dispositivi contengono qualcosa di diverso da questo stato e devono essere programmati."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Impossibile ripristinare il backup: {error}"
 

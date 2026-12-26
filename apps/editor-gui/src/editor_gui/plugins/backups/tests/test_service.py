@@ -11,16 +11,20 @@ import sqlite3
 import sys
 import zipfile
 from collections.abc import Callable, Iterator
+from concurrent.futures import Future
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import Mock
 
 import pytest
+from sqlalchemy.exc import OperationalError
 
 from editor_gui.device import Device
+from editor_gui.identifying import Identifying
 from editor_gui.plugins.backups import service as service_mod
 from editor_gui.plugins.backups.service import BackupService
 from editor_gui.plugins.backups.settings import BackupSettings
@@ -34,10 +38,16 @@ from editor_gui.plugins.backups.store import (
     extract_project,
     list_backups,
 )
-from editor_gui.plugins.base import Logger
+from editor_gui.plugins.base import Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger import LogService
+from editor_gui.plugins.project.operations_service import OperationsService
+from editor_gui.plugins.project.program_queue import ORIGIN_MCP
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+    _two_lines,
+)
+from xknxeditor.download.scope import DownloadScope
 from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
 from xknxeditor.proj import ProjectService as CoreProjectService
 
@@ -258,6 +268,78 @@ def test_restore_of_a_protected_backup_into_an_open_project(env: Env) -> None:
         env.backups.restore(backup)
     env.backups.restore(backup, "secret")
     assert env.project.project_password == "secret"
+
+
+def test_a_restore_during_a_download_counts_the_device_as_not_loaded(
+    env: Env, tmp_path: Path
+) -> None:
+    """The download is cut off for the project when the restore closes it, after the state before
+    was saved."""
+    (tmp_path / "two").mkdir()
+    lines = _two_lines(tmp_path / "two")
+    project = env.project
+    project.close()
+    project.open(lines.path)
+    backup = _wait(env.backups.create())
+    connection = Mock(identifying=Identifying())
+    connection.busy_for_queue.return_value = False
+    connection.connection_label.return_value = "USB"
+    connection.program_device.return_value = Future[Any]()
+    operations = OperationsService(PluginAPI(1, project, Mock(), connection, Mock()))
+    item = operations.enqueue_program(
+        lines.inside, DownloadScope.PARAMETERS, origin=ORIGIN_MCP
+    )
+    assert item is not None
+    connection.program_device.assert_called_once()
+    assert project.pending_downloads() == {}
+
+    assert env.backups.restore(backup) == (lines.inside,)
+
+    assert project.pending_downloads() == {
+        lines.inside: ("application_program", "parameters")
+    }
+
+
+@pytest.mark.parametrize(
+    ("error", "told"),
+    [
+        (OSError("No space left on device"), "No space left on device"),
+        (
+            OperationalError("SELECT x", {}, Exception("disk I/O error")),
+            "disk I/O error",
+        ),
+        (KeyError("segment"), "'segment'"),
+        (AssertionError(), "AssertionError"),
+    ],
+    ids=["storage", "database", "content", "no message"],
+)
+def test_the_project_stays_when_the_devices_cannot_be_compared(
+    env: Env, monkeypatch: pytest.MonkeyPatch, error: Exception, told: str
+) -> None:
+    project = env.project
+    project.set_project_password("old")
+    backup = _wait(env.backups.create())
+    project.set_project_password("new")
+    project.set_project_name("Changed")
+    before = project.state_key()
+    env.later(minutes=5)
+
+    def fail(*_args: object) -> None:
+        raise error
+
+    with monkeypatch.context() as patch:
+        patch.setattr(CoreProjectService, "carry_loaded_state", fail)
+        with pytest.raises(BackupError) as failed:
+            env.backups.restore(backup, "old")
+
+    assert str(failed.value) == told
+    assert (project.path, project.project_password) == (env.path, "new")
+    assert _name(env) == "Changed"
+    assert project.state_key() == before
+    assert _errors(env) == ["project not restored"]
+    # The next try works.
+    assert env.backups.restore(backup, "old") == ()
+    assert _name(env) == "Home"
 
 
 def test_a_damaged_project_file_is_restored(env: Env) -> None:

@@ -148,6 +148,10 @@ msgstr "バックアップを復元しています…"
 msgid "Project restored to its state of {created}"
 msgstr "プロジェクトを {created} の状態に復元しました"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} 台のデバイスの内容がこの状態と異なるため、ダウンロードが必要です。"
+
 msgid "The backup could not be restored: {error}"
 msgstr "バックアップを復元できませんでした：{error}"
 

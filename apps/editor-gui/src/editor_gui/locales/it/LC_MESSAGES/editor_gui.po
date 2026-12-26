@@ -25,6 +25,30 @@ msgstr "Informazioni su"
 msgid "Language"
 msgstr "Lingua"
 
+msgid "Off"
+msgstr "Spento"
+
+msgid "On"
+msgstr "Acceso"
+
+msgid "Hours"
+msgstr "Ore"
+
+msgid "Minutes"
+msgstr "Minuti"
+
+msgid "Seconds"
+msgstr "Secondi"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Millisecondi"
+
 msgid "No matches"
 msgstr "Nessun risultato"
 

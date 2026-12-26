@@ -3624,6 +3624,12 @@ msgstr[0] "{count} indirizzo verrà modificato"
 msgstr[1] "{count} di indirizzi verranno modificati"
 msgstr[2] "{count} indirizzi verranno modificati"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Il filtro ne nasconde {count}"
+msgstr[1] "Il filtro ne nasconde {count}"
+msgstr[2] "Il filtro ne nasconde {count}"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} indirizzo spostato"
@@ -6388,6 +6394,9 @@ msgstr "Un altro dispositivo usa già l'indirizzo {address}. Assegnare un altro 
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Il dispositivo non ha risposto a nessuna delle chiavi note. Verificare che sia il dispositivo giusto e che il suo certificato del dispositivo nel progetto o il keyring caricato gli appartenga."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Il dispositivo risponde solo con KNX Secure e non è nota alcuna chiave per esso. Caricare il keyring che contiene la sua chiave, poi avviare di nuovo l'operazione."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "La chiave della dorsale IP protetta viene data solo a un dispositivo protetto. Aggiungere al progetto il certificato di questo dispositivo, poi programmarlo completamente."

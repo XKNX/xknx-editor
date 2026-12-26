@@ -3582,6 +3582,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} διεύθυνση θα αλλάξει"
 msgstr[1] "{count} διευθύνσεις θα αλλάξουν"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "{count} από αυτές κρύβεται από το φίλτρο"
+msgstr[1] "{count} από αυτές κρύβονται από το φίλτρο"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "Μετατοπίστηκε {count} διεύθυνση"
@@ -6309,6 +6314,9 @@ msgstr "Μια άλλη συσκευή χρησιμοποιεί ήδη τη δι
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Η συσκευή δεν απάντησε σε κανένα από τα γνωστά κλειδιά. Ελέγξτε ότι είναι η σωστή συσκευή και ότι το πιστοποιητικό συσκευής στο έργο ή το φορτωμένο keyring ανήκει σε αυτήν."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Η συσκευή απαντά μόνο με KNX Secure και δεν είναι γνωστό κανένα κλειδί για αυτήν. Φορτώστε το keyring που περιέχει το κλειδί της και ξεκινήστε ξανά τη λειτουργία."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Το κλειδί του ασφαλούς δικτύου κορμού IP δίνεται μόνο σε ασφαλή συσκευή. Προσθέστε το πιστοποιητικό αυτής της συσκευής στο έργο και μετά προγραμματίστε την πλήρως."

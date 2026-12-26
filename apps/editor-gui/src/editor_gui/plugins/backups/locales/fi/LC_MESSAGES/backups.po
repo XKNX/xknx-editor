@@ -148,6 +148,11 @@ msgstr "Palautetaan varmuuskopiota…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekti palautettu tilaan {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} laitteen sisältö poikkeaa tästä tilasta, ja se on ohjelmoitava."
+msgstr[1] "{count} laitteen sisältö poikkeaa tästä tilasta, ja ne on ohjelmoitava."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Varmuuskopiota ei voitu palauttaa: {error}"
 

@@ -424,9 +424,7 @@ def _name_and_type_fields(spec: CollectionSpec) -> tuple[str, ...]:
 @cache
 def _channel_defaults() -> dict[str, list[list[str]]]:
     return json.loads(
-        files("editor_gui.plugin_blob_readers.siemens_dali")
-        .joinpath("sensor_defaults.json")
-        .read_text(encoding="utf-8")
+        files(__package__).joinpath("sensor_defaults.json").read_text(encoding="utf-8")
     )
 
 

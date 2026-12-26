@@ -157,12 +157,6 @@ msgstr "Återställ till standard"
 msgid "<differs>"
 msgstr "<skiljer sig>"
 
-msgid "Off"
-msgstr "Från"
-
-msgid "On"
-msgstr "Till"
-
 msgid "Standard"
 msgstr "Standard"
 
@@ -276,24 +270,6 @@ msgstr "Hög"
 
 msgid "Alert"
 msgstr "Alarm"
-
-msgid "Hours"
-msgstr "Timmar"
-
-msgid "Minutes"
-msgstr "Minuter"
-
-msgid "Seconds"
-msgstr "Sekunder"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Millisekunder"
 
 msgid "Bold"
 msgstr "Fet"

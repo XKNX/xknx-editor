@@ -5,7 +5,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 
-from editor_gui.browser_files import BrowserFiles
 from editor_gui.cache import product_cache_dir
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.master_data import MasterDataInfo, MasterDataLoader, load_master
@@ -18,8 +17,6 @@ from editor_gui.plugins.health.service import HealthService
 from editor_gui.plugins.home_assistant.service import HomeAssistantService
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.mcp import McpServerPlugin
-from editor_gui.plugins.mcp.settings import McpSettings
 from editor_gui.plugins.monitor.persistence import ProjectLog
 from editor_gui.plugins.monitor.service import MonitorService
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -32,7 +29,6 @@ from editor_gui.runtime.wiring import (
     use_project_lookups,
 )
 from editor_gui.settings import config_dir
-from editor_gui.settings_model import SettingsModel
 from xknxeditor.prod import MasterData
 from xknxeditor.proj import ProjectWriteError
 
@@ -45,7 +41,6 @@ class RuntimeOptions:
     """Launcher settings that affect the editor services."""
 
     home_assistant: bool = False
-    managed_mcp: tuple[str, int] | None = None
 
 
 @dataclass
@@ -71,8 +66,6 @@ class RuntimeHooks:
         Callable[[str, Callable[[], None], Callable[[], None]], None] | None
     ) = None
     request_vd_password: Callable[[Callable[[], None]], None] | None = None
-    settings: SettingsModel | None = None
-    browser_files: Callable[[], BrowserFiles | None] = lambda: None
 
 
 class FrameWork(NamedTuple):
@@ -108,15 +101,9 @@ class Runtime:
     monitor_log: ProjectLog
     home_assistant: HomeAssistantService
     backups: BackupService
-    mcp: McpServerPlugin
-    mcp_settings: McpSettings
+    stop_clients: Callable[[], None] = lambda: None
     master_info: MasterDataInfo | None = None
     master_loader: MasterDataLoader | None = None
-
-    def start_mcp(self) -> None:
-        """Bind the server using the current settings."""
-        config = self.mcp_settings
-        self.mcp.start(config.host, int(config.port or "8765"), config.token)
 
     def tick(self) -> None:
         """Run one complete round of service work on the main thread."""
@@ -159,8 +146,8 @@ class Runtime:
         self.api.catalog.tend()
 
     def close(self) -> None:
-        """Stop MCP before shutting down the services its tools use."""
-        self.mcp.stop()
+        """Stop clients before shutting down the services they use."""
+        self.stop_clients()
         self.connection_session.shutdown()
         self.api.catalog.stop_filling()
         self.monitor_log.close()
@@ -180,6 +167,7 @@ def build_runtime(
     )
     catalog = CatalogService(catalog_path, parse_cache_dir=product_cache_dir())
     project = ProjectService(catalog)
+    project.wake_ui = hooks.wake
     connection = ConnectionService(wake=hooks.wake)
     log = LogService()
     logger = Logger(log, "app")
@@ -226,23 +214,7 @@ def build_runtime(
     use_health_senders(health, monitor, home_assistant)
     session = ConnectionSession(api, home_assistant=options.home_assistant)
     session.bind_service()
-    mcp_settings = McpSettings(managed_endpoint=options.managed_mcp)
-    mcp = McpServerPlugin(
-        api,
-        executor.run,
-        session.controller,
-        monitor,
-        keyring,
-        backups=backups,
-        settings=hooks.settings,
-        browser_files=hooks.browser_files,
-        recover=recover,
-        home_assistant=home_assistant,
-        tool_discovery=lambda: mcp_settings.discovery,
-    )
     runtime = Runtime(
-        mcp=mcp,
-        mcp_settings=mcp_settings,
         options=options,
         api=api,
         executor=executor,

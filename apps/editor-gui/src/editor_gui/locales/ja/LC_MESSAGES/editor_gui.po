@@ -25,6 +25,30 @@ msgstr "詳細"
 msgid "Language"
 msgstr "言語"
 
+msgid "Off"
+msgstr "オフ"
+
+msgid "On"
+msgstr "オン"
+
+msgid "Hours"
+msgstr "時間"
+
+msgid "Minutes"
+msgstr "分"
+
+msgid "Seconds"
+msgstr "秒"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "ミリ秒"
+
 msgid "No matches"
 msgstr "一致なし"
 

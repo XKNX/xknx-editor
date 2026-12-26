@@ -3608,6 +3608,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} vistfang breytist"
 msgstr[1] "{count} vistföng breytast"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Sían felur {count} þeirra"
+msgstr[1] "Sían felur {count} þeirra"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} vistfangi hliðrað"
@@ -6332,6 +6337,9 @@ msgstr "Annað tæki notar nú þegar vistfangið {address}. Gefðu öðru þeir
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Tækið svaraði engum af þekktu lyklunum. Athugaðu hvort þetta sé rétta tækið og hvort tækjaskírteini þess í verkefninu eða hlaðna lyklakippan tilheyri því."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Tækið svarar aðeins með KNX Secure og enginn lykill er þekktur fyrir það. Hladdu lyklakippunni sem inniheldur lykil þess og byrjaðu aðgerðina aftur."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Lykill varða IP-grunnnetsins er aðeins settur í varið tæki. Bættu tækjaskírteini þessa tækis við verkefnið og forritaðu það síðan að fullu."

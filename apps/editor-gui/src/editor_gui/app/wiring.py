@@ -53,6 +53,8 @@ from editor_gui.plugins.home_assistant.plugin import (
 )
 from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin
+from editor_gui.plugins.mcp import McpServerPlugin
+from editor_gui.plugins.mcp.settings import McpSettings
 from editor_gui.plugins.monitor import MonitorPlugin
 from editor_gui.plugins.project import ProjectPlugin
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -97,6 +99,16 @@ from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
     from editor_gui.main import KnxGuiApp
+
+
+__all__ = [
+    "PROJECT_S",
+    "WiringMixin",
+    "configure_app_window",
+    "create_dockable_windows",
+    "load_myknx_oauth_credentials",
+    "wake_for_request",
+]
 
 
 def wake_for_request() -> None:
@@ -488,8 +500,6 @@ class WiringMixin(Declared):
 
         settings = SettingsModel(self._settings_pages)
         hooks = RuntimeHooks(
-            browser_files=lambda: web.active_hub,
-            settings=settings,
             host_link=active_host_link,
             wake=wake_frame,
             wake_for_request=wake_for_request,
@@ -511,12 +521,7 @@ class WiringMixin(Declared):
         rt = build_runtime(
             catalog_path,
             hooks,
-            options=RuntimeOptions(
-                home_assistant=options.home_assistant,
-                managed_mcp=(options.mcp_host or "127.0.0.1", options.mcp_port)
-                if options.mcp_port is not None
-                else None,
-            ),
+            options=RuntimeOptions(home_assistant=options.home_assistant),
         )
         self._catalog_service = rt.api.catalog
         self._project_service = rt.project
@@ -533,7 +538,17 @@ class WiringMixin(Declared):
         self._operations = rt.operations
         self._master_info = rt.master_info
         self._runtime = rt
-        self._mcp_config = rt.mcp_settings
+        self._mcp_config = McpSettings(
+            managed_endpoint=(options.mcp_host or "127.0.0.1", options.mcp_port)
+            if options.mcp_port is not None
+            else None,
+        )
+        self._mcp = McpServerPlugin.attach(
+            rt,
+            self._mcp_config,
+            settings=settings,
+            browser_files=lambda: web.active_hub,
+        )
         self._frame_work = rt.frame_work()
         project = self._project_service
         self._late_views = LateViews(
@@ -544,7 +559,6 @@ class WiringMixin(Declared):
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
         self._catalog_service.on_filled = self._load_filled_products
-        self._project_service.wake_ui = wake_frame
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         # Load before anything changes a connection setting, as earlier changes are not saved.
@@ -612,7 +626,7 @@ class WiringMixin(Declared):
         self._status_full = False
         self._status_reserved = 0.0
         # Width each menu takes in the menu bar, by its label (see gui_menu).
-        self._menu_widths: dict[str, float] = {}
+        self._menu_widths: dict[tuple[str, float], float] = {}
         # After a layout switch: the order the tabs are moved into (window ids), from the frame
         # the new layout is built until a later one.
         self._tab_order: list[str] = []
@@ -744,7 +758,7 @@ class WiringMixin(Declared):
         self._keep_awake.hold(False)
         # Stop the MCP server first so in-flight tool calls stop before the bus loop and project they
         # depend on are torn down.
-        self._runtime.mcp.stop()
+        self._mcp.stop()
         self._catalog_plugin.stop_alternative()
         self._connection_session.shutdown()
         self._catalog_service.stop_filling()

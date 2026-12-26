@@ -470,7 +470,7 @@ def test_a_group_address_shift_refused_midway_changes_nothing(
             raise_on_refusal.reset(token)
         assert told == []
     else:
-        refused = "could not assign group address 0/0/2"
+        refused = f"0/0/2: {M.OPERATION_FAILED}"
         assert shift([first, second], 1) == (0, [refused])
         assert told == ["busy"]
     assert proj.history() == before and proj.can_redo()

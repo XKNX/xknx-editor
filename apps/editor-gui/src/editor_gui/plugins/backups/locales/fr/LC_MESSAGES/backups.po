@@ -148,6 +148,12 @@ msgstr "Restauration de la sauvegarde…"
 msgid "Project restored to its state of {created}"
 msgstr "Projet rétabli dans son état du {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} participant contient autre chose que cet état et doit être programmé."
+msgstr[1] "{count} de participants contiennent autre chose que cet état et doivent être programmés."
+msgstr[2] "{count} participants contiennent autre chose que cet état et doivent être programmés."
+
 msgid "The backup could not be restored: {error}"
 msgstr "La sauvegarde n'a pas pu être restaurée : {error}"
 

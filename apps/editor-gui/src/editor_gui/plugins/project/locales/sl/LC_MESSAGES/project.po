@@ -3691,6 +3691,13 @@ msgstr[1] "{count} naslova se bosta spremenila"
 msgstr[2] "{count} naslovi se bodo spremenili"
 msgstr[3] "{count} naslovov se bo spremenilo"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Filter skriva {count} od njih"
+msgstr[1] "Filter skriva {count} od njih"
+msgstr[2] "Filter skriva {count} od njih"
+msgstr[3] "Filter skriva {count} od njih"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "Premaknjen {count} naslov"
@@ -6481,6 +6488,9 @@ msgstr "Naslov {address} že uporablja druga naprava. Eni od njiju dodelite drug
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Naprava ni odgovorila na nobenega od znanih ključev. Preverite, ali je to prava naprava in ali ji pripada njen certifikat naprave v projektu ali naložena zbirka ključev."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Naprava odgovarja samo prek KNX Secure in zanjo ni znan noben ključ. Naložite zbirko ključev, ki vsebuje njen ključ, in nato znova zaženite postopek."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Ključ zaščitene hrbtenice IP dobi le zaščitena naprava. Dodajte certifikat te naprave v projekt in jo nato v celoti programirajte."

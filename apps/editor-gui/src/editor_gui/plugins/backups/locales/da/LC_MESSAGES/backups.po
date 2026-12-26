@@ -148,6 +148,11 @@ msgstr "Gendanner sikkerhedskopien…"
 msgid "Project restored to its state of {created}"
 msgstr "Projektet er gendannet til dets tilstand fra {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} enhed indeholder noget andet end denne tilstand og skal programmeres."
+msgstr[1] "{count} enheder indeholder noget andet end denne tilstand og skal programmeres."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Sikkerhedskopien kunne ikke gendannes: {error}"
 

@@ -807,9 +807,9 @@ class Workspace:
                                 continue
                             from editor_gui.plugin_blob_readers.dali_backup.e64pro_inputs import (
                                 compatible,
-                                input_type,
                                 physical_inputs,
                             )
+                            from xknxeditor.dali.input_configuration import input_type
 
                             for row, instance in enumerate(instances):
                                 imgui.push_id(f"{index}:{row}")

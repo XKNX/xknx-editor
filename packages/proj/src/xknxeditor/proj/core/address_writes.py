@@ -39,6 +39,7 @@ UNRELATED_TABLES = frozenset(
         "device_binary_data",
         "device_snapshots",
         "device_export_inputs",
+        "device_loads",
     }
 )
 

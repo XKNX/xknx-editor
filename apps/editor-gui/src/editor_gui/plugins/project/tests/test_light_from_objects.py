@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.device import ComObject
 from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import light_from_objects
@@ -699,6 +700,49 @@ def test_the_uses_are_not_cut_off(user: _User, width: int) -> None:
     low, high = user.drawn["##light_role"]
     room = high.x - low.x - (high.y - low.y) - 2 * imgui.get_style().frame_padding.x
     assert room >= imgui.calc_text_size(text).x - 1
+
+
+def test_what_tells_the_objects_of_a_channel_apart_is_not_cut_off(
+    user: _User, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The channel has a long name, and only behind it is what the object does."""
+    channel = "Channel B: 6.02 Bedroom to the North, Blind of the Window Door"
+    does = ("Absolute position", "Absolute position of slats")
+    names = {_object(user, "Beta", n): text for n, text in enumerate(does)}
+
+    def name(co: ComObject) -> str:
+        return f"{channel}  ·  {names.get(co.db_id or 0, 'Lock')}"
+
+    monkeypatch.setattr(light_from_objects, "com_object_display_name", name)
+    user.start()
+    for number in names:
+        user.choose(number)
+    imgui.get_io().display_size = imgui.ImVec2(1280, 1100)
+    user.frames(5)
+    beta = user.project.find_device_by_node_id(user.id("Beta"))
+    assert beta is not None
+    for text in does:
+        # In the list of all objects, and among the chosen ones with the address of the device.
+        cut = [t for t in user.lines if t.endswith(f"…  ·  {text}")]
+        assert len(cut) == 2
+        assert cut[1].startswith(f"{beta.individual_address} · {cut[0].split()[0][:3]}")
+
+
+@pytest.mark.parametrize(
+    ("text", "room", "shown"),
+    [
+        ("1.1.1 · 5  Lamp  ·  On/Off", 26, "1.1.1 · 5  Lamp  ·  On/Off"),
+        ("1.1.1 · 5  Lamp A of all  ·  On/Off", 27, "1.1.1 · 5  Lamp…  ·  On/Off"),
+        ("1.1.1 · 5  Lamp  ·  What it does", 24, "1.1.1 · 5…  ·  What it…"),
+        ("5  Without a second part", 10, "5  Withou…"),
+    ],
+)
+def test_a_name_that_is_too_long(
+    monkeypatch: pytest.MonkeyPatch, text: str, room: int, shown: str
+) -> None:
+    """The number of the object stays, and as much as fits of what it does."""
+    monkeypatch.setattr(imgui, "calc_text_size", lambda t: imgui.ImVec2(len(t), 1))
+    assert light_from_objects.fit_object(text, room) == shown
 
 
 # --- a blind and a socket ------------------------------------------------------------------

@@ -29,7 +29,7 @@ class Property:
 def _mapping() -> dict[str, Any]:
     """Load the fixed property layout."""
     return json.loads(
-        files("editor_gui.plugin_blob_readers.siemens_dali")
+        files(__package__)
         .joinpath("recovery_properties.json")
         .read_text(encoding="utf-8")
     )

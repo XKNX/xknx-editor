@@ -148,6 +148,11 @@ msgstr "Επαναφορά του αντιγράφου ασφαλείας…"
 msgid "Project restored to its state of {created}"
 msgstr "Το έργο επανήλθε στην κατάστασή του στις {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} συσκευή περιέχει κάτι διαφορετικό από αυτή την κατάσταση και πρέπει να προγραμματιστεί."
+msgstr[1] "{count} συσκευές περιέχουν κάτι διαφορετικό από αυτή την κατάσταση και πρέπει να προγραμματιστούν."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Δεν ήταν δυνατή η επαναφορά του αντιγράφου ασφαλείας: {error}"
 

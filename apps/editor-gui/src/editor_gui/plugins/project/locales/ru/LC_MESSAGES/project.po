@@ -3623,6 +3623,12 @@ msgstr[0] "Будет изменён {count} адрес"
 msgstr[1] "Будут изменены {count} адреса"
 msgstr[2] "Будет изменено {count} адресов"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Из них скрыт фильтром: {count}"
+msgstr[1] "Из них скрыто фильтром: {count}"
+msgstr[2] "Из них скрыто фильтром: {count}"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "Сдвинут {count} адрес"
@@ -6381,6 +6387,9 @@ msgstr "Адрес {address} уже использует другое устро
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Устройство не ответило ни на один из известных ключей. Проверьте, то ли это устройство и относится ли к нему сертификат устройства в проекте или загруженная связка ключей."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Устройство отвечает только по KNX Secure, а ключ для него неизвестен. Загрузите связку ключей, содержащую его ключ, и запустите операцию снова."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Ключ защищённой магистрали IP передаётся только защищённому устройству. Добавьте сертификат этого устройства в проект, а затем полностью запрограммируйте его."

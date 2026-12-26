@@ -148,6 +148,11 @@ msgstr "Återställer säkerhetskopian…"
 msgid "Project restored to its state of {created}"
 msgstr "Projektet har återställts till dess läge från {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} apparat innehåller något annat än detta läge och måste programmeras."
+msgstr[1] "{count} apparater innehåller något annat än detta läge och måste programmeras."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Säkerhetskopian kunde inte återställas: {error}"
 

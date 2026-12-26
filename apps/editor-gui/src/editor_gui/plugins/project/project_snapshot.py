@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.project.project_diff import (
     LINKS,
+    PARAMETER,
     DeviceSnap,
     GaSnap,
     ProjectSnapshot,
@@ -514,7 +515,7 @@ def stored_settings(
         # The value of a module instance the device no longer has is kept by the editor, but
         # is not part of a project file.
         values = derived if instance and instance not in instances else chosen
-        values[f"parameter {ref}"] = _text(
+        values[f"{PARAMETER}{ref}"] = _text(
             [p.value, p.customized_text or None, p.grant_use_by_customer or None]
         )
     for name, co in objects:

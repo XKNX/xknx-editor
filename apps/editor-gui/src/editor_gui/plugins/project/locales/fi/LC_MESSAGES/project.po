@@ -3582,6 +3582,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} osoite muuttuu"
 msgstr[1] "{count} osoitetta muuttuu"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Suodatin piilottaa niistä {count}"
+msgstr[1] "Suodatin piilottaa niistä {count}"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "Siirrettiin {count} osoite"
@@ -6306,6 +6311,9 @@ msgstr "Toinen laite käyttää jo osoitetta {address}. Anna toiselle niistä to
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Laite ei vastannut millään tunnetuista avaimista. Tarkista, että laite on oikea ja että projektissa oleva laitteen varmenne tai ladattu avainnippu kuuluu sille."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Laite vastaa vain KNX Securella, eikä sille tunneta avainta. Lataa avainnippu, joka sisältää sen avaimen, ja käynnistä toiminto uudelleen."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Suojatun IP-runkoverkon avain annetaan vain suojatulle laitteelle. Lisää tämän laitteen varmenne projektiin ja ohjelmoi laite sitten kokonaan."

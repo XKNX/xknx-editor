@@ -43,6 +43,12 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj.core import project_store
 
+__all__ = [
+    "ExportSigningMixin",
+    "resolve_oauth_credentials",
+    "save_myknx_oauth_credentials",
+]
+
 
 def _keep_popup_open(title: str) -> bool:
     """Open the dialog ``title``, and again when another one has closed it: for a question that

@@ -148,6 +148,11 @@ msgstr "Sicherung wird wiederhergestellt…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekt auf seinen Stand vom {created} zurückgesetzt"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} Gerät enthält etwas anderes als dieser Stand und muss programmiert werden."
+msgstr[1] "{count} Geräte enthalten etwas anderes als dieser Stand und müssen programmiert werden."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Die Sicherung konnte nicht wiederhergestellt werden: {error}"
 

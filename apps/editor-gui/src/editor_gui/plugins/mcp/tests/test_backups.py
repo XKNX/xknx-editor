@@ -23,6 +23,10 @@ from editor_gui import settings as app_settings
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups.store import read_backup, write_backup
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+    _lose_product,
+    _two_lines,
+)
 
 from .test_server import _build_ctx, _data
 
@@ -176,11 +180,62 @@ async def test_restore_brings_a_state_back(tmp_path: Path) -> None:
             client, "backup_restore", path=made["path"], password="old"
         )
         assert restored["restored"] is True
+        assert restored["devices_to_download"] == []
         info = ctx.api.project.get_project_metadata()
         assert info is not None
         assert info.name != "Changed"
         kinds = [b["kind"] for b in (await _data(client, "backup_list"))["backups"]]
         assert sorted(kinds) == ["manual", "restore"]
+
+
+@pytest.mark.parametrize("product_missing", [False, True])
+async def test_restore_lists_the_devices_that_hold_something_else(
+    tmp_path: Path, product_missing: bool
+) -> None:
+    lines = _two_lines(tmp_path)
+    if product_missing:
+        _lose_product(lines.path, lines.outside)
+    (tmp_path / "c.xknxcatalog").rename(tmp_path / "catalog.xknxcatalog")
+    mcp, ctx = _server(tmp_path)
+    project = ctx.api.project
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_open", path=str(lines.path))
+        # What waited for a download already is not listed.
+        project.record_download(lines.coupler, "unload")
+        made = await _data(client, "backup_create")
+        project.record_download(lines.inside, "unload_all")
+        project.record_interrupted_download(lines.outside, "grp")
+
+        restored = await _data(client, "backup_restore", path=made["path"])
+
+        everything = [
+            "individual_address",
+            "application_program",
+            "parameters",
+            "group_communication",
+            "medium_config",
+        ]
+        devices = sorted(restored["devices_to_download"], key=lambda d: d["node_id"])
+        assert devices == [
+            {
+                "node_id": lines.inside,
+                "individual_address": "1.1.5",
+                "name": "Device 5",
+                "parts": everything,
+            },
+            {
+                "node_id": lines.outside,
+                "individual_address": "1.2.7",
+                "name": "Device 7",
+                "parts": ["application_program", "group_communication"],
+            },
+        ]
+        listed = await _data(client, "project_list_devices", download_pending_only=True)
+        pending = {d["node_id"]: d["pending_download_parts"] for d in listed["items"]}
+        assert pending.keys() == {lines.coupler, lines.inside, lines.outside}
+        assert all(pending[d["node_id"]] == d["parts"] for d in devices)
+    project.close()
 
 
 async def test_the_list_tells_whether_a_backup_is_of_the_open_file(

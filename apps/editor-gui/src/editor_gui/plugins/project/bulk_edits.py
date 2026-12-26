@@ -1,7 +1,7 @@
 """Bulk project edits shared by the project window and MCP."""
 
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Concatenate, cast
 
@@ -45,7 +45,7 @@ from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
+    from editor_gui.device import Device, UnloadedDevice
 
 LinkResult = tuple[int, list[str]]  # (changed count, error messages)
 
@@ -68,6 +68,16 @@ def shifted_ia(ia: str, offset: int) -> str | None:
     if not 1 <= new_device <= 255:
         return None
     return f"{area}.{line}.{new_device}"
+
+
+def address_used_twice[T](addresses: Iterable[T]) -> T | None:
+    """An address that would be used more than once after a shift; None when there is none."""
+    seen: set[T] = set()
+    for address in addresses:
+        if address in seen:
+            return address
+        seen.add(address)
+    return None
 
 
 # The key in ``app.json`` of the Extended Copy options used last.
@@ -697,10 +707,7 @@ class BulkEdits:
             dev = by_id[nid]
             new = shifted_ia(dev.individual_address, offset)
             if new is None:
-                errors.append(
-                    f"{dev.name or dev.node_id}: '{dev.individual_address}' "
-                    f"+{offset} out of range"
-                )
+                errors.append(f"{device_label(dev)} {S.TOOLS_SHIFT_INVALID}")
             elif new != dev.individual_address:
                 if reason := self._api.project.commissioning_conflict(
                     nid, activating=False
@@ -710,15 +717,20 @@ class BulkEdits:
 
         # Full final state: movers take their target, everyone else keeps their address. A shared
         # address string means a real clash (the string includes area.line, so lines never mix).
-        final: dict[str, list[Device]] = {}
+        final: dict[str, list[Device | UnloadedDevice]] = {}
         for d in devices:
             ia = targets.get(d.node_id, d.individual_address)
             if ia:
                 final.setdefault(ia, []).append(d)
+        # Devices without product data stay where they are: only a new address can meet theirs.
+        wanted = set(targets.values())
+        for unloaded in self._api.project.unloaded_devices:
+            if unloaded.individual_address in wanted:
+                final[unloaded.individual_address].append(unloaded)
         for ia, group in final.items():
             if len(group) > 1:
-                who = ", ".join(d.name or str(d.node_id) for d in group)
-                errors.append(f"{ia}: would collide ({who})")
+                who = ", ".join(device_label(d) for d in group)
+                errors.append(f"{who}: {S.TOPOLOGY_ADDRESS_IN_USE.format(address=ia)}")
 
         if errors:
             return 0, errors  # abort; write nothing
@@ -741,9 +753,7 @@ class BulkEdits:
                 raise _BulkEditFailed(str(exc)) from exc
             if not accepted:
                 # The user was told the reason.
-                raise _BulkEditFailed(
-                    f"could not assign address {targets[dev.node_id]}"
-                )
+                raise _BulkEditFailed(f"{targets[dev.node_id]}: {S.OPERATION_FAILED}")
             changed += 1
         self._api.log.info(
             "shift addresses", plugin="project", offset=offset, changed=changed
@@ -778,7 +788,9 @@ class BulkEdits:
             ga = by_id[gid]
             new = ga.raw + offset
             if not 1 <= new <= 0xFFFF:
-                errors.append(f"{ga.address} {ga.name}: offset leaves the valid range")
+                errors.append(
+                    f"{ga.address} {ga.name}".strip() + f" {S.TOOLS_SHIFT_INVALID}"
+                )
             else:
                 targets[gid] = new
 
@@ -786,12 +798,11 @@ class BulkEdits:
         final: dict[int, list[str]] = {}
         for g in gas:
             raw = targets.get(g.id, g.raw)
-            final.setdefault(raw, []).append(g.name or str(g.id))
+            final.setdefault(raw, []).append(g.name or g.address)
         for raw, who in final.items():
             if len(who) > 1:
-                errors.append(
-                    f"{format_ga(raw, style)}: would collide ({', '.join(who)})"
-                )
+                taken = S.TOPOLOGY_ADDRESS_IN_USE.format(address=format_ga(raw, style))
+                errors.append(f"{', '.join(who)}: {taken}")
 
         if errors:
             return 0, errors  # abort; write nothing
@@ -807,7 +818,7 @@ class BulkEdits:
         except GroupAddressSecurityError as exc:
             raise _BulkEditFailed(str(exc)) from exc
         if refused is not None:
-            raise _BulkEditFailed(f"could not assign group address {refused}")
+            raise _BulkEditFailed(f"{refused}: {S.OPERATION_FAILED}")
         changed = len(movers)
         self._api.log.info(
             "shift group addresses", plugin="project", offset=offset, changed=changed

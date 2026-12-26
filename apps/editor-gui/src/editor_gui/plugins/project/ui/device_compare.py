@@ -21,6 +21,8 @@ from editor_gui.plugins.project.device_diff import (
 )
 from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
+from editor_gui.regional import RegionalFormat, regional_format
+from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -80,8 +82,8 @@ class DeviceComparePanel:
         self._only_diff = True
         self._filter = ""
         # Cache the computed diff; device.get_ui() rebuilds the heavy DynamicUI, so recompute only
-        # when the pair or the project revision changes (never per frame).
-        self._cache_key: tuple[int, int, int] | None = None
+        # when the pair, the project revision or how values are written changes (never per frame).
+        self._cache_key: tuple[int, int, int, str, RegionalFormat] | None = None
         self._result: DeviceDiffResult | None = None
 
     def reset(self) -> None:
@@ -202,7 +204,13 @@ class DeviceComparePanel:
     def _diff(self, a: Device, b: Device) -> DeviceDiffResult | None:
         """The comparison of ``a`` with ``b``; None, with a bar that shows it, while their
         applications still load in the background (seconds for a large one)."""
-        key = (a.node_id, b.node_id, self._get_revision())
+        key = (
+            a.node_id,
+            b.node_id,
+            self._get_revision(),
+            get_locale(),
+            regional_format(),
+        )
         if self._cache_key == key and self._result is not None:
             return self._result
         # Both asked for, so both load at the same time.

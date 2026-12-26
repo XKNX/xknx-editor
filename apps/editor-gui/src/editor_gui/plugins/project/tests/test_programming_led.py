@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 from xknx import XKNX
 from xknx.exceptions import ManagementConnectionError
+from xknx.management import management
 
 from editor_gui import programming, programming_led
 from editor_gui import settings as app_settings
@@ -538,14 +539,17 @@ def test_a_reset_device_has_nothing_to_switch_off(editor: LedEditor) -> None:
 
 
 def test_a_device_left_on_takes_no_address_of_the_next_project(
-    editor: LedEditor,
+    editor: LedEditor, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     editor.lit(editor.first)
     editor.at_first.silent = True
     editor.project.close()
     device = editor.new_project("next", "1.1.40")
-    item = _program(editor, device, DownloadScope.INDIVIDUAL_ADDRESS)
-    editor.finish(item)
+    # Only while the device is silent: one that answers has the real time for it.
+    with monkeypatch.context() as patch:
+        patch.setattr(management, "MANAGEMENT_ACK_TIMEOUT", 0.05)
+        item = _program(editor, device, DownloadScope.INDIVIDUAL_ADDRESS)
+        editor.finish(item)
     assert item.state is OperationState.FAILED
     assert _FIRST in (item.message or "")
     assert str(editor.at_first.address) == _FIRST

@@ -148,6 +148,13 @@ msgstr "Obnavljanje varnostne kopije…"
 msgid "Project restored to its state of {created}"
 msgstr "Projekt je obnovljen na stanje z dne {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} naprava vsebuje nekaj drugega kot to stanje in jo je treba programirati."
+msgstr[1] "{count} napravi vsebujeta nekaj drugega kot to stanje in ju je treba programirati."
+msgstr[2] "{count} naprave vsebujejo nekaj drugega kot to stanje in jih je treba programirati."
+msgstr[3] "{count} naprav vsebuje nekaj drugega kot to stanje in jih je treba programirati."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Varnostne kopije ni bilo mogoče obnoviti: {error}"
 

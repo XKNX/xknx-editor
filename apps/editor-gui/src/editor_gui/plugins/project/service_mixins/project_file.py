@@ -59,6 +59,7 @@ from xknxeditor.proj import write_ga_export as _write_ga_export
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
 )
+from xknxeditor.proj.core.carry_loaded import Carried
 from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
 )
@@ -463,7 +464,12 @@ class ProjectFileMixin(Declared):
                 error=f"{type(e).__name__}: {e}",
             )
 
-    def _teardown_current(self, *, write_back: bool = True) -> None:
+    def _teardown_current(
+        self,
+        *,
+        write_back: bool = True,
+        before_close: Callable[[], None] | None = None,
+    ) -> None:
         """End the active project: close the engine, then (if mirroring) write the local working
         file back to the network home (see :meth:`_write_back`; not when it is replaced right
         after or could not be opened, ``write_back`` False). The single place project teardown
@@ -471,7 +477,8 @@ class ProjectFileMixin(Declared):
 
         Listeners hear ``storing`` first (see :meth:`_store_open_edits`), ``closing`` while the
         project is still open and ``closed`` (with the working file, complete and no longer
-        written to) once it is closed."""
+        written to) once it is closed. ``before_close`` runs between the two, when the listeners
+        have stored what they had left, like a download that is cut off."""
         if self._pid is None:
             return
         working, home = self._working_path, self._path
@@ -485,6 +492,8 @@ class ProjectFileMixin(Declared):
         self._finish_product_data()
         self._store_calculated(refresh=False)
         self._emit("closing")
+        if before_close is not None:
+            before_close()
         self._svc.close(self._pid)
         if working is not None:
             self._emit("closed", working)
@@ -1192,33 +1201,68 @@ class ProjectFileMixin(Declared):
                 self._opened_history = _History({}, {})
                 self._log.info("project closed")
 
-    def replace_with(self, source: Path, password: str | None) -> None:
+    def replace_with(self, source: Path, password: str | None) -> tuple[int, ...]:
         """Replace the open project by the project file ``source`` (a restored backup) at the
         same location, and open it: with ``password`` when it is protected (raises
         ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes). When
         ``source`` cannot be written there, the project as it was is opened again. The selected
-        device stays selected when it is the same one there."""
+        device stays selected when it is the same one there.
+
+        What was loaded into the devices since goes into ``source`` first (see
+        ``carry_loaded_state`` of the core service); when that fails, the project as it was is
+        opened again too. Returns the devices that hold something other than the project says now
+        and need a download for it."""
         if self._pid is None or self._path is None or self._working_path is None:
             raise ValueError("no project is open")
         check_project_password(source, password)
         home, working = self._path, self._working_path
         password_before = self.project_password
+        pid = self._pid
+        carried: list[Carried] = []
+        failed: list[Exception] = []
+
+        def carry() -> None:
+            try:
+                carried.append(self._svc.carry_loaded_state(pid, source))
+            except Exception as e:
+                # The listeners have been told that the project closes, so it closes first.
+                failed.append(e)
+
         with self.switching_project():
             selected = self._selected_node_id
             identity = self._device_identity(selected)
-            self._teardown_current(write_back=False)
+            self._teardown_current(write_back=False, before_close=carry)
             try:
+                if failed:
+                    raise failed[0]
                 if working == home:
                     self._copy_atomic(source, working)
                 else:
                     self._local_copy(home, working).replace(source)
-            except OSError:
+            except Exception:
                 self.open(home, password_before, placed=True)
                 self._select_same_device(selected, identity)
                 raise
             self.open(home, password, placed=True)
             self._select_same_device(selected, identity)
-        self._log.info("project replaced", path=str(home), source=str(source))
+            devices = self._needing_download(carried[0])
+        self._log.info(
+            "project replaced",
+            path=str(home),
+            source=str(source),
+            devices_to_download=len(devices),
+        )
+        return devices
+
+    def _needing_download(self, carried: Carried) -> tuple[int, ...]:
+        """The devices whose loaded state changed with ``carried`` and that need a download now:
+        one with another filter table only when that is not the table the project has."""
+        tables = carried.tables & self.couplers_needing_download()
+        return tuple(
+            node_id
+            for node_id in self.pending_downloads()
+            if node_id in carried.parts or node_id in tables
+        )
 
     def _device_identity(self, node_id: int | None) -> tuple[str | None, ...] | None:
         """What tells, together with its node id, whether a device is the same one in another

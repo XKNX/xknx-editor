@@ -21,7 +21,11 @@ from editor_gui.device_info import DeviceInfo, read_device_info
 from editor_gui.plugins.project import messages
 from editor_gui.plugins.project.download_error_text import download_error_text
 from xknxeditor.download import DeviceProgrammer
-from xknxeditor.download.data_secure import KeysNotAccepted
+from xknxeditor.download.data_secure import (
+    DeviceSecurity,
+    KeyRequired,
+    KeysNotAccepted,
+)
 from xknxeditor.download.errors import ManagementAckTimeout, MemoryReadNotAnswered
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.session import XknxConnectionManager
@@ -209,6 +213,52 @@ class _Device:
         ):
             self.leaves_after = None
             self._end(0.01)
+
+
+@pytest.mark.parametrize("answers", [True, False])
+async def test_a_secured_device_is_asked_nothing_more_without_its_key(
+    answers: bool, clock: Callable[[], float]
+) -> None:
+    """It tells no mask in the clear. Whether it refuses the other reads or leaves them unanswered,
+    none is sent."""
+    device = _Device()
+    device.mask = 0xFFFF
+    device.properties = {}
+    device.has_properties = answers
+    with pytest.raises(KeyRequired) as refused:
+        await device.read(group_communication=True)
+    assert device.asked == [apci.DeviceDescriptorRead(descriptor=0)]
+    assert device.connects == 1
+    assert clock() < 1
+    assert download_error_text(refused.value) == messages.S.KEY_REQUIRED
+
+
+async def test_a_device_that_tells_its_mask_is_read_without_its_manufacturer(
+    clock: Callable[[], float],
+) -> None:
+    """A property it refuses does not make it a secured device."""
+    device = _Device()
+    device.properties = {k: v for k, v in _PROPERTIES.items() if k != (0, 12)}
+    assert await device.read() == dataclasses.replace(_COMPLETE, manufacturer_id=None)
+
+
+async def test_with_a_key_the_mask_does_not_end_the_readout(
+    monkeypatch: pytest.MonkeyPatch, clock: Callable[[], float]
+) -> None:
+    device = _Device()
+    device.mask = 0xFFFF
+    monkeypatch.setattr(
+        "xknxeditor.download.session.management_session",
+        lambda xknx, address, _security: XknxConnectionManager(xknx, address),
+    )
+    info = await read_device_info(
+        device.xknx,
+        str(_ADDRESS),
+        lambda _application: None,
+        group_communication=False,
+        security=DeviceSecurity(_ADDRESS, bytes(16)),
+    )
+    assert info.manufacturer_id == 0x00FA
 
 
 @pytest.mark.parametrize(

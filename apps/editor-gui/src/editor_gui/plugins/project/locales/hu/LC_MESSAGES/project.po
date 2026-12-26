@@ -3609,6 +3609,11 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} cím megváltozik"
 msgstr[1] "{count} cím megváltozik"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Ebből {count} címet elrejt a szűrő"
+msgstr[1] "Ebből {count} címet elrejt a szűrő"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} cím eltolva"
@@ -6334,6 +6339,9 @@ msgstr "Egy másik eszköz már használja a(z) {address} címet. Adjon a kettő
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Az eszköz egyik ismert kulcsra sem válaszolt. Ellenőrizze, hogy ez a megfelelő eszköz-e, és hogy a projektben lévő eszköztanúsítvány vagy a betöltött kulcskarika hozzá tartozik-e."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Az eszköz csak KNX Secure használatával válaszol, és nem ismert hozzá kulcs. Töltse be a kulcsát tartalmazó kulcskarikát, majd indítsa újra a műveletet."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "A biztonságos IP-gerinchálózat kulcsát csak biztonságos eszköz kapja meg. Adja hozzá ennek az eszköznek a tanúsítványát a projekthez, majd programozza be teljesen."

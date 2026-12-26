@@ -3650,6 +3650,12 @@ msgstr[0] "{count} adresă se va modifica"
 msgstr[1] "{count} adrese se vor modifica"
 msgstr[2] "{count} de adrese se vor modifica"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Filtrul ascunde {count} dintre ele"
+msgstr[1] "Filtrul ascunde {count} dintre ele"
+msgstr[2] "Filtrul ascunde {count} dintre ele"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} adresă deplasată"
@@ -6407,6 +6413,9 @@ msgstr "Un alt dispozitiv folosește deja adresa {address}. Dați unuia dintre c
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "Dispozitivul nu a răspuns la niciuna dintre cheile cunoscute. Verificați dacă este dispozitivul corect și dacă certificatul său din proiect sau keyring-ul încărcat îi aparține."
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "Dispozitivul răspunde numai prin KNX Secure și nu este cunoscută nicio cheie pentru el. Încărcați keyring-ul care conține cheia lui, apoi porniți din nou operația."
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "Cheia backbone-ului IP securizat este dată numai unui dispozitiv securizat. Adăugați certificatul acestui dispozitiv în proiect, apoi programați-l complet."

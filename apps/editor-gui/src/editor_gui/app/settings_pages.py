@@ -51,6 +51,13 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import text_with_copy_button
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
 
+__all__ = [
+    "BACKUPS_SETTINGS_PAGE",
+    "CONNECTION_SETTINGS_PAGE",
+    "HOME_ASSISTANT_SETTINGS_PAGE",
+    "SettingsPagesMixin",
+]
+
 # The page of the Settings window with the MCP server.
 _MCP_SETTINGS_PAGE = "mcp"
 
@@ -139,7 +146,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
 
     def _render_mcp_error(self) -> None:
         """Why the last start failed, while the server is stopped."""
-        if self._mcp_error is None or self._runtime.mcp.is_running:
+        if self._mcp_error is None or self._mcp.is_running:
             return
         imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(360.0))
         imgui.text_colored(status_color("error"), self._mcp_error)
@@ -461,7 +468,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
                 "mcp_status",
                 lambda: S.PANEL_MCP,
                 "custom",
-                get=lambda: "running" if self._runtime.mcp.is_running else "stopped",
+                get=lambda: "running" if self._mcp.is_running else "stopped",
                 render=self._render_mcp_status_setting,
             ),
             Setting(
@@ -528,7 +535,7 @@ class SettingsPagesMixin(SettingsValuesMixin):
         ]
 
     def _render_mcp_status_setting(self) -> None:
-        self._render_mcp_status_row(self._runtime.mcp.is_running)
+        self._render_mcp_status_row(self._mcp.is_running)
         self._render_mcp_error()
 
     def _render_mcp_host_setting(self) -> None:

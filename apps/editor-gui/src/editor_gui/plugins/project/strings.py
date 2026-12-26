@@ -2065,14 +2065,17 @@ class ProjectStrings:
     def TOOLS_SELECTED_COUNT(self) -> str:
         return _("{sel} of {total} selected")
 
-    @property
-    def TOOLS_SHIFT_INVALID(self) -> str:
-        return _("(out of range)")
-
     def TOOLS_SHIFT_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} address will change",
             "{count} addresses will change",
+            count,
+        )
+
+    def TOOLS_SHIFT_HIDDEN(self, count: int) -> str:
+        return _.plural(
+            "{count} of them is hidden by the filter",
+            "{count} of them are hidden by the filter",
             count,
         )
 

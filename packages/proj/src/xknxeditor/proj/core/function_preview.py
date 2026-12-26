@@ -119,15 +119,14 @@ _ONE_BIT = "1 Bit"
 # The size of an object by the main datapoint type of a role.
 _SIZES = {1: _ONE_BIT, 3: "4 Bit", 5: "1 Byte"}
 _MAINS = {size: main for main, size in _SIZES.items()}
-# The datapoint types a group address may have for each role; one without a type fits as well.
+# The datapoint types a group address may have for each role; one without a type fits as well. For
+# up/down and the stop of a blind see _fits_address.
 _ADDRESS_TYPES = {
     _COMMAND: frozenset({(1, None), (1, 1)}),
     _DIMMING: frozenset({(3, None), (3, 7)}),
     _VALUE: frozenset({(5, None), (5, 1)}),
     _STATE: frozenset({(1, None), (1, 1), (1, 11)}),
     _VALUE_STATE: frozenset({(5, None), (5, 1)}),
-    _MOVE: frozenset({(1, None), (1, 8)}),
-    _STEP: frozenset({(1, None), (1, 7)}),
     _HEIGHT: frozenset({(5, None), (5, 1)}),
     _SLAT: frozenset({(5, None), (5, 1)}),
     _HEIGHT_STATE: frozenset({(5, None), (5, 1)}),
@@ -365,6 +364,15 @@ def _role_type(role: str) -> str:
         for name, dpt in preview_points(function_type)
         if name == role
     )
+
+
+def _fits_address(role: str, datapoint_type: str) -> bool:
+    """Whether a group address of this type may be that of ``role``. What moves or stops a blind
+    often has a group address with another type of one bit: the object tells what it is for."""
+    parsed = parse_dpt(datapoint_type)
+    if role in (_MOVE, _STEP):
+        return parsed is not None and parsed[0] == 1 and parsed != (1, 11)
+    return parsed in _ADDRESS_TYPES[role]
 
 
 def fits_role(role: str, datapoint_type: str | None, size: str) -> bool:
@@ -901,10 +909,7 @@ class _Preview:
                 self._central.setdefault(ga, []).append(number)
             elif self._sends(role, number) and ga != obj.sending_address:
                 continue
-            elif (
-                known.datapoint_type
-                and parse_dpt(known.datapoint_type) not in _ADDRESS_TYPES[role]
-            ):
+            elif known.datapoint_type and not _fits_address(role, known.datapoint_type):
                 self._other_type.setdefault(ga, []).append(number)
             else:
                 found.append(ga)

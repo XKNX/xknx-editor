@@ -3539,6 +3539,10 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} 件のアドレスが変更されます"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "うち {count} 件はフィルターで非表示です"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} 件のアドレスをシフトしました"
@@ -6228,6 +6232,9 @@ msgstr "アドレス {address} は既に別のデバイスが使用していま�
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "デバイスは既知のどのキーにも応答しませんでした。正しいデバイスであること、およびプロジェクトのデバイス証明書または読み込んだキーリングがこのデバイスのものであることを確認してください。"
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "デバイスは KNX Secure でのみ応答しますが、このデバイスのキーが分かりません。そのキーを含むキーリングを読み込んでから、操作をもう一度開始してください。"
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "保護された IP バックボーンのキーは、保護されたデバイスにのみ書き込まれます。このデバイスのデバイス証明書をプロジェクトに追加してから、完全にダウンロードしてください。"

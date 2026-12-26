@@ -148,6 +148,11 @@ msgstr "Gjenoppretter sikkerhetskopien…"
 msgid "Project restored to its state of {created}"
 msgstr "Prosjektet er gjenopprettet til tilstanden fra {created}"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "{count} enhet inneholder noe annet enn denne tilstanden og må programmeres."
+msgstr[1] "{count} enheter inneholder noe annet enn denne tilstanden og må programmeres."
+
 msgid "The backup could not be restored: {error}"
 msgstr "Sikkerhetskopien kunne ikke gjenopprettes: {error}"
 

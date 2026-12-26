@@ -342,7 +342,7 @@ def _open_another(how: str, phone: Phone) -> Steps:
     if how == "file":
         phone.app._editor_requests.append({"cmd": "activate", "file": str(other)})
     else:
-        context = phone.app._runtime.mcp._context()
+        context = phone.app._mcp._context()
         with ThreadPoolExecutor(1) as client:
             done = client.submit(
                 change_project,
@@ -387,7 +387,7 @@ def _fail_to_open_another(what: str, phone: Phone) -> Steps:
             phone.project.open(file)
         raise ValueError("no such file")
 
-    context = phone.app._runtime.mcp._context()
+    context = phone.app._mcp._context()
     with ThreadPoolExecutor(1) as client:
         done = client.submit(change_project, context, change, timeout=30.0)
         yield from phone.until(done.done, "the answer")
@@ -430,7 +430,7 @@ def _fail_a_switch(phone: Phone, meanwhile: Callable[[], None]) -> Steps:
         meanwhile()
         raise ValueError("no such file")
 
-    context = phone.app._runtime.mcp._context()
+    context = phone.app._mcp._context()
     with ThreadPoolExecutor(1) as client:
         done = client.submit(change_project, context, change, timeout=30.0)
         yield from phone.until(done.done, "the answer")

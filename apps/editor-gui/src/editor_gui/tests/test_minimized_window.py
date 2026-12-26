@@ -200,7 +200,7 @@ def _work_while_minimized(phone: Phone) -> Steps:
     yield from show(phone)
     yield from _type(phone, label, "Typed")
     yield from _minimize(phone)
-    context = phone.app._runtime.mcp._context()
+    context = phone.app._mcp._context()
 
     def read() -> int:
         return len(phone.project.devices)

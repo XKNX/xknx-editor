@@ -43,7 +43,7 @@ from editor_gui.widgets.tables import (
     data_table_headers,
     row_selectable,
 )
-from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.widgets.text_util import fit_text, text_clipped_tooltip
 from editor_gui.widgets.x_button import x_button
 from editor_gui.word_search import has_words, search_text, search_words
 from xknxeditor.proj.core.function_preview import (
@@ -108,6 +108,28 @@ class _Object:
     def short_label(self) -> str:
         """With the address of the device only, so that its name leaves room for the object's."""
         return f"{self.address or self.device} · {self.name}"
+
+
+def fit_object(text: str, room: float) -> str:
+    """``text``, which ends with the name of a group object, shortened to fit ``room`` pixels: the
+    objects of a channel differ in what they do, which comes last, so the name before it is cut."""
+    name, separator, does = text.rpartition("  ·  ")
+    if not separator or imgui.calc_text_size(text).x <= room:
+        return fit_text(text, room)
+    does = f"{separator}{does}"
+    number = f"{name.partition('  ')[0]}…"
+    left = room - imgui.calc_text_size(does).x
+    if left < imgui.calc_text_size(number).x:
+        return number + fit_text(does, room - imgui.calc_text_size(number).x)
+    return fit_text(name, left) + does
+
+
+def _render_name(text: str, whole: str) -> None:
+    """The name of a group object in its cell, ``whole`` as the tooltip when it is cut."""
+    shown = fit_object(text, imgui.get_content_region_avail().x)
+    text_clipped_tooltip(shown)
+    if whole != shown and imgui.is_item_hovered():
+        imgui.set_tooltip(whole)
 
 
 def _has_many_roles(function_type: str) -> bool:
@@ -598,7 +620,10 @@ class LightFromObjects:
             if index:
                 imgui.table_next_column()
             imgui.align_text_to_frame_padding()
-            text_clipped_tooltip(text)
+            if text is found.name:
+                _render_name(text, text)
+            else:
+                text_clipped_tooltip(text)
 
     # -- what it makes -------------------------------------------------------
 
@@ -666,9 +691,8 @@ class LightFromObjects:
             imgui.table_next_column()
             imgui.align_text_to_frame_padding()
             found = self._objects.get(number)
-            text_clipped_tooltip(found.short_label if found is not None else "")
-            if found is not None and imgui.is_item_hovered():
-                imgui.set_tooltip(found.label)
+            if found is not None:
+                _render_name(found.short_label, found.label)
             self._render_planned(number, planned.get(number))
             imgui.table_next_column()
             size = imgui.get_frame_height()
@@ -852,7 +876,7 @@ class LightFromObjects:
         about = [
             *(S.LIGHT_FROM_OBJECTS_ROLES[role] for role in point.roles),
             *(
-                self._objects[i].label
+                self._objects[i].short_label
                 for i in point.com_object_ids
                 if i in self._objects
             ),

@@ -148,6 +148,10 @@ msgstr "正在恢复备份…"
 msgid "Project restored to its state of {created}"
 msgstr "项目已恢复到 {created} 时的状态"
 
+msgid "{count} device holds something other than this state and needs a download."
+msgid_plural "{count} devices hold something other than this state and need a download."
+msgstr[0] "有 {count} 个设备中的内容与此状态不同，需要下载。"
+
 msgid "The backup could not be restored: {error}"
 msgstr "无法恢复备份：{error}"
 

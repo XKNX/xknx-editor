@@ -273,6 +273,34 @@ def test_a_channel_with_another_function_is_named_with_its_device(
     ] == before
 
 
+def test_a_device_with_the_parameter_only_in_other_channels_is_changed_there(
+    editor: _Editor,
+) -> None:
+    """The edited device has it in its first channel only, the second device in its second."""
+    function = f"{_APP_ID}_MD-1_M-100_MI-1_P-2_R-2"
+    second = _FUNCTION.replace("M-100", "M-200")
+    # "Forced position"
+    editor.project.set_param(editor.device(0), function.replace("M-100", "M-200"), "7")
+    editor.project.set_param(editor.device(1), function, "7")
+
+    def values() -> list[list[str | None]]:
+        refs = (_FUNCTION, second)
+        return [[editor.device(n).get_param_value(ref) for ref in refs] for n in (0, 1)]
+
+    before = values()
+    _use(editor, "both")
+    editor.edit(_FUNCTION, "2")
+    assert values() == [["2", before[0][1]], [before[1][0], "2"]]
+    (message,) = editor.warned
+    a, b = (device_label(editor.device(index)) for index in (0, 1))
+    assert message.split("\n") == [
+        "Changed: 2 devices, 2 channels",
+        f"Not changed in 2 channels: {a}: Channel 2 (...), {b}: Channel 1 (...)",
+    ]
+    assert editor.project.undo()
+    assert values() == before
+
+
 def _use(editor: _Editor, way: str) -> None:
     panel = editor.plugin._configure_panel
     panel._multi_targets = editor.nodes if way == "selected" else []

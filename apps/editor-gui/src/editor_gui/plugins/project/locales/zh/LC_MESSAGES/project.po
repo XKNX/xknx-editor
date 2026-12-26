@@ -3538,6 +3538,10 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "将更改 {count} 个地址"
 
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "其中 {count} 个被筛选条件隐藏"
+
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "已移动 {count} 个地址"
@@ -6227,6 +6231,9 @@ msgstr "另一个设备已在使用地址 {address}。请为其中一个设备�
 
 msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
 msgstr "设备对所有已知密钥均未应答。请确认它是正确的设备，并且项目中的设备证书或已加载的密钥环属于该设备。"
+
+msgid "The device only answers with KNX Secure, and no key is known for it. Load the keyring that has its key, then start the operation again."
+msgstr "设备仅通过 KNX Secure 应答，但没有已知的密钥。请加载包含其密钥的密钥环，然后重新开始操作。"
 
 msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
 msgstr "受保护的 IP 主干网的密钥只会写入受保护的设备。请将此设备的设备证书添加到项目中，然后对其进行完整下载。"

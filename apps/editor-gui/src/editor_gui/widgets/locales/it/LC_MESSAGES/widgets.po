@@ -157,12 +157,6 @@ msgstr "Ripristina predefinito"
 msgid "<differs>"
 msgstr "<diverso>"
 
-msgid "Off"
-msgstr "Spento"
-
-msgid "On"
-msgstr "Acceso"
-
 msgid "Standard"
 msgstr "Standard"
 
@@ -276,24 +270,6 @@ msgstr "Alto"
 
 msgid "Alert"
 msgstr "Allarme"
-
-msgid "Hours"
-msgstr "Ore"
-
-msgid "Minutes"
-msgstr "Minuti"
-
-msgid "Seconds"
-msgstr "Secondi"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Millisecondi"
 
 msgid "Bold"
 msgstr "Grassetto"

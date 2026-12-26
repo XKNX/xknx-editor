@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui import host
 from editor_gui.plugins.home_assistant.areas import AreaRow, AreaState
 from editor_gui.plugins.home_assistant.imports import (
     HomeAssistantAddress,
@@ -62,6 +61,8 @@ def _refuse_unknown[K: (int, str)](
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
+    from editor_gui import host
+
     tool = make_tool(mcp, ctx)
 
     def service() -> HomeAssistantService:
