@@ -83,3 +83,5 @@ packages/vendor/tests/fixtures/powertool/*.zip
 packages/vendor/tests/fixtures/smarttouch/
 # Carel gateway product data is optional local test data.
 packages/vendor/tests/fixtures/carel/
+# Griesser actuator product data is optional local test data.
+packages/vendor/tests/fixtures/griesser/

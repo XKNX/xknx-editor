@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Description"
+msgstr "Descriere"
+
+msgid "Product"
+msgstr "Produs"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Produsul stabilește setările de poziționare și de produs ale canalului, motorul setările de motor. Alegerea din nou a aceluiași produs sau motor le stabilește din nou."
+
+msgid "(changed)"
+msgstr "(modificat)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "O setare a produsului are altă valoare decât cea dată de produs."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "O setare a motorului are altă valoare decât cea dată de motor."
+
+msgid "Copy to All Channels"
+msgstr "Copiere în toate canalele"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Dă tuturor celorlalte canale produsul și motorul acestui canal cu setările lor așa cum sunt aici."
+
+msgid "Unknown ({text})"
+msgstr "Necunoscut ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "General"
+
+msgid "Venetian blind open"
+msgstr "Jaluzea deschisă"
+
+msgid "Venetian blind closed"
+msgstr "Jaluzea închisă"
+
+msgid "Roller shutter"
+msgstr "Rulou exterior"
+
+msgid "Projection awning"
+msgstr "Copertină cu brațe proiectante"
+
+msgid "Patio awning"
+msgstr "Copertină de terasă"
+
+msgid "Window"
+msgstr "Fereastră"
+
+msgid "Vertical awning"
+msgstr "Copertină verticală"
+
+msgid "{product} open"
+msgstr "{product} deschis"
+
+msgid "{product} closed"
+msgstr "{product} închis"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Change Griesser facade product"
+msgstr "Schimbare produs de fațadă Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Schimbare motor Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Dispozitivul nu este un actuator Griesser cu produse de fațadă."
+
+msgid "No channel is given."
+msgstr "Nu este indicat niciun canal."
+
+msgid "Give a product, a motor or both."
+msgstr "Indicați un produs, un motor sau ambele."
+
+msgid "No library has this product."
+msgstr "Nicio bibliotecă nu are acest produs."
+
+msgid "The device has no channel {channel}."
+msgstr "Dispozitivul nu are canalul {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Produsul canalului {channel} nu poate avea acest motor."

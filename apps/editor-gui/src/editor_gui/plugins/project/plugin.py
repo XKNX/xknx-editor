@@ -136,6 +136,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+    from editor_gui.plugins.project.ui.griesser import GriesserPanel
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
@@ -382,6 +383,7 @@ class ProjectPlugin(ParamEdits):
             render_siemens_dali=self._render_siemens_dali_tab,
             render_abb_ibus=self._render_abb_ibus_tab,
             render_carel=self._render_carel_tab,
+            render_griesser=self._render_griesser_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -1552,6 +1554,15 @@ class ProjectPlugin(ParamEdits):
         self._carel_panel.render(
             device, api.project, cached_master_names(api.connection.master)
         )
+
+    @functools.cached_property
+    def _griesser_panel(self) -> "GriesserPanel":
+        from editor_gui.plugins.project.ui.griesser import GriesserPanel
+
+        return GriesserPanel()
+
+    def _render_griesser_tab(self, device: "Device") -> None:
+        self._griesser_panel.render(device, self._api.project)
 
     def _run_abb_ibus(
         self,

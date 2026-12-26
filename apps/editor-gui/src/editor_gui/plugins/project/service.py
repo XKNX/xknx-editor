@@ -68,6 +68,7 @@ from editor_gui.plugins.project.service_mixins.downloads import (
 )
 from editor_gui.plugins.project.service_mixins.downloads import IpSettings as IpSettings
 from editor_gui.plugins.project.service_mixins.functions import FunctionsMixin
+from editor_gui.plugins.project.service_mixins.griesser import GriesserMixin
 from editor_gui.plugins.project.service_mixins.group_addresses import (
     GroupAddressesMixin,
     _addresses_in,
@@ -224,6 +225,7 @@ _PROJECT_NONCE = secrets.token_hex(16)
 
 class ProjectService(
     CarelMixin,
+    GriesserMixin,
     DaliMixin,
     MdtMixin,
     SmartTouchMixin,
