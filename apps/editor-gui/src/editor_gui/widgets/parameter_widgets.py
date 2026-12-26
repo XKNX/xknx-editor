@@ -20,7 +20,13 @@ from editor_gui.device_channels import (
     repeated_labels as _repeated_labels,
 )
 from editor_gui.float_format import format_float, general_float, parse_float
-from editor_gui.parameter_search import choice_text, shows_as_text, value_display
+from editor_gui.parameter_search import (
+    choice_text,
+    is_changed,
+    same_value,
+    shows_as_text,
+    value_display,
+)
 from editor_gui.regional import regional_format
 from editor_gui.time_format import (
     format_time,
@@ -356,7 +362,7 @@ def _row_layout(
     """The layout of ``param``'s row beside its label ``label_width`` wide and its field
     ``value_width`` wide. Label and control are centred in the row's content; a one-line label
     is level with a one-line control's text."""
-    if param.value != param.default_value and _highlight_changes:
+    if _highlight_changes and is_changed(param):
         label_width -= imgui.calc_text_size("*").x + px(4)
     labels = max(len(wrap_lines(param.label, max(label_width, 1.0))), 1)
     lines = labels * px(_LINE_CONTENT)
@@ -1157,7 +1163,7 @@ def differing_param_refs(devices: list[Device]) -> frozenset[str]:
     for device in devices:
         for p in flatten_parameters(device.get_ui()):
             if p.ref_id in seen:
-                if seen[p.ref_id] != p.value:
+                if not same_value(p, seen[p.ref_id], p.value):
                     diff.add(p.ref_id)
             else:
                 seen[p.ref_id] = p.value
@@ -2623,7 +2629,7 @@ def _render_grid_param(
     widget_id = f"{device.node_id}_{param.ref_id}"
     # GRID/TABLE cells carry no label to tint, so mark a changed value by tinting
     # the widget's own text (combo preview / input), matching the table view.
-    changed = param.value != param.default_value
+    changed = is_changed(param)
     tinted = changed and _highlight_changes
     if tinted:
         imgui.push_style_color(imgui.Col_.text, theme.status_color("info"))
@@ -2744,7 +2750,7 @@ def _render_param_table(
             elif not text_row:
                 imgui.align_text_to_frame_padding()
             # In multi-edit a diverging value has no single "changed vs default" state to show.
-            changed = not differs and param.value != param.default_value
+            changed = not differs and is_changed(param)
             # Changed parameters stand out. A leading marker plus the colour means the
             # state is not signalled by colour alone.
             if changed and _highlight_changes:

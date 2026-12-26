@@ -340,6 +340,12 @@ msgstr "Over"
 msgid "Language"
 msgstr "Taal"
 
+msgid "Off"
+msgstr "Uit"
+
+msgid "On"
+msgstr "Aan"
+
 msgid "No matches"
 msgstr "Geen resultaten"
 

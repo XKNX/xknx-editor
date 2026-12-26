@@ -204,7 +204,7 @@ class _Compared:
                 return []
             result = diff_devices(mine, theirs)
             return [
-                DetailRow(section, r.label, r.kind, r.a, r.b)
+                DetailRow(section, r.label, r.kind, r.a, r.b, r.stored)
                 for section, rows in (
                     ("parameter", result.parameters),
                     ("group_object", result.com_objects),

@@ -3,9 +3,10 @@ or its shown value. Without ImGui: the MCP tools search the same way."""
 
 from __future__ import annotations
 
-from editor_gui.float_format import format_float
+from editor_gui.float_format import format_float, same_number
 from editor_gui.local_time import format_date
 from editor_gui.regional import regional_format
+from editor_gui.strings import S
 from editor_gui.time_format import format_time
 from editor_gui.word_search import Words, has_words, search_text
 from xknxeditor.namespaces.intermediate.access_t import Access
@@ -31,8 +32,10 @@ def choice_text(choice: EnumChoice) -> str:
 
 def value_display(param: UiParameter, value: str) -> str:
     """``value`` as shown for ``param``: an enum value as its label, a float, date or time in
-    its format."""
+    its format, a checkbox as "On" or "Off"."""
     widget = param.widget
+    if isinstance(widget, CheckBoxWidget):
+        return S.PARAM_ON if value == "1" else S.PARAM_OFF
     if isinstance(widget, EnumWidget):
         for choice in widget.choices:
             if str(choice.value) == value:
@@ -45,6 +48,22 @@ def value_display(param: UiParameter, value: str) -> str:
         hint = widget.hint.value if widget.hint is not None else None
         return format_time(value, widget.unit.value, hint)
     return value
+
+
+def is_decimal(param: UiParameter) -> bool:
+    """Whether the values of ``param`` are decimal numbers, which can be written in several ways."""
+    return isinstance(param.widget, FloatWidget | FloatSliderWidget)
+
+
+def same_value(param: UiParameter, a: str, b: str) -> bool:
+    """Whether two stored values of ``param`` are the same: decimal numbers as numbers, everything
+    else as it is stored."""
+    return a == b or (is_decimal(param) and same_number(a, b))
+
+
+def is_changed(param: UiParameter) -> bool:
+    """Whether ``param`` has another value than its default."""
+    return not same_value(param, param.value, param.default_value)
 
 
 def shows_as_text(param: UiParameter) -> bool:

@@ -47,7 +47,7 @@ from editor_gui.export_snapshot import (
 from editor_gui.file_names import with_ending
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
-from editor_gui.parameter_search import parameter_matches
+from editor_gui.parameter_search import is_changed, parameter_matches
 from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import (
     McpContext,
@@ -1350,7 +1350,7 @@ def hidden_parameter_rows(
         parameter = replace(
             parameter, value=parameter.default_value if value is None else value
         )
-        if modified_only and parameter.value == parameter.default_value:
+        if modified_only and not is_changed(parameter):
             continue
         if not parameter_matches(parameter, words):
             continue
@@ -3178,8 +3178,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 if compact
                 else parameter_dict(p, include_choices=False)
                 for p in _collect_ui_parameters(roots)
-                if (not modified_only or p.value != p.default_value)
-                and parameter_matches(p, words)
+                if (not modified_only or is_changed(p)) and parameter_matches(p, words)
             ]
             displays = display_text_dicts(device, list(device.get_ui()))
             for row in rows:
@@ -3843,7 +3842,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         application-relative ref, com-objects by object number). Returns {node_id_a, node_id_b,
         difference_count, header, parameters, com_objects}; each section is a list of rows
         {key, label, kind, a, b} where kind is added|removed|changed|same and a/b are the values on
-        each device (\"\" when the item is absent there). Com-object rows additionally carry
+        each device (\"\" when the item is absent there). Parameter rows have the stored values in
+        a/b, which alone tell whether they differ (decimal numbers as numbers), and in
+        a_text/b_text what the window shows for them: the text of an option, a time or date in its
+        format, On or Off for a checkbox, each with the unit after the field; different values with
+        the same text have the stored value in parentheses after it. Com-object rows additionally carry
         a_links/b_links: the group addresses each device links as [{address, sending}] (sending
         first). This lets a caller tell a structural difference (object linked on one side only, or
         different flags/DPT) from a mere room-mapped GA difference (same structure, both linked
@@ -3868,6 +3871,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _rows(rows: list[Any]) -> list[dict[str, Any]]:
             return [
                 {"key": r.key, "label": r.label, "kind": r.kind, "a": r.a, "b": r.b}
+                for r in rows
+                if not only_differences or r.kind != "same"
+            ]
+
+        def _parameter_rows(rows: list[Any]) -> list[dict[str, Any]]:
+            return [
+                {
+                    "key": r.key,
+                    "label": r.label,
+                    "kind": r.kind,
+                    "a": r.stored[0],
+                    "b": r.stored[1],
+                    "a_text": r.a,
+                    "b_text": r.b,
+                }
                 for r in rows
                 if not only_differences or r.kind != "same"
             ]
@@ -3916,7 +3934,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "node_id_b": dev_b.node_id,
                 "difference_count": result.difference_count,
                 "header": _rows(result.header),
-                "parameters": _rows(result.parameters),
+                "parameters": _parameter_rows(result.parameters),
                 "com_objects": _co_rows(result.com_objects, snap_a, snap_b),
             }
 

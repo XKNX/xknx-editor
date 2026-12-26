@@ -25,6 +25,12 @@ msgstr "Om"
 msgid "Language"
 msgstr "Sprog"
 
+msgid "Off"
+msgstr "Fra"
+
+msgid "On"
+msgstr "Tændt"
+
 msgid "No matches"
 msgstr "Ingen resultater"
 

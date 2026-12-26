@@ -319,14 +319,6 @@ class WidgetStrings(BaseStrings):
         return _("<differs>")
 
     @property
-    def PARAM_OFF(self) -> str:
-        return _("Off")
-
-    @property
-    def PARAM_ON(self) -> str:
-        return _("On")
-
-    @property
     def COLOR_STANDARD(self) -> str:
         return _("Standard")
 

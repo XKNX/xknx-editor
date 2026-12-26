@@ -152,12 +152,6 @@ msgstr "{size}, het object heeft {object_size}"
 msgid "<differs>"
 msgstr "<verschillend>"
 
-msgid "Off"
-msgstr "Uit"
-
-msgid "On"
-msgstr "Aan"
-
 msgid "Standard"
 msgstr "Standaard"
 

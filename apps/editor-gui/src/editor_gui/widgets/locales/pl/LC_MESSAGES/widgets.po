@@ -157,12 +157,6 @@ msgstr "Przywróć wartość domyślną"
 msgid "<differs>"
 msgstr "<różne>"
 
-msgid "Off"
-msgstr "Wył"
-
-msgid "On"
-msgstr "Wł"
-
 msgid "Standard"
 msgstr "Standardowy"
 

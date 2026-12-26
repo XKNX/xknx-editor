@@ -19,6 +19,12 @@ msgstr "Über"
 msgid "Language"
 msgstr "Sprache"
 
+msgid "Off"
+msgstr "Aus"
+
+msgid "On"
+msgstr "Ein"
+
 msgid "Version {version}"
 msgstr "Version {version}"
 

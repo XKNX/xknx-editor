@@ -25,6 +25,12 @@ msgstr "Σχετικά"
 msgid "Language"
 msgstr "Γλώσσα"
 
+msgid "Off"
+msgstr "Απενεργοποιημένο"
+
+msgid "On"
+msgstr "Ενεργοποιημένο"
+
 msgid "No matches"
 msgstr "Δεν βρέθηκαν αποτελέσματα"
 

@@ -157,12 +157,6 @@ msgstr "Скинути до типового значення"
 msgid "<differs>"
 msgstr "<відрізняється>"
 
-msgid "Off"
-msgstr "Вимк."
-
-msgid "On"
-msgstr "Увімкн."
-
 msgid "Standard"
 msgstr "Стандартний"
 

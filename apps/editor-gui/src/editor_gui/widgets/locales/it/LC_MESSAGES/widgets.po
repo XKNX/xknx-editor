@@ -157,12 +157,6 @@ msgstr "Ripristina predefinito"
 msgid "<differs>"
 msgstr "<diverso>"
 
-msgid "Off"
-msgstr "Spento"
-
-msgid "On"
-msgstr "Acceso"
-
 msgid "Standard"
 msgstr "Standard"
 

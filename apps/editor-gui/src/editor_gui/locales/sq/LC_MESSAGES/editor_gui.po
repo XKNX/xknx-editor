@@ -25,6 +25,12 @@ msgstr "Rreth"
 msgid "Language"
 msgstr "Gjuha"
 
+msgid "Off"
+msgstr "Çaktivizuar"
+
+msgid "On"
+msgstr "Aktivizuar"
+
 msgid "No matches"
 msgstr "Asnjë rezultat"
 

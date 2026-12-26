@@ -157,12 +157,6 @@ msgstr "Tilbakestill til standardverdi"
 msgid "<differs>"
 msgstr "<ulike>"
 
-msgid "Off"
-msgstr "Av"
-
-msgid "On"
-msgstr "På"
-
 msgid "Standard"
 msgstr "Standard"
 

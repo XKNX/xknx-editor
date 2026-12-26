@@ -19,6 +19,12 @@ msgstr "O programu"
 msgid "Language"
 msgstr "Jezik"
 
+msgid "Off"
+msgstr "Izklopljeno"
+
+msgid "On"
+msgstr "Vklopljeno"
+
 msgid "Version {version}"
 msgstr "Različica {version}"
 

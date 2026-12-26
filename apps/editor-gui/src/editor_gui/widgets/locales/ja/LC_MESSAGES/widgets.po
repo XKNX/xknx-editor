@@ -157,12 +157,6 @@ msgstr "デフォルトにリセット"
 msgid "<differs>"
 msgstr "<異なる値>"
 
-msgid "Off"
-msgstr "オフ"
-
-msgid "On"
-msgstr "オン"
-
 msgid "Standard"
 msgstr "標準"
 

@@ -157,12 +157,6 @@ msgstr "Nulstil til standardværdi"
 msgid "<differs>"
 msgstr "<afviger>"
 
-msgid "Off"
-msgstr "Fra"
-
-msgid "On"
-msgstr "Tændt"
-
 msgid "Standard"
 msgstr "Standard"
 

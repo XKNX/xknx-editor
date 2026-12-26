@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import UnloadedDevice, address_order
+from editor_gui.device_info import serial_from_project, serial_text
 from editor_gui.local_time import stamp_text
 from editor_gui.plugins.cockpit.strings import S
 from editor_gui.plugins.health.service import HealthService, Severity
@@ -146,8 +147,8 @@ def _commissioning(
     else:
         label = S.COCKPIT_LOADED_PARTIAL.format(done=done, total=len(flags))
     lines = [f"{'✓' if v else '·'} {name}" for name, v in flags]
-    if info.serial_number:
-        lines.append(S.COCKPIT_LOADED_TOOLTIP_SERIAL.format(serial=info.serial_number))
+    if serial := serial_text(serial_from_project(info.serial_number)):
+        lines.append(S.COCKPIT_LOADED_TOOLTIP_SERIAL.format(serial=serial))
     if info.last_download:
         lines.append(
             S.COCKPIT_LOADED_TOOLTIP_LAST_DOWNLOAD.format(

@@ -28,6 +28,7 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.csv_file import csv_text, write_csv
 from editor_gui.device import device_label
+from editor_gui.device_info import serial_from_project, serial_text
 from editor_gui.os_open import open_path
 from editor_gui.plugins.project.bulk_edits import LinkResult, shifted_ia
 from editor_gui.plugins.project.element_status import status_label, usage_label
@@ -1012,7 +1013,7 @@ class ToolsPanel:
                 manufacturer=info.manufacturer_name,
                 product=info.product_name,
                 hardware=info.hardware_name,
-                serial=info.serial_number,
+                serial=serial_text(serial_from_project(info.serial_number)) or "",
             )
         # Lazily resolve the two expensive fields only when the user selected them.
         if "location" in self._label_fields:

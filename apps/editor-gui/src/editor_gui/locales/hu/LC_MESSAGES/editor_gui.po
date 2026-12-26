@@ -19,6 +19,12 @@ msgstr "Névjegy"
 msgid "Language"
 msgstr "Nyelv"
 
+msgid "Off"
+msgstr "Ki"
+
+msgid "On"
+msgstr "Be"
+
 msgid "Version {version}"
 msgstr "Verzió: {version}"
 

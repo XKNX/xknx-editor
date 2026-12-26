@@ -154,6 +154,14 @@ class BaseStrings:
         return _("Language")
 
     @property
+    def PARAM_OFF(self) -> str:
+        return _("Off")
+
+    @property
+    def PARAM_ON(self) -> str:
+        return _("On")
+
+    @property
     def PALETTE_HINT(self) -> str:
         return _("Search commands, settings, panels and the project")
 

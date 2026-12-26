@@ -25,6 +25,12 @@ msgstr "Tietoja"
 msgid "Language"
 msgstr "Kieli"
 
+msgid "Off"
+msgstr "Pois"
+
+msgid "On"
+msgstr "Päällä"
+
 msgid "No matches"
 msgstr "Ei osumia"
 

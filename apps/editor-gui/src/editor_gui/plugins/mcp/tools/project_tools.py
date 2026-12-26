@@ -1162,7 +1162,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         has it stored, so a project equals its own export.
         A changed device also has ``parameters`` and ``group_objects``: the differing ones as
         {label, kind, current, other} (their values in the open and in the other project, "" where
-        absent; a group object's value sums up DPT, flags, priority and linked group addresses).
+        absent; a group object's value sums up DPT, flags, priority and linked group addresses). A
+        parameter has its stored values there and also current_text and other_text, the values as
+        the window shows them (see a_text of project_compare_devices).
 
         Everything else is matched the same way: by the id from the project file, then by the id in
         the project, then by its place (a number, or the name below the same item). So one that was
@@ -1216,6 +1218,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "kind": r.kind,
                     "current": r.current,
                     "other": r.other,
+                }
+                if r.stored is None
+                else {
+                    "label": r.label,
+                    "kind": r.kind,
+                    "current": r.stored[0],
+                    "other": r.stored[1],
+                    "current_text": r.current,
+                    "other_text": r.other,
                 }
                 for r in entry.rows
                 if r.section == section

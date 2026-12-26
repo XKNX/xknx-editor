@@ -157,12 +157,6 @@ msgstr "Επαναφορά στην Προεπιλογή"
 msgid "<differs>"
 msgstr "<διαφέρει>"
 
-msgid "Off"
-msgstr "Απενεργοποιημένο"
-
-msgid "On"
-msgstr "Ενεργοποιημένο"
-
 msgid "Standard"
 msgstr "Τυποποιημένο"
 

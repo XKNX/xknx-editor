@@ -157,12 +157,6 @@ msgstr "Restablecer Valor por Defecto"
 msgid "<differs>"
 msgstr "<distinto>"
 
-msgid "Off"
-msgstr "Apagado"
-
-msgid "On"
-msgstr "Encendido"
-
 msgid "Standard"
 msgstr "Estándar"
 

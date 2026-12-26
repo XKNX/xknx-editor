@@ -157,12 +157,6 @@ msgstr "Obnovit výchozí hodnotu"
 msgid "<differs>"
 msgstr "<liší se>"
 
-msgid "Off"
-msgstr "Vyp"
-
-msgid "On"
-msgstr "Zap"
-
 msgid "Standard"
 msgstr "Standardní"
 

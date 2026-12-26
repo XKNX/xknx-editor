@@ -25,6 +25,12 @@ msgstr "詳細"
 msgid "Language"
 msgstr "言語"
 
+msgid "Off"
+msgstr "オフ"
+
+msgid "On"
+msgstr "オン"
+
 msgid "No matches"
 msgstr "一致なし"
 

@@ -25,6 +25,12 @@ msgstr "Informazioni su"
 msgid "Language"
 msgstr "Lingua"
 
+msgid "Off"
+msgstr "Spento"
+
+msgid "On"
+msgstr "Acceso"
+
 msgid "No matches"
 msgstr "Nessun risultato"
 

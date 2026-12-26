@@ -25,6 +25,12 @@ msgstr "Hakkında"
 msgid "Language"
 msgstr "Dil"
 
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "On"
+msgstr "Açık"
+
 msgid "No matches"
 msgstr "Eşleşme yok"
 
