@@ -16,6 +16,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -156,7 +157,7 @@ def test_a_device_is_not_replaced_by_itself(proj: ProjectService) -> None:
     before = proj.history()
     assert _plugin(proj).tools_replace_device(target, target) == (
         0,
-        [S.TOOLS_REPLACE_ITSELF],
+        [M.TOOLS_REPLACE_ITSELF],
     )
     assert proj.history() == before
     device = proj.find_device_by_node_id(target)
@@ -182,7 +183,7 @@ def test_nothing_is_chosen_at_first_and_the_button_says_what_is_missing(
 
     tab.choose(target, target)
     tab.draw(press=True)
-    assert tab.hints == [S.TOOLS_REPLACE_ITSELF]
+    assert tab.hints == [M.TOOLS_REPLACE_ITSELF]
     assert tab.disabled[-1]
     assert tab.replaced == []
 
@@ -200,7 +201,7 @@ def test_a_replacement_is_one_undo_step_and_clears_the_replaced_device(
     tab.choose(target, template)
     tab.draw(press=True)
     assert tab.replaced == [(target, template)]
-    assert tab.status == S.TOOLS_REPLACE_DONE(1).format(count=1)
+    assert tab.status == M.TOOLS_REPLACE_DONE(1).format(count=1)
     assert proj.find_device_by_node_id(target) is None
 
     # The replaced device is gone: no other one takes its place in the choice.
@@ -232,7 +233,7 @@ def test_the_newest_device_can_be_replaced(
     tab.choose(target, template)
     tab.draw(press=True)
     assert tab.replaced == [(target, template)]
-    assert tab.status == S.TOOLS_REPLACE_DONE(1).format(count=1)
+    assert tab.status == M.TOOLS_REPLACE_DONE(1).format(count=1)
 
     (new,) = (d.node_id for d in proj.devices if d.node_id != template)
     replaced = proj.get_device_info(new)
@@ -267,7 +268,7 @@ def test_a_replacement_taken_back_says_that_nothing_changed_and_why(
     obj = next(co for co in device.get_visible_com_objects() if co.db_id is not None)
     prefix = S.TOOLS_NOTHING_CHANGED.format(reason=f"#{obj.number} {obj.name}")
     assert tab.status.startswith(prefix)
-    assert tab.status.endswith(f", 1/1/1: {S.GA_SECURE_LINK_REFUSED}")
+    assert tab.status.endswith(f", 1/1/1: {M.GA_SECURE_LINK_REFUSED}")
 
 
 @pytest.mark.usefixtures("context")
@@ -285,7 +286,7 @@ def test_a_replacement_without_any_matching_link_still_counts_as_replaced(
     )
     tab.draw(press=True)
     assert tab.status.splitlines() == [
-        S.TOOLS_REPLACE_DONE(0).format(count=0),
+        M.TOOLS_REPLACE_DONE(0).format(count=0),
         S.TOOLS_REPLACE_LOST,
         "- object #1: no match",
     ]
@@ -447,7 +448,7 @@ def test_an_address_used_twice_is_a_reason_too(proj: ProjectService) -> None:
     rows[template].address = rows[target].address
     state.session.commit()
     before = proj.history()
-    reason = S.TOPOLOGY_ADDRESS_IN_USE.format(address=old.individual_address)
+    reason = M.TOPOLOGY_ADDRESS_IN_USE.format(address=old.individual_address)
     assert _plugin(proj).tools_replace_device(target, template) == (0, [reason])
     assert proj.history() == before
     assert {d.node_id for d in proj.devices} == {target, template}
@@ -515,26 +516,26 @@ def test_other_refusals_name_their_reason(
     with monkeypatch.context() as patch:
         patch.setattr(proj, "link_com_object_to_ga", lambda *_a, **_k: None)
         _, (error,) = plugin.tools_replace_device(target, template)
-        assert error.endswith(f", 1/1/1: {S.OPERATION_FAILED}")
+        assert error.endswith(f", 1/1/1: {M.OPERATION_FAILED}")
     with monkeypatch.context() as patch:
         patch.setattr(proj, "remove_device", lambda _node: None)
         _, (error,) = plugin.tools_replace_device(target, template)
-        assert error.startswith("1.1.10") and error.endswith(S.OPERATION_FAILED)
+        assert error.startswith("1.1.10") and error.endswith(M.OPERATION_FAILED)
     with monkeypatch.context() as patch:
         # Not "Address 1.1.10 is already in use", it is the one of the device itself.
         patch.setattr(proj, "unlink_device", lambda _node: None)
         _, (error,) = plugin.tools_replace_device(target, template)
-        assert error.startswith("1.1.10") and error.endswith(S.OPERATION_FAILED)
+        assert error.startswith("1.1.10") and error.endswith(M.OPERATION_FAILED)
     with monkeypatch.context() as patch:
         full = AdditionalAddressError(AdditionalAddressError.NOT_ENOUGH, "full")
         patch.setattr(proj._svc, "add_device", Mock(side_effect=full))  # pyright: ignore[reportPrivateUsage]
         _, (error,) = plugin.tools_replace_device(target, template)
         assert error.startswith("1.1.10")
-        assert error.endswith(S.ADDITIONAL_ADDRESSES_NOT_ENOUGH)
+        assert error.endswith(M.ADDITIONAL_ADDRESSES_NOT_ENOUGH)
     with monkeypatch.context() as patch:
         patch.setattr(proj, "clone_device", lambda *_a, **_k: [])
         _, (error,) = plugin.tools_replace_device(target, template)
-        assert error.endswith(S.DEVICE_PRODUCT_DATA_MISSING)
+        assert error.endswith(M.DEVICE_PRODUCT_DATA_MISSING)
     with monkeypatch.context() as patch:
         find = proj.find_device_by_node_id
         patch.setattr(
@@ -543,7 +544,7 @@ def test_other_refusals_name_their_reason(
             lambda node: find(node) if node in (target, template) else None,
         )
         _, (error,) = plugin.tools_replace_device(target, template)
-        assert error.endswith(S.OPERATION_FAILED)
+        assert error.endswith(M.OPERATION_FAILED)
     assert proj.history() == before
     assert {d.node_id for d in proj.devices} == {target, template}
 

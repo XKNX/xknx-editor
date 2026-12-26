@@ -13,7 +13,7 @@ from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection import controller
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.project.messages import S as PROJECT_S
 
 from .test_server import _FIXTURE, _build, _build_ctx, _data
 

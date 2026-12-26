@@ -12,8 +12,8 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.project.abb_ibus.strings import S
+from editor_gui.plugins.project.messages import S as PROJECT
 from editor_gui.plugins.project.program_queue import OperationState
-from editor_gui.plugins.project.strings import S as PROJECT
 from editor_gui.plugins.project.tests._abb_ibus_window import Window, window
 from editor_gui.plugins.project.tests.test_abb_ibus import APP
 from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel

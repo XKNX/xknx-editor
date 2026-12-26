@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 from editor_gui import file_dialogs
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import get_locale, set_locale
@@ -50,7 +51,7 @@ def window(
 def _read(window: FirmwareWindow) -> list[str]:
     """Click Read Firmware Version, wait for its end, and what is shown then."""
     before = window.item()
-    window.click(S.MDT_FIRMWARE_READ)
+    window.click(M.MDT_FIRMWARE_READ)
     item = window.item()
     assert item is not before
     window.editor.wait_for(item)
@@ -68,13 +69,13 @@ def _disconnected(editor: FirmwareEditor) -> None:
 @pytest.mark.parametrize(
     ("spoil", "message"),
     [
-        (_refuse_as_other_manufacturer, S.MDT_FIRMWARE_OTHER_MANUFACTURER),
-        (_disconnected, S.SCRIPT_NOT_CONNECTED),
-        (lambda e: e.device.fail("silent", 1), S.NO_RESPONSE_HINT),
+        (_refuse_as_other_manufacturer, M.MDT_FIRMWARE_OTHER_MANUFACTURER),
+        (_disconnected, M.SCRIPT_NOT_CONNECTED),
+        (lambda e: e.device.fail("silent", 1), M.NO_RESPONSE_HINT),
         # The device goes away after it told its manufacturer.
-        (lambda e: e.device.fail("silent", 2), S.NO_RESPONSE_HINT),
-        (lambda e: e.device.fail("drop", 1), S.CONNECTION_ENDED),
-        (lambda e: e.device.fail("drop", 2), S.CONNECTION_ENDED),
+        (lambda e: e.device.fail("silent", 2), M.NO_RESPONSE_HINT),
+        (lambda e: e.device.fail("drop", 1), M.CONNECTION_ENDED),
+        (lambda e: e.device.fail("drop", 2), M.CONNECTION_ENDED),
     ],
     ids=["other", "no bus", "silent", "silent later", "dropped", "dropped later"],
 )
@@ -146,7 +147,7 @@ def test_a_device_without_the_identity_shows_its_version_and_says_what_is_missin
     shown = _read(window)
     assert INSTALLED + "4.10" in shown
     assert S.MDT_FIRMWARE_STATUS["hardware_identity_not_read"] in shown
-    assert S.MDT_FIRMWARE_IDENTITY_PROBLEMS["unavailable"] in shown
+    assert M.MDT_FIRMWARE_IDENTITY_PROBLEMS["unavailable"] in shown
 
 
 @pytest.mark.parametrize("how", ["silent", "drop", "hang up"])
@@ -158,7 +159,7 @@ def test_an_identity_that_breaks_off_is_explained(
     shown = _read(window)
     assert INSTALLED + "4.10" in shown
     assert S.MDT_FIRMWARE_STATUS["hardware_identity_not_read"] in shown
-    assert S.MDT_FIRMWARE_IDENTITY_PROBLEMS["unanswered"] in shown
+    assert M.MDT_FIRMWARE_IDENTITY_PROBLEMS["unanswered"] in shown
 
 
 def test_a_canceled_read_keeps_the_last_version(
@@ -168,12 +169,12 @@ def test_a_canceled_read_keeps_the_last_version(
     editor.device.properties[15] = bytes(8) + b"\x00\x49"
 
     def click() -> object:
-        window.click(S.MDT_FIRMWARE_READ)
+        window.click(M.MDT_FIRMWARE_READ)
         return window.item()
 
     item = editor.start_and_hold(click)
     # One read at a time.
-    window.click(S.MDT_FIRMWARE_READ)
+    window.click(M.MDT_FIRMWARE_READ)
     assert window.item() is item
     assert not editor.operations.program_queue.queued
     editor.operations.cancel(item)
@@ -181,23 +182,23 @@ def test_a_canceled_read_keeps_the_last_version(
     assert item.state is OperationState.CANCELED
     shown = window.draw()
     assert INSTALLED + "4.10" in shown
-    assert S.OPERATION_CANCELED_BY_USER in shown
+    assert M.OPERATION_CANCELED_BY_USER in shown
     editor.let_go_on()
     shown = _read(window)
     assert INSTALLED + "4.9" in shown
-    assert S.OPERATION_CANCELED_BY_USER not in shown
+    assert M.OPERATION_CANCELED_BY_USER not in shown
 
 
 def test_a_waiting_read_can_be_canceled_and_never_reaches_the_device(
     editor: FirmwareEditor, window: FirmwareWindow
 ) -> None:
     assert editor.connection.begin_operation("recover", "1.1.200")
-    window.click(S.MDT_FIRMWARE_READ)
+    window.click(M.MDT_FIRMWARE_READ)
     item = window.item()
     assert item is not None and item.state is OperationState.WAITING
     editor.operations.cancel(item)
     editor.connection.end_operation()
-    assert S.OPERATION_CANCELED_BY_USER in window.draw()
+    assert M.OPERATION_CANCELED_BY_USER in window.draw()
     assert not editor.device.frames
     assert INSTALLED + "4.10" in _read(window)
 
@@ -208,7 +209,7 @@ def test_another_device_chosen_meanwhile_shows_nothing_of_the_first(
     second = editor.add_device(OTHER_ADDRESS)
 
     def click() -> object:
-        window.click(S.MDT_FIRMWARE_READ)
+        window.click(M.MDT_FIRMWARE_READ)
         return window.item()
 
     item = editor.start_and_hold(click)
@@ -253,7 +254,7 @@ def test_a_device_changed_while_it_is_read_does_not_get_the_version(
     ends: str,
 ) -> None:
     def click() -> object:
-        window.click(S.MDT_FIRMWARE_READ)
+        window.click(M.MDT_FIRMWARE_READ)
         return window.item()
 
     item = editor.start_and_hold(click)
@@ -281,14 +282,14 @@ def test_a_device_changed_while_it_is_read_does_not_get_the_version(
         assert item.message not in shown
         return
     assert item.state is OperationState.FAILED
-    assert S.DEVICE_CHANGED in shown
+    assert M.DEVICE_CHANGED in shown
     # Nothing is said about the old address any more, and the next try works.
     if ends == "silent":
         assert item.message not in shown
     editor.move_device(OTHER_ADDRESS)
     shown = _read(window)
     assert INSTALLED + "4.10" in shown
-    assert S.DEVICE_CHANGED not in shown
+    assert M.DEVICE_CHANGED not in shown
 
 
 def test_a_message_is_dropped_with_the_address_it_was_about(
@@ -327,7 +328,7 @@ def test_the_button_needs_an_mdt_device_with_an_address(
     device = editor.project.find_device_by_node_id(without)
     assert device is not None and not device.individual_address
     window.node = without
-    window.click(S.MDT_FIRMWARE_READ)
+    window.click(M.MDT_FIRMWARE_READ)
     assert window.item() is None
     other = editor.project.add_device(
         "P-1", "HP-1", "Other", application(b"M-0007_A-0054-00")
@@ -423,8 +424,8 @@ def test_the_messages_follow_the_language_of_the_window(
         editor.store_catalog(b"{")
         shown = _read(window)
         english = (
-            S.MDT_FIRMWARE_CATALOG_DAMAGED,
-            S.MDT_FIRMWARE_IDENTITY_PROBLEMS["unavailable"],
+            M.MDT_FIRMWARE_CATALOG_DAMAGED,
+            M.MDT_FIRMWARE_IDENTITY_PROBLEMS["unavailable"],
         )
         assert set(english) <= set(shown)
         # Without another read or edit: nothing keeps the English texts.
@@ -452,7 +453,7 @@ def test_a_file_too_large_for_a_catalog_is_refused(
 
     monkeypatch.setattr(firmware, "MAX_ARCHIVE_SIZE", 10)
     stored = editor.stored()
-    with pytest.raises(ValueError, match=re.escape(S.PLUGIN_ACTION_FILE_TOO_LARGE)):
+    with pytest.raises(ValueError, match=re.escape(M.PLUGIN_ACTION_FILE_TOO_LARGE)):
         editor.project.import_mdt_firmware_catalog(metadata_archive(), "large.zip")
     assert editor.stored() == stored
 
@@ -474,7 +475,7 @@ def test_importing_a_catalog_in_the_window(
     def choose(*names: str, meanwhile: Callable[[], object] | None = None) -> list[str]:
         nonlocal ready
         ready = False
-        window.click(S.MDT_FIRMWARE_IMPORT)
+        window.click(M.MDT_FIRMWARE_IMPORT)
         chosen[:] = [str(tmp_path / name) for name in names]
         if meanwhile is not None:
             meanwhile()
@@ -485,7 +486,7 @@ def test_importing_a_catalog_in_the_window(
     (tmp_path / "good.zip").write_bytes(metadata_archive())
     before = editor.project.mdt_firmware_catalog()
     stored = editor.stored()
-    assert S.MDT_FIRMWARE_CATALOG_INVALID in choose("bad.zip")
+    assert M.MDT_FIRMWARE_CATALOG_INVALID in choose("bad.zip")
     # Closed without a choice, and a file that is gone.
     choose()
     choose("missing.zip")

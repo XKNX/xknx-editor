@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.function_preview import (
     ChosenObject,
     FunctionPreview,

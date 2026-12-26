@@ -10,6 +10,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.device import device_label
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
 from xknxeditor.download.scope import DownloadScope
@@ -72,8 +73,8 @@ class Question:
 
     def confirm(self) -> None:
         self.clicks.button = {
-            DownloadScope.UNLOAD: S.SCOPE_UNLOAD,
-            DownloadScope.UNLOAD_ALL: S.SCOPE_UNLOAD,
+            DownloadScope.UNLOAD: M.SCOPE_UNLOAD,
+            DownloadScope.UNLOAD_ALL: M.SCOPE_UNLOAD,
             DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS: S.BTN_OVERWRITE_ADDRESS,
         }.get(self.panel._download_scope, S.BTN_PROGRAM_DEVICE)
         self.frames()

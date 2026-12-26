@@ -36,7 +36,7 @@ def logical_inputs(root: ET.Element) -> list[ET.Element]:
 def _encoding(
     section: str, controller: ET.Element, row: int, instance: ET.Element
 ) -> tuple[int, int]:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     try:
         code, detail, _ = input_encoding(section, controller, row, instance)
@@ -48,7 +48,7 @@ def _encoding(
 def assign(
     root: ET.Element, section: str, index: str, row: int, reference: str
 ) -> None:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     if section not in INPUT_SECTIONS:
         raise ValueError(S.E64_INVALID_SELECTION)

@@ -10,8 +10,8 @@ from editor_gui.device import Device, UnloadedDevice
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import BuildingsView, ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import group_addresses, spaces, topology
 from editor_gui.plugins.project.ui.group_addresses import GroupAddressesPanel
 from editor_gui.plugins.project.ui.spaces import SpacesPanel

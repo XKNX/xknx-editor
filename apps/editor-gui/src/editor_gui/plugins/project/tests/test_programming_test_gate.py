@@ -10,8 +10,8 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_code_page import add_text_device
 from editor_gui.plugins.project.tests.test_ip_settings_service import (
     _fixture,  # pyright: ignore[reportPrivateUsage]

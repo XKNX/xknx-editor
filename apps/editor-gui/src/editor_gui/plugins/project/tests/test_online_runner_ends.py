@@ -35,6 +35,7 @@ from editor_gui.plugins.connection.tests.simulated_device import SimulatedDevice
 from editor_gui.plugins.connection.write_guard import is_bus_write_telegram
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import program_queue
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
@@ -45,7 +46,6 @@ from editor_gui.plugins.project.program_queue import (
     ScriptRun,
 )
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton

@@ -2,6 +2,7 @@
 
 from unittest.mock import Mock
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
 
@@ -18,7 +19,7 @@ def test_program_confirmation_does_not_send_replaced_symbols(
     panel = mdt_dca.MdtDcaPanel(queue)
     monkeypatch.setattr(mdt_dca, "wrapped_checkbox", lambda *_: (True, False))
     monkeypatch.setattr(mdt_dca, "dialog_buttons", lambda *_: None)
-    assert S.MDT_PROGRAM_CONFIRM in frame(S.MDT_PROGRAM_SYMBOLS, window=panel)
+    assert S.MDT_PROGRAM_CONFIRM in frame(M.MDT_PROGRAM_SYMBOLS, window=panel)
     project.set_mdt_symbol(node, 0, "ff" * 4096)
     monkeypatch.setattr(mdt_dca, "dialog_buttons", lambda *_: 0)
     frame(window=panel)

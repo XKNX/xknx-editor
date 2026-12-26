@@ -13,6 +13,7 @@ from editor_gui.device import (
 )
 from editor_gui.device_channels import find_parameter
 from editor_gui.parameter_search import value_display
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins import ParamMode
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.com_objects import (
@@ -27,7 +28,6 @@ from editor_gui.plugins.project.service_mixins.views import (
     RemovedLink,
     RemovesLinks,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import (

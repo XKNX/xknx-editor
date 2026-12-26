@@ -16,6 +16,7 @@ from editor_gui.device import (
     device_label,
 )
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.paste import (
     device_attributes,
@@ -54,7 +55,6 @@ from editor_gui.plugins.project.service_mixins.views import (
     DeviceProduct,
     RemovedLink,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import Application
 from xknxeditor.proj import (
     AdditionalAddressError,

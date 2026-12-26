@@ -32,6 +32,7 @@ from editor_gui.plugins.project.extended_copy import (
     offered,
     pages,
 )
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox, radio_beside_field
@@ -325,9 +326,9 @@ class ExtendedCopyTab:
             return S.COPY_TARGET, S.COPY_TARGET_OWN, self._get_segments()
         targets = self._get_targets(kind, ids)
         if kind is SourceKind.BUILDING_PARTS:
-            return S.COPY_TARGET_BUILDING_PART, S.SPACES_ROOT_BUILDINGS, targets
+            return S.COPY_TARGET_BUILDING_PART, M.SPACES_ROOT_BUILDINGS, targets
         if kind is SourceKind.TRADES:
-            return S.COPY_TARGET_TRADE, S.SPACES_ROOT_TRADES, targets
+            return S.COPY_TARGET_TRADE, M.SPACES_ROOT_TRADES, targets
         if kind is SourceKind.LINES:
             return S.COPY_TARGET_AREA, S.COPY_TARGET_OWN_AREA, targets
         if kind is SourceKind.SEGMENTS:
@@ -648,9 +649,9 @@ class ExtendedCopyTab:
         lost = [
             text
             for text, items in (
-                (S.COPY_LOST_ASSOCIATIONS, preview["group_addresses"]),
+                (M.COPY_LOST_ASSOCIATIONS, preview["group_addresses"]),
                 (
-                    S.COPY_LOST_DEVICES,
+                    M.COPY_LOST_DEVICES,
                     [
                         d
                         for d in preview["devices"]
@@ -658,16 +659,16 @@ class ExtendedCopyTab:
                     ],
                 ),
                 (
-                    S.COPY_LOST_PRODUCT_DATA,
+                    M.COPY_LOST_PRODUCT_DATA,
                     [d for d in preview["devices"] if d.get("lost") == "product_data"],
                 ),
                 (
-                    S.PASTE_NO_RANGE_ROOM,
+                    M.PASTE_NO_RANGE_ROOM,
                     [r for r in preview["group_ranges"] if not r["reused"]],
                 ),
-                (S.COPY_LOST_SEGMENTS, preview.get("segments", [])),
-                (S.COPY_LOST_LINES, preview.get("lines", [])),
-                (S.COPY_LOST_AREAS, preview.get("areas", [])),
+                (M.COPY_LOST_SEGMENTS, preview.get("segments", [])),
+                (M.COPY_LOST_LINES, preview.get("lines", [])),
+                (M.COPY_LOST_AREAS, preview.get("areas", [])),
             )
             if any(not item["created"] for item in items)
         ]
@@ -692,7 +693,7 @@ class ExtendedCopyTab:
                 self._save_options(options)
                 self.preview = None
                 self._preview_key = None
-            done = S.TOOLS_COPY_DONE(count).format(count=count)
+            done = M.TOOLS_COPY_DONE(count).format(count=count)
             self._show_status("  ".join([done, *errors]))
 
         self._copying = True

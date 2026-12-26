@@ -33,6 +33,7 @@ from editor_gui.plugins.project.local_copy import (
     copy_atomic,
     is_damaged,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.history_labels import (
     _History,
@@ -40,7 +41,6 @@ from editor_gui.plugins.project.service_mixins.history_labels import (
 from editor_gui.plugins.project.service_mixins.security_rules import (
     _ProductSecurity,
 )
-from editor_gui.plugins.project.strings import S
 from editor_gui.settings import config_dir
 from editor_gui.strings import S as APP_S
 from xknxeditor.prod.application import unload_idle_applications

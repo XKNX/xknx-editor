@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 from .test_project_tools import _device, _server
 from .test_server import _build, _data

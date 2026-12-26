@@ -16,8 +16,8 @@ from editor_gui.device import Device
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_device_resolution import (
     _APP_ID,
     _fixture,

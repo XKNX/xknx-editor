@@ -10,13 +10,13 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import ComObject, Device, com_object_display_name
 from editor_gui.plugins.project.application_update import channel_names
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import (
     device_attributes,
     device_row,
     device_texts,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import format_ga
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS, additional_address_entries
 from xknxeditor.proj.core.ip_settings import (

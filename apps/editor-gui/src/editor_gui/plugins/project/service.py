@@ -32,6 +32,7 @@ from editor_gui.plugins.project.device_loading import DeviceLoader
 from editor_gui.plugins.project.local_copy import (
     WriteBack,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins import ParamMode as ParamMode
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.app_change import AppChangeMixin
@@ -192,7 +193,6 @@ from editor_gui.plugins.project.service_mixins.views import (
 from editor_gui.plugins.project.service_mixins.views import (
     SuggestedGroupAddresses as SuggestedGroupAddresses,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import Application
 from xknxeditor.proj import ProjectService as _ProjectService
 from xknxeditor.proj.core.addressing import (

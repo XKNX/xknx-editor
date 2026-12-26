@@ -4,6 +4,7 @@ from concurrent.futures import Future
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
 from xknxeditor.vendor.mdt.symbols import (
@@ -33,7 +34,7 @@ def test_comparison_belongs_to_the_queried_address(project, frame):
     operation = SimpleNamespace(ended=Future())
     queue = Mock(return_value=operation)
     panel = mdt_dca.MdtDcaPanel(queue)
-    frame(S.MDT_COMPARE_SYMBOLS, window=panel)
+    frame(M.MDT_COMPARE_SYMBOLS, window=panel)
     operation.ended.set_result(SimpleNamespace(message="", result={0: True}))
     match = (
         f"{project.mdt_symbols(node)['slot_info'][0]['name']}: {S.GENERIC_PLUGIN_MATCH}"

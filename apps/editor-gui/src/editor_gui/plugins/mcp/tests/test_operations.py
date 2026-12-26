@@ -461,7 +461,7 @@ async def test_the_refusal_of_an_address_reads_as_in_the_operations_panel(
     from xknx.telegram import IndividualAddress
 
     from editor_gui import strings
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from xknxeditor.download.errors import AddressNotAnswering
     from xknxeditor.download.scope import DownloadScope
 

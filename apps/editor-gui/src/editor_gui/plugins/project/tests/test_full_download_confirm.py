@@ -15,13 +15,13 @@ from xknx.exceptions import (
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import (
     AddressNotAnswering,
     AddressUsedByOtherDevice,

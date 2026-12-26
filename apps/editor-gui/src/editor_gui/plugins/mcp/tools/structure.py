@@ -29,6 +29,7 @@ from editor_gui.plugins.mcp.tools.project import (
     require_group_address_id,
     unsecured_ids,
 )
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.paste import (
     PasteError,
     PasteKind,
@@ -40,7 +41,6 @@ from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewO
 from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
 from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.proj.core.function_preview import ChosenObject, FunctionRequest
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.medium import MediumError

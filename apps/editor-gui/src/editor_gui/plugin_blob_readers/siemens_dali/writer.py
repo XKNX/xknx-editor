@@ -12,7 +12,7 @@ from xml.etree import ElementTree as ET
 from editor_gui.plugin_blob_readers.siemens_dali.reader import (
     parse_ref_id,
 )
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 if TYPE_CHECKING:
     from editor_gui.plugin_blob_readers.siemens_dali.schema import (

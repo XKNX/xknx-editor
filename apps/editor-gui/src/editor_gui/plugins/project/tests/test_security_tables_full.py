@@ -13,10 +13,10 @@ import pytest
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
 from editor_gui.plugins.project.service_mixins.security_rules import flags_let_send
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 
 from .test_bulk_undo import _interface, _plugin, _secure_pair

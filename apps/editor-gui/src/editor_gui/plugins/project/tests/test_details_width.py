@@ -15,6 +15,7 @@ from editor_gui.languages import LANGUAGES
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import (
     ElementDetails,
     ProjectService,
@@ -350,7 +351,7 @@ def test_the_first_line_of_a_wrapped_label_is_level_with_its_field(
     panel.show(element_of["main group"], NOTEBOOK[0])
     lines, rect = panel.label(S.GA_WRITTEN_BY_ANOTHER_PROGRAM)
     assert len(lines) > 1
-    _security, below = panel.label(S.GA_SECURITY)
+    _security, below = panel.label(M.GA_SECURITY)
     field = panel.fields["##element_security"]
     padding = imgui.get_style().frame_padding.y
     # The label on one line and the wrapped one start equally far below their rows' tops.
@@ -392,9 +393,10 @@ def test_a_language_written_from_right_to_left(
                 "GA_SECURITY": "אבטחה",
                 "GA_WRITTEN_BY_ANOTHER_PROGRAM": _HEBREW,
             }
-            return hebrew.get(name) or getattr(S, name)
+            return hebrew.get(name) or getattr(M if hasattr(M, name) else S, name)
 
     monkeypatch.setattr(element_details, "S", Hebrew())
+    monkeypatch.setattr(element_details, "M", Hebrew())
     drawn: list[str] = []
     real_order = text_layout.visual_order
 

@@ -14,10 +14,10 @@ from editor_gui.concurrency import (
 )
 from editor_gui.device_channels import com_object_channels
 from editor_gui.plugins.project.function_search import FunctionSearch, SearchStamp
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.product_data import BuildCancelled
 from editor_gui.plugins.project.service_mixins.project_info import _INSTALLATION
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.knxproj_export import relidref
 from xknxeditor.proj.core.service import GroupObjectFacts
 

@@ -27,10 +27,10 @@ from editor_gui.plugins.health.service import CHECK_MISSING_APPLICATION, HealthS
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tests.test_server import _build_ctx, _data
 from editor_gui.plugins.project.commissioning import LOADED_PARTS
+from editor_gui.plugins.project.messages import S as PROJECT
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import ORIGIN_MCP
 from editor_gui.plugins.project.service import DeviceProduct, ProjectService
-from editor_gui.plugins.project.strings import S as PROJECT
 from editor_gui.plugins.project.tests.test_application_change import _APP, _HW
 from editor_gui.plugins.project.tests.test_apply_all_channels import _DEBOUNCE
 from editor_gui.plugins.project.tests.test_coupler_table_outdated import (

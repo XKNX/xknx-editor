@@ -63,13 +63,13 @@ from editor_gui.plugins.mcp.parts import check_part, list_part, part_of
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.schema_products import devices_of_manufacturers
 from editor_gui.plugins.project.service import DeviceProduct
 from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
-from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.runtime.projects import OpenFailed, ProjectFiles
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S

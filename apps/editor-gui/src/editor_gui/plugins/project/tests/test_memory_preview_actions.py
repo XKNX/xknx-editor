@@ -12,6 +12,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult, PreviewSegment
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import memory_preview as module
@@ -109,7 +110,7 @@ def test_the_bytes_read_are_compared_with_the_image_and_with_later_edits(
     preview.frame()
     texts = preview.frame()
     assert _SAME not in texts  # Nothing read, nothing to compare with.
-    preview.frame(click=S.MEMORY_READ)
+    preview.frame(click=M.MEMORY_READ)
     assert preview.window._read_item is preview.item
     preview.finish_read(b"abc")
     texts = preview.frame()
@@ -131,7 +132,7 @@ def test_a_read_that_cannot_start_shows_why(preview: _Preview) -> None:
 
     preview.read = refuse
     preview.frame()
-    preview.frame(click=S.MEMORY_READ)
+    preview.frame(click=M.MEMORY_READ)
     assert preview.window._read_item is None
     assert "the bus is blocked" in preview.frame()
 
@@ -190,7 +191,7 @@ def test_another_device_starts_without_the_bytes_read(
     preview: _Preview, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     preview.frame()
-    preview.frame(click=S.MEMORY_READ)
+    preview.frame(click=M.MEMORY_READ)
     preview.finish_read(b"abc")
     assert _SAME in preview.frame()
     with monkeypatch.context() as patch:

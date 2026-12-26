@@ -29,6 +29,7 @@ from editor_gui.plugins.project.history import HistoryEntry
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.paste import (
     PasteError,
     PasteKind,
@@ -64,7 +65,6 @@ from editor_gui.plugins.project.service_mixins.security import (
 from editor_gui.plugins.project.service_mixins.views import (
     DeviceProduct,
 )
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.unlisted_edits import (
     UnlistedEdit,
     loaded_devices,

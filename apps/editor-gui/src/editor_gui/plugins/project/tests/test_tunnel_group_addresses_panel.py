@@ -15,6 +15,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import (
@@ -312,7 +313,7 @@ def test_each_tunnel_lists_its_group_addresses(panel: _Panel) -> None:
     site = panel.site
     site.change(add=[site.ga("1/0/3"), site.ga("1/0/1")])
     panel.frame()
-    assert S.CONFIGURE_ADDITIONAL_ADDRESSES in panel.headers
+    assert M.CONFIGURE_ADDITIONAL_ADDRESSES in panel.headers
     assert panel.nodes == [
         "USB 1.1.5 (0)",
         "#1  Tunnel 1.1.251  Home Assistant (2)",
@@ -516,7 +517,7 @@ def test_a_refused_choice_stays_in_the_dialog(panel: _Panel) -> None:
     panel.frame(panel.name("1/0/9"))
     panel.frame(button=S.TUNNEL_GAS_APPLY)
     assert any(
-        text.endswith(f", 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}") for text in panel.texts
+        text.endswith(f", 1/0/9: {M.GA_SECURE_TUNNEL_REFUSED}") for text in panel.texts
     )
     assert panel.boxes[panel.name("1/0/9")] is True and panel.assigned() == []
     # Taken out again, the rest is stored.
@@ -614,7 +615,7 @@ def test_a_device_with_only_a_usb_interface(
     dialog._get_interfaces = lambda _node: usb
     panel.frame()
     assert S.TUNNEL_GAS_SECTION in panel.headers
-    assert S.CONFIGURE_ADDITIONAL_ADDRESSES not in panel.headers
+    assert M.CONFIGURE_ADDITIONAL_ADDRESSES not in panel.headers
     assert panel.nodes == ["USB 1.1.5 (0)"]
     # Without any there is no section.
     panel.panel._get_bus_interfaces = lambda _node: []
@@ -762,7 +763,7 @@ def test_a_refused_suggestion_stays_in_the_dialog(panel: _Panel) -> None:
     panel.suggest("1/0/9", "1/0/3")
     panel.frame(button=S.TUNNEL_GAS_APPLY)
     assert any(
-        text.endswith(f", 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}") for text in panel.texts
+        text.endswith(f", 1/0/9: {M.GA_SECURE_TUNNEL_REFUSED}") for text in panel.texts
     )
     assert panel.assigned() == []
     panel.frame(f"{panel.name('1/0/9')}  (light.ga_9)")

@@ -259,7 +259,7 @@ def _recovered(
 
 def _default_line(default: Default) -> str:
     """A parameter the reconstruction set to its default, in the current language."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     def shown(value: Text | str) -> str:
         return value if isinstance(value, str) else text(value)
@@ -397,14 +397,14 @@ class GiraLkExtProvider:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(charset)
                 return self.product_data_status()
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         raise ValueError(S.GIRA_LKEXT_NO_CHARSET)
 
     # The configuration.
 
     def capabilities(self, device: Device) -> PluginCapabilities:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
         from xknxeditor.download.scope import DownloadScope
 
         stored: bytes | None = None
@@ -474,7 +474,7 @@ class GiraLkExtProvider:
     def _objects(
         self, device: Device, model: Model, *, links: bool
     ) -> tuple[NativeObject, ...]:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         product = _product(device)
         result: list[NativeObject] = []
@@ -517,7 +517,7 @@ class GiraLkExtProvider:
         return self._config(device, blob, model)
 
     def decode(self, device: Device, data: bytes) -> NativeConfiguration:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         blob, model = _open(data, device)
         if not any(
@@ -584,7 +584,7 @@ class GiraLkExtProvider:
     ) -> NativeConfiguration:
         """``links``: the project's links, which the edits see as the plug-in does (they
         decide e.g. whether an object's internal group address comes first)."""
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         blob, model = self._model(device)
         if links is not None:
@@ -695,7 +695,7 @@ class GiraLkExtProvider:
     def validate_object_edit(self, device: Device, changes: Mapping[str, Any]) -> None:
         """Only the priority is fixed; None (the application's) may replace another one."""
         from editor_gui.device import priority_text
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         if changes.get("priority") not in (None, self.fixed_priority):
             raise ValueError(
@@ -721,7 +721,7 @@ class GiraLkExtProvider:
         """The device shows the application's own group objects: nothing to install."""
 
     def sections(self, device: Device) -> list[PluginSectionView]:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         try:
             _blob, model = self._model(device)
@@ -773,7 +773,7 @@ class GiraLkExtProvider:
     ) -> PluginSectionView | None:
         """The memory and table use of the configuration with the project's links, as the
         plug-in's status bar shows it (used / maximum)."""
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
         from xknxeditor.vendor.lkext.smartsensor.resources import resources
 
         try:
@@ -895,7 +895,7 @@ class GiraLkExtProvider:
     def import_project(self, device: Device, data: bytes) -> NativeConfiguration:
         """The configuration of a configuration export (.rbg), or the one reconstructed from a
         compiled device image (.x19), its objects linked as the file links them."""
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         if data.startswith(b"<") and not data.startswith(b"<Version>"):
             return self._import_image(device, data)
@@ -968,7 +968,7 @@ class GiraLkExtProvider:
     def _compile_input(
         self, device: Device, communication: GroupCommunication | None
     ) -> tuple[tuple[Record, ...], bytes | None, bytes | None, int]:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
         from xknxeditor.vendor.lkext.smartsensor.charset import convert_charset
         from xknxeditor.vendor.lkext.smartsensor.compiler import background_image
 
@@ -1080,7 +1080,7 @@ class GiraLkExtProvider:
     async def read_device(self, programmer: Any, device: Device) -> object:
         """The SmartSensor's memories, with the links of its objects for the recovery to
         make (see ``slot_references``); only ``device``'s application is used."""
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
         from xknxeditor.recover.native import NativeReadResult
         from xknxeditor.recover.read_config import RawGroupCommunication
         from xknxeditor.recover.tables_decode import DecodedLink
@@ -1131,7 +1131,7 @@ PROVIDER = GiraLkExtProvider()
 def _with_files(capabilities: PluginCapabilities) -> PluginCapabilities:
     """``capabilities`` with the plug-in's files: its configuration export, the compiler
     output and the character set."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     return dataclasses.replace(
         capabilities,
@@ -1297,7 +1297,7 @@ def _tree_owner(model: Model, handle: int) -> int:
 def _rows(
     model: Model, handle: int, section: str, objects: Sequence[ComObject]
 ) -> list[PluginParameter]:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     rows: list[PluginParameter] = []
     level_0 = model.element(handle).record.record_type == RecordType.DISPLAY_LEVEL_0
@@ -1337,7 +1337,7 @@ def _rows(
 
 
 def _actions(model: Model, handle: int) -> tuple[PluginAction, ...]:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     actions = [
         PluginAction(
@@ -1374,7 +1374,7 @@ _PICTURE_FILES = "*.bmp *.png *.gif *.jpg *.jpeg *.tif *.tiff"
 
 def _picture_sections(model: Model, parent: str) -> list[PluginSectionView]:
     """The library of background pictures, below display level 0."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from xknxeditor.vendor.lkext.smartsensor import images
 
     key = "pictures"
@@ -1425,7 +1425,7 @@ def _picture_sections(model: Model, parent: str) -> list[PluginSectionView]:
 def _internal_sections(model: Model, parent: str) -> list[PluginSectionView]:
     """The internal group addresses, below their folder: their name, the objects linked
     to them and the objects that can be linked."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     objects = {obj.number: obj for obj in model.objects()}
     sections: list[PluginSectionView] = []
@@ -1502,6 +1502,6 @@ def _internal_sections(model: Model, parent: str) -> list[PluginSectionView]:
 
 
 def _labelled_object(obj: ComObject) -> str:
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     return f"{S.GIRA_LKEXT_OBJECT.format(number=obj.number)}: {_object_text(obj)}"

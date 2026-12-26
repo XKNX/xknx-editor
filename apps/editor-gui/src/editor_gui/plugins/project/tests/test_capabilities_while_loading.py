@@ -108,5 +108,5 @@ def test_the_plugin_is_asked_only_once_the_application_is_loaded(
     row["buttons"].clear()
     panel._render_programming(device)  # pyright: ignore[reportPrivateUsage]
     assert plugin.asked > 0
-    assert row["scopes"][-1] == [configure.S.SCOPE_FULL]
+    assert row["scopes"][-1] == [configure.M.SCOPE_FULL]
     assert (configure.S.BTN_PROGRAM_DEVICE, False) in row["buttons"]
