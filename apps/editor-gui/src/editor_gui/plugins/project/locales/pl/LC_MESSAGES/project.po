@@ -6662,3 +6662,33 @@ msgstr[2] "{count} kanałów"
 
 msgid "Changed: {changed}"
 msgstr "Zmieniono: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} ściemnianie"
+
+msgid "{name} Brightness"
+msgstr "{name} jasność"
+
+msgid "{name} Brightness Status"
+msgstr "{name} stan jasności"
+
+msgid "Dimming"
+msgstr "Ściemnianie"
+
+msgid "Brightness State"
+msgstr "Stan jasności"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Wybierz zastosowanie: flagi i typ danych go nie wskazują."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Jego typ danych nie pasuje do zastosowania."
+
+msgid "Two uses have the same group address."
+msgstr "Dwa zastosowania mają ten sam adres grupowy."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Nie wybrano obiektu grupy, który odbiera polecenie, np. obiektu aktuatora."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Nie wybrano obiektu grupy do ściemniania ani jasności."

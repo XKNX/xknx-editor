@@ -6613,3 +6613,33 @@ msgstr[1] "{count} kanalen"
 
 msgid "Changed: {changed}"
 msgstr "Gewijzigd: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} dimmen"
+
+msgid "{name} Brightness"
+msgstr "{name} helderheid"
+
+msgid "{name} Brightness Status"
+msgstr "{name} helderheidsstatus"
+
+msgid "Dimming"
+msgstr "Dimmen"
+
+msgid "Brightness State"
+msgstr "Helderheidsstatus"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Kies waarvoor het wordt gebruikt: dat blijkt niet uit vlaggen en datatype."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Het datatype past niet bij het gebruik."
+
+msgid "Two uses have the same group address."
+msgstr "Twee toepassingen hebben hetzelfde groepsadres."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Er is geen groepsobject gekozen dat de opdracht ontvangt, zoals dat van een actor."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Er is geen groepsobject voor dimmen of voor de helderheid gekozen."

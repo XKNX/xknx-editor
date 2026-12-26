@@ -6582,3 +6582,33 @@ msgstr[1] "{count} κανάλια"
 
 msgid "Changed: {changed}"
 msgstr "Άλλαξαν: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} ρύθμιση έντασης"
+
+msgid "{name} Brightness"
+msgstr "{name} φωτεινότητα"
+
+msgid "{name} Brightness Status"
+msgstr "{name} κατάσταση φωτεινότητας"
+
+msgid "Dimming"
+msgstr "Ρύθμιση έντασης"
+
+msgid "Brightness State"
+msgstr "Κατάσταση φωτεινότητας"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Επιλέξτε τη χρήση του: τα flags και ο τύπος δεδομένων του δεν τη δείχνουν."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Ο τύπος δεδομένων του δεν ταιριάζει με τη χρήση του."
+
+msgid "Two uses have the same group address."
+msgstr "Δύο χρήσεις έχουν την ίδια διεύθυνση ομάδας."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας που να δέχεται την εντολή, π.χ. ενός ενεργοποιητή."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας για τη ρύθμιση έντασης ή τη φωτεινότητα."

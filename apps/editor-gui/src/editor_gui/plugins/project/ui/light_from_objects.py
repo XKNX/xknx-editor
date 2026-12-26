@@ -16,7 +16,12 @@ from editor_gui.device import address_order, com_object_display_name, device_lab
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
-from editor_gui.plugins.project.space_text import default_function_name, space_label
+from editor_gui.plugins.project.space_text import (
+    DEFAULT_FUNCTION_TYPE,
+    default_function_name,
+    function_type_label,
+    space_label,
+)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.group_addresses import address_groups, group_text
 from editor_gui.theme import status_color
@@ -41,7 +46,14 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.x_button import x_button
 from editor_gui.word_search import has_words, search_text, search_words
-from xknxeditor.proj.core.function_preview import ChosenObject, FunctionRequest
+from xknxeditor.proj.core.function_preview import (
+    PREVIEWED_TYPES,
+    ChosenObject,
+    FunctionRequest,
+    fits_function,
+    fits_role,
+)
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
@@ -55,10 +67,9 @@ if TYPE_CHECKING:
     )
     from xknxeditor.proj.core.service import SpaceInfo
 
-_FUNCTION_TYPE = "FT-1"
+# Its group address has the name of the light.
+_SWITCHING = "SwitchOnOff"
 _STATE = "InfoOnOff"
-# Only those fit a light that is switched.
-_SIZE = "1 Bit"
 
 # At 100 % scaling: the dialog's width, the heights of the list of group objects and of what is
 # made of the chosen ones (at least the lower ones on a small screen), and the width of the fields
@@ -67,6 +78,8 @@ _DIALOG_WIDTH = 960.0
 _LIST_HEIGHT = 240.0
 _MIN_LIST_HEIGHT = 120.0
 _RESULT_HEIGHT = 300.0
+# With more group addresses and objects than those of a light that is only switched.
+_RESULT_HEIGHT_OF_MANY = 460.0
 _MIN_RESULT_HEIGHT = 160.0
 _FIELD_WIDTH = 220.0
 # Less than the tables need: a phone.
@@ -83,6 +96,9 @@ class _Object:
     name: str
     datapoint_type: str
     group_addresses: str
+    # The function types it fits, and the roles in them.
+    function_types: frozenset[str]
+    roles: frozenset[str]
     # What the filter looks through.
     text: str
 
@@ -96,6 +112,28 @@ class _Object:
         return f"{self.address or self.device} · {self.name}"
 
 
+def _has_many_roles(function_type: str) -> bool:
+    """Whether a function has more than a command and its state. The names and groups of its new
+    addresses are in the table that shows them then: with fields for each there would be no room
+    for the rest."""
+    return len(FUNCTION_POINTS[function_type]) > 2
+
+
+def _what_fits(
+    datapoint_type: str | None, size: str
+) -> tuple[frozenset[str], frozenset[str]]:
+    """The function types a group object fits, and the roles in them."""
+    return (
+        frozenset(t for t in PREVIEWED_TYPES if fits_function(t, datapoint_type, size)),
+        frozenset(
+            role
+            for t in PREVIEWED_TYPES
+            for role, _dpt in FUNCTION_POINTS[t]
+            if fits_role(role, datapoint_type, size)
+        ),
+    )
+
+
 class LightFromObjects:
     """The dialog; call :meth:`render` once per frame in the window that opens it. ``show`` gets
     the id of the function it made."""
@@ -105,12 +143,14 @@ class LightFromObjects:
         self._show = show
         self._open = False
         self._name = ""
-        self._state_name = ""
+        # The names typed for the other group addresses, by role.
+        self._names: dict[str, str] = {}
         self._space_id: int | None = None
-        # Kept for the next light. That of the state is None until the user chooses one: it is the
-        # one for switching then.
+        # Kept for the next light: its type, the group for new addresses, and those the user chose
+        # for the address of another role.
+        self._function_type = DEFAULT_FUNCTION_TYPE
         self._range_id: int | None = None
-        self._state_range_id: int | None = None
+        self._range_ids: dict[str, int] = {}
         self._filter = ""
         # The chosen group objects in the order they were chosen, with the role the user gave them
         # (None: what the preview finds), and the group addresses chosen for a role.
@@ -138,11 +178,14 @@ class LightFromObjects:
     def forget_project(self) -> None:
         """Another project is open."""
         self._open = False
-        self._range_id = self._state_range_id = None
+        self._function_type = DEFAULT_FUNCTION_TYPE
+        self._range_id = None
+        self._range_ids = {}
         self._forget_choices()
 
     def _forget_choices(self) -> None:
-        self._name = self._state_name = self._filter = self._error = ""
+        self._name = self._filter = self._error = ""
+        self._names = {}
         self._chosen = {}
         self._addresses = {}
         self._objects = {}
@@ -172,16 +215,18 @@ class LightFromObjects:
         if self._range_id not in there:
             self._gone |= self._preview is not None
             self._range_id = self._ranges[0][0] if self._ranges else None
-        if self._state_range_id is not None and self._state_range_id not in there:
-            self._gone |= self._preview is not None
-            self._state_range_id = None
+        left_ranges = {r: i for r, i in self._range_ids.items() if i in there}
+        self._gone |= self._preview is not None and any(
+            role in self._roles for role in self._range_ids.keys() - left_ranges.keys()
+        )
+        self._range_ids = left_ranges
         self._objects = {found.com_object_id: found for found in self._read_objects()}
         left = {i: r for i, r in self._chosen.items() if i in self._objects}
         self._gone |= len(left) < len(self._chosen)
         self._chosen = left
 
     def _read_objects(self) -> list[_Object]:
-        """The group objects of one bit, those of the devices in the room first."""
+        """The group objects that fit one of the types, those of the devices in the room first."""
         addresses = {ga.id: ga.address for ga in self._project.group_addresses}
         links: dict[int, list[str]] = {}
         for link in self._project.device_links():
@@ -194,6 +239,10 @@ class LightFromObjects:
             if space.id == self._space_id
             for device in space.devices
         }
+        # Many have the same datapoint type and size.
+        fitting: dict[
+            tuple[str | None, str], tuple[frozenset[str], frozenset[str]]
+        ] = {}
         found: list[_Object] = []
         for device in sorted(
             self._project.devices,
@@ -201,7 +250,13 @@ class LightFromObjects:
         ):
             label = device_label(device)
             for co in sorted(device.get_visible_com_objects(), key=lambda c: c.number):
-                if co.db_id is None or co.object_size != _SIZE:
+                if co.db_id is None or not co.object_size:
+                    continue
+                kind = (co.dpt.token, co.object_size)
+                if kind not in fitting:
+                    fitting[kind] = _what_fits(*kind)
+                function_types, roles = fitting[kind]
+                if not function_types:
                     continue
                 name = f"{co.number}  {com_object_display_name(co)}"
                 dpt = co.dpt.code if co.dpt.major else ""
@@ -214,32 +269,63 @@ class LightFromObjects:
                         name,
                         dpt,
                         linked,
+                        function_types,
+                        roles,
                         search_text((label, name, dpt, linked)),
                     )
                 )
         return found
 
-    def _light_name(self) -> str:
-        return self._name.strip() or default_function_name(_FUNCTION_TYPE)
+    @property
+    def _roles(self) -> list[str]:
+        """The roles of the chosen type, in its order."""
+        return [role for role, _dpt in FUNCTION_POINTS[self._function_type]]
 
-    def _default_state_name(self) -> str:
-        return S.LIGHT_FROM_OBJECTS_STATE_OF.format(name=self._light_name())
+    def _light_name(self) -> str:
+        return self._name.strip() or default_function_name(self._function_type)
+
+    def _default_name(self, role: str) -> str:
+        """The name of a new group address the user gave none."""
+        name = self._light_name()
+        if role == _SWITCHING:
+            return name
+        text = (
+            S.LIGHT_FROM_OBJECTS_STATE_OF
+            if role == _STATE
+            else S.LIGHT_FROM_OBJECTS_NAMES[role]
+        )
+        return text.format(name=name)[:MAX_NAME]
+
+    def _address_name(self, role: str) -> str:
+        return self._names.get(role, "").strip() or self._default_name(role)
 
     def _request(self) -> FunctionRequest | None:
         """What the user asks for, None while something is missing."""
         if self._space_id is None or self._range_id is None or not self._chosen:
             return None
+        # What was chosen for a role of another type is kept, in case the user goes back to it.
+        roles = self._roles
         return FunctionRequest(
-            _FUNCTION_TYPE,
+            self._function_type,
             self._light_name(),
-            tuple(ChosenObject(i, role) for i, role in self._chosen.items()),
+            tuple(
+                ChosenObject(i, role if role in roles else None)
+                for i, role in self._chosen.items()
+            ),
             self._space_id,
             self._range_id,
-            self._state_name.strip() or self._default_state_name(),
-            tuple(self._addresses.items()),
-            ()
-            if self._state_range_id in (None, self._range_id)
-            else ((_STATE, self._state_range_id),),
+            self._address_name(_STATE),
+            tuple((r, i) for r, i in self._addresses.items() if r in roles),
+            tuple(
+                (r, i)
+                for r, i in self._range_ids.items()
+                if r in roles and i != self._range_id
+            ),
+            tuple(
+                (r, self._address_name(r))
+                for r in roles
+                if r not in (_SWITCHING, _STATE)
+            ),
         )
 
     def _update_preview(self) -> None:
@@ -323,9 +409,12 @@ class LightFromObjects:
             return
         # Always as high, so that the rows keep their place while several are chosen.
         room = dialog_room() - 2 * imgui.get_style().item_spacing.y
-        below = max(
-            px(_MIN_RESULT_HEIGHT), min(px(_RESULT_HEIGHT), room - px(_LIST_HEIGHT))
+        wanted = (
+            _RESULT_HEIGHT_OF_MANY
+            if _has_many_roles(self._function_type)
+            else _RESULT_HEIGHT
         )
+        below = max(px(_MIN_RESULT_HEIGHT), min(px(wanted), room - px(_LIST_HEIGHT)))
         self._render_list(
             max(px(_MIN_LIST_HEIGHT), min(px(_LIST_HEIGHT), room - below))
         )
@@ -376,7 +465,11 @@ class LightFromObjects:
 
     def _render_fields(self) -> None:
         width = min(px(_FIELD_WIDTH), imgui.get_content_region_avail().x)
-        name = default_function_name(_FUNCTION_TYPE)
+        self._begin_field(S.SPACES_FN_TYPE, width)
+        self._render_type()
+        imgui.end_group()
+        same_line_if_fits(width)
+        name = default_function_name(self._function_type)
         self._begin_field(S.FILTER_TABLE_NAME, width)
         self._name = limited_input("##light_name", self._name, MAX_NAME, name)[1]
         imgui.end_group()
@@ -388,23 +481,44 @@ class LightFromObjects:
         self._begin_field(S.LIGHT_FROM_OBJECTS_GROUP, width)
         self._range_id = self._render_group("##light_group", self._range_id)
         imgui.end_group()
+        if _has_many_roles(self._function_type):
+            imgui.spacing()
+            return
         # What is about the state is on a line of its own.
         self._begin_field(S.LIGHT_FROM_OBJECTS_STATE_NAME, width)
-        self._state_name = limited_input(
-            "##light_state_name",
-            self._state_name,
-            MAX_NAME,
-            self._default_state_name(),
-        )[1]
+        self._render_address_name("##light_state_name", _STATE)
         imgui.end_group()
         same_line_if_fits(width)
         self._begin_field(S.LIGHT_FROM_OBJECTS_STATE_GROUP, width)
-        shown = self._state_range_id or self._range_id
-        chosen = self._render_group("##light_state_group", shown)
-        if chosen != shown:
-            self._state_range_id = None if chosen == self._range_id else chosen
+        self._render_role_group("##light_state_group", _STATE)
         imgui.end_group()
         imgui.spacing()
+
+    def _render_address_name(self, label: str, role: str) -> None:
+        self._names[role] = limited_input(
+            label, self._names.get(role, ""), MAX_NAME, self._default_name(role)
+        )[1]
+
+    def _render_role_group(self, label: str, role: str) -> None:
+        """The group for the new address of ``role``: that for new addresses until another is
+        chosen."""
+        shown = self._range_ids.get(role, self._range_id)
+        chosen = self._render_group(label, shown)
+        if chosen == shown:
+            return
+        if chosen is None or chosen == self._range_id:
+            self._range_ids.pop(role, None)
+        else:
+            self._range_ids[role] = chosen
+
+    def _render_type(self) -> None:
+        if not begin_combo("##light_type", function_type_label(self._function_type)):
+            return
+        for code in PREVIEWED_TYPES:
+            label = f"{function_type_label(code)}##light_type{code}"
+            if imgui.selectable(label, code == self._function_type)[0]:
+                self._function_type = code
+        end_combo()
 
     def _render_room(self) -> None:
         names = {space.id: space_label(space) for space, _depth in self._spaces}
@@ -439,7 +553,11 @@ class LightFromObjects:
 
     def _render_list(self, height: float) -> None:
         words = search_words(self._filter)
-        shown = [o for o in self._objects.values() if has_words(words, o.text)]
+        shown = [
+            o
+            for o in self._objects.values()
+            if self._function_type in o.function_types and has_words(words, o.text)
+        ]
         flags = (
             imgui.TableFlags_.row_bg
             | imgui.TableFlags_.borders_inner_h
@@ -488,6 +606,33 @@ class LightFromObjects:
 
     # -- what it makes -------------------------------------------------------
 
+    @staticmethod
+    def _role_width(function_type: str) -> float:
+        """The width of the longest role name in a drop-down, 0 for the few of a light that is only
+        switched. Cut off, those of the brightness and its state would look the same."""
+        if not _has_many_roles(function_type):
+            return 0.0
+        names = S.LIGHT_FROM_OBJECTS_ROLES
+        widest = max(
+            imgui.calc_text_size(names[role]).x
+            for role, _dpt in FUNCTION_POINTS[function_type]
+        )
+        # The arrow of the drop-down is as wide as it is high.
+        padding = 2 * imgui.get_style().frame_padding.x
+        return widest + padding + imgui.get_frame_height()
+
+    @staticmethod
+    def _setup_role_column(width: float) -> None:
+        flags = imgui.TableColumnFlags_
+        if width:
+            imgui.table_setup_column(
+                S.LIGHT_FROM_OBJECTS_USED_FOR, flags.width_fixed, width
+            )
+        else:
+            imgui.table_setup_column(
+                S.LIGHT_FROM_OBJECTS_USED_FOR, flags.width_stretch, 0.16
+            )
+
     def _render_chosen(self) -> None:
         imgui.separator_text(f"{S.LIGHT_FROM_OBJECTS_CHOSEN} ({len(self._chosen)})")
         if not self._chosen:
@@ -497,19 +642,22 @@ class LightFromObjects:
             {o.com_object_id: o for o in self._preview.objects} if self._preview else {}
         )
         flags = imgui.TableFlags_.row_bg | imgui.TableFlags_.borders_inner_h
+        role_width = self._role_width(self._function_type)
+        # The width of a column is kept with the table.
         if not begin_data_table(
-            "##light_chosen",
+            f"##light_chosen{int(bool(role_width))}",
             5,
             flags,
             self._table_size(len(self._chosen)),
             scroll_when_narrow=True,
             min_width=_NARROW,
+            needed_width=role_width and px(_NARROW) + role_width,
         ):
             return
         stretch = imgui.TableColumnFlags_.width_stretch
         fixed = imgui.TableColumnFlags_.width_fixed
         imgui.table_setup_column(S.ML_COL_OBJECT, stretch, 0.36)
-        imgui.table_setup_column(S.LIGHT_FROM_OBJECTS_USED_FOR, stretch, 0.16)
+        self._setup_role_column(role_width)
         imgui.table_setup_column(S.LIGHT_FROM_OBJECTS_REASON, stretch, 0.24)
         imgui.table_setup_column(S.FILTER_TABLE_GROUP_ADDRESSES, stretch, 0.24)
         imgui.table_setup_column("##remove", fixed)
@@ -536,11 +684,17 @@ class LightFromObjects:
 
     def _render_planned(self, number: int, planned: PlannedObject | None) -> None:
         """What the object is used for, which can be chosen, why, and its links."""
-        roles = S.LIGHT_FROM_OBJECTS_ROLES
+        names = S.LIGHT_FROM_OBJECTS_ROLES
+        found = self._objects.get(number)
+        roles = {
+            role: names[role]
+            for role in self._roles
+            if found is not None and role in found.roles
+        }
         role = planned.role if planned is not None else None
         imgui.table_next_column()
         imgui.set_next_item_width(-1.0)
-        preview = roles[role] if role else S.LIGHT_FROM_OBJECTS_CHOOSE
+        preview = names[role] if role else S.LIGHT_FROM_OBJECTS_CHOOSE
         if begin_combo("##light_role", preview):
             for value, text in ((None, S.GA_SECURITY_AUTO), *roles.items()):
                 wanted = self._chosen[number]
@@ -555,7 +709,7 @@ class LightFromObjects:
         reason = S.LIGHT_FROM_OBJECTS_REASONS.get(planned.why)
         if reason is None:
             imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            text_clipped_tooltip(S.LIGHT_FROM_OBJECTS_POINTS[planned.why])
+            text_clipped_tooltip(self._point_name(planned.why))
             imgui.pop_style_color()
         else:
             text_clipped_tooltip(reason)
@@ -586,18 +740,25 @@ class LightFromObjects:
             return
         imgui.separator_text(S.FILTER_TABLE_GROUP_ADDRESSES)
         flags = imgui.TableFlags_.row_bg | imgui.TableFlags_.borders_inner_h
+        editable = _has_many_roles(self._preview.request.function_type)
+        role_width = self._role_width(self._preview.request.function_type)
         if not begin_data_table(
-            "##light_addresses",
-            4,
+            f"##light_addresses{int(editable)}",
+            5 if editable else 4,
             flags,
             self._table_size(len(self._preview.addresses)),
             scroll_when_narrow=True,
             min_width=_NARROW,
+            needed_width=role_width and px(_NARROW) + role_width,
         ):
             return
         stretch = imgui.TableColumnFlags_.width_stretch
-        imgui.table_setup_column(S.LIGHT_FROM_OBJECTS_USED_FOR, stretch, 0.16)
-        imgui.table_setup_column(M.PANEL_GROUP_ADDRESS, stretch, 0.5)
+        self._setup_role_column(role_width)
+        imgui.table_setup_column(
+            M.PANEL_GROUP_ADDRESS, stretch, 0.4 if editable else 0.5
+        )
+        if editable:
+            imgui.table_setup_column(S.SPACES_FN_GA_GROUP, stretch, 0.24)
         imgui.table_setup_column(M.GA_DATA_TYPE, stretch, 0.14)
         imgui.table_setup_column(S.STATUS, stretch, 0.2)
         data_table_headers()
@@ -607,12 +768,28 @@ class LightFromObjects:
             imgui.align_text_to_frame_padding()
             imgui.text(S.LIGHT_FROM_OBJECTS_ROLES[address.role])
             imgui.table_next_column()
+            named_here = (
+                editable and address.origin == "new" and address.role != _SWITCHING
+            )
             if address.candidates:
                 self._render_candidates(address)
+            elif named_here:
+                imgui.align_text_to_frame_padding()
+                imgui.text(address.text)
+                imgui.same_line()
+                imgui.set_next_item_width(-1.0)
+                self._render_address_name(f"##light_name{address.role}", address.role)
             else:
                 imgui.align_text_to_frame_padding()
                 text_clipped_tooltip(f"{address.text}  {address.name}".strip())
             imgui.table_next_column()
+            if editable:
+                if named_here:
+                    imgui.set_next_item_width(-1.0)
+                    self._render_role_group(
+                        f"##light_group{address.role}", address.role
+                    )
+                imgui.table_next_column()
             imgui.align_text_to_frame_padding()
             imgui.text(dpt_from_token(address.datapoint_type).code)
             imgui.table_next_column()
@@ -662,9 +839,17 @@ class LightFromObjects:
             imgui.text_wrapped(text)
             imgui.pop_style_color()
 
+    def _point_name(self, code: str) -> str:
+        """The text of a point of the preview, whose type may not be the chosen one any more."""
+        texts = S.LIGHT_FROM_OBJECTS_POINTS
+        if self._preview and _has_many_roles(self._preview.request.function_type):
+            texts = {**texts, **S.LIGHT_FROM_OBJECTS_POINTS_OF_MANY}
+        return texts[code]
+
     def _point_text(self, point: PreviewPoint) -> str:
         """The point with what it is about."""
         about = [
+            *(S.LIGHT_FROM_OBJECTS_ROLES[role] for role in point.roles),
             *(
                 self._objects[i].label
                 for i in point.com_object_ids
@@ -673,5 +858,5 @@ class LightFromObjects:
             *(self._address_text(i) for i in point.group_address_ids),
             *(text for i, text in self._ranges if i in point.group_range_ids),
         ]
-        text = S.LIGHT_FROM_OBJECTS_POINTS[point.code]
+        text = self._point_name(point.code)
         return f"{text} ({', '.join(about)})" if about else text

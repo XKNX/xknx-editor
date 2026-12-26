@@ -6772,3 +6772,33 @@ msgstr[3] "{count} kanalov"
 
 msgid "Changed: {changed}"
 msgstr "Spremenjeno: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} zatemnjevanje"
+
+msgid "{name} Brightness"
+msgstr "{name} svetlost"
+
+msgid "{name} Brightness Status"
+msgstr "{name} stanje svetlosti"
+
+msgid "Dimming"
+msgstr "Zatemnjevanje"
+
+msgid "Brightness State"
+msgstr "Stanje svetlosti"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Izberite, za kaj se uporablja: njegove zastavice in podatkovni tip tega ne povedo."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Njegov podatkovni tip ne ustreza uporabi."
+
+msgid "Two uses have the same group address."
+msgstr "Dve uporabi imata isti skupinski naslov."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Izbran ni noben komunikacijski objekt, ki prejema ukaz, na primer objekt aktuatorja."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Izbran ni noben komunikacijski objekt za zatemnjevanje ali svetlost."

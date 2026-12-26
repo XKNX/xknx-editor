@@ -6689,3 +6689,33 @@ msgstr[2] "{count} de canale"
 
 msgid "Changed: {changed}"
 msgstr "Modificat: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} variație"
+
+msgid "{name} Brightness"
+msgstr "{name} luminozitate"
+
+msgid "{name} Brightness Status"
+msgstr "{name} stare luminozitate"
+
+msgid "Dimming"
+msgstr "Variație"
+
+msgid "Brightness State"
+msgstr "Stare luminozitate"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Alegeți la ce este utilizat: indicatorii și tipul lui de date nu arată acest lucru."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Tipul lui de date nu se potrivește cu utilizarea."
+
+msgid "Two uses have the same group address."
+msgstr "Două utilizări au aceeași adresă de grup."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Nu s-a ales niciun obiect de comunicare care să primească comanda, de ex. cel al unui actuator."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Nu s-a ales niciun obiect de comunicare pentru variație sau pentru luminozitate."

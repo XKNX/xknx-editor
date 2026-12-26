@@ -6607,3 +6607,33 @@ msgstr[1] "{count} csatorna"
 
 msgid "Changed: {changed}"
 msgstr "Módosítva: {changed}"
+
+msgid "{name} Dimming"
+msgstr "{name} fényerő-szabályozás"
+
+msgid "{name} Brightness"
+msgstr "{name} fényerő"
+
+msgid "{name} Brightness Status"
+msgstr "{name} fényerő állapota"
+
+msgid "Dimming"
+msgstr "Fényerő-szabályozás"
+
+msgid "Brightness State"
+msgstr "Fényerő állapota"
+
+msgid "Choose what it is used for: its flags and data type do not tell."
+msgstr "Válassza ki, mire szolgál: a flagjeiből és az adattípusából nem derül ki."
+
+msgid "Its data type does not fit what it is used for."
+msgstr "Az adattípusa nem felel meg a felhasználásának."
+
+msgid "Two uses have the same group address."
+msgstr "Két felhasználásnak ugyanaz a csoportcíme."
+
+msgid "No group object that receives the command is chosen, such as that of an actuator."
+msgstr "Nincs kiválasztva olyan kommunikációs objektum, amely fogadja a parancsot, például egy aktoré."
+
+msgid "No group object for dimming or for the brightness is chosen."
+msgstr "Nincs kiválasztva kommunikációs objektum a fényerő-szabályozáshoz vagy a fényerőhöz."

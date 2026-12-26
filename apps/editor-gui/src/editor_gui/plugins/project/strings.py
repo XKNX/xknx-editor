@@ -2418,6 +2418,15 @@ class ProjectStrings:
         return _("{name} Status")
 
     @property
+    def LIGHT_FROM_OBJECTS_NAMES(self) -> dict[str, str]:
+        # The same for the other group addresses of a dimmable light.
+        return {
+            "DimmingControl": _("{name} Dimming"),
+            "DimmingValue": _("{name} Brightness"),
+            "InfoDimmingValue": _("{name} Brightness Status"),
+        }
+
+    @property
     def LIGHT_FROM_OBJECTS_FILTER_HINT(self) -> str:
         return _("Filter group objects…")
 
@@ -2432,7 +2441,7 @@ class ProjectStrings:
 
     @property
     def LIGHT_FROM_OBJECTS_USED_FOR(self) -> str:
-        # Column: what the group object or group address is for, switching or the state.
+        # Column: what the group object or group address is for, like switching or the state.
         return _("Used For")
 
     @property
@@ -2474,13 +2483,19 @@ class ProjectStrings:
 
     @property
     def LIGHT_FROM_OBJECTS_ROLES(self) -> dict[str, str]:
-        # What a group object or group address of a light is for: switching it, or telling whether
-        # it is on.
-        return {"SwitchOnOff": _("Switching"), "InfoOnOff": _("State")}
+        # What a group object or group address of a light is for: switching it, dimming it step by
+        # step, setting its brightness, or telling whether it is on and how bright it is.
+        return {
+            "SwitchOnOff": _("Switching"),
+            "DimmingControl": _("Dimming"),
+            "DimmingValue": _("Brightness"),
+            "InfoOnOff": _("State"),
+            "InfoDimmingValue": _("Brightness State"),
+        }
 
     @property
     def LIGHT_FROM_OBJECTS_REASONS(self) -> dict[str, str]:
-        # Why a group object is used for switching or for the state.
+        # Why a group object is used for that, like switching or the state.
         return {
             "caller": _("Chosen by you"),
             "state_type": _("Data type of a state"),
@@ -2536,6 +2551,24 @@ class ProjectStrings:
             "no_state": _("No group object for the state is chosen."),
             "state_not_sent": _(
                 "No group object that tells the state is chosen, such as that of an actuator."
+            ),
+        }
+
+    @property
+    def LIGHT_FROM_OBJECTS_POINTS_OF_MANY(self) -> dict[str, str]:
+        # Those of LIGHT_FROM_OBJECTS_POINTS that differ for a light that is not only switched.
+        # What they are about, like "Dimming", is named behind them as well.
+        return {
+            "unclear_role": _(
+                "Choose what it is used for: its flags and data type do not tell."
+            ),
+            "wrong_type": _("Its data type does not fit what it is used for."),
+            "same_address": _("Two uses have the same group address."),
+            "not_received": _(
+                "No group object that receives the command is chosen, such as that of an actuator."
+            ),
+            "no_dimming": _(
+                "No group object for dimming or for the brightness is chosen."
             ),
         }
 
