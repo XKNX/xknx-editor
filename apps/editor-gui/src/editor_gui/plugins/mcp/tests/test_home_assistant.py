@@ -914,6 +914,12 @@ async def test_entities_follow_their_functions_time_server_and_keys(
         with pytest.raises(Exception, match="pass the function_ids of the unclear"):
             await client.call_tool("home_assistant_update_entities", {})
         assert configs["switch.socket"]["ga_switch"]["write"] == "1/1/1"
+        # It exists already: creating it is not what helps, with its id or without.
+        for chosen in ({}, {"function_ids": [function["function_id"]]}):
+            with pytest.raises(Exception, match="nothing to create") as refused:
+                await client.call_tool("home_assistant_create_entities", chosen)
+            assert "home_assistant_update_entities" in str(refused.value)
+            assert "pass the function_ids" not in str(refused.value)
         rows = (
             await _data(
                 client,

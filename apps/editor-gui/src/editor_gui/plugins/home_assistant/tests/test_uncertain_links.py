@@ -5,13 +5,16 @@ in again gives anew. Nothing is done for them by default, and the windows say wh
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
+from itertools import count
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
 from editor_gui.plugins.home_assistant.areas import AreaState
 from editor_gui.plugins.home_assistant.imports import HomeAssistantSpace
+from editor_gui.plugins.home_assistant.service import CREATED_BY
 from editor_gui.plugins.home_assistant.strings import S
 from editor_gui.plugins.home_assistant.tests.test_window import (
     _applied,  # pyright: ignore[reportPrivateUsage]
@@ -21,12 +24,23 @@ from editor_gui.plugins.home_assistant.tests.test_window import (
 )
 from editor_gui.strings import S as app_strings
 from xknxeditor.proj.core.knxproj_export import export_knxproj
+from xknxeditor.proj.core.project_model import function_identifier
 
 
 @pytest.fixture
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Env]:
     with window_env(tmp_path, monkeypatch) as env:
         yield env
+
+
+@dataclass(frozen=True)
+class _Suggested:
+    function: int
+    key: str
+    platform: str
+    # Its configuration as suggested, and with another secondary address.
+    before: dict[str, Any]
+    after: dict[str, Any]
 
 
 class _Home:
@@ -285,6 +299,169 @@ def test_entities_listed_as_left_over_can_still_be_needed(
     in_use = {o.entity_id: o.functions for o in env.service.orphans()}
     assert in_use == {"light.lamp": (path,), "light.gone": ()}
     assert not any(on for (_, label), on in env.screen.ticks.items() if "." in label)
+
+
+def test_a_new_function_on_a_renamed_floor_is_chosen(env: _Env) -> None:
+    floor = env.space("Floor", "Ground")
+    home = _Home(env)
+    home.take()
+    env.project.rename_space(_id(floor), "Attic")
+    lamp = env.light(floor, "Lamp", 0x0901)
+    env.screen.choose_in_menu(S.MENU_ENTITIES)
+    env.answer(checks={lamp: None})
+    # A floor is no area: there is none that could be the wrong one.
+    assert env.screen.ticked() == {lamp}
+    assert S.ENTITIES_UNCLEAR_AREA not in env.screen.rows[lamp]
+
+
+# The time of the last change of the project held, another one each time.
+_seconds = count(1)
+
+
+def _ga(write: str | None, state: str | None) -> dict[str, Any]:
+    return {"write": write, "state": state, "passive": []}
+
+
+# What the KNX integration suggests, by platform: before and after a secondary address changed.
+_LIGHT = (
+    {"ga_switch": _ga("2/1/20", "2/0/20")},
+    {"ga_switch": _ga("2/1/20", "2/0/21")},
+)
+# The operating mode, written too, comes first.
+_HEATING = tuple(
+    {
+        "ga_operation_mode": _ga("3/0/5", "3/0/5"),
+        "ga_temperature_current": _ga(None, current),
+        "target_temperature": {"ga_temperature_target": _ga("3/1/20", "3/1/20")},
+    }
+    for current in ("3/0/20", "3/0/21")
+)
+
+
+def _suggest(env: _Env, functions: dict[int, tuple[str, dict[str, Any]]]) -> None:
+    """The KNX integration's suggestions, {function id: (platform, configuration)}, with the
+    addresses of each sorted as text, as it gives them."""
+
+    def addresses(config: dict[str, Any]) -> set[str]:
+        found: set[str] = set()
+        for value in config.values():
+            if isinstance(value, dict):
+                found |= addresses(cast("dict[str, Any]", value))
+            elif isinstance(value, str):
+                found.add(value)
+        return found
+
+    known = {ga.address for ga in env.project.group_addresses}
+    for address in set().union(*(addresses(c) for _p, c in functions.values())):
+        if address not in known:
+            main, middle, sub = (int(n) for n in address.split("/"))
+            env.project.create_group_address_value(
+                main << 11 | middle << 8 | sub, address
+            )
+    ids = {
+        f.id: function_identifier(f.source_id, f.id)
+        for room in env.project.get_space_tree()[0].children
+        for f in room.functions
+    }
+    suggestions = [
+        {
+            "id": f"fn_{ids[function]}",
+            "suggested_name": f"{platform}{function}",
+            "platform_options": [platform],
+            "suggestions": {
+                platform: {
+                    "knx": knx,
+                    "matched_group_addresses": [
+                        {"address": a} for a in sorted(addresses(knx))
+                    ],
+                    "unmatched": [],
+                }
+            },
+        }
+        for function, (platform, knx) in functions.items()
+    ]
+    # A state of the project not asked about yet.
+    second = next(_seconds)
+    held = {
+        "name": "House",
+        "guid": env.guid,
+        "created_by": CREATED_BY,
+        "last_modified": f"2026-12-26T10:{second // 60:02}:{second % 60:02}Z",
+    }
+    env.report("knx", loaded=True, project=held, function_suggestions=True)
+    (request,) = [m for m in env.link.sent if m["type"] == "function_suggestions"][-1:]
+    env.report(
+        "result", id=request["id"], error=None, suggestions=suggestions, hints={}
+    )
+    assert env.service.uses_function_suggestions
+
+
+@pytest.fixture(params=[("light", _LIGHT), ("climate", _HEATING)], ids=lambda p: p[0])
+def suggested(env: _Env, request: pytest.FixtureRequest) -> Iterator[_Suggested]:
+    """A function with an entity made from the KNX integration's suggestion."""
+    platform, (before, after) = request.param
+    env.service.set_auto_update(False)
+    function = env.project.create_function(
+        _id(env.space("Room", "Kitchen")),
+        "FT-1" if platform == "light" else "FT-9",
+        "Function",
+    )
+    assert function is not None
+    _suggest(env, {function: (platform, before)})
+    (row,) = env.service.entity_rows()
+    # The first address is not the one it is known by.
+    assert row.candidate.group_addresses[0] in ("2/0/20", "3/0/20")
+    yield _Suggested(function, row.candidate.key, platform, before, after)
+
+
+def test_a_suggested_entity_with_another_secondary_address_is_updated(
+    env: _Env, suggested: _Suggested
+) -> None:
+    key, entity = suggested.key, "x.entity"
+    env.report("entity_links", links={key: entity}, configs={entity: suggested.before})
+    _suggest(env, {suggested.function: (suggested.platform, suggested.after)})
+    screen = env.screen
+    screen.choose_in_menu(S.MENU_ENTITIES)
+    env.answer(checks={key: None})
+    assert screen.ticked() == {key}
+    assert S.ENTITIES_CHANGED.format(entity=entity) in screen.rows[key]
+    screen.click(S.BTN_APPLY)
+    message = env.sent[-1]
+    assert message["type"] == "update_entities"
+    assert message["entities"] == [{"key": key, "knx": suggested.after}]
+
+
+def test_a_suggested_entity_of_another_function_is_still_unclear(
+    env: _Env, suggested: _Suggested
+) -> None:
+    """It writes to none of the function's own addresses, but reads one of them."""
+    (candidate,) = (r.candidate for r in env.service.entity_rows())
+    reads = candidate.group_addresses[0]
+    other = {"ga_switch": _ga("7/0/1", reads)}
+    # The operating mode can be common to several heatings.
+    other["ga_operation_mode"] = _ga("3/0/5", "3/0/5")
+    env.report(
+        "entity_links", links={suggested.key: "x.entity"}, configs={"x.entity": other}
+    )
+    (row,) = env.service.entity_rows()
+    assert (row.changed, row.unclear) == (True, "link")
+
+
+def test_a_left_over_entity_names_the_suggested_function_that_needs_it(
+    env: _Env, suggested: _Suggested
+) -> None:
+    env.report(
+        "entity_links",
+        links={f"{env.guid}:function:{suggested.function + 800}": "x.entity"},
+        configs={"x.entity": suggested.before},
+    )
+    (row,) = env.service.entity_rows()
+    (orphan,) = env.service.orphans()
+    assert orphan.functions == (row.candidate.path,)
+    env.screen.choose_in_menu(S.MENU_ENTITIES)
+    assert env.shows(
+        S.ENTITIES_ORPHAN_IN_USE.format(entity="x.entity", functions=row.candidate.path)
+    )
 
 
 def test_an_area_is_not_added_to_a_floor_that_is_unclear(

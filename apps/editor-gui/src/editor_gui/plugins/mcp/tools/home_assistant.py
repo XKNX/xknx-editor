@@ -59,7 +59,7 @@ def _wanted(row: EntityRow, function_ids: list[int] | None) -> bool:
 
 
 def _unclear_left(rows: list[EntityRow], function_ids: list[int] | None) -> str:
-    """For an error: that unclear ones were left out."""
+    """For an error: that unclear ones of ``rows``, which could be taken, were left out."""
     if function_ids is not None or not any(row.unclear for row in rows):
         return ""
     return (
@@ -716,18 +716,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
         checked = checked_rows()
         refuse_unknown_functions(function_ids, checked)
-        rows = [
-            r
-            for r in checked
-            if r.check == ""
-            and r.created is None
-            and not r.existing
-            and _wanted(r, function_ids)
+        new = [
+            r for r in checked if r.check == "" and r.created is None and not r.existing
         ]
+        rows = [r for r in new if _wanted(r, function_ids)]
         if not rows:
+            changed = any(
+                r.changed
+                and (function_ids is None or r.candidate.function_id in function_ids)
+                for r in checked
+            )
             raise ToolError(
                 "nothing to create: no new entity among them"
-                + _unclear_left(checked, function_ids)
+                + _unclear_left(new, function_ids)
+                + (
+                    "; home_assistant_update_entities is for those that exist already and "
+                    "have other group addresses"
+                    if changed
+                    else ""
+                )
             )
         done: list[int] = []
 
@@ -794,15 +801,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _update(ha: HomeAssistantService) -> bool:
             current = ha.entity_rows()
             refuse_unknown_functions(function_ids, current)
-            rows = [
-                r
-                for r in current
-                if r.changed and r.downloaded and _wanted(r, function_ids)
-            ]
+            changed = [r for r in current if r.changed and r.downloaded]
+            rows = [r for r in changed if _wanted(r, function_ids)]
             if not rows:
                 raise ToolError(
                     "nothing to update: no changed entity with downloaded devices"
-                    + _unclear_left(current, function_ids)
+                    + _unclear_left(changed, function_ids)
                 )
             return ha.update_entities(rows)
 

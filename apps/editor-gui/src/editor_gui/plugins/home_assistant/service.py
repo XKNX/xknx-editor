@@ -955,7 +955,7 @@ class HomeAssistantService:
         unclear_areas = {
             row.planned.key
             for row in compare(planned, self.home_assistant_areas)
-            if row.unclear == "link"
+            if row.unclear == "link" and row.planned.kind == "area"
         }
         users = {raw: usage.users for raw, usage in self.usage.items()}
         mains = Counter(main_address(c) for c in candidates)
