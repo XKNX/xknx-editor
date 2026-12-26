@@ -1205,6 +1205,9 @@ msgstr "Heiti rása ({count})"
 msgid "Updating the application program failed"
 msgstr "Ekki tókst að uppfæra verkforritið"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Uppfærslan fjarlægði það sem talið er upp hér að neðan. Afturkalla endurheimtir það."
+
 msgid "Copying…"
 msgstr "Afrita…"
 
