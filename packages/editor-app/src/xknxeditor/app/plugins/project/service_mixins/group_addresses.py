@@ -524,7 +524,11 @@ class GroupAddressesMixin(Declared):
             label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
             requires_security=self.com_object_requires_security,
         )
-        if reason := self._step_conflict(step) or self._tables_full_reason(step):
+        # New group addresses have no links and the others keep their group: without Security in
+        # the file no security table can grow.
+        if reason := self._step_conflict(step) or (
+            self._secured_tables_full(step) if export.has_security else None
+        ):
             raise ValueError(reason)
         try:
             with self._native_group_edit():

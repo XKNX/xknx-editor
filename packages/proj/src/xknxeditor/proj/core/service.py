@@ -2488,9 +2488,7 @@ class ProjectService:
             ],
             label=label,
         )
-        if any(addr.security for addr in export.addresses) or any(
-            len(entry) > 4 and entry[4] for entry in ranges
-        ):
+        if export.has_security:
             self._check_import_security(state, event, requires_security)
         state.store.append(event)
         return event
