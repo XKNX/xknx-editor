@@ -340,6 +340,30 @@ msgstr "Over"
 msgid "Language"
 msgstr "Taal"
 
+msgid "Off"
+msgstr "Uit"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "Hours"
+msgstr "Uren"
+
+msgid "Minutes"
+msgstr "Minuten"
+
+msgid "Seconds"
+msgstr "Seconden"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Milliseconden"
+
 msgid "No matches"
 msgstr "Geen resultaten"
 

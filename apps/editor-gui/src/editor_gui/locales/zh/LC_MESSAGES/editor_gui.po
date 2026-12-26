@@ -25,6 +25,30 @@ msgstr "关于"
 msgid "Language"
 msgstr "语言"
 
+msgid "Off"
+msgstr "关"
+
+msgid "On"
+msgstr "开"
+
+msgid "Hours"
+msgstr "小时"
+
+msgid "Minutes"
+msgstr "分钟"
+
+msgid "Seconds"
+msgstr "秒"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "毫秒"
+
 msgid "No matches"
 msgstr "无匹配项"
 

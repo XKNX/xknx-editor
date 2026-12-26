@@ -139,12 +139,6 @@ msgstr "{size}, obiectul are {object_size}"
 msgid "<differs>"
 msgstr "<diferă>"
 
-msgid "Off"
-msgstr "Oprit"
-
-msgid "On"
-msgstr "Pornit"
-
 msgid "Standard"
 msgstr "Standard"
 
@@ -159,24 +153,6 @@ msgstr "Culori standard"
 
 msgid "Mo Tu We Th Fr Sa Su"
 msgstr "Lu Ma Mi Jo Vi Sâ Du"
-
-msgid "Hours"
-msgstr "Ore"
-
-msgid "Minutes"
-msgstr "Minute"
-
-msgid "Seconds"
-msgstr "Secunde"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Milisecunde"
 
 msgid "General"
 msgstr "General"

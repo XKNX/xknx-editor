@@ -19,6 +19,30 @@ msgstr "O programu"
 msgid "Language"
 msgstr "Jezik"
 
+msgid "Off"
+msgstr "Izklopljeno"
+
+msgid "On"
+msgstr "Vklopljeno"
+
+msgid "Hours"
+msgstr "Ure"
+
+msgid "Minutes"
+msgstr "Minute"
+
+msgid "Seconds"
+msgstr "Sekunde"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Milisekunde"
+
 msgid "Version {version}"
 msgstr "Različica {version}"
 

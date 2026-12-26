@@ -157,12 +157,6 @@ msgstr "Varsayılana Sıfırla"
 msgid "<differs>"
 msgstr "<farklı>"
 
-msgid "Off"
-msgstr "Kapalı"
-
-msgid "On"
-msgstr "Açık"
-
 msgid "Standard"
 msgstr "Standart"
 
@@ -276,24 +270,6 @@ msgstr "Yüksek"
 
 msgid "Alert"
 msgstr "Alarm"
-
-msgid "Hours"
-msgstr "Saat"
-
-msgid "Minutes"
-msgstr "Dakika"
-
-msgid "Seconds"
-msgstr "Saniye"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Milisaniye"
 
 msgid "Bold"
 msgstr "Kalın"
