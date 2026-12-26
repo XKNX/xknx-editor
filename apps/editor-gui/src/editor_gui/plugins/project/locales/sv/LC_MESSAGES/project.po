@@ -6434,6 +6434,9 @@ msgstr "Grupp för nya adresser"
 msgid "Name of the State Address"
 msgstr "Statusadressens namn"
 
+msgid "Group for the New State Address"
+msgstr "Grupp för den nya statusadressen"
+
 msgid "Filter group objects…"
 msgstr "Filtrera gruppobjekt…"
 

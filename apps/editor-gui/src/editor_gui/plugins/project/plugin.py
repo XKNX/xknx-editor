@@ -49,6 +49,7 @@ from editor_gui.plugins.project.project_file_diff import start_project_diff
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
@@ -136,6 +137,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.configure import ProgramRequest
     from editor_gui.plugins.project.ui.dali_commissioning import DaliCommissioningPanel
     from editor_gui.plugins.project.ui.gira_dali import GiraDaliPanel
+    from editor_gui.plugins.project.ui.griesser import GriesserPanel
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
@@ -382,6 +384,7 @@ class ProjectPlugin(ParamEdits):
             render_siemens_dali=self._render_siemens_dali_tab,
             render_abb_ibus=self._render_abb_ibus_tab,
             render_carel=self._render_carel_tab,
+            render_griesser=self._render_griesser_tab,
             render_plugin_params=self._render_plugin_params_tab,
             has_plugin_params=lambda d: (
                 self._has_plugin_configuration(d) or api.project.has_mdt_firmware(d)
@@ -930,12 +933,13 @@ class ProjectPlugin(ParamEdits):
         include_objects: bool,
     ) -> None:
         """Paste the copied configuration to the devices ``node_ids``, as one undo step; one that
-        refuses it is told and the others get it."""
+        refuses it is told and the others get it. One notice names the links they lost."""
         clip = self._device_config_clipboard
         if clip is None:
             return
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
+        removed: list[RemovedLink] = []
         with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
@@ -950,6 +954,7 @@ class ProjectPlugin(ParamEdits):
                         include_objects=include_objects,
                         refused=refused,
                         on_lost=lambda _source, what, told=missing: told.append(what),
+                        removed=removed,
                     )
                     if ok:
                         # Of several targets each gets something else.
@@ -966,6 +971,7 @@ class ProjectPlugin(ParamEdits):
             self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
         if lost:
             self._report(not_copied_text(lost))
+        self._tell_removed_links(removed)
 
     def _on_duplicate_config(
         self,
@@ -1552,6 +1558,15 @@ class ProjectPlugin(ParamEdits):
         self._carel_panel.render(
             device, api.project, cached_master_names(api.connection.master)
         )
+
+    @functools.cached_property
+    def _griesser_panel(self) -> "GriesserPanel":
+        from editor_gui.plugins.project.ui.griesser import GriesserPanel
+
+        return GriesserPanel()
+
+    def _render_griesser_tab(self, device: "Device") -> None:
+        self._griesser_panel.render(device, self._api.project)
 
     def _run_abb_ibus(
         self,

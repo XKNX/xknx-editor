@@ -232,6 +232,8 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Carel Modbus-KNX gateway** (PCOS00KXN0): the **Carel** tab and MCP import the controller's variable file (`.2cf`, with its `.2ct` translations) and configure the general settings, the datapoints with their group objects and the string tables as Carel's configuration tool does; the normal download programs it, and Recover reads it back (without its texts). Not yet tested on a real device.
 
+**Griesser actuators** (MSX-2, MSX-2F, MSX-6 and MGX-9): the **Griesser** tab and MCP choose each channel's facade product and motor from Griesser's library, which sets their settings as the manufacturer's plug-in does, and copy them to the other channels. Not yet tested on a real device.
+
 **Cockpit and health checks** — a site-wide device table with live status, plus a panel that flags
 issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
 group addresses without a type or sender), grouped by check with counts; hide checks per project,

@@ -6462,6 +6462,9 @@ msgstr "Csoport az új címekhez"
 msgid "Name of the State Address"
 msgstr "Az állapotcím neve"
 
+msgid "Group for the New State Address"
+msgstr "Csoport az új állapotcímhez"
+
 msgid "Filter group objects…"
 msgstr "Kommunikációs objektumok szűrése…"
 

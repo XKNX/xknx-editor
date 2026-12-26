@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 import threading
-from collections.abc import Callable, Collection, Generator
+from collections.abc import Callable, Collection, Generator, Mapping
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -59,6 +59,7 @@ from editor_gui.plugins.mcp.context import (
 )
 from editor_gui.plugins.mcp.full_tables import outgrown_tables
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
+from editor_gui.plugins.mcp.parts import check_part, list_part, part_of
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -104,6 +105,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import ComObject, Device
     from editor_gui.plugins.project.service import BusInterfaceInfo, ProjectService
+    from editor_gui.plugins.project.service_mixins.group_links import GroupAddressUse
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult, ExportInputs
@@ -3010,14 +3012,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def find_potential_com_objects(
-        node_id: int | None = None, device_address: str | None = None
+        node_id: int | None = None,
+        device_address: str | None = None,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """List EVERY com-object the device's application DECLARES — a superset of the ones currently
         active (project_list_com_objects) — so you can see which objects a function could add before
         switching its parameters (for group-address planning). Identify the device by ``node_id`` OR
         ``device_address`` (an individual address like "1.0.30"); pass exactly one.
 
-        Returns {items, count}; each item has {ref_id, number, name, function_text, dpt, object_size}
+        Read a long list in parts with ``offset`` and ``limit``.
+        ``total`` counts all objects declared, ``count`` those returned. An edit between two parts
+        can move entries.
+
+        Returns {items, count, total}; each item has {ref_id, number, name, function_text, dpt, object_size}
         (object_size as the Group Objects tab shows it, "Variable" for a variable-length object)
         from the STATIC declaration: names/function texts are templates (no parameter or module
         substitution) and ``number`` is the base (a module instance offsets it). This is NOT a
@@ -3025,17 +3034,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the parameter values that activate each one are NOT included. For the active, linkable objects
         (with db_id/flags) and their links, use project_list_com_objects."""
 
-        def _read() -> list[dict[str, Any]]:
+        check_part(offset, limit)
+
+        def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             dyn = device.dynamic_ui
             if dyn is None:
                 raise ToolError(f"device {device.node_id} has no application loaded")
-            return [
-                {**item, "object_size": object_size_text(str(item["object_size"]))}
-                for item in dyn.declared_com_objects()
-            ]
+            return list_part(
+                dyn.declared_com_objects(),
+                offset,
+                limit,
+                lambda item: {
+                    **item,
+                    "object_size": object_size_text(str(item["object_size"])),
+                },
+            )
 
-        return _items(ctx.run_locked(_read))
+        return ctx.run_locked(_read)
 
     @tool("read")
     def project_get_com_object(
@@ -3477,9 +3493,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         dpt: str | None = None,
         compact: bool = False,
         without_link: bool = False,
+        offset: int = 0,
+        limit: int | None = None,
     ) -> dict[str, Any]:
         """List project group addresses, optionally filtering names by a case-insensitive substring.
-        Returns {items, count}; each item has {id, address, name, datapoint_type, description,
+        Read a long list in parts with ``offset`` and ``limit`` (e.g. 100 at a time): ``total``
+        counts all addresses that match the filters, ``count`` those returned. An edit between two
+        parts can move entries.
+        Returns {items, count, total}; each item has {id, address, name, datapoint_type, description,
         data_secure, security, security_forced_by, central}: data_secure whether it is secured
         now, security its own mode (Auto, On or Off), security_forced_by the main or middle group
         that overrides it ({group_range_id, name, mode}, null for none), central whether it is
@@ -3491,7 +3512,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         internally.
         ``group_address_ids`` and/or ``group_addresses`` (printed addresses like "0/7/4") list
         only those; the result then also carries ``not_found``, the requested ids and addresses
-        the project does not have (empty when all exist). ``group_range_id`` (an id from
+        the project does not have (empty when all exist), complete in every part. ``group_range_id`` (an id from
         project_list_group_ranges) OR ``group_range`` (its printed address, e.g. "0" for a main
         group or "0/7" for a middle group; "0/7/*" works as well) keeps the addresses in that main
         or middle group, its middle groups included. ``dpt`` keeps the addresses of that datapoint
@@ -3506,6 +3527,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Filters combine. ``compact`` gives each item only id, address, name and datapoint_type
         (and used_by with without_link)."""
 
+        check_part(offset, limit)
         if group_range_id is not None and group_range is not None:
             raise ToolError("pass group_range_id or group_range, not both")
         printed_range = (group_range or "").strip().removesuffix("/*")
@@ -3565,15 +3587,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     a for a in group_addresses or () if a not in known_addresses
                 ]
                 rows = [g for g in rows if g.id in ids or g.address in printed]
-            items = [_ga_dict(g) for g in rows]
-            if compact:
-                keys = ("id", "address", "name", "datapoint_type")
-                items = [{k: d[k] for k in keys} for d in items]
-            if without_link:
-                uses = project.group_address_uses()
-                for item, g in zip(items, rows, strict=True):
+            uses: Mapping[int, tuple[GroupAddressUse, ...]] = (
+                project.group_address_uses() if without_link else {}
+            )
+
+            def _entry(g: Any) -> dict[str, Any]:
+                item = _ga_dict(g)
+                if compact:
+                    keys = ("id", "address", "name", "datapoint_type")
+                    item = {k: item[k] for k in keys}
+                if without_link:
                     item["used_by"] = [use._asdict() for use in uses.get(g.id, ())]
-            result = _items(items)
+                return item
+
+            result = list_part(rows, offset, limit, _entry)
             if listed:
                 result["not_found"] = not_found
             return result
@@ -6043,8 +6070,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_project_edit(lambda: {"redone": project.redo()})
 
     @tool("read")
-    def project_history(since: str | None = None) -> dict[str, Any]:
-        """Project edit history, newest first. Returns {items, count}; each item has {id, label,
+    def project_history(
+        since: str | None = None, offset: int = 0, limit: int | None = None
+    ) -> dict[str, Any]:
+        """Project edit history, newest first. Read a long one in parts with ``offset`` and
+        ``limit``: ``total`` counts all steps (from ``since`` on), ``count`` those returned. An edit
+        between two parts moves the entries. Returns {items, count, total}; each item has {id, label,
         reverted, origin, timestamp}. ``origin`` is "mcp" for edits started by an MCP tool,
         including queued operations and automatic recovery edits, or
         "user" for other edits, including older steps without a recorded origin.
@@ -6053,6 +6084,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the steps made at or after it. Pass an item's ``id`` as project_jump_to's ``event_id``."""
         from datetime import UTC, datetime
 
+        check_part(offset, limit)
         start: datetime | None = None
         if since is not None:
             try:
@@ -6073,22 +6105,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 .replace("+00:00", "Z")
             )
 
-        return _items(
-            ctx.run_locked(
-                lambda: [
-                    {
-                        "id": e.id,
-                        "label": e.display_text,
-                        "origin": e.origin,
-                        "reverted": e.reverted,
-                        "timestamp": _stamp(e.timestamp),
-                    }
-                    for e in project.history()
-                    if start is None
-                    or (e.timestamp is not None and e.timestamp >= start)
-                ]
+        def _read() -> dict[str, Any]:
+            steps = [
+                e
+                for e in project.history()
+                if start is None or (e.timestamp is not None and e.timestamp >= start)
+            ]
+            return list_part(
+                steps,
+                offset,
+                limit,
+                lambda e: {
+                    "id": e.id,
+                    "label": e.display_text,
+                    "origin": e.origin,
+                    "reverted": e.reverted,
+                    "timestamp": _stamp(e.timestamp),
+                },
             )
-        )
+
+        return ctx.run_locked(_read)
 
     @tool("read")
     def project_log(
@@ -6103,8 +6139,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (encrypted=true, as the Project Log shows "Encrypted"), else as stored. total counts the
         matching entries."""
         require_project(ctx)
-        if offset < 0 or limit < 1:
-            raise ToolError("offset must be 0 or more and limit 1 or more")
+        check_part(offset, limit)
 
         def _read() -> dict[str, Any]:
             needle = (contains or "").lower()
@@ -6131,7 +6166,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         for key in ("date", "user_name", "comment")
                     )
                 ]
-            page = rows[offset : offset + limit]
+            page = part_of(rows, offset, limit)
             return {"items": page, "count": len(page), "total": len(rows)}
 
         return ctx.run_locked(_read)

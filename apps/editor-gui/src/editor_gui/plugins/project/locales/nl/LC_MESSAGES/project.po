@@ -6468,6 +6468,9 @@ msgstr "Groep voor nieuwe adressen"
 msgid "Name of the State Address"
 msgstr "Naam van het statusadres"
 
+msgid "Group for the New State Address"
+msgstr "Groep voor het nieuwe statusadres"
+
 msgid "Filter group objects…"
 msgstr "Groepsobjecten filteren…"
 

@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Канал"
+
+msgid "Description"
+msgstr "Опис"
+
+msgid "Product"
+msgstr "Продукт"
+
+msgid "Motor"
+msgstr "Двигун"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Продукт задає налаштування позиціонування та продукту каналу, а двигун задає його налаштування двигуна. Повторний вибір того самого продукту чи двигуна задає їх наново."
+
+msgid "(changed)"
+msgstr "(змінено)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Одне з налаштувань продукту має інше значення, ніж задає продукт."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Одне з налаштувань двигуна має інше значення, ніж задає двигун."
+
+msgid "Copy to All Channels"
+msgstr "Копіювати в усі канали"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Задає всім іншим каналам продукт і двигун цього каналу з їхніми налаштуваннями в поточному вигляді."
+
+msgid "Unknown ({text})"
+msgstr "Невідомо ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Загальні"
+
+msgid "Venetian blind open"
+msgstr "Жалюзі відкриті"
+
+msgid "Venetian blind closed"
+msgstr "Жалюзі закриті"
+
+msgid "Roller shutter"
+msgstr "Ролети"
+
+msgid "Projection awning"
+msgstr "Маркізолет"
+
+msgid "Patio awning"
+msgstr "Терасна маркіза"
+
+msgid "Window"
+msgstr "Вікно"
+
+msgid "Vertical awning"
+msgstr "Вертикальна маркіза"
+
+msgid "{product} open"
+msgstr "{product} відкрито"
+
+msgid "{product} closed"
+msgstr "{product} закрито"
+
+msgid "Standard"
+msgstr "Стандартний"
+
+msgid "Change Griesser facade product"
+msgstr "Змінити фасадний продукт Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Змінити двигун Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Пристрій не є актуатором Griesser з фасадними продуктами."
+
+msgid "No channel is given."
+msgstr "Канал не вказано."
+
+msgid "Give a product, a motor or both."
+msgstr "Вкажіть продукт, двигун або обидва."
+
+msgid "No library has this product."
+msgstr "Жодна бібліотека не має цього продукту."
+
+msgid "The device has no channel {channel}."
+msgstr "Пристрій не має каналу {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Продукт каналу {channel} не може мати цей двигун."

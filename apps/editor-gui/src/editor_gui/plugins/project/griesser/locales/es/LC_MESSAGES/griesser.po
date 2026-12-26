@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Product"
+msgstr "Producto"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "El producto establece los ajustes de posicionamiento y de producto del canal; el motor, sus ajustes de motor. Al elegir de nuevo el mismo producto o motor, se establecen de nuevo."
+
+msgid "(changed)"
+msgstr "(modificado)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Un ajuste del producto tiene otro valor que el que da el producto."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Un ajuste del motor tiene otro valor que el que da el motor."
+
+msgid "Copy to All Channels"
+msgstr "Copiar a todos los canales"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Da a todos los demás canales el producto y el motor de este canal con sus ajustes tal como están aquí."
+
+msgid "Unknown ({text})"
+msgstr "Desconocido ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "General"
+
+msgid "Venetian blind open"
+msgstr "Persiana graduable abierta"
+
+msgid "Venetian blind closed"
+msgstr "Persiana graduable cerrada"
+
+msgid "Roller shutter"
+msgstr "Persiana enrollable"
+
+msgid "Projection awning"
+msgstr "Toldo de brazo proyectante"
+
+msgid "Patio awning"
+msgstr "Toldo con brazos articulados"
+
+msgid "Window"
+msgstr "Ventana"
+
+msgid "Vertical awning"
+msgstr "Toldo vertical"
+
+msgid "{product} open"
+msgstr "{product} abierta"
+
+msgid "{product} closed"
+msgstr "{product} cerrada"
+
+msgid "Standard"
+msgstr "Estándar"
+
+msgid "Change Griesser facade product"
+msgstr "Cambiar producto de fachada Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Cambiar motor Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "El dispositivo no es un actuador Griesser con productos de fachada."
+
+msgid "No channel is given."
+msgstr "No se ha indicado ningún canal."
+
+msgid "Give a product, a motor or both."
+msgstr "Indique un producto, un motor o ambos."
+
+msgid "No library has this product."
+msgstr "Ninguna biblioteca tiene este producto."
+
+msgid "The device has no channel {channel}."
+msgstr "El dispositivo no tiene el canal {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "El producto del canal {channel} no puede tener este motor."

@@ -6460,6 +6460,9 @@ msgstr "Hópur fyrir ný vistföng"
 msgid "Name of the State Address"
 msgstr "Heiti stöðuvistfangsins"
 
+msgid "Group for the New State Address"
+msgstr "Hópur fyrir nýja stöðuvistfangið"
+
 msgid "Filter group objects…"
 msgstr "Sía samskiptahluti…"
 

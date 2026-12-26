@@ -6434,6 +6434,9 @@ msgstr "Uusien osoitteiden ryhmä"
 msgid "Name of the State Address"
 msgstr "Tilaosoitteen nimi"
 
+msgid "Group for the New State Address"
+msgstr "Uuden tilaosoitteen ryhmä"
+
 msgid "Filter group objects…"
 msgstr "Suodata ryhmäobjekteja…"
 
