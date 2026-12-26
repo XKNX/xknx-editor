@@ -435,7 +435,7 @@ class ConnectionController:
         self._live.transport = connection_type or (
             ConnectionType.ROUTING if routing else ConnectionType.TUNNELING
         )
-        self._live.note_chosen_interface()
+        self._live.note_configured(controller_ip)
         self._live.save_settings()
         self._live.log.info(
             "connection settings saved",
@@ -673,14 +673,16 @@ class ConnectionController:
             last_used = await self._last_used_gateway()
             if self.discovery_context != context or self.state != connect_from:
                 return  # chosen while the host name was looked up
-            target = last_used or startup_gateway(self._live.found_gateways, None)
+            target = last_used or startup_gateway(
+                self._live.found_gateways, self._live.preferred_gateway_ip
+            )
             if target is not None:
                 if not self._live.api.connection.busmonitor_active:
                     self._live.log.info(
                         "auto-connecting gateway",
                         name=target.name,
                         ip=target.ip_addr,
-                        preferred=last_used is not None,
+                        last_used=last_used is not None,
                     )
                     if last_used is not None:
                         self._start_last_used(last_used)
@@ -694,7 +696,7 @@ class ConnectionController:
                 S.NO_INTERFACE_FOUND,
             )
             address = fallback_ip(
-                preferred_ip=self._live.preferred_gateway_ip,
+                preferred_ip=self._live.last_interface,
                 controller_ip=self._live.target_ip,
             )
             retry_from = ConnectionState.DISCONNECTED
@@ -732,7 +734,7 @@ class ConnectionController:
 
     async def _last_used_gateway(self) -> GatewayDescriptor | None:
         """The interface used last, when the search found it."""
-        found, last_used = self._live.found_gateways, self._live.preferred_gateway_ip
+        found, last_used = self._live.found_gateways, self._live.last_interface
         gateway = last_gateway(found, last_used)
         if gateway is None and found and last_used:
             addresses = await host_addresses(split_endpoint(last_used)[0])
@@ -742,7 +744,7 @@ class ConnectionController:
     def _start_last_used(self, gateway: GatewayDescriptor) -> None:
         """Connect to the interface used last, found as ``gateway``, at the address, port and
         over the connection type it was used with."""
-        last_used = self._live.preferred_gateway_ip
+        last_used = self._live.last_interface
         transport = startup_transport(gateway, self._live.transport)
         if not last_used or join_endpoint(gateway.ip_addr, gateway.port) == last_used:
             self._live.start_gateway(gateway, transport)

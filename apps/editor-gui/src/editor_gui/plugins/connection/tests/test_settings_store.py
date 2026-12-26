@@ -29,6 +29,7 @@ def test_all_connection_settings_round_trip(
         controller_ip="192.0.2.1",
         multicast_group="239.1.2.3",
         connection_type=ConnectionType.ROUTING,
+        last_interface="192.0.2.2:3700",
         preferred_gateway_ip="192.0.2.2",
         usb_target=UsbTarget(1, 2, "1234", "Interface"),
         usb_addresses={"0681:0014:": "1.1.250"},
@@ -94,7 +95,10 @@ def test_the_interface_used_last_is_read_from_older_settings(
         "connection_type": ConnectionType[connection_type].value,
     }
     (tmp_path / "connection.json").write_text(json.dumps(stored), encoding="utf-8")
-    assert settings_store.load().preferred_gateway_ip == last
+    settings = settings_store.load()
+    assert settings.last_interface == last
+    # The one clicked last is still known, for when the one used last does not answer.
+    assert settings.preferred_gateway_ip == clicked
 
 
 def test_the_interface_used_last_is_kept_with_its_port(
@@ -103,11 +107,13 @@ def test_the_interface_used_last_is_kept_with_its_port(
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     # The address was only edited, not used.
     settings = ConnectionSettings(
-        controller_ip="192.0.2", preferred_gateway_ip=f"{_OLD}:3700"
+        controller_ip="192.0.2",
+        last_interface=f"{_OTHER}:3700",
+        preferred_gateway_ip=_OLD,
     )
     settings_store.save(settings)
     assert settings_store.load() == settings
-    # An older version finds the address alone, as it wrote it.
+    # An older version finds the one clicked last, as it wrote it.
     assert app_settings.load_settings("connection")["preferred_gateway_ip"] == _OLD
 
 
@@ -189,7 +195,7 @@ def test_session_loads_and_saves_without_a_window(
 
     session.controller.configure("192.0.2.2", "", routing=False)
     assert settings_store.load() == replace(
-        saved, controller_ip="192.0.2.2", preferred_gateway_ip="192.0.2.2"
+        saved, controller_ip="192.0.2.2", last_interface="192.0.2.2"
     )
 
 
@@ -197,9 +203,7 @@ def test_offline_session_keeps_changes_in_memory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    saved = ConnectionSettings(
-        controller_ip="192.0.2.1", preferred_gateway_ip="192.0.2.1"
-    )
+    saved = ConnectionSettings(controller_ip="192.0.2.1", last_interface="192.0.2.1")
     settings_store.save(saved)
     api = MagicMock()
     api.connection = ConnectionService()

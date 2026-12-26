@@ -16,7 +16,6 @@ from editor_gui.plugins.connection.configured import (
 from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP,
     OLD_PLACEHOLDER_IP,
-    split_endpoint,
 )
 from editor_gui.plugins.connection.ip_server import IpServerSettings
 from editor_gui.plugins.connection.usb import UsbTarget
@@ -51,7 +50,9 @@ class ConnectionSettings:
     controller_ip: str = DEFAULT_CONTROLLER_IP
     multicast_group: str = DEFAULT_MCAST_GRP
     connection_type: ConnectionType = ConnectionType.TUNNELING
-    # The interface chosen last, ``host`` or ``host:port``.
+    # The interface used last, however it was chosen: ``host`` or ``host:port``.
+    last_interface: str | None = None
+    # The address of the found interface clicked last, taken when the one used last is gone.
     preferred_gateway_ip: str | None = None
     usb_target: UsbTarget | None = None
     usb_addresses: dict[str, str] = field(default_factory=dict[str, str])
@@ -95,7 +96,7 @@ def _load_connect_at_startup(data: dict[str, object]) -> bool | None:
 def _last_interface(
     data: dict[str, object], settings: ConnectionSettings
 ) -> str | None:
-    """The interface chosen last. Up to 0.18 the settings only named the address of the one
+    """The interface used last. Up to 0.18 the settings only named the address of the one
     clicked last; one typed or configured later is found in the address connected to."""
     last = data.get("last_interface")
     if isinstance(last, str) and last:
@@ -107,8 +108,7 @@ def _last_interface(
         and settings.connection_type is not ConnectionType.ROUTING
     ):
         return address
-    clicked = data.get("preferred_gateway_ip")
-    return clicked if isinstance(clicked, str) and clicked else None
+    return settings.preferred_gateway_ip
 
 
 def load() -> ConnectionSettings:
@@ -124,7 +124,10 @@ def load() -> ConnectionSettings:
     if ctype is not None:
         with contextlib.suppress(ValueError):
             settings.connection_type = ConnectionType(ctype)
-    settings.preferred_gateway_ip = _last_interface(data, settings)
+    clicked = data.get("preferred_gateway_ip")
+    if isinstance(clicked, str) and clicked:
+        settings.preferred_gateway_ip = clicked
+    settings.last_interface = _last_interface(data, settings)
     settings.usb_target = UsbTarget.from_settings(data.get("usb_interface"))
     settings.usb_local_device = data.get("usb_local_device") is True
     settings.ip_settings = IpServerSettings.from_settings(data.get("ip_server"))
@@ -157,14 +160,12 @@ def load() -> ConnectionSettings:
 
 
 def _to_dict(settings: ConnectionSettings) -> dict[str, Any]:
-    last = settings.preferred_gateway_ip
     return {
         "controller_ip": settings.controller_ip,
         "multicast_group": settings.multicast_group,
         "connection_type": settings.connection_type.value,
-        "last_interface": last,
-        # The address alone, as versions up to 0.18 read it.
-        "preferred_gateway_ip": split_endpoint(last)[0] if last else None,
+        "last_interface": settings.last_interface,
+        "preferred_gateway_ip": settings.preferred_gateway_ip,
         "usb_interface": (
             settings.usb_target.to_settings()
             if settings.usb_target is not None

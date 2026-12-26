@@ -1160,7 +1160,7 @@ def test_a_discovered_gateway_offers_its_types_side_by_side(
     from xknx.io.gateway_scanner import GatewayDescriptor
 
     plugin = _plugin()
-    plugin._preferred_gateway_ip = "192.168.16.103"
+    plugin._last_interface = "192.168.16.103"
     plugin._connection_type = ConnectionType.TUNNELING_TCP
     gateway = GatewayDescriptor(
         "192.168.16.103",

@@ -5,6 +5,7 @@ interfaces are replaced; nothing here reaches a network but the server on this c
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import threading
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
@@ -454,7 +455,7 @@ async def test_the_start_chooses_the_interface(
     window: _Window, last_used: str | None, found: list[str], connected: str
 ) -> None:
     window.network.gateways = [_gateway(ip) for ip in found]
-    window.conn._preferred_gateway_ip = last_used
+    window.conn._last_interface = last_used
     window.conn._connect_at_startup = True
     window.conn.autostart()
     await until(lambda: bool(window.network.links))
@@ -1333,7 +1334,7 @@ async def test_the_project_takes_over_after_the_address_tried_failed(
     later, and until then the project's connection is taken."""
     started.network.gateways = []
     started.network.fail(_A, _refused(OSError()))
-    started.conn._preferred_gateway_ip = _A
+    started.conn._last_interface = _A
     await started.begin()
     await started.end_search()
     assert started.conn.state is ConnectionState.ERROR
@@ -1594,7 +1595,7 @@ async def test_a_choice_while_the_host_name_is_looked_up_wins(
 
     monkeypatch.setattr(controller, "host_addresses", addresses)
     window.network.gateways = [_gateway(_B)]
-    window.conn._preferred_gateway_ip = "knx.example"
+    window.conn._last_interface = "knx.example"
     window.conn._connect_at_startup = True
     window.conn.autostart()
     await asked.wait()
@@ -1740,6 +1741,65 @@ async def test_the_projects_connection_after_the_starts_choice_keeps_the_users(
     saved = app_settings.load_settings("connection")
     assert (saved["controller_ip"], saved["connection_type"]) == (chosen, _UDP.value)
     assert saved["last_interface"] == chosen
+
+
+@pytest.mark.parametrize("how", ["used", "only tried", "settings of 0.18.0"])
+async def test_the_start_takes_the_interface_clicked_last_when_the_last_used_is_gone(
+    window: _Window, how: str
+) -> None:
+    elsewhere = "192.0.2.30"
+    window.network.gateways = [_gateway(_B), _gateway(_A)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.click(S.MENU_DISCONNECT)
+    await window.settled()
+    if how == "only tried":
+        window.network.fail(elsewhere, _refused(OSError()))
+    window.conn.connect_to_configured(
+        ConfiguredConnection("VPN", elsewhere, 3671, "Udp")
+    )
+    await window.settled()
+    if how == "settings of 0.18.0":
+        await window.close()
+        path = app_settings.settings_file("connection")
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        del stored["last_interface"]
+        path.write_text(json.dumps(stored), encoding="utf-8")
+    # Also at the start after that one: the start's choice changes neither of the two.
+    for _ in range(2):
+        assert _where(await _next_start(window))[0] == _A
+    window.network.steps.clear()
+    window.network.gateways.append(_gateway(elsewhere))
+    assert _where(await _next_start(window))[0] == elsewhere
+
+
+async def test_an_empty_address_does_not_choose_the_projects_connection(
+    started: _Start,
+) -> None:
+    started.conn.connect_to_configured(ConfiguredConnection("Own", _A, 3671, "Tcp"))
+    await started.window.settled()
+    started.open_project()
+    await until(lambda: started.network.open == [_B])
+    await started.window.settled()
+    started.conn.configure("", "", False)
+    saved = app_settings.load_settings("connection")
+    assert (saved["controller_ip"], saved["last_interface"]) == (_A, _A)
+
+
+async def test_an_empty_address_does_not_choose_the_starts_choice(
+    window: _Window,
+) -> None:
+    """The address the user chose stays, the other settings are taken."""
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    window.conn.connect_to_configured(ConfiguredConnection("Own", _B, 3671, "Tcp"))
+    await window.settled()
+    window.network.gateways = [_gateway(_A)]
+    await _next_start(window)
+    window.conn.configure(" ", "239.1.2.3", True)
+    saved = app_settings.load_settings("connection")
+    assert (saved["controller_ip"], saved["last_interface"]) == (_B, _B)
+    assert saved["connection_type"] == ConnectionType.ROUTING.value
+    assert saved["multicast_group"] == "239.1.2.3"
 
 
 async def test_the_menu_marks_the_interface_used_last(

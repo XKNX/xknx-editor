@@ -1579,9 +1579,7 @@ class ConnectionPlugin:
             transports.append((ConnectionType.TUNNELING, S.CONN_TYPE_TUNNELING))
         if gw.supports_routing:
             transports.append((ConnectionType.ROUTING, S.CONN_TYPE_ROUTING))
-        preferred = (
-            join_endpoint(gw.ip_addr, gw.port) == self.session.preferred_gateway_ip
-        )
+        preferred = join_endpoint(gw.ip_addr, gw.port) == self.session.last_interface
         for index, (ctype, label) in enumerate(transports):
             if index:
                 imgui.same_line()

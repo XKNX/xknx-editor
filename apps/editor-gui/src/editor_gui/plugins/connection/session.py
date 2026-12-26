@@ -206,8 +206,9 @@ class ConnectionSession:
         self._controller_ip: str = _DEFAULT_CONTROLLER_IP
         self._connection_type: ConnectionType = ConnectionType.TUNNELING
         self._multicast_group: str = DEFAULT_MCAST_GRP
-        # The gateway the user chose last (``host`` or ``host:port``); preferred on startup
-        # auto-connect.
+        # What the start connects to: the interface used last (``host`` or ``host:port``), else
+        # the found one clicked last (its address), else the first one found.
+        self._last_interface: str | None = None
         self._preferred_gateway_ip: str | None = None
         # The KNX USB interface connected through instead of a gateway (None: a gateway).
         self._usb_target: UsbTarget | None = None
@@ -385,6 +386,7 @@ class ConnectionSession:
         self._controller_ip = settings.controller_ip
         self._multicast_group = settings.multicast_group
         self._connection_type = settings.connection_type
+        self._last_interface = settings.last_interface
         self._preferred_gateway_ip = settings.preferred_gateway_ip
         self._usb_target = settings.usb_target
         self._usb_addresses = settings.usb_addresses
@@ -420,6 +422,7 @@ class ConnectionSession:
                 controller_ip=controller_ip,
                 multicast_group=multicast_group,
                 connection_type=connection_type,
+                last_interface=self._last_interface,
                 preferred_gateway_ip=self._preferred_gateway_ip,
                 usb_target=usb_target,
                 usb_addresses=self._usb_addresses,
@@ -647,7 +650,13 @@ class ConnectionSession:
         self._multicast_group = value
 
     @property
+    def last_interface(self) -> str | None:
+        """The interface used last, however it was chosen (``host`` or ``host:port``)."""
+        return self._last_interface
+
+    @property
     def preferred_gateway_ip(self) -> str | None:
+        """The address of the found interface clicked last."""
         return self._preferred_gateway_ip
 
     @property
@@ -1083,11 +1092,14 @@ class ConnectionSession:
             return
         self._chosen_connection(startup)
         endpoint = join_endpoint(gateway.ip_addr, gateway.port)
-        if startup and self._preferred_gateway_ip not in (None, endpoint):
+        if startup and self._last_interface not in (None, endpoint):
             self._keep_chosen_settings()
         else:
             self._start_restore = None
-            self._preferred_gateway_ip = endpoint
+            self._last_interface = endpoint
+        # The start's own choice counts only while none was clicked.
+        if not startup or self._preferred_gateway_ip is None:
+            self._preferred_gateway_ip = gateway.ip_addr
         self._connection_type = connection_type or default_transport(gateway)
         if self._connection_type == ConnectionType.ROUTING:
             self._multicast_group = gateway.multicast_address or DEFAULT_MCAST_GRP
@@ -3213,7 +3225,22 @@ class ConnectionSession:
     def _note_chosen(self, address: str, connection_type: ConnectionType) -> None:
         self._start_restore = None
         if connection_type in TUNNEL_TYPES and address.strip():
-            self._preferred_gateway_ip = address.strip()
+            self._last_interface = address.strip()
+
+    def note_configured(self, address: str) -> None:
+        """The user changed the settings: ``address`` is the interface chosen now. Without one the
+        address stays, and only the other settings are the user's."""
+        kept = self._start_restore
+        if address.strip():
+            self.note_chosen_interface()
+        elif kept is not None:
+            self._start_restore = (
+                kept[0],
+                self._connection_type,
+                kept[2],
+                self._multicast_group,
+                None,
+            )
 
     def _choose_connection_type(self, connection_type: ConnectionType) -> None:
         """Use ``connection_type``, also for the interface chosen last while the start has taken

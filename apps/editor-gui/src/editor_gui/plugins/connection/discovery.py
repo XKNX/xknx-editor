@@ -146,12 +146,12 @@ def last_gateway(
 
 
 def startup_gateway(
-    gateways: Sequence[GatewayDescriptor], last_used: str | None
+    gateways: Sequence[GatewayDescriptor], clicked: str | None
 ) -> GatewayDescriptor | None:
-    """Choose the last gateway if it answered the scan, otherwise the first answer."""
+    """Choose the gateway clicked last if it answered the scan, otherwise the first answer."""
     if not gateways:
         return None
-    return last_gateway(gateways, last_used) or gateways[0]
+    return last_gateway(gateways, clicked) or gateways[0]
 
 
 def fallback_ip(*, preferred_ip: str | None, controller_ip: str) -> str | None:
