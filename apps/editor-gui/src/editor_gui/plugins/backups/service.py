@@ -46,6 +46,7 @@ from editor_gui.plugins.backups.store import (
     same_path,
     set_pinned,
     snapshot,
+    still_at,
     user_name,
     write_backup,
 )
@@ -396,18 +397,9 @@ class BackupService:
         with tempfile.TemporaryDirectory(prefix="xknx-backup-") as tmp:
             copy = Path(tmp) / "project.xknx"
             snapshot(meta.working, copy, job.progress("copy"))
-            if not self._still_there(meta):
+            if meta.file is None or not still_at(meta.working, meta.file):
                 raise BackupError(S.FILE_REPLACED.format(name=meta.source))
             return self._write(meta, root, copy, kind, comment, job)
-
-    @staticmethod
-    def _still_there(meta: ProjectMeta) -> bool:
-        """Whether the project's file is still the one ``meta`` was read with."""
-        try:
-            now = meta.working.stat()
-        except OSError:
-            return False
-        return meta.file is not None and os.path.samestat(meta.file, now)
 
     def _write(
         self,

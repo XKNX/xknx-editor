@@ -211,6 +211,14 @@ def snapshot(source: Path, dest: Path, progress: Progress | None = None) -> None
         raise BackupError(str(e)) from e
 
 
+def still_at(path: Path, file: os.stat_result) -> bool:
+    """Whether the file at ``path`` is still ``file``, not another one put in its place."""
+    try:
+        return os.path.samestat(file, path.stat())
+    except OSError:
+        return False
+
+
 def project_damage(db: sqlite3.Connection) -> str | None:
     """Why the project file open as ``db`` is damaged, or None when SQLite finds it intact and it
     holds a project. Raises what SQLite raises when it cannot read the file."""

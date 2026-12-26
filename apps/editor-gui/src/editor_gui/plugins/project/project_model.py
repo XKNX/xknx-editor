@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import os
+import shutil
+import sqlite3
+import weakref
+from dataclasses import dataclass, field, replace
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.languages import product_text_languages
@@ -18,6 +22,7 @@ if TYPE_CHECKING:
     from xknxproject.models.knxproject import KNXProject
 
     from editor_gui.device import Device
+    from editor_gui.plugins.backups.store import BackupError
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.proj.core.application_digest import ApplicationDigest
@@ -56,6 +61,24 @@ class ProjectModelSnapshot:
     catalog: Callable[[], CatalogService]
     language: str
     calculated_devices: frozenset[int]
+    # The project's file at ``path``, to notice another one put in its place. None for a copy.
+    file: os.stat_result | None = field(default=None, repr=False)
+    # Why there is no copy at ``path``: evaluating the project raises it.
+    error: BackupError | None = None
+
+    def with_own_copy(self, copy_to: Callable[[Path], None]) -> ProjectModelSnapshot:
+        """This snapshot with a copy of the project written by ``copy_to``, which is deleted
+        with the snapshot."""
+        from editor_gui.plugins.backups.store import BackupError
+
+        try:
+            folder = Path(mkdtemp(prefix="xknx_model_"))
+            own = replace(self, path=folder / "project.xknx")
+            weakref.finalize(own, shutil.rmtree, folder, ignore_errors=True)
+            copy_to(own.path)
+        except (OSError, sqlite3.Error) as e:
+            return replace(self, error=BackupError(str(e)))
+        return own
 
     def build(self, cancel: Event) -> BuiltProjectModel:
         """The project model."""
@@ -122,17 +145,22 @@ class ProjectModelSnapshot:
     def _evaluate_copy[T](
         self, cancel: Event, evaluate: Callable[[ProjectService], T]
     ) -> tuple[T, ExportCacheRows]:
-        from editor_gui.plugins.backups.store import snapshot
+        from editor_gui.plugins.backups.store import BackupError, snapshot, still_at
+        from editor_gui.plugins.backups.strings import S as BACKUP_S
         from editor_gui.plugins.base import Logger
         from editor_gui.plugins.logger.service import LogService
         from editor_gui.plugins.project.service import ProjectService
 
+        if self.error is not None:
+            raise self.error
         with TemporaryDirectory(prefix="xknx_model_") as folder:
             path = Path(folder) / "project.xknx"
             check_cancelled(cancel)
             snapshot(
                 self.path, path, progress=lambda _done, _total: check_cancelled(cancel)
             )
+            if self.file is not None and not still_at(self.path, self.file):
+                raise BackupError(BACKUP_S.FILE_REPLACED.format(name=self.path))
             check_cancelled(cancel)
             catalog = self.catalog()
             project = ProjectService(catalog)

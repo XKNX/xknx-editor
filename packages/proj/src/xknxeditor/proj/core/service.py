@@ -32,7 +32,7 @@ from xml.etree import ElementTree as ET
 
 from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import (
     InstrumentedAttribute,
     Session,
@@ -1440,14 +1440,17 @@ class ProjectService:
         state.session.close()
         state.engine.dispose()
 
+    def connection(self, project_id: str) -> Connection:
+        """The connection of the open project, to read it with. It still reads the project when its
+        file was moved or deleted, or another one is in its place."""
+        return self._state(project_id).session.connection()
+
     def copy_to(self, project_id: str, dest: Path) -> None:
         """Write the project as it is now to the new file ``dest``, also when its own file was
         moved or deleted meanwhile: the open connection still reads it. Raises
         ``sqlite3.Error`` when ``dest`` cannot be written, or while another program has the
         project's file locked."""
-        source = (
-            self._state(project_id).session.connection().connection.driver_connection
-        )
+        source = self.connection(project_id).connection.driver_connection
         assert isinstance(source, sqlite3.Connection)
         with (
             contextlib.closing(sqlite3.connect(dest)) as target,

@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import tempfile
 import threading
 import time
 import zipfile
@@ -19,6 +20,7 @@ from xknxproject import XKNXProj
 
 from editor_gui.device import Device
 from editor_gui.languages import product_language
+from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.home_assistant.service import HomeAssistantService, LinkState
@@ -29,6 +31,11 @@ from editor_gui.plugins.project.project_model import (
     build_project_model,
 )
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests._replaced_file import (
+    HOW,
+    not_on_windows,
+    take_file,
+)
 from packages.proj.tests.project_model_fixture import (
     knxproj_fixture as _fixture,
 )
@@ -852,4 +859,70 @@ def test_sending_a_cold_project_evaluates_only_on_the_worker(
     assert adapted is not None
     adapted["info"]["last_modified"] = sent["info"]["last_modified"]
     assert sent == adapted
+    project.close()
+
+
+@pytest.fixture
+def temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The folder of the temporary files."""
+    folder = tmp_path / "temp"
+    folder.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(folder))
+    return folder
+
+
+@not_on_windows
+@pytest.mark.parametrize("how", HOW)
+def test_the_open_project_is_sent_without_its_file(
+    tmp_path: Path, temp: Path, how: str
+) -> None:
+    project = _import(tmp_path, _fixture())
+    link = _Link(inbox=[{"type": "knx", "loaded": True, "project": None}])
+    service = HomeAssistantService(
+        project,
+        lambda: cast("Any", link),
+        start_worker=lambda run: run(),
+        persist=False,
+    )
+    service.poll()
+    expected = service.adapted(build_project_model(project, tool_version=TOOL))
+    assert expected is not None
+
+    take_file(tmp_path / "p.xknx", how)
+    assert service.send_now(), service.error
+
+    sent = link.sent[-1]["project"]
+    assert sent["info"]["name"] == expected["info"]["name"]
+    assert sent["group_addresses"] == expected["group_addresses"]
+    assert sent["devices"] == expected["devices"]
+    assert list(temp.iterdir()) == []
+    project.close()
+
+
+@not_on_windows
+def test_a_file_replaced_after_the_capture_is_not_read(tmp_path: Path) -> None:
+    project = _import(tmp_path, _fixture())
+    snapshot = project.capture_model_snapshot()
+    assert snapshot is not None
+    take_file(tmp_path / "p.xknx", "replaced")
+    with pytest.raises(BackupError, match="was replaced"):
+        snapshot.build(threading.Event())
+    project.close()
+
+
+@not_on_windows
+def test_a_project_that_cannot_be_copied_is_not_sent(
+    tmp_path: Path, temp: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(_project: ProjectService, _dest: Path) -> None:
+        raise sqlite3.OperationalError("disk full")
+
+    project = _import(tmp_path, _fixture())
+    take_file(tmp_path / "p.xknx", "deleted")
+    monkeypatch.setattr(ProjectService, "copy_to", fail)
+    snapshot = project.capture_model_snapshot()
+    assert snapshot is not None
+    with pytest.raises(BackupError, match="disk full"):
+        snapshot.build(threading.Event())
+    assert list(temp.iterdir()) == []
     project.close()

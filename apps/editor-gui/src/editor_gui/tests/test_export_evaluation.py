@@ -29,6 +29,11 @@ from editor_gui.plugins.home_assistant.tests.test_project_model_integration impo
     _with_tree_application,  # pyright: ignore[reportPrivateUsage]
 )
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests._replaced_file import (
+    HOW,
+    not_on_windows,
+    take_file,
+)
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
@@ -143,13 +148,13 @@ def evaluation(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Evaluation]:
 def folders(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
     """The folders the exports copied the project to."""
     made: list[Path] = []
-    copy = export_snapshot.snapshot_project
+    copy = ProjectService.copy_to
 
-    def snapshot(source: Path, dest: Path) -> None:
+    def copy_to(project: ProjectService, dest: Path) -> None:
         made.append(dest.parent)
-        copy(source, dest)
+        copy(project, dest)
 
-    monkeypatch.setattr(export_snapshot, "snapshot_project", snapshot)
+    monkeypatch.setattr(ProjectService, "copy_to", copy_to)
     return made
 
 
@@ -304,6 +309,23 @@ def test_the_export_is_of_the_moment_of_the_click(
     assert _content(written) == _content(undisturbed)
     assert len(folders) == 2
     assert not any(folder.exists() for folder in folders)
+
+
+@not_on_windows
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("how", HOW)
+def test_the_open_project_is_exported_without_its_file(
+    app: _App, evaluation: _Evaluation, mode: str, how: str
+) -> None:
+    evaluation.go.set()
+    before = app.export(mode, "before")
+    app.finish()
+    take_file(app.folder / "p.xknx", how)
+    written = app.export(mode)
+    app.finish()
+
+    assert app.errors() == []
+    assert _content(written) == _content(before)
 
 
 @pytest.mark.parametrize("mode", MODES)
