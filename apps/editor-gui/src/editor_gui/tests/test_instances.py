@@ -87,7 +87,7 @@ def test_a_request_without_the_token_is_refused(tmp_path: Path) -> None:
 def test_a_request_that_never_ends_does_not_hold_up_others(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("editor_gui.instances._TIMEOUT", 0.5)
+    monkeypatch.setattr("xknxeditor.app.instances._TIMEOUT", 0.5)
     registry = _registry(tmp_path, [])
     stop = threading.Event()
     connected = threading.Event()

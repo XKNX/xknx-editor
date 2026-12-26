@@ -62,16 +62,23 @@ docker run -d --name xknx-editor   -p 8080:8080   -e XKNX_WEB_PASSWORD='choose-a
 | --- | --- |
 | `PUID` | user ID to run the editor as; unset or `0` runs it as root |
 | `PGID` | its group ID (default: `PUID`) |
-| `UMASK` | permissions of new files, e.g. `002` so the group may change them too (default `022`) |
+| `UMASK` | permissions of new files, e.g. `002` so the group may change them too (default `022`). Not for `/data`, see below |
 
-- At start, `/data` is handed to that user, also a volume from an earlier version (once).
+- At start, `/data` is handed to that user, also a volume from an earlier version (once). The product
+  data cache in it is made again then. After going back to `PUID=0` or no `PUID`, delete `/data/cache`,
+  otherwise it stays unused.
+- `/data` is open to the editor's user only, whatever `UMASK` is. Other users of the host (except
+  root) can't read the logs in it either, so don't put the folder for `/projects` inside it.
 - `/projects` is only handed over while it is empty, e.g. a host folder Docker just created. A folder
   with files keeps its owner, and the log warns if the user can't write to it: change its owner on
   the host once, e.g. `sudo chown -R 1000:1000 /host/xknx`.
 - With rootless Docker or Podman, leave them unset: root in the container already is your user on
   the host.
 - `docker run --user` works as well, but then `/data` and `/projects` must already be writable for
-  that user.
+  that user. If `/data` belongs to another user, its permissions stay as they are.
+- On Kubernetes with `fsGroup`, also set `fsGroupChangePolicy: OnRootMismatch`. Otherwise every start
+  of the pod lets the group write all files in `/data`, and the editor parses the products again
+  instead of using such a cache. Leave `fsGroup` out if `/data` already belongs to the editor's user.
 
 ### Signing-key extraction
 

@@ -46,23 +46,11 @@ def helper_build_dir() -> Path:
     return cache_dir() / "helpers"
 
 
-def move_product_cache(old: Path) -> None:
-    """Move the product data cache from ``old`` (its former place in the data folder) into the
-    cache folder, once, so nothing has to be parsed again. Best effort: a cache."""
-    if not old.is_dir():
-        return
-    new = product_cache_dir()
-    try:
-        if not new.exists():
-            new.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(old, new)
-            return
-        for entry in old.iterdir():
-            if not (new / entry.name).exists():
-                shutil.move(entry, new / entry.name)
-        shutil.rmtree(old, ignore_errors=True)
-    except OSError:
-        pass
+def remove_old_product_cache(old: Path) -> None:
+    """Delete the product data cache an earlier version kept in the data folder (``old``). Nothing
+    is taken over from it: its entries are of another cache version, which is never read. What can
+    not be deleted stays there unused."""
+    shutil.rmtree(old, ignore_errors=True)
 
 
 def cache_has_files() -> bool:

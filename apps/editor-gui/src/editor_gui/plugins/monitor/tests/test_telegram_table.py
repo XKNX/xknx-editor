@@ -3,8 +3,8 @@ what is marked in it is what is copied, exported and printed, also while telegra
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
 import sys
+from collections.abc import Callable, Iterator
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
