@@ -1,0 +1,384 @@
+"""Shared editor texts."""
+
+from pathlib import Path
+
+from editor_gui.i18n import create_translator
+
+_locale_dir = Path(__file__).parent / "locales"
+_ = create_translator("editor_gui", _locale_dir)
+
+
+class EditorMessages:
+    @property
+    def PARAM_OFF(self) -> str:
+        return _("Off")
+
+    @property
+    def PARAM_ON(self) -> str:
+        return _("On")
+
+    def time_unit(self, unit: str) -> str:
+        """Name of a time parameter's unit shown next to its value."""
+        names = {
+            "Hours": _("Hours"),
+            "Minutes": _("Minutes"),
+            "Seconds": _("Seconds"),
+            "HundredMilliseconds": _("x 100 ms"),
+            "TenMilliseconds": _("x 10 ms"),
+            "Milliseconds": _("Milliseconds"),
+        }
+        # The packed units are stored as a count of seconds or of milliseconds.
+        names["PackedDaysHoursMinutesAndSeconds"] = names["Seconds"]
+        names["PackedSecondsAndMilliseconds"] = names["Milliseconds"]
+        names["PackedMinutesSecondsAndMilliseconds"] = names["Milliseconds"]
+        return names.get(unit, unit)
+
+    @property
+    def STATUS_NO_PROJECT(self) -> str:
+        return _("No project open")
+
+    @property
+    def MENU_FILE(self) -> str:
+        return _("File")
+
+    @property
+    def MENU_SAVE_AS(self) -> str:
+        return _("Save As…")
+
+    @property
+    def FILLING_CATALOG(self) -> str:
+        return _("Filling the product catalog")
+
+    @property
+    def CATALOG_NOT_USABLE_NOW(self) -> str:
+        return _(
+            "The product catalog cannot be used now ({error}). Another program may have locked "
+            "it, or access to it is denied."
+        )
+
+    @property
+    def IMPORT_NOTES_TITLE(self) -> str:
+        return _("Good to Know")
+
+    @property
+    def IMPORT_NOTES_INTRO_IMPORT(self) -> str:
+        return _(
+            "Your project opened fine and everything you need to work with is here. "
+            "A few extra details from the original file are shown a bit more simply:"
+        )
+
+    @property
+    def IMPORT_NOTES_INTRO_EXPORT(self) -> str:
+        return _(
+            "This project came from a file with a few extra details this editor does not "
+            "use. The export leaves these out:"
+        )
+
+    @property
+    def IMPORT_NOTES_TITLE_MISSING(self) -> str:
+        return _("Not Everything Was Imported")
+
+    @property
+    def IMPORT_NOTES_INTRO_IMPORT_MISSING(self) -> str:
+        return _("The project is open, but parts of the original file are missing:")
+
+    @property
+    def IMPORT_NOTES_INTRO_EXPORT_MISSING(self) -> str:
+        return _(
+            "This project was imported without some parts of the original file. They can be "
+            "missing in this export too:"
+        )
+
+    @property
+    def IMPORT_NOTE_NEWER_PROJECT_SCHEMA(self) -> str:
+        return _(
+            "The original file has project format {version}, which was too new for this "
+            "editor. Some of its data can be missing. If your ETS can export the project in "
+            "format {supported}, import that file instead."
+        )
+
+    @property
+    def IMPORT_NOTE_NEWER_PRODUCT_SCHEMA(self) -> str:
+        return _(
+            "The product data in the original file has format {version} and could not be "
+            "read. Devices whose products are not in the catalog cannot be edited. Import "
+            "the .knxprod files of these products and open the project again."
+        )
+
+    def IMPORT_NOTE_SKIPPED_INSTALLATIONS(self, count: int) -> str:
+        return _.plural(
+            "{count} more installation of the original file was not imported ({files}). Its "
+            "devices and group addresses are missing here and in every export. Keep the "
+            "original file.",
+            "{count} more installations of the original file were not imported ({files}). "
+            "Their devices and group addresses are missing here and in every export. Keep "
+            "the original file.",
+            count,
+        )
+
+    def IMPORT_NOTE_SKIPPED_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device of the original file was not imported ({devices}). It is missing "
+            "here and in every export. Keep the original file.",
+            "{count} devices of the original file were not imported ({devices}). They are "
+            "missing here and in every export. Keep the original file.",
+            count,
+        )
+
+    def IMPORT_NOTE_INCOMPLETE_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device was imported without some of its data, which could not be read "
+            "({devices}). Check it before you program it.",
+            "{count} devices were imported without some of their data, which could not be "
+            "read ({devices}). Check them before you program them.",
+            count,
+        )
+
+    def IMPORT_NOTE_UNREADABLE_PRODUCTS(self, count: int) -> str:
+        return _.plural(
+            "{count} device cannot be edited, as the data of its product could not be read: "
+            "{products}. Get the product from the online catalog, or load its .knxprod file. "
+            "The device is complete then.",
+            "{count} devices cannot be edited, as the data of their products could not be "
+            "read: {products}. Get the products from the online catalog, or load their "
+            ".knxprod files. The devices are complete then.",
+            count,
+        )
+
+    def IMPORT_NOTE_MULTIPLE_INSTALLATIONS(self, count: int) -> str:
+        return _.plural(
+            "The original file had {count} installation. It was combined into one.",
+            "The original file had {count} installations. They were combined into one.",
+            count,
+        )
+
+    def IMPORT_NOTE_UNASSIGNED_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device isn't assigned to a line. It's kept in the project and "
+            "included on export, but can't be edited here yet.",
+            "{count} devices aren't assigned to a line. They're kept in the project "
+            "and included on export, but can't be edited here yet.",
+            count,
+        )
+
+    def IMPORT_NOTE_COM_OBJECT_TEXT_OVERRIDES(self, count: int) -> str:
+        return _.plural(
+            "{count} group object had an extra description in the original file. The "
+            "custom name and function are kept; only that description is not shown "
+            "here.",
+            "{count} group objects had an extra description in the original file. The "
+            "custom name and function are kept; only that description is not shown "
+            "here.",
+            count,
+        )
+
+    @property
+    def IMPORT_NOTE_EXAMPLES(self) -> str:
+        return _("For example: {examples}")
+
+    def IMPORT_NOTE_IP_CONFIG(self, count: int) -> str:
+        return _.plural(
+            "{count} IP or function setting from the original file is not used here.",
+            "{count} IP or function settings from the original file are not used here.",
+            count,
+        )
+
+    def IMPORT_NOTE_MULTI_SEGMENT(self, count: int) -> str:
+        return _.plural(
+            "{count} line uses several segments. In a schema 14/20 export it is shown "
+            "at line level only.",
+            "{count} lines use several segments. In a schema 14/20 export they are "
+            "shown at line level only.",
+            count,
+        )
+
+    def IMPORT_NOTE_DROPPED_DUPLICATE_LINES(self, count: int) -> str:
+        return _.plural(
+            "{count} line had the same address in different installations. One of each "
+            "was kept when combining.",
+            "{count} lines had the same address in different installations. One of "
+            "each was kept when combining.",
+            count,
+        )
+
+    @property
+    def EXPORT_PROGRESS_TEXT(self) -> str:
+        return _("Exporting {name} — this can take a while for large projects.")
+
+    @property
+    def PROGRESS_DEVICES(self) -> str:
+        return _("{done}/{total} devices")
+
+    @property
+    def LEFT_OUT_HEADING(self) -> str:
+        return _("Left out, as it could not be converted ({count}):")
+
+    @property
+    def LEFT_OUT_PROGRAM(self) -> str:
+        return _("Application program {name}: {reason}")
+
+    @property
+    def LEFT_OUT_FILE(self) -> str:
+        return _("Additional file {name}: {reason}")
+
+    @property
+    def LEFT_OUT_MORE(self) -> str:
+        return _("More, all of them in the log: {count}")
+
+    @property
+    def PROJECT_ELSEWHERE_TEXT(self) -> str:
+        return _(
+            "{name} is already open in another XKNX Editor. Once one of the two has changed it, "
+            "the other can change it only after opening it again."
+        )
+
+    @property
+    def FLAG_LETTER_COMMUNICATION(self) -> str:
+        return _("C")
+
+    @property
+    def FLAG_LETTER_READ(self) -> str:
+        return _("R")
+
+    @property
+    def FLAG_LETTER_WRITE(self) -> str:
+        return _("W")
+
+    @property
+    def FLAG_LETTER_TRANSMIT(self) -> str:
+        return _("T")
+
+    @property
+    def FLAG_LETTER_UPDATE(self) -> str:
+        return _("U")
+
+    @property
+    def FLAG_LETTER_READ_ON_INIT(self) -> str:
+        return _("I")
+
+    @property
+    def FLAG_NAME_COMMUNICATION(self) -> str:
+        return _("Communication")
+
+    @property
+    def FLAG_NAME_READ(self) -> str:
+        return _("Read")
+
+    @property
+    def FLAG_NAME_WRITE(self) -> str:
+        return _("Write")
+
+    @property
+    def FLAG_NAME_TRANSMIT(self) -> str:
+        return _("Transmit")
+
+    @property
+    def FLAG_NAME_UPDATE(self) -> str:
+        return _("Update")
+
+    @property
+    def FLAG_NAME_READ_ON_INIT(self) -> str:
+        return _("Read on Init")
+
+    @property
+    def LANGUAGE_ENGLISH(self) -> str:
+        return _("English")
+
+    @property
+    def LANGUAGE_GERMAN(self) -> str:
+        return _("German")
+
+    @property
+    def LANGUAGE_DUTCH(self) -> str:
+        return _("Dutch")
+
+    @property
+    def LANGUAGE_SPANISH(self) -> str:
+        return _("Spanish")
+
+    @property
+    def LANGUAGE_GREEK(self) -> str:
+        return _("Greek")
+
+    @property
+    def LANGUAGE_CHINESE(self) -> str:
+        return _("Simplified Chinese")
+
+    @property
+    def LANGUAGE_JAPANESE(self) -> str:
+        return _("Japanese")
+
+    @property
+    def LANGUAGE_CZECH(self) -> str:
+        return _("Czech")
+
+    @property
+    def LANGUAGE_DANISH(self) -> str:
+        return _("Danish")
+
+    @property
+    def LANGUAGE_FINNISH(self) -> str:
+        return _("Finnish")
+
+    @property
+    def LANGUAGE_FRENCH(self) -> str:
+        return _("French")
+
+    @property
+    def LANGUAGE_ITALIAN(self) -> str:
+        return _("Italian")
+
+    @property
+    def LANGUAGE_NORWEGIAN(self) -> str:
+        return _("Norwegian")
+
+    @property
+    def LANGUAGE_POLISH(self) -> str:
+        return _("Polish")
+
+    @property
+    def LANGUAGE_PORTUGUESE(self) -> str:
+        return _("Portuguese")
+
+    @property
+    def LANGUAGE_RUSSIAN(self) -> str:
+        return _("Russian")
+
+    @property
+    def LANGUAGE_SWEDISH(self) -> str:
+        return _("Swedish")
+
+    @property
+    def LANGUAGE_TURKISH(self) -> str:
+        return _("Turkish")
+
+    @property
+    def LANGUAGE_UKRAINIAN(self) -> str:
+        return _("Ukrainian")
+
+    @property
+    def LANGUAGE_ALBANIAN(self) -> str:
+        return _("Albanian")
+
+    @property
+    def LANGUAGE_HUNGARIAN(self) -> str:
+        return _("Hungarian")
+
+    @property
+    def LANGUAGE_ROMANIAN(self) -> str:
+        return _("Romanian")
+
+    @property
+    def LANGUAGE_SLOVAK(self) -> str:
+        return _("Slovak")
+
+    @property
+    def LANGUAGE_SLOVENIAN(self) -> str:
+        return _("Slovenian")
+
+    @property
+    def LANGUAGE_ICELANDIC(self) -> str:
+        return _("Icelandic")
+
+
+S = EditorMessages()

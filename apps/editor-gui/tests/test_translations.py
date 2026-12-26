@@ -33,9 +33,8 @@ def _modules() -> list[tuple[Path, str, Path]]:
         base = module.parent.parent if module.name == "__init__.py" else module.parent
         found.append((module, match.group(1), base / "locales"))
         if module.name == "messages.py":
-            found.append(
-                (module.with_name("strings.py"), match.group(1), base / "locales")
-            )
+            strings = base / ("strings/__init__.py" if base == _ROOT else "strings.py")
+            found.append((strings, match.group(1), base / "locales"))
     return found
 
 

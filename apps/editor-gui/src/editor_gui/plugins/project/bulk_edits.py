@@ -34,7 +34,7 @@ from editor_gui.plugins.project.service import (
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
-from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.widgets.messages import S as WIDGET_S
 from xknxeditor.proj import (
     AdditionalAddressError,
     GroupAddressInUseError,

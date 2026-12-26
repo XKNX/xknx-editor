@@ -22,6 +22,7 @@ from editor_gui.concurrency import (
 )
 from editor_gui.dali_lamps import LampNumbers
 from editor_gui.file_names import with_ending
+from editor_gui.messages import S as APP_S
 from editor_gui.plugins.project.group_address_files import (
     csv_headings,
     explaining_csv,
@@ -43,7 +44,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _ProductSecurity,
 )
 from editor_gui.settings import config_dir
-from editor_gui.strings import S as APP_S
 from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived

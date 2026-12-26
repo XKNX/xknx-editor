@@ -4,7 +4,7 @@ messages come from ``xknxeditor.vendor.lkext.smartsensor.catalog`` and are trans
 
 from pathlib import Path
 
-from editor_gui.strings import create_translator
+from editor_gui.i18n import create_translator
 
 _locale_dir = Path(__file__).parent / "locales"
 _ = create_translator("lkext", _locale_dir)

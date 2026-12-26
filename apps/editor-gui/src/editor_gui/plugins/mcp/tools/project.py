@@ -47,6 +47,7 @@ from editor_gui.export_snapshot import (
 from editor_gui.file_names import with_ending
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
+from editor_gui.messages import S as APP_S
 from editor_gui.parameter_search import is_changed, parameter_matches
 from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import (
@@ -72,7 +73,6 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.runtime.projects import OpenFailed, ProjectFiles
 from editor_gui.settings import config_dir, export_schema
-from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
 from editor_gui.word_search import (
     Words,
