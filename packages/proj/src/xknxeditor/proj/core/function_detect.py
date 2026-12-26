@@ -25,6 +25,7 @@ from typing import Literal
 FT_SWITCH = "FT-1"
 FT_DIM = "FT-6"
 FT_BLIND = "FT-7"
+FT_SOCKET = "FT-10"
 
 # The datapoint types of the commands an actuator channel receives.
 _SWITCH = frozenset({(1, 1)})
@@ -364,6 +365,24 @@ def is_commanded(channel: Collection[LinkedObject]) -> bool:
 def of_blind(channel: Collection[LinkedObject]) -> bool:
     """Whether the channel has anything that only a blind has, in either direction."""
     return any(o.has_type(_MOVE | _STEP | _BLIND_CONTROL) for o in channel)
+
+
+def of_blind_push_button(channel: Collection[LinkedObject]) -> bool:
+    """Whether the channel is that of a push button for a blind for sure: it sends the stop, which
+    tells no state, and receives no command."""
+    return any(o.sends and o.has_type(_STEP) for o in channel) and not is_commanded(
+        channel
+    )
+
+
+def is_move(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of up/down."""
+    return obj.has_type(_MOVE)
+
+
+def is_step(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of what stops a blind or turns its slats."""
+    return obj.has_type(_STEP)
 
 
 def is_switch(obj: LinkedObject) -> bool:

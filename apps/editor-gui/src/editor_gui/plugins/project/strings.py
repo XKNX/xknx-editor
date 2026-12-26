@@ -2379,11 +2379,11 @@ class ProjectStrings:
     @property
     def LIGHT_FROM_OBJECTS(self) -> str:
         # In the "Add" menu of a room: opens the dialog of the same name.
-        return _("Light from Group Objects…")
+        return _("Function from Group Objects…")
 
     @property
     def LIGHT_FROM_OBJECTS_TITLE(self) -> str:
-        return _("Light from Group Objects")
+        return _("Function from Group Objects")
 
     @property
     def LIGHT_FROM_OBJECTS_INTRO(self) -> str:
@@ -2414,16 +2414,21 @@ class ProjectStrings:
 
     @property
     def LIGHT_FROM_OBJECTS_STATE_OF(self) -> str:
-        # The name that address gets when none is typed: {name} is that of the light.
+        # The name that address gets when none is typed: {name} is that of the function.
         return _("{name} Status")
 
     @property
     def LIGHT_FROM_OBJECTS_NAMES(self) -> dict[str, str]:
-        # The same for the other group addresses of a dimmable light.
+        # The same for the other group addresses of a dimmable light and of a blind.
         return {
             "DimmingControl": _("{name} Dimming"),
             "DimmingValue": _("{name} Brightness"),
             "InfoDimmingValue": _("{name} Brightness Status"),
+            "StopStepUpDown": _("{name} Stop"),
+            "TargetPositionBlindsPercentage": _("{name} Target Position"),
+            "TargetPositionSlatPercentage": _("{name} Target Slat Position"),
+            "CurrentAbsolutePositionBlindsPercentage": _("{name} Position Status"),
+            "CurrentAbsolutePositionSlatPercentage": _("{name} Slat Position Status"),
         }
 
     @property
@@ -2484,13 +2489,21 @@ class ProjectStrings:
     @property
     def LIGHT_FROM_OBJECTS_ROLES(self) -> dict[str, str]:
         # What a group object or group address of a light is for: switching it, dimming it step by
-        # step, setting its brightness, or telling whether it is on and how bright it is.
+        # step, setting its brightness, or telling whether it is on and how bright it is. Of a
+        # blind: moving it, stopping it (or turning its slats one step), the position it is to move
+        # to, and where it is.
         return {
             "SwitchOnOff": _("Switching"),
             "DimmingControl": _("Dimming"),
             "DimmingValue": _("Brightness"),
             "InfoOnOff": _("State"),
             "InfoDimmingValue": _("Brightness State"),
+            "MoveUpDown": _("Up/Down"),
+            "StopStepUpDown": _("Stop/Step"),
+            "TargetPositionBlindsPercentage": _("Target Position"),
+            "TargetPositionSlatPercentage": _("Target Slat Position"),
+            "CurrentAbsolutePositionBlindsPercentage": _("Current Position"),
+            "CurrentAbsolutePositionSlatPercentage": _("Current Slat Position"),
         }
 
     @property
@@ -2525,10 +2538,10 @@ class ProjectStrings:
             ),
             "linked_elsewhere": _("It stays linked with other group addresses too."),
             "central_address": _(
-                "A central group address, or one that switches many: not used for this light."
+                "A central group address, or one that controls many: not used for this function."
             ),
             "other_type": _(
-                "The data type of the group address does not fit: not used for this light."
+                "The data type of the group address does not fit: not used for this function."
             ),
             "same_address": _("Switching and state have the same group address."),
             "several_states": _(
@@ -2556,7 +2569,7 @@ class ProjectStrings:
 
     @property
     def LIGHT_FROM_OBJECTS_POINTS_OF_MANY(self) -> dict[str, str]:
-        # Those of LIGHT_FROM_OBJECTS_POINTS that differ for a light that is not only switched.
+        # Those of LIGHT_FROM_OBJECTS_POINTS that differ for a function that is not only switched.
         # What they are about, like "Dimming", is named behind them as well.
         return {
             "unclear_role": _(
@@ -2569,6 +2582,12 @@ class ProjectStrings:
             ),
             "no_dimming": _(
                 "No group object for dimming or for the brightness is chosen."
+            ),
+            "no_moving": _("No group object for up and down is chosen."),
+            "no_stop": _("No group object for the stop is chosen."),
+            "not_in_function": _(
+                "KNX has no role for it in this type of function: its group address and links are "
+                "created, but are not part of the function."
             ),
         }
 

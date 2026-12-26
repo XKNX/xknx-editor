@@ -1,4 +1,4 @@
-""" "Light from Group Objects…" of a room with a real mouse and keyboard: what is created is what the
+""" "Function from Group Objects…" of a room with a real mouse and keyboard: what is created is what the
 dialog shows."""
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from ._light import (
     SWITCHING,
     VALUE_STATE,
     make_actuator,
+    make_blind,
     make_dimming,
 )
 from ._tree_user import KEY, TreeUser, build_project, tree_user
@@ -698,3 +699,61 @@ def test_the_uses_are_not_cut_off(user: _User, width: int) -> None:
     low, high = user.drawn["##light_role"]
     room = high.x - low.x - (high.y - low.y) - 2 * imgui.get_style().frame_padding.x
     assert room >= imgui.calc_text_size(text).x - 1
+
+
+# --- a blind and a socket ------------------------------------------------------------------
+
+
+def test_a_blind(user: _User) -> None:
+    imgui.get_io().display_size = imgui.ImVec2(1280, 1100)
+    move, stop, position = make_blind(user.project, user.id("Beta"), actuator=True)
+    up_down, step, _value = make_blind(user.project, user.id("Alpha"))
+    user.frames(3)
+    user.start()
+    user.pick("##light_type", "##light_typeFT-7")
+    user.type("##light_name", "Window")
+    for number in (move, stop, up_down, step):
+        user.choose(number)
+    assert user.buttons[0]
+    user.choose(position)
+    # Nothing tells whether it is the height or the slats.
+    assert user.buttons[0] is False
+    target = "TargetPositionBlindsPercentage"
+    user.pick("##light_role++++", f"##light_role{target}")
+    roles, points = S.LIGHT_FROM_OBJECTS_ROLES, S.LIGHT_FROM_OBJECTS_POINTS_OF_MANY
+    assert f"{points['not_in_function']} ({roles[target]})" in user.texts
+    # Its address is named and placed as the others, that for up/down has the blind's name.
+    assert f"##light_group{target}" in user.combos
+    assert "##light_groupMoveUpDown" not in user.combos
+    user.create()
+    assert user.made() == [
+        (
+            "Window",
+            [
+                ("1/1/0", "Window", "MoveUpDown"),
+                (
+                    "1/1/3",
+                    S.LIGHT_FROM_OBJECTS_NAMES["StopStepUpDown"].format(name="Window"),
+                    "StopStepUpDown",
+                ),
+            ],
+        )
+    ]
+    (link,) = user.project.get_links_for_com_object(position)
+    made = user.project.get_group_address(link.group_address_id)
+    assert made is not None
+    assert made.name == S.LIGHT_FROM_OBJECTS_NAMES[target].format(name="Window")
+
+
+def test_a_socket_has_the_fields_of_a_switched_light(user: _User) -> None:
+    user.start()
+    user.pick("##light_type", "##light_typeFT-10")
+    assert "##light_state_name" in user.drawn
+    user.choose(_object(user, "Beta", 0))
+    user.choose(_object(user, "Beta", 1))
+    user.create()
+    name = M.SPACES_FN_TYPE_SOCKET
+    state = S.LIGHT_FROM_OBJECTS_STATE_OF.format(name=name)
+    assert user.made() == [
+        (name, [("1/1/0", name, SWITCHING), ("1/1/3", state, STATE)])
+    ]

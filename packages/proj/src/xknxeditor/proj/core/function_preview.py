@@ -6,9 +6,13 @@ datapoint type and its channel, by the rules of :mod:`.function_detect`. Where t
 one role, the object gets none and the caller has to say it. The group address of a role is the
 one its objects are linked with already, else a new one.
 
-The switchable light (``FT-1``) and the dimmable one (``FT-6``) so far. Another type needs its
-roles in ``_COMMANDS``, ``_STATES``, ``_ADDRESS_TYPES`` and ``_NEW_NAMES``, and the rules for them
-in a function of its own that ``_role`` calls.
+The switchable light (``FT-1``), the dimmable one (``FT-6``), the socket (``FT-10``) and the blind
+(``FT-7``, without its alarms) so far. Another type needs its roles in ``_COMMANDS``, ``_NEEDED``,
+``_KINDS``, ``_STATES``, ``_ADDRESS_TYPES`` and ``_NEW_NAMES``, and the rules for them in a function of its own
+that ``_role`` calls.
+
+The function type of a blind has no role for the position to move to. The objects for it get a
+group address and their links as well, which is not in the function then (``NOT_IN_FUNCTION``).
 
 Not checked: KNX Secure, and whether a device is being programmed.
 """
@@ -21,18 +25,23 @@ from typing import Literal
 
 from xknxeditor.proj.core.function_detect import (
     CENTRAL_MIN_CHANNELS,
+    FT_BLIND,
     FT_DIM,
+    FT_SOCKET,
     FT_SWITCH,
     LinkedObject,
     actuator_roles,
     first_command,
     is_commanded,
     is_dimming,
+    is_move,
+    is_step,
     is_switch,
     is_switch_state,
     is_value,
     main_roles,
     of_blind,
+    of_blind_push_button,
     of_push_button,
     parse_dpt,
     push_button_use,
@@ -49,14 +58,63 @@ _DIMMING = "DimmingControl"
 _VALUE = "DimmingValue"
 _STATE = "InfoOnOff"
 _VALUE_STATE = "InfoDimmingValue"
+_MOVE = "MoveUpDown"
+_STEP = "StopStepUpDown"
+_HEIGHT_STATE = "CurrentAbsolutePositionBlindsPercentage"
+_SLAT_STATE = "CurrentAbsolutePositionSlatPercentage"
+# No roles of KNX: those of the group addresses that set a position.
+_HEIGHT = "TargetPositionBlindsPercentage"
+_SLAT = "TargetPositionSlatPercentage"
+NOT_IN_FUNCTION = (_HEIGHT, _SLAT)
+# The function types that are only switched.
+_SWITCHED = (FT_SWITCH, FT_SOCKET)
 # The function types that can be previewed (PREVIEWED_TYPES), with the roles of their commands.
 _COMMANDS = {
     FT_SWITCH: (_COMMAND,),
     FT_DIM: (_COMMAND, _DIMMING, _VALUE),
+    FT_BLIND: (_MOVE, _STEP, _HEIGHT, _SLAT),
+    FT_SOCKET: (_COMMAND,),
 }
 PREVIEWED_TYPES = tuple(_COMMANDS)
+# What a function is called in the messages.
+_KINDS = {
+    FT_SWITCH: "switchable light",
+    FT_DIM: "dimmable light",
+    FT_BLIND: "blind",
+    FT_SOCKET: "socket",
+}
+# For each function type the commands of which one has to be there, or that is told only: the
+# roles, the code and the message of the point, and whether it is blocking.
+_ONLY_SWITCHED = (
+    ((_COMMAND,), "no_switching", "None of the objects is for the command", True),
+)
+_NEEDED = {
+    FT_SWITCH: _ONLY_SWITCHED,
+    FT_SOCKET: _ONLY_SWITCHED,
+    FT_DIM: (
+        ((_COMMAND,), "no_switching", "None of the objects is for switching", False),
+        (
+            (_DIMMING, _VALUE),
+            "no_dimming",
+            "None of the objects is for dimming or the brightness; a light that is only "
+            "switched is of the type FT-1",
+            True,
+        ),
+    ),
+    FT_BLIND: (
+        ((_MOVE,), "no_moving", "None of the objects is for moving up and down", True),
+        ((_STEP,), "no_stop", "None of the objects is for stopping the blind", False),
+    ),
+}
 # The roles that tell a state, with that of the command that sets it.
-_STATES = {_STATE: _COMMAND, _VALUE_STATE: _VALUE}
+_STATES = {
+    _STATE: _COMMAND,
+    _VALUE_STATE: _VALUE,
+    _HEIGHT_STATE: _HEIGHT,
+    _SLAT_STATE: _SLAT,
+}
+# The states that are told to be missing also without that command.
+_ALWAYS_TOLD = (_VALUE_STATE, _HEIGHT_STATE)
 _ONE_BIT = "1 Bit"
 # The size of an object by the main datapoint type of a role.
 _SIZES = {1: _ONE_BIT, 3: "4 Bit", 5: "1 Byte"}
@@ -68,6 +126,12 @@ _ADDRESS_TYPES = {
     _VALUE: frozenset({(5, None), (5, 1)}),
     _STATE: frozenset({(1, None), (1, 1), (1, 11)}),
     _VALUE_STATE: frozenset({(5, None), (5, 1)}),
+    _MOVE: frozenset({(1, None), (1, 8)}),
+    _STEP: frozenset({(1, None), (1, 7)}),
+    _HEIGHT: frozenset({(5, None), (5, 1)}),
+    _SLAT: frozenset({(5, None), (5, 1)}),
+    _HEIGHT_STATE: frozenset({(5, None), (5, 1)}),
+    _SLAT_STATE: frozenset({(5, None), (5, 1)}),
 }
 # The name of a new group address without one of its own, after that of the function.
 _NEW_NAMES = {
@@ -76,7 +140,27 @@ _NEW_NAMES = {
     _VALUE: " Brightness",
     _STATE: " Status",
     _VALUE_STATE: " Brightness Status",
+    _MOVE: "",
+    _STEP: " Stop",
+    _HEIGHT: " Target Position",
+    _SLAT: " Target Slat Position",
+    _HEIGHT_STATE: " Position Status",
+    _SLAT_STATE: " Slat Position Status",
 }
+
+
+def preview_points(function_type: str) -> tuple[tuple[str, str], ...]:
+    """The roles a previewed function can have and their datapoint types, in their order, the
+    commands first. The first one gets the name of the function."""
+    points = tuple(
+        (role, dpt)
+        for role, dpt in FUNCTION_POINTS.get(function_type, ())
+        if role in _NEW_NAMES
+    )
+    if function_type != FT_BLIND:
+        return points
+    positions = tuple((role, "DPST-5-1") for role in NOT_IN_FUNCTION)
+    return (*points[:2], *positions, *points[2:])
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,8 +173,8 @@ class ChosenObject:
 
 @dataclass(frozen=True, slots=True)
 class FunctionRequest:
-    """What the function is to be made of. Its name is also that of a new group address for
-    switching."""
+    """What the function is to be made of. Its name is also that of a new group address for its
+    first command (switching, or up and down)."""
 
     function_type: str
     name: str
@@ -121,8 +205,7 @@ class FunctionRequest:
     @property
     def new_names(self) -> list[str]:
         """The names its new group addresses can get."""
-        points = FUNCTION_POINTS.get(self.function_type, ())
-        return [self.name_of(r) for r, _dpt in points if r in _NEW_NAMES]
+        return [self.name_of(r) for r, _dpt in preview_points(self.function_type)]
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +243,8 @@ class PlannedAddress:
     sets_datapoint_type: bool = False
     # Those that fit, by id, when there are several.
     candidates: tuple[int, ...] = ()
+    # Whether it is in the function: its type may have no role for it.
+    in_function: bool = True
     # The address as the project prints it.
     text: str = field(default="", compare=False)
 
@@ -257,7 +342,7 @@ def _typed(function_type: str, obj: LinkedObject, size: str) -> LinkedObject:
                 not size
                 or (
                     (size == _ONE_BIT) == (linked[0] == 1)
-                    if function_type == FT_SWITCH
+                    if function_type in _SWITCHED
                     else _MAINS.get(size) == linked[0]
                 )
             )
@@ -277,7 +362,7 @@ def _role_type(role: str) -> str:
     return next(
         dpt
         for function_type in _COMMANDS
-        for name, dpt in FUNCTION_POINTS[function_type]
+        for name, dpt in preview_points(function_type)
         if name == role
     )
 
@@ -294,7 +379,7 @@ def fits_function(function_type: str, datapoint_type: str | None, size: str) -> 
     for a function of ``function_type``."""
     return any(
         fits_role(role, datapoint_type, size)
-        for role, _dpt in FUNCTION_POINTS[function_type]
+        for role, _dpt in preview_points(function_type)
     )
 
 
@@ -304,6 +389,11 @@ def is_command_of(function_type: str, obj: LinkedObject) -> bool:
     if not _is_exact(obj.datapoint_type):
         commands = _COMMANDS.get(function_type, ())
         return any(fits_role(role, obj.datapoint_type, "") for role in commands)
+    if function_type == FT_BLIND:
+        # What moves or stops a blind also has other types of one bit, such as start/stop.
+        return not is_switch_state(obj) and fits_function(
+            function_type, obj.datapoint_type, ""
+        )
     return is_switch(obj) or (
         function_type == FT_DIM and (is_dimming(obj) or is_value(obj))
     )
@@ -325,6 +415,8 @@ def _role(
         if parse_dpt(obj.datapoint_type)
         else "it has no datapoint type"
     )
+    if function_type == FT_BLIND:
+        return _blind_role(number, objects, sizes, typed)
     if is_switch_state(obj):
         if obj.sends and obj.write:
             return (
@@ -531,6 +623,93 @@ def _dimmable_role(
     return unclear("which with its flags fits a command and a state")
 
 
+def _blind_role(
+    number: int,
+    objects: Mapping[int, LinkedObject],
+    sizes: Mapping[int, str],
+    typed: str,
+) -> tuple[str | None, Why, str]:
+    """:func:`_role` for a blind. Its up/down and stop commands have datapoint types of their own,
+    but nothing tells the height from the slats."""
+
+    def unclear(why: str) -> tuple[None, Why, str]:
+        return None, "unclear_role", f"{typed}, {why}"
+
+    obj = objects[number]
+    if is_value(obj):
+        return unclear("a position, which may be that of the height or of the slats")
+    if not (is_move(obj) or is_step(obj)):
+        return unclear(
+            "not that of up/down (1.008), stopping (1.007) or a position (5.001)"
+        )
+    role = _MOVE if is_move(obj) else _STEP
+    in_channel = obj.channel_id is not None
+    channel = {
+        i: other
+        for i, other in objects.items()
+        if other.device_id == obj.device_id
+        and obj.channel_id in (None, other.channel_id)
+    }
+    members = list(channel.values())
+    for i, other in channel.items():
+        # Those that go the same way and come before it, in no channel all.
+        if (
+            i == number
+            or other.sends != obj.sends
+            or (in_channel and other.order > obj.order)
+        ):
+            continue
+        if is_move(other) if role == _MOVE else is_step(other):
+            return unclear("but there is another one of the kind")
+        if not _is_exact(other.datapoint_type) and fits_role(
+            role, other.datapoint_type, sizes.get(i, "")
+        ):
+            return unclear("but there is one of its size without an exact type")
+    first = first_command(members)
+    if obj.sends:
+        # A push button may receive as well, to know what to send next: what comes first tells.
+        if (
+            in_channel
+            and first is not None
+            and first.sends
+            and any(o.sends and not o.write and is_step(o) for o in members)
+        ):
+            return role, "sends_command", f"{typed} and it sends, as a push button does"
+        if is_commanded(members):
+            return unclear("and it sends, but there is something that is commanded")
+        # Up/down may also tell the direction of an actuator, whose commands may have other types.
+        if (
+            role == _MOVE
+            and not of_blind_push_button(members)
+            and (
+                obj.read
+                or obj.write
+                or any(
+                    other.only_receives and (not in_channel or other.order < obj.order)
+                    for other in members
+                )
+            )
+        ):
+            return unclear("and it sends, which fits a command and a direction")
+        return role, "sends_command", f"{typed} and it sends, as a push button does"
+    # A push button may listen too, to know what to send next. A state that comes first, which can
+    # be read, or the direction after the commands do not make it one.
+    if in_channel and (
+        any(
+            other.sends
+            and (is_step(other) or (is_move(other) and other.order < obj.order))
+            for other in members
+        )
+        or (first is not None and first.sends and (first.write or not first.read))
+    ):
+        return unclear("but it listens on a channel that sends commands")
+    return (
+        role,
+        "actuator_command",
+        f"{typed} and it only listens, as an actuator does",
+    )
+
+
 def _free_addresses(
     groups: Mapping[str, int], free: Mapping[int, Mapping[int, int]]
 ) -> dict[str, int]:
@@ -575,6 +754,8 @@ class _Preview:
         self.sizes = sizes
         self.function_type = request.function_type
         self.commands = _COMMANDS[request.function_type]
+        self.kind = _KINDS[request.function_type]
+        self.noun = self.kind.rpartition(" ")[2]
         self.use = dict(request.addresses)
         self.points: list[PreviewPoint] = []
         self.roles: dict[int, str | None] = {}
@@ -637,8 +818,8 @@ class _Preview:
             if number in wrong:
                 needed = (
                     "one bit"
-                    if self.function_type == FT_SWITCH
-                    else "what a dimmable light needs"
+                    if self.function_type in _SWITCHED
+                    else f"what a {self.kind} needs"
                     if wanted.role is None
                     else f"{_type_text(_role_type(wanted.role))} as {wanted.role} needs"
                 )
@@ -670,8 +851,8 @@ class _Preview:
             self.point(
                 "wrong_type",
                 (
-                    "A switchable light has objects of one bit only, not "
-                    if self.function_type == FT_SWITCH
+                    f"A {self.kind} has objects of one bit only, not "
+                    if self.function_type in _SWITCHED
                     else "The datapoint type of the object does not fit what it is for: "
                 )
                 + ", ".join(dict.fromkeys(wrong.values())),
@@ -689,10 +870,10 @@ class _Preview:
             self.point(
                 "unclear_role",
                 "Flags and datapoint type do not tell whether the object is for the command or "
-                "the state (see its reason); pass its role if it belongs to the light"
-                if self.function_type == FT_SWITCH
+                f"the state (see its reason); pass its role if it belongs to the {self.noun}"
+                if self.function_type in _SWITCHED
                 else "Flags and datapoint type do not tell what the object is for (see its "
-                "reason); pass its role if it belongs to the light",
+                f"reason); pass its role if it belongs to the {self.noun}",
                 blocking=True,
                 objects=unclear,
             )
@@ -782,7 +963,14 @@ class _Preview:
                 roles=[role],
             )
             return PlannedAddress(
-                role, "open", None, None, "", dpt, candidates=candidates
+                role,
+                "open",
+                None,
+                None,
+                "",
+                dpt,
+                candidates=candidates,
+                in_function=role not in NOT_IN_FUNCTION,
             )
         if fitting:
             known = self.known[fitting[0]]
@@ -802,6 +990,7 @@ class _Preview:
                 known.datapoint_type or dpt,
                 sets_datapoint_type=not known.datapoint_type,
                 candidates=candidates,
+                in_function=role not in NOT_IN_FUNCTION,
             )
         if same := taken_names.get(name):
             self.point(
@@ -809,7 +998,15 @@ class _Preview:
                 f"The project has a group address named {name!r} already",
                 addresses=same,
             )
-        return PlannedAddress(role, "new", None, None, name, dpt)
+        return PlannedAddress(
+            role,
+            "new",
+            None,
+            None,
+            name,
+            dpt,
+            in_function=role not in NOT_IN_FUNCTION,
+        )
 
     def placed(
         self,
@@ -922,8 +1119,8 @@ class _Preview:
                 "central_address",
                 self._central,
                 "A central group address, or one that "
-                f"{'switches' if self.function_type == FT_SWITCH else 'commands'} many: not "
-                "that of this light",
+                f"{'switches' if self.function_type in _SWITCHED else 'commands'} many: not "
+                f"that of this {self.noun}",
             ),
             (
                 "other_type",
@@ -939,7 +1136,7 @@ class _Preview:
             self.point(
                 "same_address",
                 "Command and state have the same group address"
-                if self.function_type == FT_SWITCH
+                if self.function_type in _SWITCHED
                 else "Two roles have the same group address",
                 blocking=True,
                 addresses=set(ids),
@@ -970,7 +1167,7 @@ class _Preview:
                     "different_types",
                     "The object has another datapoint type of one bit than its group address "
                     f"({_type_text(address.datapoint_type)})"
-                    if self.function_type == FT_SWITCH
+                    if self.function_type in _SWITCHED
                     else "The object has another datapoint type than its group address "
                     f"({_type_text(address.datapoint_type)})",
                     objects=other,
@@ -1008,7 +1205,7 @@ class _Preview:
                 "shared_state",
                 "Other objects are linked with this group address too. Check that it is that "
                 "of the state: what it switches, the state would switch"
-                if self.function_type == FT_SWITCH
+                if self.function_type in _SWITCHED
                 else "Other objects are linked with this group address too. Check that it is "
                 "that of the state: what it commands, the state would command",
                 objects=added,
@@ -1019,23 +1216,17 @@ class _Preview:
     def _missing(self, planned: Sequence[PlannedAddress]) -> None:
         """What no chosen object does."""
         there = [role for role in self.commands if self.of(role)]
-        only_switched = self.function_type == FT_SWITCH
-        if _COMMAND not in there:
+        only_switched = self.function_type in _SWITCHED
+        for roles, code, message, blocking in _NEEDED[self.function_type]:
+            if not set(roles).intersection(there):
+                self.point(code, message, blocking=blocking)
+        if outside := [a.role for a in planned if not a.in_function]:
             self.point(
-                "no_switching",
-                "None of the objects is for the command"
-                if only_switched
-                else "None of the objects is for switching",
-                blocking=only_switched,
+                "not_in_function",
+                f"KNX has no role for it in this type of function ({', '.join(outside)}): its "
+                "group address and links are made, but are not in the function",
+                roles=outside,
             )
-        if not only_switched and not {_DIMMING, _VALUE}.intersection(there):
-            self.point(
-                "no_dimming",
-                "None of the objects is for dimming or the brightness; a light that is only "
-                "switched is of the type FT-1",
-                blocking=True,
-            )
-
         if silent := [
             role
             for role in there
@@ -1061,16 +1252,13 @@ class _Preview:
                 roles=unsent,
             )
         states = [
-            role
-            for role, _dpt in FUNCTION_POINTS[self.function_type]
-            if role in _STATES
+            role for role, _dpt in preview_points(self.function_type) if role in _STATES
         ]
-        # That of the brightness goes with dimming too, that of switching only with switching.
         if missing := [
             role
             for role in states
             if not self.of(role)
-            and (only_switched or role == _VALUE_STATE or _STATES[role] in there)
+            and (only_switched or role in _ALWAYS_TOLD or _STATES[role] in there)
         ]:
             self.point(
                 "no_state",
@@ -1116,7 +1304,7 @@ def preview_function(
         raise ValueError("Choose at least one group object")
     if len({c.com_object_id for c in chosen}) < len(chosen):
         raise ValueError("A group object is chosen more than once")
-    points = FUNCTION_POINTS[function_type]
+    points = preview_points(function_type)
     known_roles = {role for role, _dpt in points}
     for wanted in chosen:
         if wanted.role is not None and wanted.role not in known_roles:

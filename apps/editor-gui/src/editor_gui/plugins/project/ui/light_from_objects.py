@@ -1,6 +1,6 @@
-""" "Light from Group Objects…" of a room: the user chooses the group objects of an actuator and
-its push buttons and sees the building function they would make: its group addresses, new or there
-already, the links, and what stands in the way. "Create" makes exactly what the dialog shows, as one
+""" "Function from Group Objects…" of a room, for a light, a socket or a blind. The user chooses the
+group objects of an actuator and its push buttons and sees the building function they would make,
+with its group addresses, new or there already, the links, and what stands in the way. "Create" makes exactly what the dialog shows, as one
 undo step. Where it is not clear what a group object is for, or which group address to take, the user
 chooses."""
 
@@ -52,8 +52,8 @@ from xknxeditor.proj.core.function_preview import (
     FunctionRequest,
     fits_function,
     fits_role,
+    preview_points,
 )
-from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
@@ -67,8 +67,6 @@ if TYPE_CHECKING:
     )
     from xknxeditor.proj.core.service import SpaceInfo
 
-# Its group address has the name of the light.
-_SWITCHING = "SwitchOnOff"
 _STATE = "InfoOnOff"
 
 # At 100 % scaling: the dialog's width, the heights of the list of group objects and of what is
@@ -116,7 +114,7 @@ def _has_many_roles(function_type: str) -> bool:
     """Whether a function has more than a command and its state. The names and groups of its new
     addresses are in the table that shows them then: with fields for each there would be no room
     for the rest."""
-    return len(FUNCTION_POINTS[function_type]) > 2
+    return len(preview_points(function_type)) > 2
 
 
 def _what_fits(
@@ -128,7 +126,7 @@ def _what_fits(
         frozenset(
             role
             for t in PREVIEWED_TYPES
-            for role, _dpt in FUNCTION_POINTS[t]
+            for role, _dpt in preview_points(t)
             if fits_role(role, datapoint_type, size)
         ),
     )
@@ -279,7 +277,7 @@ class LightFromObjects:
     @property
     def _roles(self) -> list[str]:
         """The roles of the chosen type, in its order."""
-        return [role for role, _dpt in FUNCTION_POINTS[self._function_type]]
+        return [role for role, _dpt in preview_points(self._function_type)]
 
     def _light_name(self) -> str:
         return self._name.strip() or default_function_name(self._function_type)
@@ -287,7 +285,7 @@ class LightFromObjects:
     def _default_name(self, role: str) -> str:
         """The name of a new group address the user gave none."""
         name = self._light_name()
-        if role == _SWITCHING:
+        if role == self._roles[0]:
             return name
         text = (
             S.LIGHT_FROM_OBJECTS_STATE_OF
@@ -322,9 +320,7 @@ class LightFromObjects:
                 if r in roles and i != self._range_id
             ),
             tuple(
-                (r, self._address_name(r))
-                for r in roles
-                if r not in (_SWITCHING, _STATE)
+                (r, self._address_name(r)) for r in roles if r not in (roles[0], _STATE)
             ),
         )
 
@@ -609,13 +605,14 @@ class LightFromObjects:
     @staticmethod
     def _role_width(function_type: str) -> float:
         """The width of the longest role name in a drop-down, 0 for the few of a light that is only
-        switched. Cut off, those of the brightness and its state would look the same."""
+        switched. Cut off, those of the brightness and its state, or of the height and the slats, would
+        look the same."""
         if not _has_many_roles(function_type):
             return 0.0
         names = S.LIGHT_FROM_OBJECTS_ROLES
         widest = max(
             imgui.calc_text_size(names[role]).x
-            for role, _dpt in FUNCTION_POINTS[function_type]
+            for role, _dpt in preview_points(function_type)
         )
         # The arrow of the drop-down is as wide as it is high.
         padding = 2 * imgui.get_style().frame_padding.x
@@ -740,8 +737,9 @@ class LightFromObjects:
             return
         imgui.separator_text(S.FILTER_TABLE_GROUP_ADDRESSES)
         flags = imgui.TableFlags_.row_bg | imgui.TableFlags_.borders_inner_h
-        editable = _has_many_roles(self._preview.request.function_type)
-        role_width = self._role_width(self._preview.request.function_type)
+        function_type = self._preview.request.function_type
+        editable = _has_many_roles(function_type)
+        role_width = self._role_width(function_type)
         if not begin_data_table(
             f"##light_addresses{int(editable)}",
             5 if editable else 4,
@@ -769,7 +767,10 @@ class LightFromObjects:
             imgui.text(S.LIGHT_FROM_OBJECTS_ROLES[address.role])
             imgui.table_next_column()
             named_here = (
-                editable and address.origin == "new" and address.role != _SWITCHING
+                editable
+                and address.origin == "new"
+                # That has the name of the function and the group chosen above.
+                and address.role != preview_points(function_type)[0][0]
             )
             if address.candidates:
                 self._render_candidates(address)

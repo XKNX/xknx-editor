@@ -6510,12 +6510,6 @@ msgstr[0] "{count} skupinový objekt byl vynechán, protože jeho příznak je u
 msgstr[1] "{count} skupinové objekty byly vynechány, protože jejich příznak je uzamčen."
 msgstr[2] "{count} skupinových objektů bylo vynecháno, protože jejich příznak je uzamčen."
 
-msgid "Light from Group Objects…"
-msgstr "Světlo ze skupinových objektů…"
-
-msgid "Light from Group Objects"
-msgstr "Světlo ze skupinových objektů"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Vyberte skupinové objekty akčního členu a tlačítek. Co se vytvoří, je zobrazeno níže."
 
@@ -6615,12 +6609,6 @@ msgstr "Nyní vysílá na jinou skupinovou adresu a z té by pak už jen přijí
 msgid "It stays linked with other group addresses too."
 msgstr "Zůstane propojen i s jinými skupinovými adresami."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Centrální skupinová adresa nebo adresa, která spíná mnoho spotřebičů: pro toto světlo se nepoužije."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Datový typ skupinové adresy nevyhovuje: adresa se pro toto světlo nepoužije."
-
 msgid "Switching and state have the same group address."
 msgstr "Spínání a stav mají stejnou skupinovou adresu."
 
@@ -6692,3 +6680,57 @@ msgstr "Není vybrán žádný skupinový objekt, který přijímá příkaz, na
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Není vybrán žádný skupinový objekt pro stmívání ani pro jas."
+
+msgid "Function from Group Objects…"
+msgstr "Funkce ze skupinových objektů…"
+
+msgid "Function from Group Objects"
+msgstr "Funkce ze skupinových objektů"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Centrální skupinová adresa nebo adresa, která ovládá mnoho zařízení: pro tuto funkci se nepoužije."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Datový typ skupinové adresy nevyhovuje: adresa se pro tuto funkci nepoužije."
+
+msgid "{name} Stop"
+msgstr "{name} zastavení"
+
+msgid "{name} Target Position"
+msgstr "{name} cílová poloha"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} cílová poloha lamel"
+
+msgid "{name} Position Status"
+msgstr "{name} stav polohy"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} stav polohy lamel"
+
+msgid "Up/Down"
+msgstr "Nahoru/dolů"
+
+msgid "Stop/Step"
+msgstr "Zastavení/krok"
+
+msgid "Target Position"
+msgstr "Cílová poloha"
+
+msgid "Target Slat Position"
+msgstr "Cílová poloha lamel"
+
+msgid "Current Position"
+msgstr "Aktuální poloha"
+
+msgid "Current Slat Position"
+msgstr "Aktuální poloha lamel"
+
+msgid "No group object for up and down is chosen."
+msgstr "Není vybrán žádný skupinový objekt pro pohyb nahoru a dolů."
+
+msgid "No group object for the stop is chosen."
+msgstr "Není vybrán žádný skupinový objekt pro zastavení."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX pro to v tomto typu funkce nemá žádnou roli: skupinová adresa a propojení se vytvoří, ale do funkce nepatří."

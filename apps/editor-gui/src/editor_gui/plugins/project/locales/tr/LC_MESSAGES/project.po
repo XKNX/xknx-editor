@@ -6428,12 +6428,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} grup nesnesi, bayrağı kilitli olduğu için atlandı."
 msgstr[1] "{count} grup nesnesi, bayrakları kilitli olduğu için atlandı."
 
-msgid "Light from Group Objects…"
-msgstr "Grup Nesnelerinden Işık…"
-
-msgid "Light from Group Objects"
-msgstr "Grup Nesnelerinden Işık"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Aktüatörün ve basmalı düğmelerin grup nesnelerini seçin. Oluşturulacaklar aşağıda gösterilir."
 
@@ -6533,12 +6527,6 @@ msgstr "Nesne şu anda başka bir grup adresine gönderiyor; bundan sonra o adre
 msgid "It stays linked with other group addresses too."
 msgstr "Nesne başka grup adreslerine de bağlı kalır."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Merkezi veya çok sayıda nesneyi anahtarlayan bir grup adresi: bu ışık için kullanılmaz."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Grup adresinin veri tipi uymuyor: bu ışık için kullanılmaz."
-
 msgid "Switching and state have the same group address."
 msgstr "Anahtarlama ve durum aynı grup adresine sahip."
 
@@ -6609,3 +6597,57 @@ msgstr "Komutu alan bir grup nesnesi seçilmedi, örneğin bir aktüatörünki."
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Dimmerleme veya parlaklık için grup nesnesi seçilmedi."
+
+msgid "Function from Group Objects…"
+msgstr "Grup Nesnelerinden Fonksiyon…"
+
+msgid "Function from Group Objects"
+msgstr "Grup Nesnelerinden Fonksiyon"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Merkezi veya çok sayıda nesneyi kontrol eden bir grup adresi: bu fonksiyon için kullanılmaz."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Grup adresinin veri tipi uymuyor: bu fonksiyon için kullanılmaz."
+
+msgid "{name} Stop"
+msgstr "{name} durdurma"
+
+msgid "{name} Target Position"
+msgstr "{name} hedef konum"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} lamel hedef konumu"
+
+msgid "{name} Position Status"
+msgstr "{name} konum durumu"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} lamel konumu durumu"
+
+msgid "Up/Down"
+msgstr "Yukarı/Aşağı"
+
+msgid "Stop/Step"
+msgstr "Durdurma/Adım"
+
+msgid "Target Position"
+msgstr "Hedef konum"
+
+msgid "Target Slat Position"
+msgstr "Lamel hedef konumu"
+
+msgid "Current Position"
+msgstr "Mevcut konum"
+
+msgid "Current Slat Position"
+msgstr "Mevcut lamel konumu"
+
+msgid "No group object for up and down is chosen."
+msgstr "Yukarı ve aşağı hareket için grup nesnesi seçilmedi."
+
+msgid "No group object for the stop is chosen."
+msgstr "Durdurma için grup nesnesi seçilmedi."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX bu fonksiyon tipinde bunun için bir rol öngörmüyor: grup adresi ve bağlantıları oluşturulur ancak fonksiyonun parçası olmaz."

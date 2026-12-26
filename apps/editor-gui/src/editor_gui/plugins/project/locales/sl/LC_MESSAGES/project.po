@@ -6619,12 +6619,6 @@ msgstr[1] "{count} komunikacijska objekta sta bila izpuščena, ker je njuna zas
 msgstr[2] "{count} komunikacijski objekti so bili izpuščeni, ker je njihova zastavica zaklenjena."
 msgstr[3] "{count} komunikacijskih objektov je bilo izpuščenih, ker je njihova zastavica zaklenjena."
 
-msgid "Light from Group Objects…"
-msgstr "Luč iz komunikacijskih objektov…"
-
-msgid "Light from Group Objects"
-msgstr "Luč iz komunikacijskih objektov"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Izberite komunikacijske objekte aktuatorja in tipk. Spodaj je prikazano, kaj bo ustvarjeno."
 
@@ -6724,12 +6718,6 @@ msgstr "Zdaj pošilja na drug skupinski naslov; tega bi potem samo še poslušal
 msgid "It stays linked with other group addresses too."
 msgstr "Ostane povezan tudi z drugimi skupinskimi naslovi."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Centralni skupinski naslov ali naslov, ki stika več porabnikov: za to luč se ne uporabi."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Podatkovni tip skupinskega naslova ni ustrezen: naslov se za to luč ne uporabi."
-
 msgid "Switching and state have the same group address."
 msgstr "Stikanje in stanje imata isti skupinski naslov."
 
@@ -6802,3 +6790,57 @@ msgstr "Izbran ni noben komunikacijski objekt, ki prejema ukaz, na primer objekt
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Izbran ni noben komunikacijski objekt za zatemnjevanje ali svetlost."
+
+msgid "Function from Group Objects…"
+msgstr "Funkcija iz komunikacijskih objektov…"
+
+msgid "Function from Group Objects"
+msgstr "Funkcija iz komunikacijskih objektov"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Centralni skupinski naslov ali naslov, ki krmili več porabnikov: za to funkcijo se ne uporabi."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Podatkovni tip skupinskega naslova ni ustrezen: naslov se za to funkcijo ne uporabi."
+
+msgid "{name} Stop"
+msgstr "{name} ustavitev"
+
+msgid "{name} Target Position"
+msgstr "{name} ciljni položaj"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} ciljni položaj lamel"
+
+msgid "{name} Position Status"
+msgstr "{name} stanje položaja"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} stanje položaja lamel"
+
+msgid "Up/Down"
+msgstr "Gor/dol"
+
+msgid "Stop/Step"
+msgstr "Ustavitev/korak"
+
+msgid "Target Position"
+msgstr "Ciljni položaj"
+
+msgid "Target Slat Position"
+msgstr "Ciljni položaj lamel"
+
+msgid "Current Position"
+msgstr "Trenutni položaj"
+
+msgid "Current Slat Position"
+msgstr "Trenutni položaj lamel"
+
+msgid "No group object for up and down is chosen."
+msgstr "Izbran ni noben komunikacijski objekt za premik gor in dol."
+
+msgid "No group object for the stop is chosen."
+msgstr "Izbran ni noben komunikacijski objekt za ustavitev."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX zanj v tej vrsti funkcije nima vloge: skupinski naslov in povezave se ustvarijo, vendar niso del funkcije."

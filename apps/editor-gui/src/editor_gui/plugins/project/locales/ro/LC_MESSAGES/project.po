@@ -6537,12 +6537,6 @@ msgstr[0] "{count} obiect de comunicare a fost omis, deoarece indicatorul său e
 msgstr[1] "{count} obiecte de comunicare au fost omise, deoarece indicatorul lor este blocat."
 msgstr[2] "{count} de obiecte de comunicare au fost omise, deoarece indicatorul lor este blocat."
 
-msgid "Light from Group Objects…"
-msgstr "Lumină din obiecte de comunicare…"
-
-msgid "Light from Group Objects"
-msgstr "Lumină din obiecte de comunicare"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Alegeți obiectele de comunicare ale actuatorului și ale butoanelor. Mai jos se afișează ce se va crea."
 
@@ -6642,12 +6636,6 @@ msgstr "Acum trimite pe altă adresă de grup; după aceea, de pe aceea doar ar 
 msgid "It stays linked with other group addresses too."
 msgstr "Rămâne legat și de alte adrese de grup."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Adresă de grup centrală sau care comută multe ieșiri: nu se folosește pentru această lumină."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Tipul de date al adresei de grup nu se potrivește: nu se folosește pentru această lumină."
-
 msgid "Switching and state have the same group address."
 msgstr "Comutarea și starea au aceeași adresă de grup."
 
@@ -6719,3 +6707,57 @@ msgstr "Nu s-a ales niciun obiect de comunicare care să primească comanda, de 
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Nu s-a ales niciun obiect de comunicare pentru variație sau pentru luminozitate."
+
+msgid "Function from Group Objects…"
+msgstr "Funcție din obiecte de comunicare…"
+
+msgid "Function from Group Objects"
+msgstr "Funcție din obiecte de comunicare"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Adresă de grup centrală sau care comandă multe ieșiri: nu se folosește pentru această funcție."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Tipul de date al adresei de grup nu se potrivește: nu se folosește pentru această funcție."
+
+msgid "{name} Stop"
+msgstr "{name} oprire"
+
+msgid "{name} Target Position"
+msgstr "{name} poziție țintă"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} poziție țintă lamele"
+
+msgid "{name} Position Status"
+msgstr "{name} stare poziție"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} stare poziție lamele"
+
+msgid "Up/Down"
+msgstr "Sus/jos"
+
+msgid "Stop/Step"
+msgstr "Oprire/pas"
+
+msgid "Target Position"
+msgstr "Poziție țintă"
+
+msgid "Target Slat Position"
+msgstr "Poziție țintă lamele"
+
+msgid "Current Position"
+msgstr "Poziție curentă"
+
+msgid "Current Slat Position"
+msgstr "Poziție curentă lamele"
+
+msgid "No group object for up and down is chosen."
+msgstr "Nu s-a ales niciun obiect de comunicare pentru sus și jos."
+
+msgid "No group object for the stop is chosen."
+msgstr "Nu s-a ales niciun obiect de comunicare pentru oprire."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX nu are un rol pentru acesta în acest tip de funcție: adresa de grup și legăturile se creează, dar nu fac parte din funcție."

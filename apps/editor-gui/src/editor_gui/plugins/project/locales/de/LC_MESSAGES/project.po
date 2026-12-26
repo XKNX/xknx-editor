@@ -6559,12 +6559,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} Kommunikationsobjekt wurde ausgelassen, da sein Flag gesperrt ist."
 msgstr[1] "{count} Kommunikationsobjekte wurden ausgelassen, da ihr Flag gesperrt ist."
 
-msgid "Light from Group Objects…"
-msgstr "Licht aus Kommunikationsobjekten…"
-
-msgid "Light from Group Objects"
-msgstr "Licht aus Kommunikationsobjekten"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Wählen Sie die Kommunikationsobjekte des Aktors und der Taster. Was angelegt wird, steht darunter."
 
@@ -6664,12 +6658,6 @@ msgstr "Es sendet jetzt auf einer anderen Gruppenadresse und würde diese dann n
 msgid "It stays linked with other group addresses too."
 msgstr "Es bleibt auch mit anderen Gruppenadressen verknüpft."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Eine zentrale Gruppenadresse oder eine, die viele schaltet: für dieses Licht nicht verwendet."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Der Datentyp der Gruppenadresse passt nicht: für dieses Licht nicht verwendet."
-
 msgid "Switching and state have the same group address."
 msgstr "Schalten und Status haben dieselbe Gruppenadresse."
 
@@ -6740,3 +6728,57 @@ msgstr "Kein Kommunikationsobjekt gewählt, das den Befehl empfängt, etwa das e
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Kein Kommunikationsobjekt zum Dimmen oder für die Helligkeit gewählt."
+
+msgid "Function from Group Objects…"
+msgstr "Funktion aus Kommunikationsobjekten…"
+
+msgid "Function from Group Objects"
+msgstr "Funktion aus Kommunikationsobjekten"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Eine zentrale Gruppenadresse oder eine, die viele steuert: für diese Funktion nicht verwendet."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Der Datentyp der Gruppenadresse passt nicht: für diese Funktion nicht verwendet."
+
+msgid "{name} Stop"
+msgstr "{name} Stopp"
+
+msgid "{name} Target Position"
+msgstr "{name} Zielposition"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} Zielposition Lamelle"
+
+msgid "{name} Position Status"
+msgstr "{name} Positionsstatus"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} Positionsstatus Lamelle"
+
+msgid "Up/Down"
+msgstr "Auf/Ab"
+
+msgid "Stop/Step"
+msgstr "Stopp/Schritt"
+
+msgid "Target Position"
+msgstr "Zielposition"
+
+msgid "Target Slat Position"
+msgstr "Zielposition Lamelle"
+
+msgid "Current Position"
+msgstr "Aktuelle Position"
+
+msgid "Current Slat Position"
+msgstr "Aktuelle Position Lamelle"
+
+msgid "No group object for up and down is chosen."
+msgstr "Kein Kommunikationsobjekt für Auf und Ab gewählt."
+
+msgid "No group object for the stop is chosen."
+msgstr "Kein Kommunikationsobjekt für den Stopp gewählt."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX hat dafür in dieser Art von Funktion keine Rolle: Gruppenadresse und Verknüpfungen werden angelegt, gehören aber nicht zur Funktion."

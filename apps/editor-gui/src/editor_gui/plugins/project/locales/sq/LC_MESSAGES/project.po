@@ -6431,12 +6431,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} objekt grupi u la jashtë, sepse flamuri i tij është i kyçur."
 msgstr[1] "{count} objekte grupi u lanë jashtë, sepse flamuri i tyre është i kyçur."
 
-msgid "Light from Group Objects…"
-msgstr "Dritë nga objektet e grupit…"
-
-msgid "Light from Group Objects"
-msgstr "Dritë nga objektet e grupit"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Zgjidhni objektet e grupit të aktuatorit dhe të butonave shtypës. Më poshtë shfaqet çfarë do të krijohet."
 
@@ -6536,12 +6530,6 @@ msgstr "Tani dërgon në një adresë tjetër grupi; atë më pas vetëm do ta d
 msgid "It stays linked with other group addresses too."
 msgstr "Mbetet i lidhur edhe me adresa të tjera grupi."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Adresë grupi qendrore ose që ndez/fik shumë pajisje: nuk përdoret për këtë dritë."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Lloji i të dhënave i adresës së grupit nuk përshtatet: adresa nuk përdoret për këtë dritë."
-
 msgid "Switching and state have the same group address."
 msgstr "Ndezja/fikja dhe gjendja kanë të njëjtën adresë grupi."
 
@@ -6612,3 +6600,57 @@ msgstr "Nuk është zgjedhur asnjë objekt grupi që merr komandën, p.sh. ai i 
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Nuk është zgjedhur asnjë objekt grupi për zbehjen ose ndriçimin."
+
+msgid "Function from Group Objects…"
+msgstr "Funksion nga objektet e grupit…"
+
+msgid "Function from Group Objects"
+msgstr "Funksion nga objektet e grupit"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Adresë grupi qendrore ose që komandon shumë pajisje: nuk përdoret për këtë funksion."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Lloji i të dhënave i adresës së grupit nuk përshtatet: adresa nuk përdoret për këtë funksion."
+
+msgid "{name} Stop"
+msgstr "{name} ndalimi"
+
+msgid "{name} Target Position"
+msgstr "{name} pozicioni i synuar"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} pozicioni i synuar i lamelave"
+
+msgid "{name} Position Status"
+msgstr "{name} gjendja e pozicionit"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} gjendja e pozicionit të lamelave"
+
+msgid "Up/Down"
+msgstr "Lart/poshtë"
+
+msgid "Stop/Step"
+msgstr "Ndalim/hap"
+
+msgid "Target Position"
+msgstr "Pozicioni i synuar"
+
+msgid "Target Slat Position"
+msgstr "Pozicioni i synuar i lamelave"
+
+msgid "Current Position"
+msgstr "Pozicioni aktual"
+
+msgid "Current Slat Position"
+msgstr "Pozicioni aktual i lamelave"
+
+msgid "No group object for up and down is chosen."
+msgstr "Nuk është zgjedhur asnjë objekt grupi për lëvizjen lart e poshtë."
+
+msgid "No group object for the stop is chosen."
+msgstr "Nuk është zgjedhur asnjë objekt grupi për ndalimin."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX nuk ka rol për të në këtë lloj funksioni: adresa e grupit dhe lidhjet krijohen, por nuk bëjnë pjesë në funksion."

@@ -6342,12 +6342,6 @@ msgid "{count} group object was left out, as its flag is locked."
 msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "フラグがロックされているため、{count}件のグループ・オブジェクトを除外しました。"
 
-msgid "Light from Group Objects…"
-msgstr "グループ・オブジェクトからライトを作成…"
-
-msgid "Light from Group Objects"
-msgstr "グループ・オブジェクトからライトを作成"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "アクチュエーターと押しボタンのグループ・オブジェクトを選択してください。作成される内容は下に表示されます。"
 
@@ -6447,12 +6441,6 @@ msgstr "現在は別のグループ・アドレスに送信しています。作
 msgid "It stays linked with other group addresses too."
 msgstr "他のグループ・アドレスとのリンクも維持されます。"
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "セントラル、または多数の機器を切り替えるグループ・アドレスのため、このライトには使用しません。"
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "グループ・アドレスのデータ・タイプが合わないため、このライトには使用しません。"
-
 msgid "Switching and state have the same group address."
 msgstr "スイッチングと状態のグループ・アドレスが同じです。"
 
@@ -6522,3 +6510,57 @@ msgstr "コマンドを受信するグループ・オブジェクト（アクチ
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "調光用または明るさ用のグループ・オブジェクトが選択されていません。"
+
+msgid "Function from Group Objects…"
+msgstr "グループ・オブジェクトから機能を作成…"
+
+msgid "Function from Group Objects"
+msgstr "グループ・オブジェクトから機能を作成"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "セントラル、または多数の機器を制御するグループ・アドレスのため、この機能には使用しません。"
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "グループ・アドレスのデータ・タイプが合わないため、この機能には使用しません。"
+
+msgid "{name} Stop"
+msgstr "{name} 停止"
+
+msgid "{name} Target Position"
+msgstr "{name} 目標位置"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} スラット目標位置"
+
+msgid "{name} Position Status"
+msgstr "{name} 位置の状態"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} スラット位置の状態"
+
+msgid "Up/Down"
+msgstr "上/下"
+
+msgid "Stop/Step"
+msgstr "停止/ステップ"
+
+msgid "Target Position"
+msgstr "目標位置"
+
+msgid "Target Slat Position"
+msgstr "スラット目標位置"
+
+msgid "Current Position"
+msgstr "現在位置"
+
+msgid "Current Slat Position"
+msgstr "スラット現在位置"
+
+msgid "No group object for up and down is chosen."
+msgstr "上下動作用のグループ・オブジェクトが選択されていません。"
+
+msgid "No group object for the stop is chosen."
+msgstr "停止用のグループ・オブジェクトが選択されていません。"
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNXのこの種類の機能には、この用途の役割がありません。グループ・アドレスとリンクは作成されますが、機能には含まれません。"

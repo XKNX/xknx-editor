@@ -13,6 +13,9 @@ from editor_gui.plugins.project.tests._light import (
     BRIGHTNESS,
     DIM_STEPS,
     DIM_SWITCHING,
+    STOP,
+    UP_DOWN,
+    make_blind,
     make_dimming,
 )
 from editor_gui.plugins.project.tests.test_device_config_copy_paste import _com_object
@@ -601,3 +604,77 @@ async def test_what_is_refused_for_a_role(tmp_path: Path) -> None:
             "no role",
             **{**args, "function_type": "FT-1", "addresses": [{**dims, "name": "A"}]},
         )
+
+
+async def test_a_blind(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _Dimmable(client, project)
+        await house.build(tmp_path)
+        make_blind(project, house.actuator, actuator=True)
+        make_blind(project, house.button)
+        moving = [
+            house.part(node_id, suffix)
+            for node_id in (house.actuator, house.button)
+            for suffix in (UP_DOWN, STOP)
+        ]
+        position = house.part(house.actuator, BRIGHTNESS)
+        result = await house.preview(*moving, position, function_type="FT-7")
+        assert result["can_apply"] is False
+        assert [o["role"] for o in result["objects"]] == [
+            *("MoveUpDown", "StopStepUpDown") * 2,
+            None,
+        ]
+        target = "TargetPositionBlindsPercentage"
+        result = await house.preview(
+            *moving,
+            {**position, "role": target},
+            function_type="FT-7",
+            addresses=[{"role": target, "name": "Go To", "group_range": "1/0"}],
+        )
+        *inside, outside = result["group_addresses"]
+        assert all("in_function" not in a for a in inside)
+        assert (outside["role"], outside["name"], outside["in_function"]) == (
+            target,
+            "Go To",
+            False,
+        )
+        (point,) = [p for p in result["points"] if p["code"] == "not_in_function"]
+        assert (point["roles"], point["blocking"]) == ([target], False)
+
+        made = await _data(client, _APPLY, preview_id=result["preview_id"])
+        assert [a["role"] for a in made["group_addresses"]] == [
+            "MoveUpDown",
+            "StopStepUpDown",
+        ]
+        (left_out,) = made["not_in_function"]
+        assert (left_out["role"], left_out["address"], left_out["name"]) == (
+            target,
+            outside["address"],
+            "Go To",
+        )
+        assert made["links_added"] == 5
+
+        args: dict[str, Any] = {
+            "name": "Blind",
+            "space_id": house.hall,
+            "group_range": "1/0",
+            "objects": moving,
+            "function_type": "FT-7",
+        }
+        await _error(client, "no role", **args, state_name="A")
+        await _error(
+            client, "pass name", **args, addresses=[{"role": "MoveUpDown", "name": "A"}]
+        )
+
+
+async def test_a_socket(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _Light(client, project)
+        await house.build(tmp_path)
+        result = await house.preview(house.command, house.state, function_type="FT-10")
+        made = await _data(client, _APPLY, preview_id=result["preview_id"])
+        assert "not_in_function" not in made
+        function = project.find_function(made["function_id"])
+        assert function is not None and function.function_type == "FT-10"

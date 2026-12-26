@@ -6428,12 +6428,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} gruppeobjekt ble utelatt fordi flagget er låst."
 msgstr[1] "{count} gruppeobjekter ble utelatt fordi flagget deres er låst."
 
-msgid "Light from Group Objects…"
-msgstr "Lys fra gruppeobjekter…"
-
-msgid "Light from Group Objects"
-msgstr "Lys fra gruppeobjekter"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Velg gruppeobjektene til aktuatoren og trykknappene. Det som opprettes, vises nedenfor."
 
@@ -6533,12 +6527,6 @@ msgstr "Det sender nå på en annen gruppeadresse og ville etterpå bare lytte p
 msgid "It stays linked with other group addresses too."
 msgstr "Det forblir også koblet til andre gruppeadresser."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "En sentral gruppeadresse, eller en som svitsjer mange: brukes ikke for dette lyset."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Datatypen til gruppeadressen passer ikke: brukes ikke for dette lyset."
-
 msgid "Switching and state have the same group address."
 msgstr "Svitsjing og tilstand har samme gruppeadresse."
 
@@ -6609,3 +6597,57 @@ msgstr "Det er ikke valgt noe gruppeobjekt som mottar kommandoen, f.eks. på en 
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Det er ikke valgt noe gruppeobjekt for dimming eller lysstyrke."
+
+msgid "Function from Group Objects…"
+msgstr "Funksjon fra gruppeobjekter…"
+
+msgid "Function from Group Objects"
+msgstr "Funksjon fra gruppeobjekter"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "En sentral gruppeadresse, eller en som styrer mange: brukes ikke for denne funksjonen."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Datatypen til gruppeadressen passer ikke: brukes ikke for denne funksjonen."
+
+msgid "{name} Stop"
+msgstr "{name} stopp"
+
+msgid "{name} Target Position"
+msgstr "{name} målposisjon"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} målposisjon lameller"
+
+msgid "{name} Position Status"
+msgstr "{name} posisjonstilstand"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} posisjonstilstand lameller"
+
+msgid "Up/Down"
+msgstr "Opp/ned"
+
+msgid "Stop/Step"
+msgstr "Stopp/trinn"
+
+msgid "Target Position"
+msgstr "Målposisjon"
+
+msgid "Target Slat Position"
+msgstr "Målposisjon lameller"
+
+msgid "Current Position"
+msgstr "Gjeldende posisjon"
+
+msgid "Current Slat Position"
+msgstr "Gjeldende posisjon lameller"
+
+msgid "No group object for up and down is chosen."
+msgstr "Det er ikke valgt noe gruppeobjekt for opp og ned."
+
+msgid "No group object for the stop is chosen."
+msgstr "Det er ikke valgt noe gruppeobjekt for stopp."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX har ingen rolle for det i denne typen funksjon: gruppeadressen og koblingene opprettes, men er ikke en del av funksjonen."

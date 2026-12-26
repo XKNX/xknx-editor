@@ -245,8 +245,8 @@ class SpacesPanel:
         pasted without its links ("": with them). In another ``get_session`` nothing of the
         project before stays selected. ``get_loaded_key_ids`` gives the devices (ids) that hold a
         KNX Secure key of the project, which the question before deleting one mentions.
-        ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Light from Group
-        Objects…". ``take_requested`` gives, once, the
+        ``suggestions`` is the dialog of "Suggest Functions…", ``light`` that of "Function from
+        Group Objects…". ``take_requested`` gives, once, the
         building part ("space") or function another view asked to show here (kind, id)."""
         self._take_requested = take_requested
         # What was asked for, until it is drawn: scrolled to, with the building parts it is in

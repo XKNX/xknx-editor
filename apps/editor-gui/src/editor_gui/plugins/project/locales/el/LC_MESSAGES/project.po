@@ -6431,12 +6431,6 @@ msgid_plural "{count} group objects were left out, as their flag is locked."
 msgstr[0] "{count} αντικείμενο επικοινωνίας παραλείφθηκε, επειδή το flag του είναι κλειδωμένο."
 msgstr[1] "{count} αντικείμενα επικοινωνίας παραλείφθηκαν, επειδή το flag τους είναι κλειδωμένο."
 
-msgid "Light from Group Objects…"
-msgstr "Φως από Αντικείμενα Επικοινωνίας…"
-
-msgid "Light from Group Objects"
-msgstr "Φως από Αντικείμενα Επικοινωνίας"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Επιλέξτε τα αντικείμενα επικοινωνίας του ενεργοποιητή και των μπουτόν. Παρακάτω εμφανίζεται τι θα δημιουργηθεί."
 
@@ -6536,12 +6530,6 @@ msgstr "Τώρα στέλνει σε άλλη διεύθυνση ομάδας· 
 msgid "It stays linked with other group addresses too."
 msgstr "Παραμένει συνδεδεμένο και με άλλες διευθύνσεις ομάδων."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Κεντρική διεύθυνση ομάδας ή διεύθυνση που ελέγχει πολλές εξόδους: δεν χρησιμοποιείται για αυτό το φως."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Ο τύπος δεδομένων της διεύθυνσης ομάδας δεν ταιριάζει: δεν χρησιμοποιείται για αυτό το φως."
-
 msgid "Switching and state have the same group address."
 msgstr "Η μεταγωγή και η κατάσταση έχουν την ίδια διεύθυνση ομάδας."
 
@@ -6612,3 +6600,57 @@ msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινω
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας για τη ρύθμιση έντασης ή τη φωτεινότητα."
+
+msgid "Function from Group Objects…"
+msgstr "Λειτουργία από Αντικείμενα Επικοινωνίας…"
+
+msgid "Function from Group Objects"
+msgstr "Λειτουργία από Αντικείμενα Επικοινωνίας"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Κεντρική διεύθυνση ομάδας ή διεύθυνση που ελέγχει πολλές εξόδους: δεν χρησιμοποιείται για αυτή τη λειτουργία."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Ο τύπος δεδομένων της διεύθυνσης ομάδας δεν ταιριάζει: δεν χρησιμοποιείται για αυτή τη λειτουργία."
+
+msgid "{name} Stop"
+msgstr "{name} διακοπή"
+
+msgid "{name} Target Position"
+msgstr "{name} θέση-στόχος"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} θέση-στόχος λαμελών"
+
+msgid "{name} Position Status"
+msgstr "{name} κατάσταση θέσης"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} κατάσταση θέσης λαμελών"
+
+msgid "Up/Down"
+msgstr "Πάνω/Κάτω"
+
+msgid "Stop/Step"
+msgstr "Διακοπή/Βήμα"
+
+msgid "Target Position"
+msgstr "Θέση-στόχος"
+
+msgid "Target Slat Position"
+msgstr "Θέση-στόχος λαμελών"
+
+msgid "Current Position"
+msgstr "Τρέχουσα θέση"
+
+msgid "Current Slat Position"
+msgstr "Τρέχουσα θέση λαμελών"
+
+msgid "No group object for up and down is chosen."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας για την κίνηση πάνω και κάτω."
+
+msgid "No group object for the stop is chosen."
+msgstr "Δεν έχει επιλεγεί αντικείμενο επικοινωνίας για τη διακοπή."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "Το KNX δεν έχει ρόλο για αυτό σε αυτόν τον τύπο λειτουργίας: η διεύθυνση ομάδας και οι συνδέσεις δημιουργούνται, αλλά δεν ανήκουν στη λειτουργία."

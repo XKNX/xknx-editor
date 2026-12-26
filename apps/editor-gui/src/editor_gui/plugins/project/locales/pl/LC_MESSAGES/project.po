@@ -6510,12 +6510,6 @@ msgstr[0] "Pominięto {count} obiekt grupy, ponieważ jego flaga jest zablokowan
 msgstr[1] "Pominięto {count} obiekty grupy, ponieważ ich flaga jest zablokowana."
 msgstr[2] "Pominięto {count} obiektów grupy, ponieważ ich flaga jest zablokowana."
 
-msgid "Light from Group Objects…"
-msgstr "Światło z obiektów grupy…"
-
-msgid "Light from Group Objects"
-msgstr "Światło z obiektów grupy"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Wybierz obiekty grupy aktuatora i przycisków. Poniżej widać, co zostanie utworzone."
 
@@ -6615,12 +6609,6 @@ msgstr "Teraz nadaje na inny adres grupowy, a potem już tylko odbierałby z nie
 msgid "It stays linked with other group addresses too."
 msgstr "Pozostanie powiązany także z innymi adresami grupowymi."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Centralny adres grupowy lub adres, który przełącza wiele odbiorników: nie zostanie użyty dla tego światła."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "Typ danych adresu grupowego nie pasuje: adres nie zostanie użyty dla tego światła."
-
 msgid "Switching and state have the same group address."
 msgstr "Przełączanie i stan mają ten sam adres grupowy."
 
@@ -6692,3 +6680,57 @@ msgstr "Nie wybrano obiektu grupy, który odbiera polecenie, np. obiektu aktuato
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "Nie wybrano obiektu grupy do ściemniania ani jasności."
+
+msgid "Function from Group Objects…"
+msgstr "Funkcja z obiektów grupy…"
+
+msgid "Function from Group Objects"
+msgstr "Funkcja z obiektów grupy"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Centralny adres grupowy lub adres, który steruje wieloma urządzeniami: nie zostanie użyty dla tej funkcji."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "Typ danych adresu grupowego nie pasuje: adres nie zostanie użyty dla tej funkcji."
+
+msgid "{name} Stop"
+msgstr "{name} stop"
+
+msgid "{name} Target Position"
+msgstr "{name} pozycja docelowa"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} pozycja docelowa lameli"
+
+msgid "{name} Position Status"
+msgstr "{name} stan pozycji"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} stan pozycji lameli"
+
+msgid "Up/Down"
+msgstr "Góra/dół"
+
+msgid "Stop/Step"
+msgstr "Stop/krok"
+
+msgid "Target Position"
+msgstr "Pozycja docelowa"
+
+msgid "Target Slat Position"
+msgstr "Pozycja docelowa lameli"
+
+msgid "Current Position"
+msgstr "Bieżąca pozycja"
+
+msgid "Current Slat Position"
+msgstr "Bieżąca pozycja lameli"
+
+msgid "No group object for up and down is chosen."
+msgstr "Nie wybrano obiektu grupy do ruchu w górę i w dół."
+
+msgid "No group object for the stop is chosen."
+msgstr "Nie wybrano obiektu grupy do zatrzymania."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX nie ma dla tego roli w tym typie funkcji: adres grupowy i powiązania zostaną utworzone, ale nie będą częścią funkcji."

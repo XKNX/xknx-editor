@@ -6515,12 +6515,6 @@ msgstr[0] "Se omitió {count} objeto de grupo porque su indicador está bloquead
 msgstr[1] "Se omitieron {count} de objetos de grupo porque su indicador está bloqueado."
 msgstr[2] "Se omitieron {count} objetos de grupo porque su indicador está bloqueado."
 
-msgid "Light from Group Objects…"
-msgstr "Luz a partir de objetos de grupo…"
-
-msgid "Light from Group Objects"
-msgstr "Luz a partir de objetos de grupo"
-
 msgid "Choose the group objects of the actuator and the push buttons. What is created is shown below."
 msgstr "Elija los objetos de grupo del actuador y de los pulsadores. Abajo se muestra lo que se creará."
 
@@ -6620,12 +6614,6 @@ msgstr "Actualmente envía a otra dirección de grupo y entonces solo escucharí
 msgid "It stays linked with other group addresses too."
 msgstr "También sigue vinculado con otras direcciones de grupo."
 
-msgid "A central group address, or one that switches many: not used for this light."
-msgstr "Dirección de grupo central o que conmuta muchos dispositivos: no se usa para esta luz."
-
-msgid "The data type of the group address does not fit: not used for this light."
-msgstr "El tipo de datos de la dirección de grupo no es adecuado: no se usa para esta luz."
-
 msgid "Switching and state have the same group address."
 msgstr "La conmutación y el estado tienen la misma dirección de grupo."
 
@@ -6697,3 +6685,57 @@ msgstr "No se ha elegido ningún objeto de grupo que reciba la orden, por ejempl
 
 msgid "No group object for dimming or for the brightness is chosen."
 msgstr "No se ha elegido ningún objeto de grupo para la regulación ni para el brillo."
+
+msgid "Function from Group Objects…"
+msgstr "Función a partir de objetos de grupo…"
+
+msgid "Function from Group Objects"
+msgstr "Función a partir de objetos de grupo"
+
+msgid "A central group address, or one that controls many: not used for this function."
+msgstr "Dirección de grupo central o que controla muchos dispositivos: no se usa para esta función."
+
+msgid "The data type of the group address does not fit: not used for this function."
+msgstr "El tipo de datos de la dirección de grupo no es adecuado: no se usa para esta función."
+
+msgid "{name} Stop"
+msgstr "{name} parada"
+
+msgid "{name} Target Position"
+msgstr "{name} posición de destino"
+
+msgid "{name} Target Slat Position"
+msgstr "{name} posición de destino de las lamas"
+
+msgid "{name} Position Status"
+msgstr "{name} estado de la posición"
+
+msgid "{name} Slat Position Status"
+msgstr "{name} estado de la posición de las lamas"
+
+msgid "Up/Down"
+msgstr "Subir/bajar"
+
+msgid "Stop/Step"
+msgstr "Parada/paso"
+
+msgid "Target Position"
+msgstr "Posición de destino"
+
+msgid "Target Slat Position"
+msgstr "Posición de destino de las lamas"
+
+msgid "Current Position"
+msgstr "Posición actual"
+
+msgid "Current Slat Position"
+msgstr "Posición actual de las lamas"
+
+msgid "No group object for up and down is chosen."
+msgstr "No se ha elegido ningún objeto de grupo para subir y bajar."
+
+msgid "No group object for the stop is chosen."
+msgstr "No se ha elegido ningún objeto de grupo para la parada."
+
+msgid "KNX has no role for it in this type of function: its group address and links are created, but are not part of the function."
+msgstr "KNX no tiene ningún rol para ello en este tipo de función: se crean su dirección de grupo y sus vínculos, pero no forman parte de la función."

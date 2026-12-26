@@ -23,6 +23,7 @@ from ._light import (
     SWITCHING,
     VALUE_STATE,
     LightProject,
+    make_blind,
     make_dimming,
 )
 
@@ -264,3 +265,46 @@ def test_a_dimmable_light_is_made_as_shown(light: LightProject) -> None:
     with pytest.raises(FunctionPreviewOutdated):
         project.apply_function_preview(preview)
     assert light.functions() == []
+
+
+def test_a_blind_with_a_position_to_move_to(light: LightProject) -> None:
+    """That has no role in the function, but gets its group address and link."""
+    project = light.project
+    move, stop, position = make_blind(project, light.actuator, actuator=True)
+    up_down, step, _value = make_blind(project, light.button)
+    before, count = _addresses(project), len(project.history())
+    request = replace(
+        light.request(
+            *(ChosenObject(number) for number in (move, stop, up_down, step)),
+            ChosenObject(position, "TargetPositionBlindsPercentage"),
+        ),
+        function_type="FT-7",
+        name="Blind",
+    )
+    preview = _preview(light, request)
+    assert preview.can_apply
+    project.apply_function_preview(preview)
+    assert light.functions() == [
+        ("Blind", "FT-7", [("1/0/0", "MoveUpDown"), ("1/0/3", "StopStepUpDown")])
+    ]
+    assert _addresses(project) == {
+        **before,
+        "1/0/0": ("Blind", "DPST-1-8"),
+        "1/0/3": ("Blind Stop", "DPST-1-7"),
+        "1/0/4": ("Blind Target Position", "DPST-5-1"),
+    }
+    assert light.links(move) == light.links(up_down) == {"1/0/0": True}
+    assert light.links(stop) == light.links(step) == {"1/0/3": True}
+    assert light.links(position) == {"1/0/4": True}
+    assert len(project.history()) == count + 1
+    assert project.undo()
+    assert light.functions() == [] and light.links(position) == {}
+    assert _addresses(project) == before
+
+
+def test_a_socket(light: LightProject) -> None:
+    request = replace(light.request(), function_type="FT-10")
+    light.project.apply_function_preview(_preview(light, request))
+    assert light.functions() == [
+        ("Lamp", "FT-10", [("1/0/0", SWITCHING), ("1/0/3", STATE)])
+    ]

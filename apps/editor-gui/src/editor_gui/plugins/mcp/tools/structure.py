@@ -41,7 +41,11 @@ from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewO
 from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
 from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
-from xknxeditor.proj.core.function_preview import ChosenObject, FunctionRequest
+from xknxeditor.proj.core.function_preview import (
+    ChosenObject,
+    FunctionRequest,
+    preview_points,
+)
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import (
@@ -67,7 +71,17 @@ FunctionType = Literal["FT-0", "FT-1", "FT-6", "FT-7", "FT-8", "FT-9", "FT-10"]
 
 # The roles of the function types project_preview_function takes.
 PreviewedRole = Literal[
-    "SwitchOnOff", "DimmingControl", "DimmingValue", "InfoOnOff", "InfoDimmingValue"
+    "SwitchOnOff",
+    "DimmingControl",
+    "DimmingValue",
+    "InfoOnOff",
+    "InfoDimmingValue",
+    "MoveUpDown",
+    "StopStepUpDown",
+    "TargetPositionBlindsPercentage",
+    "TargetPositionSlatPercentage",
+    "CurrentAbsolutePositionBlindsPercentage",
+    "CurrentAbsolutePositionSlatPercentage",
 ]
 
 _MAX_COPIES = 100
@@ -257,6 +271,7 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
                     and found.request.function_type != "FT-1"
                     else {}
                 ),
+                **({} if a.in_function else {"in_function": False}),
                 **(
                     {"candidates": [address_ref(i) for i in a.candidates]}
                     if a.candidates
@@ -998,16 +1013,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         switching_group_address: str | None = None,
         state_group_address_id: int | None = None,
         state_group_address: str | None = None,
-        function_type: Literal["FT-1", "FT-6"] = "FT-1",
+        function_type: Literal["FT-1", "FT-6", "FT-7", "FT-10"] = "FT-1",
         addresses: list[FunctionAddress] | None = None,
     ) -> dict[str, Any]:
-        """Show what a light made from chosen group objects would be, a switchable one (FT-1) or a
-        dimmable one (FT-6): its group addresses, new or reused, the links and what stands in the
-        way. Changes nothing and reserves no address. Show it to the user, then
-        project_apply_function_preview makes it.
+        """Show what a function made from chosen group objects would be, a switchable light (FT-1),
+        a dimmable one (FT-6), a socket (FT-10) or a blind (FT-7): its group addresses, new or
+        reused, the links and what stands in the way. Changes nothing and reserves no address. Show
+        it to the user, then project_apply_function_preview makes it.
 
-        ``space_id`` is the room (id from project_spaces), ``name`` that of the light and of its
-        new switching address, ``state_name`` that of a new state address (without it "<name>
+        ``space_id`` is the room (id from project_spaces), ``name`` that of the function and of its
+        new switching (blind: up/down) address, ``state_name`` that of a new state address (without it "<name>
         Status"). New addresses get the first free numbers of the middle group ``group_range_id``
         (from project_list_group_ranges) OR ``group_range`` (printed, like "1/2"; the main group in
         a two-level project). A new state address can go into a group of its own,
@@ -1031,10 +1046,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         command and a state, so its role is more often null. ``addresses`` says for any role what
         the parameters above say for switching and the state: {role, group_address_id OR
         group_address (one of its candidates), group_range_id OR group_range (the group for a new
-        address), name (of a new address)}. New addresses without a name are called "<name>
+        address), name (of a new address; not for the first role, whose new address has the ``name``
+        of the function)}. New addresses without a name are called "<name>
         Dimming", "<name> Brightness" and "<name> Brightness Status". They get the same number
         only when each new address has a group of its own. What is said for a role that no object
         has is not used.
+
+        A blind has the roles MoveUpDown (up/down, 1.008), StopStepUpDown (stop or one step,
+        1.007), CurrentAbsolutePositionBlindsPercentage and CurrentAbsolutePositionSlatPercentage
+        (telling the height and the slats, 5.001); only the first one has to be there. The function
+        type has no role for the position to move to: pass TargetPositionBlindsPercentage or
+        TargetPositionSlatPercentage for it. Its group address and links are made too, but it is not
+        in the function (``in_function: false``, point not_in_function). Nothing tells height from
+        slats, so the role of a position is always null: ask the user. ``addresses`` is used as
+        above, also for up/down; the parameters ``switching_*`` and ``state_*`` are not for a
+        blind. New ones are called "<name> Stop", "<name> Target Position",
+        "<name> Target Slat Position", "<name> Position Status" and "<name> Slat Position Status".
+        Wind and rain alarms are not part of it.
 
         Returns {function_type, name, space_id, space_name, group_range_id, can_apply, objects,
         group_addresses, links, points}, plus ``state_group_range_id`` when you passed a group for
@@ -1044,21 +1072,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_addresses: {role, origin, group_address_id (null for a new one), address, name,
         datapoint_type, sets_datapoint_type (a reused one has none yet)}, plus ``candidates`` when
         several fit; origin is new, reused or open (several fit and none is chosen: there are no
-        links for it). A new one of a dimmable light has the ``group_range_id`` passed for it.
+        links for it). Not for FT-1: a new one has the ``group_range_id`` passed for it, and one
+        that is not in the function ``in_function: false``.
         links: {node_id, com_object_ref_id, role, group_address_id, group_address, action,
         is_sending}; action is keep (there already), add or make_sending (there, but not the one
         the object sends on), plus ``replaces_sending_group_address_id``, the group address the
         object would no longer send on.
         points: {code, message, blocking, objects, group_addresses}, plus ``roles`` it is about
-        (dimmable light) and ``group_ranges`` for no_free_address: the full group as
+        (dimmable light, blind) and ``group_ranges`` for no_free_address: the full group as
         {group_range_id, address, name}. can_apply is false when one is blocking: unclear_role,
         wrong_type (not one bit, or not what the role carries), no_direction, no_switching (only to
         know for a dimmable light), no_dimming (nothing dims it: it is a switchable light),
+        no_moving (blind without up/down),
         several_addresses, several_states, same_address, sends_elsewhere (only to know when you
         chose the address), in_function, no_free_address, state_not_sent (for a new address). To
         know only: central_address, other_type, linked_elsewhere, shared_state (check that the
         reused address is one for a state), different_types, name_in_use, nothing_switched (for a
-        dimmable light not_received), no_command_sent, no_state. KNX Secure is not checked."""
+        dimmable light and a blind not_received), no_command_sent, no_state, no_stop,
+        not_in_function. KNX Secure is not checked."""
         require_project(ctx)
 
         def _preview() -> dict[str, Any]:
@@ -1102,10 +1133,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if state_group_range_id is not None or state_group_range is not None:
                 ranges["InfoOnOff"] = group_id(state_group_range_id, state_group_range)
             names = {"InfoOnOff": state_name} if state_name.strip() else {}
+            roles = [role for role, _dpt in preview_points(function_type)]
+            for role in (*use, *ranges, *names, *(a.role for a in addresses or ())):
+                if role not in roles:
+                    raise ToolError(
+                        f"{role!r} is no role of a function of the type {function_type}; its "
+                        f"roles are {', '.join(roles)}"
+                    )
             for wanted in addresses or ():
                 role = wanted.role
-                # Raises for one the type does not have.
-                _role_type(function_type, role)
                 if role in {*use, *ranges, *names}:
                     raise ToolError(
                         f"what the address of {role} is to be is said more than once"
@@ -1121,9 +1157,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 if range_id is not None or printed is not None:
                     ranges[role] = group_id(range_id, printed)
                 if wanted.name.strip():
-                    if role == "SwitchOnOff":
+                    if role == roles[0]:
                         raise ToolError(
-                            "the switching address has the name of the light: pass name"
+                            f"the address of {role} has the name of the function: pass name"
                         )
                     names[role] = wanted.name
             chosen: list[ChosenObject] = []
@@ -1171,7 +1207,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         that the preview would show something else, nothing is made: preview it again and show the
         user the new one. Refused as well when KNX Secure does not allow a link or a device on it
         is being programmed. Returns {function_id, name, space_id, group_addresses [{role,
-        group_address_id, address, name}], links_added}, plus unsecured_group_address_ids as for
+        group_address_id, address, name}], links_added}, plus ``not_in_function`` (as
+        group_addresses) for those of a blind's target positions, unsecured_group_address_ids as for
         project_link_com_object and security_tables_too_small as for project_remove_device. Program
         the devices to apply the links on the bus."""
         require_project(ctx)
@@ -1196,6 +1233,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             del previews[preview_id]
             function = project.find_function(function_id)
             assert function is not None
+            # Those that are not in the function, by the address shown for them.
+            outside = {a.text: a.role for a in preview.addresses if not a.in_function}
             return {
                 "function_id": function_id,
                 "name": function.name,
@@ -1209,6 +1248,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     }
                     for ref in function.group_addresses
                 ],
+                **(
+                    {
+                        "not_in_function": [
+                            {
+                                "role": outside[ga.address],
+                                "group_address_id": ga.id,
+                                "address": ga.address,
+                                "name": ga.name,
+                            }
+                            for ga in project.group_addresses
+                            if ga.address in outside
+                        ]
+                    }
+                    if outside
+                    else {}
+                ),
                 "links_added": sum(link.action == "add" for link in preview.links),
                 **unsecured_ids(unsecured),
                 **outgrown_tables(outgrown),
