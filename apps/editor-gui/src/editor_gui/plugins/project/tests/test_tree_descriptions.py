@@ -106,7 +106,7 @@ def test_group_addresses_and_their_groups_show_their_descriptions(
         main = project.get_group_range_tree()[0]
         middle = main.children[0]
         for node in (main, middle):
-            clicks.open.add(f"{node.address}  {node.name}##gr{node.id}")
+            clicks.open.add(f"{node.address}  {node.name}###gr{node.id}")
         panel = GroupAddressesPanel(
             get_range_tree=project.get_group_range_tree,
             get_assignments_for_ga=project.get_assignments_for_ga,

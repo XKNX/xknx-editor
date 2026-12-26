@@ -5,8 +5,7 @@ description = "XKNX project library"
 license = "GPL-2.0-only"
 requires-python = ">=3.13"
 dependencies = [
-    "cryptography>=42.0; sys_platform != 'win32' or platform_machine != 'ARM64'",
-    "cryptography==46.0.3; sys_platform == 'win32' and platform_machine == 'ARM64'",
+    "cryptography>=51.0.1",
     "sqlalchemy>=2.0.0",
     "xknxeditor-namespaces",
     # Home Assistant's KNX integration only takes project data of its own xknxproject minor version.

@@ -128,3 +128,23 @@ def test_staying_open_is_remembered(
     # A damaged entry counts as not kept open.
     save_settings("app", {"keep_link_window": "x"})
     assert user.plugin._keep_link_window() is False
+
+
+def test_the_groups_stay_open_when_they_are_renamed(user: _User) -> None:
+    _open(user)
+    user.arrow("##grpick1")
+    user.arrow("##grpick2")
+
+    def rows() -> list[str]:
+        user.frames(3)
+        return [label.rsplit("#", 1)[1] for label in user.drawn if "##" in label]
+
+    before = rows()
+    assert any(row.startswith("pick") for row in before)
+    for ident in (1, 2):
+        user.project.rename_group_range(ident, "Another Name")
+        assert rows() == before
+    user.table._picker_filter = "three"
+    assert rows() != before
+    user.table._picker_filter = ""
+    assert rows() == before

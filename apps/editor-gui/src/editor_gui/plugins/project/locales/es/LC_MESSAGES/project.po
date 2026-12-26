@@ -289,6 +289,21 @@ msgstr "Dispositivos DALI encontrados y sus asignaciones"
 msgid "Line and individual address"
 msgstr "Línea y dirección individual"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Línea y dirección individual: la parte del edificio no tiene «{setting}», defínala en la pestaña «{tab}»"
+
+msgid "Individual address: the line has no free one"
+msgstr "Dirección individual: la línea no tiene ninguna libre"
+
+msgid "Device without product data"
+msgstr "Dispositivo sin datos de producto"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} y {count} dispositivo más"
+msgstr[1] "{names} y {count} de dispositivos más"
+msgstr[2] "{names} y {count} dispositivos más"
+
 msgid "Not copied: {items}"
 msgstr "No se ha copiado: {items}"
 
@@ -1526,6 +1541,9 @@ msgstr "Sin conexión con el bus."
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "No puede definirse el valor en los parámetros porque la validación ha fallado."
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "No guardado: {parameter}: {reason}"
 
 msgid "Operations"
 msgstr "Operaciones"
@@ -3604,6 +3622,12 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "Cambiará {count} dirección"
 msgstr[1] "Cambiarán {count} de direcciones"
 msgstr[2] "Cambiarán {count} direcciones"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "El filtro oculta {count} de ellas"
+msgstr[1] "El filtro oculta {count} de ellas"
+msgstr[2] "El filtro oculta {count} de ellas"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

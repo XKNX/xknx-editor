@@ -14,6 +14,7 @@ import asyncio
 import contextlib
 import functools
 import inspect
+import threading
 from collections.abc import Callable, Generator
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -285,11 +286,59 @@ class McpContext:
         return apply
 
 
+# How long a switch of the project waits for the edit in a field, which takes a few frames.
+_OPEN_EDIT_SECONDS = 5.0
+
+
+def replace_project[R](
+    ctx: McpContext, change: Callable[[], R], *, timeout: float
+) -> R:
+    """Run ``change``, which opens or closes a project, and return its result. What the user is
+    typing into a field is stored in the project before; when ``change`` fails and the project is
+    still the same, the typing goes on in the field."""
+    project = ctx.api.project
+    after_open_edit = ctx.api.after_open_edit
+    if after_open_edit is None:
+        return ctx.run_locked(change, timeout=timeout)
+    stored = threading.Event()
+    session = 0
+
+    def left() -> None:
+        nonlocal session
+        session = project.download_generation
+        stored.set()
+
+    ctx.run_on_ui(lambda: after_open_edit(left), timeout=timeout)
+    stored.wait(_OPEN_EDIT_SECONDS)
+
+    def resume() -> None:
+        if project.download_generation == session:
+            if ctx.api.resume_open_edit:
+                ctx.api.resume_open_edit()
+        elif ctx.api.drop_open_edit:
+            ctx.api.drop_open_edit()
+
+    def change_and_drop() -> R:
+        result = change()
+        if ctx.api.drop_open_edit:
+            ctx.api.drop_open_edit()
+        return result
+
+    try:
+        return ctx.run_locked(change_and_drop, timeout=timeout)
+    except Exception:
+        # The failure is what the client is told, also when the UI does not answer any more.
+        with contextlib.suppress(Exception):
+            ctx.run_on_ui(resume, timeout=_OPEN_EDIT_SECONDS)
+        raise
+
+
 def change_project(
     ctx: McpContext, change: Callable[[], None], *, timeout: float
 ) -> list[str]:
     """Run ``change``, which opens or closes a project, and return the messages about local copies
-    of projects on a network drive it caused (the GUI shows them too)."""
+    of projects on a network drive it caused (the GUI shows them too). For the text being typed
+    see :func:`replace_project`."""
     project = ctx.api.project
 
     def run() -> list[str]:
@@ -297,7 +346,7 @@ def change_project(
         change()
         return [text for _level, text in project.notices[before:]]
 
-    return ctx.run_locked(run, timeout=timeout)
+    return replace_project(ctx, run, timeout=timeout)
 
 
 # The operation the tool call of this thread started in the editor's operations queue.

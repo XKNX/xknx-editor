@@ -19,6 +19,7 @@ from editor_gui.plugins.project.tests.carel_window import (
 )
 from editor_gui.plugins.project.tests.test_carel import com_object
 from editor_gui.plugins.project.tests.test_smarttouch import project_with
+from editor_gui.plugins.project.ui.refused_edit import refused_since
 from packages.vendor.tests.carel_fixtures import synthetic
 from packages.vendor.tests.test_carel import PLANT_2CF, PLANT_2CT
 from xknxeditor.vendor.carel import gateway, rules
@@ -506,6 +507,7 @@ def test_a_variable_the_gateway_cannot_use_is_refused(window):
         window.double_click(f"Temp##variable{TEMP}")
         window.frames(2)
         assert "Temp" in window.state.error
+        assert refused_since(0) == [window.state.error]
         assert window.state.error in window.texts
 
 

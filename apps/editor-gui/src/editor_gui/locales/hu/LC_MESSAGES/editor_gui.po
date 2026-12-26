@@ -19,6 +19,30 @@ msgstr "Névjegy"
 msgid "Language"
 msgstr "Nyelv"
 
+msgid "Off"
+msgstr "Ki"
+
+msgid "On"
+msgstr "Be"
+
+msgid "Hours"
+msgstr "Óra"
+
+msgid "Minutes"
+msgstr "Perc"
+
+msgid "Seconds"
+msgstr "Másodperc"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Ezredmásodperc"
+
 msgid "Version {version}"
 msgstr "Verzió: {version}"
 

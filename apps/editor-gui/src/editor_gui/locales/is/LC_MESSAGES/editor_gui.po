@@ -19,6 +19,30 @@ msgstr "Um"
 msgid "Language"
 msgstr "Tungumál"
 
+msgid "Off"
+msgstr "Slökkt"
+
+msgid "On"
+msgstr "Kveikt"
+
+msgid "Hours"
+msgstr "Klukkustundir"
+
+msgid "Minutes"
+msgstr "Mínútur"
+
+msgid "Seconds"
+msgstr "Sekúndur"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Millisekúndur"
+
 msgid "Version {version}"
 msgstr "Útgáfa {version}"
 

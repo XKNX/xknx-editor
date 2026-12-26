@@ -13,6 +13,7 @@ from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import IpSettings
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import configure
+from editor_gui.plugins.project.ui.refused_edit import refused_since
 
 _DEVICE = cast(Any, SimpleNamespace(node_id=3, app=None, name="IP router"))
 
@@ -165,8 +166,32 @@ def test_static_shows_its_addresses_and_keeps_rejected_text(
     assert section.changes == [{"default_gateway": "1.2.3."}]
     section.typed = None
     section.render()
+    # Ctrl+S tells it as long as it is there.
+    assert refused_since(imgui.get_frame_count()) == [M.CONFIGURE_IP_INVALID]
     # The rejected text stays in its field until it is changed.
     assert section.fields["##ip_default_gateway"] == "1.2.3."
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("field", ["ip_address", "assigned"])
+def test_the_reason_is_not_told_while_the_address_is_corrected(
+    monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    assign = "Fixed" if field == "ip_address" else "DHCP"
+    section = _Section(monkeypatch, _settings(assign=assign))
+    label = f"##ip_{field}"
+    section.reply = M.CONFIGURE_IP_INVALID
+    section.typed = (label, "1.2.3.999")
+    section.render()
+    section.typed = None
+    section.render()
+    now = imgui.get_frame_count()
+    assert refused_since(now) == [M.CONFIGURE_IP_INVALID]
+    # Typed, but the field is not left yet: Ctrl+S is pressed in this frame.
+    section.panel._ip_buffers[field] = "10.0.0.5"  # pyright: ignore[reportPrivateUsage]
+    section.render()
+    assert section.fields[label] == "10.0.0.5"
+    assert refused_since(now + 1) == []
 
 
 @pytest.mark.usefixtures("context")
@@ -188,6 +213,7 @@ def test_the_reason_goes_when_the_stored_value_is_typed_back(
     reasons.clear()
     section.render()
     assert reasons == []
+    assert refused_since(imgui.get_frame_count()) == []
     assert section.changes == [{"ip_address": "224.0.23.12"}]
 
 

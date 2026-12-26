@@ -16,6 +16,7 @@ from imgui_bundle.imgui import internal
 
 from editor_gui import settings, web
 from editor_gui.log_file import set_session_log
+from editor_gui.plugins.project.ui import refused_edit
 from editor_gui.widgets import dialog, limited_text, parameter_widgets
 from xknxeditor.catalog import take_damaged
 
@@ -69,6 +70,8 @@ def _no_field_edited_before(monkeypatch: pytest.MonkeyPatch) -> None:
     own, but its field can have the same id."""
     monkeypatch.setattr(limited_text, "_edits", [])
     monkeypatch.setattr(limited_text, "_notices", [])
+    monkeypatch.setattr(refused_edit, "_told", {})
+    monkeypatch.setattr(refused_edit, "_typed_on", (0, 0))
 
 
 @pytest.fixture(autouse=True)

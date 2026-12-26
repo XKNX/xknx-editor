@@ -25,6 +25,7 @@ from editor_gui.plugins.project.ui.e64pro_colour import (
     edit_colour,
     swatch,
 )
+from editor_gui.plugins.project.ui.refused_edit import refused
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import (
@@ -632,7 +633,7 @@ class Workspace:
                     self.error = ""
                     self.drafts.clear()
                 except ValueError as exc:
-                    self.error = str(exc)
+                    self.error = refused(str(exc))
 
             imgui.push_id(section + idx)
             try:

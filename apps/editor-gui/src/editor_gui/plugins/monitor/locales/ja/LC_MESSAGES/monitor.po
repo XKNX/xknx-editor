@@ -68,6 +68,9 @@ msgstr "例：1/2/3"
 msgid "Enter a group address of the project to send to it."
 msgstr "送信先のグループ・アドレス（プロジェクト内のもの）を入力してください。"
 
+msgid "Not a valid group address"
+msgstr "無効なグループ・アドレスです"
+
 msgid "Start"
 msgstr "開始"
 

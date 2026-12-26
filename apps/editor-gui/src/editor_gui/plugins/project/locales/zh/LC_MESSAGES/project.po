@@ -289,6 +289,19 @@ msgstr "找到的 DALI 设备及其分配"
 msgid "Line and individual address"
 msgstr "支线和物理地址"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "支线和物理地址：该建筑局部没有设置“{setting}”，请在“{tab}”选项卡中设置"
+
+msgid "Individual address: the line has no free one"
+msgstr "物理地址：该支线没有空闲地址"
+
+msgid "Device without product data"
+msgstr "没有产品数据的设备"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} 以及另外 {count} 个设备"
+
 msgid "Not copied: {items}"
 msgstr "未复制：{items}"
 
@@ -1517,6 +1530,9 @@ msgstr "未连接到总线。"
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "由于验证失败，因此无法设置参数值。"
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "未保存：{parameter}：{reason}"
 
 msgid "Operations"
 msgstr "操作"
@@ -3521,6 +3537,10 @@ msgstr[0] "已创建 {count} 个副本"
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "将更改 {count} 个地址"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "其中 {count} 个被筛选条件隐藏"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

@@ -64,6 +64,14 @@ def tree_node(label: str, flags: int = 0) -> bool:
         imgui.pop_style_var(2)
 
 
+def node_label(text: str, ident: str) -> str:
+    """The label of a :func:`tree_node` that shows ``text`` and is remembered as open or closed by
+    ``ident`` alone, so that it stays so when its name or count changes. ``ident`` is not used
+    twice among the nodes of one parent."""
+    # imgui starts the id anew at every "###": a "#" just before would become part of it.
+    return f"{text}{' ' if text.endswith('#') else ''}###{ident}"
+
+
 def note_row(label: str, flags: int = 0) -> None:
     """A grey :func:`tree_node` row nothing happens on (no highlight, no click): a note in place
     of a row, e.g. while its product downloads, its text where the row's label would be."""

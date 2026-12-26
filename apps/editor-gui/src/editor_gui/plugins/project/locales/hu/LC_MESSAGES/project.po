@@ -645,6 +645,20 @@ msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 msgid "Line and individual address"
 msgstr "Vonal és fizikai cím"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Vonal és fizikai cím: az épületrésznek nincs „{setting}” beállítása, a(z) „{tab}” lapon adható meg"
+
+msgid "Individual address: the line has no free one"
+msgstr "Fizikai cím: a vonalon nincs szabad cím"
+
+msgid "Device without product data"
+msgstr "Készülék termékadatok nélkül"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} és még {count} készülék"
+msgstr[1] "{names} és még {count} készülék"
+
 msgid "Not copied: {items}"
 msgstr "Nem lett átmásolva: {items}"
 
@@ -938,6 +952,9 @@ msgstr "Nincs kapcsolat a busszal."
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "A paraméterérték nem állítható be, mert az ellenőrzés sikertelen."
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Nincs mentve: {parameter}: {reason}"
 
 msgid "Operations"
 msgstr "Műveletek"
@@ -3591,6 +3608,11 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} cím megváltozik"
 msgstr[1] "{count} cím megváltozik"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Ebből {count} címet elrejt a szűrő"
+msgstr[1] "Ebből {count} címet elrejt a szűrő"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

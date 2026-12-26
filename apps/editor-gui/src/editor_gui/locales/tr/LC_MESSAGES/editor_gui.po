@@ -25,6 +25,30 @@ msgstr "Hakkında"
 msgid "Language"
 msgstr "Dil"
 
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Hours"
+msgstr "Saat"
+
+msgid "Minutes"
+msgstr "Dakika"
+
+msgid "Seconds"
+msgstr "Saniye"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Milisaniye"
+
 msgid "No matches"
 msgstr "Eşleşme yok"
 

@@ -7,6 +7,7 @@ from collections.abc import (
 )
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.concurrency import io_guarded
 from editor_gui.device import (
     Device,
     device_label,
@@ -34,6 +35,7 @@ from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import (
     ChannelTargets,
     find_channel_targets,
+    find_shown_counterparts,
     flatten_parameters,
 )
 
@@ -259,6 +261,18 @@ class ParametersMixin(Declared):
             device.param_inputs.pop(ref_id, None)
         for ref_id in device.param_errors.keys() - device.param_inputs.keys():
             del device.param_errors[ref_id]
+
+    @io_guarded(list)
+    def refused_inputs(self) -> list[str]:
+        """The values typed into parameter fields that are not stored, as they were refused: one
+        text each, with the reason."""
+        texts: list[str] = []
+        for device in self._devices_cache or []:
+            for ref_id, value in device.param_inputs.items():
+                name, _ = _parameter_as_shown(device, ref_id, value, device.get_ui())
+                reason = device.param_errors.get(ref_id, S.VALIDATION_FAILED)
+                texts.append(S.INPUT_NOT_STORED.format(parameter=name, reason=reason))
+        return texts
 
     def param_error(self, node_id: int, param_id: str) -> str | None:
         """The message of the last rejected edit of a parameter, until it is edited again."""
@@ -732,11 +746,8 @@ class ParametersMixin(Declared):
                 if current is None:
                     continue
                 start = param_id
-                if node_id != device.node_id and others:
-                    editable = self._editable_parameters(current)
-                    start = next(
-                        (r for r in (param_id, *others) if r in editable), param_id
-                    )
+                if node_id != device.node_id:
+                    start = self._start_in_channels(current, param_id, others)
                 try:
                     edit = self.set_param_in_channels(current, start, value)
                 except (KeyError, ValueError) as exc:
@@ -753,6 +764,22 @@ class ParametersMixin(Declared):
                 if edit is not None:
                     changed[node_id] = edit
         return ChannelsOfDevicesEdit(changed, left_out)
+
+    def _start_in_channels(
+        self, device: Device, param_id: str, others: list[str]
+    ) -> str:
+        """The parameter to start with for an edit of ``param_id`` in all channels of ``device``:
+        itself, else the same one in another channel that has it now. ``others`` are those of the
+        device edited, which may have it in other channels than this one."""
+        editable = self._editable_parameters(device)
+        for ref_id in (param_id, *others):
+            if ref_id in editable:
+                return ref_id
+        dyn = device.dynamic_ui
+        if dyn is None:
+            return param_id
+        found = find_shown_counterparts(device.get_ui(), param_id, dyn)
+        return found[0] if found else param_id
 
     def set_param_on_selected(
         self,

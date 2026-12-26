@@ -289,6 +289,20 @@ msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 msgid "Line and individual address"
 msgstr "Linja dhe adresa individuale"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linja dhe adresa individuale: pjesa e ndërtesës nuk ka \"{setting}\", caktojeni te skeda \"{tab}\""
+
+msgid "Individual address: the line has no free one"
+msgstr "Adresa individuale: linja nuk ka asnjë të lirë"
+
+msgid "Device without product data"
+msgstr "Pajisje pa të dhëna produkti"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} dhe {count} pajisje tjetër"
+msgstr[1] "{names} dhe {count} pajisje të tjera"
+
 msgid "Not copied: {items}"
 msgstr "Nuk u kopjuan: {items}"
 
@@ -1523,6 +1537,9 @@ msgstr "Nuk ka lidhje me busin."
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Vlera e parametrit nuk mund të vendoset, sepse validimi dështoi."
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Nuk u ruajt: {parameter}: {reason}"
 
 msgid "Operations"
 msgstr "Veprimet"
@@ -3564,6 +3581,11 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresë do të ndryshojë"
 msgstr[1] "{count} adresa do të ndryshojnë"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Filtri fsheh {count} prej tyre"
+msgstr[1] "Filtri fsheh {count} prej tyre"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

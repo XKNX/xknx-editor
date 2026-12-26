@@ -289,6 +289,20 @@ msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 msgid "Line and individual address"
 msgstr "Linje og individuell adresse"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linje og individuell adresse: bygningsdelen har ingen «{setting}», angi den på fanen «{tab}»"
+
+msgid "Individual address: the line has no free one"
+msgstr "Individuell adresse: linjen har ingen ledig"
+
+msgid "Device without product data"
+msgstr "Enhet uten produktdata"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} og {count} enhet til"
+msgstr[1] "{names} og {count} enheter til"
+
 msgid "Not copied: {items}"
 msgstr "Ikke kopiert: {items}"
 
@@ -1523,6 +1537,9 @@ msgstr "Ingen tilkobling til bussen."
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Parameterverdi kan ikke angis, fordi validering feilet."
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Ikke lagret: {parameter}: {reason}"
 
 msgid "Operations"
 msgstr "Operasjoner"
@@ -3564,6 +3581,11 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresse blir endret"
 msgstr[1] "{count} adresser blir endret"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "{count} av dem er skjult av filteret"
+msgstr[1] "{count} av dem er skjult av filteret"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

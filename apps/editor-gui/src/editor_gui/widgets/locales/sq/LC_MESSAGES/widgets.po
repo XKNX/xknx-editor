@@ -157,12 +157,6 @@ msgstr "Rivendos parazgjedhjen"
 msgid "<differs>"
 msgstr "<ndryshon>"
 
-msgid "Off"
-msgstr "Çaktivizuar"
-
-msgid "On"
-msgstr "Aktivizuar"
-
 msgid "Standard"
 msgstr "Standard"
 
@@ -276,24 +270,6 @@ msgstr "I lartë"
 
 msgid "Alert"
 msgstr "Alarm"
-
-msgid "Hours"
-msgstr "Orë"
-
-msgid "Minutes"
-msgstr "Minuta"
-
-msgid "Seconds"
-msgstr "Sekonda"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Milisekonda"
 
 msgid "Bold"
 msgstr "I trashë"

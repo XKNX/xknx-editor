@@ -57,6 +57,9 @@ class RuntimeHooks:
     run_background: Callable[[str, Callable[[], None]], None] | None = None
     run_short: Callable[[str, Callable[[], None]], None] | None = None
     after_background: Callable[[Callable[[], None]], None] | None = None
+    after_open_edit: Callable[[Callable[[], None]], None] | None = None
+    resume_open_edit: Callable[[], None] | None = None
+    drop_open_edit: Callable[[], None] | None = None
     can_run_background: Callable[[], bool] | None = None
     master_reloaded: Callable[[MasterData, MasterDataInfo], None] | None = None
     request_project_password: (
@@ -164,6 +167,7 @@ def build_runtime(
     )
     catalog = CatalogService(catalog_path, parse_cache_dir=product_cache_dir())
     project = ProjectService(catalog)
+    project.wake_ui = hooks.wake
     connection = ConnectionService(wake=hooks.wake)
     log = LogService()
     logger = Logger(log, "app")
@@ -185,6 +189,9 @@ def build_runtime(
         run_background=hooks.run_background,
         run_short=hooks.run_short,
         after_background=hooks.after_background,
+        after_open_edit=hooks.after_open_edit,
+        resume_open_edit=hooks.resume_open_edit,
+        drop_open_edit=hooks.drop_open_edit,
         can_run_background=hooks.can_run_background,
         request_project_password=hooks.request_project_password,
         request_vd_password=hooks.request_vd_password,

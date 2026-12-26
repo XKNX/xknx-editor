@@ -139,12 +139,6 @@ msgstr "{size}, objekt má {object_size}"
 msgid "<differs>"
 msgstr "<líši sa>"
 
-msgid "Off"
-msgstr "Vyp."
-
-msgid "On"
-msgstr "Zap."
-
 msgid "Standard"
 msgstr "Štandardné"
 
@@ -159,24 +153,6 @@ msgstr "Štandardné farby"
 
 msgid "Mo Tu We Th Fr Sa Su"
 msgstr "Po Ut St Št Pi So Ne"
-
-msgid "Hours"
-msgstr "Hodiny"
-
-msgid "Minutes"
-msgstr "Minúty"
-
-msgid "Seconds"
-msgstr "Sekundy"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "Milisekundy"
 
 msgid "General"
 msgstr "Všeobecné"

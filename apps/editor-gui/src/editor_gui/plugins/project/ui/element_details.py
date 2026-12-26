@@ -19,6 +19,7 @@ from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.finished_edit import finished_edit
+from editor_gui.plugins.project.ui.refused_edit import entered_by_user, refused
 from editor_gui.plugins.project.ui.status_field import (
     bus_connection_combo,
     choice_combo,
@@ -316,17 +317,16 @@ class ElementDetailsPanel:
         imgui.set_next_item_width(-beside if room else -1)
         before = self._domain
         _, self._domain = imgui.input_text("##element_domain", before)
-        if imgui.is_item_activated():
+        if entered_by_user():
             self._domain_error = ""
         if (
             finished_edit(before, self._domain)
             and self._domain.strip() != details.domain_address
         ):
-            self._domain_error = (
+            self._domain_error = refused(
                 self._on_set_domain_address(
                     details.kind, details.element_id, self._domain
                 )
-                or ""
             )
         if not imgui.is_item_active():
             self._domain = details.domain_address
@@ -364,11 +364,11 @@ class ElementDetailsPanel:
             _, self._dpt = imgui.input_text_with_hint(
                 "##element_dpt", "DPST-1-1", before
             )
-            if imgui.is_item_activated():
+            if entered_by_user():
                 self._dpt_error = ""
             if finished_edit(before, self._dpt) and self._dpt.strip() != token:
-                self._dpt_error = (
-                    self._on_set_dpt(details.element_id, self._dpt.strip()) or ""
+                self._dpt_error = refused(
+                    self._on_set_dpt(details.element_id, self._dpt.strip())
                 )
             if not imgui.is_item_active():
                 self._dpt = token
@@ -400,14 +400,14 @@ class ElementDetailsPanel:
         imgui.set_next_item_width(-1)
         before = self._multicast
         _, self._multicast = imgui.input_text("##multicast", before)
-        if imgui.is_item_activated():
+        if entered_by_user():
             self._routing_error = ""
         if (
             finished_edit(before, self._multicast)
             and self._multicast.strip() != details.multicast_address
         ):
-            self._routing_error = (
-                self._on_set_ip_routing(None, self._multicast.strip()) or ""
+            self._routing_error = refused(
+                self._on_set_ip_routing(None, self._multicast.strip())
             )
         if not imgui.is_item_active():
             self._multicast = details.multicast_address
@@ -522,12 +522,11 @@ class ElementDetailsPanel:
             flags |= imgui.InputTextFlags_.read_only
         before = self._address
         _, self._address = imgui.input_text("##element_address", before, flags)
-        if imgui.is_item_activated():
+        if entered_by_user():
             self._error = ""
         if finished_edit(before, self._address) and details.editable:
-            self._error = (
+            self._error = refused(
                 self._on_set_address(details.kind, details.element_id, self._address)
-                or ""
             )
         if not imgui.is_item_active() and self._address != details.address:
             self._address = details.address

@@ -154,6 +154,10 @@ _SCALED = {
 _FLOAT_DIGITS = {9: 2, 14: 3}
 
 
+# How many bits each part of a group address has, by the number of parts.
+_GROUP_ADDRESS_BITS = {3: (5, 3, 8), 2: (5, 11), 1: (16,)}
+
+
 @dataclass(slots=True)
 class ProjectIndex:
     """What the monitor shows about the project's addresses; rebuilt when the project changes."""
@@ -179,23 +183,26 @@ class ProjectIndex:
         return f"{raw >> 11}/{(raw >> 8) & 0x07}/{raw & 0xFF}"
 
     def group_address_raw(self, text: str) -> int | None:
+        """The 16 bits of a group address in any of the three styles, whichever the project
+        uses; ``None`` when ``text`` is no group address, also when a part is too large."""
         text = text.strip()
         for raw, entry in self.group_addresses.items():
             if entry.address == text:
                 return raw
-        parts = text.split("/")
-        try:
-            numbers = [int(part) for part in parts]
-        except ValueError:
+        parts = [part.strip() for part in text.split("/")]
+        bits = _GROUP_ADDRESS_BITS.get(len(parts))
+        # Only plain digits: int() also takes "-1", "+1" and "1_0".
+        if bits is None or not all(p.isascii() and p.isdigit() for p in parts):
             return None
-        if len(numbers) == 3:
-            main, middle, sub = numbers
-            return (main & 0x1F) << 11 | (middle & 0x07) << 8 | sub & 0xFF
-        if len(numbers) == 2:
-            return (numbers[0] & 0x1F) << 11 | numbers[1] & 0x7FF
-        if len(numbers) == 1:
-            return numbers[0] & 0xFFFF
-        return None
+        raw = 0
+        for part, size in zip(parts, bits, strict=True):
+            # Not cut off: "1/1/300" would become another address. The length first, as int()
+            # refuses thousands of digits.
+            digits = part.lstrip("0") or "0"
+            if len(digits) > 5 or (number := int(digits)) >= 1 << size:
+                return None
+            raw = raw << size | number
+        return raw or None  # 0/0/0 is the broadcast address
 
 
 class _GroupAddressLike(Protocol):

@@ -289,6 +289,20 @@ msgstr "Bulunan DALI cihazları ve atamaları"
 msgid "Line and individual address"
 msgstr "Linye ve bireysel adres"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linye ve bireysel adres: bina bölümünde \"{setting}\" ayarlı değil, \"{tab}\" sekmesinde ayarlayın"
+
+msgid "Individual address: the line has no free one"
+msgstr "Bireysel adres: hatta boş adres yok"
+
+msgid "Device without product data"
+msgstr "Ürün verileri olmayan cihaz"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} ve {count} cihaz daha"
+msgstr[1] "{names} ve {count} cihaz daha"
+
 msgid "Not copied: {items}"
 msgstr "Kopyalanmadı: {items}"
 
@@ -1523,6 +1537,9 @@ msgstr "Bus bağlantısı yok."
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Doğrulama başarısız olduğu için parametre değeri ayarlanamıyor."
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Kaydedilmedi: {parameter}: {reason}"
 
 msgid "Operations"
 msgstr "İşlemler"
@@ -3564,6 +3581,11 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres değişecek"
 msgstr[1] "{count} adres değişecek"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Bunlardan {count} tanesi filtre tarafından gizleniyor"
+msgstr[1] "Bunlardan {count} tanesi filtre tarafından gizleniyor"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

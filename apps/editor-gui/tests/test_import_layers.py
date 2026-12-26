@@ -13,8 +13,6 @@ _GUI = _SRC / "editor_gui"
 
 # Remove entries as the remaining shared text moves out of the UI.
 _EXCEPTIONS = {
-    # Preflight messages reuse the translated time units of parameter widgets.
-    ("editor_gui.plugins.project.preflight_text", "editor_gui.widgets.strings"),
     # priority_text uses the group object widget's translated priority names.
     ("editor_gui.device", "editor_gui.widgets.strings"),
     # Bulk edits tell that a name was cut like the name fields do.
@@ -35,6 +33,8 @@ _UI_MODULES = {
     "editor_gui.settings_window",
     "editor_gui.shortcuts",
     "editor_gui.theme",
+    "editor_gui.web.wake",
+    "editor_gui.web.wake_frame",
     "editor_gui.window_title",
     # Plugin views and dialogs that live alongside their services.
     "editor_gui.plugins.bus_diagram.canvas",

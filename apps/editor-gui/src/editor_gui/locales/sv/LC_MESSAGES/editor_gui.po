@@ -25,6 +25,30 @@ msgstr "Om"
 msgid "Language"
 msgstr "Språk"
 
+msgid "Off"
+msgstr "Från"
+
+msgid "On"
+msgstr "Till"
+
+msgid "Hours"
+msgstr "Timmar"
+
+msgid "Minutes"
+msgstr "Minuter"
+
+msgid "Seconds"
+msgstr "Sekunder"
+
+msgid "x 100 ms"
+msgstr "x 100 ms"
+
+msgid "x 10 ms"
+msgstr "x 10 ms"
+
+msgid "Milliseconds"
+msgstr "Millisekunder"
+
 msgid "No matches"
 msgstr "Inga träffar"
 

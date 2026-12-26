@@ -644,6 +644,20 @@ msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 msgid "Line and individual address"
 msgstr "Lína og einstaklingsvistfang"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Lína og einstaklingsvistfang: byggingarhlutinn hefur enga stillingu fyrir „{setting}“, stilltu hana á flipanum „{tab}“"
+
+msgid "Individual address: the line has no free one"
+msgstr "Einstaklingsvistfang: línan hefur ekkert laust"
+
+msgid "Device without product data"
+msgstr "Tæki án vörugagna"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} og {count} tæki í viðbót"
+msgstr[1] "{names} og {count} tæki í viðbót"
+
 msgid "Not copied: {items}"
 msgstr "Ekki afritað: {items}"
 
@@ -937,6 +951,9 @@ msgstr "Engin tenging við tengibraut."
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Ekki er hægt að setja gildi færibreytunnar því staðfesting mistókst."
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Ekki vistað: {parameter}: {reason}"
 
 msgid "Operations"
 msgstr "Aðgerðir"
@@ -3590,6 +3607,11 @@ msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} vistfang breytist"
 msgstr[1] "{count} vistföng breytast"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Sían felur {count} þeirra"
+msgstr[1] "Sían felur {count} þeirra"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

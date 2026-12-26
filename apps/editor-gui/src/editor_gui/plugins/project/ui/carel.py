@@ -20,6 +20,7 @@ from editor_gui.plugins.project.service_mixins.carel import (
     CarelConfirmation,
     knx_type_token,
 )
+from editor_gui.plugins.project.ui.refused_edit import refused
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
 from editor_gui.widgets.combo import combo
@@ -285,11 +286,11 @@ class CarelPanel:
             state.open_question = True
             return
         except ValueError as exc:
-            state.error = str(exc)
+            state.error = refused(str(exc))
             return
         except Exception as exc:
             _log.exception("carel_change_failed")
-            state.error = str(exc) or type(exc).__name__
+            state.error = refused(str(exc) or type(exc).__name__)
             return
         state.error = ""
         state.notice = ""

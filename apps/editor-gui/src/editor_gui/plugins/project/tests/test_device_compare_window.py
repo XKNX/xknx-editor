@@ -17,6 +17,7 @@ import pytest
 from fastmcp import Client
 from imgui_bundle import imgui
 
+from editor_gui.parameter_search import value_display
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tests.test_server import (
@@ -158,7 +159,13 @@ def test_a_changed_parameter_shows_both_values(bench: _Bench) -> None:
     new = "1" if old == "0" else "0"
     bench.proj.set_param(device, parameter.ref_id, new)
     changed = [r for r in bench.differences().parameters if r.kind == "changed"]
-    assert ("changed", old, new) in [_pair(r) for r in changed]
+    # Shown as on the parameter page, and as stored.
+    assert (
+        "changed",
+        value_display(parameter, old),
+        value_display(parameter, new),
+    ) in [_pair(r) for r in changed]
+    assert (old, new) in [r.stored for r in changed]
     assert any(r.label.endswith(parameter.label) for r in changed)
 
 
@@ -327,7 +334,13 @@ async def test_the_mcp_tool_gives_the_rows_of_the_window(bench: _Bench) -> None:
                 ("header", "parameters", "com_objects"), result.sections, strict=True
             ):
                 assert [
-                    (r["label"], r["kind"], r["a"], r["b"]) for r in told[name]
+                    (
+                        r["label"],
+                        r["kind"],
+                        r.get("a_text", r["a"]),
+                        r.get("b_text", r["b"]),
+                    )
+                    for r in told[name]
                 ] == [
                     (r.label, *_pair(r)) for r in rows if not only or r.kind != "same"
                 ]

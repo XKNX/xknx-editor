@@ -289,6 +289,21 @@ msgstr "Appareils DALI trouvés et leurs affectations"
 msgid "Line and individual address"
 msgstr "Ligne et adresse individuelle"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Ligne et adresse individuelle : la partie de bâtiment n'a pas de « {setting} », définissez-la dans l'onglet « {tab} »"
+
+msgid "Individual address: the line has no free one"
+msgstr "Adresse individuelle : la ligne n'en a plus de libre"
+
+msgid "Device without product data"
+msgstr "Participant sans données produit"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} et {count} autre participant"
+msgstr[1] "{names} et {count} d'autres participants"
+msgstr[2] "{names} et {count} autres participants"
+
 msgid "Not copied: {items}"
 msgstr "Non copié : {items}"
 
@@ -1526,6 +1541,9 @@ msgstr "Aucune connexion au bus."
 
 msgid "Parameter value cannot be set, because validation failed."
 msgstr "Impossible de définir la valeur du paramètre car la validation a échoué."
+
+msgid "Not saved: {parameter}: {reason}"
+msgstr "Non enregistré : {parameter} : {reason}"
 
 msgid "Operations"
 msgstr "Opérations"
@@ -3604,6 +3622,12 @@ msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adresse va changer"
 msgstr[1] "{count} d'adresses vont changer"
 msgstr[2] "{count} adresses vont changer"
+
+msgid "{count} of them is hidden by the filter"
+msgid_plural "{count} of them are hidden by the filter"
+msgstr[0] "Le filtre masque {count} d'entre elles"
+msgstr[1] "Le filtre masque {count} d'entre elles"
+msgstr[2] "Le filtre masque {count} d'entre elles"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"

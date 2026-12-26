@@ -21,6 +21,7 @@ from editor_gui.plugins.project.service import (
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import element_details
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
+from editor_gui.plugins.project.ui.refused_edit import refused_since
 
 
 @pytest.fixture
@@ -165,6 +166,7 @@ def test_the_backbone_details(
     panel._multicast = "10.0.0.1"  # pyright: ignore[reportPrivateUsage]
     _enter(user, panel, details)
     assert panel._routing_error  # pyright: ignore[reportPrivateUsage]
+    assert refused_since(0) == [panel._routing_error]  # pyright: ignore[reportPrivateUsage]
     _show(panel, details)
     panel._multicast = "239.1.2.3"  # pyright: ignore[reportPrivateUsage]
     _enter(user, panel, details)
@@ -197,6 +199,7 @@ def test_a_line_with_its_medium_and_domain_address(
     panel._domain = "999"  # pyright: ignore[reportPrivateUsage]
     _enter(user, panel, details)
     assert panel._domain_error  # pyright: ignore[reportPrivateUsage]
+    assert refused_since(0) == [panel._domain_error]  # pyright: ignore[reportPrivateUsage]
     _show(panel, details)
     panel._domain = "7"  # pyright: ignore[reportPrivateUsage]
     _enter(user, panel, details)
@@ -260,6 +263,7 @@ def test_a_trade_number_and_a_group_address(
     panel._dpt = "nonsense"  # pyright: ignore[reportPrivateUsage]
     _enter(user, panel, _details(project, "group_address", ga))
     assert panel._dpt_error  # pyright: ignore[reportPrivateUsage]
+    assert refused_since(0) == [panel._dpt_error]  # pyright: ignore[reportPrivateUsage]
     # With the master data's names the type is chosen from them.
     names_panel = ElementDetailsPanel(
         on_rename=project.rename_element,

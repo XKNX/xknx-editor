@@ -52,6 +52,7 @@ from starlette.responses import (
     Response,
 )
 from starlette.routing import Route, WebSocketRoute
+from starlette.types import Message
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from editor_gui.browser_files import BrowserFile
@@ -102,6 +103,8 @@ _MAX_UPLOAD = 2 * 1024**3
 _LOGIN_DELAY = 1.0
 _LOGIN_ATTEMPTS = 10
 _LOGIN_LOCKOUT = 300.0
+# The sign-in form holds one password. It is read before the sign-in is checked, so anyone can send it.
+_MAX_LOGIN_FORM = 16 * 1024
 # The pages may only be shown in a frame of their own origin (a proxy's panel, e.g. Home
 # Assistant's), not by another site that could make a user click in them unknowingly.
 _FRAMING = {
@@ -612,7 +615,19 @@ class WebHub:
     async def _login(self, request: Request) -> Response:
         if not self._host_allowed(request):
             return PlainTextResponse("Forbidden", status_code=403)
-        form = await request.form()
+        body = b""
+        try:
+            async for chunk in request.stream():
+                body += chunk
+                if len(body) > _MAX_LOGIN_FORM:
+                    return PlainTextResponse("Form too large", status_code=413)
+        except ClientDisconnect:
+            return PlainTextResponse("Sign-in broken off", status_code=400)
+
+        async def read() -> Message:
+            return {"type": "http.request", "body": body, "more_body": False}
+
+        form = await Request(request.scope, read).form()
         given = str(form.get("password", "")).encode("utf-8")
         expected = (self._password or "").encode("utf-8")
         address = request.client.host if request.client else ""

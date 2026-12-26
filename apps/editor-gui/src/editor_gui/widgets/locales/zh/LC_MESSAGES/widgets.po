@@ -157,12 +157,6 @@ msgstr "重置为默认值"
 msgid "<differs>"
 msgstr "<不同>"
 
-msgid "Off"
-msgstr "关"
-
-msgid "On"
-msgstr "开"
-
 msgid "Standard"
 msgstr "标准"
 
@@ -276,24 +270,6 @@ msgstr "高"
 
 msgid "Alert"
 msgstr "警报"
-
-msgid "Hours"
-msgstr "小时"
-
-msgid "Minutes"
-msgstr "分钟"
-
-msgid "Seconds"
-msgstr "秒"
-
-msgid "x 100 ms"
-msgstr "x 100 ms"
-
-msgid "x 10 ms"
-msgstr "x 10 ms"
-
-msgid "Milliseconds"
-msgstr "毫秒"
 
 msgid "Bold"
 msgstr "粗体"
