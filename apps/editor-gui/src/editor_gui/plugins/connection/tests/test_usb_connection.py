@@ -23,7 +23,7 @@ from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import controller, settings_store
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
-from editor_gui.plugins.connection.service import LinkInfo
+from editor_gui.plugins.connection.service import BusmonitorState, LinkInfo
 from editor_gui.plugins.connection.session import ConnectionSession
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
@@ -48,7 +48,7 @@ from editor_gui.plugins.connection.xknx_usb.frame import device_feature_frame
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.tests._clicks import Clicks
 
-from .conftest import SPACELOGIC_ENUMERATION, FakeHIDModule
+from .conftest import SPACELOGIC_ENUMERATION, FakeHIDModule, FakeInterface
 
 _DEVICE = USBDeviceInfo(
     vendor_id=0x16DE,
@@ -671,6 +671,56 @@ class TestInterfaceAddress:
         # an unreadable kept address is not set
         plugin._usb_addresses = {target.key: "nonsense"}
         assert plugin._usb_address_to_set(target) is None
+
+    async def test_an_interface_opened_for_operations_keeps_its_address_to_itself(
+        self, fake_hid: FakeHIDModule
+    ) -> None:
+        """The interface chosen here is another one, which forgets its address."""
+        plugin = await _connected(fake_hid)
+        plugin._run_async = lambda coro: coro.close()
+        plugin._operation_open = True
+        own = UsbTarget(0x0681, 0x0014, "00FD12345678", "OCI700")
+        plugin._operation_restore = (
+            plugin._controller_ip,
+            plugin._connection_type,
+            None,
+            plugin._multicast_group,
+            own,
+        )
+        plugin._close_when_unused()
+        assert plugin._usb_target is own
+        await plugin._close_for_operations()
+        assert plugin._usb_addresses == {}
+        assert not plugin.opened_for_operations
+
+    @pytest.mark.parametrize("closed_by", ["operations", "user"])
+    async def test_an_interface_opened_for_operations_leaves_the_chosen_one(
+        self, fake_hid: FakeHIDModule, closed_by: str
+    ) -> None:
+        """Two of a kind without a serial number, told apart only by where they are plugged in."""
+        first = fake_hid.enumeration[0]
+        first["serial_number"] = ""
+        fake_hid.enumeration.append({**first, "path": b"usb-path-2"})
+        fake_hid.interfaces[b"usb-path-2"] = FakeInterface()
+        own, other = find_usb_interfaces()
+        plugin = _plugin()
+        plugin._usb_target = UsbTarget.of(own)
+        plugin._save_current_settings = lambda: None
+        tasks: list[asyncio.Task[None]] = []
+        plugin._run_async = lambda coro: tasks.append(asyncio.create_task(coro))
+        plugin._operation_users = 1
+        plugin.connect_usb_for_operation("Other", other)
+        await tasks[-1]
+        assert plugin.opened_for_operations
+        assert plugin.usb_info.device.path == b"usb-path-2"
+        if closed_by == "user":
+            plugin._api.connection.busmonitor_state = BusmonitorState.OFF
+            plugin.disconnect(interrupt=True)
+        plugin.release_operation()
+        await tasks[-1]
+        assert plugin._state is ConnectionState.DISCONNECTED
+        assert not plugin.opened_for_operations
+        assert plugin._usb_target.path == b"usb-path-1"
 
     def test_kept_in_the_settings(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

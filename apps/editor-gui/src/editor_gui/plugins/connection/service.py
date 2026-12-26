@@ -256,7 +256,8 @@ class OperationConnector(Protocol):
 
     def opened_for_operations(self) -> bool:
         """Whether the open connection was opened for operations: one started now uses it
-        too, so it stays open until that one has ended."""
+        too, so it stays open until that one has ended. Also while it closes: one started now
+        waits for another."""
         ...
 
     def submit(self, fn: Callable[[], None]) -> None:

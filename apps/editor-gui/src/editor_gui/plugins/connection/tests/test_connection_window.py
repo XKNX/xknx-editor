@@ -9,6 +9,7 @@ import json
 import logging
 import threading
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
+from concurrent.futures import Future
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -93,6 +94,7 @@ class _Link:
         self.target = target
         self.config = config
         self.open = False
+        self.stopping = False
         self.connection_config = ConnectionConfig()
 
     async def start(self) -> None:
@@ -100,10 +102,22 @@ class _Link:
         for step in self.network.steps.get(self.target, ()):
             await step(self)
         self.open = True
+        self.network.most_open = max(self.network.most_open, len(self.network.open))
         self.set_link(True)
 
     async def stop(self) -> None:
+        # As xknx: every call asks the interface to disconnect. The first one it confirms to ends
+        # the others with an error, and then waits for the end of its thread.
+        if not self.open:
+            return
+        self.stopping = True
+        await self.network.stop_gate.wait()
+        if not self.open:
+            raise CommunicationError("Request on KNX connection thread was cancelled.")
         self.open = False
+        await self.network.thread_gate.wait()
+        if self.network.stop_error is not None:
+            raise self.network.stop_error
 
     async def read_max_apdu_length(self) -> int | None:
         await self.network.apdu_gate.wait()
@@ -128,12 +142,19 @@ class _Network:
         self.searches = 0
         self.links: list[_Link] = []
         self.starting: list[str] = []
+        # The most interfaces that were open at the same time.
+        self.most_open = 0
         # What an interface does before it is open: raises, or waits.
         self.steps: dict[str, list[Callable[[_Link], Awaitable[None]]]] = {}
         self.description_gate = asyncio.Event()
         self.description_gate.set()
         self.apdu_gate = asyncio.Event()
         self.apdu_gate.set()
+        self.stop_gate = asyncio.Event()
+        self.stop_gate.set()
+        self.thread_gate = asyncio.Event()
+        self.thread_gate.set()
+        self.stop_error: Exception | None = None
 
     async def search_usb(self, _on_error: Any = None) -> list[Any]:
         return list(self.usb)
@@ -241,6 +262,27 @@ class _Window:
 
     def retry(self) -> None:
         self.click(S.MENU_RETRY.format(target=self.conn.retry_target))
+
+    def frame(self) -> None:
+        """What the editor does in each frame for an operation that waits: the session's work
+        and the "Select Connection" dialog."""
+        self.conn.tick()
+        imgui.new_frame()
+        self.plugin._render_select_connection()
+        imgui.end_frame()
+
+    async def frames_until(self, reached: Callable[[], bool]) -> None:
+        def drawn() -> bool:
+            self.frame()
+            return reached()
+
+        await until(drawn)
+
+    async def frames(self) -> None:
+        """Enough frames for whatever is still to happen."""
+        for _ in range(5):
+            await asyncio.sleep(0.01)
+            self.frame()
 
     async def settled(self) -> None:
         await until(
@@ -1194,6 +1236,537 @@ async def test_an_operation_asks_again_when_its_connect_is_canceled(
     # The connection the user chose is back in the field.
     assert window.conn.controller_ip == _B
     assert window.network.open == []
+
+
+# --- operations while a connection is opened, lost or closed ---------------------------------
+
+
+class _Operation:
+    """An online operation that starts once it has a connection and ends when the test says so."""
+
+    def __init__(self, window: _Window) -> None:
+        self.window = window
+        self.xknx: XKNX | None = None
+        self.work: Future[None] = Future()
+        result = window.service.connect_for_operation("program_device", self._start)
+        assert result is not None
+        self.result: Future[Any] = result
+
+    def _start(self) -> Future[None]:
+        self.xknx = self.window.service.xknx
+        return self.work
+
+    @property
+    def started(self) -> bool:
+        return self.xknx is not None
+
+    async def end(self) -> None:
+        self.work.set_result(None)
+        await self.window.frames()
+
+
+def _assert_only(window: _Window, target: str | None) -> None:
+    """Only ``target`` is open and the editor knows it; there never were two."""
+    network = window.network
+    assert network.open == ([target] if target is not None else [])
+    assert network.most_open <= 1
+    if target is None:
+        assert window.service.xknx is None
+        assert window.conn.state is ConnectionState.DISCONNECTED
+    else:
+        assert window.service.xknx is network.links[-1].xknx
+        assert window.conn.interface is network.links[-1]
+        assert window.conn.state is ConnectionState.CONNECTED
+    # Nothing waits for a connection any more.
+    assert window.conn._operation_users == 0
+    assert window.conn._operation_pending is None
+    assert not window.conn.select_open
+
+
+def _project_with_connection(window: _Window, tmp_path: Path, ip: str) -> None:
+    window.ctx.api.project.new(tmp_path / "site.xknx")
+    window.conn.set_project_connection(ConfiguredConnection("Site", ip, 3671, "Tcp"))
+
+
+async def _lose(window: _Window, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Connected to A, which goes away: the editor tries it again and again."""
+    monkeypatch.setattr(session_module, "_RECONNECT_GRACE_SECONDS", 0)
+    window.network.gateways = [_gateway(_A), _gateway(_B)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.network.fail(_A, _refused(OSError()))
+    lost = window.network.links[-1]
+    lost.set_link(False)
+    await until(lambda: len(window.network.links) >= 3)
+
+
+@pytest.mark.parametrize("clicked", [False, True], ids=["waits", "clicks at once"])
+async def test_a_lost_connection_that_is_back_serves_the_operation_that_waits(
+    window: _Window, monkeypatch: pytest.MonkeyPatch, clicked: bool
+) -> None:
+    await _lose(window, monkeypatch)
+    operation = _Operation(window)
+    # Asked at once: the interface may never come back.
+    assert window.conn.select_open
+    window.frame()
+    assert window.plugin._select_shown
+    window.network.steps.clear()
+    await window.settled()
+    await until(lambda: window.conn.state is ConnectionState.CONNECTED)
+    if clicked:
+        # Connect in the dialog, in the frame before it closes.
+        window.conn.connect_for_operation(_B, _B, None)
+    await window.frames()
+    assert operation.started and not window.plugin._select_shown
+    assert not window.conn.opened_for_operations
+    await operation.end()
+    # It is the user's connection and stays open.
+    _assert_only(window, _A)
+    assert window.conn.controller_ip == _A
+    window.conn.disconnect()
+    await window.settled()
+    _assert_only(window, None)
+
+
+@pytest.mark.parametrize("attempt", ["running", "failed"])
+async def test_connecting_for_an_operation_ends_the_attempts_to_a_lost_interface(
+    window: _Window, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, attempt: str
+) -> None:
+    _project_with_connection(window, tmp_path, _B)
+    await _lose(window, monkeypatch)
+    if attempt == "running":
+        gate = window.network.hold(_A)
+        tried = len(window.network.starting)
+        await until(lambda: len(window.network.starting) > tried)
+        # Its own interface answers only once the other one is open.
+    else:
+        gate = asyncio.Event()
+        await until(lambda: window.conn.state is ConnectionState.ERROR)
+    operation = _Operation(window)
+    assert not window.conn.select_open
+    await window.frames_until(lambda: operation.started)
+    gate.set()
+    await window.frames()
+    assert window.network.open == [_B]
+    assert window.conn.opened_for_operations
+    await operation.end()
+    _assert_only(window, None)
+    assert window.conn.controller_ip == _A
+
+
+async def _first_connection(window: _Window, tmp_path: Path, chosen_by: str) -> None:
+    """Begin to connect to A, for the first time, while the project's backbone has B, or A
+    itself is the project's."""
+    project = chosen_by == "project"
+    _project_with_connection(window, tmp_path, _A if project else _B)
+    window.network.gateways = [_gateway(_A)]
+    if project:
+        window.conn._controller_ip = _B
+        window.conn.connect(connection_type=ConnectionType.TUNNELING_TCP)
+        await window.settled()
+        window.conn.set_use_project_bus(True)
+        window.conn.tick()
+    elif chosen_by == "user":
+        await window.open_menu()
+        window.pick(_A, ConnectionType.TUNNELING_TCP)
+    else:
+        window.conn._connect_at_startup = True
+        window.conn.autostart()
+    await until(lambda: window.network.starting[-1:] == [_A])
+    assert window.conn.state is ConnectionState.CONNECTING
+
+
+@pytest.mark.parametrize("chosen_by", ["user", "startup", "project"])
+async def test_an_operation_takes_the_connection_that_is_being_opened(
+    window: _Window, tmp_path: Path, chosen_by: str
+) -> None:
+    gate = window.network.hold(_A)
+    await _first_connection(window, tmp_path, chosen_by)
+    tried = len(window.network.starting)
+    first, second = _Operation(window), _Operation(window)
+    await window.frames()
+    assert not first.started and not window.conn.select_open
+    gate.set()
+    await window.frames_until(lambda: first.started and second.started)
+    assert len(window.network.starting) == tried
+    assert not window.conn.opened_for_operations
+    await first.end()
+    await second.end()
+    _assert_only(window, _A)
+    assert window.conn.controller_ip.split(":")[0] == _A
+
+
+@pytest.mark.parametrize("ends", ["fails", "is canceled"])
+@pytest.mark.parametrize("backbone", [True, False])
+async def test_an_operation_goes_on_without_the_connection_that_did_not_open(
+    window: _Window, tmp_path: Path, ends: str, backbone: bool
+) -> None:
+    gate = window.network.hold(_A)
+    await _first_connection(window, tmp_path, "user")
+    if not backbone:
+        window.conn.set_project_connection(None)
+    operation = _Operation(window)
+    if ends == "fails":
+        window.network.steps[_A].append(_failing)
+        gate.set()
+    else:
+        window.conn.disconnect()
+    if not backbone:
+        await window.frames_until(lambda: window.conn.select_open)
+        window.conn.connect_for_operation(_B, _B, None)
+    await window.frames_until(lambda: operation.started)
+    assert window.network.open == [_B]
+    await operation.end()
+    _assert_only(window, None)
+    assert window.conn.controller_ip == _A
+
+
+async def _failing(_link: _Link) -> None:
+    raise _refused(OSError())
+
+
+async def test_without_the_password_the_operation_asks_until_it_is_there(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(session_module, "_CREDENTIALS_CHECK_SECONDS", 0)
+    _check_password(window)
+    window.network.description_gate.clear()
+    await window.open_menu()
+    window.pick(_A, ConnectionType.TUNNELING_TCP)
+    operation = _Operation(window)
+    window.frame()
+    assert not window.conn.select_open
+    window.network.description_gate.set()
+    await window.frames_until(lambda: window.conn.select_open)
+    window.service.keyring = _keyring("1.1.10")
+    await window.frames_until(lambda: operation.started)
+    await operation.end()
+    _assert_only(window, _A)
+
+
+async def test_nobody_is_asked_for_an_operation_canceled_while_it_waited(
+    window: _Window, tmp_path: Path
+) -> None:
+    gate = window.network.hold(_A)
+    await _first_connection(window, tmp_path, "user")
+    operation = _Operation(window)
+    window.service.cancel_operation(operation.result)
+    window.network.steps[_A].append(_failing)
+    gate.set()
+    await window.settled()
+    window.conn.tick()
+    assert not window.conn.select_open
+    assert window.conn._operation_pending is None
+    assert window.conn.state is ConnectionState.ERROR
+    assert window.network.starting == [_A]
+
+
+async def test_an_address_changed_while_an_operation_waits_is_the_one_connected(
+    window: _Window, tmp_path: Path
+) -> None:
+    window.network.hold(_A)
+    await _first_connection(window, tmp_path, "user")
+    window.conn.set_project_connection(None)
+    operation = _Operation(window)
+    settings = {s.key: s for s in window.plugin.settings()}
+    settings["gateway_ip"].set(_B)
+    await window.frames_until(lambda: operation.started)
+    await operation.end()
+    _assert_only(window, _B)
+
+
+@pytest.mark.parametrize("backbone", [True, False])
+async def test_an_operation_waits_until_the_previous_connection_has_closed(
+    window: _Window, tmp_path: Path, backbone: bool
+) -> None:
+    if backbone:
+        _project_with_connection(window, tmp_path, _B)
+    window.conn._controller_ip = _A
+    first = _Operation(window)
+    if not backbone:
+        window.conn.connect_for_operation(_B, _B, None)
+    await window.frames_until(lambda: first.started)
+    window.network.stop_gate.clear()
+    await first.end()
+    assert window.conn.state is ConnectionState.DISCONNECTING
+    # The service opens one for it too, instead of running it on the one that closes.
+    assert window.conn.opened_for_operations
+    second = _Operation(window)
+    await window.frames()
+    assert not second.started and not window.conn.select_open
+    assert window.network.open == [_B]
+    window.network.stop_gate.set()
+    if not backbone:
+        await window.frames_until(lambda: window.conn.select_open)
+        window.conn.connect_for_operation(_B, _B, None)
+    await window.frames_until(lambda: second.started)
+    await window.frames()
+    assert second.xknx is window.service.xknx is not first.xknx
+    assert window.conn.opened_for_operations
+    await second.end()
+    _assert_only(window, None)
+    assert window.conn.controller_ip == _A
+    assert not window.conn.opened_for_operations
+
+
+async def test_the_dialog_connects_only_once_the_canceled_connection_has_closed(
+    window: _Window,
+) -> None:
+    network = window.network
+    network.apdu_gate.clear()
+    window.conn._controller_ip = _B
+    operation = _Operation(window)
+    window.conn.connect_for_operation(_A, _A, None)
+    await until(lambda: network.open == [_A])
+    network.stop_gate.clear()
+    window.conn.disconnect()
+    await window.frames()
+    window.conn.connect_for_operation(_B, _B, None)
+    await window.frames()
+    network.stop_gate.set()
+    network.apdu_gate.set()
+    await window.frames()
+    assert window.conn.select_open and network.open == []
+    window.conn.connect_for_operation(_B, _B, None)
+    await window.frames_until(lambda: operation.started)
+    await operation.end()
+    _assert_only(window, None)
+
+
+@pytest.mark.parametrize("blinking", [False, True])
+async def test_a_connection_still_closing_twice_takes_no_new_one_with_it(
+    window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, blinking: bool
+) -> None:
+    """Disconnect while the editor closes a lost connection to open it anew, at once or after it
+    stopped a lamp that blinks."""
+    stopped = asyncio.Event()
+    if blinking:
+        monkeypatch.setattr(window.conn, "_stopping_identification", stopped.wait)
+    monkeypatch.setattr(session_module, "_RECONNECT_GRACE_SECONDS", 0)
+    _project_with_connection(window, tmp_path, _B)
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.network.stop_gate.clear()
+    (link,) = window.network.links
+    link.set_link(False)
+    await until(lambda: link.stopping)
+    window.conn.disconnect()
+    operation = _Operation(window)
+    await window.frames()
+    window.network.thread_gate.clear()
+    window.network.stop_gate.set()
+    await window.frames()
+    window.network.thread_gate.set()
+    await window.frames()
+    stopped.set()
+    await window.frames_until(lambda: operation.started)
+    await window.frames()
+    assert window.network.open == [_B]
+    assert window.service.xknx is operation.xknx
+    await operation.end()
+    _assert_only(window, None)
+
+
+async def test_a_selection_canceled_while_it_connects_leaves_the_next_operation_one(
+    window: _Window,
+) -> None:
+    gate = window.network.hold(_A)
+    first = _Operation(window)
+    window.conn.connect_for_operation(_A, _A, None)
+    await until(lambda: window.network.starting == [_A])
+    window.conn.cancel_select_connection()
+    assert first.result.cancelled()
+    second = _Operation(window)
+    await window.frames()
+    assert not window.conn.select_open
+    gate.set()
+    await window.frames_until(lambda: second.started)
+    assert window.network.starting == [_A]
+    await second.end()
+    _assert_only(window, None)
+
+
+async def test_when_the_connection_of_a_canceled_selection_fails_the_next_operation_has_its_own(
+    window: _Window, tmp_path: Path
+) -> None:
+    gate = window.network.hold(_A)
+    window.network.steps[_A].append(_failing)
+    _Operation(window)
+    window.conn.connect_for_operation(_A, _A, None)
+    await until(lambda: window.network.starting == [_A])
+    window.conn.cancel_select_connection()
+    _project_with_connection(window, tmp_path, _B)
+    operation = _Operation(window)
+    gate.set()
+    await until(lambda: window.conn._operation_restore is None)
+    # The project has a connection for it: the user is not asked.
+    assert not window.conn.select_open
+    await window.frames_until(lambda: operation.started)
+    assert window.network.open == [_B]
+    await operation.end()
+    _assert_only(window, None)
+
+
+async def test_an_operation_waits_for_the_project_another_thread_holds(
+    window: _Window, tmp_path: Path
+) -> None:
+    """It would seem to have no Bus Connection during e.g. an export."""
+    gate = window.network.hold(_A)
+    window.network.steps[_A].append(_failing)
+    await _first_connection(window, tmp_path, "user")
+    operation = _Operation(window)
+    held, release = threading.Event(), threading.Event()
+
+    def export() -> None:
+        with window.ctx.api.project.io_lock:
+            held.set()
+            release.wait(10)
+
+    exporting = threading.Thread(target=export)
+    exporting.start()
+    try:
+        assert held.wait(10)
+        gate.set()
+        await window.settled()
+        await window.frames()
+        assert not window.conn.select_open and not operation.started
+    finally:
+        release.set()
+        exporting.join()
+    await window.frames_until(lambda: operation.started)
+    assert window.network.open == [_B]
+    await operation.end()
+    _assert_only(window, None)
+
+
+async def test_a_changed_type_is_connected_although_the_interface_confirms_no_disconnect(
+    window: _Window,
+) -> None:
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.network.stop_error = CommunicationError("no answer")
+    window.conn.switch_connection_type(ConnectionType.TUNNELING)
+    operation = _Operation(window)
+    await window.frames_until(lambda: operation.started)
+    window.network.stop_error = None
+    await operation.end()
+    _assert_only(window, _A)
+    assert window.network.links[-1].config.connection_type is ConnectionType.TUNNELING
+
+
+@pytest.mark.parametrize("returns", [True, False])
+async def test_an_operation_starts_while_the_connection_of_another_is_lost(
+    window: _Window, monkeypatch: pytest.MonkeyPatch, returns: bool
+) -> None:
+    monkeypatch.setattr(session_module, "_RECONNECT_GRACE_SECONDS", 0)
+    window.conn._controller_ip = "192.0.2.30"
+    first = _Operation(window)
+    window.conn.connect_for_operation(_A, _A, None)
+    await window.frames_until(lambda: first.started)
+    window.network.fail(_A, _refused(OSError()))
+    window.network.links[0].set_link(False)
+    await until(lambda: len(window.network.links) >= 3)
+    await until(lambda: window.conn.state is ConnectionState.ERROR)
+    second = _Operation(window)
+    assert window.conn.select_open
+    if returns:
+        window.network.steps.clear()
+    else:
+        window.conn.connect_for_operation(_B, _B, None)
+    await window.frames_until(lambda: second.started)
+    await first.end()
+    assert window.network.open == [_A if returns else _B]
+    await second.end()
+    _assert_only(window, None)
+    assert window.conn.controller_ip == "192.0.2.30"
+
+
+@pytest.fixture
+def bus_monitor(monkeypatch: pytest.MonkeyPatch) -> None:
+    class Monitor:
+        def __init__(self, *_args: Any, **_kwargs: Any) -> None:
+            pass
+
+        async def connect(self) -> None:
+            pass
+
+        async def disconnect(self) -> None:
+            pass
+
+    monkeypatch.setattr(session_module, "BusmonitorConnection", Monitor)
+    monkeypatch.setattr(session_module, "UsbBusmonitorConnection", Monitor)
+
+
+@pytest.mark.usefixtures("bus_monitor")
+async def test_the_dialog_opens_no_connection_beside_the_bus_monitor(
+    window: _Window, tmp_path: Path
+) -> None:
+    window.network.hold(_A)
+    await _first_connection(window, tmp_path, "user")
+    operation = _Operation(window)
+    window.service.start_busmonitor()
+    # Not through the backbone's connection either.
+    await window.frames_until(lambda: window.conn.select_open)
+    await until(lambda: window.conn._busmonitor is not None)
+    window.conn.connect_for_operation(_B, _B, None)
+    await window.frames()
+    assert window.network.open == [] and not operation.started
+    # Afterwards the connection there was before returns, for the operation too.
+    window.network.steps.clear()
+    window.service.stop_busmonitor()
+    await window.frames_until(lambda: operation.started)
+    await operation.end()
+    _assert_only(window, _A)
+
+
+@pytest.mark.usefixtures("bus_monitor")
+async def test_the_bus_monitor_replaces_a_connect_that_just_began(
+    window: _Window,
+) -> None:
+    window.conn._controller_ip = _A
+    window.conn.connect()
+    window.service.start_busmonitor()
+    await until(lambda: window.conn._busmonitor is not None)
+    await window.frames()
+    assert window.network.open == []
+
+
+@pytest.mark.usefixtures("bus_monitor")
+async def test_after_the_bus_monitor_an_operation_does_not_wait_for_the_attempt_it_ended(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await _fail(window, "usb")
+    searched = asyncio.Event()
+
+    async def slow(_on_error: Any = None) -> list[Any]:
+        await searched.wait()
+        return []
+
+    monkeypatch.setattr(session_module, "search_usb_interfaces", slow)
+    window.conn.retry()
+    await asyncio.sleep(0)
+    window.service.start_busmonitor()
+    await until(lambda: window.conn._busmonitor is not None)
+    searched.set()
+    window.service.stop_busmonitor()
+    await window.frames()
+    operation = _Operation(window)
+    await window.frames_until(lambda: window.conn.select_open or operation.started)
+
+
+async def test_a_connection_opened_over_mcp_serves_the_operation_that_waits(
+    window: _Window,
+) -> None:
+    window.conn._controller_ip = _A
+    operation = _Operation(window)
+    assert window.conn.select_open
+    async with Client(build_server(window.ctx)) as client:
+        assert (await _data(client, "connection_connect"))["connected"]
+    await window.frames_until(lambda: operation.started)
+    await operation.end()
+    _assert_only(window, _A)
 
 
 # --- before the first telegram ---------------------------------------------------------------
