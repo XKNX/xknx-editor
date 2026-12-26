@@ -12,9 +12,9 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.button_runner import ButtonRunner
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.history_labels import _history_label
-from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton

@@ -108,12 +108,12 @@ def test_classic_transactions_xml_links_report_and_undo(project):
     report = export_report(project, restored)
     assert "Window" in report and "Evening" in report and "Reading" in report
     assert "Color Temperature" not in report and "2700 K" not in report
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
 
     for overview in (False, True):
         report = export_report(project, restored, overview=overview)
         assert "<td>255</td>" not in report
-        assert S.GIRA_DALI_SINGLE_DEVICE_TYPES[254] not in report
+        assert M.GIRA_DALI_SINGLE_DEVICE_TYPES[254] not in report
     assert project.undo()
     restored = project.find_device_by_node_id(node)
     assert configuration(restored) == before and export_xml(project, restored) == xml
@@ -276,6 +276,7 @@ async def test_discovery_reports_shared_counts_and_discards_old_project(project)
 def test_classic_panel_renders_only_supported_controls(project, monkeypatch):
     from imgui_bundle import imgui
 
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import gira_gateway as ui
 
@@ -313,8 +314,8 @@ def test_classic_panel_renders_only_supported_controls(project, monkeypatch):
         assert not panel._state(device).error
         assert S.GIRA_GATEWAY_CONTINUOUS_BLINK in labels
         assert S.GIRA_DALI_EMERGENCY_IDENT not in labels
-        assert not any(label.startswith(S.E64_EFFECTS) for label in labels)
-        assert not any(label.startswith(S.E64_COLOR_TEMPERATURE) for label in labels)
-        assert S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES.removesuffix("…") not in labels
+        assert not any(label.startswith(M.E64_EFFECTS) for label in labels)
+        assert not any(label.startswith(M.E64_COLOR_TEMPERATURE) for label in labels)
+        assert M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES.removesuffix("…") not in labels
     finally:
         imgui.destroy_context(context)

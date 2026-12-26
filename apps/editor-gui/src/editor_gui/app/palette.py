@@ -43,7 +43,7 @@ class PaletteMixin(Declared):
     def _palette_commands(self) -> list[PaletteItem]:
         is_open = self._project_service.is_open
         connected = self._connection_session.connected
-        running = self._mcp_plugin.is_running
+        running = self._runtime.mcp.is_running
         managed = host.current().mcp_managed
         theme = hello_imgui.get_runner_params().imgui_window_params.tweaked_theme.theme
         file, edit, view = S.MENU_FILE, S.MENU_EDIT, S.MENU_VIEW

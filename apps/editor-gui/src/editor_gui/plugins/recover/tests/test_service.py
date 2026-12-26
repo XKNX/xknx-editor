@@ -25,7 +25,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLost
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.recover.service import (
     RecoverEntry,
     RecoverService,

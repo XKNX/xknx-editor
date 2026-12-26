@@ -12,6 +12,7 @@ from typing import Any, cast
 import pytest
 from xknx.telegram import IndividualAddress
 
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.operation_text import operation_text, state_text
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
@@ -20,7 +21,6 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     MasterResetRefused,

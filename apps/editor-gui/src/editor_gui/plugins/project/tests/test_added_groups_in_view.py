@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.group_addresses import TOOLBAR_ID
 from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -176,7 +177,7 @@ def test_shift_click_shows_what_it_added(user: TreeUser) -> None:
     user.menu(_MAIN_1)
     user.press(S.GA_ADD_MIDDLE_GROUPS, SHIFT)
     user.frames(5)
-    assert any(S.GA_DEFAULT_MIDDLE_GROUP in label for label in user.drawn)
+    assert any(M.GA_DEFAULT_MIDDLE_GROUP in label for label in user.drawn)
 
 
 def test_a_range_of_the_free_style_and_its_addresses_show(

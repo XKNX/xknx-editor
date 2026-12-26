@@ -17,6 +17,7 @@ from editor_gui import file_dialogs
 from editor_gui.color import themed
 from editor_gui.device import com_object_display_name
 from editor_gui.plugins.project.group_address_files import GroupAddressImport
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -262,7 +263,7 @@ def add_group_addresses(
     def add_one(row: AddRow) -> str | None:
         group = group_of(row)
         if group is None:
-            return S.ADD_LIMIT_REACHED
+            return M.ADD_LIMIT_REACHED
         base = (
             0
             if style is GroupAddressStyle.FREE
@@ -277,9 +278,9 @@ def add_group_addresses(
             base=base,
         ).take()
         if address is None:
-            return S.ADD_LIMIT_REACHED
+            return M.ADD_LIMIT_REACHED
         try:
-            create(group.id, address, row.name.strip() or S.GA_DEFAULT_GROUP_ADDRESS)
+            create(group.id, address, row.name.strip() or M.GA_DEFAULT_GROUP_ADDRESS)
         except ValueError as error:
             return str(error)
         used.add(address)
@@ -287,7 +288,7 @@ def add_group_addresses(
 
     add_rows(
         request,
-        S.HISTORY_EV_ADDED_GROUP_ADDRESSES,
+        M.HISTORY_EV_ADDED_GROUP_ADDRESSES,
         target,
         add_one,
         undo_step,
@@ -1497,12 +1498,12 @@ class GroupAddressesPanel:
 
     def _start_add_main_groups(self, tree: "list[GroupRangeInfo]") -> None:
         """ "Add Main Groups": numbers 0 to 31, at most 32 main groups."""
-        target = S.PANEL_GROUP_ADDRESSES
+        target = M.PANEL_GROUP_ADDRESSES
 
         def add(request: AddRequest) -> None:
             used = {node.range_start >> 11 for node in self._get_range_tree()}
             self._add_groups(
-                request, None, used, 31, S.GA_DEFAULT_MAIN_GROUP, target, main=True
+                request, None, used, 31, M.GA_DEFAULT_MAIN_GROUP, target, main=True
             )
 
         start_add(
@@ -1510,7 +1511,7 @@ class GroupAddressesPanel:
                 S.GA_TITLE_MAIN_GROUPS,
                 target,
                 add,
-                default_name=S.GA_DEFAULT_MAIN_GROUP,
+                default_name=M.GA_DEFAULT_MAIN_GROUP,
                 numbered=True,
                 start_minimum=0,
                 start_maximum=31,
@@ -1526,12 +1527,12 @@ class GroupAddressesPanel:
 
         def add(request: AddRequest) -> None:
             if self._range_deleted(node.id):
-                self._notify(S.ELEMENT_DELETED)
+                self._notify(M.ELEMENT_DELETED)
                 return
             main = self._find_range(node.id) or node
             used = {(child.range_start >> 8) & 7 for child in main.children}
             self._add_groups(
-                request, node.id, used, 7, S.GA_DEFAULT_MIDDLE_GROUP, target, main=False
+                request, node.id, used, 7, M.GA_DEFAULT_MIDDLE_GROUP, target, main=False
             )
 
         start_add(
@@ -1539,7 +1540,7 @@ class GroupAddressesPanel:
                 S.GA_TITLE_MIDDLE_GROUPS,
                 target,
                 add,
-                default_name=S.GA_DEFAULT_MIDDLE_GROUP,
+                default_name=M.GA_DEFAULT_MIDDLE_GROUP,
                 numbered=True,
                 start_minimum=0,
                 start_maximum=7,
@@ -1575,18 +1576,18 @@ class GroupAddressesPanel:
         def add(row: AddRow) -> str | None:
             number = pool.take()
             if number is None:
-                return S.ADD_LIMIT_REACHED
+                return M.ADD_LIMIT_REACHED
             created = create(parent, row.name.strip() or default, number)
             if created is None:
-                return S.ADD_LIMIT_REACHED
+                return M.ADD_LIMIT_REACHED
             self._added.append(("group_range", created))
             return None
 
         add_rows(
             request,
-            S.HISTORY_EV_ADDED_MAIN_GROUPS
+            M.HISTORY_EV_ADDED_MAIN_GROUPS
             if main
-            else S.HISTORY_EV_ADDED_MIDDLE_GROUPS,
+            else M.HISTORY_EV_ADDED_MIDDLE_GROUPS,
             target,
             add,
             self._one_undo_step,
@@ -1612,7 +1613,7 @@ class GroupAddressesPanel:
 
         def add(request: AddRequest) -> None:
             if self._range_deleted(node.id):
-                self._notify(S.ELEMENT_DELETED)
+                self._notify(M.ELEMENT_DELETED)
                 return
             group = self._find_range(node.id) or node
             add_group_addresses(
@@ -1631,7 +1632,7 @@ class GroupAddressesPanel:
                 S.GA_TITLE_GROUP_ADDRESSES,
                 target,
                 add,
-                default_name=S.GA_DEFAULT_GROUP_ADDRESS,
+                default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 numbered=True,
                 start_minimum=node.range_start if free else 0,
                 start_maximum=node.range_end - base,
@@ -1671,7 +1672,7 @@ class GroupAddressesPanel:
             str(first.id),
         )
         free = style is GroupAddressStyle.FREE
-        target = S.PANEL_GROUP_ADDRESSES
+        target = M.PANEL_GROUP_ADDRESSES
 
         def add(request: AddRequest) -> None:
             now = self._get_range_tree()
@@ -1694,7 +1695,7 @@ class GroupAddressesPanel:
                 S.GA_TITLE_GROUP_ADDRESSES,
                 target,
                 add,
-                default_name=S.GA_DEFAULT_GROUP_ADDRESS,
+                default_name=M.GA_DEFAULT_GROUP_ADDRESS,
                 choice=choice,
                 numbered=True,
                 # "Start with" counts within the group, in the Free style it is the address.
@@ -1725,13 +1726,13 @@ class GroupAddressesPanel:
             else max(1, (parent.range_end - parent.range_start) // 4)
         )
         parent_id = parent.id if parent is not None else None
-        target = S.PANEL_GROUP_ADDRESSES if parent is None else parent.name
+        target = M.PANEL_GROUP_ADDRESSES if parent is None else parent.name
 
         def add(request: AddRequest) -> None:
             siblings = self._get_range_tree()
             if parent is not None:
                 if self._range_deleted(parent.id):
-                    self._notify(S.ELEMENT_DELETED)
+                    self._notify(M.ELEMENT_DELETED)
                     return
                 siblings = (self._find_range(parent.id) or parent).children
             taken = [(n.range_start, n.range_end) for n in siblings]
@@ -1746,12 +1747,12 @@ class GroupAddressesPanel:
                     request.start_with,
                 )
                 if start is None:
-                    return S.ADD_LIMIT_REACHED
+                    return M.ADD_LIMIT_REACHED
                 end = start + row.capacity - 1
                 try:
                     created = create(
                         parent_id,
-                        row.name.strip() or S.GA_DEFAULT_GROUP_RANGE,
+                        row.name.strip() or M.GA_DEFAULT_GROUP_RANGE,
                         start,
                         end,
                     )
@@ -1764,7 +1765,7 @@ class GroupAddressesPanel:
 
             add_rows(
                 request,
-                S.HISTORY_EV_ADDED_GROUP_RANGES,
+                M.HISTORY_EV_ADDED_GROUP_RANGES,
                 target,
                 add_one,
                 self._one_undo_step,
@@ -1776,7 +1777,7 @@ class GroupAddressesPanel:
                 S.GA_TITLE_GROUP_RANGES,
                 target,
                 add,
-                default_name=S.GA_DEFAULT_GROUP_RANGE,
+                default_name=M.GA_DEFAULT_GROUP_RANGE,
                 numbered=True,
                 start_minimum=low,
                 start_maximum=high,

@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Kanal"
+
+msgid "Description"
+msgstr "Opis"
+
+msgid "Product"
+msgstr "Izdelek"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Izdelek nastavi nastavitve pozicioniranja in izdelka kanala, motor pa njegove nastavitve motorja. Ponovna izbira istega izdelka ali motorja jih nastavi znova."
+
+msgid "(changed)"
+msgstr "(spremenjeno)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Ena od nastavitev izdelka ima drugo vrednost, kot jo daje izdelek."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Ena od nastavitev motorja ima drugo vrednost, kot jo daje motor."
+
+msgid "Copy to All Channels"
+msgstr "Kopiraj v vse kanale"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Vsem drugim kanalom da izdelek in motor tega kanala z nastavitvami, kot so tukaj."
+
+msgid "Unknown ({text})"
+msgstr "Neznano ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Splošno"
+
+msgid "Venetian blind open"
+msgstr "Žaluzija odprta"
+
+msgid "Venetian blind closed"
+msgstr "Žaluzija zaprta"
+
+msgid "Roller shutter"
+msgstr "Roleta"
+
+msgid "Projection awning"
+msgstr "Izstavna markiza"
+
+msgid "Patio awning"
+msgstr "Terasna markiza"
+
+msgid "Window"
+msgstr "Okno"
+
+msgid "Vertical awning"
+msgstr "Navpična markiza"
+
+msgid "{product} open"
+msgstr "{product} odprto"
+
+msgid "{product} closed"
+msgstr "{product} zaprto"
+
+msgid "Standard"
+msgstr "Standardno"
+
+msgid "Change Griesser facade product"
+msgstr "Spremeni fasadni izdelek Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Spremeni motor Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Naprava ni aktuator Griesser s fasadnimi izdelki."
+
+msgid "No channel is given."
+msgstr "Noben kanal ni podan."
+
+msgid "Give a product, a motor or both."
+msgstr "Podajte izdelek, motor ali oboje."
+
+msgid "No library has this product."
+msgstr "Nobena knjižnica nima tega izdelka."
+
+msgid "The device has no channel {channel}."
+msgstr "Naprava nima kanala {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Izdelek kanala {channel} ne more imeti tega motorja."

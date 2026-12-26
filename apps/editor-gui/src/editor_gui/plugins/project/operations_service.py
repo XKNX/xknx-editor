@@ -26,6 +26,7 @@ from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
 from editor_gui.plugins.project.device_info_view import device_info_sections
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
 from editor_gui.plugins.project.operation_text import (
     CONFIRMED_RESTART,
@@ -46,7 +47,6 @@ from editor_gui.plugins.project.program_queue import (
     ScriptRun,
     TestView,
 )
-from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
 from xknxeditor.proj import ProjectWriteError
 

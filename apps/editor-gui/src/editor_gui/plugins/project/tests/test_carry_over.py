@@ -12,6 +12,7 @@ import pytest
 from editor_gui import plugin_providers
 from editor_gui.device import ComObject, com_object_display_name
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
@@ -259,7 +260,7 @@ def test_a_replacement_names_what_it_could_not_take_over(
     assert len(errors) == 3
     assert errors[0].startswith(f"#{linked.number} ") and "1/1/1" in errors[0]
     assert errors[1].startswith(f"#{changed.number} ")
-    assert errors[2] == S.TOOLS_REPLACE_CHANNEL_NAMES
+    assert errors[2] == M.TOOLS_REPLACE_CHANNEL_NAMES
 
 
 @pytest.mark.parametrize("links", [True, False])
@@ -470,7 +471,7 @@ def test_a_device_with_a_plug_in_is_set_through_its_edits(
     monkeypatch.setattr(proj, "_set_native_object_fields", lambda *_a: False)
     _, errors = _plugin(proj).tools_replace_device(old, template)
     label = f"#{second.number} {com_object_display_name(second)}"
-    assert errors == [S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)]
+    assert errors == [M.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)]
     new = _new_device(proj, template)
     assert _settings(proj, new, first.number) == wanted
     # Its description is no part of the configuration.
@@ -503,7 +504,7 @@ def test_a_replacement_commissioned_in_the_clear_is_named(
     proj, old, template = setup
     monkeypatch.setattr(proj, "secure_commissioning_of", lambda node: node == old)
     _, errors = _plugin(proj).tools_replace_device(old, template)
-    assert errors == [S.CONFIGURE_SECURE_COMMISSIONING]
+    assert errors == [M.CONFIGURE_SECURE_COMMISSIONING]
 
 
 def _commit(proj: ProjectService) -> None:
@@ -651,7 +652,7 @@ def test_paste_configuration_tells_what_a_plug_in_refuses(
     monkeypatch.setattr(proj, "set_flag", refuse)
     plugin._on_paste_config(target, False, False)
     label = f"#{co.number} {com_object_display_name(co)}"
-    refused = S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
+    refused = M.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
     assert told == [f"{S.TOOLS_REPLACE_LOST}\n{refused}"]
 
 
@@ -723,7 +724,7 @@ def test_tunnels_and_fast_acknowledge_are_named(
     _commit(proj)
     assert _plugin(proj).tools_replace_device(old, template) == (
         0,
-        [S.TOOLS_REPLACE_TUNNELS, "RF Fast Ack"],
+        [M.TOOLS_REPLACE_TUNNELS, "RF Fast Ack"],
     )
 
 
@@ -743,7 +744,7 @@ def test_links_of_objects_not_shown_and_point_to_point_links_are_named(
     assert _plugin(proj).tools_replace_device(old, template) == (
         0,
         [
-            S.TOOLS_REPLACE_NO_OBJECT.format(object="Bell, 1/1/1"),
-            S.TOOLS_REPLACE_P2P_LINKS,
+            M.TOOLS_REPLACE_NO_OBJECT.format(object="Bell, 1/1/1"),
+            M.TOOLS_REPLACE_P2P_LINKS,
         ],
     )

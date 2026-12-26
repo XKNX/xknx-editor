@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Kanal"
+
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Product"
+msgstr "Ürün"
+
+msgid "Motor"
+msgstr "Motor"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Ürün, kanalın konumlandırma ve ürün ayarlarını, motor ise motor ayarlarını belirler. Aynı ürün veya motor yeniden seçildiğinde ayarlar yeniden belirlenir."
+
+msgid "(changed)"
+msgstr "(değiştirildi)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Ürünün bir ayarı, ürünün verdiğinden farklı bir değere sahip."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Motorun bir ayarı, motorun verdiğinden farklı bir değere sahip."
+
+msgid "Copy to All Channels"
+msgstr "Tüm kanallara kopyala"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Diğer tüm kanallara bu kanalın ürününü ve motorunu, ayarlarıyla birlikte buradaki haliyle verir."
+
+msgid "Unknown ({text})"
+msgstr "Bilinmiyor ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "Venetian blind open"
+msgstr "Jaluzi açık"
+
+msgid "Venetian blind closed"
+msgstr "Jaluzi kapalı"
+
+msgid "Roller shutter"
+msgstr "Panjur"
+
+msgid "Projection awning"
+msgstr "Çıkmalı tente"
+
+msgid "Patio awning"
+msgstr "Teras tentesi"
+
+msgid "Window"
+msgstr "Pencere"
+
+msgid "Vertical awning"
+msgstr "Dikey tente"
+
+msgid "{product} open"
+msgstr "{product} açık"
+
+msgid "{product} closed"
+msgstr "{product} kapalı"
+
+msgid "Standard"
+msgstr "Standart"
+
+msgid "Change Griesser facade product"
+msgstr "Griesser cephe ürününü değiştir"
+
+msgid "Change Griesser motor"
+msgstr "Griesser motorunu değiştir"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Cihaz, cephe ürünlerine sahip bir Griesser aktüatörü değil."
+
+msgid "No channel is given."
+msgstr "Kanal belirtilmedi."
+
+msgid "Give a product, a motor or both."
+msgstr "Bir ürün, bir motor veya her ikisini belirtin."
+
+msgid "No library has this product."
+msgstr "Hiçbir kütüphanede bu ürün yok."
+
+msgid "The device has no channel {channel}."
+msgstr "Cihazın {channel} kanalı yok."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "{channel} kanalının ürünü bu motora sahip olamaz."

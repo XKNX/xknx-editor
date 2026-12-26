@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 from editor_gui.device import Device
 from editor_gui.native_pages import NativeConfirmationRequired
 from editor_gui.plugins.project import device_loading
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
@@ -404,7 +405,7 @@ def test_all_channels_are_changed_and_no_other_device(
     window.enter(window.field(nodes[0], lamp(2)), "7")
     assert [window.values(lamp(n)) for n in (1, 2, 3)] == [["7", "5", "5"]] * 3
     assert window.steps == steps + 1
-    assert window.notified == [S.CHANNEL_EDIT_RESULT(2, [])]
+    assert window.notified == [M.CHANNEL_EDIT_RESULT(2, [])]
     assert window.project.undo()
     assert [window.values(lamp(n)) for n in (1, 2, 3)] == [["5"] * 3] * 3
 
@@ -500,7 +501,7 @@ def test_a_value_no_device_takes_changes_nothing(
 
 def test_a_long_list_of_channels_of_devices_is_shortened() -> None:
     names = [f"D: {n}" for n in range(1, 13)]
-    assert S.CHANNELS_OF_DEVICES_EDIT_RESULT(12, 12, [], names).split("\n") == [
+    assert M.CHANNELS_OF_DEVICES_EDIT_RESULT(12, 12, [], names).split("\n") == [
         "Changed: 12 devices, 12 channels",
         f"Not changed in 12 channels: {', '.join(names[:10])}",
         "+ 2 more",
@@ -558,10 +559,10 @@ def test_the_devices_that_refuse_the_value_are_named(
 
 def test_a_long_list_of_devices_is_shortened() -> None:
     names = [f"D{n}" for n in range(1, 13)]
-    first, more = S.DEVICES_LEFT_OUT(names).split("\n")
+    first, more = M.DEVICES_LEFT_OUT(names).split("\n")
     assert first == f"Not changed in 12 devices: {', '.join(names[:10])}"
     assert more == "+ 2 more"
-    assert "\n" not in S.DEVICES_LEFT_OUT(names[:10])
+    assert "\n" not in M.DEVICES_LEFT_OUT(names[:10])
 
 
 def test_devices_that_all_refuse_a_value_still_differ(
@@ -648,7 +649,7 @@ def test_a_reset_that_removes_a_link_names_it(
     assert window.device(a).com_objects == []
     (notice,) = window.warned
     first, link = notice.split("\n")
-    assert first == S.PARAMETER_REMOVED_LINKS(1).format(count=1)
+    assert first == M.PARAMETER_REMOVED_LINKS(1).format(count=1)
     assert link == "1.1.1 #1 Switch: 0/0/1 Light"
     assert window.project.undo()
     (switch,) = window.device(a).com_objects

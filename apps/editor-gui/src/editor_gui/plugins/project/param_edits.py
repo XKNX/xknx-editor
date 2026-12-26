@@ -5,11 +5,11 @@ from typing import TYPE_CHECKING
 
 from editor_gui.device import device_label
 from editor_gui.plugins.project.bulk_edits import BulkEdits
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import (
     RemovedLink,
     rejection_text,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.prod.baggage import Baggages
 
 if TYPE_CHECKING:

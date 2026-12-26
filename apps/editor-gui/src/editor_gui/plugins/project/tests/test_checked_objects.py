@@ -14,9 +14,9 @@ from sqlalchemy import event
 
 from editor_gui.device import ComObject, Device
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins.group_links import ObjectsChanged
-from editor_gui.plugins.project.strings import S
 from editor_gui.widgets import group_objects_widgets
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tests._tree_input import input_context

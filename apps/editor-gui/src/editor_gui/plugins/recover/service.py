@@ -307,7 +307,7 @@ def _error_text(error: BaseException) -> str:
     from editor_gui.plugins.connection.lost_connection import connection_lost
     from editor_gui.plugins.project.download_error_text import download_error_text
     from editor_gui.plugins.project.medium_text import medium_error_text
-    from editor_gui.plugins.project.strings import S as PROJECT_S
+    from editor_gui.plugins.project.messages import S as PROJECT_S
     from xknxeditor.download.errors import (
         CompareMismatch,
         LoadStateError,

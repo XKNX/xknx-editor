@@ -11,9 +11,9 @@ from editor_gui.device import (
     Device,
     device_label,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.security_rules import SENDING_FLAGS
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 

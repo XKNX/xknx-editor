@@ -520,3 +520,54 @@ msgstr "Bu filtreyi kaldırmak için tıklayın"
 
 msgid "Remove Address Filters"
 msgstr "Adres Filtrelerini Kaldır"
+
+msgid "Not valid"
+msgstr "Geçerli değil"
+
+msgid "Forced: {value}"
+msgstr "Zorlanmış: {value}"
+
+msgid "Not forced"
+msgstr "Zorlanmamış"
+
+msgid "Increase"
+msgstr "Artır"
+
+msgid "Decrease"
+msgstr "Azalt"
+
+msgid "Up"
+msgstr "Yukarı"
+
+msgid "Down"
+msgstr "Aşağı"
+
+msgid "Scene {number}"
+msgstr "Sahne {number}"
+
+msgid "Learn scene {number}"
+msgstr "Sahne {number} öğren"
+
+msgid "Fault"
+msgstr "Arıza"
+
+msgid "Monday"
+msgstr "Pazartesi"
+
+msgid "Tuesday"
+msgstr "Salı"
+
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+msgid "Thursday"
+msgstr "Perşembe"
+
+msgid "Friday"
+msgstr "Cuma"
+
+msgid "Saturday"
+msgstr "Cumartesi"
+
+msgid "Sunday"
+msgstr "Pazar"

@@ -349,6 +349,9 @@ msgstr "Plug-ingegevens {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 
+msgid "Line and individual address"
+msgstr "Lijn en individueel adres"
+
 msgid "Not copied: {items}"
 msgstr "Niet gekopieerd: {items}"
 
@@ -870,6 +873,9 @@ msgstr "Namen van kanalen ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Bijwerken van het applicatieprogramma mislukt"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "De update heeft het onderstaande verwijderd. Ongedaan maken herstelt dit."
 
 msgid "Copying…"
 msgstr "Bezig met kopiëren…"
@@ -6467,6 +6473,9 @@ msgstr "Groep voor nieuwe adressen"
 
 msgid "Name of the State Address"
 msgstr "Naam van het statusadres"
+
+msgid "Group for the New State Address"
+msgstr "Groep voor het nieuwe statusadres"
 
 msgid "Filter group objects…"
 msgstr "Groepsobjecten filteren…"

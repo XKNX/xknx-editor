@@ -4,7 +4,7 @@ segment is shown with."""
 
 from __future__ import annotations
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.proj.core.medium import (
     BACKBONE_MEDIA,
     MEDIUM_NAMES,

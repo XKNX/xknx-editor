@@ -12,7 +12,7 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.generic_plugin_views import GenericPluginViews
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.proj.models import Device as DeviceRow
 
 from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data

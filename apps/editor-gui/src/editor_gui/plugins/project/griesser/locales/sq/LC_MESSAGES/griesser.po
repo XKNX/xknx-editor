@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Kanali"
+
+msgid "Description"
+msgstr "Përshkrimi"
+
+msgid "Product"
+msgstr "Produkti"
+
+msgid "Motor"
+msgstr "Motori"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Produkti cakton cilësimet e pozicionimit dhe të produktit të kanalit, motori cilësimet e motorit. Zgjedhja përsëri e të njëjtit produkt ose motor i cakton ato nga e para."
+
+msgid "(changed)"
+msgstr "(ndryshuar)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Një cilësim i produktit ka vlerë tjetër nga ajo që jep produkti."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Një cilësim i motorit ka vlerë tjetër nga ajo që jep motori."
+
+msgid "Copy to All Channels"
+msgstr "Kopjo në të gjitha kanalet"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "U jep të gjitha kanaleve të tjera produktin dhe motorin e këtij kanali me cilësimet siç janë këtu."
+
+msgid "Unknown ({text})"
+msgstr "E panjohur ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Të përgjithshme"
+
+msgid "Venetian blind open"
+msgstr "Grila venedikase e hapur"
+
+msgid "Venetian blind closed"
+msgstr "Grila venedikase e mbyllur"
+
+msgid "Roller shutter"
+msgstr "Grilë me rrotullim"
+
+msgid "Projection awning"
+msgstr "Tendë me projeksion"
+
+msgid "Patio awning"
+msgstr "Tendë verande"
+
+msgid "Window"
+msgstr "Dritare"
+
+msgid "Vertical awning"
+msgstr "Tendë vertikale"
+
+msgid "{product} open"
+msgstr "{product} e hapur"
+
+msgid "{product} closed"
+msgstr "{product} e mbyllur"
+
+msgid "Standard"
+msgstr "Standard"
+
+msgid "Change Griesser facade product"
+msgstr "Ndrysho produktin e fasadës Griesser"
+
+msgid "Change Griesser motor"
+msgstr "Ndrysho motorin Griesser"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Pajisja nuk është aktuator Griesser me produkte fasade."
+
+msgid "No channel is given."
+msgstr "Nuk është dhënë asnjë kanal."
+
+msgid "Give a product, a motor or both."
+msgstr "Jepni një produkt, një motor ose të dyja."
+
+msgid "No library has this product."
+msgstr "Asnjë bibliotekë nuk e ka këtë produkt."
+
+msgid "The device has no channel {channel}."
+msgstr "Pajisja nuk ka kanalin {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Produkti i kanalit {channel} nuk mund ta ketë këtë motor."

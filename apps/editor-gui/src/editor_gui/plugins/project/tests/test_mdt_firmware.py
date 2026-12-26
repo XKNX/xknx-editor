@@ -161,6 +161,7 @@ def test_panel_never_autoreads_and_picker_uses_project_generation(
 ):
     from imgui_bundle import imgui
 
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
 
     project, device = firmware_project
@@ -173,7 +174,7 @@ def test_panel_never_autoreads_and_picker_uses_project_generation(
         io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
         selected = None
         monkeypatch.setattr(imgui, "button", lambda label: label == selected)
-        for selected in (None, S.MDT_FIRMWARE_READ):
+        for selected in (None, M.MDT_FIRMWARE_READ):
             imgui.new_frame()
             panel.render(device, project, default_open=True)
             imgui.end_frame()
@@ -640,6 +641,7 @@ def test_panel_displays_read_identity_and_matching_catalog_metadata(
     from imgui_bundle import imgui
 
     from editor_gui.local_time import stamp_text
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
     from editor_gui.plugins.project.ui import mdt_firmware
 
@@ -679,7 +681,7 @@ def test_panel_displays_read_identity_and_matching_catalog_metadata(
             imgui.new_frame()
             MdtFirmwarePanel._render_info(view)
             imgui.end_frame()
-            assert f"{S.DEVICE_INFO_HARDWARE}: 000000000340" in texts
+            assert f"{M.DEVICE_INFO_HARDWARE}: 000000000340" in texts
             if has_identity:
                 assert f"{labels['hardware_key']}: 83000440" in texts
                 assert f"{labels['version_code']}: 0x0100" in texts

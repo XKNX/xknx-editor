@@ -57,7 +57,7 @@ PRODUCT_DATA_URL = (
 
 def project_import_required() -> str:
     """Explain which project import accepts a replacement configuration."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     return S.RCP_PROJECT_IMPORT_ONLY
 
@@ -162,7 +162,7 @@ def roles(device: Device, value: Panel) -> tuple[NativeObject, ...]:
         if obj.size is None and any(not link.internal for link in obj.links)
     ]
     if unknown:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         raise ValueError(
             S.RCP_UNKNOWN_OBJECT_SIZE.format(objects=", ".join(map(str, unknown)))
@@ -227,7 +227,7 @@ def _address_text(address: int) -> str:
 
 def _with_files(capabilities: PluginCapabilities) -> PluginCapabilities:
     """``capabilities`` with the RCP tool's files: its .rcp projects and its product data."""
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
 
     return replace(
         capabilities,
@@ -268,7 +268,7 @@ class BuschJaegerRcpProvider:
     def _missing_product_data(self, profile: Profile) -> str:
         """How to import the RCP tool's files when the product data of ``profile`` is missing,
         else ""."""
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         if any(e.code == profile.code and e.supported for e in self._cache().status()):
             return ""
@@ -405,7 +405,7 @@ class BuschJaegerRcpProvider:
         if stored is None:
             raise RcpError("The device holds no RCP configuration")
         if stored.startswith(RECOVERY_MAGIC):
-            from editor_gui.plugins.project.strings import S
+            from editor_gui.plugins.project.messages import S
 
             raise RcpError(S.RCP_RECOVERY_READ_ONLY)
         return stored
@@ -418,12 +418,12 @@ class BuschJaegerRcpProvider:
 
     def validate_binary_export(self, data: bytes) -> None:
         if data.startswith(RECOVERY_MAGIC):
-            from editor_gui.plugins.project.strings import S
+            from editor_gui.plugins.project.messages import S
 
             raise RcpError(S.RCP_RECOVERY_READ_ONLY)
 
     def validate_object_edit(self, device: Device, changes: Mapping[str, Any]) -> None:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         if (_stored(device) or b"").startswith(RECOVERY_MAGIC):
             raise RcpError(S.RCP_RECOVERY_READ_ONLY)
@@ -504,7 +504,7 @@ class BuschJaegerRcpProvider:
                 for link in communication.links
             }
             if actual != expected:
-                from editor_gui.plugins.project.strings import S
+                from editor_gui.plugins.project.messages import S
 
                 raise RcpError(S.RCP_NATIVE_LINKS_DIFFER)
         if missing := self._missing_product_data(profile):
@@ -530,7 +530,7 @@ class BuschJaegerRcpProvider:
         ).image
 
     def capabilities(self, device: Device) -> PluginCapabilities:
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         try:
             stored_data = _stored(device)
@@ -808,7 +808,7 @@ class BuschJaegerRcpProvider:
 
         native = editor.channel(channel.key) if editor is not None else None
         if editor is not None and native is not None:
-            from editor_gui.plugins.project.strings import S
+            from editor_gui.plugins.project.messages import S
 
             add(
                 "@name",
@@ -915,7 +915,7 @@ class BuschJaegerRcpProvider:
                     else "",
                 )
             if editor is not None:
-                from editor_gui.plugins.project.strings import S
+                from editor_gui.plugins.project.messages import S
 
                 add(
                     f"@links/{obj.key}",

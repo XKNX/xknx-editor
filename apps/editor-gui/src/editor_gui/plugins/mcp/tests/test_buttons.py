@@ -15,10 +15,10 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project import button_runner
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem, ScriptRun
-from editor_gui.plugins.project.strings import S
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton

@@ -12,6 +12,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.app.project_files import ProjectFilesMixin
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
     AddChoice,
@@ -48,7 +49,7 @@ def files(tmp_path_factory: pytest.TempPathFactory) -> Path:
     [
         ("topology", "##area_2", (S.SPACES_ADD_MENU, S.TOPOLOGY_ADD_LINES)),
         ("buildings", "Ground", (S.SPACES_ADD_MENU, S.SPACES_ADD_FUNCTIONS)),
-        ("buildings", "##spaces_root", (S.SPACES_ADD_BUILDINGS,)),
+        ("buildings", "##spaces_root", (M.SPACES_ADD_BUILDINGS,)),
         ("group addresses", "##gr1", (S.GA_ADD_MIDDLE_GROUPS,)),
         ("group addresses", f"{S.GA_ADD_GROUP_ADDRESSES}{TOOLBAR_ID}", ()),
     ],
@@ -89,7 +90,7 @@ def test_nothing_typed_adds_the_default_name_or_nothing(
         assert user.open_menus == 0
         added = key == KEY.enter
         assert user.steps() == steps + added
-        assert (S.GA_DEFAULT_MIDDLE_GROUP in str(user.groups())) == added
+        assert (M.GA_DEFAULT_MIDDLE_GROUP in str(user.groups())) == added
 
 
 def test_shift_click_adds_without_the_dialog(
@@ -98,7 +99,7 @@ def test_shift_click_adds_without_the_dialog(
     with tree_user(monkeypatch, files, tmp_path, "group addresses") as user:
         user.press(f"{S.GA_ADD_GROUP_ADDRESSES}{TOOLBAR_ID}", SHIFT)
         assert user.open_menus == 0
-        assert S.GA_DEFAULT_GROUP_ADDRESS in str(user.groups())
+        assert M.GA_DEFAULT_GROUP_ADDRESS in str(user.groups())
 
 
 class _Dialog(TreeInput):
@@ -222,7 +223,7 @@ def _new_project() -> tuple[list[str], Any]:
     created: list[str] = []
     app: Any = SimpleNamespace(
         _new_project_requested=False,
-        _new_project_name=S.PROJECT_DEFAULT_NAME,
+        _new_project_name=M.PROJECT_DEFAULT_NAME,
         _new_project_style=GroupAddressStyle.THREE_LEVEL,
         _open_new_project_save_dialog=lambda: created.append(app._new_project_name),
     )
@@ -261,10 +262,10 @@ def test_typing_replaces_the_name_suggested_for_a_project() -> None:
         user = _new_project_user(app)
         # The second time the field is one that had the keyboard before.
         for name in ("Villa", "Office"):
-            app._new_project_name = S.PROJECT_DEFAULT_NAME
+            app._new_project_name = M.PROJECT_DEFAULT_NAME
             app._new_project_requested = True
             user.frames(_DIALOG_FRAMES)
-            assert app._new_project_name == S.PROJECT_DEFAULT_NAME
+            assert app._new_project_name == M.PROJECT_DEFAULT_NAME
             _type(user, name[0])
             # Only the suggestion is selected, not what is typed.
             _type(user, name[1:])
@@ -280,4 +281,4 @@ def test_the_name_suggested_for_a_project_can_be_kept() -> None:
         user = _new_project_user(app)
         user.frames(_DIALOG_FRAMES)
         user.key(KEY.enter)
-    assert created == [S.PROJECT_DEFAULT_NAME]
+    assert created == [M.PROJECT_DEFAULT_NAME]

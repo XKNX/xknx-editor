@@ -25,6 +25,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
@@ -45,7 +46,7 @@ from .e64pro_window import Change, E64Window, changes, dirty, imgui_screen, undo
 ROOT = next(p for p in Path(__file__).parents if (p / "packages/dali").exists())
 APP_ID = "M-00EF_A-DA11-22-A545"
 GROUP = "Dalie64.DcaApp.Group"
-KELVIN = f"{S.E64_COLOR_TEMPERATURE} (K)"
+KELVIN = f"{M.E64_COLOR_TEMPERATURE} (K)"
 PROGRAM = S.E64_PROGRAM
 
 
@@ -142,7 +143,7 @@ def _slot(window: E64Window, section: str) -> None:
     window.show(section)
     label = {
         "scenes": S.E64_SCENES,
-        "effects": S.E64_EFFECTS,
+        "effects": M.E64_EFFECTS,
         "templates": S.E64_TIME_CONTROL,
     }[section]
     second = _second(window, section)
@@ -439,7 +440,7 @@ def test_a_target_is_added_to_the_slot_shown(
     if section == "scenes":
         # Every target once: it cannot be added again.
         texts = window.click("Group 9##groups:8")
-        assert S.E64_DUPLICATE_TARGET not in texts
+        assert M.E64_DUPLICATE_TARGET not in texts
         assert window.project.cursor == cursor + 1
     if section == "templates":
         window.click("Group 9##groups:8")  # taken off again
@@ -571,7 +572,7 @@ def test_a_target_without_a_colour_gets_one(
     )
     _slot(window, "scenes")
     before = window.data
-    window.click(f"{S.E64_COLOR}…##colour")
+    window.click(f"{M.E64_COLOR}…##colour")
     window.click(S.E64_APPLY)
     assert changes(before, window.data) == {
         ("scenes/1/#1", "color-type", None, "2"),
@@ -632,11 +633,11 @@ def test_what_is_not_valid_is_refused_with_the_reason(
     _slot(window, section)
     before, cursor = window.data, window.project.cursor
     reason = (
-        S.E64_TIME_FORMAT
+        M.E64_TIME_FORMAT
         if why is None
-        else S.E64_DESCRIPTION_LIMIT.format(maximum=why)
+        else M.E64_DESCRIPTION_LIMIT.format(maximum=why)
         if isinstance(why, int)
-        else S.E64_NUMBER_RANGE.format(minimum=why[0], maximum=why[1])
+        else M.E64_NUMBER_RANGE.format(minimum=why[0], maximum=why[1])
     )
     assert reason in window.enter(label, text, nth)
     assert window.data == before and window.project.cursor == cursor
@@ -740,10 +741,10 @@ def test_an_input_is_assigned_to_the_entry_clicked(window: E64Window) -> None:
     assert window.project.cursor == cursor + 1
     # The input is taken: another entry cannot have it too, and the window says why.
     window.choose("##assignment", "3 / 0", nth - 1)
-    assert S.E64_INPUT_ASSIGNED in window.settle()
+    assert M.E64_INPUT_ASSIGNED in window.settle()
     assert window.project.cursor == cursor + 1
     assert window.choose("##assignment", S.E64_UNASSIGNED, nth)
-    assert S.E64_INPUT_ASSIGNED not in window.settle()
+    assert M.E64_INPUT_ASSIGNED not in window.settle()
     window.project.undo()
     assert undone(window, before)
 
@@ -796,7 +797,7 @@ def test_one_name_that_is_too_long_stores_none(window: E64Window) -> None:
     _names(window, "groups")
     window.enter("##groups-1", "Fine")
     window.enter("##groups-2", "x" * 61)
-    reason = S.E64_DESCRIPTION_LIMIT.format(maximum=60)
+    reason = M.E64_DESCRIPTION_LIMIT.format(maximum=60)
     assert reason in window.click(S.E64_APPLY)
     assert window.data == before
     # What was typed is still there to correct.
@@ -832,11 +833,11 @@ def test_names_typed_before_another_change_do_not_overwrite_it(
         window.data,
         dca.Edit("groups", "1", "description", value="Changed elsewhere"),
     )
-    assert S.E64_CONFIGURATION_CHANGED in window.click(S.E64_APPLY)
+    assert M.E64_CONFIGURATION_CHANGED in window.click(S.E64_APPLY)
     assert window.data == changed
     # Cancel starts again from what the project has now.
     window.click(S.E64_CANCEL)
-    assert S.E64_CONFIGURATION_CHANGED not in window.settle()
+    assert M.E64_CONFIGURATION_CHANGED not in window.settle()
     window.enter("##groups-1", "Typed")
     window.click(S.E64_APPLY)
     assert changes(changed, window.data) == {
@@ -872,7 +873,7 @@ def test_a_whole_configuration_is_the_same_after_export_and_import(
     window.shown = 1
     window.settle()
     cursor = window.project.cursor
-    texts = _import(window, S.E64_IMPORT_XML, 0, path)
+    texts = _import(window, M.E64_IMPORT_XML, 0, path)
     assert S.E64_IMPORT_CONFIRM.format(device=window.device.display_name) in texts
     assert window.data == PAYLOAD
     assert S.E64_IMPORTED in window.click(S.DALI_CONTINUE)
@@ -904,7 +905,7 @@ def test_a_slot_is_the_same_after_export_and_import(
         )
     changed = window.data
     assert changes(PAYLOAD, changed)
-    texts = _import(window, S.E64_IMPORT_XML, 1, path)
+    texts = _import(window, M.E64_IMPORT_XML, 1, path)
     assert S.E64_IMPORT_SLOT_CONFIRM in texts and window.data == changed
     assert S.E64_IMPORTED in window.click(S.DALI_CONTINUE)
     assert not changes(PAYLOAD, window.data)
@@ -937,7 +938,7 @@ def test_names_a_text_file_cannot_hold_are_not_exported(window: E64Window) -> No
     window.enter("##groups-1", "Ends with a space ")
     window.click(S.E64_APPLY)
     window.choose("##description_format", "TXT")
-    assert S.E64_DESCRIPTION_TEXT_LOSS in window.click(S.E64_EXPORT_DESCRIPTIONS)
+    assert M.E64_DESCRIPTION_TEXT_LOSS in window.click(S.E64_EXPORT_DESCRIPTIONS)
     assert not window.dialogs.opened
 
 
@@ -964,13 +965,13 @@ def test_a_file_that_is_not_right_changes_nothing_and_is_reported(
         _slot(window, "scenes")
     cursor = window.project.cursor
     known = set(window.settle())
-    label = S.E64_IMPORT_DESCRIPTIONS if what == "names" else S.E64_IMPORT_XML
+    label = S.E64_IMPORT_DESCRIPTIONS if what == "names" else M.E64_IMPORT_XML
     _import(window, label, int(what == "slot"), path)
     said = set(window.click(S.DALI_CONTINUE)) - known
     assert said and said <= {
-        S.E64_INVALID_CONFIGURATION,
-        S.E64_INCOMPLETE_CONFIGURATION,
-        S.E64_INVALID_SELECTION,
+        M.E64_INVALID_CONFIGURATION,
+        M.E64_INCOMPLETE_CONFIGURATION,
+        M.E64_INVALID_SELECTION,
     }
     assert window.data == PAYLOAD and window.project.cursor == cursor
 
@@ -993,7 +994,7 @@ def test_a_text_file_that_is_not_right_changes_nothing_and_is_reported(
     cursor = window.project.cursor
     _import(window, S.E64_IMPORT_DESCRIPTIONS, 0, path)
     texts = window.click(S.DALI_CONTINUE)
-    assert getattr(S, reason) in texts and S.E64_IMPORTED not in texts
+    assert getattr(M, reason) in texts and S.E64_IMPORTED not in texts
     assert window.data == PAYLOAD and window.project.cursor == cursor
 
 
@@ -1005,7 +1006,7 @@ def test_a_file_that_cannot_be_read_or_written_is_reported(
     _slot(window, "scenes")
     known = set(window.settle())
     if direction == "read":
-        _import(window, S.E64_IMPORT_XML, 0, tmp_path / "missing.xml")
+        _import(window, M.E64_IMPORT_XML, 0, tmp_path / "missing.xml")
         texts = window.click(S.DALI_CONTINUE)
     else:
         texts = _export(window, S.E64_EXPORT_XML, 0, tmp_path / "missing" / "a.xml")
@@ -1024,7 +1025,7 @@ def test_a_canceled_import_changes_nothing(
             dca.apply(PAYLOAD, dca.Edit("scenes", "1", "remove", 0))
         )
     )
-    window.click(S.E64_IMPORT_XML)
+    window.click(M.E64_IMPORT_XML)
     window.dialogs.answer(None if close is None else [str(path)])
     window.settle()
     if isinstance(close, str):
@@ -1049,7 +1050,7 @@ def test_the_question_names_the_slot_it_replaces(
     _slot(window, "scenes")
     window.enter(S.E64_DESCRIPTION, "Kitchen")
     before = window.data
-    window.click(S.E64_IMPORT_XML, 1)
+    window.click(M.E64_IMPORT_XML, 1)
     assert window.choose(S.E64_SCENES, "3")
     window.dialogs.answer([str(path)])
     assert f"{S.E64_SCENES}: 2  Kitchen" in window.settle()
@@ -1062,11 +1063,11 @@ def test_an_import_does_not_overwrite_a_newer_change(
 ) -> None:
     path = tmp_path / "a.xml"
     path.write_bytes(dca.export_configuration(PAYLOAD))
-    _import(window, S.E64_IMPORT_XML, 0, path)
+    _import(window, M.E64_IMPORT_XML, 0, path)
     changed = window.project.edit_e64pro(
         window.device, PAYLOAD, dca.Edit("scenes", "1", "remove", 0)
     )
-    assert S.E64_CONFIGURATION_CHANGED in window.click(S.DALI_CONTINUE)
+    assert M.E64_CONFIGURATION_CHANGED in window.click(S.DALI_CONTINUE)
     assert window.data == changed
 
 
@@ -1075,7 +1076,7 @@ def test_a_file_chosen_for_one_gateway_is_not_imported_into_another(
 ) -> None:
     path = tmp_path / "a.xml"
     path.write_bytes(dca.export_configuration(PAYLOAD))
-    window.click(S.E64_IMPORT_XML)
+    window.click(M.E64_IMPORT_XML)
     window.shown = 1
     window.dialogs.answer([str(path)])
     window.settle()
@@ -1131,7 +1132,7 @@ def test_nothing_is_reported_as_done_while_the_gateway_is_programmed(
             _names(window, "groups")
         else:
             _slot(window, "scenes")
-        label = S.E64_IMPORT_DESCRIPTIONS if what == "names" else S.E64_IMPORT_XML
+        label = S.E64_IMPORT_DESCRIPTIONS if what == "names" else M.E64_IMPORT_XML
         _import(window, label, int(what == "slot"), path)
         texts = window.click(S.DALI_CONTINUE)
     assert "Being programmed" in texts and S.E64_IMPORTED not in texts
@@ -1265,7 +1266,7 @@ def test_programming_sends_what_is_shown_and_marks_it_as_programmed(
     ("error", "reason"),
     [
         (TimeoutError("No answer"), "No answer"),
-        (asyncio.CancelledError(), S.OPERATION_CANCELED),
+        (asyncio.CancelledError(), M.OPERATION_CANCELED),
     ],
     ids=["failure", "cancel"],
 )
@@ -1316,7 +1317,7 @@ def test_a_late_end_marks_only_what_was_programmed(
     window.execute(SimpleNamespace(write_configuration=AsyncMock()))
     texts = window.settle()
     assert window.data == expected
-    assert (S.E64_CONFIGURATION_CHANGED in texts) == (change == "edit")
+    assert (M.E64_CONFIGURATION_CHANGED in texts) == (change == "edit")
     if change == "device":
         window.shown = 0
         assert not dirty(window.data)
@@ -1365,8 +1366,8 @@ def test_nothing_is_sent_without_the_bus_and_the_window_says_why(
         known = set(window.settle())
         button = {
             "program": PROGRAM,
-            "service": S.E64_BUS_ACTIONS["write"],
-            "report": S.E64_READ_REPORT,
+            "service": M.E64_BUS_ACTIONS["write"],
+            "report": M.E64_READ_REPORT,
         }[what]
         window.click(button)
         if what == "program":
@@ -1400,7 +1401,7 @@ def test_an_operation_that_never_reached_the_gateway_says_why(
     window: E64Window, view: str, state: OperationState
 ) -> None:
     window.show(view)
-    window.click(S.E64_READ_REPORT if view == "report" else S.E64_BUS_ACTIONS["read"])
+    window.click(M.E64_READ_REPORT if view == "report" else M.E64_BUS_ACTIONS["read"])
     window.end(state, "The reason")
     assert "The reason" in window.settle()
 

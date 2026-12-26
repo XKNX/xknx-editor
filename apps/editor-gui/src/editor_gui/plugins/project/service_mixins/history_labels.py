@@ -13,7 +13,7 @@ from editor_gui.device import (
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import status_label
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.unlisted_edits import (
     UnlistedEdit,
 )

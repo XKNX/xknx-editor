@@ -10,13 +10,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from editor_gui.plugins.project.local_copy import copy_to_read
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.project_diff import (
     DiffCanceled,
     DiffJob,
     DiffOutcome,
     DiffResult,
 )
-from editor_gui.plugins.project.strings import S
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import PluginAPI

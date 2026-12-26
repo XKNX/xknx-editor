@@ -1,0 +1,104 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor griesser 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Griesser"
+msgstr "Griesser"
+
+msgid "Channel"
+msgstr "Rás"
+
+msgid "Description"
+msgstr "Lýsing"
+
+msgid "Product"
+msgstr "Vara"
+
+msgid "Motor"
+msgstr "Mótor"
+
+msgid "The product sets the channel's positioning and product settings, the motor its motor settings. Choosing the same product or motor again sets them anew."
+msgstr "Varan stillir staðsetningar- og vörustillingar rásarinnar, mótorinn mótorstillingar hennar. Ef sama vara eða sami mótor er valinn aftur eru þær stilltar upp á nýtt."
+
+msgid "(changed)"
+msgstr "(breytt)"
+
+msgid "A setting of the product has another value than the product gives."
+msgstr "Stilling vörunnar hefur annað gildi en varan gefur."
+
+msgid "A setting of the motor has another value than the motor gives."
+msgstr "Stilling mótorsins hefur annað gildi en mótorinn gefur."
+
+msgid "Copy to All Channels"
+msgstr "Afrita á allar rásir"
+
+msgid "Gives every other channel this channel's product and motor with their settings as they are here."
+msgstr "Gefur öllum hinum rásunum vöru og mótor þessarar rásar með stillingum eins og þær eru hér."
+
+msgid "Unknown ({text})"
+msgstr "Óþekkt ({text})"
+
+msgid "{library}: {product}"
+msgstr "{library}: {product}"
+
+msgid "General"
+msgstr "Almennt"
+
+msgid "Venetian blind open"
+msgstr "Rimlatjald opið"
+
+msgid "Venetian blind closed"
+msgstr "Rimlatjald lokað"
+
+msgid "Roller shutter"
+msgstr "Rúlluhleri"
+
+msgid "Projection awning"
+msgstr "Útskotsmarkísa"
+
+msgid "Patio awning"
+msgstr "Veröndarmarkísa"
+
+msgid "Window"
+msgstr "Gluggi"
+
+msgid "Vertical awning"
+msgstr "Lóðrétt markísa"
+
+msgid "{product} open"
+msgstr "{product} opið"
+
+msgid "{product} closed"
+msgstr "{product} lokað"
+
+msgid "Standard"
+msgstr "Staðlað"
+
+msgid "Change Griesser facade product"
+msgstr "Breyta Griesser-framhliðarvöru"
+
+msgid "Change Griesser motor"
+msgstr "Breyta Griesser-mótor"
+
+msgid "The device is no Griesser actuator with facade products."
+msgstr "Tækið er ekki Griesser-stýring með framhliðarvörum."
+
+msgid "No channel is given."
+msgstr "Engin rás er gefin upp."
+
+msgid "Give a product, a motor or both."
+msgstr "Gefðu upp vöru, mótor eða hvort tveggja."
+
+msgid "No library has this product."
+msgstr "Ekkert safn inniheldur þessa vöru."
+
+msgid "The device has no channel {channel}."
+msgstr "Tækið hefur enga rás {channel}."
+
+msgid "The product of channel {channel} cannot have this motor."
+msgstr "Vara rásar {channel} getur ekki haft þennan mótor."
