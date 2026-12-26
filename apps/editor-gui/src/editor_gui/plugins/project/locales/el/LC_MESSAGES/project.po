@@ -286,6 +286,9 @@ msgstr "Δεδομένα plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστοιχίσεις τους"
 
+msgid "Line and individual address"
+msgstr "Γραμμή και ατομική διεύθυνση"
+
 msgid "Not copied: {items}"
 msgstr "Δεν αντιγράφηκαν: {items}"
 

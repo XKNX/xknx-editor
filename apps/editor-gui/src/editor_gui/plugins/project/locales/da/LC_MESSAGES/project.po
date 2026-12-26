@@ -286,6 +286,9 @@ msgstr "Plugindata {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Fundne DALI-enheder og deres tildelinger"
 
+msgid "Line and individual address"
+msgstr "Linje og individuel adresse"
+
 msgid "Not copied: {items}"
 msgstr "Ikke kopieret: {items}"
 

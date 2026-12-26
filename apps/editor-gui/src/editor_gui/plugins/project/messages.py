@@ -2138,6 +2138,11 @@ class ProjectMessages:
         return _("Found DALI devices and their assignments")
 
     @property
+    def COPY_LOST_LINE(self) -> str:
+        # What the copy of a device does not get when the medium of the line does not suit it.
+        return _("Line and individual address")
+
+    @property
     def COPY_NOT_COPIED(self) -> str:
         # {items}: what a copy of a device does not have, with the name of the device
         return _("Not copied: {items}")

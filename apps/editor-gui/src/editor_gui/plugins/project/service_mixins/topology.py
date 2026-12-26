@@ -44,6 +44,7 @@ from xknxeditor.proj.core.medium import (
     MediumError,
     medium_name,
 )
+from xknxeditor.proj.models import Segment as SegmentRow
 
 if TYPE_CHECKING:
     from xknxeditor.proj.models import Device as DeviceRow
@@ -624,7 +625,7 @@ class TopologyMixin(Declared):
 
     def segment_medium(self, segment_id: int) -> tuple[str, bool] | None:
         """A segment's medium and whether it is its line's main segment; None for no such
-        segment."""
+        segment. One made since the topology was read, as within a paste, is known too."""
         self._ensure_topology_cache()
         for lines in (self._lines_cache or {}).values():
             for line in lines:
@@ -633,7 +634,13 @@ class TopologyMixin(Declared):
                 for segment in line.segments:
                     if segment.id == segment_id:
                         return segment.medium_type, False
-        return None
+        if self._pid is None:
+            return None
+        row = self._svc.row(self._pid, SegmentRow, segment_id)
+        if row is None:
+            return None
+        main = min(row.line.segments, key=lambda s: (s.number, s.id))
+        return row.medium_type, row is main
 
     def _coupler_device(
         self, hardware2program_ref_id: str | None

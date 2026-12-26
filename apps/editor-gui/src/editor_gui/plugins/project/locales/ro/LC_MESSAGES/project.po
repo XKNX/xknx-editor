@@ -642,6 +642,9 @@ msgstr "Date plugin {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Dispozitivele DALI găsite și alocările lor"
 
+msgid "Line and individual address"
+msgstr "Linie și adresă fizică"
+
 msgid "Not copied: {items}"
 msgstr "Nu s-au copiat: {items}"
 

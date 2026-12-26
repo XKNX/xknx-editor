@@ -381,6 +381,9 @@ class Declared:
         def copied_data(
             self, source: DeviceRow, *, include_active: bool
         ) -> CopiedData: ...
+        def tell_on_no_line(
+            self, source: DeviceRow, *, on_lost: "OnLost | None"
+        ) -> None: ...
         def tell_not_copied(
             self,
             source: DeviceRow,

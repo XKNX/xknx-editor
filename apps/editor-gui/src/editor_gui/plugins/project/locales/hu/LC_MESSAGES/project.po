@@ -642,6 +642,9 @@ msgstr "Beépülőmodul-adatok: {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 
+msgid "Line and individual address"
+msgstr "Vonal és fizikai cím"
+
 msgid "Not copied: {items}"
 msgstr "Nem lett átmásolva: {items}"
 

@@ -286,6 +286,9 @@ msgstr "Data pluginu {name}"
 msgid "Found DALI devices and their assignments"
 msgstr "Nalezená zařízení DALI a jejich přiřazení"
 
+msgid "Line and individual address"
+msgstr "Linie a individuální adresa"
+
 msgid "Not copied: {items}"
 msgstr "Nezkopírováno: {items}"
 

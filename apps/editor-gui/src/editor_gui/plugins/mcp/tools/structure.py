@@ -535,7 +535,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices are numbered from the lowest free one of its Current Line (else of the target's);
         a coupler gets the number 0 on a line's main segment when that is free;
         devices copied where there is no line (a trade, a building part without Current Line)
-        get no individual address. ``links`` says what copies of devices, building parts,
+        get no individual address. A line copy has its source's medium (TP, RF, PL, IP), whatever
+        the area's main line has; when the area allows no line of it, the paste is refused with
+        nothing changed. A device whose hardware does not suit the medium of its new line is
+        copied onto no line, and ``not_copied`` names it.
+        ``links`` says what copies of devices, building parts,
         trades, functions, lines and segments link: nothing ("dont_copy"), the same group
         addresses ("keep") or new ones ("create_new": one per group address the sources link,
         per copy, in the middle group ``new_group`` like "1/2" (three-level style) or main group
