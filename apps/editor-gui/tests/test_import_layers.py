@@ -107,7 +107,7 @@ class _Imports(ast.NodeVisitor):
         if not _is_ui(module):
             for alias in node.names:
                 target = f"{module}.{alias.name}"
-                if _is_ui(target):
+                if module == "editor_gui" or _is_ui(target):
                     self.imports.append((node.lineno, target))
 
 
@@ -187,6 +187,14 @@ def test_editor_imports() -> None:
         visitor = _Imports(package)
         visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
         for line, module in visitor.imports:
+            if importer == "editor_gui.feedback" and module.split(".")[:2] in (
+                ["editor_gui", "web"],
+                ["editor_gui", "host"],
+            ):
+                errors.append(
+                    f"{path.relative_to(_ROOT)}:{line}: {module}: "
+                    "The app supplies the report context at startup."
+                )
             if not _is_ui(module):
                 continue
             if (importer, module) in _EXCEPTIONS:

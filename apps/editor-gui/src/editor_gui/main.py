@@ -920,6 +920,9 @@ def _main() -> None:
     options = web_options(sys.argv)
     if options is not None:
         enable_web_mode(runner_params, options)
+    feedback.context = feedback.ReportContext(
+        browser=web.active_hub is not None, home_assistant=host.home_assistant()
+    )
     if mac_open.supported(web=options is not None):
         mac_open.install(app.open_files)
 
