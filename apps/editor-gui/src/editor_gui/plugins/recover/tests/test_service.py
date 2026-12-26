@@ -26,12 +26,12 @@ from editor_gui.plugins.connection.lost_connection import InterfaceConnectionLos
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.messages import S as PROJECT_S
+from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.service import (
     RecoverEntry,
     RecoverService,
     Verification,
 )
-from editor_gui.plugins.recover.strings import S
 from editor_gui.programming import VERDICT_BENIGN, VERDICT_NOT_LOADED
 from xknxeditor.download.errors import (
     CompareMismatch,

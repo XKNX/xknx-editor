@@ -17,8 +17,8 @@ from editor_gui.identifying import Identifying
 from editor_gui.plugin_blob_readers.siemens_dali import writer
 from editor_gui.plugin_blob_readers.siemens_dali.writer import EditError
 from editor_gui.plugins.base import Logger, PluginAPI
+from editor_gui.plugins.connection.messages import S as CONNECTION
 from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.strings import S as CONNECTION
 from editor_gui.plugins.logger.service import LogRecord, LogService
 from editor_gui.plugins.project import (
     generic_plugin_views,

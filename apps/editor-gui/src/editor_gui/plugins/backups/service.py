@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING
 
 from editor_gui import __version__, exit_notes, running_tasks
 from editor_gui.plugins.backups import settings as settings_store
+from editor_gui.plugins.backups.messages import S
 from editor_gui.plugins.backups.settings import BackupSettings
 from editor_gui.plugins.backups.store import (
     KIND_CLOSE,
@@ -49,7 +50,6 @@ from editor_gui.plugins.backups.store import (
     user_name,
     write_backup,
 )
-from editor_gui.plugins.backups.strings import S
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger

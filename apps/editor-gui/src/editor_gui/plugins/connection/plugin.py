@@ -45,6 +45,7 @@ from editor_gui.plugins.connection.ip_server import (
     parse_tunnel_addresses,
 )
 from editor_gui.plugins.connection.local_network import local_network_hint
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.service import (
     SHOWN_IN_WINDOW,
     BusmonitorState,
@@ -294,7 +295,7 @@ class ConnectionPlugin:
         address = (
             str(info.individual_address)
             if info is not None and info.individual_address is not None
-            else S.LOCAL_DEVICE_ADDRESS_UNKNOWN
+            else M.LOCAL_DEVICE_ADDRESS_UNKNOWN
         )
         return S.STATUS_LOCAL_DEVICE.format(target=target, address=address)
 
@@ -732,12 +733,12 @@ class ConnectionPlugin:
         if applied and entered is not None:
             self._apply_ip_server(entered)
         error = (
-            S.IP_SERVER_PORT_INVALID.format(port=self._ip_port_text.strip())
+            M.IP_SERVER_PORT_INVALID.format(port=self._ip_port_text.strip())
             if entered is None
             else self._ip_error
         )
         if self.session.ip_server_busy:
-            loading("##ip_spinner", S.IP_SERVER_BUSY)
+            loading("##ip_spinner", M.IP_SERVER_BUSY)
         elif error:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
             imgui.text_wrapped(error)
@@ -1219,7 +1220,7 @@ class ConnectionPlugin:
             if imgui.menu_item(S.SELECT_CONNECTION_CANCEL, "", False)[0]:
                 self.session.disconnect()
         elif self.session.state == ConnectionState.ERROR:
-            imgui.text_colored(status_color("error"), S.STATUS_CONNECTION_FAILED)
+            imgui.text_colored(status_color("error"), M.STATUS_CONNECTION_FAILED)
             if self.session.error_message:
                 imgui.text_wrapped(self.session.error_message)
             self._render_retry()
@@ -1433,9 +1434,9 @@ class ConnectionPlugin:
         KNX USB interface is stored or was found (not while a gateway connection is open, which
         would then go through another interface)."""
         choices = [
-            ("tunneling", S.CONN_TYPE_TUNNELING),
-            ("tunneling_tcp", S.CONN_TYPE_TCP_TUNNELING),
-            ("routing", S.CONN_TYPE_ROUTING),
+            ("tunneling", M.CONN_TYPE_TUNNELING),
+            ("tunneling_tcp", M.CONN_TYPE_TCP_TUNNELING),
+            ("routing", M.CONN_TYPE_ROUTING),
         ]
         usb_known = self.session.selected_usb is not None or bool(
             self.session.found_usb
@@ -1523,13 +1524,13 @@ class ConnectionPlugin:
         # support it (a KNXnet/IP v1 device).
         if tcp_support is not False:
             if radio_button(
-                f"{S.CONN_TYPE_TCP_TUNNELING}##manual_tcp",
+                f"{M.CONN_TYPE_TCP_TUNNELING}##manual_tcp",
                 manual_type == ConnectionType.TUNNELING_TCP,
             ):
                 self.session.transport = ConnectionType.TUNNELING_TCP
             imgui.same_line()
         if radio_button(
-            f"{S.CONN_TYPE_TUNNELING}##manual_udp",
+            f"{M.CONN_TYPE_TUNNELING}##manual_udp",
             manual_type == ConnectionType.TUNNELING,
         ):
             self.session.transport = ConnectionType.TUNNELING
@@ -1564,7 +1565,7 @@ class ConnectionPlugin:
                 self.session.switch_connection_type(ctype)
         imgui.end_disabled()
         if operation is not None:
-            imgui.text_disabled(S.OPERATION_ON_CONNECTION.format(operation=operation))
+            imgui.text_disabled(M.OPERATION_ON_CONNECTION.format(operation=operation))
 
     def _render_gateway_option(self, gw: GatewayDescriptor) -> None:
         """A discovered gateway: its name, then below it a radio for each connection type it
@@ -1574,11 +1575,11 @@ class ConnectionPlugin:
         imgui.text(gateway_label(gw))
         transports: list[tuple[ConnectionType, str]] = []
         if gw.supports_tunnelling_tcp:
-            transports.append((ConnectionType.TUNNELING_TCP, S.CONN_TYPE_TCP_TUNNELING))
+            transports.append((ConnectionType.TUNNELING_TCP, M.CONN_TYPE_TCP_TUNNELING))
         if gw.supports_tunnelling:
-            transports.append((ConnectionType.TUNNELING, S.CONN_TYPE_TUNNELING))
+            transports.append((ConnectionType.TUNNELING, M.CONN_TYPE_TUNNELING))
         if gw.supports_routing:
-            transports.append((ConnectionType.ROUTING, S.CONN_TYPE_ROUTING))
+            transports.append((ConnectionType.ROUTING, M.CONN_TYPE_ROUTING))
         preferred = join_endpoint(gw.ip_addr, gw.port) == self.session.last_interface
         for index, (ctype, label) in enumerate(transports):
             if index:

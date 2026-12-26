@@ -30,12 +30,12 @@ from editor_gui.plugins.monitor.frames import (
     ack_name,
     individual_address_text,
 )
+from editor_gui.plugins.monitor.messages import S
 from editor_gui.plugins.monitor.records import (
     TICKS_PER_SECOND,
     MonitorRecord,
     RecordKind,
 )
-from editor_gui.plugins.monitor.strings import S
 from editor_gui.regional import regional_format
 from editor_gui.title_case import field_title, option_text
 from editor_gui.word_search import search_text

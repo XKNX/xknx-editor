@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.recover import service as recover_service
+from editor_gui.plugins.recover.messages import S as M
 from editor_gui.plugins.recover.service import Verification
 from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as APP_S
@@ -189,17 +190,17 @@ def test_stop_keeps_the_devices_read(window: Window) -> None:
     gate.open()
     window.finish()
     assert window.recovered() == ["1.1.3", "1.1.4"]
-    assert window.state("1.1.5") == S.STATE_FOUND
+    assert window.state("1.1.5") == M.STATE_FOUND
 
 
 def test_devices_that_cannot_be_read_say_why(window: Window) -> None:
     window.bus.before_read = _raise("1.1.4", TimeoutError("no answer"))
     window.read(d3=KNOWN, d4=KNOWN, d5=_UNKNOWN, d6=None)
     assert window.recovered() == ["1.1.3"]
-    assert window.state("1.1.4") == S.STATE_ERROR
-    assert window.state("1.1.5") == S.STATE_NO_APP
-    assert window.state("1.1.6") == S.STATE_UNPROGRAMMED
-    for text in (S.STATE_ERROR, "no answer", S.STATE_NO_APP, S.STATE_UNPROGRAMMED):
+    assert window.state("1.1.4") == M.STATE_ERROR
+    assert window.state("1.1.5") == M.STATE_NO_APP
+    assert window.state("1.1.6") == M.STATE_UNPROGRAMMED
+    for text in (M.STATE_ERROR, "no answer", M.STATE_NO_APP, M.STATE_UNPROGRAMMED):
         assert any(text in shown for shown in window.texts), text
     # A device without a product can neither be selected by itself nor with all others.
     window.click("##sel2")
@@ -219,10 +220,10 @@ def test_a_device_read_in_part_is_shown_and_searched_again(
 ) -> None:
     window.bus.parameters = RecoveredParameters({}, [], differing_bytes=3, limited=True)
     window.read(d3=KNOWN)
-    assert S.STATE_INCOMPLETE in window.texts
-    differs = S.DETAIL_INCOMPLETE % {"what": S.BYTES(3) % {"count": 3}}
+    assert M.STATE_INCOMPLETE in window.texts
+    differs = M.DETAIL_INCOMPLETE % {"what": M.BYTES(3) % {"count": 3}}
     assert any(
-        differs in shown and S.DETAIL_MORE_EFFORT in shown for shown in window.texts
+        differs in shown and M.DETAIL_MORE_EFFORT in shown for shown in window.texts
     )
     searching, go_on = threading.Event(), threading.Event()
 
@@ -241,8 +242,8 @@ def test_a_device_read_in_part_is_shown_and_searched_again(
     assert S.STATUS_SEARCH_PROGRESS % progress in window.texts
     go_on.set()
     window.finish()
-    assert S.STATE_RECOVERED in window.texts
-    assert S.STATE_INCOMPLETE not in window.texts
+    assert M.STATE_RECOVERED in window.texts
+    assert M.STATE_INCOMPLETE not in window.texts
 
 
 def test_a_device_that_holds_a_loaded_key_stays_and_the_row_says_why(
@@ -269,11 +270,11 @@ def test_a_device_that_holds_a_loaded_key_stays_and_the_row_says_why(
     assert window.project.cursor == cursor
     assert window.project.loaded_key_ids() == {device.node_id}
     # The new result is shown, with the reason next to it.
-    assert S.STATE_RECOVERED in window.texts
-    assert any(S.NOT_REPLACED_LOADED_KEY in shown for shown in window.texts)
+    assert M.STATE_RECOVERED in window.texts
+    assert any(M.NOT_REPLACED_LOADED_KEY in shown for shown in window.texts)
     window.click(S.BTN_ADD_MERGE)
     assert window.project.cursor == cursor
-    assert any(S.NOT_REPLACED_LOADED_KEY in shown for shown in window.texts)
+    assert any(M.NOT_REPLACED_LOADED_KEY in shown for shown in window.texts)
 
 
 def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
@@ -287,8 +288,8 @@ def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
     assert window.entry("1.1.3").recovered is earlier
-    assert window.state("1.1.3") == S.STATE_RECOVERED
-    why = S.KEPT_FAILED % {"error": "no answer"}
+    assert window.state("1.1.3") == M.STATE_RECOVERED
+    why = M.KEPT_FAILED % {"error": "no answer"}
     assert any(why in shown for shown in window.texts)
     assert window.entry("1.1.4").kept_reason is None
     # What Verify found belongs to the result it checked.
@@ -324,18 +325,18 @@ def test_an_incomplete_result_does_not_replace_a_complete_one(window: Window) ->
     window.finish()
     earlier = window.entry("1.1.3").recovered
     assert earlier is not None and earlier.parameters.complete
-    assert not any(S.KEPT_COMPLETE in shown for shown in window.texts)
+    assert not any(M.KEPT_COMPLETE in shown for shown in window.texts)
     window.bus.parameters = in_part
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
     assert window.entry("1.1.3").recovered is earlier
-    assert window.state("1.1.3") == S.STATE_RECOVERED
-    assert any(S.KEPT_COMPLETE in shown for shown in window.texts)
+    assert window.state("1.1.3") == M.STATE_RECOVERED
+    assert any(M.KEPT_COMPLETE in shown for shown in window.texts)
 
 
 _UNREAD = ("association table", "memory segment M-0008_A-7072-21-0000_AS-4400")
-_UNREAD_TEXT = S.DETAIL_UNREAD % {
-    "what": f"{S.UNREAD_LINKS}, {S.UNREAD_MEMORY % {'name': 'AS-4400'}}"
+_UNREAD_TEXT = M.DETAIL_UNREAD % {
+    "what": f"{M.UNREAD_LINKS}, {M.UNREAD_MEMORY % {'name': 'AS-4400'}}"
 }
 
 
@@ -355,9 +356,9 @@ def test_the_row_names_what_could_not_be_read(window: Window) -> None:
     window.bus.unread["1.1.4"] = _UNREAD
     window.read(d3=KNOWN, d4=KNOWN)
     state, detail = _row(window, "1.1.3")
-    assert state == S.STATE_RECOVERED and "Could not be read" not in detail
+    assert state == M.STATE_RECOVERED and "Could not be read" not in detail
     state, detail = _row(window, "1.1.4")
-    assert state == S.STATE_UNREAD and detail.startswith(f"{_UNREAD_TEXT} | ")
+    assert state == M.STATE_UNREAD and detail.startswith(f"{_UNREAD_TEXT} | ")
     # Nothing more can be found in what was read.
     assert not window.service.can_search_again()
 
@@ -370,7 +371,7 @@ def test_a_device_not_read_whole_does_not_replace_one_that_is(window: Window) ->
     window.finish()
     assert window.entry("1.1.3").recovered is whole
     state, detail = _row(window, "1.1.3")
-    assert state == S.STATE_RECOVERED and S.KEPT_COMPLETE in detail
+    assert state == M.STATE_RECOVERED and M.KEPT_COMPLETE in detail
 
 
 def test_a_device_read_whole_replaces_one_that_is_not(window: Window) -> None:
@@ -380,7 +381,7 @@ def test_a_device_read_whole_replaces_one_that_is_not(window: Window) -> None:
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
     state, detail = _row(window, "1.1.3")
-    assert state == S.STATE_RECOVERED and _UNREAD_TEXT not in detail
+    assert state == M.STATE_RECOVERED and _UNREAD_TEXT not in detail
 
 
 @pytest.mark.parametrize("read_now", [_UNREAD[:1], ()])
@@ -398,7 +399,7 @@ def test_complete_parameters_of_a_device_with_a_protected_part_are_kept(
     window.finish()
     assert window.entry("1.1.3").recovered is earlier
     state, detail = _row(window, "1.1.3")
-    assert state == S.STATE_UNREAD and S.KEPT_COMPLETE in detail
+    assert state == M.STATE_UNREAD and M.KEPT_COMPLETE in detail
 
 
 @pytest.mark.parametrize(
@@ -420,7 +421,7 @@ def test_a_result_that_lacks_further_parts_does_not_replace_the_earlier_one(
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
     assert (window.entry("1.1.3").recovered is earlier) is kept
-    assert (S.KEPT_COMPLETE in _row(window, "1.1.3")[1]) is kept
+    assert (M.KEPT_COMPLETE in _row(window, "1.1.3")[1]) is kept
 
 
 @pytest.mark.parametrize("way", ["open project", "new project", "by itself"])
@@ -434,7 +435,7 @@ def test_adding_a_device_not_read_whole_says_so(window: Window, way: str) -> Non
     window.click("##sel2")
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
-    warning = S.ADDED_UNREAD(1) % {"count": 1}
+    warning = M.ADDED_UNREAD(1) % {"count": 1}
     if way == "open project":
         assert warning not in window.texts
         window.click(S.BTN_ADD_MERGE)
@@ -446,7 +447,7 @@ def test_adding_a_device_not_read_whole_says_so(window: Window, way: str) -> Non
     assert warning in window.texts
     # The row still tells what is missing.
     state, detail = _row(window, "1.1.4")
-    assert state == S.STATE_UNREAD and _UNREAD_TEXT in detail
+    assert state == M.STATE_UNREAD and _UNREAD_TEXT in detail
     # It is about the devices in the project open now.
     window.open("B")
     window.frame()
@@ -461,7 +462,7 @@ def test_a_device_found_in_the_project_was_not_added(window: Window) -> None:
     window.read(d3=KNOWN)
     window.click(S.BTN_ADD_MERGE)
     state, detail = _row(window, "1.1.3")
-    assert state == S.STATE_EXISTS and _UNREAD_TEXT in detail
+    assert state == M.STATE_EXISTS and _UNREAD_TEXT in detail
     assert window.service.apply_warning() == ""
 
 
@@ -497,9 +498,9 @@ def test_verify_checks_the_selected_devices(
     window.finish()
     assert checked == ["1.1.3", "1.1.4"]
     details = [window.service.entry_detail(e) for e in window.service.entries]
-    assert S.DETAIL_VERIFIED in details[0]
-    assert S.DETAIL_VERIFY_DIFFERS(1) % {"count": 1} in details[1]
-    assert S.DETAIL_VERIFIED not in details[2]
+    assert M.DETAIL_VERIFIED in details[0]
+    assert M.DETAIL_VERIFY_DIFFERS(1) % {"count": 1} in details[1]
+    assert M.DETAIL_VERIFIED not in details[2]
     assert set(details) <= set(window.texts)
 
     # A later check that fails does not leave the earlier result standing.
@@ -512,7 +513,7 @@ def test_verify_checks_the_selected_devices(
     assert window.recovered() == ["1.1.3", "1.1.4", "1.1.5"]
     assert window.entry("1.1.3").verification is None
     # The window says why, for the devices checked only, until a check succeeds.
-    failed = S.DETAIL_VERIFY_FAILED % {"error": "no answer"}
+    failed = M.DETAIL_VERIFY_FAILED % {"error": "no answer"}
     details = [window.service.entry_detail(e) for e in window.service.entries]
     assert [failed in detail for detail in details] == [True, True, False]
     assert set(details) <= set(window.texts)
@@ -604,7 +605,7 @@ def test_the_chosen_devices_are_added_and_can_be_undone(window: Window) -> None:
     window.click("##sel1")
     window.click(S.BTN_ADD_MERGE)
     assert window.in_project() == ["1.1.3", "1.1.5"]
-    status = S.APPLY_MERGED(2) % {"count": 2, "target": "A.xknx"}
+    status = M.APPLY_MERGED(2) % {"count": 2, "target": "A.xknx"}
     assert status in window.texts
     # One undo step for each device.
     assert window.project.undo()
@@ -682,7 +683,7 @@ def test_another_version_is_only_added_when_chosen(window: Window) -> None:
     window.scan(d3=_NEWER)
     entry = window.entry("1.1.3")
     warning = window.service.version_warning(entry)
-    assert not entry.selected and S.STATE_AMBIGUOUS in window.texts
+    assert not entry.selected and M.STATE_AMBIGUOUS in window.texts
     assert any(warning in shown for shown in window.texts)
     window.click(S.BTN_RECOVER_SELECTED)
     assert window.bus.read == []
@@ -717,7 +718,7 @@ def test_a_new_project_gets_everything_found(window: Window) -> None:
     path = window.folder / "House.xknx"
     assert window.project.path == path
     assert window.in_project() == ["1.1.3", "1.1.4", "1.1.5"]
-    status = S.APPLY_NEW(3) % {"count": 3, "target": "House.xknx"}
+    status = M.APPLY_NEW(3) % {"count": 3, "target": "House.xknx"}
     assert status in window.texts
     window.project.close()
     assert device_names(path) == [_NAME] * 3
@@ -825,7 +826,7 @@ def test_a_snapshot_with_several_products_waits_for_the_user(
     choices = window.entry("1.1.3").catalog_candidates
     window.click("##product1")
     window.click(f"{choices[1].label}##1")
-    assert window.state("1.1.3") == S.STATE_RECOVERED
+    assert window.state("1.1.3") == M.STATE_RECOVERED
     # Choosing the product alone adds nothing.
     assert not window.entry("1.1.3").selected and window.in_project() == []
     window.click("##sel1")
@@ -862,7 +863,7 @@ def test_the_chosen_version_is_loaded(
 def test_the_panel_is_asked_to_the_front_once(window: Window) -> None:
     plugin = window.plugin
     (panel,) = plugin.panels
-    assert (panel.label, panel.dock) == (S.WINDOW_TITLE, "MainDockSpace")
+    assert (panel.label, panel.dock) == (M.WINDOW_TITLE, "MainDockSpace")
     assert not plugin.take_focus_request()
     plugin.open_window()
     assert plugin.take_focus_request() and not plugin.take_focus_request()

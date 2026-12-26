@@ -41,7 +41,6 @@ _UI_MODULES = {
     "editor_gui.plugins.connection.configured_ui",
     "editor_gui.plugins.monitor.statistics_view",
     "editor_gui.plugins.monitor.table",
-    "editor_gui.plugins.project.strings",
 }
 
 
@@ -75,7 +74,10 @@ def _is_ui(module: str) -> bool:
         parts[0] == "imgui_bundle"
         or module in _UI_MODULES
         or parts[:2] in (["editor_gui", "app"], ["editor_gui", "widgets"])
-        or (parts[:2] == ["editor_gui", "plugins"] and parts[3:4] == ["ui"])
+        or (
+            parts[:2] == ["editor_gui", "plugins"]
+            and parts[3:4] in (["ui"], ["strings"])
+        )
     )
 
 

@@ -15,7 +15,7 @@ from editor_gui.device import (
     UnloadedDevice,
     device_label,
 )
-from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.connection.messages import S as CONNECTION_S
 from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.paste import (

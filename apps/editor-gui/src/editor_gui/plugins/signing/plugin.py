@@ -4,7 +4,7 @@ Not a docked tab: the menu-bar entry asks for the Signing Key dialog, which the 
 export flow shows the same dialog on top of the Sign Export dialog)."""
 
 from editor_gui.plugins.base import PanelDefinition, PluginAPI
-from editor_gui.plugins.signing.strings import S
+from editor_gui.plugins.signing.messages import S
 from editor_gui.plugins.signing.ui import SigningPanel
 
 

@@ -22,6 +22,7 @@ from xknx.telegram import GroupAddress, IndividualAddress
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import controller, settings_store
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import LinkInfo
 from editor_gui.plugins.connection.session import ConnectionSession
@@ -1200,9 +1201,9 @@ def test_a_discovered_gateway_offers_its_types_side_by_side(
     finally:
         imgui.destroy_context(ctx)
     assert list(rows) == [
-        S.CONN_TYPE_TCP_TUNNELING,
-        S.CONN_TYPE_TUNNELING,
-        S.CONN_TYPE_ROUTING,
+        M.CONN_TYPE_TCP_TUNNELING,
+        M.CONN_TYPE_TUNNELING,
+        M.CONN_TYPE_ROUTING,
     ]
     assert len(set(rows.values())) == 1
     # the gateway in normal text, the first radio starting where it starts
@@ -1244,7 +1245,7 @@ def test_manual_connection_offers_tcp_first(
         imgui.end_frame()
     finally:
         imgui.destroy_context(ctx)
-    assert list(rows) == [S.CONN_TYPE_TCP_TUNNELING, S.CONN_TYPE_TUNNELING][-shown:]
+    assert list(rows) == [M.CONN_TYPE_TCP_TUNNELING, M.CONN_TYPE_TUNNELING][-shown:]
     assert len(set(rows.values())) == 1
 
 

@@ -27,6 +27,7 @@ from editor_gui.draw_guard import guarded
 from editor_gui.plugins.backups import service as service_mod
 from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups import store as store_mod
+from editor_gui.plugins.backups.messages import S as M
 from editor_gui.plugins.backups.plugin import BackupsPlugin, when
 from editor_gui.plugins.backups.settings import BackupSettings
 from editor_gui.plugins.backups.store import (
@@ -381,7 +382,7 @@ def test_a_missing_project_file_is_restored(env: Env) -> None:
     env.backup()
     env.project.close()
     env.path.unlink()
-    assert _offered(env, env.path).startswith(S.MISSING_TEXT.format(name="home.xknx"))
+    assert _offered(env, env.path).startswith(M.MISSING_TEXT.format(name="home.xknx"))
     env.frames(key=imgui.Key.enter)
     assert env.opened == [str(env.path)]
     assert env.path.is_file()
@@ -399,7 +400,7 @@ def test_a_project_without_a_backup_is_told_in_a_dialog(env: Env, state: str) ->
     reason = {
         "damaged": S.DAMAGED_TEXT,
         "undecodable": S.DAMAGED_TEXT,
-        "missing": S.MISSING_TEXT,
+        "missing": M.MISSING_TEXT,
         "intact": S.NOT_OPENED_TEXT,
     }[state]
     assert _offered(env, env.path).split("\n\n") == [

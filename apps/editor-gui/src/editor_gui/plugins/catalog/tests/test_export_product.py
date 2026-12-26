@@ -10,9 +10,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+from editor_gui.plugins.catalog.messages import S
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.catalog.strings import S
 
 _FIXTURE = (
     Path(__file__).parents[7]

@@ -19,9 +19,9 @@ from editor_gui.device import Device
 from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.catalog.tests.test_delete_product import _fixture
+from editor_gui.plugins.cockpit.messages import S
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.cockpit.service import CockpitRow, CockpitService
-from editor_gui.plugins.cockpit.strings import S
 from editor_gui.plugins.health.plugin import HealthPlugin
 from editor_gui.plugins.health.service import CHECK_MISSING_APPLICATION, HealthService
 from editor_gui.plugins.mcp.server import build_server

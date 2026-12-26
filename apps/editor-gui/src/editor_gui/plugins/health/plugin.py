@@ -1,8 +1,8 @@
 """Health plugin: a docked panel listing actionable commissioning checks for the open project."""
 
 from editor_gui.plugins.base import PanelDefinition, PluginAPI
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import CHECK_NO_VALUE_SOURCE, HealthService
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.health.ui import HealthPanel
 
 

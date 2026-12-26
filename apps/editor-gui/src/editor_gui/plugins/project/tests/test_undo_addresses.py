@@ -15,7 +15,7 @@ from editor_gui.device import Device, device_label
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.connection.messages import S as CONNECTION_S
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.program_queue import DownloadTarget

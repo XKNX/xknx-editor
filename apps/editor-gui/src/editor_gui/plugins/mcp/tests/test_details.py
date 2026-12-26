@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
-from editor_gui.plugins.catalog.strings import S as CatalogS
+from editor_gui.plugins.catalog.messages import S as CatalogS
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _as_coupler,

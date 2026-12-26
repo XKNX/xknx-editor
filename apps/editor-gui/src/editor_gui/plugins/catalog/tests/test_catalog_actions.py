@@ -12,6 +12,7 @@ from imgui_bundle import imgui
 from editor_gui import running_tasks
 from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog import online_catalog
+from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogClient,
     OnlineCatalogItem,
@@ -97,7 +98,7 @@ def test_confirm_delete_and_fetch_missing_application(
 
         confirm(0)
         assert catalog.get_products() == []
-        assert messages == [S.DELETE_OK.format(name=product.name or ref)]
+        assert messages == [M.DELETE_OK.format(name=product.name or ref)]
         program = product.hardware2program_ref_id
         assert project.missing_program_refs() == [program]
 

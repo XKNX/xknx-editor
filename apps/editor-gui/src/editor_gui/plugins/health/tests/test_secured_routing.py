@@ -12,13 +12,13 @@ import pytest
 
 from editor_gui.csv_file import separator
 from editor_gui.device import Device, UnloadedDevice
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import (
     CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
     Finding,
     HealthService,
     Severity,
 )
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._couplers import add, open_project, segment_of
 

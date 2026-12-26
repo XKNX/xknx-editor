@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import pytest
 
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import (
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_IP_ADDRESS,
@@ -21,7 +22,6 @@ from editor_gui.plugins.health.service import (
     HealthService,
     Severity,
 )
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.messages import S as PS
 from editor_gui.plugins.project.tests.test_application_change import _setup
 from editor_gui.strings import in_locale

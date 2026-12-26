@@ -25,8 +25,8 @@ from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
     _add,
     _fixture,
 )
+from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
-from editor_gui.plugins.recover.strings import S
 from xknxeditor.recover import RecoveredDevice, RecoveredParameters
 
 _PARAMETER = "_MD-1_M-100_MI-1_P-149_R-142"

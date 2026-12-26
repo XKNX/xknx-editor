@@ -14,8 +14,8 @@ from typing import Any
 import pytest
 
 from editor_gui import running_tasks
+from editor_gui.plugins.catalog.messages import S
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
-from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests.test_device_config_copy_paste import (

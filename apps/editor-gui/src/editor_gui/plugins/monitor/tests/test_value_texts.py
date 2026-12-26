@@ -45,9 +45,9 @@ from editor_gui.plugins.monitor.formatting import (
     group_value_text,
     record_cells,
 )
+from editor_gui.plugins.monitor.messages import S
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.tests.screen import Screen
 from editor_gui.plugins.monitor.ui import MonitorPanel
 from editor_gui.regional import RegionalFormat

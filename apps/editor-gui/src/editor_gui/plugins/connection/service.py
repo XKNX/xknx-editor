@@ -43,9 +43,9 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 from editor_gui.canceled_operation import CanceledWithHint
 from editor_gui.error_text import without_credentials
 from editor_gui.identifying import Gateway, Identifying, RunnerKind
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
-from editor_gui.plugins.connection.strings import S
 from editor_gui.programming_led import (
     CANCEL_TIMEOUT,
     STOP_TIMEOUT,

@@ -13,6 +13,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.health import ui as health_ui
+from editor_gui.plugins.health.messages import S as M
 from editor_gui.plugins.health.service import (
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
@@ -177,9 +178,9 @@ def test_every_kind_is_counted_and_the_groups_shown_errors_first(
     ):
         assert f"{label} ({count})" in drawn.texts
     assert list(drawn.headers) == [
-        f"{S.CHECK_DUPLICATE_ADDRESS} (1)",
-        f"{S.CHECK_NO_ADDRESS} (2)",
-        f"{S.CHECK_UNLINKED_OBJECTS} (1)",
+        f"{M.CHECK_DUPLICATE_ADDRESS} (1)",
+        f"{M.CHECK_NO_ADDRESS} (2)",
+        f"{M.CHECK_UNLINKED_OBJECTS} (1)",
     ]
     assert drawn.rows == ["Error A", "Warning A", "Warning B", "Hint A"]
     # The filters' three icons, then each finding's.
@@ -245,7 +246,7 @@ def test_a_large_group_starts_closed_and_opens_with_a_click(
     small = _FINDINGS[:1]
     panel = _panel([*small, *_pending(COLLAPSE_ABOVE + 1)])
     _frame(panel, drawn)
-    header = f"{S.CHECK_DOWNLOAD_PENDING} ({COLLAPSE_ABOVE + 1})"
+    header = f"{M.CHECK_DOWNLOAD_PENDING} ({COLLAPSE_ABOVE + 1})"
     assert header in drawn.headers
     # The small group is open, the large one closed.
     assert drawn.rows == ["Hint A"]
@@ -310,7 +311,7 @@ def test_shown_checks_has_a_checkbox_per_check(
     _frame(panel, drawn)
     for check in CHECKS:
         assert any(label.startswith(check_name(check)) for label in labels)
-    entry = f"{S.CHECK_NO_ADDRESS} (2)"
+    entry = f"{M.CHECK_NO_ADDRESS} (2)"
     assert entry in labels
     _click(panel, drawn, labels[entry])
     assert _service(panel).hidden == {CHECK_NO_ADDRESS}
@@ -343,7 +344,7 @@ def test_a_no_value_source_row_marks_its_group_address(
     assert drawn.rows == ["1/1/1 Light"]
     # A right click (a long press on a touch screen) opens the row's menu.
     io = imgui.get_io()
-    header = drawn.headers[f"{S.CHECK_NO_VALUE_SOURCE} (1)"]
+    header = drawn.headers[f"{M.CHECK_NO_VALUE_SOURCE} (1)"]
     row = imgui.ImVec2(header.x + 40, header.y + imgui.get_frame_height() + 6)
     io.add_mouse_pos_event(row.x, row.y)
     _frame(panel, drawn)

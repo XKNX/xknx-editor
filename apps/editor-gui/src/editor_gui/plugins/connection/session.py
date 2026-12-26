@@ -67,6 +67,7 @@ from editor_gui.plugins.connection.ip_server import (
     suggest_tunnel_addresses,
     valid_port,
 )
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.service import (
     LOG_ONLY,
     SHOWN_IN_WINDOW,
@@ -77,7 +78,6 @@ from editor_gui.plugins.connection.service import (
     LocalDevice,
     SecureTunnel,
 )
-from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import (
     ObservableUSBInterfaceThreaded,
     UsbBusmonitorConnection,
