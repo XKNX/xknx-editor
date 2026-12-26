@@ -10,6 +10,7 @@ from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPr
 from editor_gui.app.settings_pages import _MCP_SETTINGS_PAGE  # pyright: ignore[reportPrivateUsage]
 from editor_gui.cache import cache_dir
 from editor_gui.settings import config_dir
+from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import S
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dpi import px
@@ -199,12 +200,12 @@ class MenusMixin(Declared):
         if settings:
             self._settings_window.open()
         if imgui.is_item_hovered():
-            imgui.set_tooltip(f"{S.SETTINGS_TITLE} ({S.SHORTCUT_SETTINGS})")
+            imgui.set_tooltip(f"{S.SETTINGS_TITLE} ({SHORTCUT.SETTINGS})")
 
     def _render_file_menu(self) -> None:
-        if imgui.menu_item(S.MENU_NEW_PROJECT, S.SHORTCUT_NEW, False)[0]:
+        if imgui.menu_item(S.MENU_NEW_PROJECT, SHORTCUT.NEW, False)[0]:
             self._new_project()
-        if imgui.menu_item(S.MENU_OPEN_PROJECT, S.SHORTCUT_OPEN, False)[0]:
+        if imgui.menu_item(S.MENU_OPEN_PROJECT, SHORTCUT.OPEN, False)[0]:
             self._open_project()
         recent = self._recent_files()
         if imgui.begin_menu(S.MENU_OPEN_RECENT, bool(recent)):
@@ -221,7 +222,7 @@ class MenusMixin(Declared):
             self._save_as()
         if imgui.menu_item(
             S.MENU_EXPORT_KNXPROJ,
-            S.SHORTCUT_EXPORT,
+            SHORTCUT.EXPORT,
             False,
             self._project_service.is_open,
         )[0]:
@@ -256,7 +257,7 @@ class MenusMixin(Declared):
             self._url_input = ""
             self._url_prompt_requested = True
         imgui.separator()
-        if imgui.menu_item(S.MENU_SETTINGS, S.SHORTCUT_SETTINGS, False)[0]:
+        if imgui.menu_item(S.MENU_SETTINGS, SHORTCUT.SETTINGS, False)[0]:
             self._settings_window.open()
         # On the desktop only: the browser UI is stopped from the tray icon or by the program
         # that started it (Home Assistant, a service, Ctrl+C), not from a browser.
@@ -266,12 +267,12 @@ class MenusMixin(Declared):
                 self._exit()
 
     def _render_edit_menu(self) -> None:
-        if imgui.menu_item(S.MENU_UNDO, S.SHORTCUT_UNDO, False, self._can_undo())[0]:
+        if imgui.menu_item(S.MENU_UNDO, SHORTCUT.UNDO, False, self._can_undo())[0]:
             self._undo()
-        if imgui.menu_item(S.MENU_REDO, S.SHORTCUT_REDO, False, self._can_redo())[0]:
+        if imgui.menu_item(S.MENU_REDO, SHORTCUT.REDO, False, self._can_redo())[0]:
             self._redo()
         imgui.separator()
-        if imgui.menu_item(S.MENU_COMMAND_PALETTE, S.SHORTCUT_PALETTE, False)[0]:
+        if imgui.menu_item(S.MENU_COMMAND_PALETTE, SHORTCUT.PALETTE, False)[0]:
             self._open_palette()
 
     def _render_help_menu(self) -> None:
@@ -303,16 +304,16 @@ class MenusMixin(Declared):
         if zoom is not None:
             imgui.separator()
             if imgui.menu_item(
-                S.MENU_ZOOM_IN, S.SHORTCUT_ZOOM_IN, False, zoom < web.ZOOMS[-1]
+                S.MENU_ZOOM_IN, SHORTCUT.ZOOM_IN, False, zoom < web.ZOOMS[-1]
             )[0]:
                 web.zoom_step(1)
             if imgui.menu_item(
-                S.MENU_ZOOM_OUT, S.SHORTCUT_ZOOM_OUT, False, zoom > web.ZOOMS[0]
+                S.MENU_ZOOM_OUT, SHORTCUT.ZOOM_OUT, False, zoom > web.ZOOMS[0]
             )[0]:
                 web.zoom_step(-1)
             reset = f"{S.MENU_ZOOM_RESET} ({round(zoom * 100)} %)"
             if imgui.menu_item(
-                reset, S.SHORTCUT_ZOOM_RESET, False, abs(zoom - 1.0) > 0.001
+                reset, SHORTCUT.ZOOM_RESET, False, abs(zoom - 1.0) > 0.001
             )[0]:
                 web.zoom_step(0)
         imgui.separator()

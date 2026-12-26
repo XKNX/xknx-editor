@@ -11,6 +11,7 @@ from editor_gui.app.palette_project import PATH_SEPARATOR, project_items
 from editor_gui.app.palette_search import PaletteItem as PaletteItem
 from editor_gui.app.settings_pages import _language_items  # pyright: ignore[reportPrivateUsage]
 from editor_gui.languages import product_language
+from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dpi import px
@@ -50,14 +51,14 @@ class PaletteMixin(Declared):
         mcp, helps = S.MENU_MCP, S.MENU_HELP
         gateway = self._connection_plugin.menu_label
         commands: list[tuple[bool, str, str, str, Callable[[], None]]] = [
-            (True, file, S.MENU_NEW_PROJECT, S.SHORTCUT_NEW, self._new_project),
-            (True, file, S.MENU_OPEN_PROJECT, S.SHORTCUT_OPEN, self._open_project),
+            (True, file, S.MENU_NEW_PROJECT, SHORTCUT.NEW, self._new_project),
+            (True, file, S.MENU_OPEN_PROJECT, SHORTCUT.OPEN, self._open_project),
             (is_open, file, S.MENU_SAVE_AS, "", self._save_as),
             (
                 is_open,
                 file,
                 S.MENU_EXPORT_KNXPROJ,
-                S.SHORTCUT_EXPORT,
+                SHORTCUT.EXPORT,
                 self._export_knxproj,
             ),
             (
@@ -106,11 +107,11 @@ class PaletteMixin(Declared):
                 True,
                 file,
                 S.MENU_SETTINGS,
-                S.SHORTCUT_SETTINGS,
+                SHORTCUT.SETTINGS,
                 self._settings_window.open,
             ),
-            (self._can_undo(), edit, S.MENU_UNDO, S.SHORTCUT_UNDO, self._undo),
-            (self._can_redo(), edit, S.MENU_REDO, S.SHORTCUT_REDO, self._redo),
+            (self._can_undo(), edit, S.MENU_UNDO, SHORTCUT.UNDO, self._undo),
+            (self._can_redo(), edit, S.MENU_REDO, SHORTCUT.REDO, self._redo),
             (True, view, S.MENU_RESTORE_LAYOUT, "", self._restore_default_layout),
             (
                 True,

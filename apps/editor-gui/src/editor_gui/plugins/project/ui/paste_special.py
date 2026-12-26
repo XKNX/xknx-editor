@@ -26,7 +26,7 @@ from editor_gui.plugins.project.paste import PasteKind, PasteTarget
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
 from editor_gui.plugins.project.ui.tree_drag import Dragged
-from editor_gui.strings import delete_key, mac_keys, shortcut
+from editor_gui.shortcuts import delete_key, mac_keys, shortcut
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_beside_field, radio_button
 from editor_gui.widgets.combo import combo

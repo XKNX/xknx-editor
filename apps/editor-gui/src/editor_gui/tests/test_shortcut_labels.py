@@ -11,8 +11,8 @@ import pytest
 from editor_gui import web
 from editor_gui.plugins.bus_diagram.strings import S as BUS_DIAGRAM_S
 from editor_gui.plugins.monitor.strings import S as MONITOR_S
-from editor_gui.strings import S, get_locale, set_locale, shortcut
-from editor_gui.widgets.strings import S as WIDGET_S
+from editor_gui.shortcuts import SHORTCUT, delete_key, modifier_key, shortcut
+from editor_gui.strings import get_locale, set_locale
 
 
 @pytest.mark.parametrize(
@@ -24,7 +24,7 @@ def test_native_labels(
 ) -> None:
     monkeypatch.setattr(web, "active_hub", None)
     monkeypatch.setattr(sys, "platform", platform)
-    label = S.SHORTCUT_EXPORT
+    label = SHORTCUT.EXPORT
     assert label == expected
 
 
@@ -37,8 +37,9 @@ def test_browser_labels_follow_the_browser(
 ) -> None:
     monkeypatch.setattr(web, "active_hub", SimpleNamespace(client_mac=mac))
     monkeypatch.setattr(sys, "platform", server)
-    label = S.SHORTCUT_REDO
+    label = SHORTCUT.REDO
     assert label == expected
+    assert delete_key() == ("Delete" if mac else "Del")
     assert shortcut("0").endswith("+0")
 
 
@@ -47,14 +48,16 @@ def test_labels_in_texts_and_the_comment_editor(
 ) -> None:
     monkeypatch.setattr(web, "active_hub", None)
     monkeypatch.setattr(sys, "platform", "darwin")
-    assert "(Cmd+C)" in MONITOR_S.TOOL_COPY_HINT
-    assert (WIDGET_S.SHORTCUT_BOLD, WIDGET_S.SHORTCUT_PASTE) == ("Cmd+B", "Cmd+V")
+    assert "(Cmd+C)" in MONITOR_S.TOOL_COPY_HINT.format(shortcut=SHORTCUT.COPY)
+    assert (SHORTCUT.BOLD, SHORTCUT.PASTE) == ("Cmd+B", "Cmd+V")
     for hint in (BUS_DIAGRAM_S.BUS_DIAGRAM_HINT, BUS_DIAGRAM_S.BUS_DIAGRAM_LINKS_HINT):
-        assert "Cmd+scroll" in hint and "Ctrl" not in hint
+        text = hint.format(key=modifier_key())
+        assert "Cmd+scroll" in text and "Ctrl" not in text
     monkeypatch.setattr(sys, "platform", "win32")
-    assert "(Ctrl+C)" in MONITOR_S.TOOL_COPY_HINT
+    assert "(Ctrl+C)" in MONITOR_S.TOOL_COPY_HINT.format(shortcut=SHORTCUT.COPY)
     for hint in (BUS_DIAGRAM_S.BUS_DIAGRAM_HINT, BUS_DIAGRAM_S.BUS_DIAGRAM_LINKS_HINT):
-        assert "Ctrl+scroll" in hint and "Cmd" not in hint
+        text = hint.format(key=modifier_key())
+        assert "Ctrl+scroll" in text and "Cmd" not in text
 
 
 def test_ctrl_is_named_in_the_ui_language(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -63,9 +66,11 @@ def test_ctrl_is_named_in_the_ui_language(monkeypatch: pytest.MonkeyPatch) -> No
     previous = get_locale()
     try:
         set_locale("de")
-        assert (shortcut("E"), WIDGET_S.SHORTCUT_UNDERLINE) == ("Strg+E", "Strg+U")
-        assert "(Strg+C)" in MONITOR_S.TOOL_COPY_HINT
-        assert "Strg+Scrollen" in BUS_DIAGRAM_S.BUS_DIAGRAM_HINT
+        assert (shortcut("E"), SHORTCUT.UNDERLINE) == ("Strg+E", "Strg+U")
+        assert "(Strg+C)" in MONITOR_S.TOOL_COPY_HINT.format(shortcut=SHORTCUT.COPY)
+        assert "Strg+Scrollen" in BUS_DIAGRAM_S.BUS_DIAGRAM_HINT.format(
+            key=modifier_key()
+        )
         monkeypatch.setattr(sys, "platform", "darwin")
         assert shortcut("E") == "Cmd+E"
     finally:

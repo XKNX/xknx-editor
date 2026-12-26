@@ -1,122 +1,29 @@
 """App-wide and per-plugin i18n string registry."""
 
-import gettext
-import sys
-import threading
-from collections.abc import Generator
-from contextlib import contextmanager
 from pathlib import Path
 
-_current_locale: str = "en"
-# A language this thread shows its texts in instead of the current one (see in_english).
-_thread = threading.local()
-
-
-def set_locale(locale: str) -> None:
-    global _current_locale
-    _current_locale = locale
-
-
-def get_locale() -> str:
-    return _current_locale
-
-
-@contextmanager
-def in_english() -> Generator[None]:
-    """The texts read inside in English (their msgids), in this thread only: e.g. to search
-    settings by their English names as well."""
-    with in_locale("en"):
-        yield
-
-
-@contextmanager
-def in_locale(locale: str) -> Generator[None]:
-    """Use a captured UI language on this thread while formatting a result."""
-    before = getattr(_thread, "locale", None)
-    _thread.locale = locale
-    try:
-        yield
-    finally:
-        _thread.locale = before
-
-
-class Translator:
-    """The texts of a domain in the current language: ``_(text)``, and
-    ``_.plural(singular, plural, count)`` for a text with a count, in the form the language uses
-    for ``count`` (gettext plural forms: some languages have one form, some three or four)."""
-
-    def __init__(self, domain: str, locale_dir: Path) -> None:
-        self._domain = domain
-        self._locale_dir = locale_dir
-        # Cache the translation object per locale. gettext.translation() runs gettext.find(), which
-        # stats the filesystem for .mo files on every call; a panel's render() reads dozens of S.*
-        # strings each frame, so without this cache the UI spends most of its time stat-ing locale
-        # dirs. gettext itself caches the parsed catalog, but only after find() has already walked
-        # the filesystem.
-        self._cache: dict[str, gettext.NullTranslations] = {}
-
-    def _translation(self) -> gettext.NullTranslations:
-        locale = getattr(_thread, "locale", None) or _current_locale
-        trans = self._cache.get(locale)
-        if trans is None:
-            trans = gettext.translation(
-                self._domain, self._locale_dir, languages=[locale], fallback=True
-            )
-            self._cache[locale] = trans
-        return trans
-
-    def __call__(self, text: str) -> str:
-        return self._translation().gettext(text)
-
-    def plural(self, singular: str, plural: str, count: int) -> str:
-        """``singular`` or ``plural`` (in English), or the language's form for ``count``."""
-        return self._translation().ngettext(singular, plural, count)
-
-
-def create_translator(domain: str, locale_dir: Path) -> Translator:
-    return Translator(domain, locale_dir)
-
+from editor_gui.i18n import Translator as Translator
+from editor_gui.i18n import create_translator as create_translator
+from editor_gui.i18n import get_locale as get_locale
+from editor_gui.i18n import in_english as in_english
+from editor_gui.i18n import in_locale as in_locale
+from editor_gui.i18n import set_locale as set_locale
 
 _base_locale_dir = Path(__file__).parent.parent / "locales"
 _ = create_translator("editor_gui", _base_locale_dir)
 
 
-def _on_mac() -> bool:
-    """Whether shortcuts are those of a Mac; in the browser view the browser's platform counts."""
-    from editor_gui import web
-
-    hub = web.active_hub
-    return hub.client_mac if hub is not None else sys.platform == "darwin"
-
-
-def mac_keys() -> bool:
-    """Whether the keyboard is a Mac's: Cmd for Ctrl, its Delete key sends Backspace."""
-    return _on_mac()
-
-
-def delete_key() -> str:
-    """The key that deletes, as shortcut labels name it: Delete on a Mac, else Del."""
-    if _on_mac():
-        return "Delete"
-    # Translators: the Del key as shortcut labels name it (German keyboards: "Entf").
-    return _("Del")
-
-
-def modifier_key() -> str:
-    """The key shortcuts are held with, as the platform names it: Cmd on a Mac, else Ctrl."""
-    if _on_mac():
-        return "Cmd"
-    # Translators: the Ctrl key as shortcut labels name it, e.g. "Ctrl+Z".
-    return _("Ctrl")
-
-
-def shortcut(key: str, *, mac: str | None = None) -> str:
-    """A key combination as the platform writes it: ``Ctrl+key``, or on a Mac ``Cmd+key`` (``mac``
-    replaces ``key`` there)."""
-    return f"{modifier_key()}+{mac if mac and _on_mac() else key}"
-
-
 class BaseStrings:
+    @property
+    def KEY_DELETE(self) -> str:
+        # Translators: the Del key as shortcut labels name it (German keyboards: "Entf").
+        return _("Del")
+
+    @property
+    def KEY_CTRL(self) -> str:
+        # Translators: the Ctrl key as shortcut labels name it, e.g. "Ctrl+Z".
+        return _("Ctrl")
+
     @property
     def APP_TITLE(self) -> str:
         return _("XKNX Editor")
@@ -335,38 +242,6 @@ class BaseStrings:
     def STATUS_MASTER_DATA(self) -> str:
         return _("KNX Master v{version} ({date})")
 
-    @property
-    def SHORTCUT_UNDO(self) -> str:
-        return shortcut("Z")
-
-    @property
-    def SHORTCUT_REDO(self) -> str:
-        return shortcut("Y", mac="Shift+Z")
-
-    @property
-    def SHORTCUT_NEW(self) -> str:
-        return shortcut("N")
-
-    @property
-    def SHORTCUT_OPEN(self) -> str:
-        return shortcut("O")
-
-    @property
-    def SHORTCUT_EXPORT(self) -> str:
-        return shortcut("E")
-
-    @property
-    def SHORTCUT_ZOOM_IN(self) -> str:
-        return shortcut("+")
-
-    @property
-    def SHORTCUT_ZOOM_OUT(self) -> str:
-        return shortcut("-")
-
-    @property
-    def SHORTCUT_ZOOM_RESET(self) -> str:
-        return shortcut("0")
-
 
 class MenuStrings:
     @property
@@ -552,14 +427,6 @@ class MenuStrings:
     @property
     def MENU_COMMAND_PALETTE(self) -> str:
         return _("Command Palette")
-
-    @property
-    def SHORTCUT_SETTINGS(self) -> str:
-        return shortcut(",")
-
-    @property
-    def SHORTCUT_PALETTE(self) -> str:
-        return shortcut("P")
 
     @property
     def SETTINGS_SEARCH(self) -> str:

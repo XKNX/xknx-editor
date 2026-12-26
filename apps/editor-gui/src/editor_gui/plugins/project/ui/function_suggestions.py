@@ -20,7 +20,8 @@ from editor_gui.plugins.project.space_text import (
     space_label,
 )
 from editor_gui.plugins.project.strings import S
-from editor_gui.strings import get_locale, modifier_key
+from editor_gui.shortcuts import modifier_key
+from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
