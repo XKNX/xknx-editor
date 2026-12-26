@@ -21,7 +21,7 @@ ENV UV_LINK_MODE=copy \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
     && rm -rf /var/lib/apt/lists/*
-RUN pip install --no-cache-dir uv
+RUN pip install --no-cache-dir uv==0.14.0
 
 WORKDIR /app
 COPY . /app
@@ -82,7 +82,9 @@ ENV DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \
     DOTNET_ROOT=/usr/share/dotnet \
     DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
-RUN curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh \
+# The install script (https://dot.net/v1/dotnet-install.sh) in a fixed version, from its repository.
+RUN curl -fsSL https://raw.githubusercontent.com/dotnet/install-scripts/5147e32300a8e908f5d737c8cff63a76b4b63531/src/dotnet-install.sh -o /tmp/dotnet-install.sh \
+    && echo "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e  /tmp/dotnet-install.sh" | sha256sum -c - \
     && bash /tmp/dotnet-install.sh --channel 10.0 --runtime dotnet --install-dir /usr/share/dotnet \
     && ln -s /usr/share/dotnet/dotnet /usr/local/bin/dotnet \
     && rm /tmp/dotnet-install.sh
@@ -92,7 +94,7 @@ COPY --from=builder /app /app
 # Our precompiled key-extraction helpers (our code, no ETS content); run with the .NET runtime.
 COPY --from=dotnet-build /opt/xknx-keyextract /opt/xknx-keyextract
 # uv stays on PATH so the editor can launch the bundled MCP server (`uv run`) against the baked venv.
-RUN pip install --no-cache-dir uv
+RUN pip install --no-cache-dir uv==0.14.0
 
 # The venv on PATH (so `python` is the project interpreter); config, catalog and the browser's files
 # land under /data (platformdirs reads XDG_DATA_HOME); never re-resolve the locked env at runtime;
