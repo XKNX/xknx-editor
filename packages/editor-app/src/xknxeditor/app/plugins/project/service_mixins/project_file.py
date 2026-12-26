@@ -16,6 +16,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import psutil
+
 from xknxeditor.app import exit_notes
 from xknxeditor.app.concurrency import (
     io_guarded,
@@ -24,6 +26,7 @@ from xknxeditor.app.dali_lamps import LampNumbers
 from xknxeditor.app.device import address_order
 from xknxeditor.app.device_info import serial_from_project, serial_text
 from xknxeditor.app.file_names import with_ending
+from xknxeditor.app.instances import others, with_project
 from xknxeditor.app.messages import S as APP_S
 from xknxeditor.app.plugins.project.group_address_files import (
     csv_headings,
@@ -45,7 +48,7 @@ from xknxeditor.app.plugins.project.service_mixins.history_labels import (
 from xknxeditor.app.plugins.project.service_mixins.security_rules import (
     _ProductSecurity,
 )
-from xknxeditor.app.settings import config_dir
+from xknxeditor.app.settings import config_dir, load_settings
 from xknxeditor.prod.application import unload_idle_applications
 from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.prod.gc_pause import gc_paused, release_long_lived
@@ -573,6 +576,38 @@ class ProjectFileMixin(Declared):
         path.unlink(missing_ok=True)
         Path(f"{path}-journal").unlink(missing_ok=True)
 
+    def _remove_leftovers(self, working: Path) -> None:
+        """Delete the temporary files that editors killed while they wrote ``working`` left beside
+        it, now that it is written. Those stay whose process still runs on this computer (this one
+        has written its own), and those in Open Recent or open in another editor: the user opened
+        them as a project, to rescue what is in them. The ``.old`` file of an import stays too, as
+        it can be the only copy of the project before."""
+        # Imported here: the runtime imports this module.
+        from xknxeditor.app.runtime.projects import recent_files
+
+        ours = re.compile(
+            re.escape(working.name)
+            + r"\.(?:new|save-as|import)-(\d{1,9})\.tmp(?:-journal)?"
+        )
+        recent = recent_files(load_settings("app").get("recent_files"))
+        opened = [Path(p) for p in recent if p.casefold().endswith(".tmp")]
+        with contextlib.suppress(OSError):
+            for path in list(working.parent.iterdir()):
+                match = ours.fullmatch(path.name)
+                if match is None:
+                    continue
+                writer = int(match.group(1))
+                if writer != os.getpid() and psutil.pid_exists(writer):
+                    continue
+                project = path.with_name(path.name.removesuffix("-journal"))
+                if any(_same_file(p, project) for p in opened) or with_project(
+                    str(project), others()
+                ):
+                    continue
+                with contextlib.suppress(OSError):  # another program holds it
+                    path.unlink()
+                    self._log.info("removed an unfinished file", path=str(path))
+
     def new(
         self,
         path: Path,
@@ -610,6 +645,7 @@ class ProjectFileMixin(Declared):
                 self._place_import(tmp, working, path, None)
             finally:
                 self._remove_project_file(tmp)
+            self._remove_leftovers(working)
         self._log.info("project created", path=str(path))
 
     @staticmethod
@@ -717,6 +753,7 @@ class ProjectFileMixin(Declared):
                 ) = selection
             finally:
                 self._saved_session = None
+            self._remove_leftovers(working)
         self._log.info("project saved as", path=str(new_path))
         return new_path
 
@@ -1037,6 +1074,7 @@ class ProjectFileMixin(Declared):
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
                 Path(tmp).unlink(missing_ok=True)
+            self._remove_leftovers(working)
             self._note_loaded_filter_tables(imported=True)
         self._log.info("project imported", source=str(source), path=str(dest))
 
@@ -1164,6 +1202,7 @@ class ProjectFileMixin(Declared):
                 self._place_import(tmp, working, dest, None)
             finally:
                 Path(tmp).unlink(missing_ok=True)
+            self._remove_leftovers(working)
         self._log.info("ga export imported", source=str(source), path=str(dest))
         self._log_left_out(source, made)
         return made
