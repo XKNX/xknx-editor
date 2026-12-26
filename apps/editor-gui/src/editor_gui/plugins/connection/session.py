@@ -54,6 +54,7 @@ from editor_gui.plugins.connection.discovery import (
     default_transport,
     find_by_serial,
     join_endpoint,
+    split_endpoint,
 )
 from editor_gui.plugins.connection.interface import (
     ObservableKNXIPInterfaceThreaded,
@@ -1038,7 +1039,8 @@ class ConnectionSession:
         """Connect over ``connection_type`` (UDP or TCP tunnelling); without one, over the type
         set, routing included. ``startup``: the connection made at startup, always a tunnel:
         routing opens without any router there, so the search would not be repeated.
-        ``configured``: the configured connection the address set is from."""
+        ``configured``: the configured connection the address set is from. A tunnel to the address
+        of the project's Bus Connection in use stays the project's."""
         if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
@@ -1055,15 +1057,23 @@ class ConnectionSession:
                 S.NO_GATEWAY_ADDRESS,
             )
             return
-        self._chosen_connection(startup)
-        self._chosen_configured = configured
+        of_project = (
+            not (startup or routing)
+            and configured is None
+            and self._is_projects_interface(self._controller_ip)
+        )
+        if of_project:
+            self._ip_after_usb = False
+        else:
+            self._chosen_connection(startup)
+            self._chosen_configured = configured
         if connection_type in TUNNEL_TYPES:
             self._connection_type = connection_type
         elif self._connection_type not in TUNNEL_TYPES and (
             startup or self._connection_type != ConnectionType.ROUTING
         ):
             self._connection_type = ConnectionType.TUNNELING
-        if not startup:
+        if not (startup or of_project):
             self.note_chosen_interface()
         self._selected_gateway = None
         self._usb_target = None
@@ -1084,23 +1094,33 @@ class ConnectionSession:
         startup: bool = False,
     ) -> None:
         """Connect to a scanned gateway over ``connection_type`` (one the gateway offers); without
-        one, TCP tunnelling when available, else UDP tunnelling, else routing. ``startup``: the
+        one, TCP tunnelling when available, else UDP tunnelling, else routing. A tunnel to the
+        interface of the project's Bus Connection in use stays the project's. ``startup``: the
         connection made at startup."""
         if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
-        self._chosen_connection(startup)
         endpoint = join_endpoint(gateway.ip_addr, gateway.port)
-        if startup and self._last_interface not in (None, endpoint):
-            self._keep_chosen_settings()
+        connection_type = connection_type or default_transport(gateway)
+        of_project = (
+            not startup
+            and connection_type in TUNNEL_TYPES
+            and self._is_projects_interface(endpoint)
+        )
+        if of_project:
+            self._ip_after_usb = False
         else:
-            self._start_restore = None
-            self._last_interface = endpoint
-        # The start's own choice counts only while none was clicked.
-        if not startup or self._preferred_gateway_ip is None:
-            self._preferred_gateway_ip = gateway.ip_addr
-        self._connection_type = connection_type or default_transport(gateway)
+            self._chosen_connection(startup)
+            if startup and self._last_interface not in (None, endpoint):
+                self._keep_chosen_settings()
+            else:
+                self._start_restore = None
+                self._last_interface = endpoint
+            # The start's own choice counts only while none was clicked.
+            if not startup or self._preferred_gateway_ip is None:
+                self._preferred_gateway_ip = gateway.ip_addr
+        self._connection_type = connection_type
         if self._connection_type == ConnectionType.ROUTING:
             self._multicast_group = gateway.multicast_address or DEFAULT_MCAST_GRP
         # With routing only when none is set, for a later change to tunnelling.
@@ -1160,7 +1180,8 @@ class ConnectionSession:
         if configured is not None and (
             self._usb_target is not None
             or self._connection_type not in TUNNEL_TYPES
-            or configured.endpoint != self._controller_ip
+            or split_endpoint(configured.endpoint)
+            != split_endpoint(self._controller_ip)
         ):
             # The settings were changed since to something else.
             configured = None
@@ -3273,6 +3294,26 @@ class ConnectionSession:
                 self._multicast_group,
                 self._usb_target,
             ) = restore
+
+    def _is_projects_interface(self, address: str) -> bool:
+        """Whether ``address`` is the interface of the project's Bus Connection, while that is in
+        use: a tunnel to it is no choice of the user's own, whose settings stay kept."""
+        project = self._project_configured
+        return (
+            self._project_restore is not None
+            and project is not None
+            and split_endpoint(address) == split_endpoint(project.endpoint)
+        )
+
+    def note_own_settings(self, address: str, multicast_group: str) -> None:
+        """The user set these (empty: unchanged) while the project's Bus Connection may be in use.
+        An address is their own choice, also when it is the project's. A multicast group is kept
+        with their own settings."""
+        if address.strip():
+            self._project_configured = None
+        kept = self._project_restore
+        if kept is not None and multicast_group.strip():
+            self._project_restore = (*kept[:3], multicast_group.strip(), kept[4])
 
     def _apply_block_bus_writes(self) -> None:
         blocked = self._block_bus_writes_setting or self.block_bus_writes_forced

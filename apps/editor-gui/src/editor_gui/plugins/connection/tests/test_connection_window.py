@@ -52,7 +52,7 @@ from .server.conftest import FakeInterface as FakeBus
 
 # pyright: reportPrivateUsage=false
 
-_A, _B = "192.0.2.10", "192.0.2.20"
+_A, _B, _C = "192.0.2.10", "192.0.2.20", "192.0.2.30"
 _PASSWORD, _WRONG = "right-Secret-1", "wrong-Secret-2"
 _USB_NAME = usb_device_name(_DEVICE)
 _USB = f"{_USB_NAME}  ({_DEVICE.serial_number})##usb_{_DEVICE.path.hex()}"
@@ -1862,6 +1862,274 @@ async def test_another_project_changes_the_connection_only_when_told_to(
     project.close()
     window.conn.tick()
     await until(lambda: window.network.open == [_A])
+
+
+def _saved() -> dict[str, Any]:
+    return app_settings.load_settings("connection")
+
+
+async def _with_the_projects_connection(
+    window: _Window, tmp_path: Path, address: str = _A
+) -> Any:
+    """The own gateway is _B. The open project's Bus Connection, _A (written as ``address``),
+    replaces it."""
+    project = window.ctx.api.project
+    project.new(tmp_path / "none.xknx")
+    project.close()
+    project.new(tmp_path / "site.xknx")
+    window.conn.set_project_connection(
+        ConfiguredConnection("Site", address, 3671, "Tcp")
+    )
+    window.network.gateways = [_gateway(_A), _gateway(_B), _gateway(_C)]
+    window.network.usb = [_DEVICE]
+    await window.open_menu()
+    await window.connect(_B)
+    window.conn.set_use_project_bus(True)
+    window.conn.tick()
+    await until(lambda: window.network.open == [_A])
+    await window.settled()
+    return project
+
+
+async def _disconnected_again(window: _Window) -> None:
+    window.click(S.MENU_DISCONNECT)
+    await window.settled()
+    assert window.conn.state is ConnectionState.DISCONNECTED
+    await window.open_menu()
+
+
+async def _connect_again(window: _Window, how: str) -> None:
+    """Connect to the project's interface (still in the address field) without choosing
+    another one."""
+    if how.startswith("mcp"):
+        tool, args = {
+            "mcp": ("connection_connect", {}),
+            "mcp, udp set": ("connection_connect", {}),
+            "mcp gateway": ("connection_connect_gateway", {"ip": _A}),
+        }[how]
+        async with Client(build_server(window.ctx)) as client:
+            if how == "mcp, udp set":  # only the type, not the address
+                await _data(
+                    client,
+                    "connection_configure",
+                    controller_ip="",
+                    connection_type="tunneling",
+                )
+            assert (await _data(client, tool, **args))["connected"]
+        return
+    if how.startswith("discovered"):
+        window.pick(
+            _A, ConnectionType["TUNNELING" if "udp" in how else "TUNNELING_TCP"]
+        )
+    else:
+        if how == "menu, port typed":
+            window.conn.target_ip = f" {_A}:3671"
+        if how == "menu, udp":
+            window.radios.add("##manual_udp")
+            window.draw(1)
+        window.click(S.MENU_CONNECT)
+    await window.settled()
+
+
+@pytest.mark.parametrize(
+    ("how", "after"),
+    [
+        ("menu", "closed"),
+        ("menu", "another project"),
+        ("menu", "setting off"),
+        ("menu, udp", "closed"),
+        ("menu, port typed", "closed"),
+        ("discovered", "closed"),
+        ("discovered, udp", "closed"),
+        ("mcp", "closed"),
+        ("mcp, udp set", "closed"),
+        ("mcp gateway", "closed"),
+    ],
+)
+async def test_connecting_again_to_the_projects_interface_keeps_the_own_gateway(
+    window: _Window, tmp_path: Path, how: str, after: str
+) -> None:
+    project = await _with_the_projects_connection(window, tmp_path)
+    own = _saved()
+    assert (own["controller_ip"], own["preferred_gateway_ip"]) == (_B, _B)
+    await _disconnected_again(window)
+    await _connect_again(window, how)
+    assert window.network.open == [_A]
+    assert window.network.links[-1].config.connection_type is (
+        ConnectionType.TUNNELING if "udp" in how else ConnectionType.TUNNELING_TCP
+    )
+    assert _saved() == own
+    if after == "setting off":
+        window.conn.set_use_project_bus(False)
+    else:
+        project.close()
+    if after == "another project":
+        project.open(tmp_path / "none.xknx")
+    window.conn.tick()
+    await until(lambda: window.network.open == [_B])
+    await window.settled()
+    assert window.conn.preferred_gateway_ip == _B
+    assert _saved()["controller_ip"] == _B
+
+
+@pytest.mark.parametrize("how", ["menu", "discovered"])
+@pytest.mark.parametrize("found", ["clicked", "gone at the start"])
+async def test_the_next_start_takes_the_own_gateway_after_the_projects_was_used_again(
+    window: _Window, tmp_path: Path, how: str, found: str
+) -> None:
+    project = await _with_the_projects_connection(window, tmp_path)
+    if found == "gone at the start":
+        # The own gateway does not answer: the start takes another one, then the project's.
+        project.close()
+        window.network.gateways = [_gateway(_C)]
+        await _next_start(window)
+        assert window.network.open == [_C]
+        window.network.gateways = [_gateway(_A), _gateway(_C)]
+        window.conn.scan()
+        await until(lambda: not window.conn.scanning)
+        project.open(tmp_path / "site.xknx")
+        window.conn.tick()
+        await until(lambda: window.network.open == [_A])
+        await window.settled()
+    own = _saved()
+    await _disconnected_again(window)
+    await _connect_again(window, how)
+    assert window.network.open == [_A]
+    assert _saved() == own
+    project.close()
+    window.network.gateways = [_gateway(_A), _gateway(_B), _gateway(_C)]
+    assert _where(await _next_start(window))[0] == _B
+
+
+async def test_a_multicast_group_set_for_the_projects_connection_is_kept(
+    window: _Window, tmp_path: Path
+) -> None:
+    project = await _with_the_projects_connection(window, tmp_path)
+    own = _saved()
+    await _disconnected_again(window)
+    async with Client(build_server(window.ctx)) as client:
+        await _data(
+            client,
+            "connection_configure",
+            controller_ip="",
+            multicast_group="224.0.23.99",
+            connection_type="tunneling_tcp",
+        )
+        assert (await _data(client, "connection_connect"))["connected"]
+    assert window.network.open == [_A]
+    assert _saved() == own | {"multicast_group": "224.0.23.99"}
+    project.close()
+    window.conn.tick()
+    await until(lambda: window.network.open == [_B])
+    await window.settled()
+    assert window.conn.multicast_group == "224.0.23.99"
+
+
+async def test_after_connecting_again_a_changed_bus_connection_is_followed(
+    window: _Window, tmp_path: Path
+) -> None:
+    await _with_the_projects_connection(window, tmp_path)
+    await _disconnected_again(window)
+    await _connect_again(window, "menu")
+    window.conn.set_project_connection(ConfiguredConnection("Site", _C))
+    window.conn.tick()
+    await until(lambda: window.network.open == [_C])
+    await window.settled()
+    assert _saved()["controller_ip"] == _B
+
+
+@pytest.mark.parametrize(
+    ("how", "address", "added", "connection_type"),
+    [
+        ("menu", _A, "", ConnectionType.TUNNELING_TCP),
+        ("menu", f"{_A}:3671", "", ConnectionType.TUNNELING_TCP),
+        ("menu, port typed", _A, "", ConnectionType.TUNNELING_TCP),
+        ("menu, udp", _A, ", UDP tunneling", ConnectionType.TUNNELING),
+        ("discovered", _A, "", ConnectionType.TUNNELING_TCP),
+        ("discovered", f"{_A}:3671", "", ConnectionType.TUNNELING_TCP),
+    ],
+)
+async def test_retry_after_connecting_again_keeps_it_the_projects(
+    window: _Window,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    how: str,
+    address: str,
+    added: str,
+    connection_type: ConnectionType,
+) -> None:
+    monkeypatch.setattr(session_module, "_REOPEN_SECONDS", 3600)
+    project = await _with_the_projects_connection(window, tmp_path, address)
+    own = _saved()
+    await _disconnected_again(window)
+    window.network.fail(_A, _refused(OSError()))
+    await _connect_again(window, how)
+    assert window.conn.state is ConnectionState.ERROR
+    window.network.steps.clear()
+    window.click(f"Retry: Site ({address} TCP){added}")
+    await window.settled()
+    assert window.network.open == [_A]
+    assert window.network.links[-1].config.connection_type is connection_type
+    assert _saved() == own
+    project.close()
+    window.conn.tick()
+    await until(lambda: window.network.open == [_B])
+
+
+@pytest.mark.parametrize(
+    ("choice", "saved"),
+    [
+        ("typed", {"controller_ip": _C}),
+        ("another port", {"controller_ip": f"{_A}:3700"}),
+        ("discovered", {"controller_ip": _C, "preferred_gateway_ip": _C}),
+        ("routing", {"connection_type": ConnectionType.ROUTING.value}),
+        ("usb", {}),
+        ("configured", {"controller_ip": _A}),
+        ("set", {"controller_ip": _A}),
+        ("set over mcp", {"controller_ip": _A}),
+    ],
+)
+async def test_an_interface_the_user_chooses_replaces_the_projects(
+    window: _Window, tmp_path: Path, choice: str, saved: dict[str, Any]
+) -> None:
+    """Also the project's own interface, when it is chosen by its address or as a configured
+    connection."""
+    project = await _with_the_projects_connection(window, tmp_path)
+    conn = window.conn
+    office = ConfiguredConnection("Office", _A, 3671, "Tcp")
+    conn.set_configured_connections([office])
+    await _disconnected_again(window)
+    if choice == "set over mcp":
+        async with Client(build_server(window.ctx)) as client:
+            await _data(client, "connection_configure", controller_ip=_A)
+            assert (await _data(client, "connection_connect"))["connected"]
+    elif choice == "discovered":
+        window.pick(_C, ConnectionType.TUNNELING_TCP)
+    elif choice == "routing":
+        window.pick(_A, ConnectionType.ROUTING)
+    elif choice == "usb":
+        window.click(_USB)
+    elif choice == "configured":
+        window.click(f"{plugin_module.connection_label(office)}##configured_0")
+    else:
+        if choice == "set":
+            conn.configure(_A, "", False, connection_type=ConnectionType.TUNNELING_TCP)
+        else:
+            conn.target_ip = _C if choice == "typed" else f"{_A}:3700"
+        window.click(S.MENU_CONNECT)
+    await window.settled()
+    assert conn.state is ConnectionState.CONNECTED
+    used = window.network.open
+    now = _saved()
+    assert {key: now[key] for key in saved} == saved
+    assert conn.is_usb == (choice == "usb")
+    assert editor_session(window.ctx.api).usb_target == conn.usb_target
+    # It stays without the project.
+    project.close()
+    conn.tick()
+    await asyncio.sleep(0.05)
+    await window.settled()
+    assert window.network.open == used
 
 
 # --- the real interface ----------------------------------------------------------------------
