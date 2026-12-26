@@ -235,7 +235,7 @@ def test_a_functions_group_addresses_are_rows_with_a_menu(
     second = project.create_group_address("1/1/6", "Wall")
     assert function_id is not None and first is not None and second is not None
     panel = _spaces_panel(project, notes, selected)
-    clicks.open.add(f"ƒ Light  [{M.SPACES_FN_TYPE_CUSTOM}]##fn{function_id}")
+    clicks.open.add(f"ƒ Light  [{M.SPACES_FN_TYPE_CUSTOM}]###fn{function_id}")
     _frames(panel.render)
     # "Link with…": a group address picked from the groups, without a role.
     clicks.context = f"##fnctx{function_id}"
@@ -525,21 +525,21 @@ def test_free_style_ranges_move_by_their_menu(
     _frames(panel.render)
     # "Move to" of a range: another range, or the top.
     clicks.context = f"##gr_ctx_{hall}"
-    clicks.open.add(f"Lights##gr{lights}")
+    clicks.open.add(f"Lights###gr{lights}")
     clicks.menus.add(S.SPACES_MOVE_TO)
     clicks.items.add(f"2000-3000  Other##mvgr{other}")
     _frames(panel.render)
     assert any(c.id == hall for c in _range(free, other).children)
     assert _range(free, hall).range_start == 2000
     clicks.context = f"##gr_ctx_{hall}"
-    clicks.open.add(f"Other##gr{other}")
+    clicks.open.add(f"Other###gr{other}")
     clicks.menus.add(S.SPACES_MOVE_TO)
     clicks.items.add(S.SPACES_MOVE_ROOT)
     _frames(panel.render)
     assert hall in [n.id for n in free.get_group_range_tree()]
     # "Move to" of a group address: any range, where it keeps its address when it can.
     clicks.context = f"##ga_ctx_{ga}"
-    clicks.open.add(f"Hall##gr{hall}")
+    clicks.open.add(f"Hall###gr{hall}")
     clicks.menus.add(S.SPACES_MOVE_TO)
     clicks.items.add(f"2000-3000  Other##mvgr{other}")
     _frames(panel.render)

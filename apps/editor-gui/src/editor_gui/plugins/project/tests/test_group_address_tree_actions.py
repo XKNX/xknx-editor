@@ -212,7 +212,6 @@ def test_the_menus_act_on_the_row_clicked(user: TreeUser, filtered: bool) -> Non
 def test_an_address_hidden_by_a_word_of_its_group_is_left_alone(user: TreeUser) -> None:
     groups = user.project.get_group_range_tree()
     user.project.rename_group_range(groups[0].children[0].id, "Lamps")
-    user.arrow("Lamps")
     user.press("One")
     user.filter("group addresses", "two lamps")
     assert user.shows("Two") and not user.shows("One")

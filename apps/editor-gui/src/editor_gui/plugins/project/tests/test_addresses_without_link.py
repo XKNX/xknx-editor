@@ -77,7 +77,7 @@ def test_only_the_addresses_without_a_link_show(user: TreeUser) -> None:
     assert _shown(user) == ["One", "Three", "Four"]
     assert user.label(_SWITCH) == f"{S.GA_ONLY_WITHOUT_LINK} (3){_SWITCH}"
     user.press(_SWITCH)
-    # The groups stay open, as after a text was cleared.
+    # The groups stay open.
     assert _shown(user) == list(_NAMES)
     assert user.label(_SWITCH) == f"{S.GA_ONLY_WITHOUT_LINK}{_SWITCH}"
 
