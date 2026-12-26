@@ -9,6 +9,18 @@ class ProjectStrings:
         return _("Could not open the manufacturer help file.")
 
     @property
+    def MANUFACTURER_HELP_OPEN(self) -> str:
+        return _("Open Manufacturer Help")
+
+    @property
+    def MANUFACTURER_HELP_OPEN_CONFIRM(self) -> str:
+        return _(
+            "This help file comes from the product data of a project or product file and has not "
+            "been checked. Opening it can start programs. Only open it if you trust where the "
+            "product data comes from. You are asked only once for each file."
+        )
+
+    @property
     def GIRA_GATEWAY_HIDE_ASSIGNED(self) -> str:
         return _("Hide assigned devices")
 

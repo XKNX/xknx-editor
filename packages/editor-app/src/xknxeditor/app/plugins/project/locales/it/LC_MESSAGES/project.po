@@ -5993,6 +5993,12 @@ msgstr "I dati del prodotto importato non contengono alcun file della guida del 
 msgid "Could not open the manufacturer help file."
 msgstr "Impossibile aprire il file della guida del produttore."
 
+msgid "Open Manufacturer Help"
+msgstr "Apri la guida del produttore"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Questo file della guida proviene dai dati di prodotto di un progetto o di un file prodotto e non è stato verificato. L'apertura può avviare programmi. Aprirlo solo se si considera attendibile l'origine dei dati di prodotto. La domanda viene posta una sola volta per ogni file."
+
 msgid "Blink continuously"
 msgstr "Lampeggio continuo"
 

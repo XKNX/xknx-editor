@@ -6012,6 +6012,12 @@ msgstr "Datele produsului importat nu conțin un fișier de ajutor al producăto
 msgid "Could not open the manufacturer help file."
 msgstr "Fișierul de ajutor al producătorului nu a putut fi deschis."
 
+msgid "Open Manufacturer Help"
+msgstr "Deschidere ajutor producător"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Acest fișier de ajutor provine din datele de produs ale unui proiect sau ale unui fișier de produs și nu a fost verificat. Deschiderea lui poate porni programe. Deschideți-l numai dacă aveți încredere în sursa datelor de produs. Întrebarea apare o singură dată pentru fiecare fișier."
+
 msgid "Blink continuously"
 msgstr "Clipește continuu"
 

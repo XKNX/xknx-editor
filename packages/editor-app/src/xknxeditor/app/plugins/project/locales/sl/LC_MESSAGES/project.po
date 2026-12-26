@@ -6080,6 +6080,12 @@ msgstr "Uvoženi podatki izdelka ne vsebujejo datoteke s pomočjo proizvajalca."
 msgid "Could not open the manufacturer help file."
 msgstr "Datoteke s pomočjo proizvajalca ni bilo mogoče odpreti."
 
+msgid "Open Manufacturer Help"
+msgstr "Odpri pomoč proizvajalca"
+
+msgid "This help file comes from the product data of a project or product file and has not been checked. Opening it can start programs. Only open it if you trust where the product data comes from. You are asked only once for each file."
+msgstr "Ta datoteka s pomočjo izvira iz podatkov o izdelku v projektu ali datoteki izdelka in ni bila preverjena. Ob odprtju lahko zažene programe. Odprite jo le, če zaupate izvoru podatkov o izdelku. Vprašanje se za vsako datoteko prikaže le enkrat."
+
 msgid "Blink continuously"
 msgstr "Neprekinjeno utripanje"
 
