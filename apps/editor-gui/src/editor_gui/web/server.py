@@ -69,6 +69,7 @@ from uvicorn.protocols.websockets.websockets_sansio_impl import (
 
 from editor_gui.download_copies import DownloadCopies
 from editor_gui.strings import S
+from editor_gui.web import ZOOMS
 from editor_gui.web.dialogs import DialogHost, DownloadNotice, FolderNotice, LinkNotice
 from editor_gui.web.files import Downloads, FileFolder, zip_folder
 from editor_gui.web.frames import (
@@ -116,6 +117,16 @@ _MAX_BEAT_SECONDS = 1.0
 _FRAMES_ON_THE_WAY = 4
 _MAX_FRAMES_ON_THE_WAY = 30
 _FRAME_DELAY_SECONDS = 0.06
+# What a page's numbers are at most: the app's size and a position in app units, the device pixels
+# per app unit, and a time stamp of the page. The page fits at least 320 app units into its shorter
+# side, so 25 pixels per unit take one of 8000 pixels. A tiny window has far less than one.
+_MAX_SIZE = 32768.0
+_MAX_POSITION = 1e6
+_MAX_SCALE = 25.0
+_MIN_SCALE = 0.01
+_MAX_MILLISECONDS = 1e15
+# The mouse buttons ImGui knows.
+_MOUSE_BUTTONS = 5
 # What a page tells about itself, not what the user did on the picture shown: always taken.
 _NO_INPUT = frozenset({"caps", "size", "upload", "blocked"})
 # What a page sends on its own as well: the user need not have done anything in it.
@@ -222,6 +233,49 @@ def _log_error(task: asyncio.Task[None]) -> None:
 
 def event_message(event: dict[str, Any]) -> bytes:
     return message(KIND_EVENT, json.dumps(event).encode("utf-8"))
+
+
+def _number(value: object, limit: float, low: float | None = None) -> bool:
+    """Whether ``value`` is a number from ``low`` (default: ``-limit``) to ``limit``."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and (-limit if low is None else low) <= value <= limit
+    )
+
+
+def _complete(event: dict[str, Any]) -> bool:
+    """Whether a page's event has what its kind needs, in the range a page sends. The page leaves a
+    number out (``null``) when it comes to infinity, e.g. on a canvas without a width."""
+    kind = event.get("t")
+    x, y = event.get("x"), event.get("y")
+    if kind == "size":
+        return (
+            _number(event.get("w"), _MAX_SIZE, 1.0)
+            and _number(event.get("h"), _MAX_SIZE, 1.0)
+            and _number(event.get("r", 1.0), _MAX_SCALE, _MIN_SCALE)
+            and _number(event.get("z", 1.0), ZOOMS[-1], ZOOMS[0])
+        )
+    if kind in ("move", "wheel"):
+        return _number(x, _MAX_POSITION) and _number(y, _MAX_POSITION)
+    if kind == "button":
+        return event.get("b") in range(_MOUSE_BUTTONS) and "d" in event
+    if kind == "key":
+        return "d" in event
+    if kind == "touch":
+        # Its end and a long press come without a position.
+        return (
+            _number(event.get("x", 0), _MAX_POSITION)
+            and _number(event.get("y", 0), _MAX_POSITION)
+            and _number(event.get("ms", 0), _MAX_MILLISECONDS)
+        )
+    if kind == "pinch-wheel":
+        return bool(event.get("end")) or (
+            _number(x, _MAX_POSITION)
+            and _number(y, _MAX_POSITION)
+            and _number(event.get("steps", 0), _MAX_POSITION)
+        )
+    return isinstance(kind, str)
 
 
 _PAGE_TEXTS = (
@@ -1035,7 +1089,13 @@ class WebHub:
     def _receive(self, client: _Client, text: str) -> None:
         try:
             events: object = json.loads(text)
-        except ValueError:
+            if "\\ud" in text.lower():
+                # Half a character (browsers count an emoji as two) has no UTF-8 form for ImGui.
+                whole = json.dumps(events, ensure_ascii=False).encode(
+                    "utf-8", "replace"
+                )
+                events = json.loads(whole)
+        except (ValueError, RecursionError):
             return
         if not isinstance(events, list):
             return
@@ -1045,6 +1105,8 @@ class WebHub:
             if not isinstance(item, dict):
                 continue
             event = cast("dict[str, Any]", item)
+            if not _complete(event):
+                continue
             if event.get("t") == "ping":
                 client.ordered.append(event_message({"t": "alive", "at": now}))
                 client.wake.set()

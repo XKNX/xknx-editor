@@ -1589,6 +1589,92 @@ def test_socket_sends_texts_textures_and_takes_input(hub: WebHub) -> None:
     assert hub.wake.is_set()
 
 
+def _taken(hub: WebHub, message: str) -> list[dict[str, Any]]:
+    """What the app gets of a page's message (without the release of a new connection)."""
+    with (
+        TestClient(hub.app(), base_url="http://localhost") as client,
+        _ws(client) as socket,
+    ):
+        _controls(socket, True)
+        hub.take_input()
+        socket.send_text(message)
+        # Answered once the message before it is through.
+        socket.send_text('[{"t": "ping"}]')
+        _receive_until(socket, _is_event("alive"))
+        return hub.take_input()
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        '{"t": "size", "w": -5, "h": 100}',
+        '{"t": "size", "w": 800}',
+        '{"t": "size", "w": 800, "h": NaN}',
+        '{"t": "size", "w": 800, "h": 1e300}',
+        '{"t": "size", "w": 800, "h": 600, "r": -1}',
+        '{"t": "size", "w": 800, "h": 600, "r": 26}',
+        '{"t": "size", "w": 800, "h": 600, "z": 0.4}',
+        '{"t": "size", "w": 800, "h": 600, "z": 2.5}',
+        '{"t": "size", "w": 800, "h": 600, "z": "x"}',
+        '{"t": "move", "x": 1}',
+        '{"t": "move", "x": null, "y": 1}',
+        '{"t": "wheel", "x": "abc", "y": 1}',
+        '{"t": "wheel", "x": 0, "y": Infinity}',
+        '{"t": "button", "b": -1, "d": true}',
+        '{"t": "button", "b": 99, "d": true}',
+        '{"t": "button", "b": [], "d": true}',
+        '{"t": "button", "b": 0}',
+        '{"t": "key", "code": "KeyA"}',
+        '{"t": "touch", "p": "down", "x": null, "y": 1}',
+        '{"t": "touch", "p": "move", "x": 1, "y": 1, "ms": "x"}',
+        '{"t": "pinch-wheel", "x": 1, "y": 1, "steps": null}',
+        '{"t": "pinch-wheel", "steps": 1}',
+        '{"t": ["move"]}',
+        "{}",
+    ],
+)
+def test_an_incomplete_event_is_left_out(hub: WebHub, event: str) -> None:
+    move = {"t": "move", "x": 12.5, "y": -3}
+    assert _taken(hub, f"[{event}, {json.dumps(move)}]") == [move]
+    assert hub.size is None and hub.scale == 1.0 and hub.zoom == 1.0
+
+
+def test_the_events_of_the_page_are_taken(hub: WebHub) -> None:
+    events: list[dict[str, Any]] = [
+        {"t": "size", "w": 320.5, "h": 700, "r": 0.03, "z": 0.5},
+        {"t": "size", "w": 320, "h": 568, "r": 25, "z": 2},
+        {"t": "size", "w": 800, "h": 600},
+        {"t": "mods", "c": True, "s": False, "a": False, "m": False},
+        {"t": "wheel", "x": 0, "y": -1.2},
+        {"t": "button", "b": 4, "d": True},
+        {"t": "leave"},
+        {"t": "key", "code": "KeyA", "d": False},
+        {"t": "press", "code": "KeyV", "r": False},
+        {"t": "text", "s": "ä😀"},
+        {"t": "clip", "text": "copied"},
+        {"t": "focus", "f": True},
+        {"t": "touch", "p": "down", "x": 1, "y": 2, "ms": 9e8},
+        {"t": "touch", "p": "hold"},
+        {"t": "pinch-wheel", "x": 1, "y": 2, "steps": -1},
+        {"t": "pinch-wheel", "end": True},
+        {"t": "upload", "id": 1, "state": "start", "name": "a.knxprod"},
+        {"t": "blocked", "url": "https://example.org", "name": "", "show": False},
+    ]
+    assert _taken(hub, json.dumps(events)) == events
+    assert hub.size == (800.0, 600.0) and hub.clipboard == "copied"
+
+
+def test_half_a_character_is_replaced(hub: WebHub, context: imgui.IO) -> None:
+    (event,) = _taken(hub, '[{"t": "text", "s": "a\\ud83d"}]')
+    assert event == {"t": "text", "s": "a?"}
+    web._apply(context, event)
+
+
+@pytest.mark.parametrize("message", ["no JSON", "{}", "[1]", "[" * 100_000])
+def test_a_message_without_events_is_ignored(hub: WebHub, message: str) -> None:
+    assert _taken(hub, message) == []
+
+
 def test_zoom_and_touch_keyboard_go_to_the_controlling_browser(hub: WebHub) -> None:
     with (
         TestClient(hub.app(), base_url="http://localhost") as client,
