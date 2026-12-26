@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 
-from editor_gui import web
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.web.server import WebHub
 
@@ -15,17 +14,18 @@ from .test_server import _build_ctx, _data
 
 
 @pytest.fixture
-def hub(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> WebHub:
+def hub(tmp_path: Path) -> WebHub:
     hub = WebHub(tmp_path / "files")
     hub.file_in_use = lambda path: path.name == "Haus.xknx"
-    monkeypatch.setattr(web, "active_hub", hub)
     for name in ("export.knxproj", "Haus.xknx"):
         (hub.files.root / name).write_bytes(b"data")
     return hub
 
 
 async def test_the_files_are_listed_and_deleted(tmp_path: Path, hub: WebHub) -> None:
-    async with Client(build_server(_build_ctx(tmp_path))) as client:
+    ctx = _build_ctx(tmp_path)
+    ctx.browser_files = lambda: hub
+    async with Client(build_server(ctx)) as client:
         listed = await _data(client, "web_files_list")
         assert listed["folder"] == str(hub.files.root)
         files = {f["name"]: f for f in listed["files"]}
@@ -42,10 +42,9 @@ async def test_the_files_are_listed_and_deleted(tmp_path: Path, hub: WebHub) -> 
     assert [e.name for e in hub.files.files()] == ["Haus.xknx"]
 
 
-async def test_only_in_the_browser_ui(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(web, "active_hub", None)
+async def test_only_in_the_browser_ui(tmp_path: Path) -> None:
     async with Client(build_server(_build_ctx(tmp_path))) as client:
         with pytest.raises(Exception, match="only in the browser UI"):
             await client.call_tool("web_files_list", {})
+        with pytest.raises(Exception, match="only in the browser UI"):
+            await client.call_tool("web_file_delete", {"name": "Haus.xknx"})

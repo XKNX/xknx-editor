@@ -54,6 +54,7 @@ from starlette.responses import (
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
+from editor_gui.browser_files import BrowserFile
 from editor_gui.strings import S
 from editor_gui.web.dialogs import DialogHost, DownloadNotice, FolderNotice, LinkNotice
 from editor_gui.web.files import Downloads, FileFolder, watch_written, zip_folder
@@ -385,6 +386,20 @@ class WebHub:
                 name=str(event.get("name", "")),
             )
         )
+
+    def list_files(self) -> tuple[Path, list[BrowserFile]]:
+        """The file folder and its files, marking those the app holds open."""
+        root = self.files.root
+        in_use = self.file_in_use
+        return root, [
+            BrowserFile(
+                entry.name,
+                entry.size,
+                entry.modified,
+                bool(in_use and in_use(root / entry.name)),
+            )
+            for entry in self.files.files()
+        ]
 
     def delete_file(self, name: str) -> None:
         """Delete a file of the file folder (see :meth:`FileFolder.delete`): never one the app

@@ -36,6 +36,7 @@ from xknxeditor.proj.core.whole_file import write_whole
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from editor_gui.browser_files import BrowserFiles
     from editor_gui.plugins.backups.service import BackupService
     from editor_gui.plugins.base import Logger, PluginAPI
     from editor_gui.plugins.connection.controller import (
@@ -173,6 +174,8 @@ class McpContext:
     home_assistant: HomeAssistantService | None = None
     # How clients discover tools: "all", "search" or "catalog" (the setting Tool Discovery).
     tool_discovery: Callable[[], str] = _all_tools
+    # The browser starts after the editor has constructed its plugins.
+    browser_files: Callable[[], BrowserFiles | None] = lambda: None
 
     @property
     def connection(self) -> ConnectionController:
