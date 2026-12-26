@@ -150,20 +150,26 @@ def application_program_label(name: str, version: int) -> str:
     return name if text in name else f"{name} V{text}"
 
 
-def device_app_version_text(device: Device) -> str:
-    """The program version from the app id or program, empty without an application.
+def device_app_version(device: Device) -> int | None:
+    """The program version from the app id (``...-26-...`` is 38), or from the program when the id
+    does not tell it (that of an OEM product), None without an application.
 
     ``device.app.version`` is the XML schema version, not the program version.
     """
     from xknxeditor.prod.app_id import parse_app_id
 
     if device.app is None:
-        return ""
+        return None
     parsed = parse_app_id(device.app.id)
-    version = (
+    return (
         parsed.version if parsed is not None else device.app.facts.application_version
     )
-    return application_version_text(version)
+
+
+def device_app_version_text(device: Device) -> str:
+    """:func:`device_app_version` as it is shown, empty without an application."""
+    version = device_app_version(device)
+    return "" if version is None else application_version_text(version)
 
 
 def firmware_text(version: int | None) -> str | None:
