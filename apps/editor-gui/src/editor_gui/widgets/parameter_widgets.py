@@ -235,9 +235,13 @@ def _render_device_param(
     shown = replace(param, value=rejected) if rejected is not None else param
     imgui.push_style_color(imgui.Col_.border, _ERROR_COLOR)
     imgui.push_style_var(imgui.StyleVar_.frame_border_size, px(2.0))
+    # A group: the tooltip belongs to the whole field, not only to the last item drawn for it
+    # (a number's arrows).
+    imgui.begin_group()
     req = render_param_widget(
         shown, widget_id, on_change, deferred_enum=deferred_enum, differs=differs
     )
+    imgui.end_group()
     imgui.pop_style_var()
     imgui.pop_style_color()
     if imgui.is_item_hovered():
@@ -801,6 +805,18 @@ def _render_slider(
                 on_change(stored)
 
 
+def _time_unit(widget: TimeWidget) -> str:
+    """What a time's field shows next to it: the format of its hint, else its unit."""
+    pattern = _time_format(widget)
+    return S.time_unit(widget.unit.value) if pattern is None else pattern
+
+
+def _time_format(widget: TimeWidget) -> str | None:
+    """The format a time is typed in; ``None`` for a number of its unit."""
+    known = unit_ms(widget.unit.value) is not None
+    return time_pattern(_hint(widget)) if known else None
+
+
 def _render_time_param(
     widget_id: str,
     widget: TimeWidget,
@@ -811,8 +827,7 @@ def _render_time_param(
     """A time in the format of its hint with the format next to it, else a number of its unit
     with the unit next to it."""
     hint = _hint(widget)
-    pattern = time_pattern(hint) if unit_ms(widget.unit.value) is not None else None
-    if pattern is None:
+    if _time_format(widget) is None:
         _render_int_param(
             widget_id,
             "" if differs else value,
@@ -821,7 +836,7 @@ def _render_time_param(
             on_change,
             differs,
         )
-        _render_suffix(S.time_unit(widget.unit.value))
+        _render_suffix(_time_unit(widget))
         return
     shown = "" if differs else format_time(value, widget.unit.value, hint)
     _set_number_field_width(spin=False)
@@ -830,7 +845,7 @@ def _render_time_param(
     else:
         _, text = imgui.input_text(f"##{widget_id}", shown)
     edited = imgui.is_item_deactivated_after_edit() and text != shown
-    _render_suffix(pattern)
+    _render_suffix(_time_unit(widget))
     if edited:
         stored = parse_time(text, widget.unit.value, hint, widget.min, widget.max)
         if stored is not None:
@@ -2663,6 +2678,36 @@ def _render_grid_param(
     return None
 
 
+def render_table_param(
+    device: Device,
+    param: UiParameter,
+    widget_id: str,
+    on_change: Callable[[str], None],
+    *,
+    differs: bool,
+) -> None:
+    """A parameter in the cell of a data table, as the pages show it: a read-only one as text, a
+    rejected input in a red field with the message as tooltip, and the unit after it."""
+    if shows_as_text(param):
+        imgui.align_text_to_frame_padding()
+        # On one line: the rows of the table are equally high.
+        imgui.text(" ".join(value_display(param, param.value).splitlines()))
+        _render_suffix(param.suffix)
+        return
+    units = _suffix_width(param.suffix)
+    if isinstance(param.widget, TimeWidget):
+        units += _suffix_width(_time_unit(param.widget))
+    # A column is as wide as its cells at first: the field asks for some room beside the unit.
+    room = imgui.get_content_region_avail().x - units
+    imgui.set_next_item_width(max(room, px(_CELL_FIELD_MIN)) if units else -1)
+    imgui.begin_disabled(param.access == Access.READ)
+    _render_device_param(
+        device, param, widget_id, on_change, deferred_enum=False, differs=differs
+    )
+    imgui.end_disabled()
+    _render_suffix(param.suffix)
+
+
 def _render_param_table(
     device: Device,
     params: list[UiParameter | UiButton],
@@ -2876,6 +2921,8 @@ _LIST_LABEL_SHARE = 0.45
 _LIST_ROW_END = _LIST_ROW_WIDTH - _SEPARATOR_WIDTH
 # Gap at 100 % scaling a field in a grid cell leaves to the next column.
 _CELL_GAP = 6.0
+# The least width of a field with a unit after it in the cell of a data table.
+_CELL_FIELD_MIN = 48.0
 # Distance at 100 % scaling of the text of a drop-down from its left edge.
 _COMBO_TEXT_INSET = 5.0
 # Line spacing of the reference's texts (Segoe UI: ascent and descent 2724 / 2048 of the em) per
