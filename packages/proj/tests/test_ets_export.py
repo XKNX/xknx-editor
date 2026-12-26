@@ -5,10 +5,13 @@ The real run needs Windows with a licensed ETS; here the subprocess is replaced 
 
 from __future__ import annotations
 
+import io
 import logging
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from threading import Event
+from typing import Any
 
 import pytest
 
@@ -77,8 +80,26 @@ def _fake_install(tmp_path: Path, name: str, files: tuple[str, ...]) -> Path:
     return directory
 
 
+class _FakeInput(io.TextIOWrapper):
+    """The standard input of the helper, keeping what was written when it is closed."""
+
+    def __init__(self, encoding: str) -> None:
+        super().__init__(io.BytesIO(), encoding=encoding, newline="")
+        self.written = b""
+
+    def close(self) -> None:
+        if not self.closed:
+            self.flush()
+            assert isinstance(self.buffer, io.BytesIO)
+            self.written = self.buffer.getvalue()
+        super().close()
+
+
 class _FakeProc:
-    def __init__(self, lines: list[str], returncode: int) -> None:
+    def __init__(
+        self, lines: list[str], returncode: int, stdin: io.TextIOWrapper | None = None
+    ) -> None:
+        self.stdin = stdin
         self.stdout: Iterator[str] = iter(f"{line}\n" for line in lines)
         self.returncode = returncode
 
@@ -369,7 +390,7 @@ def test_run_is_logged_without_the_password(
         for secret in ("pw-1234", "Jane Doe", "1234567", str(tmp_path))
     )
     started = next(m for _, m in logged if m.startswith("ETS export helper started"))
-    assert "--password <redacted>" in started
+    assert started.endswith("<output> --password-stdin")
     assert (
         logging.DEBUG,
         "ETS export helper: ETS assemblies: Knx.Ets.MyKnx 6.4.1",
@@ -451,3 +472,76 @@ def test_helper_error_and_timeout_are_logged_as_problems(
     assert any(
         r.levelno == logging.ERROR and "timed out" in r.getMessage() for r in helper_log
     )
+
+
+@pytest.mark.parametrize("ets5", [False, True])
+@pytest.mark.parametrize("password", ["Pässwort-€-1234", None])
+def test_the_password_goes_through_the_standard_input(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ets5: bool, password: str | None
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"zip")
+    _patch_run(
+        monkeypatch,
+        tmp_path,
+        [],
+        version="5.7.1428" if ets5 else "6.4.1",
+        detect_name="detect_ets5" if ets5 else "detect_ets",
+        build_name="build_ets5_export_exe" if ets5 else "build_ets_export_exe",
+    )
+    commands: list[list[str]] = []
+    inputs: list[_FakeInput] = []
+
+    def popen(
+        cmd: list[str], *, stdin: int | None, encoding: str, **_options: object
+    ) -> _FakeProc:
+        commands.append(cmd)
+        if stdin == ets_export.subprocess.PIPE:
+            inputs.append(_FakeInput(encoding))
+        Path(cmd[3]).write_bytes(b"signed")
+        return _FakeProc(
+            ["CERT=true", "VALIDATION=true", "STATUS=ok"],
+            0,
+            inputs[-1] if inputs else None,
+        )
+
+    monkeypatch.setattr(ets_export.subprocess, "Popen", popen)
+    sign = ets5_local_sign if ets5 else ets_local_sign
+    sign(source, tmp_path / "out.knxproj", password=password)
+    (command,) = commands
+    if password is None:
+        assert len(command) == 4 and inputs == []
+        return
+    assert command[4:] == ["--password-stdin"]
+    assert not any(password in part for part in command)
+    (given,) = inputs
+    assert given.closed
+    assert given.written == f"{password}\n".encode()
+
+
+def test_a_helper_that_ends_without_reading_the_password_tells_why(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = tmp_path / "in.knxproj"
+    source.write_bytes(b"zip")
+    helper = tmp_path / "helper.py"
+    helper.write_text(
+        "import sys\nprint(\"ERROR=unknown argument '--password-stdin'\")\nsys.exit(2)\n"
+    )
+    popen = ets_export.subprocess.Popen
+
+    def run(cmd: list[str], **options: Any) -> Any:
+        return popen([sys.executable, str(helper), *cmd[1:]], **options)
+
+    monkeypatch.setattr(ets_export.subprocess, "Popen", run)
+    with pytest.raises(EtsExportError, match="unknown argument '--password-stdin'"):
+        ets_export._run_helper(
+            helper, str(tmp_path), source, tmp_path / "out", "pw", False, None
+        )
+
+
+@pytest.mark.parametrize("name", ["_ets_export.cs", "_ets5_export.cs"])
+def test_the_helpers_take_no_password_on_the_command_line(name: str) -> None:
+    source = Path(ets_export.__file__).with_name(name).read_text(encoding="utf-8")
+    assert 'arg == "--password-stdin"' in source
+    assert '"--password"' not in source
