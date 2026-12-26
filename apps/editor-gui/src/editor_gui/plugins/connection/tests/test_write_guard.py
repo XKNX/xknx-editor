@@ -27,11 +27,11 @@ from xknx.telegram import GroupAddress, IndividualAddress, apci, tpci
 from editor_gui import main
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection.interface import ObservableKNXIPInterface
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.plugin import (
     ConnectionPlugin,
 )
 from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.write_guard import BusWritesBlocked, is_bus_write
 

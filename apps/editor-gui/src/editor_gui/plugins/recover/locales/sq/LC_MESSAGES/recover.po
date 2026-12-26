@@ -284,6 +284,15 @@ msgstr "Nuk u zëvendësua në projekt: pajisja e shtuar më parë u hoq, ose u 
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Nuk u zëvendësua në projekt: pajisja është programuar në mënyrë të sigurt dhe çelësi i saj KNX Secure do të fshihej bashkë me të. Rezultati i ri ruhet këtu."
 
+msgid "Adding the devices to the project…"
+msgstr "Po shtohen pajisjet në projekt…"
+
+msgid "Creating the project…"
+msgstr "Po krijohet projekti…"
+
+msgid "Importing the snapshot…"
+msgstr "Po importohet pamja e çastit…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s është projekti i hapur dhe nuk zëvendësohet. Zgjidhni një emër tjetër."
 

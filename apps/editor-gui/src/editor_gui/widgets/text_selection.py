@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 from imgui_bundle import imgui
 
+from editor_gui.shortcuts import SHORTCUT
 from editor_gui.widgets import text_layout
 from editor_gui.widgets.strings import S
 
@@ -259,7 +260,7 @@ class TextSelection:
             imgui.open_popup(popup)
         if imgui.begin_popup(popup):
             if imgui.menu_item(
-                S.COPY, S.SHORTCUT_COPY, False, bool(self.selected_text())
+                S.COPY, SHORTCUT.COPY, False, bool(self.selected_text())
             )[0]:
                 self._copy()
             imgui.end_popup()

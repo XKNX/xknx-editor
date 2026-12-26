@@ -290,6 +290,15 @@ msgstr "Ekki skipt út í verkefninu: tækið sem var bætt við áður var fjar
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Ekki skipt út í verkefninu: tækinu var hlaðið á öruggan hátt og KNX Secure-lykli þess yrði eytt með því. Nýja niðurstaðan er geymd hér."
 
+msgid "Adding the devices to the project…"
+msgstr "Bæti tækjunum við verkefnið…"
+
+msgid "Creating the project…"
+msgstr "Bý til verkefnið…"
+
+msgid "Importing the snapshot…"
+msgstr "Flyt inn skyndimyndina…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s er opna verkefnið og er ekki skipt út. Veldu annað heiti."
 

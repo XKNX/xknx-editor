@@ -23,6 +23,7 @@ from editor_gui.plugins.monitor.formatting import (
     ProjectIndex,
     record_cells,
 )
+from editor_gui.plugins.monitor.messages import S as M
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
@@ -297,6 +298,17 @@ def test_a_range_does_not_start_in_a_log_that_is_gone(monitor: Table) -> None:
     assert monitor.marked == [other[5]]
 
 
+def test_a_mark_does_not_move_when_saved_telegrams_come_before(
+    monitor: Table,
+) -> None:
+    rows = recorded(monitor)
+    monitor.click(rows[1])
+    monitor.log.replace([telegram("5/0/1", seconds=100)], keep="unsaved")
+    monitor.frame()
+    assert len(monitor.log) == 1 + len(rows)
+    assert monitor.marked == []
+
+
 @pytest.mark.parametrize("extended", [False, True])
 def test_a_double_click_selects_the_sender(monitor: Table, extended: bool) -> None:
     chosen: list[int] = []
@@ -532,7 +544,7 @@ def _states(monitor: Table) -> set[str]:
             S.STATUS_RECORDING,
             S.STATUS_STOPPED,
             S.MONITOR_DISCONNECTED,
-            S.INFO_LOST,
+            M.INFO_LOST,
             S.STATUS_BUSMON_STARTING,
             S.STATUS_BUSMON_STOPPING,
         )
@@ -565,7 +577,7 @@ def test_the_state_of_the_recording(
     service.on_connected()
     assert _states(monitor) == {S.STATUS_RECORDING}
     connection.dispatch_link_state(False)
-    assert _states(monitor) == {S.INFO_LOST}
+    assert _states(monitor) == {M.INFO_LOST}
     connection.dispatch_link_state(True)
     assert _states(monitor) == {S.STATUS_RECORDING}
     monitor.press(table.ICON_STOP, S.TOOL_STOP)
@@ -592,7 +604,7 @@ def test_the_state_of_the_bus_monitor(new_table: Callable[..., Table]) -> None:
     assert _states(monitor) == {S.STATUS_RECORDING}
     assert monitor.screen.shows(S.STATUS_BUSMON_RUNNING)
     connection.dispatch_link_state(False)
-    assert _states(monitor) == {S.INFO_LOST}
+    assert _states(monitor) == {M.INFO_LOST}
     connection.dispatch_link_state(True)
     assert _states(monitor) == {S.STATUS_RECORDING}
     connection.set_busmonitor_state(BusmonitorState.STOPPING)
@@ -631,7 +643,7 @@ def test_a_refused_bus_monitor_is_told(
 def test_a_bus_monitor_that_cannot_start_names_the_reason(
     new_table: Callable[..., Table], error: str
 ) -> None:
-    from editor_gui.plugins.connection.strings import S as connection_strings
+    from editor_gui.plugins.connection.messages import S as connection_strings
 
     text = {
         "routing": S.BUSMON_UNSUPPORTED_CONNECTION,

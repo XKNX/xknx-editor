@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.local_network import local_network_hint
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.strings import S
 
 from .test_operation_connection import _plugin
@@ -39,7 +40,7 @@ def test_only_a_macos_with_the_permission_is_told(
     monkeypatch: pytest.MonkeyPatch, name: str, version: str, told: bool
 ) -> None:
     _system(monkeypatch, name, version)
-    assert local_network_hint() == (S.LOCAL_NETWORK_HINT if told else None)
+    assert local_network_hint() == (M.LOCAL_NETWORK_HINT if told else None)
 
 
 @pytest.fixture
@@ -115,9 +116,9 @@ def test_the_hint_follows_no_gateways_found(
         imgui.new_frame()
         render(plugin)
         imgui.end_frame()
-    assert (S.LOCAL_NETWORK_HINT in shown) is told
+    assert (M.LOCAL_NETWORK_HINT in shown) is told
     assert (S.NO_GATEWAYS_FOUND in shown) is (not found and not scanning)
     if told:
-        assert shown.index(S.LOCAL_NETWORK_HINT) == (
+        assert shown.index(M.LOCAL_NETWORK_HINT) == (
             shown.index(S.NO_GATEWAYS_FOUND) + 1
         )

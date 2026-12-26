@@ -7,7 +7,6 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
-from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui import file_dialogs
 from editor_gui.device_info import application_version_text
@@ -139,7 +138,7 @@ class RecoverPanel:
             service.start_scan(self._start, self._end)
         imgui.end_disabled()
         # While a bus operation runs, offer Stop (cooperative cancel).
-        if busy:
+        if service.can_stop:
             imgui.same_line()
             if imgui.button(S.BTN_STOP):
                 service.stop()
@@ -509,10 +508,16 @@ class RecoverPanel:
                 pfd.opt.force_overwrite,
             )
         elif label == S.BTN_ADD_MERGE:
-            service.apply_to_open_project()
+            service.start_add_to_open_project()
 
     def _poll_save_dialog(self) -> None:
-        if self._save_dialog is not None and self._save_dialog.ready():
+        # The system's file dialog leaves the window usable: a file chosen while something else
+        # runs waits for it, as the buttons do.
+        if (
+            self._save_dialog is not None
+            and not self._service.busy
+            and self._save_dialog.ready()
+        ):
             path = self._save_dialog.result()
             self._save_dialog = None
             if path:
@@ -528,7 +533,11 @@ class RecoverPanel:
                     write_whole_text(target, self._service.snapshot_text())
                 except OSError as exc:
                     self._service.apply_error = str(exc)
-        if self._import_dialog is not None and self._import_dialog.ready():
+        if (
+            self._import_dialog is not None
+            and not self._service.busy
+            and self._import_dialog.ready()
+        ):
             paths = self._import_dialog.result()
             self._import_dialog = None
             if paths:
@@ -539,7 +548,7 @@ class RecoverPanel:
                     self._service.apply_status = ""
                     self._service.apply_error = f"{source.name}: {exc}"
                     return
-                self._service.import_snapshot(text, source.name)
+                self._service.start_import_snapshot(text, source.name)
 
     def _create_project(self, target: Path, *, replace: bool = False) -> None:
         """Create a project with the selected devices at ``target``. An existing file is replaced
@@ -553,11 +562,7 @@ class RecoverPanel:
             self._replace_target = target
             self._replace_requested = True
             return
-        try:
-            service.create_project_and_apply(target, replace=replace)
-        except (OSError, SQLAlchemyError) as exc:
-            service.apply_status = ""
-            service.apply_error = S.NEW_FAILED % {"error": exc}
+        service.start_new_project(target, replace=replace)
 
     def _render_replace_question(self) -> None:
         title = f"{AppS.OVERWRITE_TITLE}###recover_replace"

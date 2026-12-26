@@ -460,13 +460,13 @@ async def test_the_refusal_of_an_address_reads_as_in_the_operations_panel(
     """A device at the address that only acknowledges, over MCP and in the window."""
     from xknx.telegram import IndividualAddress
 
-    from editor_gui import strings
+    from editor_gui import i18n
     from editor_gui.plugins.project.messages import S
     from xknxeditor.download.errors import AddressNotAnswering
     from xknxeditor.download.scope import DownloadScope
 
     # In another language than the error itself.
-    monkeypatch.setattr(strings, "_current_locale", "de")
+    monkeypatch.setattr(i18n, "_current_locale", "de")
     ctx = _build_ctx(tmp_path)
     plugin = _build_project_plugin(ctx.api)
     # The queue the window shows, with its own texts; only the bus is replaced.

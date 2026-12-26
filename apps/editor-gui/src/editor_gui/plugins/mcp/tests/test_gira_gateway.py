@@ -444,14 +444,14 @@ async def test_scene_bus_readback_uses_common_transaction_and_stale_guard(
 async def test_help_tool_returns_imported_file_or_availability(tmp_path, monkeypatch):
     from zipfile import ZipFile
 
-    from editor_gui import manufacturer_help, strings
+    from editor_gui import i18n, manufacturer_help
 
     ctx = _build_ctx(tmp_path)
     ctx.api.project.new(tmp_path / "p.xknx")
     device = add_device(ctx.api.project)
     archive = tmp_path / "product.knxprod"
     monkeypatch.setattr(manufacturer_help, "cache_dir", lambda: tmp_path / "cache")
-    monkeypatch.setattr(strings, "get_locale", lambda: "de")
+    monkeypatch.setattr(i18n, "_current_locale", "de")
     monkeypatch.setattr(
         ctx.api.catalog, "get_program_source", lambda _: (str(archive), "M-0008")
     )
@@ -642,3 +642,34 @@ async def test_classic_rejected_options_reach_client_without_changes(
                 configuration(project.find_device_by_node_id(device.node_id)) == before
             )
             assert project.history() == history
+
+
+async def test_a_hager_gateway_opens_its_french_help(tmp_path, monkeypatch) -> None:
+    from zipfile import ZipFile
+
+    from editor_gui import manufacturer_help, strings
+    from editor_gui.plugins.project.tests.test_gira_gateway import (
+        synthetic_application,
+    )
+    from xknxeditor.dali.profiles import gira_gateway_profile
+
+    hager = gira_gateway_profile("M-0009_A-C020-13-D343-O000A")
+    assert hager is not None
+    ctx = _build_ctx(tmp_path)
+    ctx.api.project.new(tmp_path / "p.xknx")
+    node = ctx.api.project.add_device(
+        "P-1", "HP-1", "TYA670W", synthetic_application(profile=hager)
+    )
+    archive = tmp_path / "product.knxprod"
+    with ZipFile(archive, "w") as content:
+        content.writestr("M-0009/Baggages/KnxDaliGatewayTW_040C.chm", b"aide")
+    monkeypatch.setattr(manufacturer_help, "cache_dir", lambda: tmp_path / "cache")
+    monkeypatch.setattr(
+        ctx.api.catalog, "get_program_source", lambda _: (str(archive), "M-0009")
+    )
+    async with Client(build_server(ctx)) as client:
+        for language in ("fr", "de"):  # the only file there is, whatever the language
+            monkeypatch.setattr(strings, "get_locale", lambda chosen=language: chosen)
+            result = await data(client, "project_gira_gateway_help", node_id=node)
+            assert result["available"] is True and result["language"] == "fr"
+            assert Path(result["path"]).read_bytes() == b"aide"

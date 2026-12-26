@@ -58,9 +58,10 @@ omit = [
     "*/files/*",
     "*/intermediate/*",
     "*/tests/*",
-    # tray icon backends of Windows and macOS: CI runs on Linux, whose backend is measured
+    # parts for Windows and macOS only: CI measures on Linux
     "*/web/tray/windows.py",
     "*/web/tray/macos.py",
+    "*/web/windows_console.py",
 ]
 relative_files = true
 # sys.monitoring (Python 3.12+): same result as the default tracer, in about 60 % of the time

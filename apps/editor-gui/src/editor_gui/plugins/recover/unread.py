@@ -21,7 +21,7 @@ _IN_PART = re.compile(r"(.*) after octet \d+")
 
 def _part_text(part: str) -> str:
     """One part as the user knows it; one this version has no words for as it is."""
-    from editor_gui.plugins.recover.strings import S
+    from editor_gui.plugins.recover.messages import S
 
     if in_part := _IN_PART.fullmatch(part):
         return S.UNREAD_IN_PART % {"part": _part_text(in_part[1])}
@@ -46,7 +46,7 @@ def _part_text(part: str) -> str:
 def unread_text(unread: Sequence[str]) -> str:
     """What could not be read, a long list shortened with the number of the others; empty when
     everything was read."""
-    from editor_gui.plugins.recover.strings import S
+    from editor_gui.plugins.recover.messages import S
 
     if not unread:
         return ""

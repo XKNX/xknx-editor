@@ -22,6 +22,9 @@ msgstr "Επιλέξτε διευθύνσεις ομάδων στα αριστε
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Δεν έχουν καταγραφεί ακόμη αριθμητικές τιμές για τις επιλεγμένες διευθύνσεις."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Οι επιλεγμένες διευθύνσεις δεν έχουν τιμές σε αυτό το χρονικό παράθυρο."
+
 msgid "Window"
 msgstr "Παράθυρο"
 

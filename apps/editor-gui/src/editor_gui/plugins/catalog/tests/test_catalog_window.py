@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
     OnlineCatalogHTTPError,
@@ -220,7 +221,7 @@ def test_only_the_product_asked_about_is_deleted(
     window.work()
     assert window.versions() == set(ALL) - {ROWS[row]}
     assert row not in window.listed()
-    assert window.notices == [S.DELETE_OK.format(name=name)]
+    assert window.notices == [M.DELETE_OK.format(name=name)]
 
 
 def test_escape_deletes_nothing(window: CatalogWindow) -> None:
@@ -304,7 +305,7 @@ def test_the_exported_file_holds_the_product_shown(
     assert window.suggested == f"{order}.knxprod" and not dest.exists()
     window.save_as(dest)
     assert ROWS[row] in _exported(window, dest)
-    assert window.notices == [S.EXPORT_KNXPROD_OK.format(name=row.split()[0])]
+    assert window.notices == [M.EXPORT_KNXPROD_OK.format(name=row.split()[0])]
     assert window.told == []
 
 
@@ -327,7 +328,7 @@ def test_a_file_without_the_product_shown_is_not_exported(empty: CatalogWindow) 
     empty.menu(BLACK_ROW, S.CONTEXT_EXPORT_KNXPROD)
     empty.save_as(dest)
     assert not dest.exists() and empty.notices == []
-    assert empty.told == [S.EXPORT_KNXPROD_UNAVAILABLE.format(name="Black")]
+    assert empty.told == [M.EXPORT_KNXPROD_UNAVAILABLE.format(name="Black")]
 
 
 def test_a_canceled_export_writes_nothing(window: CatalogWindow) -> None:
@@ -358,7 +359,7 @@ def test_an_export_that_fails_midway_leaves_the_file_as_it_was(
     assert dest.read_bytes() == b"an earlier export"
     assert list(folder.iterdir()) == [dest]
     assert window.told == [
-        S.EXPORT_KNXPROD_FAILED.format(name="White", error="disk full")
+        M.EXPORT_KNXPROD_FAILED.format(name="White", error="disk full")
     ]
     # The next try works.
     window.menu(WHITE_ROW, S.CONTEXT_EXPORT_KNXPROD)
@@ -374,7 +375,7 @@ def test_an_export_to_a_folder_that_is_not_there_is_told(
     window.save_as(dest)
     assert not dest.parent.exists()
     (told,) = window.told
-    assert told.startswith(S.EXPORT_KNXPROD_FAILED.format(name="White", error=""))
+    assert told.startswith(M.EXPORT_KNXPROD_FAILED.format(name="White", error=""))
     assert window.notices == []
 
 
@@ -575,7 +576,7 @@ def test_nothing_is_added_to_a_project_opened_during_a_download(
     _open_project(online, "B")
     online.work()
     assert online.devices() == []
-    assert online.told == [S.CATALOG_ADD_OTHER_PROJECT]
+    assert online.told == [M.CATALOG_ADD_OTHER_PROJECT]
 
 
 @pytest.mark.parametrize("dialog", [S.CONTEXT_DELETE, S.CONTEXT_EXPORT_KNXPROD])

@@ -261,15 +261,15 @@ def _keep_window_sections(params: hello_imgui.DockingParams) -> None:
 # the visible title follows the UI language. This lets _refresh_dock_titles() re-translate tab titles
 # live on a language change without recreating windows (see _render_language_menu).
 def _dock_label_getters() -> "dict[str, Callable[[], str]]":
-    from editor_gui.plugins.bus_diagram.strings import S as _bus_diagram
-    from editor_gui.plugins.catalog.strings import S as _cat
-    from editor_gui.plugins.cockpit.strings import S as _cockpit
-    from editor_gui.plugins.health.strings import S as _health
-    from editor_gui.plugins.logger.strings import S as _logger
+    from editor_gui.plugins.bus_diagram.messages import S as _bus_diagram
+    from editor_gui.plugins.catalog.messages import S as _cat
+    from editor_gui.plugins.cockpit.messages import S as _cockpit
+    from editor_gui.plugins.health.messages import S as _health
+    from editor_gui.plugins.logger.messages import S as _logger
     from editor_gui.plugins.monitor.strings import S as _monitor
     from editor_gui.plugins.project.strings import S as _proj
-    from editor_gui.plugins.recover.strings import S as _recover
-    from editor_gui.plugins.timeline.strings import S as _timeline
+    from editor_gui.plugins.recover.messages import S as _recover
+    from editor_gui.plugins.timeline.messages import S as _timeline
 
     return {
         "topology": lambda: PROJECT_M.PANEL_TOPOLOGY,

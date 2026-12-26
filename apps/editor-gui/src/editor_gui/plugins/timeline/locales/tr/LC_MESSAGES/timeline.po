@@ -22,6 +22,9 @@ msgstr "Değerlerini zamana göre çizmek için soldaki grup adreslerini işaret
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Seçili adresler için henüz sayısal değer kaydedilmedi."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Seçili adreslerin bu zaman aralığında değeri yok."
+
 msgid "Window"
 msgstr "Aralık"
 

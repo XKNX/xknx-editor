@@ -1,13 +1,8 @@
-"""User-facing strings for the Home Assistant plugin."""
+"""Home Assistant window texts in the same gettext domain as the service messages."""
 
 from __future__ import annotations
 
-from pathlib import Path
-
-from editor_gui.strings import create_translator
-
-_locale_dir = Path(__file__).parent / "locales"
-_ = create_translator("home_assistant", _locale_dir)
+from editor_gui.plugins.home_assistant.messages import _
 
 
 class HomeAssistantStrings:
@@ -74,13 +69,6 @@ class HomeAssistantStrings:
     @property
     def STATUS_UNSUPPORTED(self) -> str:
         return _("Home Assistant: integration update needed")
-
-    @property
-    def DETAIL_UNSUPPORTED(self) -> str:
-        return _(
-            "Home Assistant uses xknxproject {version}, which this editor version can't write "
-            "project data for yet. Update the XKNX Editor integration."
-        )
 
     @property
     def DETAIL_UP_TO_DATE(self) -> str:
@@ -220,13 +208,6 @@ class HomeAssistantStrings:
             "The telegrams Home Assistant recorded in the last {hours} hours, in the Group "
             "Monitor in place of its entries.",
             hours,
-        )
-
-    def HISTORY_LOADED(self, count: int) -> str:
-        return _.plural(
-            "{count} telegram from Home Assistant in the Group Monitor",
-            "{count} telegrams from Home Assistant in the Group Monitor",
-            count,
         )
 
     @property
@@ -416,14 +397,6 @@ class HomeAssistantStrings:
         return _("Entities of Removed Functions")
 
     @property
-    def DONE_UPDATED(self) -> str:
-        return _("Entities updated in Home Assistant: {count}")
-
-    @property
-    def DONE_REMOVED(self) -> str:
-        return _("Entities removed from Home Assistant: {count}")
-
-    @property
     def MENU_TIME_SERVER(self) -> str:
         return _("Time Server…")
 
@@ -454,10 +427,6 @@ class HomeAssistantStrings:
     @property
     def TIME_NONE(self) -> str:
         return _("None")
-
-    @property
-    def DONE_TIME_SERVER(self) -> str:
-        return _("Home Assistant's time server sends to the chosen group addresses")
 
     @property
     def MENU_KEYS(self) -> str:
@@ -511,10 +480,6 @@ class HomeAssistantStrings:
         return _("Send")
 
     @property
-    def DONE_KEYS(self) -> str:
-        return _("Home Assistant's KNX integration has the project's keys")
-
-    @property
     def FROM_HOME_ASSISTANT(self) -> str:
         return _("From Home Assistant")
 
@@ -534,16 +499,8 @@ class HomeAssistantStrings:
         return _("New building")
 
     @property
-    def DEFAULT_BUILDING(self) -> str:
-        return _("Home")
-
-    @property
     def BTN_ADD_TO_PROJECT(self) -> str:
         return _("Add to Project")
-
-    @property
-    def UNDO_ADD_SPACES(self) -> str:
-        return _("Floors and areas from Home Assistant")
 
     @property
     def SPACES_ADDED(self) -> str:
@@ -580,10 +537,6 @@ class HomeAssistantStrings:
     @property
     def COLUMN_USED_BY(self) -> str:
         return _("Used By")
-
-    @property
-    def UNDO_ADD_GROUP_ADDRESSES(self) -> str:
-        return _("Group addresses from Home Assistant")
 
     @property
     def ADDRESSES_ADDED(self) -> str:

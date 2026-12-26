@@ -19,6 +19,7 @@ from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins.carry_over import shortfall_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_additional_addresses import _app
 from editor_gui.plugins.project.tests.test_replace_device import _plugin
@@ -308,7 +309,8 @@ def test_a_copy_on_no_line_keeps_the_texts_for_later(proj: ProjectService) -> No
     assert proj.device_segments().get(new) is None
     assert _texts(proj, new) == [("", "", ""), ("Laptop", "", "")]
     assert [a.address for a in _row(proj, new).additional_addresses] == [None, None]
-    assert lost == []
+    # Only the line is told, not the texts.
+    assert lost == [("1.1.1 Router", shortfall_text("current_line"))]
 
 
 def test_texts_without_room_for_the_additional_addresses_are_named(

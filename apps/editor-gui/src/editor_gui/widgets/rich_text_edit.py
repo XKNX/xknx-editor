@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 from imgui_bundle import imgui
 
+from editor_gui.shortcuts import SHORTCUT
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.fonts import styled_font
 from editor_gui.widgets.rich_document import (
@@ -429,9 +430,9 @@ class RichTextEdit:
         font_size = imgui.get_font_size()
         for index, (flag, tip, keys) in enumerate(
             (
-                (BOLD, S.RICH_TEXT_BOLD, S.SHORTCUT_BOLD),
-                (ITALIC, S.RICH_TEXT_ITALIC, S.SHORTCUT_ITALIC),
-                (UNDERLINE, S.RICH_TEXT_UNDERLINE, S.SHORTCUT_UNDERLINE),
+                (BOLD, S.RICH_TEXT_BOLD, SHORTCUT.BOLD),
+                (ITALIC, S.RICH_TEXT_ITALIC, SHORTCUT.ITALIC),
+                (UNDERLINE, S.RICH_TEXT_UNDERLINE, SHORTCUT.UNDERLINE),
             )
         ):
             if index:
@@ -511,14 +512,14 @@ class RichTextEdit:
         if imgui.begin_popup(f"##{self._id}_menu"):
             self._menu_hovered = imgui.is_window_hovered()
             if imgui.menu_item(
-                S.RICH_TEXT_CUT, S.SHORTCUT_CUT, False, doc.has_selection()
+                S.RICH_TEXT_CUT, SHORTCUT.CUT, False, doc.has_selection()
             )[0]:
                 self._cut()
             if imgui.menu_item(
-                S.RICH_TEXT_COPY, S.SHORTCUT_COPY, False, doc.has_selection()
+                S.RICH_TEXT_COPY, SHORTCUT.COPY, False, doc.has_selection()
             )[0]:
                 self._copy()
-            if imgui.menu_item(S.RICH_TEXT_PASTE, S.SHORTCUT_PASTE, False, True)[0]:
+            if imgui.menu_item(S.RICH_TEXT_PASTE, SHORTCUT.PASTE, False, True)[0]:
                 self._paste()
             imgui.end_popup()
 

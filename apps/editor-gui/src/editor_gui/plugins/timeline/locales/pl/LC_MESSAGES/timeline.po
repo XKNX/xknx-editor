@@ -22,6 +22,9 @@ msgstr "Aby wykreślić wartości w czasie, należy zaznaczyć adresy grupowe po
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Brak zarejestrowanych wartości liczbowych dla wybranych adresów."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Wybrane adresy nie mają wartości w tym oknie czasowym."
+
 msgid "Window"
 msgstr "Okno czasowe"
 

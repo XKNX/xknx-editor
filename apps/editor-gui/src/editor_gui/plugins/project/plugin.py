@@ -56,6 +56,7 @@ from editor_gui.plugins.project.service import (
     interface_bus_access,
     object_history_target,
 )
+from editor_gui.plugins.project.service_mixins.carry_over import shortfall_text
 from editor_gui.plugins.project.service_mixins.group_links import ObjectsChanged
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
 from editor_gui.plugins.project.service_mixins.topology import SegmentGone
@@ -1866,9 +1867,12 @@ class ProjectPlugin(ParamEdits):
     ) -> list[tuple[int, int, str, bool]]:
         result: list[tuple[int, int, str, bool]] = []
         for link in self._api.project.get_links_for_com_object(com_object_db_id):
-            ga = self._api.project.get_group_address(link.group_address_id)
+            ga = self._api.project.linked_group_address(
+                com_object_db_id, link.group_address_id
+            )
             if ga is not None:
-                text = f"{ga.address}  {ga.name}" if ga.name else ga.address
+                address, name = ga
+                text = f"{address}  {name}" if name else address
                 result.append((link.id, link.group_address_id, text, link.is_sending))
         return result
 
@@ -2189,8 +2193,11 @@ class ProjectPlugin(ParamEdits):
         except KeyError:
             # What is copied, or the place it goes to.
             return M.ELEMENT_DELETED
-        if created:
-            self._report_copies(lost, before)
+        if not created:
+            # Without any copy only a missing one is worth telling.
+            missing = shortfall_text("product_data")
+            lost = [(device, what) for device, what in lost if what == missing]
+        self._report_copies(lost, before)
         return None
 
     def _handle_name_change(

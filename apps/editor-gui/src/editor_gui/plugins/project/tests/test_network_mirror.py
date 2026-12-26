@@ -21,6 +21,11 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins import project_file
+from editor_gui.plugins.project.tests._replaced_file import (
+    HOW,
+    not_on_windows,
+    take_file,
+)
 from editor_gui.strings import set_locale
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
@@ -115,6 +120,21 @@ def test_crash_recovery_reuses_unsynced_mirror(
     assert proj2.can_open(home)  # mirror present even though home is missing
     proj2.open(home)
     assert [g.address for g in proj2.group_addresses] == ["4/5/6"]
+
+
+@not_on_windows
+@pytest.mark.parametrize("how", HOW)
+def test_the_open_project_is_exported_without_its_local_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, how: str
+) -> None:
+    proj, net = _setup(tmp_path, monkeypatch)
+    proj.new(net / "p.xknx")
+    proj.create_group_address(address="1/1/1", name="open")
+    assert proj.mirroring_active and proj.working_path is not None
+    take_file(proj.working_path, how)
+    dest = tmp_path / "ga.xml"
+    assert proj.export_ga_export(dest) == 1
+    assert 'Name="open"' in dest.read_text(encoding="utf-8-sig")
 
 
 def test_writeback_failure_keeps_mirror(

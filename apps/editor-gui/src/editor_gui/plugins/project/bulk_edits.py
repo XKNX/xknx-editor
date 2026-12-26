@@ -800,16 +800,15 @@ class BulkEdits:
         movers = sorted(
             (by_id[g] for g in targets), key=lambda g: g.raw, reverse=offset > 0
         )
-        changed = 0
-        for ga in movers:
-            address = format_ga(targets[ga.id], style)
-            try:
-                moved = self._api.project.set_group_address_address(ga.id, address)
-            except GroupAddressSecurityError as exc:
-                raise _BulkEditFailed(str(exc)) from exc
-            if not moved:
-                raise _BulkEditFailed(f"could not assign group address {address}")
-            changed += 1
+        try:
+            refused = self._api.project.renumber_group_addresses(
+                [(ga.id, format_ga(targets[ga.id], style)) for ga in movers]
+            )
+        except GroupAddressSecurityError as exc:
+            raise _BulkEditFailed(str(exc)) from exc
+        if refused is not None:
+            raise _BulkEditFailed(f"could not assign group address {refused}")
+        changed = len(movers)
         self._api.log.info(
             "shift group addresses", plugin="project", offset=offset, changed=changed
         )

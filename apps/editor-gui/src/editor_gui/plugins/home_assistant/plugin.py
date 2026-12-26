@@ -44,9 +44,17 @@ if TYPE_CHECKING:
         BusInterfaceInfo,
         SuggestedGroupAddresses,
     )
+    from editor_gui.web.host_link import HostLink
 
 # The Home Assistant page of the Settings window.
 SETTINGS_PAGE = "home_assistant"
+
+
+def active_host_link() -> HostLink | None:
+    from editor_gui import web
+
+    hub = web.active_hub
+    return hub.host_link if hub is not None else None
 
 
 def _question_title() -> str:
@@ -62,7 +70,7 @@ class HomeAssistantPlugin:
         service: HomeAssistantService | None = None,
     ) -> None:
         self._api = api
-        self._service = service or build_home_assistant(api)
+        self._service = service or build_home_assistant(api, active_host_link)
         # Connects the editor's own connection like Home Assistant's: (transport, address).
         # Set by the app.
         self.connect_like: Callable[[str, str], None] | None = None

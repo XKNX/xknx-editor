@@ -5,11 +5,12 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Iterable
+from copy import copy
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 from functools import cached_property
-from typing import NamedTuple
+from typing import Literal, NamedTuple
 
 from editor_gui.plugins.connection.busmonitor import TP1Acknowledgement
 from editor_gui.plugins.monitor.frames import (
@@ -161,6 +162,18 @@ class Replaced(NamedTuple):
     unsaved: bool
     # The state of the log with its new records.
     state: LogState
+    # Whether records of them stayed in the log, after the new ones.
+    kept: bool = False
+
+
+class LogPart(NamedTuple):
+    """What :meth:`TelegramLog.read_on` read of a log."""
+
+    records: list[MonitorRecord]
+    # The records follow the last one read; else they are the whole log, to be read anew.
+    continued: bool
+    # The number of the oldest record the log still has (of its next one while it is empty).
+    first: int
 
 
 class TelegramLog:
@@ -175,6 +188,8 @@ class TelegramLog:
         # Changes whenever records are removed (clear, import, trim): views rebuild then.
         self._generation = 0
         self._unsaved = False
+        # The number of the first record since the log was last loaded or in a project's file.
+        self._first_new = 1
 
     @property
     def generation(self) -> int:
@@ -209,10 +224,15 @@ class TelegramLog:
         with self._lock:
             return self._generation, self._next_number
 
-    def mark_saved(self, upto: LogState | None = None) -> None:
+    def mark_saved(
+        self, upto: LogState | None = None, *, in_project: bool = False
+    ) -> None:
         """Mark the log saved. With ``upto`` (from :meth:`snapshot_state`) only when the log has
-        not changed since, so a telegram that arrived during the write stays unsaved."""
+        not changed since, so a telegram that arrived during the write stays unsaved. With
+        ``in_project`` the records up to there belong to a project now, unlike exported ones."""
         with self._lock:
+            if in_project and upto is not None and upto[0] == self._generation:
+                self._first_new = upto[1]
             if upto is None or upto == (self._generation, self._next_number):
                 self._unsaved = False
 
@@ -237,12 +257,35 @@ class TelegramLog:
             self._next_number = 1
             self._generation += 1
             self._unsaved = False
+            self._first_new = 1
 
-    def replace(self, records: Iterable[MonitorRecord]) -> Replaced:
+    def replace(
+        self,
+        records: Iterable[MonitorRecord],
+        keep: Literal["nothing", "unsaved", "all"] = "nothing",
+        going_on: Iterable[MonitorRecord] = (),
+    ) -> Replaced:
         """Replace the content (e.g. with a loaded recording), numbering it from 1. Returns what
-        it held until then."""
+        it held until then. ``keep`` lets that stay after ``records``: "all" of it, or, when it
+        has telegrams that are in no file yet ("unsaved"), what was recorded since the log was
+        last loaded or written to a project's file. What it has in common with ``records`` is
+        there once. ``going_on`` follows ``records`` when nothing stays: what stays has its own
+        start entry."""
         with self._lock:
             previous, unsaved = self._records, self._unsaved
+            new = [r for r in previous if r.number >= self._first_new]
+            kept: list[MonitorRecord] = []
+            if keep == "all":
+                kept = previous
+            elif keep == "unsaved" and unsaved:
+                kept = new
+            if kept:
+                held = {(r.kind, r.ticks, r.raw) for r in kept}
+                records = [r for r in records if (r.kind, r.ticks, r.raw) not in held]
+                # Copies: a view finds its selection in the records it shows by their numbers.
+                records += map(copy, kept)
+            else:
+                records = [*records, *going_on]
             self._records = []
             self._next_number = 1
             for record in records:
@@ -253,8 +296,10 @@ class TelegramLog:
             if self._max:
                 self._records = self._records[-self._max :]
             self._generation += 1
-            self._unsaved = False
-            return Replaced(previous, unsaved, (self._generation, self._next_number))
+            self._unsaved = bool(kept) and unsaved
+            self._first_new = self._next_number - (len(new) if kept else 0)
+            state = (self._generation, self._next_number)
+            return Replaced(previous, unsaved, state, bool(kept))
 
     def snapshot(self) -> list[MonitorRecord]:
         with self._lock:
@@ -272,3 +317,16 @@ class TelegramLog:
             if generation != self._generation:
                 return None
             return self._records[seen:]
+
+    def read_on(self, last: MonitorRecord | None) -> LogPart:
+        """The records after ``last``, the last one read before, also when older ones were
+        trimmed meanwhile; all of them for None and when ``last`` is not in the log any more
+        (cleared, replaced, or trimmed itself)."""
+        with self._lock:
+            records = self._records
+            first = records[0].number if records else self._next_number
+            if last is not None:
+                index = last.number - first
+                if 0 <= index < len(records) and records[index] is last:
+                    return LogPart(records[index + 1 :], True, first)
+            return LogPart(list(records), False, first)

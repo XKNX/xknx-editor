@@ -19,6 +19,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from editor_gui.browser_files import FileInUseError as FileInUseError
+
 logger = logging.getLogger(__name__)
 
 _FORBIDDEN = set('<>:"/\\|?*')
@@ -88,10 +90,6 @@ def matches(name: str, patterns: list[str]) -> bool:
         return True
     lowered = name.lower()
     return any(fnmatch.fnmatch(lowered, p.lower()) for p in patterns)
-
-
-class FileInUseError(Exception):
-    """A file of the file folder the app holds open (the open project) cannot be deleted."""
 
 
 @dataclass(frozen=True)

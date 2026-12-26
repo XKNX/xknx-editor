@@ -144,8 +144,7 @@ def test_managed_mcp_settings_are_not_stored(monkeypatch: pytest.MonkeyPatch) ->
             },
         )
     ]
-    host.set_current(HostOptions(mcp_host="127.0.0.1", mcp_port=41000))
-    managed = McpSettings()
+    managed = McpSettings(managed_endpoint=("127.0.0.1", 41000))
     assert (managed.host, managed.port, managed.token) == ("127.0.0.1", "41000", "")
     managed.save(running=False)
     assert len(saved) == 1
@@ -266,7 +265,9 @@ def test_tool_discovery_is_stored_on_its_own(
     from editor_gui.app.settings_pages import SettingsPagesMixin
 
     stub = SettingsPagesMixin()
-    stub._mcp_config = McpSettings()  # pyright: ignore[reportPrivateUsage]
+    stub._mcp_config = McpSettings(  # pyright: ignore[reportPrivateUsage]
+        managed_endpoint=("127.0.0.1", 41000) if managed else None
+    )
     settings = {s.key: s for s in stub._mcp_settings()}  # pyright: ignore[reportPrivateUsage]
     setting = settings["mcp_tool_discovery"]
     assert setting.get is not None and setting.set is not None

@@ -19,9 +19,8 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from editor_gui import export_snapshot, running_tasks
+from editor_gui import running_tasks
 from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.home_assistant.tests.test_project_model_integration import (
     _activate_tree_objects,  # pyright: ignore[reportPrivateUsage]
     _with_allocator_application,  # pyright: ignore[reportPrivateUsage]
@@ -32,6 +31,11 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.knxproj_manufacturer import catalog_export_sources
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests._replaced_file import (
+    HOW,
+    not_on_windows,
+    take_file,
+)
 from editor_gui.tests.test_export_evaluation import (
     _content,  # pyright: ignore[reportPrivateUsage]
     _device,  # pyright: ignore[reportPrivateUsage]
@@ -268,6 +272,23 @@ async def test_the_export_is_that_of_the_open_project(
     assert answer == expected
 
 
+@not_on_windows
+@pytest.mark.parametrize("tool", TOOLS)
+@pytest.mark.parametrize("how", HOW)
+async def test_the_open_project_is_exported_without_its_file(
+    editor: _Editor, tool: str, how: str
+) -> None:
+    path = editor.folder / "p.xknx"
+    async with editor.client() as client:
+        await editor.start(client, tool, "before")
+        take_file(path, how)
+        assert (await editor.start(client, tool, "out"))["status"] == "exported"
+    assert _content(editor.file("out")) == _content(editor.file("before"))
+    assert _products(editor.file("out")) == _products(editor.file("before"))
+    assert path.exists() is (how == "replaced")
+    assert editor.copies() == []
+
+
 @pytest.mark.parametrize("tool", TOOLS)
 @pytest.mark.parametrize("step", STEPS)
 @pytest.mark.parametrize("change", [_edit, _undo, _switch, _close])
@@ -313,15 +334,19 @@ async def test_a_failed_export_is_reported_and_leaves_nothing_behind(
 
 
 @pytest.mark.parametrize("tool", TOOLS)
+@pytest.mark.parametrize("error_type", [OSError, sqlite3.OperationalError])
 async def test_a_project_that_cannot_be_copied_is_a_tool_error(
-    editor: _Editor, monkeypatch: pytest.MonkeyPatch, tool: str
+    editor: _Editor,
+    monkeypatch: pytest.MonkeyPatch,
+    tool: str,
+    error_type: type[Exception],
 ) -> None:
-    def fail(_source: Path, _dest: Path) -> None:
-        raise BackupError("disk full")
+    def fail(_project: ProjectService, _dest: Path) -> None:
+        raise error_type("disk full")
 
-    monkeypatch.setattr(export_snapshot, "snapshot_project", fail)
+    monkeypatch.setattr(ProjectService, "copy_to", fail)
     async with editor.client() as client:
-        with pytest.raises(ToolError, match="disk full") as error:
+        with pytest.raises(ToolError, match="could not be copied: disk full") as error:
             await editor.start(client, tool, "out")
     assert "Error calling tool" not in str(error.value)
     assert editor.copies() == []

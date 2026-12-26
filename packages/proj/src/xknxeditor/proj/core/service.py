@@ -32,7 +32,7 @@ from xml.etree import ElementTree as ET
 
 from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import (
     InstrumentedAttribute,
     Session,
@@ -185,15 +185,13 @@ from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
 from xknxeditor.proj.core.function_detect import (
     LinkedObject,
     detect_loads,
-    is_switch,
     may_be_load,
-    parse_dpt,
 )
 from xknxeditor.proj.core.function_preview import (
     FunctionPreview,
     FunctionRequest,
     KnownAddress,
-    new_state_name,
+    is_command_of,
     preview_function,
 )
 from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
@@ -1440,14 +1438,17 @@ class ProjectService:
         state.session.close()
         state.engine.dispose()
 
+    def connection(self, project_id: str) -> Connection:
+        """The connection of the open project, to read it with. It still reads the project when its
+        file was moved or deleted, or another one is in its place."""
+        return self._state(project_id).session.connection()
+
     def copy_to(self, project_id: str, dest: Path) -> None:
         """Write the project as it is now to the new file ``dest``, also when its own file was
         moved or deleted meanwhile: the open connection still reads it. Raises
         ``sqlite3.Error`` when ``dest`` cannot be written, or while another program has the
         project's file locked."""
-        source = (
-            self._state(project_id).session.connection().connection.driver_connection
-        )
+        source = self.connection(project_id).connection.driver_connection
         assert isinstance(source, sqlite3.Connection)
         with (
             contextlib.closing(sqlite3.connect(dest)) as target,
@@ -3388,9 +3389,7 @@ class ProjectService:
                 for object_id, obj in found
                 if obj.only_receives
                 and obj.device_id not in senders.values()
-                and (
-                    is_switch(obj) or parse_dpt(obj.datapoint_type) in (None, (1, None))
-                )
+                and is_command_of(request.function_type, obj)
             }
             return KnownAddress(
                 ga.address,
@@ -3416,7 +3415,7 @@ class ProjectService:
             .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
             .filter(
                 GroupRange.installation_id == inst.id,
-                GroupAddress.name.in_((request.name.strip(), new_state_name(request))),
+                GroupAddress.name.in_(request.new_names),
             )
             .order_by(GroupAddress.address)
         ):
@@ -7865,6 +7864,24 @@ class ProjectService:
                 )
         return (rows[0][0] if rows else None), links
 
+    def linked_addresses_of_device(
+        self, project_id: str, com_object_id: int
+    ) -> dict[int, tuple[str, str]]:
+        """The address (as text) and name of every group address linked to the device of a
+        com-object, by id, read in one query."""
+        state = self._state(project_id)
+        device = select(ComObject.device_id).where(ComObject.id == com_object_id)
+        linked = (
+            select(ComObjectLink.group_address_id)
+            .join(ComObject, ComObjectLink.com_object_id == ComObject.id)
+            .where(ComObject.device_id == device.scalar_subquery())
+        )
+        rows = state.session.query(
+            GroupAddress.id, GroupAddress.address, GroupAddress.name
+        ).filter(GroupAddress.id.in_(linked))
+        style = self._style(state)
+        return {ga_id: (format_ga(raw, style), name) for ga_id, raw, name in rows}
+
     def group_address_links(
         self, project_id: str, group_address_id: int
     ) -> list[LinkInfo]:
@@ -8183,14 +8200,27 @@ class ProjectService:
     def space_devices(
         self, project_id: str, installation: int, *, unassigned_only: bool = False
     ) -> list[SpaceDeviceInfo]:
-        """The installation's devices in address order, as the Buildings view lists them;
-        only those placed in no space with ``unassigned_only``."""
+        """The installation's devices in address order (those without an address last), as the
+        Buildings view lists them; only those placed in no space with ``unassigned_only``.
+
+        A device on no line belongs to the installation of its space, one in no space either to
+        the project's first installation: each device is in exactly one."""
         state = self._state(project_id)
         inst = self._installation(state, installation)
-        # Not those on no line, which have no area.
+        of_space = (
+            select(Space.installation_id)
+            .where(Space.id == Device.space_id)
+            .scalar_subquery()
+        )
+        first = (
+            select(Installation.id)
+            .order_by(Installation.index)
+            .limit(1)
+            .scalar_subquery()
+        )
         placed = self._placed_devices(
             state,
-            Area.installation_id == inst.id,
+            func.coalesce(Area.installation_id, of_space, first) == inst.id,
             *([Device.space_id.is_(None)] if unassigned_only else []),
         )
         return [device.info for device in sorted(placed, key=lambda d: d.order)]

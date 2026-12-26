@@ -29,6 +29,7 @@ from editor_gui.plugins.connection.configured_ui import (
     ConfiguredConnectionsDialog,
     connection_label,
 )
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.tests.editor_session import editor_session
@@ -224,7 +225,7 @@ def test_choosing_another_connection_while_typing_keeps_both_apart(
         replace(_HOME, name="First"),
         replace(_SITE, name="Second"),
         _SHOP,
-        ConfiguredConnection(S.CONFIGURED_DEFAULT_NAME, "192.0.2.50"),
+        ConfiguredConnection(M.CONFIGURED_DEFAULT_NAME, "192.0.2.50"),
     ]
 
 
@@ -336,12 +337,12 @@ def test_a_port_out_of_range_becomes_the_nearest_one(
 @pytest.mark.parametrize(
     ("host", "reason"),
     [
-        ("", S.CONFIGURED_HOST_INVALID),
-        ("192.0.2", S.CONFIGURED_HOST_INVALID),
-        ("0.0.0.0", S.CONFIGURED_HOST_INVALID),
-        ("192.0.2.1:3672", S.CONFIGURED_HOST_INVALID),
-        ("224.0.23.12", S.CONFIGURED_HOST_MULTICAST),
-        ("fe80::1", S.CONFIGURED_HOST_IPV6),
+        ("", M.CONFIGURED_HOST_INVALID),
+        ("192.0.2", M.CONFIGURED_HOST_INVALID),
+        ("0.0.0.0", M.CONFIGURED_HOST_INVALID),
+        ("192.0.2.1:3672", M.CONFIGURED_HOST_INVALID),
+        ("224.0.23.12", M.CONFIGURED_HOST_MULTICAST),
+        ("fe80::1", M.CONFIGURED_HOST_IPV6),
     ],
 )
 def test_an_address_no_interface_can_have_is_not_stored(
@@ -930,7 +931,7 @@ def test_a_stored_ipv6_address_opens_and_is_corrected_or_deleted(
     plugin.session._load_saved_settings()
     assert plugin.session.configured_connections == [old, _HOME]
     _open(plugin, window)
-    assert window.texts == [S.CONFIGURED_HOST_IPV6]
+    assert window.texts == [M.CONFIGURED_HOST_IPV6]
     window.ok()
     assert plugin._configured_dialog.is_open
     if way == "correct":

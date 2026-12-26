@@ -290,6 +290,15 @@ msgstr "Nincs lecserélve a projektben: a korábban hozzáadott eszközt eltávo
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "Nincs lecserélve a projektben: az eszközt biztonságosan töltötték le, és a KNX Secure kulcsa is törlődne vele együtt. Az új eredmény itt megmarad."
 
+msgid "Adding the devices to the project…"
+msgstr "Az eszközök hozzáadása a projekthez…"
+
+msgid "Creating the project…"
+msgstr "Projekt létrehozása…"
+
+msgid "Importing the snapshot…"
+msgstr "Pillanatkép importálása folyamatban…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "A(z) %(name)s a megnyitott projekt, ezért nem cserélődik le. Válasszon másik nevet."
 

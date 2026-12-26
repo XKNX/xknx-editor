@@ -1,11 +1,6 @@
-"""Backup plugin strings."""
+"""Backups window texts in the same gettext domain as the service messages."""
 
-from pathlib import Path
-
-from editor_gui.strings import create_translator
-
-_locale_dir = Path(__file__).parent / "locales"
-_ = create_translator("backups", _locale_dir)
+from editor_gui.plugins.backups.messages import _
 
 
 class BackupStrings:
@@ -157,15 +152,6 @@ class BackupStrings:
         return _("Pinned")
 
     @property
-    def STEP(self) -> dict[str, str]:
-        """What a backup being made does now."""
-        return {
-            "copy": _("Creating a backup: copying the project…"),
-            "check": _("Creating a backup: checking the project…"),
-            "write": _("Creating a backup: compressing…"),
-        }
-
-    @property
     def CREATE_TITLE(self) -> str:
         return _("Create Backup")
 
@@ -196,13 +182,6 @@ class BackupStrings:
     @property
     def FAILED(self) -> str:
         return _("The backup failed: {error}")
-
-    @property
-    def NOT_BACKED_UP(self) -> str:
-        return _(
-            "No backup of {project} was made in the backup folder {folder}: {error}\n"
-            "Make sure that the folder can be reached, or choose another one in the settings."
-        )
 
     @property
     def NOT_FINISHED(self) -> str:
@@ -313,10 +292,6 @@ class BackupStrings:
         return _("The project {name} could not be opened. Its local copy is damaged.")
 
     @property
-    def MISSING_TEXT(self) -> str:
-        return _("The project file {name} no longer exists.")
-
-    @property
     def NOT_OPENED_TEXT(self) -> str:
         return _("The project {name} could not be opened. The reason is in the log.")
 
@@ -327,10 +302,6 @@ class BackupStrings:
     @property
     def PROJECT_CLOSED(self) -> str:
         return _("The project {name} that was open before is now closed.")
-
-    @property
-    def FILE_REPLACED(self) -> str:
-        return _("The project file {name} was replaced while it was copied. Try again.")
 
     @property
     def DAMAGED_OFFER(self) -> str:

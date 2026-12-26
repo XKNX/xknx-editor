@@ -270,6 +270,15 @@ msgstr "プロジェクト内で置き換えませんでした。以前に追加
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "プロジェクト内で置き換えませんでした。デバイスはセキュアにダウンロードされており、置き換えるとその KNX Secure キーも削除されます。新しい結果はここに保持されます。"
 
+msgid "Adding the devices to the project…"
+msgstr "デバイスをプロジェクトに追加中…"
+
+msgid "Creating the project…"
+msgstr "プロジェクトを作成中…"
+
+msgid "Importing the snapshot…"
+msgstr "スナップショットをインポート中…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s は開いているプロジェクトのため置き換えられません。別の名前を選択してください。"
 

@@ -42,6 +42,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.local_copy import (
         WriteBack,
     )
+    from editor_gui.plugins.project.paste import Shortfall
     from editor_gui.plugins.project.project_diff import DetailRow, DeviceSnap
     from editor_gui.plugins.project.project_model import ProjectModelSnapshot
     from editor_gui.plugins.project.project_snapshot import ProjectRead
@@ -274,7 +275,9 @@ class Declared:
         @property
         def model_catalog_stamp(self) -> tuple[int, str]: ...
         @io_guarded(lambda: None)
-        def capture_model_snapshot(self) -> "ProjectModelSnapshot | None": ...
+        def capture_model_snapshot(
+            self, copy: Path | None = None
+        ) -> "ProjectModelSnapshot | None": ...
         def _log_left_out(
             self,
             source: Path,
@@ -381,8 +384,12 @@ class Declared:
         def copied_data(
             self, source: DeviceRow, *, include_active: bool
         ) -> CopiedData: ...
-        def tell_on_no_line(
-            self, source: DeviceRow, *, on_lost: "OnLost | None"
+        def tell_shortfall(
+            self,
+            source: DeviceRow,
+            shortfall: Shortfall,
+            *,
+            on_lost: "OnLost | None",
         ) -> None: ...
         def tell_not_copied(
             self,
@@ -672,6 +679,12 @@ class Declared:
         def set_group_address_dpt(self, ga_id: int, dpt: str | None) -> None: ...
         def rename_group_address(self, ga_id: int, name: str) -> None: ...
         def set_group_address_address(self, ga_id: int, address: str) -> bool: ...
+        def _renumber_group_address(
+            self,
+            ga_id: int,
+            address: str,
+            around: Callable[[], contextlib.AbstractContextManager[None]],
+        ) -> bool: ...
         def move_group_address(self, ga_id: int, range_id: int) -> str | None: ...
         def _place_group_address(
             self,

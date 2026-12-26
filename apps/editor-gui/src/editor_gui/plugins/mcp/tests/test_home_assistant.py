@@ -23,6 +23,11 @@ from editor_gui.plugins.mcp.context import ProjectBusyError
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tools import home_assistant as tools
 from editor_gui.plugins.project.project_model import BuiltProjectModel
+from editor_gui.plugins.project.tests._replaced_file import (
+    HOW,
+    not_on_windows,
+    take_file,
+)
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _as_coupler,
     _two_lines,
@@ -973,6 +978,22 @@ async def test_the_project_model_has_the_format_home_assistant_takes_after_the_b
         model = await _data(client, "home_assistant_project_model", section="info")
 
     assert model["info"]["xknxproject_version"] == "3.9.0"
+
+
+@not_on_windows
+@pytest.mark.parametrize("how", HOW)
+async def test_the_project_model_is_that_of_the_open_project_without_its_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, how: str
+) -> None:
+    mcp, _service, _link = _server(tmp_path, monkeypatch)
+    path = tmp_path / "p.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(path))
+        before = await _data(client, "home_assistant_project_model", section="info")
+        take_file(path, how)
+        after = await _data(client, "home_assistant_project_model", section="info")
+
+    assert after["info"] == before["info"]
 
 
 @pytest.mark.parametrize(("edits", "builds"), [(1, 2), (2, 2)])

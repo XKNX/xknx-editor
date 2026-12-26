@@ -84,6 +84,10 @@ if TYPE_CHECKING:
 __all__ = ["UndoPasteMixin"]
 
 
+class _NothingCopied(Exception):
+    """A paste made no copy: what it made for one is taken back."""
+
+
 class UndoPasteMixin(Declared):
     def _device_history_name(self, node_id: int) -> str:
         """The device's name as the history names it: its own, else its default one."""
@@ -349,7 +353,7 @@ class UndoPasteMixin(Declared):
             lambda source, node_id, targets: self.copy_plugin_groups(
                 node_id, targets, plugin_data(source.id), on_lost
             ),
-            functools.partial(self.tell_on_no_line, on_lost=on_lost),
+            functools.partial(self.tell_shortfall, on_lost=on_lost),
             self._has_product_data,
             self.placement_rules,
             lambda: self._device_roles()[1],
@@ -364,24 +368,37 @@ class UndoPasteMixin(Declared):
         on_lost: OnLost | None = None,
     ) -> list[int]:
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
-        ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
-        A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. ``on_lost`` is told what copied devices do not get (see
-        :meth:`copy_plugin_data`), also a place on a line whose medium does not suit them.
+        ``target`` (see :mod:`.paste`), one undo step named after the copies made; the ids of
+        the copies. A group typed for new group addresses that does not exist yet is made first,
+        an undo step of its own. ``on_lost`` is told what copied devices do not get (see
+        :meth:`copy_plugin_data`), and per copy of a device that is not made or has no line or no
+        individual address (see :data:`.paste.Shortfall`).
         Raises ``PasteError`` when the paste cannot be made and
         ``SecurityTablesFull`` when the security tables of a device have no room for it.
-        Whatever ends it, nothing is changed then."""
+        Whatever ends it, nothing is changed then, nor when no copy can be made."""
         paster = self._paster(on_lost)
         if paster is None or not ids:
             return []
 
+        made: list[int] = []
+
+        def label() -> str:
+            # One element keeps its name, however many copies of it are made.
+            named = made if made and len(ids) > 1 else ids
+            return paster.label(kind, named, target)
+
         def paste() -> list[int]:
-            with self.whole_copy():
+            nonlocal made
+            # Without any copy the new group addresses and their group are taken back.
+            with contextlib.suppress(_NothingCopied), self.whole_copy():
                 if options.group_addresses is GroupAddressCopy.CREATE_NEW:
                     with self.one_undo_step():
                         paster.target_range(options, create=True)
-                with self.one_undo_step(paster.label(kind, ids, target)):
-                    return paster.paste(kind, ids, target, options)
+                with self.one_undo_step(label):
+                    made = paster.paste(kind, ids, target, options)
+                if not made:
+                    raise _NothingCopied
+            return made
 
         created = self._checked_steps(paste, [])
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))

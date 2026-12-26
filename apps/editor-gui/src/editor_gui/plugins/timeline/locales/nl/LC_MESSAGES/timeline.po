@@ -24,6 +24,9 @@ msgstr ""
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Nog geen numerieke waarden vastgelegd voor de geselecteerde adressen."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "De geselecteerde adressen hebben geen waarden in dit tijdvenster."
+
 msgid "Window"
 msgstr "Venster"
 

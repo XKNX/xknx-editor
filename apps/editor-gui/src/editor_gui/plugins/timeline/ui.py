@@ -1,21 +1,19 @@
 """Value timeline: plot decoded numeric group-value telegrams over time (custom draw-list chart).
 
 Dependency-free (no ImPlot/numpy): pin group addresses on the left, and their numeric values
-recorded by the Group Monitor are decoded with the project DPT and drawn as lines on the right."""
+recorded by the Group Monitor are decoded with the project DPT and drawn as steps on the right."""
 
 from __future__ import annotations
 
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from itertools import pairwise
-from typing import Any
 
 from imgui_bundle import imgui
-from xknx.dpt.dpt import DPTEnumData
 
-from editor_gui.dpt import transcoder_for
-from editor_gui.plugins.monitor.service import TelegramRecord
+from editor_gui.plugins.monitor.records import LogPart, MonitorRecord
+from editor_gui.plugins.timeline.axis import time_marks
+from editor_gui.plugins.timeline.curves import Chart, Curves
 from editor_gui.plugins.timeline.strings import S
 from editor_gui.widgets.checkbox import checkbox, checkbox_row_height
 from editor_gui.widgets.combo import begin_combo, end_combo
@@ -23,8 +21,6 @@ from editor_gui.widgets.dpi import px
 
 # (raw group-address value, display label, dpt string)
 GaInfo = tuple[int, str, str]
-# The (epoch seconds, value) points of each pinned group address, by its raw value.
-Series = dict[int, list[tuple[float, float]]]
 
 _PALETTE = [
     imgui.ImVec4(0.36, 0.71, 1.0, 1.0),
@@ -65,15 +61,15 @@ def _addresses(info: list[GaInfo]) -> _Addresses:
 class TimelinePanel:
     def __init__(
         self,
-        get_telegrams: Callable[[], list[TelegramRecord]],
-        get_log_state: Callable[[], object],
+        read_log: Callable[[MonitorRecord | None], LogPart],
+        is_recording: Callable[[], bool],
         get_ga_info: Callable[[], list[GaInfo]],
         is_open: Callable[[], bool],
     ) -> None:
-        """``get_log_state`` differs whenever ``get_telegrams`` may return other telegrams;
-        ``get_ga_info`` returns the same list until the group addresses change."""
-        self._get_telegrams = get_telegrams
-        self._get_log_state = get_log_state
+        """``read_log`` returns the Group Monitor's entries after the given one,
+        ``is_recording`` whether it records now; ``get_ga_info`` returns the same list until the
+        group addresses change."""
+        self._is_recording = is_recording
         self._get_ga_info = get_ga_info
         self._is_open = is_open
         self._pinned: set[int] = set()
@@ -82,7 +78,7 @@ class TimelinePanel:
         # Kept from frame to frame, each made again only when what it is made from changes.
         self._addresses = _addresses([])
         self._rows: tuple[list[GaInfo], str, list[GaInfo]] | None = None
-        self._series: tuple[tuple[object, dict[int, str | None]], Series] | None = None
+        self._curves = Curves(read_log)
 
     def render(self) -> None:
         if not self._is_open():
@@ -157,104 +153,98 @@ class TimelinePanel:
         if not self._pinned:
             imgui.text_disabled(S.TIMELINE_NO_PINS)
             return
-        series = self._shown_series()
-        if not any(series.values()):
+        chart = self._chart()
+        if not chart.recorded:
             imgui.text_disabled(S.TIMELINE_NO_DATA)
-            return
-        self._draw_series(series)
+        elif not chart.pieces:
+            imgui.text_disabled(S.TIMELINE_NOT_IN_WINDOW)
+        else:
+            self._draw_chart(chart)
 
-    def _shown_series(self) -> Series:
-        """The points of the pinned group addresses in the time window, which ends now and so
-        moves on from frame to frame."""
-        # Read before the telegrams: one that arrives in between is then read again.
-        state = self._get_log_state()
-        key = (state, {raw: self._addresses.dpts.get(raw) for raw in self._pinned})
-        if self._series is None or self._series[0] != key:
-            self._series = (key, self._collect_series())
-        series = self._series[1]
-        if not self._window_s:
-            return series
-        cutoff = time.time() - self._window_s
-        return {raw: [p for p in s if p[0] >= cutoff] for raw, s in series.items()}
+    def _chart(self) -> Chart:
+        """What the chart shows of the ticked group addresses now: its time window ends now and
+        so moves on from frame to frame."""
+        self._curves.update(
+            {raw: self._addresses.dpts.get(raw) for raw in self._pinned}
+        )
+        # Asked after the log was read: a value holds up to now only while that is recorded.
+        return self._curves.chart(self._window_s, time.time(), self._is_recording())
 
-    def _collect_series(self) -> Series:
-        """Every point of the pinned group addresses, whatever the time window."""
-        series: Series = {r: [] for r in self._pinned}
-        for t in self._get_telegrams()[-4000:]:
-            raw = t.destination_raw
-            if raw not in self._pinned:
-                continue
-            value = _decode_numeric(t.payload, self._addresses.dpts.get(raw))
-            if value is not None:
-                series[raw].append((t.timestamp.timestamp(), value))
-        return series
-
-    def _draw_series(self, series: Series) -> None:
-        pts = [p for s in series.values() for p in s]
-        t_min = min(p[0] for p in pts)
-        t_max = max(p[0] for p in pts)
-        v_min = min(p[1] for p in pts)
-        v_max = max(p[1] for p in pts)
-        t_span = max(t_max - t_min, 1e-6)
-        v_span = max(v_max - v_min, 1e-6)
-
+    def _draw_chart(self, chart: Chart) -> None:
         origin = imgui.get_cursor_screen_pos()
         avail = imgui.get_content_region_avail()
+        line_height = imgui.get_text_line_height()
         pad = px(8.0)
         x0, y0 = origin.x + pad, origin.y + pad
         w = max(avail.x - 2 * pad, px(32.0))
-        h = max(
-            avail.y - 2 * pad - px(60.0), px(60.0)
-        )  # leave room for the legend below
+        marks = time_marks(
+            chart.left, chart.right, w, lambda t: imgui.calc_text_size(t).x, px(16.0)
+        )
+        # Below the chart: the times, the dates when there are any, and the legend.
+        axis = px(4.0) + line_height * (2 if any(m.date for m in marks) else 1)
+        legend = imgui.get_style().item_spacing.y + line_height
+        h = max(avail.y - pad - axis - legend, px(60.0))
         dl = imgui.get_window_draw_list()
         frame = imgui.get_color_u32(imgui.ImVec4(0.4, 0.4, 0.45, 1.0))
+        grid = imgui.get_color_u32(imgui.ImVec4(0.4, 0.4, 0.45, 0.35))
+        text = imgui.get_color_u32(imgui.Col_.text_disabled)
+        for mark in marks:
+            x = x0 + mark.x
+            dl.add_line(imgui.ImVec2(x, y0), imgui.ImVec2(x, y0 + h), grid)
+            y = y0 + h + px(4.0)
+            dl.add_text(imgui.ImVec2(x0 + mark.text_x, y), text, mark.clock)
+            if mark.date:
+                dl.add_text(
+                    imgui.ImVec2(x0 + mark.text_x, y + line_height), text, mark.date
+                )
         dl.add_rect(imgui.ImVec2(x0, y0), imgui.ImVec2(x0 + w, y0 + h), frame)
 
+        t_span = max(chart.right - chart.left, 1e-6)
+        v_span = chart.highest - chart.lowest
+        half = px(0.9)
+
         def sx(t: float) -> float:
-            return x0 + (t - t_min) / t_span * w
+            return x0 + (t - chart.left) / t_span * w
 
         def sy(v: float) -> float:
-            return y0 + h - (v - v_min) / v_span * h
+            # A value that never changes is drawn in the middle: at the bottom it looks like 0.
+            share = (v - chart.lowest) / v_span if v_span > 0 else 0.5
+            return y0 + h - share * h
+
+        def bar(xa: float, xb: float, ya: float, yb: float, color: int) -> None:
+            """A level or upright line from one point to the other, with square ends."""
+            dl.add_rect_filled(
+                imgui.ImVec2(xa - half, min(ya, yb) - half),
+                imgui.ImVec2(xb + half, max(ya, yb) + half),
+                color,
+            )
 
         colors, labels = self._addresses.colors, self._addresses.labels
-        for raw, s in series.items():
-            if not s:
-                continue
+        shown = [raw for raw in chart.pieces if raw in colors]
+        for raw in shown:
             col = imgui.get_color_u32(colors[raw])
-            for a, b in pairwise(s):
-                dl.add_line(
-                    imgui.ImVec2(sx(a[0]), sy(a[1])),
-                    imgui.ImVec2(sx(b[0]), sy(b[1])),
-                    col,
-                    px(1.8),
-                )
-            last = s[-1]
-            dl.add_circle_filled(imgui.ImVec2(sx(last[0]), sy(last[1])), px(3.0), col)
+            for piece in chart.pieces[raw]:
+                level: float | None = None
+                x = 0.0
+                for step in piece.steps(t_span / w):
+                    x_step = sx(max(step.time, chart.left))
+                    low, high = step.lowest, step.highest
+                    if level is not None:
+                        bar(x, x_step, sy(level), sy(level), col)
+                        low, high = min(low, level), max(high, level)
+                    bar(x_step, x_step, sy(low), sy(high), col)
+                    x, level = x_step, step.value
+                if level is not None:
+                    bar(x, sx(piece.end), sy(level), sy(level), col)
+            # Where the last telegram came in.
+            last_time, last_value = chart.pieces[raw][-1].last
+            if last_time >= chart.left:
+                point = imgui.ImVec2(sx(last_time), sy(last_value))
+                dl.add_circle_filled(point, px(3.0), col)
 
         # Reserve the chart area, then a compact legend + min/max readout below it.
-        imgui.dummy(imgui.ImVec2(w, h + px(4.0)))
-        imgui.text_disabled(f"[{v_min:g} .. {v_max:g}]")
-        for raw in series:
-            if series[raw]:
-                imgui.same_line()
-                imgui.text_colored(colors[raw], f"  {labels.get(raw, raw)}")
-
-
-def _decode_numeric(payload: Any, dpt: str | None) -> float | None:
-    """``payload`` is the DPTArray/DPTBinary of a write or response (``None`` for a read)."""
-    transcoder = transcoder_for(dpt)
-    if transcoder is None or payload is None:
-        return None
-    try:
-        value = transcoder.from_knx(payload)
-    except Exception:
-        return None
-    # xknx decodes a 1-bit value to an enum (Switch.ON) over a bool. The numbers of the other
-    # enums (HVAC modes) only name a choice, so they are not drawn.
-    if isinstance(value, DPTEnumData) and isinstance(value.value, bool):
-        value = value.value
-    if isinstance(value, bool):
-        return 1.0 if value else 0.0
-    if isinstance(value, (int, float)):
-        return float(value)
-    return None
+        imgui.dummy(imgui.ImVec2(w, pad + h + axis))
+        imgui.text_disabled(f"[{chart.lowest:g} .. {chart.highest:g}]")
+        for raw in shown:
+            imgui.same_line()
+            imgui.text_colored(colors[raw], f"  {labels.get(raw, raw)}")

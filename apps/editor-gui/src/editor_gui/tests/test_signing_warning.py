@@ -11,9 +11,8 @@ from editor_gui.main import KnxGuiApp
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 
 
-def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
+def _app(*, acknowledged: bool) -> SimpleNamespace:
     service = SimpleNamespace(
-        working_path=tmp_path / "project.xknx",
         program_refs=Mock(return_value={}),
         capture_model_snapshot=NoDevices,
         unloaded_devices=[],
@@ -36,7 +35,7 @@ def test_placeholder_key_defers_export(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: True)
-    app = _app(tmp_path, acknowledged=False)
+    app = _app(acknowledged=False)
     dest = str(tmp_path / "export.knxproj")
 
     KnxGuiApp._do_export_knxproj(app, dest, 1)  # type: ignore[arg-type]
@@ -50,7 +49,7 @@ def test_acknowledged_warning_lets_export_through(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: True)
-    app = _app(tmp_path, acknowledged=True)
+    app = _app(acknowledged=True)
     # Stop right after the gate so the worker setup is not exercised here.
     app._project_service.program_refs = Mock(side_effect=RuntimeError("past gate"))
 
@@ -65,7 +64,7 @@ def test_valid_key_does_not_warn(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
-    app = _app(tmp_path, acknowledged=False)
+    app = _app(acknowledged=False)
     app._project_service.program_refs = Mock(side_effect=RuntimeError("past gate"))
 
     dest = str(tmp_path / "export.knxproj")

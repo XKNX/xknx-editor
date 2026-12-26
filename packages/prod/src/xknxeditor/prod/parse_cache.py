@@ -24,6 +24,7 @@ import logging
 import multiprocessing
 import os
 import pickle
+import threading
 import zlib
 from collections import Counter
 from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
@@ -34,6 +35,8 @@ from operator import attrgetter
 from pathlib import Path
 from types import MemberDescriptorType
 from typing import IO, TYPE_CHECKING, Any, cast
+
+import psutil
 
 from xknxeditor.namespaces import (
     current_parse_progress,
@@ -48,7 +51,6 @@ from .gc_pause import gc_paused
 from .resources import available_memory, usable_cpu_count
 
 if TYPE_CHECKING:
-    import threading
     from multiprocessing.sharedctypes import Synchronized
 
     from .application import ApplicationHeader
@@ -679,17 +681,27 @@ def cached_for_source(
 
 
 def _remove_other_versions(cache_dir: Path) -> None:
-    """Remove the entries of other cache versions from ``cache_dir`` (once per process): they
-    are never read again."""
+    """Remove the entries of other cache versions from ``cache_dir`` (once per process), and
+    what processes that were ended while they wrote an entry left there: they are never read
+    again."""
     if cache_dir in _SWEPT:
         return
     _SWEPT.add(cache_dir)
-    for entry in (*cache_dir.glob("ir_*.pkl"), *cache_dir.glob("src_*.txt")):
-        if not entry.name.startswith((f"ir_{CACHE_VERSION}_", f"src_{CACHE_VERSION}_")):
-            try:
-                entry.unlink()
-            except OSError as exc:  # another process may hold or remove it
-                logger.debug("could not remove parse cache %s: %s", entry.name, exc)
+    current = (f"ir_{CACHE_VERSION}_", f"src_{CACHE_VERSION}_")
+    unused = [
+        entry
+        for entry in (*cache_dir.glob("ir_*.pkl"), *cache_dir.glob("src_*.txt"))
+        if not entry.name.startswith(current)
+    ]
+    for partial in (*cache_dir.glob("ir_*.tmp"), *cache_dir.glob("src_*.tmp")):
+        writer = partial.stem.rpartition(".")[2]
+        if writer.isdecimal() and not psutil.pid_exists(int(writer)):
+            unused.append(partial)
+    for entry in unused:
+        try:
+            entry.unlink()
+        except OSError as exc:  # another process may hold or remove it
+            logger.debug("could not remove parse cache %s: %s", entry.name, exc)
 
 
 def cached_to_ir(xml_bytes: bytes, version: str, cache_dir: Path | None) -> Knx:
@@ -797,9 +809,21 @@ def worker_processes(sizes: Sequence[int]) -> int:
 _parsed_bytes: list[Synchronized[int] | None] = [None]
 
 
+def _end_with_parent() -> None:
+    """Worker process: end it as soon as the process that started it is gone, also when that was
+    killed. A worker waiting for work does not notice by itself: it holds both ends of the pipe
+    the work comes through."""
+    parent = multiprocessing.parent_process()
+    if parent is not None:
+        parent.join()
+        os._exit(1)
+
+
 def _start_worker(parsed: Synchronized[int] | None, code: str | None) -> None:
     """Worker process: count what it parses in ``parsed``, and keep the evaluation trees of the
-    code ``code`` (see set_tree_code), as the process that started it does."""
+    code ``code`` (see set_tree_code), as the process that started it does. The worker ends with
+    that process, whether it waits for work or parses."""
+    threading.Thread(target=_end_with_parent, daemon=True).start()
     _parsed_bytes[0] = parsed
     set_tree_code(code)
 

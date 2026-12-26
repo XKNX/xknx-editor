@@ -22,6 +22,9 @@ msgstr "Cochez des adresses de groupe à gauche pour tracer leurs valeurs dans l
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Aucune valeur numérique enregistrée pour l'instant pour les adresses sélectionnées."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Les adresses sélectionnées n'ont aucune valeur sur cette période."
+
 msgid "Window"
 msgstr "Période"
 

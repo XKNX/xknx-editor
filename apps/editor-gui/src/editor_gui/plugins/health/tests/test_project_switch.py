@@ -16,6 +16,7 @@ from editor_gui.csv_file import separator
 from editor_gui.plugins.base import API_VERSION, PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.health import HealthPlugin
+from editor_gui.plugins.health.messages import S as M
 from editor_gui.plugins.health.service import CHECK_NO_VALUE_SOURCE
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.health.ui import HealthPanel
@@ -197,8 +198,8 @@ def test_an_export_has_the_names_of_the_project_it_was_asked_for_in(
             target.read_text(encoding="utf-8-sig").splitlines(), delimiter=separator()
         )
     )
-    names = {row[S.EXPORT_GROUP_ADDRESS] for row in rows}
+    names = {row[M.EXPORT_GROUP_ADDRESS] for row in rows}
     assert "1/1/1 A light" in names
     assert names <= {"", "1/1/1 A light"}
     # The device's name is resolved too.
-    assert any(row[S.EXPORT_DEVICE] for row in rows)
+    assert any(row[M.EXPORT_DEVICE] for row in rows)

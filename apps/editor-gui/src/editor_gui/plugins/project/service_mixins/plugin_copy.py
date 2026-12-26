@@ -12,6 +12,7 @@ An entry is copied as it is stored, like ETS does, except for what belongs to on
 An entry its plug-in marked with ``DoNotCopy`` is not copied either. What is not copied is told."""
 
 import contextlib
+from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
@@ -23,6 +24,7 @@ from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
     matching_object,
+    shortfall_text,
 )
 from xknxeditor.dali.backup_copy import for_another_gateway
 from xknxeditor.dali.profiles import PROFILES
@@ -38,6 +40,7 @@ if TYPE_CHECKING:
         NativeObject,
         PluginProvider,
     )
+    from editor_gui.plugins.project.paste import Shortfall
 
 __all__ = ["OnLost", "OwnSettings", "PluginCopyMixin", "PluginData", "not_copied_text"]
 
@@ -49,13 +52,44 @@ _DALI_BACKUPS = tuple({profile.backup_blob_base for profile in PROFILES})
 _SIEMENS_DALI = ("BLOB_PARA", "Dali2DcaBinaryData")
 
 
+# So many devices are named per thing not copied, the others only counted.
+_MAX_NAMES = 5
+
+
+def told_per_copy(what: str) -> bool:
+    """Whether :data:`OnLost` is told ``what`` once per copy, so that it can be counted; the
+    others can be told several times for one copy."""
+    shortfalls: tuple[Shortfall, ...] = (
+        "product_data",
+        "medium",
+        "current_line",
+        "free_address",
+    )
+    return what in map(shortfall_text, shortfalls)
+
+
 def not_copied_text(lost: Sequence[tuple[str, str]]) -> str:
-    """What copies did not get (as :data:`OnLost` was told it), for the user; "" for nothing."""
-    devices: dict[str, dict[str, None]] = {}
+    """What copies did not get (as :data:`OnLost` was told it), for the user; "" for nothing.
+    Of many devices a few are named and the others counted."""
+    copies: dict[str, Counter[str]] = {}
     for device, what in lost:
-        devices.setdefault(what, {})[device] = None
-    items = [f"{what} ({', '.join(names)})" for what, names in devices.items()]
+        devices = copies.setdefault(what, Counter())
+        if device not in devices or told_per_copy(what):
+            devices[device] += 1
+    items = [f"{what} ({_names(devices)})" for what, devices in copies.items()]
     return S.COPY_NOT_COPIED.format(items=", ".join(items)) if items else ""
+
+
+def _names(devices: Counter[str]) -> str:
+    names = [
+        name if count == 1 else f"{name} \N{MULTIPLICATION SIGN}{count}"
+        for name, count in devices.items()
+    ]
+    shown = ", ".join(names[:_MAX_NAMES])
+    more = sum(list(devices.values())[_MAX_NAMES:])
+    if not more:
+        return shown
+    return S.COPY_AND_MORE_DEVICES(more).format(names=shown, count=more)
 
 
 def _is_dali_backup(name: str) -> bool:

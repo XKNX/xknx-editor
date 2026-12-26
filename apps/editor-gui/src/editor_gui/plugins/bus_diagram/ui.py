@@ -25,6 +25,7 @@ from editor_gui.plugins.bus_diagram.canvas import (
 from editor_gui.plugins.bus_diagram.flow import GroupObject, Hub, Scope
 from editor_gui.plugins.bus_diagram.links_view import LinkView
 from editor_gui.plugins.bus_diagram.strings import S
+from editor_gui.shortcuts import modifier_key
 from editor_gui.widgets.backgrounds import child_background, content_background
 from editor_gui.widgets.bidi import visual_order
 from editor_gui.widgets.checkbox import radio_button
@@ -186,6 +187,8 @@ class BusDiagramPanel:
             text = S.BUS_DIAGRAM_LINKS_HINT_TOUCH if touch else S.BUS_DIAGRAM_LINKS_HINT
         else:
             text = S.BUS_DIAGRAM_HINT_TOUCH if touch else S.BUS_DIAGRAM_HINT
+        if not touch:
+            text = text.format(key=modifier_key())
         imgui.same_line()
         if imgui.calc_text_size(text).x <= imgui.get_content_region_avail().x:
             imgui.text_disabled(text)

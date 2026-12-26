@@ -25,8 +25,8 @@ from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
     _add,
     _fixture,
 )
+from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
-from editor_gui.plugins.recover.strings import S
 from xknxeditor.recover import RecoveredDevice, RecoveredParameters
 
 _PARAMETER = "_MD-1_M-100_MI-1_P-149_R-142"
@@ -59,7 +59,9 @@ class Recovery:
         self.project = ProjectService(catalog)
         self.project.set_logger(Logger(LogService(), "project"))
         api: Any = SimpleNamespace(
-            project=self.project, connection=SimpleNamespace(master=None)
+            project=self.project,
+            connection=SimpleNamespace(master=None),
+            run_short=None,
         )
         self.service = RecoverService(api)
         product = next(p for p in catalog.get_products() if p.application_id == _APP_ID)

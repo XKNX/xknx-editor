@@ -822,6 +822,14 @@ class GiraLkExtProvider:
         if stored is None:
             return None
         blob, model = _open(stored)
+        if not other:
+            # An address keeps its id (0: it has none), also when its new number is the old one
+            # of another address.
+            ids = {a: i for a, i in model.group_ids.items() if a not in changes}
+            for address, target in changes.items():
+                if target is not None:
+                    ids.setdefault(target[0], model.group_ids.get(address, 0))
+            model.group_ids = ids
         changed = False
         for obj in model.objects():
             addresses: list[int] = []
@@ -831,8 +839,6 @@ class GiraLkExtProvider:
                     target = changes[address]
                     if target is None:
                         continue
-                    if address in model.group_ids and not other:
-                        model.group_ids.setdefault(target[0], model.group_ids[address])
                     address = target[0]
                 if address not in addresses:
                     addresses.append(address)

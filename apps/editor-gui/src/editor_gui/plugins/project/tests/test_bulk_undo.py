@@ -421,6 +421,62 @@ def test_shift_aborts_before_moving_the_unreserved_address(
     assert shift([first, second], 1) == (2, [])
 
 
+def test_a_group_address_shift_builds_the_devices_once(proj: ProjectService) -> None:
+    node = _device(proj).node_id
+    nodes = [node, *proj.clone_device(node, 2)]
+    ids: list[int] = []
+    for number, each in enumerate(nodes, start=1):
+        ga_id = proj.create_group_address(f"0/0/{number}", f"GA {number}")
+        assert ga_id is not None
+        _join_group(proj, each, ga_id)
+        ids.append(ga_id)
+    assert len(proj.devices) == 3
+    builds: list[str] = []
+    proj.build_progress = lambda done, _total, label: (
+        builds.append(label) if done == 1 else None
+    )
+    steps = len(proj.history())
+    assert _plugin(proj).tools_shift_group_addresses(ids, 1) == (3, [])
+    assert len(proj.devices) == 3
+    assert len(builds) <= 1
+    assert [ga.address for ga in proj.group_addresses] == ["0/0/2", "0/0/3", "0/0/4"]
+    assert len(proj.history()) == steps + 1
+    newest = max(proj.history(), key=lambda entry: entry.id)
+    assert newest.display_text == M.TOOLS_SHIFT_GA_DONE(3).format(count=3)
+
+
+@pytest.mark.parametrize("raising", [False, True], ids=["window", "MCP"])
+def test_a_group_address_shift_refused_midway_changes_nothing(
+    proj: ProjectService, raising: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The step for the second address would change a device being programmed."""
+    first = proj.create_group_address("0/0/1", "First")
+    second = proj.create_group_address("0/0/2", "Second")
+    assert first is not None and second is not None
+    proj.rename_group_address(first, "Undone")
+    assert proj.undo() and proj.can_redo()
+    before = proj.history()
+    told: list[str] = []
+    proj.set_programming_guard(lambda _: None, told.append)
+    reasons = iter((None, "busy"))
+    monkeypatch.setattr(proj, "_step_conflict", lambda _step: next(reasons, None))
+    shift = _plugin(proj).tools_shift_group_addresses
+    if raising:
+        token = raise_on_refusal.set(True)
+        try:
+            with pytest.raises(ValueError, match="busy"):
+                shift([first, second], 1)
+        finally:
+            raise_on_refusal.reset(token)
+        assert told == []
+    else:
+        refused = "could not assign group address 0/0/2"
+        assert shift([first, second], 1) == (0, [refused])
+        assert told == ["busy"]
+    assert proj.history() == before and proj.can_redo()
+    assert [ga.address for ga in proj.group_addresses] == ["0/0/1", "0/0/2"]
+
+
 def test_zero_device_shift_leaves_a_reserved_address_in_place(
     proj: ProjectService,
 ) -> None:
@@ -558,7 +614,7 @@ def test_shift_rolls_back_the_first_write_if_the_next_is_rejected(
         second = proj.create_group_address("0/0/2", "Second")
         assert first is not None and second is not None
         shift = plugin.tools_shift_group_addresses
-        setter = "set_group_address_address"
+        setter = "_renumber_group_address"
     else:
         first = _device(proj).node_id
         second = proj.clone_device(first)[0]
@@ -568,10 +624,10 @@ def test_shift_rolls_back_the_first_write_if_the_next_is_rejected(
     before = proj.history()
     written: list[int] = []
 
-    def refuse_lower_address(key: int, *args: str) -> bool:
+    def refuse_lower_address(key: int, *args: Any, **kwargs: Any) -> bool:
         if key == first:
             return False
-        assert original(key, *args)
+        assert original(key, *args, **kwargs)
         written.append(key)
         return True
 

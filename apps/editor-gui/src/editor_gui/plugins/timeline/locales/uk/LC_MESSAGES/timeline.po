@@ -22,6 +22,9 @@ msgstr "Позначте групові адреси ліворуч, щоб по
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Для вибраних адрес ще не отримано числових значень."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Вибрані адреси не мають значень у цьому інтервалі часу."
+
 msgid "Window"
 msgstr "Інтервал"
 

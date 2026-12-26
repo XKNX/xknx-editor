@@ -9,7 +9,7 @@ import pytest
 
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.recover.service import RecoverService
-from editor_gui.runtime import Runtime, RuntimeHooks, build_runtime
+from editor_gui.runtime import Runtime, RuntimeHooks, RuntimeOptions, build_runtime
 from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.prod import MasterData
 
@@ -37,10 +37,8 @@ def _frame(app: MagicMock) -> None:
     KnxGuiApp.render_overlays(app)
 
 
-def test_one_tick_per_frame_in_service_order(
-    app: MagicMock, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr("editor_gui.host.home_assistant", lambda: True)
+def test_one_tick_per_frame_in_service_order(app: MagicMock) -> None:
+    app._runtime.options = RuntimeOptions(home_assistant=True)
     order = [
         "services.project.release_unused_dynamic_ui",
         "_render_menus",
@@ -120,11 +118,9 @@ def test_closing_the_runtime_stops_filling_the_catalog(app: MagicMock) -> None:
     app.services.project.close.assert_called_once_with()
 
 
-def test_home_assistant_without_panels(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    hub = MagicMock()
-    link = hub.host_link
+@pytest.mark.parametrize("enabled", [False, True])
+def test_home_assistant_without_panels(tmp_path: Path, enabled: bool) -> None:
+    link = MagicMock()
     link.generation = 1
     link.connected = True
     telegram = {
@@ -139,16 +135,20 @@ def test_home_assistant_without_panels(
         {"type": "usage", "group_addresses": {"2563": {"users": [], "sends": True}}},
         {"type": "telegram", "telegram": telegram},
     ]
+    current = None
     rt = build_runtime(
-        tmp_path / "c.xknxcatalog", RuntimeHooks(), master=MasterData(None)
+        tmp_path / "c.xknxcatalog",
+        RuntimeHooks(host_link=lambda: current),
+        options=RuntimeOptions(home_assistant=enabled),
+        master=MasterData(None),
     )
-    monkeypatch.setattr("editor_gui.web.active_hub", hub)
-    monkeypatch.setattr("editor_gui.host.home_assistant", lambda: False)
     rt.tick()
-    link.receive.assert_not_called()
-
-    monkeypatch.setattr("editor_gui.host.home_assistant", lambda: True)
+    current = link
     rt.tick()
+    if not enabled:
+        link.receive.assert_not_called()
+        assert not rt.monitor.can_send()
+        return
     link.receive.assert_called_once_with(1)
     assert rt.project.home_assistant_uses() == rt.health.external_senders() == {2563}
     assert rt.monitor.latest("1/2/3") is not None

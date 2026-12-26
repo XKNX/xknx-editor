@@ -17,8 +17,8 @@ from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueWrite
 
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import CHECKS
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.project.tests._couplers import add, segment_of, write_products

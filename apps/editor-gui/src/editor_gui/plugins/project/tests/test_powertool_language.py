@@ -2,7 +2,7 @@
 
 import pytest
 
-from editor_gui import languages, strings
+from editor_gui import i18n, languages
 from editor_gui.plugin_blob_readers.powertool import read, read_family
 from editor_gui.plugin_providers.powertool import PROVIDER
 from xknxeditor.vendor.powertool.family import FamilyConfig
@@ -13,14 +13,14 @@ from .test_powertool import current, native_project
 
 def test_product_language_and_interface_language(monkeypatch):
     monkeypatch.setattr(languages, "_product_language", "de-DE")
-    monkeypatch.setattr(strings, "_current_locale", "de")
+    monkeypatch.setattr(i18n, "_current_locale", "de")
     config = dump(default("02"))
     german = read(config)
     assert german[0].section == "1: Oben / Wippe"
     assert german[0].parameters[0].label == "Funktion"
     assert german[0].parameters[0].choices[0][1] == "Schalten mit Wippe"
     assert german[0].parameters[1].label == "Schaltaktion der Wippe"
-    monkeypatch.setattr(strings, "_current_locale", "en")
+    monkeypatch.setattr(i18n, "_current_locale", "en")
     mixed = read(config)
     assert mixed[0].section == "1: Upper / Rocker"
     assert mixed[0].parameters[0].choices == german[0].parameters[0].choices
@@ -77,7 +77,7 @@ def test_language_change_invalidates_plugin_cache_and_localizes_objects(
     tmp_path, monkeypatch
 ):
     monkeypatch.setattr(languages, "_product_language", "de-DE")
-    monkeypatch.setattr(strings, "_current_locale", "de")
+    monkeypatch.setattr(i18n, "_current_locale", "de")
     project, nid = native_project(tmp_path, monkeypatch)
     project.setup_plugin(current(project, nid))
     device = current(project, nid)
@@ -85,7 +85,7 @@ def test_language_change_invalidates_plugin_cache_and_localizes_objects(
     assert german[0].section == "1: Oben / Wippe"
     assert device.get_visible_com_objects()[0].name == "Schaltbefehl"
     before = project.cursor
-    monkeypatch.setattr(strings, "_current_locale", "en")
+    monkeypatch.setattr(i18n, "_current_locale", "en")
     mixed = project._plugin_read("test", device, lambda: PROVIDER.sections(device))
     assert mixed[0].section == "1: Upper / Rocker"
     assert mixed[0].parameters[1].label == german[0].parameters[1].label
@@ -162,7 +162,7 @@ def test_repetition_timer_is_in_milliseconds(monkeypatch):
 
 def test_albanian_cache_switches_to_explicit_english(tmp_path, monkeypatch):
     monkeypatch.setattr(languages, "_product_language", None)
-    monkeypatch.setattr(strings, "_current_locale", "sq")
+    monkeypatch.setattr(i18n, "_current_locale", "sq")
     project, nid = native_project(tmp_path, monkeypatch)
     try:
         project.setup_plugin(current(project, nid))

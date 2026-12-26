@@ -25,13 +25,14 @@ import re
 import unicodedata
 import xml.etree.ElementTree as ET
 from collections import Counter
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Generator, Iterable, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 from uuid import uuid4
 
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj.core.addressing import (
@@ -849,17 +850,30 @@ def _new_ranges(installation: Installation, folders: ImportFolders) -> list[Grou
     return ranges
 
 
-def _open_source(source: Path) -> Engine:
-    """The project to export. A missing file is not made anew, as SQLite would."""
-    if not source.is_file():
+@contextmanager
+def _reading(source: Path | str | Connection) -> Generator[Session]:
+    """A session that reads the project to export. A missing file is not made anew, as SQLite
+    would."""
+    if isinstance(source, Connection):
+        with Session(source) as session:
+            yield session
+        return
+    path = Path(source)
+    if not path.is_file():
         raise FileNotFoundError(
-            f"The project file {source} was renamed, moved or deleted"
+            f"The project file {path} was renamed, moved or deleted"
         )
-    return make_engine(url_for(source))
+    engine = make_engine(url_for(path))
+    try:
+        with Session(engine) as session:
+            yield session
+    finally:
+        engine.dispose()
 
 
-def write_ga_export(source: Path | str, dest: Path | str) -> int:
-    """Read the project at ``source`` (``.xknx``) and write its group-address tree to ``dest``.
+def write_ga_export(source: Path | str | Connection, dest: Path | str) -> int:
+    """Write the group-address tree of the project at ``source`` to ``dest``: a ``.xknx`` file, or
+    the connection of an open project (:meth:`ProjectService.connection`).
 
     The inverse of :func:`import_ga_export`: only the group-address tree is written - the
     ``<GroupRange>`` folders with their address windows and the group addresses under them,
@@ -868,24 +882,20 @@ def write_ga_export(source: Path | str, dest: Path | str) -> int:
     file re-imports to the same tree. Returns the number of addresses written. An existing
     ``dest`` is overwritten.
     """
-    engine = _open_source(Path(source))
-    try:
-        with Session(engine) as session:
-            project = session.query(Project).one()
-            style = GroupAddressStyle(project.group_address_style)
-            roots = (
-                session.query(GroupRange)
-                .filter(GroupRange.parent_id.is_(None))
-                .order_by(GroupRange.range_start)
-                .all()
-            )
-            ET.register_namespace("", _NS)
-            root_el = ET.Element(_ROOT_TAG)
-            for note in _FORMAT_NOTES:
-                root_el.append(ET.Comment(note))
-            count = sum(_write_range(gr, root_el, style) for gr in roots)
-    finally:
-        engine.dispose()
+    with _reading(source) as session:
+        project = session.query(Project).one()
+        style = GroupAddressStyle(project.group_address_style)
+        roots = (
+            session.query(GroupRange)
+            .filter(GroupRange.parent_id.is_(None))
+            .order_by(GroupRange.range_start)
+            .all()
+        )
+        ET.register_namespace("", _NS)
+        root_el = ET.Element(_ROOT_TAG)
+        for note in _FORMAT_NOTES:
+            root_el.append(ET.Comment(note))
+        count = sum(_write_range(gr, root_el, style) for gr in roots)
 
     tree = ET.ElementTree(root_el)
     ET.indent(tree, space="  ")
@@ -937,14 +947,15 @@ class GaCsvExport:
 
 
 def write_ga_csv(
-    source: Path | str,
+    source: Path | str | Connection,
     dest: Path | str,
     *,
     layout: str = "3/1",
     separator: str = "\t",
     header: bool = False,
 ) -> GaCsvExport:
-    """Write the group-address tree of the project at ``source`` to ``dest`` as CSV.
+    """Write the group-address tree of the project at ``source`` (as for :func:`write_ga_export`)
+    to ``dest`` as CSV.
 
     ``layout`` is one of :data:`CSV_LAYOUTS`; ``header`` adds a line with the column names.
     In layout 3/1 there is one row per main group (``1/-/-``), middle group (``1/2/-``) and group
@@ -954,20 +965,16 @@ def write_ga_csv(
     format comes from. Other characters become question marks, which the result counts;
     :func:`write_ga_export` keeps them."""
     rows: list[list[str]] = []
-    engine = _open_source(Path(source))
-    try:
-        with Session(engine) as session:
-            project = session.query(Project).one()
-            style = GroupAddressStyle(project.group_address_style)
-            roots = (
-                session.query(GroupRange)
-                .filter(GroupRange.parent_id.is_(None))
-                .order_by(GroupRange.range_start)
-                .all()
-            )
-            count = sum(_csv_range(gr, rows, style, 0) for gr in roots)
-    finally:
-        engine.dispose()
+    with _reading(source) as session:
+        project = session.query(Project).one()
+        style = GroupAddressStyle(project.group_address_style)
+        roots = (
+            session.query(GroupRange)
+            .filter(GroupRange.parent_id.is_(None))
+            .order_by(GroupRange.range_start)
+            .all()
+        )
+        count = sum(_csv_range(gr, rows, style, 0) for gr in roots)
     lossy = [row for row in rows if not _fits_csv("".join(row))]
     # The address of a group ends in a dash (``1/2/-``).
     lossy_groups = sum(row[3].endswith("-") for row in lossy)

@@ -12,6 +12,7 @@ from collections.abc import (
     Callable,
     Collection,
 )
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -804,8 +805,13 @@ class ProjectFileMixin(Declared):
         return self._catalog.generation, self._catalog.product_languages()
 
     @io_guarded(lambda: None)
-    def capture_model_snapshot(self) -> "ProjectModelSnapshot | None":
-        """Capture the committed project to copy on a worker, without resolving devices."""
+    def capture_model_snapshot(
+        self, copy: Path | None = None
+    ) -> "ProjectModelSnapshot | None":
+        """Capture the committed project to copy on a worker, without resolving devices.
+        ``copy`` is a copy of the project the caller has made (:meth:`copy_to`). Without one, the
+        worker reads the project's file, or a copy made here when that file is not in its place
+        any more."""
         from editor_gui.plugins.project.project_model import ProjectModelSnapshot
 
         if self._working_path is None or self.loading:
@@ -815,13 +821,20 @@ class ProjectFileMixin(Declared):
             calculated = frozenset(
                 self._calculated_anew.difference(self._calculated_pending)
             )
-        return ProjectModelSnapshot(
-            self._working_path,
+        snapshot = ProjectModelSnapshot(
+            copy or self._working_path,
             self.project_password,
             self._catalog.snapshot_catalog(),
             self._catalog.product_languages(),
             calculated,
         )
+        if copy is not None:
+            return snapshot
+        with contextlib.suppress(OSError):
+            file = self._working_path.stat()
+            if self.file_in_place:
+                return replace(snapshot, file=file)
+        return snapshot.with_own_copy(self.copy_to)
 
     def model_export_cache(self) -> ExportCacheRows:
         return (
@@ -1130,14 +1143,13 @@ class ProjectFileMixin(Declared):
     def export_ga_export(self, dest: Path) -> int:
         """Write the open project's group-address tree to ``dest`` as a ga-export .xml.
 
-        Reads the working copy (current on disk thanks to the per-change commits), so no
-        save step is needed first. Returns the number of addresses written."""
+        Reads the open project, whatever is at the place of its file by now. Returns the number of
+        addresses written."""
         dest = with_ending(dest, ".xml")
-        source = self._working_path
-        if source is None:
+        if self._pid is None:
             raise RuntimeError("no project open")
         with self._io_lock:
-            count = _write_ga_export(source, dest)
+            count = _write_ga_export(self._svc.connection(self._pid), dest)
         self._log.info("ga export written", path=str(dest), addresses=count)
         return count
 
@@ -1145,15 +1157,18 @@ class ProjectFileMixin(Declared):
         self, dest: Path, *, layout: str, separator: str, header: bool
     ) -> GaCsvExport:
         """Write the open project's group-address tree to ``dest`` as CSV (see
-        :func:`write_ga_csv`). Returns the number of addresses written, and of the addresses and
-        groups that lost characters."""
+        :func:`write_ga_csv`), read as in :meth:`export_ga_export`. Returns the number of
+        addresses written, and of the addresses and groups that lost characters."""
         dest = with_ending(dest, ".csv")
-        source = self._working_path
-        if source is None:
+        if self._pid is None:
             raise RuntimeError("no project open")
         with self._io_lock:
             written = _write_ga_csv(
-                source, dest, layout=layout, separator=separator, header=header
+                self._svc.connection(self._pid),
+                dest,
+                layout=layout,
+                separator=separator,
+                header=header,
             )
         self._log.info("ga csv written", path=str(dest), addresses=written.addresses)
         if written.lossy_addresses or written.lossy_groups:

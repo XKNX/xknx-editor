@@ -21,6 +21,7 @@ from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import service as service_module
 from editor_gui.plugins.connection import session as session_module
 from editor_gui.plugins.connection.lost_connection import UnconfirmedConnectionLost
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
@@ -113,14 +114,14 @@ def test_a_busy_bus_and_a_missing_address_are_told_once(
     start = _OPERATIONS[name]
     assert start(editor.service, _NO_ADDRESS) is None
     shown, (record,) = editor.take()
-    assert shown == [S.REFUSED_NO_ADDRESS.format(device="Dimmer")]
+    assert shown == [M.REFUSED_NO_ADDRESS.format(device="Dimmer")]
     assert record.event == "Device has no individual address"
     assert editor.service.take_refusal() == shown[0]
 
     _busy(editor.service)
     assert start(editor.service, _DEVICE) is None
     shown, (record,) = editor.take()
-    assert shown == [S.REFUSED_BUSY]
+    assert shown == [M.REFUSED_BUSY]
     assert record.event == "A bus operation is already running"
 
 
@@ -133,7 +134,7 @@ def test_reading_an_mdt_device_tells_that_the_bus_is_busy(
     )
     _busy(editor.service)
     assert getattr(editor.service, name)(device) is None
-    assert editor.take()[0] == [S.REFUSED_BUSY]
+    assert editor.take()[0] == [M.REFUSED_BUSY]
 
 
 def test_writing_the_symbols_of_an_mdt_device_tells_that_the_bus_is_busy(
@@ -144,7 +145,7 @@ def test_writing_the_symbols_of_an_mdt_device_tells_that_the_bus_is_busy(
     )
     _busy(editor.service)
     assert editor.service._run_mdt_symbols(device, {}, writes=True) is None
-    assert editor.take()[0] == [S.REFUSED_BUSY]
+    assert editor.take()[0] == [M.REFUSED_BUSY]
 
 
 def test_programming_a_siemens_gateway_tells_what_is_in_the_way(
@@ -154,10 +155,10 @@ def test_programming_a_siemens_gateway_tells_what_is_in_the_way(
         service_module, "_siemens_dca_configuration", lambda *_a: object()
     )
     assert editor.service.run_siemens_dca_program(_NO_ADDRESS, b"x") is None
-    assert editor.take()[0] == [S.REFUSED_NO_ADDRESS.format(device="Dimmer")]
+    assert editor.take()[0] == [M.REFUSED_NO_ADDRESS.format(device="Dimmer")]
     _busy(editor.service)
     assert editor.service.run_siemens_dca_program(_DEVICE, b"x") is None
-    assert editor.take()[0] == [S.REFUSED_BUSY]
+    assert editor.take()[0] == [M.REFUSED_BUSY]
 
 
 @pytest.mark.parametrize("closed", [False, True])
@@ -185,7 +186,7 @@ def test_what_changed_while_the_connection_opened_is_told(
     else:
         _busy(editor.service)
     opening.set_result(None)
-    reason = S.REFUSED_PROJECT_CLOSED if closed else S.REFUSED_BUSY
+    reason = M.REFUSED_PROJECT_CLOSED if closed else M.REFUSED_BUSY
     with pytest.raises(OperationNotStarted) as refused:
         waiting.result()
     assert str(refused.value) == reason
@@ -201,7 +202,7 @@ def test_mcp_still_names_what_holds_the_bus(editor: _Editor) -> None:
     editor.service.end_operation()
     editor.service.restart_device(_NO_ADDRESS)
     text = str(not_started(editor.service, "the restart"))
-    assert S.REFUSED_NO_ADDRESS.format(device="Dimmer") in text
+    assert M.REFUSED_NO_ADDRESS.format(device="Dimmer") in text
 
 
 def test_mcp_gets_no_older_reason_twice(editor: _Editor) -> None:
@@ -212,13 +213,13 @@ def test_mcp_gets_no_older_reason_twice(editor: _Editor) -> None:
 
 def test_blocked_writes_and_a_test_of_an_address_are_told(editor: _Editor) -> None:
     editor.service.evaluate_device(_DEVICE, DownloadScope.INDIVIDUAL_ADDRESS)
-    assert editor.take()[0] == [S.REFUSED_ADDRESS_TEST]
+    assert editor.take()[0] == [M.REFUSED_ADDRESS_TEST]
     editor.service.program_device(_DEVICE, DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS)
-    assert editor.take()[0] == [S.REFUSED_NO_CURRENT_ADDRESS.format(device="Dimmer")]
+    assert editor.take()[0] == [M.REFUSED_NO_CURRENT_ADDRESS.format(device="Dimmer")]
     editor.service.block_bus_writes = True
     editor.service.restart_device(_DEVICE)
     shown, (record,) = editor.take()
-    assert shown == [S.REFUSED_WRITES_BLOCKED]
+    assert shown == [M.REFUSED_WRITES_BLOCKED]
     assert record.event.startswith("restart_device refused: Block Bus Writes is on")
 
 
@@ -231,12 +232,12 @@ def test_a_device_for_the_plugin_of_its_manufacturer_is_told(
         device_plugins, "download_needs_plugin_confirmation", lambda _device: True
     )
     editor.service.program_device(_DEVICE)
-    assert editor.take()[0] == [S.REFUSED_NEEDS_PLUGIN.format(device="Dimmer")]
+    assert editor.take()[0] == [M.REFUSED_NEEDS_PLUGIN.format(device="Dimmer")]
     # The user has just confirmed it: nothing more to tell than that the bus is busy.
     _busy(editor.service)
     editor.service.program_device(_DEVICE, without_plugin=True)
     shown, records = editor.take()
-    assert shown == [S.REFUSED_BUSY] and len(records) == 2
+    assert shown == [M.REFUSED_BUSY] and len(records) == 2
 
 
 def test_without_a_connection_the_status_bar_tells_it(editor: _Editor) -> None:
@@ -246,11 +247,11 @@ def test_without_a_connection_the_status_bar_tells_it(editor: _Editor) -> None:
     assert shown == [] and record.payload["shown"]
     assert editor.service.not_connected_notice()
     assert editor.service.take_refusal() is None  # MCP says it in more detail
-    assert editor.service.take_refusal(common=True) == S.REFUSED_NOT_CONNECTED
+    assert editor.service.take_refusal(common=True) == M.REFUSED_NOT_CONNECTED
     editor.service.set_busmonitor_state(BusmonitorState.RUNNING)
     assert editor.service.not_connected("restart_device")
     assert editor.take()[0] == []
-    assert editor.service.take_refusal(common=True) == S.STATUS_BUSMONITOR_BLOCKED
+    assert editor.service.take_refusal(common=True) == M.STATUS_BUSMONITOR_BLOCKED
 
 
 def test_a_reason_the_caller_shows_is_not_told_too(editor: _Editor) -> None:
@@ -286,7 +287,7 @@ def test_it_holds_for_an_operation_that_waits_for_its_connection(
         )
     assert waiting is not None
     opening.set_result(None)
-    reason = S.REFUSED_NO_ADDRESS.format(device="Dimmer")
+    reason = M.REFUSED_NO_ADDRESS.format(device="Dimmer")
     with pytest.raises(OperationNotStarted, match="has no individual address"):
         waiting.result()
     assert editor.take()[0] == ([] if shown_by_caller else [reason])
@@ -301,12 +302,12 @@ def _failed(error: Exception) -> Future[Any]:
 @pytest.mark.parametrize(
     ("error", "text"),
     [
-        (ConfirmationError("L_DATA.con"), lambda: S.SEND_NOT_CONFIRMED),
-        (UnconfirmedConnectionLost("L_DATA.con"), lambda: S.SEND_NOT_CONFIRMED),
-        (BusWritesBlocked("write"), lambda: S.REFUSED_WRITES_BLOCKED),
-        (ProtectedRefused("write", "7/0/1"), lambda: S.SEND_PROTECTED),
-        (OSError("gone"), lambda: S.SEND_FAILED.format(error="gone")),
-        (TimeoutError(), lambda: S.SEND_FAILED.format(error="TimeoutError")),
+        (ConfirmationError("L_DATA.con"), lambda: M.SEND_NOT_CONFIRMED),
+        (UnconfirmedConnectionLost("L_DATA.con"), lambda: M.SEND_NOT_CONFIRMED),
+        (BusWritesBlocked("write"), lambda: M.REFUSED_WRITES_BLOCKED),
+        (ProtectedRefused("write", "7/0/1"), lambda: M.SEND_PROTECTED),
+        (OSError("gone"), lambda: M.SEND_FAILED.format(error="gone")),
+        (TimeoutError(), lambda: M.SEND_FAILED.format(error="TimeoutError")),
     ],
 )
 def test_a_telegram_not_sent_is_told(
@@ -323,21 +324,21 @@ def test_a_secured_telegram_not_sent_is_told(editor: _Editor) -> None:
         _failed(OSError("gone")), address="1/2/3", sender="1.1.7"
     )
     assert editor.take()[0] == [
-        S.SECURE_SEND_FAILED.format(sender="1.1.7", address="1/2/3", error="gone")
+        M.SECURE_SEND_FAILED.format(sender="1.1.7", address="1/2/3", error="gone")
     ]
     from xknx.dpt import DPTBinary
     from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
     editor.service._send_through_device("1/2/3", GroupValueRead())
-    assert editor.take()[0] == [S.NO_SECURE_SENDER_READ.format(address="1/2/3")]
+    assert editor.take()[0] == [M.NO_SECURE_SENDER_READ.format(address="1/2/3")]
     editor.service._send_through_device("1/2/3", GroupValueWrite(DPTBinary(1)))
-    assert editor.take()[0] == [S.NO_SECURE_SENDER_WRITE.format(address="1/2/3")]
+    assert editor.take()[0] == [M.NO_SECURE_SENDER_WRITE.format(address="1/2/3")]
 
 
 def test_a_damaged_telegram_is_told(editor: _Editor) -> None:
     assert editor.service.send_cemi(b"\x11") is None
     shown, (record,) = editor.take()
-    assert shown == [S.SEND_DAMAGED]
+    assert shown == [M.SEND_DAMAGED]
     assert record.event == "send_cemi: could not parse CEMI, not delivered"
 
 
@@ -382,7 +383,7 @@ def test_a_gateway_that_kept_not_everything_is_told(editor: _Editor) -> None:
     done: Future[Any] = Future()
     done.set_result(False)
     editor.service._log_dali_result(done, address="1.1.5")
-    assert editor.take()[0] == [S.DALI_NOT_VERIFIED.format(address="1.1.5")]
+    assert editor.take()[0] == [M.DALI_NOT_VERIFIED.format(address="1.1.5")]
 
 
 def test_a_keyring_without_the_key_is_told(editor: _Editor) -> None:
@@ -392,7 +393,7 @@ def test_a_keyring_without_the_key_is_told(editor: _Editor) -> None:
     )
     with refusals_shown():  # no refusal: the operation goes on
         assert editor.service.security_for(_DEVICE) is None
-    assert editor.take()[0] == [S.NO_KEY_IN_KEYRING.format(device="Dimmer")]
+    assert editor.take()[0] == [M.NO_KEY_IN_KEYRING.format(device="Dimmer")]
 
 
 def test_a_path_that_cannot_be_prepared_is_told(
@@ -406,7 +407,7 @@ def test_a_path_that_cannot_be_prepared_is_told(
     editor.service._loop = cast(Any, object())
     monkeypatch.setattr(editor.service, "_update_installation", fail)
     assert editor.service.run_async(operation()) is None
-    assert editor.take()[0] == [S.REFUSED_NO_PATH.format(error="no coupler")]
+    assert editor.take()[0] == [M.REFUSED_NO_PATH.format(error="no coupler")]
 
 
 def test_without_a_message_the_log_entry_is_shown_as_before(editor: _Editor) -> None:
@@ -463,17 +464,17 @@ def window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
 def test_connecting_without_an_address_is_told(window: Any) -> None:
     window.connect()
     shown, (record,) = window.editor.take()
-    assert shown == [S.NO_GATEWAY_ADDRESS]
+    assert shown == [M.NO_GATEWAY_ADDRESS]
     assert record.event == "connect refused: no gateway address is set"
     asyncio.run(window._open_connection(False))
-    assert window.editor.take()[0] == [S.NO_GATEWAY_ADDRESS]
+    assert window.editor.take()[0] == [M.NO_GATEWAY_ADDRESS]
 
 
 def test_connecting_beside_the_bus_monitor_is_told(window: Any) -> None:
     window._controller_ip = "10.0.0.5"
     window._api.connection.set_busmonitor_state(BusmonitorState.RUNNING)
     window.connect()
-    assert window.editor.take()[0] == [S.STATUS_BUSMONITOR_BLOCKED]
+    assert window.editor.take()[0] == [M.STATUS_BUSMONITOR_BLOCKED]
 
 
 def test_an_operation_on_the_connection_is_named(
@@ -485,7 +486,7 @@ def test_an_operation_on_the_connection_is_named(
     window._state = ConnectionState.CONNECTED
     window.switch_connection_type(ConnectionType.TUNNELING_TCP)
     assert window.editor.take()[0] == [
-        S.OPERATION_ON_CONNECTION.format(operation="Restart")
+        M.OPERATION_ON_CONNECTION.format(operation="Restart")
     ]
 
 
@@ -493,12 +494,12 @@ def test_a_retry_of_a_connection_that_is_gone_is_told(
     window: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(
-        ConnectionSession, "retry_refusal", property(lambda _s: S.RETRY_CONFIGURED_GONE)
+        ConnectionSession, "retry_refusal", property(lambda _s: M.RETRY_CONFIGURED_GONE)
     )
     window._state, window._attempt = ConnectionState.ERROR, object()
     window.retry()
     shown, (record,) = window.editor.take()
-    assert shown == [S.RETRY_CONFIGURED_GONE]
+    assert shown == [M.RETRY_CONFIGURED_GONE]
     assert record.event == "not connected again"
 
 
@@ -509,7 +510,7 @@ def test_a_failed_connect_is_told_without_the_password_in_the_address(
     window._report_failure(OSError("no route to knx:s3cret@gateway.example"), startup=0)
     shown, records = window.editor.take()
     assert shown == [
-        S.CONNECT_FAILED.format(
+        M.CONNECT_FAILED.format(
             target="gateway.example:3671",
             error="OSError: no route to gateway.example",
         )
@@ -544,11 +545,11 @@ def test_a_search_without_a_result_or_that_fails_is_told(
     monkeypatch.setattr(controller, "scan_addresses", lambda: [])
     monkeypatch.setattr(controller, "search_gateways", nothing)
     asyncio.run(window._scan_async(auto_connect=True))
-    assert window.editor.take()[0] == [S.NO_INTERFACE_FOUND]
+    assert window.editor.take()[0] == [M.NO_INTERFACE_FOUND]
     monkeypatch.setattr(controller, "search_gateways", fail)
     asyncio.run(window._scan_async(auto_connect=False))
     shown, (record,) = window.editor.take()
-    assert shown == [S.SCAN_FAILED.format(error="no network")]
+    assert shown == [M.SCAN_FAILED.format(error="no network")]
     assert record.payload["error"] == "OSError: no network"
 
 
@@ -556,13 +557,13 @@ def test_a_usb_interface_not_plugged_in_is_named(window: Any) -> None:
     target = UsbTarget(vendor_id=1, product_id=2, serial_number="3", name="Interface")
     window.controller._autostart_usb(target)
     assert window.editor.take()[0] == [
-        S.USB_NOT_PLUGGED_IN.format(interface=target.label)
+        M.USB_NOT_PLUGGED_IN.format(interface=target.label)
     ]
 
 
 def test_an_invalid_protected_address_is_named(window: Any) -> None:
     window._load_protected("7/0/1 nonsense")
-    assert window.editor.take()[0] == [S.PROTECTED_LEFT_OUT.format(entry="nonsense")]
+    assert window.editor.take()[0] == [M.PROTECTED_LEFT_OUT.format(entry="nonsense")]
     window._load_protected("")
 
 
@@ -575,9 +576,9 @@ def test_the_ip_server_tells_why_it_did_not_start(window: Any, asked_for: bool) 
     asyncio.run(window._start_ip_server(asked_for=asked_for))
     shown, (record,) = window.editor.take()
     # Applied in the dialog, that shows it.
-    assert shown == ([] if asked_for else [S.IP_SERVER_NEEDS_USB])
+    assert shown == ([] if asked_for else [M.IP_SERVER_NEEDS_USB])
     assert record.event == "KNXnet/IP server not started"
-    assert window.ip_server_error == S.IP_SERVER_NEEDS_USB
+    assert window.ip_server_error == M.IP_SERVER_NEEDS_USB
 
 
 def test_a_scan_for_programming_mode_tells_it_in_its_window(window: Any) -> None:
@@ -586,7 +587,7 @@ def test_a_scan_for_programming_mode_tells_it_in_its_window(window: Any) -> None
     _busy(service)
     plugin = ConnectionPlugin(window)
     plugin._scan_progmode()
-    assert plugin._progmode_error == S.REFUSED_BUSY
+    assert plugin._progmode_error == M.REFUSED_BUSY
     assert window.editor.take()[0] == []
 
 
@@ -626,7 +627,7 @@ def test_a_failed_check_of_an_address_is_told_in_the_dialog(
     window.check_usb_interface_address("1.1.5")
     check.set_exception(OSError("gone"))
     assert window.editor.take()[0] == []
-    assert window.usb_address_error == S.USB_ADDRESS_CHECK_FAILED.format(error="gone")
+    assert window.usb_address_error == M.USB_ADDRESS_CHECK_FAILED.format(error="gone")
 
 
 def test_the_bus_monitor_tells_its_failure_in_its_own_window(

@@ -135,9 +135,8 @@ class FakeShiftGaProject:
     def group_addresses(self):
         return self._gas
 
-    def set_group_address_address(self, ga_id, address):
-        self.applied.append((ga_id, address))
-        return True
+    def renumber_group_addresses(self, addresses):
+        self.applied.extend(addresses)
 
 
 def _ga(gid, raw):

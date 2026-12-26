@@ -298,6 +298,15 @@ msgstr "No sustituido en el proyecto: el dispositivo añadido antes se eliminó,
 msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
 msgstr "No sustituido en el proyecto: el dispositivo se programó de forma segura y su clave KNX Secure se eliminaría con él. El nuevo resultado se conserva aquí."
 
+msgid "Adding the devices to the project…"
+msgstr "Añadiendo los dispositivos al proyecto…"
+
+msgid "Creating the project…"
+msgstr "Creando el proyecto…"
+
+msgid "Importing the snapshot…"
+msgstr "Importando la instantánea…"
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s es el proyecto abierto y no se reemplaza. Elija otro nombre."
 

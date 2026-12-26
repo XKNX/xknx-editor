@@ -24,7 +24,7 @@ from editor_gui.parameter_search import parameter_search_text
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icons import Icon
 from editor_gui.widgets.parameter_search import SearchHits
-from editor_gui.widgets.parameter_widgets import device_images, render_param_widget
+from editor_gui.widgets.parameter_widgets import device_images, render_table_param
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.word_search import (
@@ -263,10 +263,10 @@ def _render_row(
         param = row.params.get(col.slot)
         if param is None:
             continue
-        imgui.set_next_item_width(-1)
         # With the device: a text being typed stays out of the same field of another one.
         widget_id = f"mt_{device.node_id}_{table.key}_{row.index}_{col.slot}"
-        render_param_widget(
+        render_table_param(
+            device,
             param,
             widget_id,
             lambda value, ref=param.ref_id: on_change(device, ref, value),

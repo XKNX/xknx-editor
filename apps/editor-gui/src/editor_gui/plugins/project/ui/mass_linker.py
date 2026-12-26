@@ -48,7 +48,7 @@ from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
-from editor_gui.widgets.tree import tree_node
+from editor_gui.widgets.tree import node_label, tree_node
 from editor_gui.widgets.x_button import x_button
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
@@ -1337,7 +1337,7 @@ class MassLinkerPanel:
                 ]
                 if not cos:
                     continue
-                header = f"{device_label(device)}##dev{device.node_id}"
+                header = node_label(device_label(device), f"dev{device.node_id}")
                 if tree_node(header, imgui.TreeNodeFlags_.default_open):
                     # One click grabs every object of the device (the "drop a device" speed-up),
                     # off while they all are.

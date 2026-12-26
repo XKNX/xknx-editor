@@ -43,9 +43,9 @@ from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 from editor_gui.canceled_operation import CanceledWithHint
 from editor_gui.error_text import without_credentials
 from editor_gui.identifying import Gateway, Identifying, RunnerKind
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
-from editor_gui.plugins.connection.strings import S
 from editor_gui.programming_led import (
     CANCEL_TIMEOUT,
     STOP_TIMEOUT,
@@ -256,7 +256,8 @@ class OperationConnector(Protocol):
 
     def opened_for_operations(self) -> bool:
         """Whether the open connection was opened for operations: one started now uses it
-        too, so it stays open until that one has ended."""
+        too, so it stays open until that one has ended. Also while it closes: one started now
+        waits for another."""
         ...
 
     def submit(self, fn: Callable[[], None]) -> None:

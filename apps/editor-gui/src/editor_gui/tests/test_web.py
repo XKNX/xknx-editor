@@ -3,6 +3,7 @@ server (access, uploads, downloads, control)."""
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import html
 import json
@@ -17,10 +18,12 @@ import zlib
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 import pytest
 from imgui_bundle import hello_imgui, imgui
 from imgui_bundle import portable_file_dialogs as pfd
+from starlette.requests import Request
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -1120,6 +1123,82 @@ def test_wrong_passwords_lock_out_for_a_while(
         assert S.WEB_LOGIN_LOCKED in html.unescape(locked.text)
         monkeypatch.setattr(server, "_LOGIN_LOCKOUT", 0.0)
         assert client.post("/login", data={"password": _PASSWORD}).status_code == 303
+
+
+def _in_parts(content: bytes) -> Iterator[bytes]:
+    """The same content sent in chunks, without its length in the request."""
+    for start in range(0, len(content), 1000):
+        yield content[start : start + 1000]
+
+
+@pytest.mark.parametrize("send", [bytes, _in_parts])
+def test_sign_in_refuses_a_form_larger_than_a_password(
+    tmp_path: Path, send: Callable[[bytes], Any]
+) -> None:
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+    headers = {"content-type": "application/x-www-form-urlencoded"}
+    with TestClient(
+        hub.app(), base_url="http://editor.lan", follow_redirects=False
+    ) as client:
+        form = urlencode({"password": _PASSWORD}).encode()
+        large = form + b"&more=" + b"x" * server._MAX_LOGIN_FORM
+        refused = client.post("/login", content=send(large), headers=headers)
+        assert refused.status_code == 413
+        assert "set-cookie" not in refused.headers
+        signed_in = client.post("/login", content=send(form), headers=headers)
+        assert signed_in.status_code == 303
+
+
+def test_sign_in_stops_reading_a_form_that_does_not_end(tmp_path: Path) -> None:
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+    received = 0
+
+    async def endless() -> dict[str, Any]:
+        nonlocal received
+        received += 1000
+        assert received <= server._MAX_LOGIN_FORM + 1000
+        return {"type": "http.request", "body": b"x" * 1000, "more_body": True}
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/login",
+        "headers": [(b"content-type", b"application/x-www-form-urlencoded")],
+        "client": ("192.0.2.1", 50000),
+    }
+    assert asyncio.run(hub._login(Request(scope, endless))).status_code == 413
+
+
+def test_sign_in_that_breaks_off_is_no_wrong_password(tmp_path: Path) -> None:
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+
+    async def gone() -> dict[str, Any]:
+        return {"type": "http.disconnect"}
+
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/login",
+        "headers": [(b"content-type", b"application/x-www-form-urlencoded")],
+        "client": ("192.0.2.1", 50000),
+    }
+    assert asyncio.run(hub._login(Request(scope, gone))).status_code == 400
+    assert not hub._failed_logins
+
+
+def test_sign_in_from_another_site_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(server, "_LOGIN_DELAY", 0.0)
+    hub = WebHub(tmp_path / "files", password=_PASSWORD, local_only=False)
+    with TestClient(
+        hub.app(), base_url="http://editor.lan", follow_redirects=False
+    ) as client:
+        form = {"password": _PASSWORD}
+        other = {"origin": "https://evil.example"}
+        assert client.post("/login", data=form, headers=other).status_code == 401
+        own = {"origin": "http://editor.lan"}
+        assert client.post("/login", data=form, headers=own).status_code == 303
 
 
 def test_pages_are_not_framed_by_other_sites(tmp_path: Path) -> None:

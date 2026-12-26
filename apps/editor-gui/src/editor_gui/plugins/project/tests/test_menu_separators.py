@@ -259,7 +259,7 @@ def test_group_address_menus_are_grouped(
     panel = _free_panel(free, [])
     _frames(panel.render)
     _assert_grouped(_shown(clicks, menu, panel.render, f"##gr_ctx_{top}"))
-    clicks.open.add(f"Lights##gr{top}")
+    clicks.open.add(f"Lights###gr{top}")
     shown = _shown(clicks, menu, panel.render, f"##ga_ctx_{ga}")
     _assert_grouped(shown)
     # "Copy Group Address" right below "Move to".

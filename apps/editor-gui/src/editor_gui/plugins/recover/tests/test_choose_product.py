@@ -13,12 +13,12 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.recover import service as recover_service
+from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.service import (
     RecoverEntry,
     RecoverService,
     Verification,
 )
-from editor_gui.plugins.recover.strings import S
 from xknxeditor.catalog.core.products import ProductFacts, ProductSummary
 from xknxeditor.download.preflight import PreflightReport
 from xknxeditor.prod import parse_application_xml

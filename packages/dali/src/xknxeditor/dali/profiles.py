@@ -28,6 +28,7 @@ class GiraGatewayProfile:
     mask_version: int = 0x07B0
     object_type: int = 0xC351
     classic: bool = False
+    manufacturer: int = 8
 
     @property
     def scene_brightness_maximum(self) -> int:
@@ -40,7 +41,7 @@ class GiraGatewayProfile:
     @property
     def app_info(self) -> bytes:
         return (
-            b"\x00\x08"
+            self.manufacturer.to_bytes(2, "big")
             + self.application_number.to_bytes(2, "big")
             + bytes((self.version,))
         )
@@ -53,7 +54,7 @@ class GiraGatewayProfile:
     def help_files(self) -> dict[str, str]:
         return {
             lang: f"KnxDaliGateway{self.help_family}_{code}.chm"
-            for lang, code in (("en", "0409"), ("de", "0407"))
+            for lang, code in (("en", "0409"), ("de", "0407"), ("fr", "040C"))
         }
 
 
@@ -61,27 +62,34 @@ GIRA_R3 = GiraGatewayProfile(0xC00D, False, "R3")
 GIRA_TW = GiraGatewayProfile(0xC020, True, "TW")
 GIRA_CLASSIC = GiraGatewayProfile(0xC00C, False, "", 0x13, 0x0705, classic=True)
 
+# Hager TYA670W. Its product data is that of the Gira 2108 00 except for the manufacturer, names
+# and plug-in files (versions 11 and 12 compared; 13 differs from them only in its texts), and both
+# name Insta as the original manufacturer. That the gateway takes the same bus commands is assumed
+# from this, not yet verified on a real one.
+HAGER_TW = replace(GIRA_TW, manufacturer=9)
+
 # The versions of each application that differ only in their language.
 _GIRA_GATEWAYS = {
-    "C020": (GIRA_TW, tuple(range(0x11, 0x1B))),
-    "C00D": (GIRA_R3, tuple(range(0x11, 0x1B))),
-    "C00C": (GIRA_CLASSIC, (0x13, 0x14)),
+    "M-0008_A-C020": (GIRA_TW, tuple(range(0x11, 0x1B))),
+    "M-0008_A-C00D": (GIRA_R3, tuple(range(0x11, 0x1B))),
+    "M-0008_A-C00C": (GIRA_CLASSIC, (0x13, 0x14)),
+    "M-0009_A-C020": (HAGER_TW, (0x11, 0x12, 0x13)),
 }
 
 
 def gira_gateway_profile(app_id: str | None) -> GiraGatewayProfile | None:
-    """Select a qualified Gira application, excluding other versions and OEMs.
+    """Select a qualified application of Gira or Hager, excluding other versions and brands.
 
     The profile carries the application's own version, which the device reports."""
     match = (
         re.fullmatch(
-            r"M-0008_A-(C020|C00D|C00C)-([0-9A-F]{2})-[0-9A-F]{4}(?:-.+)?",
+            r"(M-[0-9A-F]{4}_A-[0-9A-F]{4})-([0-9A-F]{2})-[0-9A-F]{4}(?:-.+)?",
             app_id.upper(),
         )
         if app_id
         else None
     )
-    if match is None:
+    if match is None or match[1] not in _GIRA_GATEWAYS:
         return None
     profile, versions = _GIRA_GATEWAYS[match[1]]
     version = int(match[2], 16)

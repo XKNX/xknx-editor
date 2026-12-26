@@ -22,6 +22,7 @@ from editor_gui.device import ComObject, Device
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.cockpit.service import CockpitService
 from editor_gui.plugins.health import HealthPlugin
+from editor_gui.plugins.health.messages import S as M
 from editor_gui.plugins.health.service import (
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
@@ -226,7 +227,7 @@ class Editor:
         assert exported["csv"] == labels.to_csv(visible, ",")
         assert self.health.export_csv(visible) == labels.to_csv(visible, separator())
         messages = [
-            row[S.EXPORT_MESSAGE]
+            row[M.EXPORT_MESSAGE]
             for row in csv.DictReader(io.StringIO(exported["csv"]))
         ]
         assert messages == [f.message for f in findings]

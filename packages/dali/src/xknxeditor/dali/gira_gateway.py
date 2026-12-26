@@ -153,7 +153,7 @@ class GiraGateway:
                 )
             if await self.programmer.read_property(app, 13) != self.profile.app_info:
                 raise self._failure(
-                    f"Gateway application does not match {self.profile.application_number:04X}-{self.profile.version:02X}",
+                    f"Gateway application does not match {self.profile.application_number:04X}-{self.profile.version:02X} (M-{self.profile.manufacturer:04X})",
                     MESSAGE_WRONG_DEVICE,
                 )
             index = (

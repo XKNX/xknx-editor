@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import io
+import os
 import pickle
+import subprocess
+import sys
+import time
 from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
@@ -23,6 +28,42 @@ _APPLICATIONS = [
     _FIXTURES / "inactive_choose_application.xml",
 ]
 _MB = 1_000_000
+# Parses three applications in as many workers: one parse does not finish (within the test), the
+# workers of the other two wait for more. A worker runs this too, without its main block.
+_IMPORT = """
+import sys
+import time
+from pathlib import Path
+
+from xknxeditor.prod import parse_cache
+
+to_ir = parse_cache.to_ir
+folder = Path(sys.argv[1])
+
+
+def parse(xml, version):
+    if xml.endswith(b"<!--endless-->"):
+        (folder / "parsing").touch()
+        end = time.monotonic() + 60
+        while time.monotonic() < end:
+            pass
+    return to_ir(xml, version)
+
+
+def progress(done, total):
+    if done == total - 1:
+        (folder / "waiting").touch()
+
+
+parse_cache.to_ir = parse
+
+if __name__ == "__main__":
+    parse_cache.worker_processes = len
+    xmls = [Path(path).read_bytes() for path in sys.argv[2:]]
+    xmls[0] += b"<!--endless-->"
+    sources = [(len(xml), lambda xml=xml: xml) for xml in xmls]
+    parse_cache.fill_cache(sources, folder / "cache", progress=progress)
+"""
 
 
 @pytest.fixture
@@ -365,6 +406,26 @@ def test_entries_of_other_cache_versions_are_removed(
     assert _parse_in(_cached(xml, tmp_path)) == knx
 
 
+def test_partial_entries_of_ended_processes_are_removed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What a process that was ended while it wrote an entry left behind goes with the next
+    parse, what a running one is writing stays."""
+    monkeypatch.setattr(parse_cache, "_SWEPT", set())
+    ended = subprocess.Popen([sys.executable, "-c", ""])
+    ended.wait()
+    left = tmp_path / f"ir_{parse_cache.CACHE_VERSION}_23_a.pkl.{ended.pid}.tmp"
+    written = tmp_path / f"ir_{parse_cache.CACHE_VERSION}_23_b.pkl.{os.getpid()}.tmp"
+    left.write_bytes(b"part of an entry")
+    written.write_bytes(b"part of an entry")
+
+    xml = _xmls()[0]
+    parse_cache.cached_to_ir(xml, detect_version(xml), tmp_path)
+
+    assert not left.exists()
+    assert written.exists()
+
+
 def test_source_lookup_removes_only_the_dangling_alias(tmp_path: Path) -> None:
     xml = _xmls()[0]
     hit = parse_cache.cached_parse(xml, detect_version(xml), tmp_path)
@@ -421,6 +482,51 @@ def test_no_lone_worker_without_the_memory_for_it(
 
     monkeypatch.setattr(psutil, "virtual_memory", lambda: _Memory())
     assert parse_cache.worker_processes([80 * _MB]) == 0
+
+
+def _running(processes: list[psutil.Process]) -> list[psutil.Process]:
+    """Those of ``processes`` that have not ended (a zombie has)."""
+    running: list[psutil.Process] = []
+    for process in processes:
+        with contextlib.suppress(psutil.NoSuchProcess):
+            if process.is_running() and process.status() != psutil.STATUS_ZOMBIE:
+                running.append(process)
+    return running
+
+
+def _wait_until(done: Callable[[], bool], seconds: float) -> bool:
+    end = time.monotonic() + seconds
+    while not done() and time.monotonic() < end:
+        time.sleep(0.05)
+    return done()
+
+
+def test_workers_end_with_a_killed_editor(tmp_path: Path) -> None:
+    """Neither a worker that waits for work nor one that parses outlives the process that
+    started it, and so the resource tracker of multiprocessing does not either."""
+    script = tmp_path / "start.py"
+    script.write_text(_IMPORT, encoding="utf-8")
+    editor = subprocess.Popen(
+        [sys.executable, str(script), str(tmp_path), *map(str, _APPLICATIONS)]
+    )
+    helpers: list[psutil.Process] = []
+    try:
+        states = [tmp_path / "parsing", tmp_path / "waiting"]
+        started = _wait_until(lambda: all(state.exists() for state in states), 60)
+        helpers = psutil.Process(editor.pid).children(recursive=True)
+        assert started
+        assert len(helpers) >= len(_APPLICATIONS)
+
+        editor.kill()
+        editor.wait()
+
+        _wait_until(lambda: not _running(helpers), 10)
+        assert _running(helpers) == []
+    finally:
+        for process in _running(helpers):
+            process.kill()
+        editor.kill()
+        editor.wait()
 
 
 def test_workers_count_the_bytes_they_parse(

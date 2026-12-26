@@ -15,6 +15,7 @@ from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.monitor import table as table_module
@@ -245,7 +246,7 @@ def test_the_menu_shows_why_the_connection_type_stays(
     _frames(editor.window._render_connected_transport, 1)
     assert disabled == [True, True]
     operation = APP.STATUS_PROGRAMMING.format(address="1.1.9")
-    assert shown == [S.OPERATION_ON_CONNECTION.format(operation=operation)]
+    assert shown == [M.OPERATION_ON_CONNECTION.format(operation=operation)]
     editor.assert_loaded(download)
 
 

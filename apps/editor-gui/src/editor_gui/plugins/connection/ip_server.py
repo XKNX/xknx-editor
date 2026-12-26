@@ -17,7 +17,7 @@ from xknx.exceptions import ConversionError, CouldNotParseAddress
 from xknx.knxip.knxip_enum import HostProtocol
 from xknx.telegram import IndividualAddress
 
-from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.xknx_server import (
     KNXIPTunnellingServer,
     TunnelInfo,

@@ -229,7 +229,7 @@ def test_read_values_sends_nothing_while_disconnected(
     panel = _panel(project, _bus(reads, connected=False))
     _frames(panel.render)
     clicks.context = f"##gr_ctx_{middle}"
-    clicks.open.add(f"Lights##gr{main}")
+    clicks.open.add(f"Lights###gr{main}")
     clicks.items.add(S.GA_READ_VALUES)
     _frames(panel.render)
     assert reads == []

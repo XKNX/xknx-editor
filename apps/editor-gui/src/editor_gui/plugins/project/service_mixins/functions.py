@@ -179,10 +179,11 @@ class FunctionsMixin(Declared):
         return kept[node_id]
 
     def apply_function_preview(self, preview: FunctionPreview) -> int:
-        """Make the function exactly as ``preview`` shows it, with its group addresses and links,
-        as one undo step, all or nothing; its id. Raises :class:`FunctionPreviewOutdated` when
-        the project changed so that a preview would show something else now, ``ValueError`` for
-        one that cannot be applied, and with the reason when a link is refused."""
+        """Make the function exactly as ``preview`` shows it, with its group addresses and links
+        (also those that are not in the function), as one undo step, all or nothing; its id. Raises
+        :class:`FunctionPreviewOutdated` when the project changed so that a preview would show
+        something else now, ``ValueError`` for one that cannot be applied, and with the reason when
+        a link is refused."""
         try:
             now = self.preview_function(preview.request)
         except (KeyError, ValueError):
@@ -212,7 +213,7 @@ class FunctionsMixin(Declared):
                     request.space_id,
                     request.function_type,
                     name,
-                    [(ga_id, role) for role, ga_id in ids.items()],
+                    [(ids[a.role], a.role) for a in preview.addresses if a.in_function],
                 )
         finally:
             raise_on_refusal.reset(token)

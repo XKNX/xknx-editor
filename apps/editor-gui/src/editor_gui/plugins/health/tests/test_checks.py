@@ -13,6 +13,7 @@ import pytest
 from xknx.telegram import IndividualAddress
 
 from editor_gui.csv_file import separator
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import (
     CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DOWNLOAD_PENDING,
@@ -41,7 +42,6 @@ from editor_gui.plugins.health.service import (
     check_name,
     group_findings,
 )
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.project.service_mixins.downloads import (
     RouterWithoutSecuredRouting,
 )

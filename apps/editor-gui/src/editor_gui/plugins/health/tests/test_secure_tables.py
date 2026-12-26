@@ -22,6 +22,7 @@ from editor_gui.plugins.catalog.tests.test_delete_product import (
     _project_with_device,
 )
 from editor_gui.plugins.cockpit.service import CockpitService
+from editor_gui.plugins.health.messages import S
 from editor_gui.plugins.health.service import (
     CHECK_SECURE_TABLES_TOO_SMALL,
     Finding,
@@ -29,7 +30,6 @@ from editor_gui.plugins.health.service import (
     Severity,
     check_description,
 )
-from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.messages import S as PROJECT_S
 from editor_gui.plugins.project.service import ProjectService

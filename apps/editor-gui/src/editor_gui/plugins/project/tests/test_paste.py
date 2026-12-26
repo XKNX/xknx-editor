@@ -363,7 +363,7 @@ def _state(proj: ProjectService) -> tuple[object, ...]:
         proj.get_group_range_tree(),
         _addresses(proj),
         [entry.id for entry in proj.history()],
-        proj.can_redo,
+        proj.can_redo(),
     )
 
 
@@ -422,6 +422,47 @@ def test_a_building_part_that_may_not_go_there_changes_nothing(
     )
     with pytest.raises(PasteError, match="cannot be added here"):
         proj.paste("space", [cabinet, floor], PasteTarget("space", room), options)
+    assert _state(proj) == before
+
+
+@pytest.mark.parametrize("target_range", ["1/1", "9/1"])
+def test_a_paste_without_any_copy_leaves_nothing(
+    setup: tuple[ProjectService, CatalogService], target_range: str
+) -> None:
+    """No new group addresses, no group for them, no history entry."""
+    proj, cat = setup
+    source = _add(proj, cat, "Switch")
+    _co_id, co_db = _first_object(proj, source)
+    ga = proj.create_group_address_value(0x0901, "Light")  # 1/1/1
+    assert ga is not None
+    proj.link_com_object_to_ga(co_db, ga, is_sending=True)
+    segment = proj.device_segments()[source]
+    # Without its product data the device cannot be copied.
+    pid = proj._pid
+    assert pid is not None
+    fields = {
+        "hardware2program_ref_id": "M-0001_H-1_HP-1",
+        "application_program_ref_id": None,
+    }
+    proj._svc.set_fields(pid, [["device", source, fields]])
+    proj.refresh_catalog_resolution(rebuild=True)
+    _redo_branch(proj)
+    before = _state(proj)
+    options = PasteOptions(
+        count=2, group_addresses=GroupAddressCopy.CREATE_NEW, target_range=target_range
+    )
+    lost: list[tuple[str, str]] = []
+
+    created = proj.paste(
+        "device",
+        [source],
+        PasteTarget("segment", segment),
+        options,
+        on_lost=lambda device, what: lost.append((device, what)),
+    )
+
+    assert created == []
+    assert len(lost) == 2
     assert _state(proj) == before
 
 

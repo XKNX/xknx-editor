@@ -25,6 +25,7 @@ import xknxeditor.download.commissioning as commissioning
 from editor_gui import settings as app_settings
 from editor_gui.device import Device
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
     ConnectionService,
@@ -245,11 +246,11 @@ class TestIndividualAddress:
         service = _service()
 
         def busy(address: str) -> Future[None]:
-            raise ValueError(S.USB_ADDRESS_BUSY)
+            raise ValueError(M.USB_ADDRESS_BUSY)
 
         service.set_local_address_writer(busy)
         assert service.program_device(_OTHER, DownloadScope.INDIVIDUAL_ADDRESS) is None
-        assert service.take_refusal() == S.USB_ADDRESS_BUSY
+        assert service.take_refusal() == M.USB_ADDRESS_BUSY
         assert service.busy_operation is None
         # without a writer nothing starts
         service.set_local_address_writer(cast(Any, None))
@@ -511,7 +512,7 @@ class TestUi:
             plugin.usb_address_checking = True
             ticked.append("##usb_interface_local")
             frames()
-            assert plugin.usb_local_error == S.USB_LOCAL_DEVICE_BUSY
+            assert plugin.usb_local_error == M.USB_LOCAL_DEVICE_BUSY
         finally:
             plugin.usb_address_checking = False
             imgui.destroy_context(ctx)

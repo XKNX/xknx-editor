@@ -6,7 +6,7 @@ from __future__ import annotations
 import platform
 import sys
 
-from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.messages import S
 
 
 def _needs_permission() -> bool:

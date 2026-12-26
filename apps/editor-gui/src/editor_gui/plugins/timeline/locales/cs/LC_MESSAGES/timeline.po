@@ -22,6 +22,9 @@ msgstr "Zaškrtněte skupinové adresy vlevo a zobrazte průběh jejich hodnot v
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Pro vybrané adresy zatím nebyly zachyceny žádné číselné hodnoty."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Vybrané adresy nemají v tomto časovém okně žádné hodnoty."
+
 msgid "Window"
 msgstr "Okno"
 

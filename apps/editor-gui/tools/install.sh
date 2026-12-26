@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 # XKNX-Editor Linux installer (user-local, no root). Run it from the extracted
-# "XKNX-Editor" folder. It copies the app under ~/.local/share, installs the icon
+# "XKNX-Editor" folder. It copies the app to ~/.local/share/xknx-editor-app, installs the icon
 # into the hicolor theme and writes a .desktop launcher, so the app appears in the
 # application menu with its icon. A Linux ELF binary cannot embed an icon the way a
 # Windows .exe or a macOS .app bundle can, so the launcher + themed icon are the
@@ -19,7 +19,9 @@ if [ ! -x "$SRC/XKNX-Editor" ]; then
 fi
 
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-APP_DIR="$DATA_HOME/xknx-editor"
+APP_DIR="$DATA_HOME/xknx-editor-app"
+# The app keeps projects, backups and the catalog here. Older installers also put the program here.
+DATA_DIR="$DATA_HOME/xknx-editor"
 DESKTOP_DIR="$DATA_HOME/applications"
 ICON_DIR="$DATA_HOME/icons/hicolor/512x512/apps"
 DESKTOP_FILE="$DESKTOP_DIR/xknx-editor.desktop"
@@ -36,6 +38,9 @@ cp -a "$SRC/." "$APP_DIR/"
 # The installer artefacts themselves do not belong in the installed app folder.
 rm -f "$APP_DIR/install.sh" "$APP_DIR/uninstall.sh"
 chmod +x "$APP_DIR/XKNX-Editor"
+# Remove the program an older installer left between the user's data, and nothing else.
+rm -rf "$DATA_DIR/_internal"
+rm -f "$DATA_DIR/XKNX-Editor"
 
 # Use the app's own bundled icon rather than shipping a loose PNG next to the binary (users kept
 # clicking that PNG instead of running the app or this installer).

@@ -15,8 +15,8 @@ from fastmcp import Client
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tools.connection import preflight_not_compared
 from editor_gui.plugins.recover import service as recover_service
+from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
-from editor_gui.plugins.recover.strings import S
 from editor_gui.programming import classify_preflight, preflight_verdict
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (

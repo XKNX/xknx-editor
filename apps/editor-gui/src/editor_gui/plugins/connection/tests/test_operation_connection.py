@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Callable, Coroutine, Iterator
 from concurrent.futures import CancelledError, Future, ThreadPoolExecutor
+from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -15,6 +16,7 @@ from imgui_bundle import imgui
 from xknx.io.connection import ConnectionType
 
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.plugin import (
     ConnectionPlugin,
     ConnectionState,
@@ -215,7 +217,7 @@ def test_a_write_to_a_read_only_dali_gateway_is_refused_before_connecting():
     for options in ({"writes": True}, {}):
         assert service.run_dali(device, Mock(), **options) is None
         assert connector.users == 0
-        assert service.take_refusal() == S.REFUSED_READ_ONLY
+        assert service.take_refusal() == M.REFUSED_READ_ONLY
     # A scan goes ahead and opens the connection.
     assert service.run_dali(device, Mock(spec=[]), writes=False) is not None
     assert connector.users == 1
@@ -279,7 +281,11 @@ def test_the_connection_goes_to_the_port_of_the_interface() -> None:
 
 def _plugin(bus: tuple[str, str] | None) -> Any:
     api = SimpleNamespace(
-        project=SimpleNamespace(is_open=True, backbone_bus_connection=lambda: bus),
+        project=SimpleNamespace(
+            is_open=True,
+            backbone_bus_connection=lambda: bus,
+            reading=lambda: nullcontext(True),
+        ),
         connection=ConnectionService(),
         log=None,
         notify=None,
@@ -405,7 +411,7 @@ def test_a_bus_connection_that_fails_is_listed_in_the_selection() -> None:
     # An unsupported kind of connection is not tried.
     plugin = _plugin(("Type=Usb", "USB"))
     plugin.open_for_operation()
-    assert plugin.select_failures == [("USB", S.BUS_CONNECTION_UNSUPPORTED)]
+    assert plugin.select_failures == [("USB", M.BUS_CONNECTION_UNSUPPORTED)]
     assert plugin.started == []
 
 
@@ -415,6 +421,46 @@ def test_an_open_connection_is_used_as_it_is() -> None:
     assert plugin.open_for_operation().done()
     plugin.release_operation()
     assert plugin.started == []
+
+
+@pytest.mark.parametrize("opens", [True, False])
+def test_the_connection_being_opened_is_waited_for(opens: bool) -> None:
+    plugin = _plugin((_BUS, "IP-Interface"))
+    plugin._state = ConnectionState.CONNECTING
+    pending = plugin.open_for_operation()
+    assert plugin.open_for_operation() is pending
+    plugin._serve_waiting_operations()
+    assert plugin.started == [] and not pending.done()
+    plugin._state = ConnectionState.CONNECTED if opens else ConnectionState.ERROR
+    plugin._serve_waiting_operations()
+    # The backbone's connection only when it did not open.
+    assert pending.done() == opens
+    assert plugin.started == ([] if opens else ["_connect_for_operation_async"])
+    assert plugin._controller_ip == ("10.0.0.1" if opens else "192.168.16.88")
+    if opens:
+        plugin.release_operation()
+        plugin.release_operation()
+        assert plugin.started == [] and plugin._state == ConnectionState.CONNECTED
+
+
+def test_a_connection_open_by_now_is_used_instead_of_another() -> None:
+    plugin = _plugin(None)
+    pending = plugin.open_for_operation()
+    assert plugin.select_open
+    plugin._state = ConnectionState.CONNECTED
+    plugin.connect_for_operation("Office", "192.168.16.90", None)
+    assert pending.done() and not plugin.select_open
+    assert plugin.started == [] and plugin._controller_ip == "10.0.0.1"
+    assert not plugin.opened_for_operations
+
+
+def test_a_second_choice_while_it_connects_changes_nothing() -> None:
+    plugin = _plugin(None)
+    plugin.open_for_operation()
+    plugin.connect_for_operation("Office", "192.168.16.90", None)
+    plugin.connect_for_operation("Home", "192.168.16.91", None)
+    assert plugin.started == ["_connect_for_operation_async"]
+    assert plugin._controller_ip == "192.168.16.90"
 
 
 def test_closed_by_the_user_it_is_not_closed_again() -> None:

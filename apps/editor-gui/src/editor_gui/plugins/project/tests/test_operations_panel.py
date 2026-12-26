@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import datetime
 from collections import deque
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import Future
 from pathlib import Path
 from types import SimpleNamespace
@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui.plugins.connection.service import DownloadProgress
+from editor_gui.plugins.connection.service import DownloadProgress, OperationNotStarted
 from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operation_text import bus_operation_text
 from editor_gui.plugins.project.operations_service import (
@@ -25,6 +25,7 @@ from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
     OperationProgress,
     OperationState,
+    ProgramQueue,
     QueueItem,
     operation_progress,
 )
@@ -34,7 +35,7 @@ from editor_gui.plugins.project.ui.program_queue import (
 )
 from editor_gui.strings import set_locale
 from editor_gui.widgets.tabs import forget_shown_tab_bars
-from xknxeditor.download.scope import PartialDownload
+from xknxeditor.download.scope import DownloadScope, PartialDownload
 
 
 @pytest.fixture
@@ -133,6 +134,15 @@ def _panel(
     )
 
 
+def _download(node_id: int) -> QueueItem:
+    return QueueItem(
+        node_id=node_id,
+        address=f"1.1.{node_id}",
+        name=f"D{node_id}",
+        scope=DownloadScope.PARTIAL,
+    )
+
+
 def _frames(panel: ProgramQueuePanel, count: int) -> None:
     for _ in range(count):
         imgui.new_frame()
@@ -149,6 +159,131 @@ def test_running_bus_operation_shows_with_its_progress() -> None:
     _frames(_panel(operation, reads), 3)
     # The Active tab shows the operation with a progress bar every frame.
     assert len(reads) >= 2
+
+
+def _queued_operations(
+    start: Callable[[QueueItem], Future[Any] | None],
+) -> tuple[ProjectPlugin, ProgramQueue, ProgramQueuePanel]:
+    """The project's operations with their panel, without a bus."""
+    queue = ProgramQueue(is_busy=lambda: False, start=start)
+    plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin.operations = OperationsService.__new__(OperationsService)
+    plugin.operations.program_queue = queue
+    plugin.operations._api = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+        connection=SimpleNamespace(busy_operation=None)
+    )
+    plugin._shown_bus_operation = None  # pyright: ignore[reportPrivateUsage]
+    panel = _panel([None], [])
+    panel._get_active = lambda: queue.active
+    panel._get_history = lambda: queue.history
+    panel._get_progress = lambda _item: OperationProgress(download=None)
+    plugin._program_queue_panel = panel  # pyright: ignore[reportPrivateUsage]
+    return plugin, queue, panel
+
+
+def _texts(monkeypatch: pytest.MonkeyPatch, panel: ProgramQueuePanel) -> list[str]:
+    """What the panel shows once its tabs have settled."""
+    _frames(panel, 3)
+    shown: list[str] = []
+    for name in ("text", "text_disabled", "text_wrapped"):
+        real = getattr(imgui, name)
+        monkeypatch.setattr(
+            imgui, name, lambda text, real=real: (shown.append(text), real(text))
+        )
+    _frames(panel, 1)
+    monkeypatch.undo()
+    return shown
+
+
+def _scroll_history_down(
+    monkeypatch: pytest.MonkeyPatch, panel: ProgramQueuePanel
+) -> None:
+    render_items = panel._render_items
+
+    def scrolled(items: list[QueueItem], *, active: bool) -> None:
+        render_items(items, active=active)
+        imgui.set_scroll_y(imgui.get_scroll_max_y())
+
+    monkeypatch.setattr(panel, "_render_items", scrolled)
+    _frames(panel, 2)
+    monkeypatch.undo()
+
+
+@pytest.mark.usefixtures("context")
+def test_an_operation_that_cannot_start_shows_why(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reason = "Block Bus Writes is on"
+
+    def refuse(item: QueueItem) -> None:
+        item.message = reason
+
+    plugin, queue, panel = _queued_operations(refuse)
+    _frames(panel, 3)
+    for node_id in (1, 2):
+        queue.enqueue(_download(node_id))
+        # The panel comes to the front with the reason, which nothing else tells.
+        assert plugin.take_operations_focus()
+        shown = _texts(monkeypatch, panel)
+        assert shown[:2] == [f"1.1.{node_id} D{node_id}", reason]
+    # Also when the user had scrolled down in a long history.
+    for node_id in range(3, 23):
+        queue.enqueue(_download(node_id))
+    _frames(panel, 3)
+    _scroll_history_down(monkeypatch, panel)
+    assert "1.1.22 D22" not in _texts(monkeypatch, panel)
+    queue.enqueue(_download(23))
+    assert plugin.take_operations_focus()
+    assert _texts(monkeypatch, panel)[:2] == ["1.1.23 D23", reason]
+
+
+@pytest.mark.usefixtures("context")
+def test_an_operation_refused_once_connected_shows_why(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    connecting: Future[Any] = Future()
+    plugin, queue, panel = _queued_operations(lambda _item: connecting)
+    _frames(panel, 3)
+    queue.enqueue(_download(1))
+    assert plugin.take_operations_focus()
+    _frames(panel, 3)
+    connecting.set_exception(OperationNotStarted("Block Bus Writes is on"))
+    assert _texts(monkeypatch, panel)[:2] == ["1.1.1 D1", "Block Bus Writes is on"]
+
+
+@pytest.mark.usefixtures("context")
+def test_a_periodic_refresh_that_cannot_start_stays_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def refuse(item: QueueItem) -> None:
+        item.message = "no address"
+
+    plugin, queue, panel = _queued_operations(refuse)
+    refresh = _download(1)
+    refresh.background = True
+    queue.enqueue(refresh)
+    assert not plugin.take_operations_focus()
+    panel._select = False
+    assert _texts(monkeypatch, panel) == ["1.1.1 D1"]
+
+
+@pytest.mark.usefixtures("context")
+def test_an_operation_that_runs_shows_in_the_active_tab(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    running: Future[Any] = Future()
+    plugin, queue, panel = _queued_operations(lambda _item: running)
+    _frames(panel, 3)
+    queue.enqueue(_download(1))
+    assert plugin.take_operations_focus()
+    monkeypatch.setattr(panel, "_render_history", lambda: pytest.fail("History"))
+    _frames(panel, 1)
+    _frames(panel, 3)
+    monkeypatch.undo()
+    # One that failed while it ran is marked in the History tab, with its details closed.
+    running.set_exception(RuntimeError("no answer"))
+    shown = _texts(monkeypatch, panel)
+    assert "1.1.1 D1" in shown and "no answer" not in shown
 
 
 @pytest.mark.usefixtures("context")

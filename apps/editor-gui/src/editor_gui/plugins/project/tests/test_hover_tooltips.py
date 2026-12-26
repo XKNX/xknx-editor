@@ -279,7 +279,7 @@ def test_product_lookup_includes_devices_without_a_line(tmp_path: Path) -> None:
             hardware_name="Hardware",
         )
         project._bump()
-        assert all(d.id != node_id for d in project.get_space_devices())
+        assert node_id in {d.id for d in project.get_space_devices()}
         assert project.device_product(node_id) == ("Maker", "Product", "Hardware")
         assert project.device_product(node_id + 1) == ("", "", "")
         assert project.device_app_version(node_id + 1) == ""

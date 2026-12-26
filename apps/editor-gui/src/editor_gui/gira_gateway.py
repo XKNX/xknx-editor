@@ -1244,11 +1244,12 @@ def export_xml(project: ProjectService, device: Device) -> bytes:
                 co.dpt.minor if co.dpt.major and co.dpt.has_subtype else None,
             )
         )
+    profile = device_profile(device)
     return gira_xml.serialize(
         gira_xml.GatewayXml(
-            device_profile(device).application_number,
-            device_profile(device).version,
-            8,
+            profile.application_number,
+            profile.version,
+            profile.manufacturer,
             gira_xml.parameter_sections(device.app, values),
             tuple(objects),
         )

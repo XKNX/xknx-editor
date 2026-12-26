@@ -1,6 +1,8 @@
 """A background store export keeps plugin data and links from one database state."""
 
+import shutil
 import threading
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -11,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from editor_gui import export_snapshot, main, running_tasks
 from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.plugins.backups.store import BackupError
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
 from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.project_store import StoreFormat
@@ -89,7 +92,7 @@ def test_store_export_uses_snapshot_during_live_edit(
 
     app = SimpleNamespace(
         _project_service=SimpleNamespace(
-            working_path=source,
+            copy_to=partial(shutil.copyfile, source),
             download_generation=1,
             program_refs=lambda: {},
             capture_model_snapshot=NoDevices,
@@ -112,13 +115,12 @@ def test_store_export_uses_snapshot_during_live_edit(
         lambda *_: SimpleNamespace(extra_files=PackedMembers()),
     )
     snapshot_paths = []
-    snapshot = export_snapshot.snapshot_project
 
-    def capture_snapshot(source, target):
+    def copy_to(target):
         snapshot_paths.append(target)
-        snapshot(source, target)
+        shutil.copyfile(source, target)
 
-    monkeypatch.setattr(export_snapshot, "snapshot_project", capture_snapshot)
+    app._project_service.copy_to = copy_to
     ready, edited = threading.Event(), threading.Event()
     write = main.write_project_store
 
@@ -297,13 +299,13 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
     )
     output = []
     snapshots = []
-    snapshot = export_snapshot.snapshot_project
+    copy = project.copy_to
 
-    def capture_snapshot(source, target):
+    def copy_to(target):
         snapshots.append(target)
-        snapshot(source, target)
+        copy(target)
 
-    monkeypatch.setattr(export_snapshot, "snapshot_project", capture_snapshot)
+    monkeypatch.setattr(project, "copy_to", copy_to)
 
     def check_row(row, trees):
         assert did_edit
@@ -429,14 +431,14 @@ def test_snapshot_preparation_failure_cleans_partial_copy(tmp_path, monkeypatch)
     app, _ = _native_app(tmp_path, monkeypatch)
     paths = []
 
-    def fail(source, target):
+    def fail(target):
         target.write_bytes(b"partial")
         paths.append(target)
         raise OSError("Snapshot failed")
 
-    monkeypatch.setattr(export_snapshot, "snapshot_project", fail)
+    monkeypatch.setattr(app._project_service, "copy_to", fail)
     try:
-        with pytest.raises(OSError, match="Snapshot failed"):
+        with pytest.raises(BackupError, match="Snapshot failed"):
             export_snapshot.capture_export(
                 app._project_service,
                 app._catalog_service,
@@ -489,7 +491,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         session.commit()
     app = SimpleNamespace(
         _project_service=SimpleNamespace(
-            working_path=source,
+            copy_to=partial(shutil.copyfile, source),
             download_generation=1,
             program_refs=lambda: set(),
             capture_model_snapshot=NoDevices,

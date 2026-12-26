@@ -8,6 +8,11 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
+from editor_gui.plugins.project.tests._replaced_file import (
+    HOW,
+    not_on_windows,
+    take_file,
+)
 from xknxeditor.proj.core.ga_export import read_group_address_file
 
 from .test_server import _build, _data
@@ -68,6 +73,32 @@ async def test_no_warning_when_nothing_is_lost(
     dest = tmp_path / f"ga.{file_format}"
     assert result == {"status": "exported", "dest": str(dest), "count": 1}
     assert [a.name for a in read_group_address_file(dest).addresses] == [name]
+
+
+@not_on_windows
+@pytest.mark.parametrize("how", HOW)
+@pytest.mark.parametrize("file_format", ["xml", "csv"])
+async def test_the_open_project_is_exported_without_its_file(
+    tmp_path: Path, file_format: str, how: str
+) -> None:
+    server, project = _build(tmp_path)
+    path = tmp_path / "p.xknx"
+    project.new(path)
+    project.create_group_address("1/0/1", "Open")
+    take_file(path, how)
+    dest = tmp_path / f"ga.{file_format}"
+    try:
+        async with Client(server) as client:
+            result = await _data(
+                client,
+                "project_export_group_addresses",
+                dest=str(dest),
+                file_format=file_format,
+            )
+    finally:
+        project.close()
+    assert result["count"] == 1
+    assert [a.name for a in read_group_address_file(dest).addresses] == ["Open"]
 
 
 async def test_a_project_without_group_addresses_is_refused(tmp_path: Path) -> None:

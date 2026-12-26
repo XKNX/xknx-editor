@@ -19,11 +19,13 @@ from collections import Counter
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
+from typing import Literal
 
 # KNX FunctionType codes (verified against knx_master.xml, matching the GUI type picker).
 FT_SWITCH = "FT-1"
 FT_DIM = "FT-6"
 FT_BLIND = "FT-7"
+FT_SOCKET = "FT-10"
 
 # The datapoint types of the commands an actuator channel receives.
 _SWITCH = frozenset({(1, 1)})
@@ -266,7 +268,7 @@ def _channel(
     return None
 
 
-def _first_command(objects: Iterable[LinkedObject]) -> LinkedObject | None:
+def first_command(objects: Iterable[LinkedObject]) -> LinkedObject | None:
     """The object of a channel that comes first of those for commands."""
     return next(
         (
@@ -317,9 +319,85 @@ def actuator_roles(
     return roles
 
 
+def main_roles(objects: Sequence[LinkedObject]) -> dict[int, str]:
+    """The roles of ``objects`` (by their place), all of one channel, by :func:`actuator_roles`
+    with the first one of each kind: the next ones are for something else."""
+    ordered = sorted(range(len(objects)), key=lambda i: objects[i].order)
+    first: set[int] = set()
+    for types in (_SWITCH, _DIM, _VALUE, _MOVE, _STEP, _BLIND_CONTROL):
+        first.update(
+            [
+                i
+                for i in ordered
+                if objects[i].only_receives and objects[i].has_type(types)
+            ][:1]
+        )
+    for types in (_SWITCH_STATE, _VALUE):
+        first.update(
+            [
+                i
+                for i in ordered
+                if objects[i].sends
+                and not objects[i].write
+                and objects[i].has_type(types)
+            ][:1]
+        )
+    return actuator_roles(objects, first)
+
+
+def of_push_button(channel: Collection[LinkedObject]) -> bool:
+    """Whether the channel is that of a push button for sure: what comes first sends, and it sends
+    dimming commands, which tell no state, and receives nothing of the kind."""
+    first = first_command(channel)
+    return (
+        first is not None
+        and first.sends
+        and any(o.sends and not o.write and o.has_type(_DIM) for o in channel)
+        and not is_commanded(channel)
+    )
+
+
+def is_commanded(channel: Collection[LinkedObject]) -> bool:
+    """Whether the channel receives a command that no state looks like, such as dimming."""
+    return any(o.only_receives and o.has_type(_ACTUATOR) for o in channel)
+
+
+def of_blind(channel: Collection[LinkedObject]) -> bool:
+    """Whether the channel has anything that only a blind has, in either direction."""
+    return any(o.has_type(_MOVE | _STEP | _BLIND_CONTROL) for o in channel)
+
+
+def of_blind_push_button(channel: Collection[LinkedObject]) -> bool:
+    """Whether the channel is that of a push button for a blind for sure: it sends the stop, which
+    tells no state, and receives no command."""
+    return any(o.sends and o.has_type(_STEP) for o in channel) and not is_commanded(
+        channel
+    )
+
+
+def is_move(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of up/down."""
+    return obj.has_type(_MOVE)
+
+
+def is_step(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of what stops a blind or turns its slats."""
+    return obj.has_type(_STEP)
+
+
 def is_switch(obj: LinkedObject) -> bool:
     """Whether its datapoint type is that of a switching command (a state may have it too)."""
     return obj.has_type(_SWITCH)
+
+
+def is_dimming(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of dimming step by step."""
+    return obj.has_type(_DIM)
+
+
+def is_value(obj: LinkedObject) -> bool:
+    """Whether its datapoint type is that of a percentage, as a brightness has."""
+    return obj.has_type(_VALUE)
 
 
 def is_switch_state(obj: LinkedObject) -> bool:
@@ -335,7 +413,17 @@ def sends_switch(obj: LinkedObject, others: Collection[LinkedObject]) -> bool:
 
     One that listens as well may also be what shows the state (an LED, or what tells the push
     button what to send next). It is clear when it comes first and another one shows the state."""
-    if not (obj.sends and is_switch(obj) and (obj.write or obj.read is False)):
+    return is_switch(obj) and _sends_command(obj, others)
+
+
+def sends_value(obj: LinkedObject, others: Collection[LinkedObject]) -> bool:
+    """:func:`sends_switch` for a percentage: whether it sets the brightness."""
+    return is_value(obj) and _sends_command(obj, others)
+
+
+def _sends_command(obj: LinkedObject, others: Collection[LinkedObject]) -> bool:
+    """See :func:`sends_switch`."""
+    if not (obj.sends and (obj.write or obj.read is False)):
         return False
     # What receives a command, or may: old actuators have objects without an exact type.
     listening = [
@@ -350,21 +438,53 @@ def sends_switch(obj: LinkedObject, others: Collection[LinkedObject]) -> bool:
         return False
     if obj.write:
         shown = any(o.has_type(_COMMANDS) for o in listening)
-        return shown and _first_command(others) is obj
+        return shown and first_command(others) is obj
     return True
 
 
 def shows_state(obj: LinkedObject, channel: Collection[LinkedObject]) -> bool:
     """Whether it shows the state of what its ``channel``, that of a push button, switches. Not
     clear when more than one could: the other one may be a lock."""
-    first = _first_command(channel)
+    first = first_command(channel)
     return (
         obj.channel_id is not None
         and first is not None
         and sends_switch(first, channel)
-        and [o for o in channel if o.only_receives and o.has_type(_SWITCH_STATE)]
-        == [obj]
+        and _only_one(obj, channel, _SWITCH_STATE)
     )
+
+
+def shows_value(obj: LinkedObject, channel: Collection[LinkedObject]) -> bool:
+    """:func:`shows_state` for a percentage: whether it shows the brightness."""
+    first = first_command(channel)
+    return (
+        obj.channel_id is not None
+        and first is not None
+        and (sends_switch(first, channel) or sends_value(first, channel))
+        and _only_one(obj, channel, _VALUE)
+    )
+
+
+def _only_one(
+    obj: LinkedObject,
+    channel: Collection[LinkedObject],
+    types: frozenset[tuple[int, int]],
+) -> bool:
+    """Whether it is the only one of the channel that shows something of ``types``."""
+    return [o for o in channel if o.only_receives and o.has_type(types)] == [obj]
+
+
+def push_button_use(
+    obj: LinkedObject, channel: Collection[LinkedObject]
+) -> Literal["command", "state"] | None:
+    """What a switching object or percentage is for on the channel of a push button that is known
+    to be one (:func:`of_push_button`), so that the read flag does not matter: the only one that
+    sends is for the command, the only one that listens for the state."""
+    types = _VALUE if is_value(obj) else _SWITCH_STATE
+    if obj.sends:
+        same = [o for o in channel if o.sends and o.has_type(types)]
+        return "command" if same == [obj] else None
+    return "state" if _only_one(obj, channel, types) else None
 
 
 def may_be_load(obj: LinkedObject) -> bool:

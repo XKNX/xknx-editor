@@ -38,11 +38,13 @@ from editor_gui.plugins.monitor.formatting import (
     sample_text,
 )
 from editor_gui.plugins.monitor.frames import individual_address_text
+from editor_gui.plugins.monitor.messages import S as M
 from editor_gui.plugins.monitor.pdf import table_pdf
 from editor_gui.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.xmlio import export_xml, import_xml
+from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
@@ -512,7 +514,10 @@ class TelegramView:
         if self._icon_button(ICON_PRINT, S.TOOL_PRINT, S.TOOL_PRINT_HINT, has_records):
             self._open_scope("print")
         if self._icon_button(
-            ICON_COPY, S.TOOL_COPY, S.TOOL_COPY_HINT, bool(self._view)
+            ICON_COPY,
+            S.TOOL_COPY,
+            S.TOOL_COPY_HINT.format(shortcut=SHORTCUT.COPY),
+            bool(self._view),
         ):
             self._copy()
         if self.kind is MonitorKind.GROUP:
@@ -579,7 +584,7 @@ class TelegramView:
         """The state of a running recording; False while its connection is lost: it goes on once
         that is back, but no telegram arrives until then."""
         if self._connection.interrupted:
-            self._toolbar_text(S.INFO_LOST, status_color("error"))
+            self._toolbar_text(M.INFO_LOST, status_color("error"))
             return False
         self._toolbar_text(S.STATUS_RECORDING, status_color("success"))
         return True
@@ -622,7 +627,7 @@ class TelegramView:
         if error == "no_address":
             return S.BUSMON_NO_ADDRESS
         if error == "local_device":
-            from editor_gui.plugins.connection.strings import S as connection_strings
+            from editor_gui.plugins.connection.messages import S as connection_strings
 
             local = self._connection.local_device
             return connection_strings.LOCAL_DEVICE_NO_BUS_MONITOR.format(

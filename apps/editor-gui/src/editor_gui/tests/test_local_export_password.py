@@ -1,8 +1,10 @@
 """The staged archive and local signer use the same project password."""
 
+import shutil
 import sqlite3
 import threading
 from contextlib import closing
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -24,7 +26,7 @@ def test_local_export_forwards_password(
     with closing(sqlite3.connect(tmp_path / "project.xknx")) as connection:
         connection.execute("CREATE TABLE source (value TEXT)")
     service = SimpleNamespace(
-        working_path=tmp_path / "project.xknx",
+        copy_to=partial(shutil.copyfile, tmp_path / "project.xknx"),
         download_generation=1,
         project_password=password,
         program_refs=lambda: {},
@@ -94,7 +96,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
         connection.execute("CREATE TABLE source (value TEXT)")
     app = SimpleNamespace(
         _project_service=SimpleNamespace(
-            working_path=tmp_path / "project.xknx",
+            copy_to=partial(shutil.copyfile, tmp_path / "project.xknx"),
             download_generation=1,
             project_password=None,
             program_refs=lambda: {},

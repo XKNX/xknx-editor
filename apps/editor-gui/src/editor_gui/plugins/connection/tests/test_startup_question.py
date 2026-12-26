@@ -13,7 +13,6 @@ import pytest
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import host
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import controller
 from editor_gui.plugins.connection import plugin as plugin_module
@@ -42,10 +41,17 @@ def start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Start:
     ``scans``, with whether bus writes were blocked when it began."""
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
 
-    def _start(*, no_connect: bool = False, no_bus_writes: bool = False) -> Any:
+    def _start(
+        *,
+        home_assistant: bool = False,
+        no_connect: bool = False,
+        no_bus_writes: bool = False,
+    ) -> Any:
         api = MagicMock()
         api.connection.busmonitor_active = False
-        plugin = cast(Any, ConnectionPlugin(editor_session(api)))
+        plugin = cast(
+            Any, ConnectionPlugin(editor_session(api, home_assistant=home_assistant))
+        )
         plugin.session._state = ConnectionState.DISCONNECTED
         plugin.scans = []
         plugin.session.scan = lambda auto_connect=False: plugin.scans.append(
@@ -294,10 +300,9 @@ def test_no_connect_asks_nothing_and_leaves_the_question_to_the_next_start(
 
 
 def test_inside_home_assistant_it_connects_without_asking(
-    start: Start, clicks: Clicks, monkeypatch: pytest.MonkeyPatch
+    start: Start, clicks: Clicks
 ) -> None:
-    monkeypatch.setattr(host, "_current", host.HostOptions(home_assistant=True))
-    plugin = start()
+    plugin = start(home_assistant=True)
     assert plugin.scans == [(True, False)]
     assert not plugin.session.startup_question_open
     assert not _frames(plugin)

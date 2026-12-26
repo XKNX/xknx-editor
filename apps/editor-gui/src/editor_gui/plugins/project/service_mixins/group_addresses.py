@@ -133,6 +133,21 @@ class GroupAddressesMixin(Declared):
         address or when another group address already uses it; raises
         ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
         the Security of the group it would be in, or has no room for it in its security tables."""
+        renumbered = self._renumber_group_address(
+            ga_id, address, self._native_group_edit
+        )
+        if renumbered:
+            self._bump(structural=True)
+        return renumbered
+
+    def _renumber_group_address(
+        self,
+        ga_id: int,
+        address: str,
+        around: Callable[[], contextlib.AbstractContextManager[None]],
+    ) -> bool:
+        """Renumber a group address (see :meth:`set_group_address_address`) without refreshing
+        the views, the edit made inside ``around()``."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -161,7 +176,7 @@ class GroupAddressesMixin(Declared):
         if (reason := self._group_place_full(step)) is not None:
             raise GroupAddressSecurityError(reason)
         try:
-            with self._native_group_edit():
+            with around():
                 step()
         except GroupAddressSecurityError as exc:
             raise GroupAddressSecurityError(
@@ -169,7 +184,6 @@ class GroupAddressesMixin(Declared):
             ) from exc
         except ValueError:
             return False
-        self._bump(structural=True)
         return True
 
     def move_group_address(self, ga_id: int, range_id: int) -> str | None:

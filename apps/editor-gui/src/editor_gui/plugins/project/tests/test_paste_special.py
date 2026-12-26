@@ -266,7 +266,7 @@ def test_group_addresses_take_copies_also_in_their_own_group(
     main_1, main_2 = project.get_group_range_tree()
     middle_1 = main_1.children[0]
     for node in (main_1, middle_1, main_2):
-        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}##gr{node.id}")
+        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}###gr{node.id}")
     _frames(panel, 2)
     for row, dragged, target in (
         (
@@ -418,7 +418,7 @@ def test_paste_on_a_group_address_goes_into_its_group(
     clicks = Clicks(monkeypatch, group_addresses)
     (main,) = project.get_group_range_tree()
     for node in (main, *main.children):
-        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}##gr{node.id}")
+        clicks.open.add(f"{node.address}  {node.name or f'[{node.id}]'}###gr{node.id}")
     _frames(panel, 2)
     clicks.context = f"##ga_ctx_{light}"
     clicks.items.add(S.CONTEXT_COPY)

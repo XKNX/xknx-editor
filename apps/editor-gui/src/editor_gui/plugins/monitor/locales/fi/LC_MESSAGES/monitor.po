@@ -69,6 +69,9 @@ msgstr "esim. 1/2/3"
 msgid "Enter a group address of the project to send to it."
 msgstr "Anna projektin ryhmäosoite, johon lähetetään."
 
+msgid "Not a valid group address"
+msgstr "Virheellinen ryhmäosoite"
+
 msgid "Start"
 msgstr "Käynnistä"
 

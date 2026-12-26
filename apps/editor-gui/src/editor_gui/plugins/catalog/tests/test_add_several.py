@@ -13,6 +13,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.languages import LANGUAGES
+from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import panel as panel_module
 from editor_gui.plugins.project.medium_text import medium_error_text
@@ -43,11 +44,11 @@ NUMBER = "##catalog_add_count"
 
 
 def _added(number: int, name: str = "White") -> str:
-    return S.CATALOG_ADDED(number).format(count=number, name=name)
+    return M.CATALOG_ADDED(number).format(count=number, name=name)
 
 
 def _some(added: int, wanted: int, reason: str, name: str = "White") -> str:
-    text = S.CATALOG_ADDED_SOME(wanted).format(added=added, count=wanted, name=name)
+    text = M.CATALOG_ADDED_SOME(wanted).format(added=added, count=wanted, name=name)
     return f"{text}\n{reason}"
 
 
@@ -93,7 +94,7 @@ def test_the_field_is_1_again_after_adding(window: CatalogWindow) -> None:
     assert window.numbers[NUMBER] == 1
     window.click(ADD)
     assert len(window.devices()) == 4
-    assert window.notices == [_added(3), S.CATALOG_ADD_OK.format(name="White")]
+    assert window.notices == [_added(3), M.CATALOG_ADD_OK.format(name="White")]
 
 
 @pytest.mark.parametrize(("typed", "kept"), [(0, 1), (100, 100), (101, 100)])
@@ -158,7 +159,7 @@ def test_a_line_that_gets_full(
     window.click(ADD)
     # None is added without an address.
     assert _addresses(window) == ["1.1.1", "1.1.2"][:room]
-    assert window.told == [_some(room, 5, S.CATALOG_ADD_LINE_FULL)]
+    assert window.told == [_some(room, 5, M.CATALOG_ADD_LINE_FULL)]
     assert window.notices == []
     assert len(window.project.history()) == steps + (1 if room else 0)
 
@@ -206,7 +207,7 @@ def test_an_error_midway_adds_nothing(
     window.click(WHITE_ROW)
     window.enter_number(NUMBER, 5)
     window.click(ADD)
-    assert window.told == [S.CATALOG_ADD_NO_APP]
+    assert window.told == [M.CATALOG_ADD_NO_APP]
     assert (window.devices(), len(project.history())) == ([], steps)
 
 
@@ -279,9 +280,9 @@ def test_the_project_password_is_asked_for_once(answer: int, secure: bool) -> No
     # No dialog for each certificate; the message says when they are asked for.
     assert adding.certificates == []
     text = _added(6, "Dimmer")
-    later = f"{text}\n{S.CATALOG_ADD_CERTIFICATES_LATER}"
+    later = f"{text}\n{M.CATALOG_ADD_CERTIFICATES_LATER}"
     assert adding.notices == [later if secure else text]
-    assert adding.progress == [S.ADDING_DEVICES(6).format(count=6)] * 2
+    assert adding.progress == [M.ADDING_DEVICES(6).format(count=6)] * 2
 
 
 def test_no_password_is_asked_for_when_there_is_one() -> None:

@@ -23,6 +23,7 @@ from editor_gui.ports import PortInUseError, bind_port
 if TYPE_CHECKING:
     import uvicorn
 
+    from editor_gui.browser_files import BrowserFiles
     from editor_gui.plugins.backups.service import BackupService
     from editor_gui.plugins.base import PluginAPI
     from editor_gui.plugins.connection.controller import ConnectionController
@@ -152,11 +153,13 @@ class McpServerPlugin:
         recover: RecoverService | None = None,
         home_assistant: HomeAssistantService | None = None,
         tool_discovery: Callable[[], str] | None = None,
+        browser_files: Callable[[], BrowserFiles | None] = lambda: None,
     ) -> None:
         """``tool_discovery`` selects "all", "search" or "catalog" (the setting Tool Discovery)."""
         self._log = Logger(api.log, "mcp")
         self._context_args: dict[str, Any] = {
             "api": api,
+            "browser_files": browser_files,
             "run_on_ui": run_on_ui,
             "live_connection": live_connection,
             "monitor": monitor,

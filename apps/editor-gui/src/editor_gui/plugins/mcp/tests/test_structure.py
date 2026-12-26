@@ -1385,3 +1385,47 @@ async def test_a_device_without_product_data_is_not_copied(tmp_path: Path) -> No
                 client, "project_copy_device", "product data of this device", **device
             )
         assert len(project.unloaded_devices) == 1
+
+
+@_needs_fixture
+async def test_a_paste_names_missing_copies_and_those_without_an_address(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        building = project.create_space(None, "Building", "House")
+        room = project.create_space(building, "Room", "Kitchen")
+        paste = {"kind": "device", "ids": [node_id], "target_kind": "space"}
+        source = project.find_device_by_node_id(node_id)
+        assert source is not None
+        label = f"{source.individual_address} {source.display_name}"
+
+        what = (
+            'Line and individual address: the building part has no "Current Line",'
+            ' set it in the "Device" tab'
+        )
+        pasted = await _data(client, "project_paste_special", target_id=room, **paste)
+        assert len(pasted["created"]) == 1
+        assert pasted["not_copied"] == [{"device": label, "what": what}]
+        pasted = await _data(
+            client, "project_paste_special", target_id=room, copies=3, **paste
+        )
+        assert len(pasted["created"]) == 3
+        assert pasted["not_copied"] == [{"device": label, "what": what, "copies": 3}]
+
+        assert project._pid is not None
+        program = {
+            "hardware2program_ref_id": "M-0001_H-1_HP-1",
+            "application_program_ref_id": None,
+        }
+        project._svc.set_fields(project._pid, [["device", node_id, program]])
+        project.refresh_catalog_resolution(rebuild=True)
+        steps = len(project.history())
+        pasted = await _data(client, "project_paste_special", target_id=room, **paste)
+        assert (pasted["created"], pasted["label"]) == ([], "")
+        assert [entry["what"] for entry in pasted["not_copied"]] == [
+            "Device without product data"
+        ]
+        assert len(project.history()) == steps

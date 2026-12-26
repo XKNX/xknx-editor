@@ -22,6 +22,9 @@ msgstr "Marque direcciones de grupo a la izquierda para representar sus valores 
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Aún no se han registrado valores numéricos para las direcciones seleccionadas."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Las direcciones seleccionadas no tienen valores en esta ventana de tiempo."
+
 msgid "Window"
 msgstr "Ventana"
 

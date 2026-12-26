@@ -19,6 +19,7 @@ from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.service_mixins import project_file
 from editor_gui.plugins.project.tests._damage import damaged_page
 from editor_gui.plugins.project.tests._missing_drive import CODES, drive_gone
+from editor_gui.plugins.project.tests._replaced_file import HOW, take_file
 from editor_gui.plugins.project.tests._tree_user import build_project
 from editor_gui.strings import set_locale
 from xknxeditor.proj import (
@@ -27,6 +28,7 @@ from xknxeditor.proj import (
     ProjectWriteError,
     WriteProblem,
 )
+from xknxeditor.proj.core.ga_export import read_group_address_file
 
 _not_on_windows = pytest.mark.skipif(
     os.name == "nt", reason="Windows does not rename or delete an open project file"
@@ -202,23 +204,48 @@ def test_product_data_that_cannot_be_stored_does_not_keep_the_project_open(
     ]
 
 
+def _exported(project: ProjectService, dest: Path) -> list[str]:
+    """The names in the group address export ``dest``, XML or CSV, of the project."""
+    if dest.suffix == ".xml":
+        assert project.export_ga_export(dest) == 1
+    else:
+        written = project.export_ga_csv(dest, layout="3/1", separator=";", header=False)
+        assert written.addresses == 1
+    return [ga.name for ga in read_group_address_file(dest).addresses]
+
+
 @_not_on_windows
-@pytest.mark.parametrize("export", ["xml", "csv"])
-def test_save_as_under_its_name_after_a_failed_export(
-    project: ProjectService, path: Path, tmp_path: Path, export: str
+@pytest.mark.parametrize("how", HOW)
+@pytest.mark.parametrize("name", ["ga.xml", "ga.csv"])
+def test_group_address_export_without_the_project_file(
+    project: ProjectService, path: Path, tmp_path: Path, name: str, how: str
 ) -> None:
-    path.unlink()
-    with pytest.raises(FileNotFoundError):
-        if export == "xml":
-            project.export_ga_export(tmp_path / "ga.xml")
-        else:
-            project.export_ga_csv(
-                tmp_path / "ga.csv", layout="3/1", separator=";", header=False
-            )
+    take_file(path, how)
+    assert _exported(project, tmp_path / name) == ["first"]
+    assert path.exists() is (how == "replaced")
+    # The project stays as it was.
     assert project.save_as(path) == path
-    project.close()
-    project.open(path)
+    assert project.undo()
+    assert project.redo()
     assert _addresses(project) == ["1/1/1"]
+
+
+@pytest.mark.parametrize("name", ["ga.xml", "ga.csv"])
+def test_group_address_export_of_a_locked_file(
+    project: ProjectService, path: Path, tmp_path: Path, name: str
+) -> None:
+    connection = project._svc.connection(project.pid or "")  # pyright: ignore[reportPrivateUsage]
+    connection.exec_driver_sql("PRAGMA busy_timeout = 50")
+    other = sqlite3.connect(path)
+    try:
+        other.execute("BEGIN EXCLUSIVE")
+        with pytest.raises(ProjectWriteError) as caught:
+            _exported(project, tmp_path / name)
+        assert caught.value.problem is WriteProblem.IN_USE
+        assert not (tmp_path / name).exists()
+    finally:
+        other.close()
+    assert _exported(project, tmp_path / name) == ["first"]
 
 
 @_not_on_windows

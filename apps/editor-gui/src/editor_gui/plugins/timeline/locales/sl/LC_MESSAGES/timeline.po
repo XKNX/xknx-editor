@@ -22,6 +22,9 @@ msgstr "Na levi označite skupinske naslove, da prikažete potek njihovih vredno
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Za izbrane naslove še ni zajetih številskih vrednosti."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Izbrani naslovi v tem časovnem oknu nimajo vrednosti."
+
 msgid "Window"
 msgstr "Okno"
 

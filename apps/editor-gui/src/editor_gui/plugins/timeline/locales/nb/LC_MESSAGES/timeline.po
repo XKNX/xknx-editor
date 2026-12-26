@@ -22,6 +22,9 @@ msgstr "Kryss av gruppeadresser til venstre for å vise verdiene deres over tid.
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Ingen numeriske verdier registrert ennå for de valgte adressene."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "De valgte adressene har ingen verdier i dette tidsvinduet."
+
 msgid "Window"
 msgstr "Tidsvindu"
 

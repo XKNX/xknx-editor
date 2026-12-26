@@ -1,6 +1,7 @@
 """Three-byte gateway commands and brightness-only storage."""
 
 import asyncio
+from dataclasses import replace
 
 import pytest
 
@@ -19,7 +20,7 @@ from xknxeditor.dali.gira_gateway_model import (
 from xknxeditor.dali.profiles import GIRA_R3, GIRA_TW, gira_gateway_profile
 
 
-def test_profiles_qualify_each_application_without_enabling_oems() -> None:
+def test_profiles_qualify_each_application_and_manufacturer() -> None:
     assert gira_gateway_profile("M-0008_A-C00D-12-1234-O000A") == GIRA_R3
     assert GIRA_R3.app_info == bytes.fromhex("0008c00d12")
     assert GIRA_TW.app_info == bytes.fromhex("0008c02012")
@@ -28,16 +29,46 @@ def test_profiles_qualify_each_application_without_enabling_oems() -> None:
         ("M-0008_A-C020-11-E5A9-O000A", "0008c02011"),
         ("M-0008_A-C00D-1A-2F84-O000A", "0008c00d1a"),
         ("M-0008_A-C00C-14-E537-O000A", "0008c00c14"),
+        ("M-0009_A-C020-11-FB62-O000A", "0009c02011"),
+        ("M-0009_A-C020-12-BAFD-O000A", "0009c02012"),
+        ("M-0009_A-C020-13-D343-O000A", "0009c02013"),
     ):
         profile = gira_gateway_profile(app)
         assert profile is not None and profile.app_info == bytes.fromhex(info)
     for app in (
         "M-0006_A-C017-11-1234",
         "M-0009_A-C017-12-1234",
+        "M-0009_A-C020-14-1234",
+        "M-0009_A-C00D-12-1234",
+        "M-0009_A-C00C-13-1234",
+        "M-0006_A-C020-12-1234",
         "M-0008_A-C00D-21-1234",
         "M-0008_A-C00C-15-1234",
     ):
         assert gira_gateway_profile(app) is None
+
+
+def test_hager_differs_from_gira_only_in_the_manufacturer() -> None:
+    hager = gira_gateway_profile("M-0009_A-C020-12-BAFD-O000A")
+    assert hager is not None and hager.manufacturer == 9
+    assert replace(hager, manufacturer=8) == GIRA_TW
+
+
+@pytest.mark.asyncio
+async def test_a_gateway_of_the_other_brand_is_refused_before_writes() -> None:
+    hager = gira_gateway_profile("M-0009_A-C020-12-BAFD-O000A")
+    assert hager is not None
+    for device, project, expected in (
+        (GIRA_TW, hager, r"C020-12 \(M-0009\)"),
+        (hager, GIRA_TW, r"C020-12 \(M-0008\)"),
+    ):
+        programmer = Programmer(profile=device)
+        with pytest.raises(DaliCommissioningError, match=expected):
+            await GiraGateway(programmer, profile=project).switch(1, True)
+        assert not programmer.writes
+    programmer = Programmer(profile=hager)
+    await GiraGateway(programmer, profile=hager, poll_interval=0).switch(1, True)
+    assert len(programmer.writes) == 1 and len(programmer.writes[0][2]) == 5
 
 
 @pytest.mark.asyncio

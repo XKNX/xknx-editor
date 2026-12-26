@@ -31,6 +31,7 @@ _UI_MODULES = {
     "editor_gui.late_views",
     "editor_gui.main",
     "editor_gui.settings_window",
+    "editor_gui.shortcuts",
     "editor_gui.theme",
     "editor_gui.window_title",
     # Plugin views and dialogs that live alongside their services.
@@ -39,7 +40,6 @@ _UI_MODULES = {
     "editor_gui.plugins.connection.configured_ui",
     "editor_gui.plugins.monitor.statistics_view",
     "editor_gui.plugins.monitor.table",
-    "editor_gui.plugins.project.strings",
 }
 
 
@@ -67,24 +67,38 @@ def _editor_sources() -> Iterator[tuple[Path, str]]:
             yield path, module
 
 
+def _is_launcher(module: str) -> bool:
+    return any(
+        module == root or module.startswith(root + ".")
+        for root in ("editor_gui.host", "editor_gui.web")
+    )
+
+
 def _is_ui(module: str) -> bool:
     parts = module.split(".")
     return (
         parts[0] == "imgui_bundle"
         or module in _UI_MODULES
         or parts[:2] in (["editor_gui", "app"], ["editor_gui", "widgets"])
-        or (parts[:2] == ["editor_gui", "plugins"] and parts[3:4] == ["ui"])
+        or (
+            parts[:2] == ["editor_gui", "plugins"]
+            and parts[3:4] in (["ui"], ["strings"])
+        )
     )
 
 
 class _Imports(ast.NodeVisitor):
-    """Collect runtime imports, including lazy imports and the else of TYPE_CHECKING."""
+    """Collect runtime imports, including lazy imports, and optionally type imports."""
 
-    def __init__(self, package: str) -> None:
+    def __init__(self, package: str, *, include_types: bool = False) -> None:
+        self.include_types = include_types
         self.package = package
         self.imports: list[tuple[int, str]] = []
 
     def visit_If(self, node: ast.If) -> None:
+        if self.include_types:
+            self.generic_visit(node)
+            return
         match node.test:
             case (
                 ast.Name(id="TYPE_CHECKING")
@@ -103,11 +117,28 @@ class _Imports(ast.NodeVisitor):
         module = resolve_name("." * node.level + (node.module or ""), self.package)
         self.imports.append((node.lineno, module))
         # Also catch "from editor_gui import widgets" and "from ...project import ui".
-        if not _is_ui(module):
+        if not _is_ui(module) and not _is_launcher(module):
             for alias in node.names:
                 target = f"{module}.{alias.name}"
-                if _is_ui(target):
+                if _is_ui(target) or _is_launcher(target):
                     self.imports.append((node.lineno, target))
+
+
+def test_translation_imports() -> None:
+    """Shared messages only need the standard library and the translator."""
+    for path in (_GUI / "i18n.py", _GUI / "strings" / "__init__.py"):
+        for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                assert not node.level
+                modules = [node.module or ""]
+            else:
+                continue
+            for module in modules:
+                assert module.partition(".")[0] in sys.stdlib_module_names or (
+                    path.parent.name == "strings" and module == "editor_gui.i18n"
+                ), f"{path}:{node.lineno}: unexpected translation dependency {module}"
 
 
 def test_core_imports() -> None:
@@ -178,6 +209,21 @@ wake_frame()
     )
 
 
+def test_mcp_does_not_import_browser_ui() -> None:
+    for path in (_GUI / "plugins/mcp").rglob("*.py"):
+        if "tests" in path.parts:
+            continue
+        visitor = _Imports(
+            ".".join(path.parent.relative_to(_SRC).parts), include_types=True
+        )
+        visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
+        for line, module in visitor.imports:
+            assert module.split(".")[:2] != ["editor_gui", "web"], (
+                f"{path.relative_to(_ROOT)}:{line}: {module}: "
+                "Pass browser services through McpContext."
+            )
+
+
 def test_editor_imports() -> None:
     errors: list[str] = []
     unused = _EXCEPTIONS.copy()
@@ -186,6 +232,22 @@ def test_editor_imports() -> None:
         visitor = _Imports(package)
         visitor.visit(ast.parse(path.read_bytes(), filename=str(path)))
         for line, module in visitor.imports:
+            if (
+                importer.startswith("editor_gui.runtime")
+                or importer
+                in (
+                    "editor_gui.plugins.connection.session",
+                    "editor_gui.plugins.mcp.settings",
+                )
+            ) and _is_launcher(module):
+                errors.append(
+                    f"{importer} must receive launcher settings and the host link at startup instead of importing {module}"
+                )
+            if importer == "editor_gui.feedback" and _is_launcher(module):
+                errors.append(
+                    f"{path.relative_to(_ROOT)}:{line}: {module}: "
+                    "The app supplies the report context at startup."
+                )
             if not _is_ui(module):
                 continue
             if (importer, module) in _EXCEPTIONS:
@@ -206,19 +268,24 @@ import sys
 from pathlib import Path
 
 sys.modules["imgui_bundle"] = None
-from editor_gui import host
-host.set_current(host.HostOptions(home_assistant=True))
 from editor_gui.plugins.monitor import persistence
 from editor_gui.settings import save_settings
-from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.runtime import RuntimeHooks, RuntimeOptions, build_runtime
 from editor_gui.runtime.projects import ProjectFiles
 from xknxeditor.prod import MasterData
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 master = MasterData(None)
 save_settings("monitor", {"persist": True})
-runtime = build_runtime(Path("catalog.xknxcatalog"), RuntimeHooks(), master=master)
+runtime = build_runtime(
+    Path("catalog.xknxcatalog"),
+    RuntimeHooks(),
+    options=RuntimeOptions(home_assistant=True, managed_mcp=("localhost", 41000)),
+    master=master,
+)
 try:
+    assert runtime.mcp_settings.host == "localhost"
+    assert runtime.mcp_settings.port == "41000"
     ctx = runtime.mcp._context()
     assert ctx.live_connection is runtime.connection_session.controller
     assert ctx.api is runtime.api and ctx.run_on_ui == runtime.executor.run

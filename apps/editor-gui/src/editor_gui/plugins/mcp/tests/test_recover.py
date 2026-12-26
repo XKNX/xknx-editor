@@ -13,12 +13,12 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.service import (
     RecoverEntry,
     RecoverService,
     Verification,
 )
-from editor_gui.plugins.recover.strings import S
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.preflight import (
     LoadablePart,

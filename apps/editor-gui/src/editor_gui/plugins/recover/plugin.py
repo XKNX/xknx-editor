@@ -6,8 +6,8 @@ The recover view is a dockable panel that opens next to the Topology view (the
 catalog, reads it back, and adds the recovered devices to a project."""
 
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.recover.messages import S
 from editor_gui.plugins.recover.service import RecoverService
-from editor_gui.plugins.recover.strings import S
 from editor_gui.plugins.recover.ui import RecoverPanel
 
 

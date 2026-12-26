@@ -56,7 +56,7 @@ from editor_gui.plugins.home_assistant.imports import (
     addresses_to_assign,
     spaces_to_add,
 )
-from editor_gui.plugins.home_assistant.strings import S
+from editor_gui.plugins.home_assistant.messages import S
 from editor_gui.plugins.project.project_model import BuiltProjectModel
 from editor_gui.plugins.project.service import SuggestedGroupAddresses
 from editor_gui.settings import load_settings, save_settings

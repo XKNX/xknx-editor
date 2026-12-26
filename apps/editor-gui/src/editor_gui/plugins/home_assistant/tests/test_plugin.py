@@ -111,6 +111,7 @@ def test_the_status_bar_tells_when_home_assistants_xknxproject_is_unsupported(
 ) -> None:
     from imgui_bundle import imgui
 
+    from editor_gui.plugins.home_assistant.messages import S as M
     from editor_gui.plugins.home_assistant.service import LinkState
     from editor_gui.plugins.home_assistant.strings import S
 
@@ -131,7 +132,7 @@ def test_the_status_bar_tells_when_home_assistants_xknxproject_is_unsupported(
     assert parts == [
         (
             S.STATUS_UNSUPPORTED,
-            {"tooltip": S.DETAIL_UNSUPPORTED.format(version="3.13.0")},
+            {"tooltip": M.DETAIL_UNSUPPORTED.format(version="3.13.0")},
         )
     ]
 

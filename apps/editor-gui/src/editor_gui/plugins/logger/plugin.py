@@ -1,6 +1,6 @@
 from editor_gui.plugins.base import PanelDefinition
+from editor_gui.plugins.logger.messages import S
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.logger.strings import S
 from editor_gui.plugins.logger.ui import LogPanel
 
 

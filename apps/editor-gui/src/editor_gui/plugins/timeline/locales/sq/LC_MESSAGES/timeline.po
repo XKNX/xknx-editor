@@ -22,6 +22,9 @@ msgstr "Shënoni adresat e grupeve majtas për të vizatuar vlerat e tyre në ko
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Ende nuk janë kapur vlera numerike për adresat e zgjedhura."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Adresat e zgjedhura nuk kanë vlera në këtë interval kohor."
+
 msgid "Window"
 msgstr "Intervali"
 

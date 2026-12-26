@@ -16,7 +16,7 @@ from editor_gui.dock_menus import render_section_menus
 from editor_gui.draw_guard import protect_drawing
 from editor_gui.local_time import iso_date_text
 from editor_gui.plugins.base import Logger
-from editor_gui.plugins.connection.strings import S as _connection_strings
+from editor_gui.plugins.connection.messages import S as _connection_strings
 from editor_gui.plugins.project.ui.program_queue import operation_status
 from editor_gui.settings import SettingsProblem, take_problems
 from editor_gui.strings import S
@@ -609,10 +609,10 @@ class FrameMixin(Declared):
 
     def _render_welcome(self) -> None:
         """A centered welcome card shown while no project is open: New / Open / Recent."""
-        if self._project_service.is_open or self._progress_running:
+        if self._project_service.is_open:
             self._welcome_dismissed = False  # show again next time there's no project
             return
-        if self._welcome_dismissed:
+        if self._welcome_dismissed or self._progress_running:
             return
         viewport = imgui.get_main_viewport()
         imgui.set_next_window_pos(

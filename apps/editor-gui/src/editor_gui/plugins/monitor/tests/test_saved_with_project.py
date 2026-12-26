@@ -17,6 +17,7 @@ from editor_gui import settings
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.monitor import persistence, table
+from editor_gui.plugins.monitor.messages import S as M
 from editor_gui.plugins.monitor.plugin import MonitorPlugin
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind
@@ -167,6 +168,6 @@ def test_the_user_is_told_about_a_damaged_file(
     assert editor.saved == 1
     [kept] = [path for path in file.parent.iterdir() if path != file]
     assert kept.read_bytes() == b"<CommunicationLog><Tel"
-    assert editor.told == [S.SAVED_UNREADABLE.format(path=kept)]
+    assert editor.told == [M.SAVED_UNREADABLE.format(path=kept)]
     editor.recording.autosave_tick()
     assert len(editor.told) == 1

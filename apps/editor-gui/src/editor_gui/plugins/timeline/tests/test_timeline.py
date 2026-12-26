@@ -1,25 +1,26 @@
-"""The Timeline reads the telegrams and prepares its list of group addresses again only when they
-changed, draws only the rows of the list that show, and its time window moves on by itself."""
+"""The Timeline reads each telegram once and prepares its list of group addresses again only when
+they changed, draws only the rows of the list that show, and its time window moves on by itself."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
-from datetime import datetime
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
-from xknx.cemi import CEMIFrame, CEMILData, CEMIMessageCode
 from xknx.dpt import DPTArray
-from xknx.telegram import GroupAddress, IndividualAddress, Telegram
+from xknx.telegram import GroupAddress
 from xknx.telegram.apci import GroupValueWrite
 
-from editor_gui.plugins.monitor.service import (
-    MonitorKind,
-    MonitorService,
-    TelegramRecord,
+from editor_gui.plugins.monitor.records import (
+    TICKS_PER_SECOND,
+    LogPart,
+    MonitorRecord,
+    RecordKind,
+    TelegramLog,
 )
+from editor_gui.plugins.monitor.tests.test_service import _raw
 from editor_gui.plugins.timeline import ui as timeline_ui
 from editor_gui.plugins.timeline.plugin import TimelinePlugin
 from editor_gui.plugins.timeline.ui import GaInfo, TimelinePanel
@@ -41,38 +42,37 @@ def context() -> Iterator[None]:
     imgui.destroy_context(ctx)
 
 
-def _telegram(raw: int, value: int, ago: float = 0.0) -> TelegramRecord:
-    return TelegramRecord(
-        timestamp=datetime.fromtimestamp(_NOW - ago),
-        source="1.1.1",
-        destination=str(GroupAddress(raw)),
-        service="Write",
-        payload=DPTArray((value,)),
-        destination_raw=raw,
+def _telegram(raw: int, value: int, ago: float = 0.0) -> MonitorRecord:
+    return MonitorRecord(
+        kind=RecordKind.TELEGRAM,
+        ticks=int((_NOW - ago) * TICKS_PER_SECOND),
+        raw=_raw(str(GroupAddress(raw)), GroupValueWrite(DPTArray((value,)))),
     )
 
 
 class _Source:
-    """The log and the group addresses a panel shows, and how often it read the telegrams."""
+    """The log and the group addresses a panel shows, and how many entries it read."""
 
-    def __init__(self, info: list[GaInfo]) -> None:
+    def __init__(self, info: list[GaInfo], *telegrams: MonitorRecord) -> None:
         self.info = info
-        self.telegrams: list[TelegramRecord] = []
+        self.log = TelegramLog()
+        self.log.replace(telegrams)
         self.reads = 0
         self.panel = TimelinePanel(
-            self._read, lambda: len(self.telegrams), lambda: self.info, lambda: True
+            self._read, lambda: True, lambda: self.info, lambda: True
         )
 
-    def _read(self) -> list[TelegramRecord]:
-        self.reads += 1
-        return list(self.telegrams)
+    def _read(self, last: MonitorRecord | None) -> LogPart:
+        part = self.log.read_on(last)
+        self.reads += len(part.records)
+        return part
 
     def values(self) -> dict[int, list[float]]:
         """One frame, and the values the chart then shows of each pinned group address."""
         _frame(self.panel)
         return {
-            raw: [value for _time, value in points]
-            for raw, points in self.panel._shown_series().items()
+            raw: [value for piece in pieces for _time, value in piece.points]
+            for raw, pieces in self.panel._chart().pieces.items()
         }
 
 
@@ -91,23 +91,21 @@ def _info(count: int, dpt: str = "DPST-5-10") -> list[GaInfo]:
 
 
 @pytest.mark.usefixtures("context")
-def test_the_telegrams_are_read_again_only_when_the_log_changed() -> None:
-    source = _Source(_info(5))
-    source.telegrams = [_telegram(1, 0), _telegram(2, 1), _telegram(1, 1)]
+def test_each_telegram_is_read_once() -> None:
+    source = _Source(_info(5), _telegram(1, 0), _telegram(2, 1), _telegram(1, 1))
     source.panel._pinned = {1}
     for _ in range(3):
         assert source.values() == {1: [0.0, 1.0]}
-    assert source.reads == 1
+    assert source.reads == 3
 
-    source.telegrams.append(_telegram(1, 0))
+    source.log.append(_telegram(1, 0))
     assert source.values() == {1: [0.0, 1.0, 0.0]}
-    assert source.reads == 2
+    assert source.reads == 4
 
 
 @pytest.mark.usefixtures("context")
 def test_pinning_another_address_and_another_datapoint_type_show_at_once() -> None:
-    source = _Source(_info(5))
-    source.telegrams = [_telegram(1, 0), _telegram(2, 1)]
+    source = _Source(_info(5), _telegram(1, 0), _telegram(2, 1))
     source.panel._pinned = {1}
     assert source.values() == {1: [0.0]}
     source.panel._pinned.add(2)
@@ -116,9 +114,9 @@ def test_pinning_another_address_and_another_datapoint_type_show_at_once() -> No
     assert source.values() == {2: [1.0]}
     # Another project, or an edit: the address has a type its telegrams do not fit, then none.
     source.info = _info(5, "DPST-9-1")
-    assert source.values() == {2: []}
+    assert source.values() == {}
     source.info = []
-    assert source.values() == {2: []}
+    assert source.values() == {}
     source.info = _info(5)
     assert source.values() == {2: [1.0]}
 
@@ -129,25 +127,118 @@ def test_the_time_window_moves_on_without_new_telegrams(
 ) -> None:
     now = [_NOW]
     monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: now[0]))
-    source = _Source(_info(5))
-    source.telegrams = [
+    source = _Source(
+        _info(5),
         _telegram(1, 1, ago=100),
         _telegram(1, 0, ago=50),
         _telegram(1, 1, ago=10),
-    ]
+    )
     source.panel._pinned = {1}
     source.panel._window_s = 60.0
-    assert source.values() == {1: [0.0, 1.0]}
+    # Each time with the value from before the window, which still holds when it begins.
+    assert source.values() == {1: [1.0, 0.0, 1.0]}
     now[0] += 20
-    assert source.values() == {1: [1.0]}
+    assert source.values() == {1: [0.0, 1.0]}
     now[0] += 60
-    assert source.values() == {1: []}
+    assert source.values() == {1: [1.0]}
     # The older points are not lost: a longer window shows them again.
     source.panel._window_s = 300.0
     assert source.values() == {1: [1.0, 0.0, 1.0]}
     source.panel._window_s = 0.0
     assert source.values() == {1: [1.0, 0.0, 1.0]}
-    assert source.reads == 1
+    assert source.reads == 3
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize(
+    ("telegrams", "window", "told"),
+    [
+        ([], 0.0, "TIMELINE_NO_DATA"),
+        ([_telegram(2, 1)], 60.0, "TIMELINE_NO_DATA"),
+        ([_telegram(1, 1, ago=90)], 60.0, "TIMELINE_NOT_IN_WINDOW"),
+        ([_telegram(1, 1, ago=90)], 0.0, None),
+    ],
+)
+def test_it_tells_no_values_at_all_from_none_in_the_window(
+    monkeypatch: pytest.MonkeyPatch,
+    telegrams: list[MonitorRecord],
+    window: float,
+    told: str | None,
+) -> None:
+    monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: _NOW))
+    texts: list[str] = []
+    real = imgui.text_disabled
+
+    def text_disabled(text: str) -> None:
+        texts.append(text)
+        real(text)
+
+    monkeypatch.setattr(timeline_ui.imgui, "text_disabled", text_disabled)
+    source = _Source(_info(5), *telegrams)
+    source.panel._is_recording = lambda: False
+    source.panel._pinned = {1}
+    source.panel._window_s = window
+    _frame(source.panel)
+    assert texts == [getattr(timeline_ui.S, told) if told else "[1 .. 1]"]
+
+
+class _DrawList:
+    """Notes what is drawn into the real draw list."""
+
+    def __init__(self, real: imgui.ImDrawList) -> None:
+        self._real = real
+        self.bars: list[tuple[float, float, float, float]] = []
+        self.texts: list[tuple[float, float, str]] = []
+
+    def add_rect_filled(self, a: imgui.ImVec2, b: imgui.ImVec2, color: int) -> None:
+        self.bars.append((a.x, a.y, b.x, b.y))
+        self._real.add_rect_filled(a, b, color)
+
+    def add_text(self, at: imgui.ImVec2, color: int, text: str) -> None:
+        self.texts.append((at.x, at.y, text))
+        self._real.add_text(at, color, text)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._real, name)
+
+
+def _drawn(monkeypatch: pytest.MonkeyPatch, source: _Source) -> _DrawList:
+    lists: list[_DrawList] = []
+    real = imgui.get_window_draw_list
+
+    def window_draw_list() -> _DrawList:
+        lists.append(_DrawList(real()))
+        return lists[-1]
+
+    monkeypatch.setattr(timeline_ui.imgui, "get_window_draw_list", window_draw_list)
+    _frame(source.panel)
+    return next(drawn for drawn in lists if drawn.bars)
+
+
+@pytest.mark.usefixtures("context")
+def test_a_value_is_drawn_level_until_the_next_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(timeline_ui, "time", SimpleNamespace(time=lambda: _NOW))
+    source = _Source(
+        _info(5),
+        _telegram(1, 0, ago=100),
+        _telegram(1, 50, ago=75),
+        _telegram(1, 20, ago=25),
+    )
+    source.panel._pinned = {1}
+    drawn = _drawn(monkeypatch, source)
+    thick = 2 * timeline_ui.px(0.9) + 0.01
+    # Every bar is level or upright, none a slope.
+    assert all(x1 - x0 <= thick or y1 - y0 <= thick for x0, y0, x1, y1 in drawn.bars)
+    levels = [bar for bar in drawn.bars if bar[2] - bar[0] > thick]
+    left, right = levels[0][0], levels[-1][2]
+    shares = [round((bar[2] - left) / (right - left), 2) for bar in levels]
+    assert shares == [0.25, 0.75, 1.0]
+    lowest, highest, middle = (bar[1] for bar in levels)
+    assert highest < middle < lowest
+    # The times stand below it.
+    assert drawn.texts and all(y > lowest for _x, y, _text in drawn.texts)
 
 
 @pytest.mark.usefixtures("context")
@@ -238,41 +329,12 @@ def test_the_group_addresses_are_prepared_once_until_the_project_changes() -> No
     project = SimpleNamespace(
         is_open=True, group_addresses=[address(1, "DPST-1-1"), address(2, None)]
     )
-    plugin = TimelinePlugin(cast(Any, SimpleNamespace(project=project)), list, int)
+    plugin = TimelinePlugin(
+        cast(Any, SimpleNamespace(project=project)), TelegramLog().read_on, bool
+    )
     info = plugin._ga_info()
     assert info == [(1, "0/0/1  Light 1", "DPST-1-1")]
     assert plugin._ga_info() is info
     project.group_addresses = [address(3, "DPST-9-1")]
     project.group_addresses[0].name = "Light\nhall"
     assert plugin._ga_info() == [(3, "0/0/3  Light hall", "DPST-9-1")]
-
-
-def test_the_log_state_differs_after_every_change_of_the_log() -> None:
-    service = MonitorService(connection=cast(Any, object()))
-
-    def receive(value: int) -> None:
-        telegram = Telegram(
-            destination_address=GroupAddress("1/2/3"),
-            payload=GroupValueWrite(DPTArray((value,))),
-        )
-        data = CEMILData.init_from_telegram(
-            telegram, src_addr=IndividualAddress("1.1.1")
-        )
-        frame = CEMIFrame(code=CEMIMessageCode.L_DATA_IND, data=data)
-        service.on_raw_cemi(frame.to_knx())
-
-    states = [service.group_log_state()]
-    assert service.group_log_state() == states[0]
-    for value in range(12):
-        receive(value)
-        states.append(service.group_log_state())
-    service.set_max_records(MonitorKind.GROUP, 10)
-    states.append(service.group_log_state())
-    # At its limit the log keeps its length while records come and go.
-    for value in range(5):
-        receive(value)
-        states.append(service.group_log_state())
-    service.clear_log(MonitorKind.GROUP)
-    states.append(service.group_log_state())
-    assert len(set(states)) == len(states)
-    assert service.telegrams() == []

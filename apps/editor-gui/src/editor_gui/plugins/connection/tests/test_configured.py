@@ -24,7 +24,7 @@ from editor_gui.plugins.connection.configured import (
     parse_parameter,
     unique_name,
 )
-from editor_gui.plugins.connection.strings import S
+from editor_gui.plugins.connection.messages import S
 
 # As a configured connection file of the reference holds them.
 _TCP = (

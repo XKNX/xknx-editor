@@ -69,6 +69,9 @@ msgstr "π.χ. 1/2/3"
 msgid "Enter a group address of the project to send to it."
 msgstr "Εισαγάγετε μια διεύθυνση ομάδας του έργου για αποστολή σε αυτήν."
 
+msgid "Not a valid group address"
+msgstr "Μη έγκυρη διεύθυνση ομάδας"
+
 msgid "Start"
 msgstr "Έναρξη"
 

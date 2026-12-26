@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from editor_gui.plugins.catalog.messages import S as M
 from editor_gui.plugins.catalog.strings import S
 
 from ._catalog_window import (
@@ -132,7 +133,7 @@ def test_exporting_says_why_it_cannot_be_done(window: CatalogWindow) -> None:
     dest = window.folder / "out.knxprod"
     window.save_as(dest)
     name = PROJECT_ROW.partition("  (")[0]
-    assert window.told == [S.EXPORT_KNXPROD_NO_CATALOG.format(name=name)]
+    assert window.told == [M.EXPORT_KNXPROD_NO_CATALOG.format(name=name)]
     assert not dest.exists()
 
 

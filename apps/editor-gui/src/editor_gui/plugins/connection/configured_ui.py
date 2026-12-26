@@ -29,6 +29,7 @@ from editor_gui.plugins.connection.configured import (
 from editor_gui.plugins.connection.controller import (
     connection_label as connection_label,
 )
+from editor_gui.plugins.connection.messages import S as M
 from editor_gui.plugins.connection.strings import S
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
@@ -171,7 +172,7 @@ class ConfiguredConnectionsDialog:
     def new(self) -> None:
         """Add a connection with the next free default name, and select it."""
         name = unique_name(
-            S.CONFIGURED_DEFAULT_NAME, (c.name for c in self.connections)
+            M.CONFIGURED_DEFAULT_NAME, (c.name for c in self.connections)
         )
         self._entries.append(_Entry(ConfiguredConnection(name, "")))
         self._selected = len(self._entries) - 1

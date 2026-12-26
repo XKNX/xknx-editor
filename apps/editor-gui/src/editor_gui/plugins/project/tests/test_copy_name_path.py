@@ -108,8 +108,8 @@ def test_group_address_copies_name_and_path(
     middle_node = next(n for n in main_node.children if n.id == middle)
     ga = project.create_group_address_in(middle, middle_node.range_start, "Kitchen")
     panel = _ga_panel(project)
-    clicks.open.add(f"{group_text(main_node)}##gr{main}")
-    clicks.open.add(f"{group_text(middle_node)}##gr{middle}")
+    clicks.open.add(f"{group_text(main_node)}###gr{main}")
+    clicks.open.add(f"{group_text(middle_node)}###gr{middle}")
     _frames(panel.render)
     assert (
         _copy(panel.render, clicks, f"##ga_ctx_{ga}", S.CONTEXT_COPY_NAME) == "Kitchen"

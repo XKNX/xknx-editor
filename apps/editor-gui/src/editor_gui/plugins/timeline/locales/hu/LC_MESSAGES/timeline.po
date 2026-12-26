@@ -22,6 +22,9 @@ msgstr "Jelöljön be bal oldalt csoportcímeket, hogy az értékeiket idő szer
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "A kijelölt címekhez még nincs rögzített számérték."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "A kijelölt címeknek nincs értékük ebben az időablakban."
+
 msgid "Window"
 msgstr "Időablak"
 

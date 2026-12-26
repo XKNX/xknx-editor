@@ -153,12 +153,12 @@ def test_the_browser_ui_follows_the_interface_language(
 ) -> None:
     from types import SimpleNamespace
 
-    from editor_gui import regional, strings, web
+    from editor_gui import i18n, regional, web
 
     system = RegionalFormat(short_date="MM/dd/yy")
     monkeypatch.setattr(regional, "_system_format", lambda: system)
     monkeypatch.setattr(regional, "_system_has_locale", lambda: True)
-    monkeypatch.setattr(strings, "_current_locale", "de")
+    monkeypatch.setattr(i18n, "_current_locale", "de")
     # On the desktop: the system's formats.
     monkeypatch.setattr(web, "active_hub", None)
     assert regional.regional_format() is system
@@ -167,10 +167,10 @@ def test_the_browser_ui_follows_the_interface_language(
     german = regional.regional_format()
     assert date_time_text(EVENING, regional=german) == "04.01.2026 20:05"
     assert german.decimal == ","
-    monkeypatch.setattr(strings, "_current_locale", "nl")
+    monkeypatch.setattr(i18n, "_current_locale", "nl")
     assert date_text(EVENING, regional.regional_format()) == "4-1-2026"
     # A language without tables: an ISO date and a 24-hour time.
-    monkeypatch.setattr(strings, "_current_locale", "fr")
+    monkeypatch.setattr(i18n, "_current_locale", "fr")
     french = regional.regional_format()
     assert date_time_text(EVENING, regional=french) == "2026-01-04 20:05"
 
@@ -178,11 +178,11 @@ def test_the_browser_ui_follows_the_interface_language(
 def test_a_system_without_regional_settings_follows_the_interface_language(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from editor_gui import regional, strings, web
+    from editor_gui import i18n, regional, web
 
     monkeypatch.setattr(web, "active_hub", None)
     monkeypatch.setattr(regional, "_system_has_locale", lambda: False)
-    monkeypatch.setattr(strings, "_current_locale", "de")
+    monkeypatch.setattr(i18n, "_current_locale", "de")
     assert regional.regional_format().short_date == "dd.MM.yyyy"
 
 

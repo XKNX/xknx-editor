@@ -1,16 +1,19 @@
 """Keeping the group addresses inside a SMARTtouch or a SmartSensor up to date reads only the
-number and the name of each group address, and changes the data in the device as before."""
+number and the name of each group address, and changes the data in the device as before. Shift
+Addresses changes it as renumbering one address after the other does."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import event
 
 from editor_gui.plugin_providers import busch_jaeger_rcp, gira_lkext
+from editor_gui.plugins.project.bulk_edits import BulkEdits
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests import test_gira_smartsensor as gira
 from editor_gui.plugins.project.tests.test_rcp_create import fresh_project
@@ -52,7 +55,7 @@ def _smarttouch(
 
 
 def _smartsensor(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, first_id: int | None = 0x10001
 ) -> tuple[ProjectService, int, str]:
     app = parse_application_xml(gira.application_xml(), "M-0008")[0]
     project, node = gira.sensor(tmp_path, monkeypatch, app)
@@ -61,6 +64,9 @@ def _smartsensor(
     stored = project.device_binary_data(gira.current(project, node), name)
     assert stored is not None
     model = gira.model(project, node)
+    model.group_ids[2306] = 0x10002
+    if first_id is not None:
+        model.group_ids[2305] = first_id
     model.set_links(model.objects()[0].number, [2305, 2306])
     data = gira_lkext._save(read_blob(stored), model)
     project.persist_device_blob(gira.current(project, node), name, data)
@@ -78,6 +84,23 @@ def _held(project: ProjectService, node: int, name: str) -> list[int]:
         for action in view.actions()
         if not view.member(action, "internalAddress")
     )
+
+
+def _actions(project: ProjectService, node: int, name: str) -> list[object]:
+    """What the data of a SMARTtouch tells of its group addresses. The data itself also holds
+    objects no longer used, one set per edit."""
+    view = ProjectView(Project(_blob(project, node, name)))
+    return [
+        (
+            view.member(action, "itemID"),
+            view.number(action, "groupAddress"),
+            view.text(action, "name"),
+            view.member(action, "internalAddress"),
+            view.member(action, "externalGroupAddressID"),
+            [view.member(a, "itemID") for a in view.collection(action, "associations")],
+        )
+        for action in view.actions()
+    ]
 
 
 def _blob(project: ProjectService, node: int, name: str) -> bytes:
@@ -246,3 +269,71 @@ def test_a_project_without_such_a_device_reads_no_list(
     with _statements(project) as statements:
         project.rename_group_address(ga, "Lamp")
     assert _whole_tables(statements) == []
+
+
+def _shift(project: ProjectService, ids: list[int], offset: int) -> object:
+    log = SimpleNamespace(info=lambda *_a, **_k: None)
+    edits = BulkEdits(SimpleNamespace(project=project, log=log))  # type: ignore[arg-type]  # pyright: ignore[reportArgumentType]
+    return edits.tools_shift_group_addresses(ids, offset)
+
+
+@pytest.mark.parametrize("offset", [1, -1])
+def test_a_shift_gives_the_same_data_as_one_address_after_the_other(
+    panel: tuple[ProjectService, int, str], offset: int
+) -> None:
+    """Each address takes the number another one held before."""
+    project, node, name = panel
+    content = _blob if name == gira_lkext.BLOB_NAME else _actions
+    original, steps = _blob(project, node, name), len(project.history())
+    ids = [_id(project, address) for address in ("1/1/1", "1/1/2", "1/1/3")]
+    if name == gira_lkext.BLOB_NAME:
+        held = gira.model(project, node).group_ids
+        assert held == {2305: 0x10001, 2306: 0x10002}
+
+    for ga_id, number in sorted(zip(ids, (1, 2, 3), strict=True), reverse=offset > 0):
+        assert project.set_group_address_address(ga_id, f"1/1/{number + offset}")
+    changed = content(project, node, name)
+    assert _held(project, node, name) == [2305 + offset, 2306 + offset]
+    if name == gira_lkext.BLOB_NAME:
+        held = gira.model(project, node).group_ids
+        assert held == {2305 + offset: 0x10001, 2306 + offset: 0x10002}
+    for _ in ids:
+        assert project.undo()
+    assert _blob(project, node, name) == original
+
+    assert _shift(project, ids, offset) == (3, [])
+    assert content(project, node, name) == changed
+    assert len(project.history()) == steps + 1
+    assert project.undo()
+    assert _blob(project, node, name) == original
+
+
+def test_an_address_without_an_id_gets_none_from_a_shift(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, node, _name = _smartsensor(tmp_path, monkeypatch, first_id=None)
+    ids = [project.create_group_address(a, a) for a in ("1/1/1", "1/1/2")]
+    assert _shift(project, [i for i in ids if i is not None], 1) == (2, [])
+    assert gira.model(project, node).group_ids == {2307: 0x10002}
+    project.close()
+
+
+def test_a_shift_the_device_cannot_take_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, node, name = _smarttouch(tmp_path, monkeypatch)
+    addresses = ["1/1/1", "1/1/2", "1/1/3"]
+    for address in addresses:
+        project.create_group_address(address, f"GA {address}")
+    ids = [_id(project, address) for address in addresses]
+    original, history = _blob(project, node, name), project.history()
+    # The data of a SMARTtouch holds no address from 31/0/0 on. 1/1/3 comes first, but is not
+    # in the data.
+    assert _shift(project, ids, 30 * 2048) == (
+        0,
+        ["could not assign group address 31/1/2"],
+    )
+    assert _blob(project, node, name) == original
+    assert project.history() == history
+    assert [g.address for g in project.group_addresses] == addresses
+    project.close()

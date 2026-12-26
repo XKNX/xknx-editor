@@ -29,8 +29,8 @@ from editor_gui.plugins.connection.busmonitor import (
     encode_tp1,
     rejection_reason,
 )
+from editor_gui.plugins.connection.messages import S
 from editor_gui.plugins.connection.service import BusmonitorState, ConnectionState
-from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.tests.editor_session import editor_session
 from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
 from editor_gui.plugins.mcp.server import build_server

@@ -97,6 +97,7 @@ from editor_gui.widgets.tree import (
     context_menu,
     keyboard_moved_here,
     leaf_rows,
+    node_label,
     row_chosen,
     row_out_of_view,
     row_selectable,
@@ -817,7 +818,7 @@ class GroupAddressesPanel:
         base = node.name or f"[{node.id}]"
         number = getattr(node, "address", "")
         shown = f"{number}  {base}" if number else base
-        label = f"{shown}##gr{node.id}"
+        label = node_label(shown, f"gr{node.id}")
         if self._filtering:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         elif node.id in self._open_ranges or (

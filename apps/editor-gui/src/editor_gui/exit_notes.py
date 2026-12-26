@@ -121,7 +121,7 @@ def seen(note: ExitNote) -> None:
 def text(note: ExitNote) -> str:
     """What ``note`` tells the user, with what to do."""
     # The packages of both plugins import this module.
-    from editor_gui.plugins.backups.strings import S as BACKUP_S
+    from editor_gui.plugins.backups.messages import S as BACKUP_S
     from editor_gui.plugins.project.messages import S as PROJECT_S
 
     if note.kind == "conflict":

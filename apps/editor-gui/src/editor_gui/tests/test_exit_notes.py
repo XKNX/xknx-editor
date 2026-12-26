@@ -19,6 +19,7 @@ from imgui_bundle import imgui
 from editor_gui import draw_guard, exit_notes, settings, web
 from editor_gui.exit_notes import ExitNote
 from editor_gui.main import KnxGuiApp
+from editor_gui.plugins.backups.messages import S as BACKUP_M
 from editor_gui.plugins.backups.plugin import BackupsPlugin
 from editor_gui.plugins.backups.service import BackupJob
 from editor_gui.plugins.backups.settings import BackupSettings
@@ -302,7 +303,7 @@ def test_a_failed_backup_is_told_with_project_folder_and_reason(
     following = start()
     following._start_session()
     assert screen.frames(following) == [
-        BACKUP_S.NOT_BACKED_UP.format(
+        BACKUP_M.NOT_BACKED_UP.format(
             project=path, folder=folder, error=logged["error"]
         )
     ]

@@ -88,7 +88,7 @@ def test_unlink_takes_a_device_off_its_line(monkeypatch: pytest.MonkeyPatch) -> 
     loose = UnloadedDevice(8, "", "Product", "", None)
     unlinked: list[int] = []
     panel = _panel([on_line, loose], {7: 10}, unlinked)
-    clicks.open.add("1.0 Ground##area_1")
+    clicks.open.add("1.0 Ground###area_1")
     _frames(panel)
     clicks.context = "##dev_ctx_7"
     clicks.items.add(S.CONTEXT_UNLINK_LINE)
@@ -145,8 +145,8 @@ def test_park_clears_the_device_number_of_a_numbered_device(
     parked: list[int] = []
     panel = _panel([numbered, parked_device], {7: 10, 8: 10}, [])
     panel._on_park_device = parked.append  # pyright: ignore[reportPrivateUsage]
-    clicks.open.add("1.0 Ground##area_1")
-    clicks.open.add("1.1 Office##line_1")
+    clicks.open.add("1.0 Ground###area_1")
+    clicks.open.add("1.1 Office###line_1")
     _frames(panel)
     # A device on a line without a device number shows its line's address.
     assert "1.1.-  Switch##dev8" in labels

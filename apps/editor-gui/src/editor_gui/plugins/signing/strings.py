@@ -1,18 +1,9 @@
-"""Signing plugin strings."""
+"""Signing window texts in the same gettext domain as the service messages."""
 
-from pathlib import Path
-
-from editor_gui.strings import create_translator
-
-_locale_dir = Path(__file__).parent / "locales"
-_ = create_translator("signing", _locale_dir)
+from editor_gui.plugins.signing.messages import _
 
 
 class SigningStrings:
-    @property
-    def MENU_SHOW_WINDOW(self) -> str:
-        return _("Signing Key…")
-
     @property
     def STATUS_GENUINE(self) -> str:
         return _("A signing key is set (exports are signed).")

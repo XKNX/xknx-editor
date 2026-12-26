@@ -2,9 +2,9 @@
 
 Bus work (scan, identify, read-back) runs on the connection's asyncio loop via
 ``api.connection.run_async``; the resulting :class:`RecoverEntry` list is polled on
-the UI thread. Writing recovered devices into a project happens on the UI thread
-through :class:`ProjectService` (which is not thread-safe). All bus access is
-read-only.
+the UI thread. What the window's buttons add is written into the project on a worker thread
+that holds it (see :meth:`RecoverService._run_shortly`), everything else on the UI thread:
+:class:`ProjectService` is not thread-safe. All bus access is read-only.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
+from sqlalchemy.exc import SQLAlchemyError
 from xknx.exceptions import CouldNotParseAddress
 
 from editor_gui.plugins.connection.service import SHOWN_IN_OPERATIONS, refusals_shown
@@ -178,7 +179,7 @@ class RecoverEntry:
 def _unknown_parts(unrecoverable: int, not_found: int) -> list[str]:
     """The parameters read without a value, as parts of a list of counts: those that cannot
     be recovered and those not found yet, each only when there are some."""
-    from editor_gui.plugins.recover.strings import S
+    from editor_gui.plugins.recover.messages import S
 
     parts: list[str] = []
     if unrecoverable:
@@ -226,7 +227,7 @@ def _take_result(
 ) -> None:
     """Give ``entry`` what was read off its device. An earlier result is not replaced
     by a less complete one."""
-    from editor_gui.plugins.recover.strings import S
+    from editor_gui.plugins.recover.messages import S
 
     earlier = entry.recovered
     if earlier is not None and _less_complete(recovered, earlier):
@@ -243,7 +244,7 @@ def _take_result(
 
 def _verify_text(entry: RecoverEntry) -> str:
     """What Verify found, or why it failed; empty before."""
-    from editor_gui.plugins.recover.strings import S
+    from editor_gui.plugins.recover.messages import S
 
     if entry.verify_error is not None:
         return S.DETAIL_VERIFY_FAILED % {"error": entry.verify_error}
@@ -264,7 +265,7 @@ def _verify_text(entry: RecoverEntry) -> str:
 def _recovered_state(recovered: RecoveredDevice) -> str:
     """The state of a device read back: whether everything was read off it, and whether its
     parameters fit what was."""
-    from editor_gui.plugins.recover.strings import S
+    from editor_gui.plugins.recover.messages import S
 
     if recovered.unread:
         return S.STATE_UNREAD
@@ -365,6 +366,8 @@ class RecoverService:
         self.apply_error = ""
         # How many devices the last add-to-project action tried and could not add.
         self.apply_failed = 0
+        # Whether an add or a snapshot import runs on a worker thread, or is about to.
+        self.working = False
         # Cooperative cancel flag for a running scan/recover/verify.
         self._cancel = False
         # Add recovered devices to the open project as soon as they are read. Off at first: a
@@ -401,8 +404,14 @@ class RecoverService:
 
     @property
     def busy(self) -> bool:
+        """Whether something runs that a new scan, or another action, has to wait for."""
         # A bus operation OR the online-catalog fetch: both must block a new scan,
         # otherwise a fetch could re-identify a list a new scan has replaced.
+        return self.working or self.can_stop
+
+    @property
+    def can_stop(self) -> bool:
+        """Whether something runs that :meth:`stop` ends."""
         return (
             self._pending is not None
             or self._fetch_thread is not None
@@ -557,7 +566,7 @@ class RecoverService:
         self, entry: RecoverEntry, *, application_id: str | None = None
     ) -> None:
         """Match local layouts; different versions or multiple variants need confirmation."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         entry.catalog_candidates = []
         entry.candidates = 0
@@ -592,7 +601,7 @@ class RecoverService:
 
     def _use_candidate(self, entry: RecoverEntry, candidate: CatalogCandidate) -> None:
         from editor_gui.plugins.project.service import DeviceProduct
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         application = self._api.catalog.get_application(candidate.application_id)
         entry.application = application
@@ -727,7 +736,7 @@ class RecoverService:
     async def _recover(
         self, targets: list[RecoverEntry], origin: HistoryOrigin = "user"
     ) -> list[RecoverEntry]:
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         xknx = self._api.connection.xknx
         assert xknx is not None
@@ -820,7 +829,7 @@ class RecoverService:
 
     def summary(self) -> str:
         """The overview line of every device read: how many, and what was read of them."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         totals = self.recovery_totals()
         parts = [
@@ -836,7 +845,7 @@ class RecoverService:
     def entry_detail(entry: RecoverEntry) -> str:
         """A short per-device summary of what was read (a device that can be read and is not
         read yet says so, or why reading it failed)."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         version_note = RecoverService.version_warning(entry)
         recovered = entry.recovered
@@ -902,7 +911,7 @@ class RecoverService:
     @staticmethod
     def version_warning(entry: RecoverEntry) -> str:
         """Keep the observed and decoding versions visible even after byte verification."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         if not entry.version_mismatch or entry.app_id is None:
             return ""
@@ -1093,7 +1102,7 @@ class RecoverService:
         """Replace the devices this recovery added to the project open now by their new results
         (one undo step each). One that was removed or changed since, or that holds a loaded KNX
         Secure key, is left alone."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         entries, self._searched = self._searched, []
         for entry in entries:
@@ -1249,7 +1258,7 @@ class RecoverService:
         against the catalog as a scanned one, and replaces a device of the same address in the
         list. Needs no bus. Returns how many devices it holds; one that is no snapshot leaves
         the list as it is and says why (``apply_error``)."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         self.apply_status = ""
         self.apply_error = ""
@@ -1358,7 +1367,7 @@ class RecoverService:
 
     def _fetch_alternative(self) -> None:
         from editor_gui.plugins.catalog.alternative import AlternativeCatalogError
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         if self._cancel or not any(
             self._needs_catalog(entry) for entry in self.entries
@@ -1605,7 +1614,7 @@ class RecoverService:
             self.fetch_status = ""
             self._fetch_thread = None
 
-    # --- assemble into a project (UI thread) ------------------------------
+    # --- assemble into a project ------------------------------------------
 
     def _auto_apply(self) -> None:
         """Add newly-recovered devices to the open project (live), if enabled. One that is not
@@ -1629,7 +1638,7 @@ class RecoverService:
     def entry_state(self, entry: RecoverEntry) -> str:
         """The state of ``entry`` as shown: that it was found in a project says nothing about
         another one opened since."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         if (
             entry.state == S.STATE_EXISTS
@@ -1653,7 +1662,7 @@ class RecoverService:
 
     def apply_warning(self) -> str:
         """What the user has to know of the devices added, "" when there is nothing."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         count = len(self.added_unread())
         return S.ADDED_UNREAD(count) % {"count": count} if count else ""
@@ -1683,7 +1692,7 @@ class RecoverService:
 
     def _report_apply(self, status: str, failed: int) -> None:
         """Show the outcome of an add-to-project action, and the devices it could not add."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         self.apply_status = status
         self.apply_failed = failed
@@ -1691,7 +1700,7 @@ class RecoverService:
 
     def apply_to_open_project(self) -> int:
         """Add recovered devices to the currently open project, with a status message."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         added, failed = self._apply_pending()
         path = self._api.project.path
@@ -1705,7 +1714,7 @@ class RecoverService:
         """Create a fresh project at ``path`` and add every selected recovered device to it.
         Raises ``FileExistsError`` for an existing file, unless ``replace`` is set, and always for
         the open project."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         if self.is_open_project(path):
             raise FileExistsError(f"{path} is the open project and is not replaced")
@@ -1726,12 +1735,71 @@ class RecoverService:
         )
         return added
 
+    # --- the window's actions, on a worker thread --------------------------
+
+    def start_add_to_open_project(self) -> None:
+        """:meth:`apply_to_open_project` on a worker thread; nothing when another project is open
+        by the time it begins."""
+        from editor_gui.plugins.recover.messages import S
+
+        project = self._api.project
+        session = project.download_generation
+
+        def add() -> None:
+            if project.download_generation == session:
+                self.apply_to_open_project()
+
+        self._run_shortly(S.ADDING_DEVICES, add)
+
+    def start_new_project(self, path: Path, *, replace: bool = False) -> None:
+        """:meth:`create_project_and_apply` on a worker thread; the window shows why it failed."""
+        from editor_gui.plugins.recover.messages import S
+
+        def create() -> None:
+            try:
+                self.create_project_and_apply(path, replace=replace)
+            except (OSError, SQLAlchemyError) as exc:
+                self.apply_status = ""
+                self.apply_error = S.NEW_FAILED % {"error": exc}
+
+        self._run_shortly(S.CREATING_PROJECT, create)
+
+    def start_import_snapshot(self, text: str, name: str) -> None:
+        """:meth:`import_snapshot` on a worker thread."""
+        from editor_gui.plugins.recover.messages import S
+
+        self._run_shortly(
+            S.IMPORTING_SNAPSHOT, lambda: self.import_snapshot(text, name)
+        )
+
+    def _run_shortly(self, text: str, work: Callable[[], object]) -> None:
+        """Run ``work`` on a worker thread that holds the project, and read there what the views
+        show; ``text`` tells the user what it does (directly without an app). Nothing while one
+        runs already."""
+        if self.working:
+            return
+        if self._api.run_short is None:
+            work()
+            return
+
+        def run() -> None:
+            project = self._api.project
+            try:
+                with project.io_lock:
+                    work()
+                    project.prepare_views()
+            finally:
+                self.working = False
+
+        self.working = True
+        self._api.run_short(text, run)
+
     def _add_recovered(
         self, entry: RecoverEntry, *, replace: int | None = None
     ) -> bool:
         """Add a recovered device to the project; with ``replace`` instead of the device of
         that node id (in the same undo step). Returns whether it was added."""
-        from editor_gui.plugins.recover.strings import S
+        from editor_gui.plugins.recover.messages import S
 
         project = self._api.project
         recovered = entry.recovered
@@ -1766,8 +1834,8 @@ class RecoverService:
         # line's medium), so the project stays as it was.
         start = project.cursor
         added = False
-        # This runs on the UI thread (live auto-apply in poll); any failure must be
-        # contained, never propagate into the render loop.
+        # The live auto-apply in poll runs on the UI thread; any failure must be contained,
+        # never propagate into the render loop.
         try:
             # The device with its settings, flags, group addresses and links: one undo step.
             with project.one_undo_step():

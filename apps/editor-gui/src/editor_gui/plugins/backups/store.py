@@ -32,7 +32,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Any, cast
 
-from editor_gui.plugins.backups.strings import S
+from editor_gui.plugins.backups.messages import S
 from xknxeditor.proj.core.whole_file import whole_file
 
 # The layout of ``backup.json``, counted up when it changes; a reader skips backups of a later
@@ -209,6 +209,14 @@ def snapshot(source: Path, dest: Path, progress: Progress | None = None) -> None
             src.backup(dst, pages=_SNAPSHOT_PAGES, progress=report, sleep=0.001)
     except sqlite3.Error as e:
         raise BackupError(str(e)) from e
+
+
+def still_at(path: Path, file: os.stat_result) -> bool:
+    """Whether the file at ``path`` is still ``file``, not another one put in its place."""
+    try:
+        return os.path.samestat(file, path.stat())
+    except OSError:
+        return False
 
 
 def project_damage(db: sqlite3.Connection) -> str | None:

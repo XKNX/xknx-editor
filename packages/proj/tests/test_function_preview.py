@@ -677,8 +677,8 @@ def test_what_cannot_be_previewed() -> None:
         preview("FT-1", "Lamp", 1, 1)
     with pytest.raises(ValueError, match="name"):
         preview("FT-1", " ", 1)
-    with pytest.raises(ValueError, match="FT-7"):
-        preview("FT-7", "Blind", 1)
+    with pytest.raises(ValueError, match="FT-8"):
+        preview("FT-8", "Heating", 1)
 
 
 # --- in a project ----------------------------------------------------------------------------
