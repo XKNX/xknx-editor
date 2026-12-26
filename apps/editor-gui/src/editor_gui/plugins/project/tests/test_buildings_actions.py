@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
 
 import pytest
 from imgui_bundle import imgui
@@ -277,6 +278,47 @@ def test_devices_go_into_spaces_and_out_again(
     _frames(panel)
     assert second not in _ids(project)
     assert _names(project)[0] == ("p", [("Kitchen", [], [])], [])
+
+
+def test_a_device_on_no_line_is_listed_without_a_space(
+    project: ProjectService, clicks: Clicks, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    building = project.get_space_tree()[0].id
+    room = project.create_space(building, "Room", "Kitchen")
+    assert room is not None
+    _device(project, 5)
+    loose = _device(project, 6)
+    project.unlink_device(loose)
+    panel = _panel(project, [])
+    drawn: list[str] = []
+    real = spaces.row_selectable
+
+    def row_selectable(label: str, *args: Any, **kwargs: Any) -> Any:
+        drawn.append(label)
+        return real(label, *args, **kwargs)
+
+    monkeypatch.setattr(spaces, "row_selectable", row_selectable)
+    # The section counts it and shows it, without an address.
+    clicks.open.add(f"{S.SPACES_UNASSIGNED_TITLE} (2)##unassigned")
+    _frames(panel)
+    assert f"D6##spdev{loose}" in drawn
+    # The filter finds it.
+    drawn.clear()
+    panel._filter_text = "D6"  # pyright: ignore[reportPrivateUsage]
+    _frames(panel)
+    assert {label for label in drawn if "##spdev" in label} == {f"D6##spdev{loose}"}
+    panel._filter_text = ""  # pyright: ignore[reportPrivateUsage]
+    # "Add > Existing Devices…" of a room offers it.
+    _choose(
+        clicks,
+        panel,
+        f"##spctx{room}",
+        S.SPACES_ADD_MENU,
+        S.SPACES_ADD_EXISTING_DEVICES,
+    )
+    clicks.items.add(f"D6##assignpick{room}_{loose}")
+    _frames(panel)
+    assert _names(project)[0] == ("p", [("Kitchen", [], ["D6"])], [])
 
 
 def test_functions_are_added_in_a_space(

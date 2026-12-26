@@ -8183,14 +8183,27 @@ class ProjectService:
     def space_devices(
         self, project_id: str, installation: int, *, unassigned_only: bool = False
     ) -> list[SpaceDeviceInfo]:
-        """The installation's devices in address order, as the Buildings view lists them;
-        only those placed in no space with ``unassigned_only``."""
+        """The installation's devices in address order (those without an address last), as the
+        Buildings view lists them; only those placed in no space with ``unassigned_only``.
+
+        A device on no line belongs to the installation of its space, one in no space either to
+        the project's first installation: each device is in exactly one."""
         state = self._state(project_id)
         inst = self._installation(state, installation)
-        # Not those on no line, which have no area.
+        of_space = (
+            select(Space.installation_id)
+            .where(Space.id == Device.space_id)
+            .scalar_subquery()
+        )
+        first = (
+            select(Installation.id)
+            .order_by(Installation.index)
+            .limit(1)
+            .scalar_subquery()
+        )
         placed = self._placed_devices(
             state,
-            Area.installation_id == inst.id,
+            func.coalesce(Area.installation_id, of_space, first) == inst.id,
             *([Device.space_id.is_(None)] if unassigned_only else []),
         )
         return [device.info for device in sorted(placed, key=lambda d: d.order)]

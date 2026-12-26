@@ -61,6 +61,16 @@ async def test_the_device_names_its_space(tmp_path: Path) -> None:
         }
 
 
+async def test_a_device_on_no_line_is_among_those_in_no_space(tmp_path: Path) -> None:
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _project_with_device(client, tmp_path)
+        await _data(client, "project_unlink_device", node_id=node_id)
+        (device,) = (await _data(client, "project_spaces"))["unassigned_devices"]
+        assert device["node_id"] == node_id
+        assert "individual_address" not in device
+
+
 async def test_group_objects_by_link_and_text(tmp_path: Path) -> None:
     mcp, _project = _build(tmp_path)
     async with Client(mcp) as client:
