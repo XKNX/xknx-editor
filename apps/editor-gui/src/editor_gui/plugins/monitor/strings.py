@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from editor_gui.strings import create_translator, shortcut
+from editor_gui.strings import create_translator
 
 _locale_dir = Path(__file__).parent / "locales"
 _ = create_translator("monitor", _locale_dir)
@@ -216,7 +216,7 @@ class MonitorStrings:
         return _(
             "Copy the selected telegrams (all shown if none is selected) to the clipboard "
             "({shortcut}). Double-click a telegram to select its source device."
-        ).format(shortcut=shortcut("C"))
+        )
 
     @property
     def STATUS_RECORDING(self) -> str:

@@ -33,6 +33,7 @@ _UI_MODULES = {
     "editor_gui.late_views",
     "editor_gui.main",
     "editor_gui.settings_window",
+    "editor_gui.shortcuts",
     "editor_gui.theme",
     "editor_gui.window_title",
     # Plugin views and dialogs that live alongside their services.
@@ -110,6 +111,23 @@ class _Imports(ast.NodeVisitor):
                 target = f"{module}.{alias.name}"
                 if _is_ui(target):
                     self.imports.append((node.lineno, target))
+
+
+def test_translation_imports() -> None:
+    """Shared messages only need the standard library and the translator."""
+    for path in (_GUI / "i18n.py", _GUI / "strings" / "__init__.py"):
+        for node in ast.walk(ast.parse(path.read_bytes(), filename=str(path))):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                assert not node.level
+                modules = [node.module or ""]
+            else:
+                continue
+            for module in modules:
+                assert module.partition(".")[0] in sys.stdlib_module_names or (
+                    path.parent.name == "strings" and module == "editor_gui.i18n"
+                ), f"{path}:{node.lineno}: unexpected translation dependency {module}"
 
 
 def test_core_imports() -> None:

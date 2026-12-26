@@ -444,14 +444,14 @@ async def test_scene_bus_readback_uses_common_transaction_and_stale_guard(
 async def test_help_tool_returns_imported_file_or_availability(tmp_path, monkeypatch):
     from zipfile import ZipFile
 
-    from editor_gui import manufacturer_help, strings
+    from editor_gui import i18n, manufacturer_help
 
     ctx = _build_ctx(tmp_path)
     ctx.api.project.new(tmp_path / "p.xknx")
     device = add_device(ctx.api.project)
     archive = tmp_path / "product.knxprod"
     monkeypatch.setattr(manufacturer_help, "cache_dir", lambda: tmp_path / "cache")
-    monkeypatch.setattr(strings, "get_locale", lambda: "de")
+    monkeypatch.setattr(i18n, "_current_locale", "de")
     monkeypatch.setattr(
         ctx.api.catalog, "get_program_source", lambda _: (str(archive), "M-0008")
     )

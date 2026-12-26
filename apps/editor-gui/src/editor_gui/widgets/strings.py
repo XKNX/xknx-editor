@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from editor_gui.strings import BaseStrings, create_translator, shortcut
+from editor_gui.strings import BaseStrings, create_translator
 
 _locale_dir = Path(__file__).parent / "locales"
 _ = create_translator("widgets", _locale_dir)
@@ -572,30 +572,6 @@ class WidgetStrings(BaseStrings):
     @property
     def RICH_TEXT_PASTE(self) -> str:
         return _("Paste")
-
-    @property
-    def SHORTCUT_BOLD(self) -> str:
-        return shortcut("B")
-
-    @property
-    def SHORTCUT_ITALIC(self) -> str:
-        return shortcut("I")
-
-    @property
-    def SHORTCUT_UNDERLINE(self) -> str:
-        return shortcut("U")
-
-    @property
-    def SHORTCUT_CUT(self) -> str:
-        return shortcut("X")
-
-    @property
-    def SHORTCUT_COPY(self) -> str:
-        return shortcut("C")
-
-    @property
-    def SHORTCUT_PASTE(self) -> str:
-        return shortcut("V")
 
     # After an MDT push button's function name text: how many characters it has against how
     # many its display field shows, e.g. "Characters 8/7".

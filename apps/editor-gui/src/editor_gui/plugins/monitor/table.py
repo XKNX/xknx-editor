@@ -43,6 +43,7 @@ from editor_gui.plugins.monitor.records import LogState, MonitorRecord, RecordKi
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.xmlio import export_xml, import_xml
+from editor_gui.shortcuts import SHORTCUT
 from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import radio_button
@@ -512,7 +513,10 @@ class TelegramView:
         if self._icon_button(ICON_PRINT, S.TOOL_PRINT, S.TOOL_PRINT_HINT, has_records):
             self._open_scope("print")
         if self._icon_button(
-            ICON_COPY, S.TOOL_COPY, S.TOOL_COPY_HINT, bool(self._view)
+            ICON_COPY,
+            S.TOOL_COPY,
+            S.TOOL_COPY_HINT.format(shortcut=SHORTCUT.COPY),
+            bool(self._view),
         ):
             self._copy()
         if self.kind is MonitorKind.GROUP:

@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from editor_gui.strings import create_translator, modifier_key
+from editor_gui.strings import create_translator
 
 _locale_dir = Path(__file__).parent / "locales"
 _ = create_translator("bus_diagram", _locale_dir)
@@ -23,9 +23,7 @@ class BusDiagramStrings:
 
     @property
     def BUS_DIAGRAM_HINT(self) -> str:
-        return _(
-            "Drag to move, {key}+scroll to zoom. Click a device to open it."
-        ).format(key=modifier_key())
+        return _("Drag to move, {key}+scroll to zoom. Click a device to open it.")
 
     @property
     def BUS_DIAGRAM_MODE_PHYSICAL(self) -> str:
@@ -52,7 +50,7 @@ class BusDiagramStrings:
             "Click to follow a device, channel or group address, double-click to open a device, "
             "click the arrow of a device to list its group objects. Drag to move, {key}+scroll "
             "to zoom."
-        ).format(key=modifier_key())
+        )
 
     @property
     def BUS_DIAGRAM_LINKS_HINT_TOUCH(self) -> str:

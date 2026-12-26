@@ -32,8 +32,9 @@ from editor_gui.plugins.project.ui.paste_special import (
     handle_row_keys,
     no_paste,
 )
+from editor_gui.shortcuts import delete_key
 from editor_gui.strings import S as APP_S
-from editor_gui.strings import delete_key, get_locale
+from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo

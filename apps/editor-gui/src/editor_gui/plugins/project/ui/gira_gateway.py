@@ -43,8 +43,8 @@ from editor_gui.native_pages import NativeConfirmationRequired, confirmed_native
 from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
+from editor_gui.shortcuts import mac_keys
 from editor_gui.strings import S as AppStrings
-from editor_gui.strings import mac_keys
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.flow import button_width, same_line_if_fits
