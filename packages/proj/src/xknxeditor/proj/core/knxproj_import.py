@@ -77,6 +77,7 @@ from xknxeditor.proj.core.import_notes import (
     dumps,
 )
 from xknxeditor.proj.core.knxproj_protect import is_password_protected
+from xknxeditor.proj.core.member_names import safe_members
 from xknxeditor.proj.core.origin import store_origin
 from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
@@ -323,11 +324,14 @@ def _capture_product_provenance(
         with zipfile.ZipFile(source) as zf:
             names = zf.namelist()
             master = zf.read("knx_master.xml") if "knx_master.xml" in names else None
-            member_names = [
-                name
-                for name in names
-                if not name.endswith("/") and name.split("/", 1)[0].startswith("M-")
-            ]
+            member_names = safe_members(
+                (
+                    name
+                    for name in names
+                    if not name.endswith("/") and name.split("/", 1)[0].startswith("M-")
+                ),
+                source,
+            )
             if not member_names:
                 return master, None
             # As they are stored: unpacking and packing them again takes long and holds all of
@@ -1711,7 +1715,7 @@ def _capture_project_files(contents: _ProjectContents) -> bytes | None:
     folder = contents.project_path
     files = [
         (rel, (folder / rel).read_bytes())
-        for rel in _project_folder_files(folder)
+        for rel in safe_members(_project_folder_files(folder), "the project folder")
         if not _GENERATED_PROJECT_FILE.fullmatch(rel)
     ]
     if not files:
