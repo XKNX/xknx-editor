@@ -5,6 +5,7 @@ waiting for the next one move it on."""
 from __future__ import annotations
 
 import signal
+import sys
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -244,6 +245,33 @@ def test_a_signal_lets_the_app_end_its_tasks_first(app: _App) -> None:
     # The app did not take it: it draws no frames any more.
     stop(signal.SIGTERM, None)
     assert app.params.app_shall_exit
+
+
+@pytest.mark.parametrize(
+    ("platform", "frozen", "registered"),
+    [("win32", True, 1), ("win32", False, 0), ("linux", True, 0)],
+)
+def test_ctrl_c_in_the_terminal_of_the_windows_app_ends_it(
+    monkeypatch: pytest.MonkeyPatch,
+    app: _App,
+    tmp_path: Path,
+    platform: str,
+    frozen: bool,
+    registered: int,
+) -> None:
+    stops: list[Callable[[], None]] = []
+    console = SimpleNamespace(on_console_stop=stops.append)
+    monkeypatch.setitem(sys.modules, "editor_gui.web.windows_console", console)
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setattr(sys, "frozen", frozen, raising=False)
+    hub = web.enable_web_mode(
+        app.params, web.WebOptions(files=str(tmp_path), open_browser=False, tray=False)
+    )
+    assert len(stops) == registered
+    if stops:
+        stops[0]()
+        assert hub.exit_request == "now"
+        assert hub.wake.is_set()
 
 
 def test_stop_in_the_tray_asks_the_app(
