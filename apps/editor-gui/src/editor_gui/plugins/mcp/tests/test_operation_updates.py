@@ -252,7 +252,7 @@ async def test_download_prompt_wakes_main_thread(
 ) -> None:
     from editor_gui.concurrency import MainThreadExecutor
     from editor_gui.plugins.mcp.server import build_server
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S
     from xknxeditor.download.scope import DownloadScope
 
     ctx = _build_ctx(tmp_path)

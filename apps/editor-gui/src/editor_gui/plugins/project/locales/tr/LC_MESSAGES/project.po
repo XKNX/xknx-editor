@@ -333,8 +333,8 @@ msgstr "Topoloji Kontrolü"
 msgid "Project Diff"
 msgstr "Proje Karşılaştırma"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: hangi cihazlar ve grup adresleri eklendi, kaldırıldı veya değiştirildi. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "Açık projeyi başka bir proje dosyasıyla (.knxproj, .xknx veya bir yedek) karşılaştırın: cihazlarda, grup adreslerinde, ana ve orta gruplarda, odalarda, fonksiyonlarda, topolojide ve iş kollarında ne eklendi, kaldırıldı veya değiştirildi. Diğer proje yalnızca okunur; hiçbir şey değiştirilmez."
 
 msgid "Choose Project to Compare…"
 msgstr "Karşılaştırılacak Projeyi Seç…"
@@ -360,8 +360,14 @@ msgstr "Güvenlik anahtarı farklı"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "Kayıtlı ayarlar farklı (parametre veya grup nesnesi olarak gösterilmez)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Cihazlarda veya grup adreslerinde fark yok."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Cihazlarda, grup adreslerinde, ana ve orta gruplarda, odalarda, fonksiyonlarda, topolojide ve iş kollarında fark yok."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Karşılaştırılmayanlar: IP ayarları, ek adresler, kurulum ipuçları, eklenti verileri ve “Başka Bir Program Tarafından Yazılıyor”."
+
+msgid "Main and Middle Groups"
+msgstr "Ana ve Orta Gruplar"
 
 msgid "Add Device Certificate"
 msgstr "Cihaz Sertifikası Ekle"
@@ -1052,6 +1058,9 @@ msgstr "Kanal Adları ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Uygulama programı güncellenemedi"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Güncelleme aşağıda listelenenleri kaldırdı. Geri al onları geri getirir."
 
 msgid "Copied"
 msgstr "Kopyalandı"
@@ -6451,6 +6460,9 @@ msgstr "Yeni Adresler için Grup"
 msgid "Name of the State Address"
 msgstr "Durum Adresinin Adı"
 
+msgid "Group for the New State Address"
+msgstr "Yeni Durum Adresi için Grup"
+
 msgid "Filter group objects…"
 msgstr "Grup nesnelerini filtrele…"
 
@@ -6573,3 +6585,11 @@ msgstr "{name} durum"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} kanal"
+msgstr[1] "{count} kanal"
+
+msgid "Changed: {changed}"
+msgstr "Değiştirildi: {changed}"

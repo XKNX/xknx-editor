@@ -586,7 +586,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from editor_gui.plugin_providers import PluginConfirmation, provider_for
         from editor_gui.plugin_providers.gira_lkext import PROVIDER as SMARTSENSOR
         from editor_gui.plugins.mcp.tools.gira_smartsensor import confirmation_message
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         device = _device(p)
         if provider_for(device) is not SMARTSENSOR:

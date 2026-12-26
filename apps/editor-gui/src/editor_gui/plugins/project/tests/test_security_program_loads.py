@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from xknxeditor.namespaces.intermediate.com_object_security_requirements_t import (
     ComObjectSecurityRequirements,
 )

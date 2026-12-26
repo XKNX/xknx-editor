@@ -21,6 +21,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
@@ -46,13 +47,13 @@ from .gira_dali_window import GiraWindow, imgui_screen
 from .gira_dali_window import gira_window as gira_window
 from .test_gira_dali import _gateway_app
 
-_LINE = f"{S.DALI_CHANNEL}##gira_line"
-_SHORT_ADDRESS = f"{S.E64_SHORT_ADDRESS} (0..63)"
-_BRIGHTNESS = f"{S.E64_BRIGHTNESS} (0..254)"
-_KELVIN = f"{S.E64_COLOR_TEMPERATURE} (K)"
+_LINE = f"{M.DALI_CHANNEL}##gira_line"
+_SHORT_ADDRESS = f"{M.E64_SHORT_ADDRESS} (0..63)"
+_BRIGHTNESS = f"{M.E64_BRIGHTNESS} (0..254)"
+_KELVIN = f"{M.E64_COLOR_TEMPERATURE} (K)"
 _TARGET = f"{S.GIRA_DALI_TARGET_SA} (0..63)"
 _SENSOR = f"{S.GIRA_DALI_CONTROL_DEVICES} (0..63)##sensor_sa"
-_READ = S.E64_BUS_ACTIONS["read"]
+_READ = M.E64_BUS_ACTIONS["read"]
 
 
 def _row(short_address: int) -> str:
@@ -184,7 +185,7 @@ _ALL = {0: (0x111111, (1,)), 5: (0x555555, (2,))} | _FREE
     [
         (
             5,
-            {f"{S.CONFIGURE_NAME}##edit_name": "Kitchen"},
+            {f"{M.CONFIGURE_NAME}##edit_name": "Kitchen"},
             f"{S.E64_APPLY}##edit_name",
             (_ALL, {0: "Mirror", 5: "Kitchen"}, None),
         ),
@@ -296,7 +297,7 @@ def test_assign_and_unassign_change_the_group_clicked(
     )
     line = read_project_line(window.device, 0)
     assert line is not None and line.groups == {group: (5,)} | others
-    assert [label for *_, label in window.edits] == [S.GIRA_DALI_EDIT_LABEL] * 2
+    assert [label for *_, label in window.edits] == [M.GIRA_DALI_EDIT_LABEL] * 2
 
 
 def test_an_ecg_takes_one_group_only_while_several_are_not_allowed(
@@ -326,7 +327,7 @@ def test_the_single_device_clicked_is_changed(window: GiraWindow) -> None:
     assert (window.values[first], window.values[second]) == ("0", "8")
     window.frame(connected=False)
     assert (
-        S.GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE.format(sa=7, device_no=2)
+        M.GIRA_DALI_ERR_SINGLE_DEVICE_IN_USE.format(sa=7, device_no=2)
         in window.messages
     )
     window.frame(S.GIRA_DALI_UNASSIGN, connected=False)
@@ -342,7 +343,7 @@ def test_the_sensor_clicked_is_named(window: GiraWindow) -> None:
     window.frame(connected=False)
     window.frame(_sensor_row(1), connected=False)
     assert window.clicked
-    window.inputs[f"{S.CONFIGURE_NAME}##edit_sensor_name"] = "Stairs"
+    window.inputs[f"{M.CONFIGURE_NAME}##edit_sensor_name"] = "Stairs"
     window.frame(f"{S.E64_APPLY}##edit_sensor_name", connected=False)
     assert [edits for edits, *_ in window.edits] == [[("R_SENS_1", "Stairs")]]
     assert read_sensor_names(window.device, 0) == {1: "Stairs"}
@@ -372,14 +373,14 @@ def test_the_second_line_is_edited_on_its_own(window: GiraWindow) -> None:
 
 _ON_THE_GATEWAY: list[Any] = [
     # tab, inputs, button, how many of the same name come first, what is sent
-    ("ecg", {}, f"{S.DALI_ALL_ON}##toolbar_all_on", 0, [10, 255, 1]),
-    ("ecg", {}, f"{S.DALI_ALL_OFF}##toolbar_all_off", 0, [10, 255, 0]),
-    ("ecg", {}, S.DALI_BLINK, 0, [2, *_bitmap(7), 1]),
-    ("ecg", {}, S.DALI_STOP, 0, [2, *_bitmap(7), 0]),
-    ("ecg", {}, S.DALI_SWITCH_ON, 0, [10, 8, 1]),
-    ("ecg", {}, S.DALI_SWITCH_OFF, 0, [10, 8, 0]),
+    ("ecg", {}, f"{M.DALI_ALL_ON}##toolbar_all_on", 0, [10, 255, 1]),
+    ("ecg", {}, f"{M.DALI_ALL_OFF}##toolbar_all_off", 0, [10, 255, 0]),
+    ("ecg", {}, M.DALI_BLINK, 0, [2, *_bitmap(7), 1]),
+    ("ecg", {}, M.DALI_STOP, 0, [2, *_bitmap(7), 0]),
+    ("ecg", {}, M.DALI_SWITCH_ON, 0, [10, 8, 1]),
+    ("ecg", {}, M.DALI_SWITCH_OFF, 0, [10, 8, 0]),
     ("ecg", {}, S.GIRA_DALI_EMERGENCY_IDENT, 0, [3, *_bitmap(7), 1]),
-    ("ecg", {}, f"{S.DALI_STOP}##em_stop", 0, [3, *_bitmap(7), 0]),
+    ("ecg", {}, f"{M.DALI_STOP}##em_stop", 0, [3, *_bitmap(7), 0]),
     ("ecg", {_BRIGHTNESS: 100}, f"{S.E64_APPLY}##brightness", 0, [12, 8, 100]),
     (
         "ecg",
@@ -395,11 +396,11 @@ _ON_THE_GATEWAY: list[Any] = [
         1,
         [17, 8, 1, 1, 2, 255, 0, 254],
     ),
-    ("groups", {}, S.DALI_SWITCH_ON, 0, [20, 0, 5, 1]),
-    ("groups", {}, S.DALI_SWITCH_OFF, 0, [20, 0, 5, 0]),
+    ("groups", {}, M.DALI_SWITCH_ON, 0, [20, 0, 5, 1]),
+    ("groups", {}, M.DALI_SWITCH_OFF, 0, [20, 0, 5, 0]),
     ("groups", {}, S.GIRA_DALI_DIM_UP, 0, [24, 0, 5, 9]),
     ("groups", {}, S.GIRA_DALI_DIM_DOWN, 0, [24, 0, 5, 1]),
-    ("groups", {}, S.DALI_STOP, 0, [24, 0, 5, 8]),
+    ("groups", {}, M.DALI_STOP, 0, [24, 0, 5, 8]),
     ("groups", {_BRIGHTNESS: 100}, f"{S.E64_APPLY}##ch_b_set", 0, [22, 0, 5, 100]),
     (
         "groups",
@@ -415,52 +416,52 @@ _ON_THE_GATEWAY: list[Any] = [
         1,
         [27, 0, 5, 1, 1, 2, 255, 0],
     ),
-    ("single", {}, S.DALI_SWITCH_ON, 0, [20, 1, 6, 1]),
-    ("scenes", {}, S.E64_CALL_SCENE, 0, [40, 9]),
-    ("scenes", {}, S.GIRA_DALI_LEARN_SCENE, 0, [41, 9]),
-    ("ecg", {}, f"{S.GIRA_DALI_IDENTIFY}##sensor_ident", 0, [80, *_bitmap(4), 1]),
-    ("ecg", {}, f"{S.DALI_STOP}##sensor_stop", 0, [80, *_bitmap(4), 0]),
+    ("single", {}, M.DALI_SWITCH_ON, 0, [20, 1, 6, 1]),
+    ("scenes", {}, M.E64_CALL_SCENE, 0, [40, 9]),
+    ("scenes", {}, M.GIRA_DALI_LEARN_SCENE, 0, [41, 9]),
+    ("ecg", {}, f"{M.GIRA_DALI_IDENTIFY}##sensor_ident", 0, [80, *_bitmap(4), 1]),
+    ("ecg", {}, f"{M.DALI_STOP}##sensor_stop", 0, [80, *_bitmap(4), 0]),
 ]
 _READS: list[Any] = [
     # tab, button, how many of the same name come first, what is asked, what is shown
     (
         "ecg",
-        S.E64_STATUS,
+        M.E64_STATUS,
         0,
         [[14, 8, 0, 0], [13, 8, 0, 0]],
-        f"{S.E64_BRIGHTNESS}: 200",
+        f"{M.E64_BRIGHTNESS}: 200",
     ),
-    ("ecg", _READ, 0, [[16, 8, 0, 0, 0]], f"{S.E64_STATUS}: 4000 K"),
-    ("ecg", _READ, 1, [[18, 8, 1, 0, 0, 0, 0, 0]], f"{S.E64_STATUS}: 10, 20, 30, 40"),
-    ("groups", f"{_READ}##ch_b_read", 0, [[23, 0, 5, 0, 0]], f"{S.E64_STATUS}: 150"),
-    ("groups", _READ, 0, [[26, 0, 5, 0, 0, 0]], f"{S.E64_STATUS}: 3500 K"),
+    ("ecg", _READ, 0, [[16, 8, 0, 0, 0]], f"{M.E64_STATUS}: 4000 K"),
+    ("ecg", _READ, 1, [[18, 8, 1, 0, 0, 0, 0, 0]], f"{M.E64_STATUS}: 10, 20, 30, 40"),
+    ("groups", f"{_READ}##ch_b_read", 0, [[23, 0, 5, 0, 0]], f"{M.E64_STATUS}: 150"),
+    ("groups", _READ, 0, [[26, 0, 5, 0, 0, 0]], f"{M.E64_STATUS}: 3500 K"),
     (
         "single",
         _READ,
         1,
         [[28, 1, 6, 1, 0, 0, 0, 0, 0]],
-        f"{S.E64_STATUS}: 1, 2, 3, 4",
+        f"{M.E64_STATUS}: 1, 2, 3, 4",
     ),
 ]
 _COMMISSIONING: list[Any] = [
     # button, question (none: it starts at once), commands to the gateway
-    (S.GIRA_DALI_SEARCH_NEW, "", [[1, 6, 0, 0]]),
-    (S.GIRA_DALI_SEARCH_FULL, S.GIRA_DALI_CONFIRM_SEARCH_FULL, [[1, 4, 0, 0]]),
-    (S.DALI_PROGRAM_GROUPS, S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS, [[3, 255, 0, 0]]),
+    (M.GIRA_DALI_SEARCH_NEW, "", [[1, 6, 0, 0]]),
+    (M.GIRA_DALI_SEARCH_FULL, S.GIRA_DALI_CONFIRM_SEARCH_FULL, [[1, 4, 0, 0]]),
+    (M.DALI_PROGRAM_GROUPS, S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS, [[3, 255, 0, 0]]),
     (
-        S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES,
+        M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES,
         S.GIRA_DALI_CONFIRM_PROGRAM_ADDRESSES,
         [[4, 255, 0, 0], [3, 255, 0, 0]],
     ),
-    (S.GIRA_DALI_DELETE_GROUPS, S.GIRA_DALI_CONFIRM_DELETE_GROUPS, [[2, 0, 0, 0]]),
-    (S.GIRA_DALI_RESET_EVGS, S.GIRA_DALI_CONFIRM_RESET_EVGS, [[5, 0, 0, 0]]),
-    (S.GIRA_DALI_SEARCH_SENSORS_NEW, "", [[9, 1, 0, 0]]),
+    (M.GIRA_DALI_DELETE_GROUPS, S.GIRA_DALI_CONFIRM_DELETE_GROUPS, [[2, 0, 0, 0]]),
+    (M.GIRA_DALI_RESET_EVGS, S.GIRA_DALI_CONFIRM_RESET_EVGS, [[5, 0, 0, 0]]),
+    (M.GIRA_DALI_SEARCH_SENSORS_NEW, "", [[9, 1, 0, 0]]),
     (
-        S.GIRA_DALI_SEARCH_SENSORS_FULL,
+        M.GIRA_DALI_SEARCH_SENSORS_FULL,
         S.GIRA_DALI_CONFIRM_SEARCH_SENSORS_FULL,
         [[9, 0, 0, 0]],
     ),
-    (S.GIRA_DALI_RESET_SENSORS, S.GIRA_DALI_CONFIRM_RESET_SENSORS, [[11, 0, 0, 0]]),
+    (M.GIRA_DALI_RESET_SENSORS, S.GIRA_DALI_CONFIRM_RESET_SENSORS, [[11, 0, 0, 0]]),
 ]
 
 
@@ -609,7 +610,7 @@ async def test_commissioning_asks_before_what_cannot_be_undone(
 
 async def test_a_scan_is_shown_for_its_own_line(window: GiraWindow) -> None:
     window.inputs[_LINE] = 1
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     window.frame()
     assert S.GIRA_DALI_NO_BUS_SCAN not in window.messages
@@ -624,11 +625,11 @@ async def test_the_search_uses_the_options_shown(window: GiraWindow) -> None:
     for click, flags in (("", 3), (S.GIRA_DALI_COMPAT_MODE, 2)):
         window.frame(click)
         window.gateway.writes.clear()
-        window.frame(S.GIRA_DALI_SEARCH_NEW)
+        window.frame(M.GIRA_DALI_SEARCH_NEW)
         await window.execute(writes=True)
         assert (11, PID_COMMISSIONING, bytes([1, flags, 0, 0])) in window.gateway.writes
     window.frame(S.GIRA_DALI_ADAPT_BRIGHTNESS)
-    window.frame(S.GIRA_DALI_SEARCH_NEW)
+    window.frame(M.GIRA_DALI_SEARCH_NEW)
     await window.execute(writes=True)
     assert (11, PID_COMMISSIONING, bytes([1, 6, 0, 0])) in window.gateway.writes
 
@@ -738,7 +739,7 @@ async def test_blinking_moves_on_after_an_operation_started_first(
     await _automatic(window)
     window.inputs[_SHORT_ADDRESS] = 7
     window.frame()
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)  # in the frame blinking would move to ECG 7
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)  # in the frame blinking would move to ECG 7
     await window.execute(writes=False)
     window.frame()
     await window.execute(writes=True)
@@ -820,7 +821,7 @@ async def test_a_blinking_lamp_stops_after_the_running_operation(
     window: GiraWindow,
 ) -> None:
     await _automatic(window)
-    window.frame(S.E64_STATUS)
+    window.frame(M.E64_STATUS)
     window.frame(shown=False)
     assert len(window.pending) == 1
     await window.execute(writes=False)
@@ -838,12 +839,12 @@ async def test_nothing_else_starts_while_something_runs(
     window: GiraWindow, tab: str
 ) -> None:
     _choose(window, tab)
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     clicks = [
         *[(button, skip) for t, _, button, skip, _ in _ON_THE_GATEWAY if t == tab],
         *[(button, skip) for t, button, skip, *_ in _READS if t == tab],
         *[(button, 0) for button, *_ in _COMMISSIONING],
-        (S.SIEMENS_DALI_SCAN_BUS, 0),
+        (M.SIEMENS_DALI_SCAN_BUS, 0),
         (S.GIRA_DALI_READ_LIVE_STATE, 0),
         (S.GIRA_DALI_AUTO_BLINK, 0),
         (S.GIRA_DALI_AUTO_IDENTIFY, 0),
@@ -854,7 +855,7 @@ async def test_nothing_else_starts_while_something_runs(
     for button, skip in clicks:
         window.frame(button, skip=skip)
         assert not window.clicked, button
-        assert S.SIEMENS_DALI_SCAN_BUS in window.messages
+        assert M.SIEMENS_DALI_SCAN_BUS in window.messages
     assert len(window.pending) == 1
     await window.execute(writes=False)
     window.frame()
@@ -864,9 +865,9 @@ async def test_nothing_else_starts_while_something_runs(
 async def test_a_question_open_while_something_runs_starts_nothing(
     window: GiraWindow,
 ) -> None:
-    window.frame(S.GIRA_DALI_RESET_EVGS)
+    window.frame(M.GIRA_DALI_RESET_EVGS)
     state = window.panel._state(window.device)
-    state.busy = S.DALI_BLINK
+    state.busy = M.DALI_BLINK
     window.frame(S.DALI_CONTINUE)
     assert not window.clicked
     state.busy = ""
@@ -880,18 +881,18 @@ async def test_a_failed_command_is_shown_and_the_window_works_again(
     async def fail(*_: Any, **__: Any) -> bytes:
         raise TimeoutError("No answer")
 
-    window.frame(S.GIRA_DALI_RESET_EVGS)
+    window.frame(M.GIRA_DALI_RESET_EVGS)
     window.frame(S.DALI_CONTINUE)
     with monkeypatch.context() as patch:
         patch.setattr(window.gateway, "write_property", fail)
         with pytest.raises(TimeoutError):
             await window.execute(writes=True)
     # The release of the lock failed as well.
-    text = f"No answer {S.GIRA_DALI_MAY_BE_LOCKED}"
+    text = f"No answer {M.GIRA_DALI_MAY_BE_LOCKED}"
     for _ in range(2):
         window.frame()
         assert text in window.messages
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     window.frame()
     assert text not in window.messages
@@ -904,18 +905,18 @@ async def test_a_cancel_is_shown_and_the_window_works_again(
     async def wait(*_: Any, **__: Any) -> bytes:
         raise asyncio.CancelledError
 
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     with monkeypatch.context() as patch:
         patch.setattr(window.gateway, "read_property", wait)
         with pytest.raises(asyncio.CancelledError):
             await window.execute(writes=False)
     window.frame()
-    assert S.OPERATION_CANCELED in window.messages
+    assert M.OPERATION_CANCELED in window.messages
     assert S.GIRA_DALI_NO_BUS_SCAN in window.messages
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     window.frame()
-    assert S.OPERATION_CANCELED not in window.messages
+    assert M.OPERATION_CANCELED not in window.messages
     assert S.GIRA_DALI_IN_SYNC in window.messages
 
 
@@ -923,18 +924,18 @@ async def test_a_cancel_is_shown_and_the_window_works_again(
     ("state", "message", "shown"),
     [
         (OperationState.FAILED, "The device does not answer", None),
-        (OperationState.CANCELED, S.OPERATION_CANCELED_BY_USER, None),
-        (OperationState.FAILED, None, S.OPERATION_FAILED),
+        (OperationState.CANCELED, M.OPERATION_CANCELED_BY_USER, None),
+        (OperationState.FAILED, None, M.OPERATION_FAILED),
     ],
 )
 def test_an_operation_that_never_reached_the_gateway_says_why(
     window: GiraWindow, state: OperationState, message: str | None, shown: str | None
 ) -> None:
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     window.end(state, message)
     window.frame()
     assert (shown or message) in window.messages
-    window.frame(S.DALI_SWITCH_ON)
+    window.frame(M.DALI_SWITCH_ON)
     assert window.clicked
     window.frame()
     assert (shown or message) not in window.messages
@@ -947,7 +948,7 @@ def test_an_operation_that_never_reached_the_gateway_says_why(
 async def test_a_late_result_is_not_shown_for_another_gateway(
     window: GiraWindow, change: str
 ) -> None:
-    window.frame(S.GIRA_DALI_RESET_EVGS)
+    window.frame(M.GIRA_DALI_RESET_EVGS)
     window.frame(S.DALI_CONTINUE)
     first = window.device
     if change == "project":
@@ -957,7 +958,7 @@ async def test_a_late_result_is_not_shown_for_another_gateway(
     else:
         window.device = _other_gateway()
     window.frame()
-    assert S.GIRA_DALI_RESET_EVGS.removesuffix("…") not in window.messages
+    assert M.GIRA_DALI_RESET_EVGS.removesuffix("…") not in window.messages
     await window.execute(writes=True)
     window.frame()
     assert S.GIRA_DALI_NO_BUS_SCAN in window.messages
@@ -975,7 +976,7 @@ async def test_a_programmed_line_is_stored_in_its_own_project(
     never into the other device or project chosen meanwhile."""
     first = window.device
     for other_project in (False, True):
-        window.frame(S.DALI_PROGRAM_GROUPS)
+        window.frame(M.DALI_PROGRAM_GROUPS)
         window.frame(S.DALI_CONTINUE)
         window.device = _other_gateway()
         await window.execute(writes=True)
@@ -990,7 +991,7 @@ async def test_a_programmed_line_is_stored_in_its_own_project(
 
 
 async def test_a_late_failure_is_shown_only_at_its_device(window: GiraWindow) -> None:
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     first, window.device = window.device, _other_gateway()
     window.end(OperationState.FAILED, "No answer")
     window.frame()
@@ -1003,7 +1004,7 @@ async def test_a_late_failure_is_shown_only_at_its_device(window: GiraWindow) ->
 async def test_a_question_is_not_answered_for_another_device(
     window: GiraWindow,
 ) -> None:
-    window.frame(S.GIRA_DALI_RESET_EVGS)
+    window.frame(M.GIRA_DALI_RESET_EVGS)
     window.device = _other_gateway()
     window.frame(S.DALI_CONTINUE)
     assert not window.clicked and not window.pending
@@ -1025,7 +1026,7 @@ def test_without_a_connection_nothing_starts_and_the_window_says_so(
         *[(button, skip) for t, _, button, skip, _ in _ON_THE_GATEWAY if t == tab],
         *[(button, skip) for t, button, skip, *_ in _READS if t == tab],
         *[(button, 0) for button, *_ in _COMMISSIONING],
-        (S.SIEMENS_DALI_SCAN_BUS, 0),
+        (M.SIEMENS_DALI_SCAN_BUS, 0),
         (S.GIRA_DALI_READ_LIVE_STATE, 0),
         (S.GIRA_DALI_AUTO_BLINK, 0),
         (S.GIRA_DALI_AUTO_IDENTIFY, 0),
@@ -1039,7 +1040,7 @@ def test_without_a_connection_nothing_starts_and_the_window_says_so(
 def test_a_question_cannot_be_answered_once_the_connection_ended(
     window: GiraWindow,
 ) -> None:
-    window.frame(S.GIRA_DALI_RESET_EVGS)
+    window.frame(M.GIRA_DALI_RESET_EVGS)
     window.frame(S.DALI_CONTINUE, connected=False)
     assert not window.clicked and not window.pending
     assert S.GIRA_DALI_CONNECT_FIRST in window.messages
@@ -1082,18 +1083,18 @@ def test_block_bus_writes_sends_nothing_and_the_window_says_why(
         window = GiraWindow(monkeypatch)
         plugin = _queued_plugin(window.project, connection)
         window.panel = ui.GiraDaliPanel(plugin._run_gira_dali, window.project)
-        window.frame(S.DALI_SWITCH_ON)
+        window.frame(M.DALI_SWITCH_ON)
         assert window.clicked
         window.frame()
         assert any("Block Bus Writes" in text for text in window.messages)
-        window.frame(S.GIRA_DALI_RESET_EVGS)
+        window.frame(M.GIRA_DALI_RESET_EVGS)
         window.frame(S.DALI_CONTINUE)
         assert window.clicked
         window.frame()
         assert any("Block Bus Writes" in text for text in window.messages)
         assert not started
         # Reading stays possible.
-        window.frame(S.SIEMENS_DALI_SCAN_BUS)
+        window.frame(M.SIEMENS_DALI_SCAN_BUS)
         assert len(started) == 1
 
 
@@ -1117,7 +1118,7 @@ def test_a_device_that_is_gone_does_not_block_the_window() -> None:
 async def test_the_sensors_of_the_scan_are_listed(window: GiraWindow) -> None:
     table = encode_long_addresses([0xABCDEF] + [UNASSIGNED_LONG_ADDRESS] * 63)
     window.gateway._tables[(11, PID_CONTROL_DEVICE_ADDRESSES)] = (table, 3)
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     window.frame()
     assert "0xABCDEF" in window.messages

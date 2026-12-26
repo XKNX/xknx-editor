@@ -523,3 +523,54 @@ msgstr "Klicken, um diesen Filter zu entfernen"
 
 msgid "Remove Address Filters"
 msgstr "Adressfilter entfernen"
+
+msgid "Not valid"
+msgstr "Nicht gültig"
+
+msgid "Forced: {value}"
+msgstr "Zwangsgeführt: {value}"
+
+msgid "Not forced"
+msgstr "Nicht zwangsgeführt"
+
+msgid "Increase"
+msgstr "Erhöhen"
+
+msgid "Decrease"
+msgstr "Verringern"
+
+msgid "Up"
+msgstr "Auf"
+
+msgid "Down"
+msgstr "Ab"
+
+msgid "Scene {number}"
+msgstr "Szene {number}"
+
+msgid "Learn scene {number}"
+msgstr "Szene {number} einlernen"
+
+msgid "Fault"
+msgstr "Störung"
+
+msgid "Monday"
+msgstr "Montag"
+
+msgid "Tuesday"
+msgstr "Dienstag"
+
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+msgid "Thursday"
+msgstr "Donnerstag"
+
+msgid "Friday"
+msgstr "Freitag"
+
+msgid "Saturday"
+msgstr "Samstag"
+
+msgid "Sunday"
+msgstr "Sonntag"

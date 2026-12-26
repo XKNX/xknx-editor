@@ -355,7 +355,7 @@ class MenusMixin(Declared):
     def _render_mcp_menu(self) -> None:
         """The MCP menu's content (the app draws the menu itself): whether the embedded server
         runs, Start/Stop, its address, and its settings (the AI/MCP page of the Settings window)."""
-        running = self._mcp_plugin.is_running
+        running = self._runtime.mcp.is_running
         managed = host.current().mcp_managed
         self._render_mcp_status_row(running)
         self._render_mcp_error()

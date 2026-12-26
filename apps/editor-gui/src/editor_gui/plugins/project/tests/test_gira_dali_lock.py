@@ -16,6 +16,7 @@ from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
     BusAction,
@@ -69,7 +70,7 @@ def _run(
 
 
 def _reset(window: GiraWindow) -> None:
-    window.frame(S.GIRA_DALI_RESET_EVGS)
+    window.frame(M.GIRA_DALI_RESET_EVGS)
     window.frame(S.DALI_CONTINUE)
 
 
@@ -79,7 +80,7 @@ def test_the_first_error_stays_and_the_lock_is_added(
 ) -> None:
     programmer = LockProgrammer(window.gateway, "fails", releases=releases)
     item, _ = _run(monkeypatch, window, programmer, lambda: _reset(window))
-    text = FIRST_ERROR if releases else f"{FIRST_ERROR} {S.GIRA_DALI_MAY_BE_LOCKED}"
+    text = FIRST_ERROR if releases else f"{FIRST_ERROR} {M.GIRA_DALI_MAY_BE_LOCKED}"
     assert (item.state, item.message) == (OperationState.FAILED, text)
     assert text in window.messages
 
@@ -89,7 +90,7 @@ def test_a_failed_release_alone_tells_of_the_lock(
 ) -> None:
     programmer = LockProgrammer(window.gateway, "ends", releases=False)
     item, _ = _run(monkeypatch, window, programmer, lambda: _reset(window))
-    text = f"{RELEASE_ERROR} {S.GIRA_DALI_MAY_BE_LOCKED}"
+    text = f"{RELEASE_ERROR} {M.GIRA_DALI_MAY_BE_LOCKED}"
     assert (item.state, item.message) == (OperationState.FAILED, text)
     assert text in window.messages
 
@@ -100,9 +101,9 @@ def test_a_canceled_command_tells_of_the_lock(
 ) -> None:
     programmer = LockProgrammer(window.gateway, "hangs", releases=releases)
     item, log = _run(monkeypatch, window, programmer, lambda: _reset(window))
-    text = S.OPERATION_CANCELED_BY_USER
+    text = M.OPERATION_CANCELED_BY_USER
     if not releases:
-        text = f"{text} {S.GIRA_DALI_MAY_BE_LOCKED}"
+        text = f"{text} {M.GIRA_DALI_MAY_BE_LOCKED}"
     assert (item.state, item.message) == (OperationState.CANCELED, text)
     assert text in window.messages
     # A cancel is no failure.
@@ -110,7 +111,7 @@ def test_a_canceled_command_tells_of_the_lock(
 
 
 @pytest.mark.parametrize(
-    "button", [S.GIRA_DALI_SEARCH_NEW, S.GIRA_DALI_SEARCH_FULL, "sensors"]
+    "button", [M.GIRA_DALI_SEARCH_NEW, M.GIRA_DALI_SEARCH_FULL, "sensors"]
 )
 @pytest.mark.parametrize("command", ["idle", "ends"])
 def test_a_search_without_numbers_says_so(
@@ -123,7 +124,7 @@ def test_a_search_without_numbers_says_so(
             )
             return
         window.frame(button)
-        if button == S.GIRA_DALI_SEARCH_FULL:
+        if button == M.GIRA_DALI_SEARCH_FULL:
             window.frame(S.DALI_CONTINUE)
 
     programmer = LockProgrammer(window.gateway, command, releases=True)
@@ -159,7 +160,7 @@ async def test_a_cancel_while_the_connection_closes_keeps_the_hint(
         programming_dali, "DeviceProgrammer", lambda *_, **__: programmer
     )
     address, xknx = "1.1.30", cast(Any, None)
-    with pytest.raises(CanceledWithHint, match=re.escape(S.GIRA_DALI_MAY_BE_LOCKED)):
+    with pytest.raises(CanceledWithHint, match=re.escape(M.GIRA_DALI_MAY_BE_LOCKED)):
         await programming_dali.run_gira_dali_operation(xknx, address, None, reset_evgs)
     programmer.releases = True
     with pytest.raises(asyncio.CancelledError):
@@ -178,9 +179,9 @@ async def _failed() -> Exception:
     ("by_user", "hinted", "message"),
     [
         # The command failed just when the user canceled it.
-        (True, False, f"{S.OPERATION_CANCELED_BY_USER} {S.GIRA_DALI_MAY_BE_LOCKED}"),
+        (True, False, f"{M.OPERATION_CANCELED_BY_USER} {M.GIRA_DALI_MAY_BE_LOCKED}"),
         # Canceled by the editor, such as at the end of the connection.
-        (False, True, S.GIRA_DALI_MAY_BE_LOCKED),
+        (False, True, M.GIRA_DALI_MAY_BE_LOCKED),
     ],
 )
 async def test_every_cancel_in_the_queue_tells_of_the_lock(

@@ -17,6 +17,7 @@ import structlog
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import RemovesLinks
 from editor_gui.plugins.project.smarttouch import error_text, is_smarttouch
 from editor_gui.plugins.project.strings import S
@@ -279,7 +280,7 @@ def _beside_nodes() -> Generator[None]:
 
 
 def _limit(fits: bool) -> str | None:
-    return None if fits else S.SMARTTOUCH_LIMIT_REACHED
+    return None if fits else M.SMARTTOUCH_LIMIT_REACHED
 
 
 def _why_disabled(why: str | None) -> None:
@@ -381,7 +382,7 @@ class SmartTouchPanel:
         imgui.push_id("smarttouch")
         try:
             if not panel["has_main_homepage"]:
-                imgui.text_wrapped(S.SMARTTOUCH_NOT_SET_UP)
+                imgui.text_wrapped(M.SMARTTOUCH_NOT_SET_UP)
                 set_up: Callable[[], object] = partial(
                     project.smarttouch_add_main_homepage, device.node_id
                 )

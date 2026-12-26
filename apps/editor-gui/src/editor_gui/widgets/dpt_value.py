@@ -44,7 +44,9 @@ from editor_gui.dpt_formats import (
 )
 from editor_gui.float_format import general_float, plain_number
 from editor_gui.regional import regional_format
+from editor_gui.title_case import field_title, option_text
 from editor_gui.title_case import title_case as title_case
+from editor_gui.title_case import value_text as value_text
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
@@ -75,23 +77,6 @@ def dpt_label(token: str | None, names: Mapping[str, str] | None = None) -> str:
     key = f"DPST-{dpt.major}-{dpt.minor}" if dpt.has_subtype else f"DPT-{dpt.major}"
     name = (names or {}).get(key)
     return f"{code} {title_case(name) if name else dpt.name}".strip()
-
-
-def _title(name: str) -> str:
-    """A field name of xknx (``step_code``) as a label (``Step Code``)."""
-    return title_case(name.replace("_", " ").strip())
-
-
-def value_text(text: str) -> str:
-    """A value or option text starting upper case (``not accepted`` -> ``Not accepted``);
-    the rest is kept as it is."""
-    text = text.strip()
-    return text[:1].upper() + text[1:]
-
-
-def _option_text(name: str) -> str:
-    """An option value of xknx (``no_day``) as shown (``No day``)."""
-    return value_text(name.replace("_", " "))
 
 
 def _number_text(value: float) -> str:
@@ -362,14 +347,14 @@ def _field_error_text(error: FieldError, fields: Sequence[CompoundField]) -> str
         text = S.DPT_VALUE_REQUIRED
     else:
         return S.DPT_VALUE_INVALID
-    return f"{_title(error.name)}: {text}"
+    return f"{field_title(error.name)}: {text}"
 
 
 def _option_texts(item: _Field) -> list[str]:
     """The texts of the drop-down of ``item``; "-" leaves the value out."""
     if item.kind == "switch":
         return ["-", S.PARAM_OFF, S.PARAM_ON]
-    options = [_option_text(option) for option in item.options]
+    options = [option_text(option) for option in item.options]
     return options if item.required else ["-", *options]
 
 
@@ -380,7 +365,7 @@ class _Fields(_Editor):
 
     @property
     def labels(self) -> list[str]:
-        return [_title(f.name) for f in self.fields]
+        return [field_title(f.name) for f in self.fields]
 
     def render(
         self, widget_id: str, *, inline: bool, column: float | None = None
@@ -399,7 +384,7 @@ class _Fields(_Editor):
             if inline and index:
                 imgui.same_line()
             imgui.align_text_to_frame_padding()
-            imgui.text_disabled(_title(item.name))
+            imgui.text_disabled(field_title(item.name))
             imgui.same_line(
                 0.0 if inline else column if column is not None else label_w + px(16.0)
             )

@@ -153,7 +153,7 @@ async def test_gear_tests_use_shared_plan_on_selected_line(monkeypatch, version)
 
 
 async def test_a_click_on_a_list_that_just_got_old_is_refused():
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
 
     calls = []
     panel = SiemensDali2Panel(lambda *args: calls.append(args))
@@ -164,7 +164,7 @@ async def test_a_click_on_a_list_that_just_got_old_is_refused():
     # A tool changed the addresses after the tab was drawn.
     panel._lamps.changed(gateway.node_id, 0)
     panel._start(gateway, "blink", "Blink")
-    with pytest.raises(ValueError, match=S.SIEMENS_DALI2_OUTDATED):
+    with pytest.raises(ValueError, match=M.SIEMENS_DALI2_OUTDATED):
         await calls[0][1](object())
 
 
@@ -259,6 +259,7 @@ def test_color_cache_cleared_by_line_refresh_and_gateway_address_change():
 @pytest.mark.parametrize("action", ["temperature", "rgbw"])
 @pytest.mark.parametrize("write", [False, True])
 async def test_color_buttons_reach_selected_gear(monkeypatch, action, write):
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
 
     queued = []
@@ -284,7 +285,7 @@ async def test_color_buttons_reach_selected_gear(monkeypatch, action, write):
         "button",
         lambda text: (
             stack[-1] == action
-            and text == (S.E64_TEST if write else S.E64_BUS_ACTIONS["read"])
+            and text == (S.E64_TEST if write else M.E64_BUS_ACTIONS["read"])
         ),
     )
     context = imgui.create_context()
@@ -333,6 +334,7 @@ async def test_failed_color_test_drops_both_previous_colors(monkeypatch, action)
 async def test_gear_test_button_queues_selected_gear_on_second_line(
     monkeypatch, action
 ):
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
 
     queued = []
@@ -345,7 +347,7 @@ async def test_gear_test_button_queues_selected_gear_on_second_line(
         "editor_gui.programming_siemens_dali2.SiemensDali2Commissioner",
         lambda *args: commissioner,
     )
-    label = S.E64_STATUS if action == "status" else S.E64_TEST
+    label = M.E64_STATUS if action == "status" else S.E64_TEST
     monkeypatch.setattr(imgui, "button", lambda text: text == label)
     panel = SiemensDali2Panel(lambda *args: queued.append(args))
     gateway = device()
@@ -471,7 +473,7 @@ async def test_panel_uses_shared_plans_and_keeps_completed_scan(monkeypatch):
 
 
 async def test_panel_selects_second_line_and_input_inventory(monkeypatch):
-    from editor_gui.plugins.project.strings import S
+    from editor_gui.plugins.project.messages import S as M
 
     calls = []
     scan = inventory(sensors=True, line=1)
@@ -488,7 +490,7 @@ async def test_panel_selects_second_line_and_input_inventory(monkeypatch):
     monkeypatch.setattr(
         "editor_gui.plugins.project.ui.siemens_dali2.combo", lambda *_: (True, 1)
     )
-    monkeypatch.setattr(imgui, "button", lambda text: text == S.E64_BUS_ACTIONS["read"])
+    monkeypatch.setattr(imgui, "button", lambda text: text == M.E64_BUS_ACTIONS["read"])
     panel = SiemensDali2Panel(lambda *args: calls.append(args))
     gateway = device()
     context = imgui.create_context()
@@ -659,6 +661,7 @@ def test_identification_control_separates_projects_and_propagates_cleanup_error(
 
 
 def test_hint_before_a_scan_names_the_scan_buttons(monkeypatch):
+    from editor_gui.plugins.project.messages import S as M
     from editor_gui.plugins.project.strings import S
 
     buttons: list[str] = []
@@ -684,6 +687,6 @@ def test_hint_before_a_scan_names_the_scan_buttons(monkeypatch):
     finally:
         imgui.destroy_context(context)
     assert S.SIEMENS_DALI2_NO_SCAN in hints
-    scan_buttons = [S.E64_BUS_ACTIONS["read"], S.DALI_SCAN]
-    assert {S.E64_BUS_ACTIONS["read"], f"{S.DALI_SCAN}…"} <= set(buttons)
+    scan_buttons = [M.E64_BUS_ACTIONS["read"], M.DALI_SCAN]
+    assert {M.E64_BUS_ACTIONS["read"], f"{M.DALI_SCAN}…"} <= set(buttons)
     assert all(f"'{label}'" in S.SIEMENS_DALI2_NO_SCAN for label in scan_buttons)

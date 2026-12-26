@@ -231,6 +231,58 @@ async def test_new_addresses_and_an_unclear_push_button(tmp_path: Path) -> None:
         assert points["name_in_use"]["group_addresses"][0]["address"] == "1/0/9"
 
 
+async def test_a_group_of_its_own_for_the_state(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _Light(client, project)
+        await house.build(tmp_path)
+        await _data(
+            client, "project_create_group_address", address="1/1/2", name="Used"
+        )
+        states = next(
+            r["id"]
+            for r in (await _data(client, "project_list_group_ranges"))["items"]
+            if r["address"] == "1/1"
+        )
+        chosen = (
+            {**house.output, "role": "SwitchOnOff"},
+            {**house.shown, "role": "InfoOnOff"},
+        )
+        assert "state_group_range_id" not in await house.preview(*chosen)
+        for group in ({"state_group_range": "1/1"}, {"state_group_range_id": states}):
+            result = await house.preview(*chosen, **group)
+            assert result["state_group_range_id"] == states
+            assert result["group_range_id"] != states
+            assert [a["address"] for a in result["group_addresses"]] == [
+                "1/0/0",
+                "1/1/0",
+            ]
+        for number in range(256):
+            if number != 2:
+                project.create_group_address(f"1/1/{number}", "")
+        result = await house.preview(*chosen, state_group_range="1/1")
+        (point,) = [p for p in result["points"] if p["code"] == "no_free_address"]
+        (full,) = point["group_ranges"]
+        assert (full["group_range_id"], full["address"]) == (states, "1/1")
+        assert all("group_ranges" not in p for p in result["points"] if p != point)
+
+        args: dict[str, Any] = {
+            "name": "Lamp",
+            "space_id": house.hall,
+            "group_range": "1/0",
+            "objects": [house.command],
+        }
+        await _error(client, "no group range", **args, state_group_range="9/9")
+        await _error(client, "middle group", **args, state_group_range="1")
+        await _error(
+            client,
+            "only one",
+            **args,
+            state_group_range="1/1",
+            state_group_range_id=states,
+        )
+
+
 async def test_what_the_push_button_sends_on_now(tmp_path: Path) -> None:
     mcp, project = _build(tmp_path)
     async with Client(mcp) as client:

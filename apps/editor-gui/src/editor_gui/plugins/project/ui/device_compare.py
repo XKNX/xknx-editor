@@ -19,6 +19,7 @@ from editor_gui.plugins.project.device_diff import (
     diff_devices,
     snapshot_device,
 )
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -46,10 +47,10 @@ _KIND_STATUS = {"changed": "warning", "added": "error", "removed": "error"}
 def _header_label(key: str) -> str:
     """How the window calls the field ``key`` of the header."""
     return {
-        "Name": S.CONFIGURE_NAME,
+        "Name": M.CONFIGURE_NAME,
         "Address": S.CONFIGURE_INDIVIDUAL_ADDRESS,
         "Product": S.CONFIGURE_PRODUCT,
-        "Application": S.CONFIGURE_APPLICATION,
+        "Application": M.CONFIGURE_APPLICATION,
     }.get(key, key)
 
 

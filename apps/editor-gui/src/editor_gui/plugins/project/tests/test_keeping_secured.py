@@ -16,6 +16,7 @@ import pytest
 
 from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.object_linking import link_object_pairs
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import PasteTarget
@@ -166,7 +167,7 @@ def test_activating_without_a_password_is_told_and_changes_nothing(
     plugin._api.tell_refused = told.append
     history = proj.history()
     plugin._change_secure_commissioning(proj.devices[0], True)
-    assert told == [S.SECURE_DOWNLOAD_PASSWORD_REQUIRED]
+    assert told == [M.SECURE_DOWNLOAD_PASSWORD_REQUIRED]
     assert proj.secure_commissioning(proj.devices[0]) is False
     assert proj.history() == history
 
@@ -240,7 +241,7 @@ def test_a_link_that_puts_group_addresses_in_the_clear_is_told(
     ((level, text),) = proj.take_notices()
     assert level == "warning"
     assert text.splitlines() == [
-        S.GA_NO_LONGER_SECURED(2).format(count=2),
+        M.GA_NO_LONGER_SECURED(2).format(count=2),
         f"{addresses['Shared']} Shared",
         f"{addresses['Other']} Other",
     ]
@@ -271,7 +272,7 @@ def test_a_link_an_object_that_requires_security_forbids_is_refused(
     )
     links = proj.device_links()
     _LINKING[how](proj, node, secure, shared)
-    assert told and set(told) == {S.GA_SECURE_REQUIRED}
+    assert told and set(told) == {M.GA_SECURE_REQUIRED}
     assert proj.device_links() == links and _secured(proj) == {"Shared", "Other"}
     assert proj.take_notices() == []
 
@@ -288,7 +289,7 @@ def test_a_link_to_security_on_is_refused(
     told = _errors(proj, monkeypatch)
     links = proj.device_links()
     _LINKING[how](proj, node, secure, shared)
-    assert told and set(told) == {S.GA_SECURE_LINK_REFUSED}
+    assert told and set(told) == {M.GA_SECURE_LINK_REFUSED}
     assert proj.device_links() == links and _secured(proj) == {"Shared", "Other"}
     assert proj.take_notices() == []
 
@@ -371,7 +372,7 @@ def test_many_links_in_one_step_look_once_before_and_once_after(
     # Told as for a single link, and once.
     notices = proj.take_notices()
     assert [text.splitlines()[0] for _level, text in notices] == (
-        [S.GA_NO_LONGER_SECURED(2).format(count=2)] if secured else []
+        [M.GA_NO_LONGER_SECURED(2).format(count=2)] if secured else []
     )
     # The next edit looks again.
     assert proj.undo()
@@ -437,9 +438,9 @@ def test_a_long_list_is_cut(proj: ProjectService, plain: tuple[int, int, int]) -
     _pick(proj, node, secure, shared)
     ((_level, text),) = proj.take_notices()
     lines = text.splitlines()
-    assert lines[0] == S.GA_NO_LONGER_SECURED(7).format(count=7)
+    assert lines[0] == M.GA_NO_LONGER_SECURED(7).format(count=7)
     assert len(lines) == 7
-    assert lines[-1] == S.PARAMETER_REMOVED_LINKS_MORE.format(count=2)
+    assert lines[-1] == M.PARAMETER_REMOVED_LINKS_MORE.format(count=2)
 
 
 def test_the_notice_waits_while_another_thread_has_the_project(
@@ -521,7 +522,7 @@ def test_a_group_address_that_becomes_secured_needs_a_free_place(
     history = proj.history()
     device = _device(proj, receiver)
     reason = _MOVES[how](proj, shared)
-    assert reason == S.SECURE_TABLES_NO_ROOM.format(
+    assert reason == M.SECURE_TABLES_NO_ROOM.format(
         device=f"{device.individual_address} {device.display_name}"
     )
     assert proj.history() == history and _table(proj, receiver) == (1, 1)
@@ -578,7 +579,7 @@ def test_securing_tunnels_needs_a_free_place(
     proj.set_programming_guard(lambda _node: None, told.append)
     proj.set_ip_secure_settings(_device(proj, node), secure_tunnelling=True)
     assert told == [
-        S.SECURE_TABLES_NO_ROOM.format(
+        M.SECURE_TABLES_NO_ROOM.format(
             device=f"{device.individual_address} {device.display_name}"
         )
     ]
@@ -652,7 +653,7 @@ def test_the_certificate_of_another_device_is_refused(
     owner = f"{first.individual_address} {first.name}"
     assert certificates._add_certificate(
         _FDSK.label
-    ) == S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
+    ) == M.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
     # It has another one.
     proj.set_device_commissioning(
         second.node_id, serial_number=serial_to_project(_OTHER_SERIAL)
@@ -696,7 +697,7 @@ def test_the_certificate_of_a_device_without_product_data_is_refused(
     history = proj.history()
     assert certificates._add_certificate(
         _FDSK.label
-    ) == S.SERIAL_NUMBER_ALREADY_USED.format(
+    ) == M.SERIAL_NUMBER_ALREADY_USED.format(
         device=f"{owner.individual_address} Old sensor"
     )
     assert _serials(proj) == [""] and proj.device_certificate_list() == []

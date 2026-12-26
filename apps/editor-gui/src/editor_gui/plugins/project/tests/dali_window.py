@@ -16,6 +16,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import ProgramQueue
@@ -244,7 +245,7 @@ class DaliWindow(E64Window):
         return self.settle()
 
     def channel(self, number: int) -> None:
-        assert self.choose(S.DALI_CHANNEL, S.DALI_CHANNEL_N.format(n=number + 1))
+        assert self.choose(M.DALI_CHANNEL, M.DALI_CHANNEL_N.format(n=number + 1))
         self.settle()
 
     def group(self, slot: int, group: str) -> None:

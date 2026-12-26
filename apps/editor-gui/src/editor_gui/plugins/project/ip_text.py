@@ -3,7 +3,7 @@ say it."""
 
 from __future__ import annotations
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.proj.core.ip_settings import IpFault
 
 

@@ -1223,6 +1223,9 @@ msgstr "Csatornák nevei ({count})"
 msgid "Updating the application program failed"
 msgstr "Az alkalmazási program frissítése nem sikerült"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "A frissítés eltávolította az alább felsoroltakat. A Visszavonás visszaállítja őket."
+
 msgid "Copying…"
 msgstr "Másolás…"
 
@@ -1340,8 +1343,8 @@ msgstr "Oszlopok"
 msgid "Comments are encrypted"
 msgstr "A megjegyzések titkosítva vannak"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mely készülékek és csoportcímek lettek hozzáadva, eltávolítva vagy módosítva. A másik projekt csak olvasható; semmi sem módosul."
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "A megnyitott projekt összehasonlítása egy másik projektfájllal (.knxproj, .xknx vagy biztonsági mentés): mi lett hozzáadva, eltávolítva vagy módosítva a készülékekben, csoportcímekben, fő- és középcsoportokban, helyiségekben, funkciókban, a topológiában és a szakágakban. A másik projekt csak olvasható; semmi sem módosul."
 
 msgid "Custom Grid"
 msgstr "Egyéni rács"
@@ -1481,8 +1484,14 @@ msgstr "A biztonsági kulcs eltér"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "A tárolt beállítások eltérnek (paraméterként vagy kommunikációs objektumként nem jelennek meg)"
 
-msgid "No differences in devices or group addresses."
-msgstr "Nincs eltérés a készülékekben és a csoportcímekben."
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "Nincs eltérés a készülékekben, csoportcímekben, fő- és középcsoportokban, helyiségekben, funkciókban, a topológiában és a szakágakban."
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "Nincs összehasonlítva: IP-beállítások, további címek, telepítési tudnivalók, beépülő modulok adatai és „Más program írja”."
+
+msgid "Main and Middle Groups"
+msgstr "Fő- és középcsoportok"
 
 msgid "No project log entries"
 msgstr "Nincsenek projektnapló-bejegyzések"
@@ -6479,6 +6488,9 @@ msgstr "Csoport az új címekhez"
 msgid "Name of the State Address"
 msgstr "Az állapotcím neve"
 
+msgid "Group for the New State Address"
+msgstr "Csoport az új állapotcímhez"
+
 msgid "Filter group objects…"
 msgstr "Kommunikációs objektumok szűrése…"
 
@@ -6601,3 +6613,11 @@ msgstr "{name} állapot"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} csatorna"
+msgstr[1] "{count} csatorna"
+
+msgid "Changed: {changed}"
+msgstr "Módosítva: {changed}"

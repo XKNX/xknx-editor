@@ -21,6 +21,7 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.device_info_view import load_state_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.preflight_names import (
     Differences,
     TestedProject,
@@ -116,16 +117,16 @@ def _part_text(part: LoadablePart, state: LoadState | None) -> str:
     """A part with its load state, worded as Read from Device words them."""
     match part:
         case LoadablePart.APPLICATION_PROGRAM:
-            label = S.DEVICE_INFO_APPLICATION
+            label = M.DEVICE_INFO_APPLICATION
         case LoadablePart.ADDRESS_TABLE:
-            label = S.DEVICE_INFO_ADDRESS_TABLE
+            label = M.DEVICE_INFO_ADDRESS_TABLE
         case LoadablePart.ASSOCIATION_TABLE:
-            label = S.DEVICE_INFO_ASSOCIATION_TABLE
+            label = M.DEVICE_INFO_ASSOCIATION_TABLE
         case LoadablePart.GROUP_OBJECT_TABLE:
-            label = S.DEVICE_INFO_GROUP_OBJECT_TABLE
+            label = M.DEVICE_INFO_GROUP_OBJECT_TABLE
         case LoadablePart.FILTER_TABLE:
-            label = S.DEVICE_INFO_FILTER_TABLE
-    return f"{label}: {S.STATUS_UNDEFINED if state is None else load_state_text(state)}"
+            label = M.DEVICE_INFO_FILTER_TABLE
+    return f"{label}: {M.STATUS_UNDEFINED if state is None else load_state_text(state)}"
 
 
 class PreflightResultWindow:
@@ -296,7 +297,7 @@ class PreflightResultWindow:
         imgui.pop_style_color()
 
         if self._canceled:
-            imgui.text_wrapped(S.OPERATION_CANCELED_BY_USER)
+            imgui.text_wrapped(M.OPERATION_CANCELED_BY_USER)
             return
         if self._error is not None:
             imgui.push_style_color(imgui.Col_.text, status_color("error"))
@@ -544,7 +545,7 @@ class PreflightResultWindow:
             )
         for prop, changed_bytes, category in contents.properties:
             self._render_row(
-                S.PREFLIGHT_PROP_LABEL.format(
+                M.PREFLIGHT_PROP_LABEL.format(
                     object=prop.object_label, property=prop.property_id
                 ),
                 len(prop.planned),
@@ -675,7 +676,7 @@ class PreflightResultWindow:
     def _clipboard_text(self) -> str:
         header = f"{self._label}  {S.PREFLIGHT_SCOPE.format(scope=self._scope)}"
         if self._canceled:
-            return f"{header}\n{S.OPERATION_CANCELED_BY_USER}"
+            return f"{header}\n{M.OPERATION_CANCELED_BY_USER}"
         if self._error is not None:
             return f"{header}\n{S.PREFLIGHT_FAILED}: {self._error}"
         if self._report is not None:

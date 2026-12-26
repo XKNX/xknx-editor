@@ -332,8 +332,8 @@ msgstr "トポロジー・チェック"
 msgid "Project Diff"
 msgstr "プロジェクト比較"
 
-msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): which devices and group addresses were added, removed or changed. The other project is read-only; nothing is modified."
-msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、追加・削除・変更されたデバイスとグループ・アドレスを表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
+msgid "Compare the open project with another project file (.knxproj, .xknx or a backup): what was added, removed or changed in devices, group addresses, main and middle groups, rooms, functions, topology and trades. The other project is read-only; nothing is modified."
+msgstr "開いているプロジェクトを別のプロジェクト・ファイル（.knxproj、.xknx またはバックアップ）と比較し、デバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジー、トレードで追加・削除・変更されたものを表示します。比較先のプロジェクトは読み取り専用で、何も変更されません。"
 
 msgid "Choose Project to Compare…"
 msgstr "比較するプロジェクトを選択…"
@@ -359,8 +359,14 @@ msgstr "セキュリティキーが異なる"
 msgid "Stored settings differ (not shown as a parameter or group object)"
 msgstr "保存された設定が異なる（パラメータやグループ・オブジェクトとしては表示されない）"
 
-msgid "No differences in devices or group addresses."
-msgstr "デバイスやグループ・アドレスに差異はありません。"
+msgid "No differences in devices, group addresses, main and middle groups, rooms, functions, topology and trades."
+msgstr "デバイス、グループ・アドレス、メイン・グループとミドル・グループ、部屋、機能、トポロジー、トレードに差異はありません。"
+
+msgid "Not compared: IP settings, additional addresses, installation hints, plug-in data and “Written by Another Program”."
+msgstr "比較されないもの：IP 設定、追加のアドレス、インストール・ヒント、プラグインのデータ、「別のプログラムによる書き込み」。"
+
+msgid "Main and Middle Groups"
+msgstr "メイン・グループとミドル・グループ"
 
 msgid "Add Device Certificate"
 msgstr "デバイス証明書を追加"
@@ -1051,6 +1057,9 @@ msgstr "チャンネルの名前（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "アプリケーションプログラムの更新に失敗しました"
+
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "更新により以下の項目が削除されました。「取り消し」で元に戻せます。"
 
 msgid "Copied"
 msgstr "コピーしました"
@@ -6364,6 +6373,9 @@ msgstr "新しいアドレスのグループ"
 msgid "Name of the State Address"
 msgstr "状態アドレスの名前"
 
+msgid "Group for the New State Address"
+msgstr "新しい状態アドレスのグループ"
+
 msgid "Filter group objects…"
 msgstr "グループ・オブジェクトをフィルター…"
 
@@ -6486,3 +6498,10 @@ msgstr "{name} 状態"
 
 msgid "[MCP] {label}"
 msgstr "[MCP] {label}"
+
+msgid "{count} channel"
+msgid_plural "{count} channels"
+msgstr[0] "{count} チャンネル"
+
+msgid "Changed: {changed}"
+msgstr "変更：{changed}"

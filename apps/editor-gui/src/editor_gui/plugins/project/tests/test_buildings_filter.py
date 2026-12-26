@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import BuildingsView
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import spaces
@@ -57,7 +58,7 @@ def user(
 def _rows(user: TreeUser, text: str) -> list[str]:
     """The rows of the tree below its roots with ``text`` in the filter, in tree order."""
     user.filter("buildings", text)
-    roots = {S.SPACES_ROOT_BUILDINGS, S.SPACES_ROOT_TRADES}
+    roots = {M.SPACES_ROOT_BUILDINGS, M.SPACES_ROOT_TRADES}
     rows = [label for label in user.drawn if "##" in label]
     texts = [
         label.split("##")[0]
@@ -82,7 +83,7 @@ LINK = "1/1/1  One"
 
 
 def _function(user: TreeUser) -> str:
-    return f"ƒ Light  [{S.SPACES_FN_TYPE_SWITCH}]"
+    return f"ƒ Light  [{M.SPACES_FN_TYPE_SWITCH}]"
 
 
 @pytest.mark.parametrize(
@@ -97,17 +98,17 @@ def test_types_are_found_in_the_language_of_the_window(
     hall = _space(user, "Hall").id
     user.project.create_space(hall, "DistributionBoard", "Panel")
     set_locale(locale)
-    assert S.SPACES_TYPE_CORRIDOR.lower() == corridor
-    assert light in S.SPACES_FN_TYPE_SWITCH.lower()
+    assert M.SPACES_TYPE_CORRIDOR.lower() == corridor
+    assert light in M.SPACES_FN_TYPE_SWITCH.lower()
 
     assert _rows(user, corridor) == ["p", "Ground", "Passage"]
     assert _rows(user, corridor.upper()) == ["p", "Ground", "Passage"]
     # The type as the project stores it is found in every language.
     assert _rows(user, "Corridor")[-1] == "Passage"
     assert _rows(user, "distributionboard") == ["p", "Ground", "Hall", "Panel"]
-    assert _rows(user, S.SPACES_TYPE_DISTRIBUTION)[-2:] == ["Hall", "Panel"]
+    assert _rows(user, M.SPACES_TYPE_DISTRIBUTION)[-2:] == ["Hall", "Panel"]
     # The type of a function, as shown and as stored.
-    for text in (S.SPACES_FN_TYPE_SWITCH, "FT-1"):
+    for text in (M.SPACES_FN_TYPE_SWITCH, "FT-1"):
         assert _rows(user, text) == ["p", "Ground", "Kitchen", _function(user)]
 
 

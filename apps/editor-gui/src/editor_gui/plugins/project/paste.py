@@ -19,8 +19,8 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from editor_gui.plugins.project.extended_copy import device_order
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.space_text import space_error_text
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import ProjectService as CoreService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.coupler_rules import PlacementRules

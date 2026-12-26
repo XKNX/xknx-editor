@@ -1144,17 +1144,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The Tools window's project comparison: compare the open project with the project at
         ``path`` (an .xknx or .knxproj file on the editor's machine, opened read-only; the open
         project is not changed), ``password`` for a protected one. Returns {devices,
-        group_addresses}, each a list of {key, kind, detail} with kind added, removed or changed
-        (key: the individual or group address, "-" for a device without one); or {error,
-        needs_password} when the other project cannot be opened (needs_password: it needs a
-        (different) password).
+        group_addresses, project, group_ranges, spaces, functions, topology, trades}, each a list
+        of {key, kind, detail} with kind added, removed or changed (key: the individual or group
+        address, "-" for a device without one; the others see below); or {error, needs_password}
+        when the other project cannot be opened (needs_password: it needs a (different)
+        password).
 
         Devices are matched as the same device, not only by address: by the id of the project
         file they were imported from, then (two files of the same project) by their id, then by
         individual address (those without one by name, product, application and location); so a
         device with another address is one changed device ("address '1.1.5' -> '1.1.7'" in its
         detail). The detail of a changed device names its differing address, name, product, order
-        number, application and location (building > ... > room). "stored settings differ" means
+        number, application, location (building > ... > room), description, comment, status,
+        serial number and secure commissioning (yes or no). "stored settings differ" means
         a setting no parameter or group object shows. What follows from the application (group
         object channels, default flags, module arguments) is no difference where only one project
         has it stored, so a project equals its own export.
@@ -1162,13 +1164,34 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {label, kind, current, other} (their values in the open and in the other project, "" where
         absent; a group object's value sums up DPT, flags, priority and linked group addresses).
 
-        Group addresses are matched by address. The detail of a changed one names its differing
-        name, DPT, description, comment ("formatting of the comment differs" for the same text),
+        Everything else is matched the same way: by the id from the project file, then by the id in
+        the project, then by its place (a number, or the name below the same item). So one that was
+        renamed or got another number or place is one changed entry, and what is only linked with
+        it or in it is no difference. The detail of a changed group address names its differing
+        address, name, DPT, description, comment ("formatting of the comment differs" for the same text),
         security (Auto, On or Off, as a main or middle group may force it), central and
         unfiltered (yes or no), each with the value in the open and in the other project. Of a
         security key it only says "security key differs", never the key, and only where both
-        projects have one. Not compared: main and
-        middle groups themselves and "Written by Another Program", which is not exported.
+        projects have one.
+
+        project: one entry when the project's name, comment, status or group address style
+        differs. group_ranges: main and middle groups (key: their number, in the Free style their
+        range) with name, description, comment, security and unfiltered. spaces: rooms and the
+        other parts of the building (key: "building > ... > room", type: "Room", "Floor", ...) with
+        name, type, number, use (a SpaceUsage id), description, comment, status and current line.
+        functions (key: "building > ... > function", type: "FT-1", ...) with name, type,
+        description, comment and status; a changed one also has ``group_addresses``, the ones that
+        differ as {label, kind, current, other}, a value being "1/1/1 (role)". topology: type
+        "area", "line" or "segment" (key "1", "1.1" or "1.1 (name)") with address, name,
+        description, comment and status, a segment also medium and domain address; the segments of
+        an added or removed line are not listed. trades (key: "trade > sub-trade") with name,
+        number, description, comment and status; a changed one also has ``devices`` that differ. One
+        that was moved names its location.
+
+        Not compared: IP settings, additional addresses, installation hints and plug-in data of
+        devices, the couplers' pass-through group addresses of a line, the order of rooms,
+        functions and trades, the project log, and "Written by Another Program", which is not
+        exported.
 
         It runs in the background like in the Tools window; ``timeout`` in seconds, after which
         it is stopped."""
@@ -1206,7 +1229,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "kind": e.kind,
                     "detail": e.detail,
                 }
-                if e.rows:
+                if e.type:
+                    item["type"] = e.type
+                if any(r.section == "group_address" for r in e.rows):
+                    item["group_addresses"] = _rows(e, "group_address")
+                elif any(r.section == "device" for r in e.rows):
+                    item["devices"] = _rows(e, "device")
+                elif e.rows:
                     item["parameters"] = _rows(e, "parameter")
                     item["group_objects"] = _rows(e, "group_object")
                 out.append(item)
@@ -1215,6 +1244,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {
             "devices": _entries(outcome.result.devices),
             "group_addresses": _entries(outcome.result.group_addresses),
+            "project": _entries(outcome.result.project),
+            "group_ranges": _entries(outcome.result.group_ranges),
+            "spaces": _entries(outcome.result.spaces),
+            "functions": _entries(outcome.result.functions),
+            "topology": _entries(outcome.result.topology),
+            "trades": _entries(outcome.result.trades),
         }
 
     @tool("write", edits_project=True)

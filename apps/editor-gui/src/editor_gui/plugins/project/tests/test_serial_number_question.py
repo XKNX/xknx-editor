@@ -91,7 +91,7 @@ async def test_the_question_waits_for_the_answer(at_address: bool) -> None:
     assert item.serial_number_asked == (_FOUND, _STORED)
     assert item.serial_number_at_address is at_address
     item.state = OperationState.RUNNING
-    assert ui.state_text(item, connecting=False) == ui.S.OPERATION_CONFIRM
+    assert ui.state_text(item, connecting=False) == ui.M.OPERATION_CONFIRM
     question.set_result(False)
     assert await ask is False
     assert item.serial_number_question is None
@@ -201,7 +201,7 @@ def test_the_operations_panel_shows_the_question(at_address: bool) -> None:
                 ui.S.SERIAL_NUMBER_DIFFERENT_AT_ADDRESS.format(
                     address="1.0.58", **numbers
                 ),
-                ui.S.SERIAL_NUMBER_ALREADY_USED.format(device="1.0.59 Other"),
+                ui.M.SERIAL_NUMBER_ALREADY_USED.format(device="1.0.59 Other"),
                 ui.S.SERIAL_NUMBER_QUESTION_AT_ADDRESS,
             ]
         else:

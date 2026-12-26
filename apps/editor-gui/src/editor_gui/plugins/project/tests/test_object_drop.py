@@ -12,7 +12,7 @@ from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.device import ComObject, Device, com_object_display_name
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from editor_gui.widgets import group_objects_widgets
 
 from ._tree_user import CTRL, SHIFT, TreeUser, build_project

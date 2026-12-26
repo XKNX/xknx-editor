@@ -14,10 +14,10 @@ from editor_gui.concurrency import (
 )
 from editor_gui.device_channels import com_object_channels
 from editor_gui.plugins.project.function_search import FunctionSearch, SearchStamp
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.product_data import BuildCancelled
 from editor_gui.plugins.project.service_mixins.project_info import _INSTALLATION
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.knxproj_export import relidref
 from xknxeditor.proj.core.service import GroupObjectFacts
 
@@ -225,7 +225,7 @@ class FunctionsMixin(Declared):
         if ga_id is None:
             assert planned.address is not None  # else a point stands in the way
             ga_id = self.create_group_address_in(
-                request.group_range_id, planned.address, planned.name
+                request.group_range_of(planned.role), planned.address, planned.name
             )
             assert ga_id is not None
         if planned.origin == "new" or planned.sets_datapoint_type:

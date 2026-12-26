@@ -19,13 +19,13 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
 from editor_gui.device import ComObject, Device
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
     matching_object,
     shortfall_text,
 )
-from editor_gui.plugins.project.strings import S
 from xknxeditor.dali.backup_copy import for_another_gateway
 from xknxeditor.dali.profiles import PROFILES
 from xknxeditor.proj.core.dpt import normalize_datapoint_type

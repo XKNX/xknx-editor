@@ -6,6 +6,9 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+
 from xknxeditor.proj import ProjectService
 
 _PASSWORD = "Projekt-Passwort-9"
@@ -95,3 +98,46 @@ def test_flags_that_were_set(tmp_path: Path) -> None:
     svc.undo(pid)
     svc.set_com_object_flag(pid, one, "read_flag", None)
     assert svc.com_object_flags_set(pid) == {one: {"write_flag"}}
+
+
+def test_group_address_source_ids(tmp_path: Path) -> None:
+    svc, pid, (first, _, _) = _project(tmp_path / "p.xknx")
+    assert svc.group_address_source_ids(pid) == {}
+    svc.set_fields(pid, [["group_address", first, {"source_id": "GA-7"}]])
+    assert svc.group_address_source_ids(pid) == {first: "GA-7"}
+
+
+def test_the_contents_of_an_installation_take_no_further_reads(tmp_path: Path) -> None:
+    """However many building parts, functions and trades there are."""
+    path = tmp_path / "p.xknx"
+    svc, pid, (first, second, _) = _project(path)
+    area = svc.create_area(pid, 0, 2, "Garden")
+    svc.create_line(pid, area, 1, "Shed")
+    house = svc.create_space(pid, 0, "Building", "House")
+    for number in range(3):
+        room = svc.create_space(pid, 0, "Room", f"Room {number}", house)
+        lamp = svc.create_function(pid, room, "FT-1", "Lamp")
+        for address in (first, second):
+            svc.add_function_group_address(pid, lamp, address)
+        svc.create_trade(pid, 0, f"Trade {number}")
+    svc.close(pid)
+
+    pid = svc.open(path, _PASSWORD)
+    (installation,) = svc.installations(pid, with_contents=True)
+    statements: list[str] = []
+
+    def count(*args: object) -> None:
+        statements.append(str(args[2]))
+
+    event.listen(Engine, "before_cursor_execute", count)
+    try:
+        assert all(line.segments for a in installation.areas for line in a.lines)
+        rooms = [s for s in installation.spaces if s.parent_id == house]
+        links = [len(f.group_addresses) for r in rooms for f in r.functions]
+        assert links == [2, 2, 2]
+        assert [t.devices for t in installation.trades] == [[], [], []]
+        assert [r.name for r in installation.group_ranges]
+    finally:
+        event.remove(Engine, "before_cursor_execute", count)
+    assert statements == []
+    svc.close(pid)

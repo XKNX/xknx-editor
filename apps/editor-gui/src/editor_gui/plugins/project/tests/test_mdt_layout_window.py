@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from xknxeditor.vendor.mdt.layout import TILE_SIZES, Tile, parameter_map
@@ -79,7 +80,7 @@ def test_a_layout_is_stored_as_chosen_and_previewed(
         S.MDT_LAYOUT_FIELDS.get("x", "X"): 10,
         S.MDT_LAYOUT_FIELDS.get("y", "Y"): 30,
         S.MDT_LAYOUT_FIELDS["color"]: 2,
-        S.PANEL_FUNCTION: 1,
+        M.PANEL_FUNCTION: 1,
     }
     window.frame()
     assert window.enter == {}
