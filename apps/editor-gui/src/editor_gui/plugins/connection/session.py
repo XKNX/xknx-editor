@@ -180,10 +180,13 @@ class ConnectionSession:
     disconnect_asked = False
     _operation_open = False
     _operation_pending: Future[None] | None = None
+    _operation_asked = False
     _operation_restore: _KeptSettings | None = None
     _project_bus_seen: tuple[int, int] | None = None
     _project_bus: tuple[str, ConnectionType] | None = None
     _project_restore: _KeptSettings | None = None
+    _interface: ObservableKNXIPInterfaceThreaded | None = None
+    _usb_opened: UsbTarget | None = None
     _opening: asyncio.Task[None] | None = None
     _busmonitor_task: asyncio.Task[None] | None = None
     _busmonitor_restores = True
@@ -209,6 +212,8 @@ class ConnectionSession:
         self._preferred_gateway_ip: str | None = None
         # The KNX USB interface connected through instead of a gateway (None: a gateway).
         self._usb_target: UsbTarget | None = None
+        # The one the connection was last opened with. The settings can name another one by then.
+        self._usb_opened: UsbTarget | None = None
         self._usb_local_device = False
         self._usb_local_busy = False
         self._usb_domain_busy = False
@@ -278,6 +283,8 @@ class ConnectionSession:
         self._link_up = False
         # The connection being opened, until it is open or has failed; closing cancels it.
         self._opening = None
+        # Held while a connection is closed: who else closes it waits for the end.
+        self._closing = asyncio.Lock()
         # The last attempt to connect, for Retry when it failed; and the configured connection
         # the user chose, and the project's connection in use, to tell what it was made from.
         self._attempt = None
@@ -306,11 +313,14 @@ class ConnectionSession:
 
         # A connection opened for online operations while none was open: through the backbone's
         # Bus Connection, else the one chosen in "Select Connection". How many operations use
-        # it, whether it is open, the open() all of them wait for, the connection settings it
-        # replaces while it is open, the name it is opened as, and the failed attempts.
+        # it, whether it is open, the open() all of them wait for, whether one was opened or the
+        # user asked for it (until then they wait for the connection being opened or closed), the
+        # connection settings it replaces while it is open, the name it is opened as, and the
+        # failed attempts.
         self._operation_users = 0
         self._operation_open = False
         self._operation_pending: Future[None] | None = None
+        self._operation_asked = False
         self._operation_restore: _KeptSettings | None = None
         # Changed connection settings wait for the running bus operation before the open
         # connection opens anew with them.
@@ -1682,15 +1692,12 @@ class ConnectionSession:
         """Keep the individual address of a connected USB interface that forgets it when
         unplugged, to set it again on the next connect, and where any is plugged in, to find
         that one again among identical ones."""
-        usb, info = self._usb_target, self.usb_info
-        if usb is not None and info is not None and usb.matches(info.device):
-            self._usb_target = replace(usb, path=info.device.path)
-        if (
-            usb is None
-            or usb.keeps_address
-            or info is None
-            or info.individual_address is None
-        ):
+        usb, info = self._usb_opened, self.usb_info
+        if usb is None or info is None:
+            return
+        if self._usb_target is usb:
+            self._usb_target = self._usb_opened = replace(usb, path=info.device.path)
+        if usb.keeps_address or info.individual_address is None:
             return
         address = str(info.individual_address)
         if self._usb_addresses.get(usb.key) != address:
@@ -1740,9 +1747,11 @@ class ConnectionSession:
         )
 
     async def _connect_async(self, reopen: bool = False) -> None:
-        """Open the connection; ``reopen`` replaces a lost or outdated one, so the open
-        recordings go on. Ends early, without a failure, when the connection is closed
-        meanwhile (:meth:`_disconnect_async`)."""
+        """Open the connection, after closing the one that is open or being opened; ``reopen``
+        replaces a lost or outdated one, so the open recordings go on. Ends early, without a
+        failure, when the connection is closed meanwhile (:meth:`_disconnect_async`)."""
+        if self._opening is not None or self._interface is not None:
+            await self._disconnect_async(reopen=True)
         opening = asyncio.ensure_future(self._open_connection(reopen))
         self._opening = opening
         try:
@@ -1768,7 +1777,7 @@ class ConnectionSession:
             self._state = ConnectionState.DISCONNECTED
             return
         session = self._session
-        usb = self._usb_target
+        usb = self._usb_opened = self._usb_target
         self._attempt = self._current_attempt()
         if not self._told_failures:
             self._log.info(
@@ -2339,7 +2348,7 @@ class ConnectionSession:
     @property
     def opened_for_operations(self) -> bool:
         """Whether the open connection was opened for online operations (it closes after the
-        last of them)."""
+        last of them), also while it closes: an operation started then gets another one."""
         return self._operation_open
 
     def on_main_thread(self, fn: Callable[[], None]) -> None:
@@ -2351,10 +2360,10 @@ class ConnectionSession:
             executor.submit(fn)
 
     def open_for_operation(self) -> Future[None]:
-        """A connection for one more online operation: the open one, else one through the
-        backbone's Bus Connection; when there is none or it fails, the user selects one. Done
-        once it is open, canceled when the user canceled the selection. Each call is balanced
-        by ``release_operation``."""
+        """A connection for one more online operation: the open one, or the one being opened
+        now, else one through the backbone's Bus Connection; when there is none or it fails, the
+        user selects one. Done once a connection is open, whoever opened it, canceled when the
+        user canceled the selection. Each call is balanced by ``release_operation``."""
         self._operation_users += 1
         if self._state == ConnectionState.CONNECTED:
             done: Future[None] = Future()
@@ -2364,12 +2373,48 @@ class ConnectionSession:
             return self._operation_pending
         pending: Future[None] = Future()
         self._operation_pending = pending
+        self._operation_asked = False
         self.select_failures = []
+        self._serve_waiting_operations()
+        return pending
+
+    @property
+    def _connecting_for_operation(self) -> bool:
+        """Whether a connection for operations is being opened (``_operation_connected`` follows)."""
+        return self._operation_restore is not None and not self._operation_open
+
+    @property
+    def _outcome_due(self) -> bool:
+        """Whether the connection is about to be open, failed or closed. Not when it was lost or
+        has failed already: then it is opened anew for as long as it takes."""
+        if self._state != ConnectionState.CONNECTING:
+            return self._state == ConnectionState.DISCONNECTING
+        told = self._told_failures
+        return told is None or (not told and self._lost_since is None)
+
+    def _serve_waiting_operations(self) -> None:
+        """Give the waiting operations the connection that is open by now, whoever opened it.
+        Without one, and with none about to open, connect through the backbone's Bus Connection
+        or ask the user, once (every frame)."""
+        if self._operation_pending is None or self._connecting_for_operation:
+            return
+        if self._state == ConnectionState.CONNECTED:
+            self._end_operation_wait()
+            return
+        if self._operation_asked or self._outcome_due:
+            return
+        if not self._operation_users:
+            self.cancel_select_connection()
+            return
         project = self._api.project
-        bus = project.backbone_bus_connection() if project.is_open else None
-        if bus is None:
+        with project.reading() as held:
+            if not held:
+                return  # it would seem to have no Bus Connection
+            bus = project.backbone_bus_connection() if project.is_open else None
+        self._operation_asked = True
+        if bus is None or self.busmonitor_active:
             self._select_connection()
-            return pending
+            return
         parameter, name = bus
         tunnel = parse_parameter(parameter)
         if tunnel is None:
@@ -2382,7 +2427,12 @@ class ConnectionSession:
                 None,
                 connection_type=self.tunnel_type_of(tunnel),
             )
-        return pending
+
+    def _end_operation_wait(self) -> None:
+        pending, self._operation_pending = self._operation_pending, None
+        self.select_open = False
+        if pending is not None:
+            pending.set_result(None)
 
     def release_operation(self) -> None:
         """An online operation has ended: the connection opened for operations closes after
@@ -2391,17 +2441,23 @@ class ConnectionSession:
         self._close_when_unused()
 
     def _close_when_unused(self) -> None:
-        if self._operation_users or not self._operation_open:
+        if (
+            self._operation_users
+            or not self._operation_open
+            or self._state == ConnectionState.DISCONNECTING
+        ):
             return
-        self._operation_open = False
+        self._restore_connection_settings()
         self._session += 1
         self._state = ConnectionState.DISCONNECTING
         self._log.info("closing the connection opened for the operations")
         self._run_async(self._close_for_operations())
 
     async def _close_for_operations(self) -> None:
-        await self._disconnect_async()
-        await self._on_main_thread(self._restore_connection_settings)
+        try:
+            await self._disconnect_async()
+        finally:
+            self._operation_open = False
 
     def connect_for_operation(
         self,
@@ -2413,8 +2469,9 @@ class ConnectionSession:
     ) -> None:
         """Connect to ``host`` (or the discovered ``gateway``) for the waiting operations, without
         making it the connection the user chose (its settings return when it closes); tunnelled
-        to over ``connection_type``."""
-        self._keep_settings_for_operation()
+        to over ``connection_type``. A connection that is open by now is used instead."""
+        if not self._begin_operation_connect():
+            return
         self._usb_target = None
         if gateway is not None and not gateway.supports_tunnelling:
             self._connection_type = ConnectionType.ROUTING
@@ -2433,8 +2490,10 @@ class ConnectionSession:
 
     def connect_usb_for_operation(self, name: str, device: USBDeviceInfo) -> None:
         """Connect through the KNX USB interface ``device`` for the waiting operations, without
-        making it the connection the user chose."""
-        self._keep_settings_for_operation()
+        making it the connection the user chose. A connection that is open by now is used
+        instead."""
+        if not self._begin_operation_connect():
+            return
         self._usb_target = UsbTarget.of(device)
         self._selected_gateway = None
         self._operation_name = name
@@ -2445,9 +2504,20 @@ class ConnectionSession:
         self._log.info("connecting for an operation", connection=name)
         self._run_async(self._connect_for_operation_async())
 
-    def _keep_settings_for_operation(self) -> None:
+    def _begin_operation_connect(self) -> bool:
         """Keep the connection settings a connection for operations replaces, to restore them
-        when it closes."""
+        when it closes. ``False`` when none can be opened now: one is open, or being opened for
+        operations or closed, or the bus monitor runs."""
+        if self._state == ConnectionState.CONNECTED:
+            self._serve_waiting_operations()
+            return False
+        if (
+            self._connecting_for_operation
+            or self._state == ConnectionState.DISCONNECTING
+            or self._busmonitor_blocks("connect")
+        ):
+            return False
+        self._operation_open = False
         if self._operation_restore is None:
             self._operation_restore = (
                 self._controller_ip,
@@ -2456,6 +2526,7 @@ class ConnectionSession:
                 self._multicast_group,
                 self._usb_target,
             )
+        return True
 
     async def _connect_for_operation_async(self) -> None:
         await self._connect_async()
@@ -2464,13 +2535,9 @@ class ConnectionSession:
         await self._on_main_thread(self._operation_connected)
 
     def _operation_connected(self) -> None:
-        pending = self._operation_pending
         if self._state == ConnectionState.CONNECTED:
-            self._operation_pending = None
-            self.select_open = False
             self._operation_open = True
-            if pending is not None:
-                pending.set_result(None)
+            self._end_operation_wait()
             # The selection or the operations were canceled while it connected: it closes
             # unless used.
             self._close_when_unused()
@@ -2479,11 +2546,12 @@ class ConnectionSession:
             (self._operation_name, self._error_message or S.STATUS_CONNECTION_FAILED)
         )
         self._restore_connection_settings()
-        self._state = ConnectionState.DISCONNECTED
-        self._error_message = None
+        if self._state == ConnectionState.ERROR:
+            self._state = ConnectionState.DISCONNECTED
+            self._error_message = None
         if not self._operation_users:
             self.cancel_select_connection()
-        elif pending is not None:
+        elif self._operation_pending is not None and self._operation_asked:
             self._select_connection()
 
     def _restore_connection_settings(self) -> None:
@@ -2570,7 +2638,12 @@ class ConnectionSession:
 
     async def _disconnect_async(self, reopen: bool = False) -> None:
         """Close the connection, also one that is still being opened; ``reopen`` closes it for
-        a new one, so the open recordings go on."""
+        a new one, so the open recordings go on. Once at a time: whoever ends last would clear a
+        connection opened since."""
+        async with self._closing:
+            await self._close_connection(reopen)
+
+    async def _close_connection(self, reopen: bool) -> None:
         opening, self._opening = self._opening, None
         if opening is not None:
             # Ended first: it would go on opening its interface, beside the next connection.
@@ -2586,6 +2659,10 @@ class ConnectionSession:
             await self._ip_server.stop()
             if self._interface is not None:
                 await self._interface.stop()
+        except Exception:
+            # Closed all the same, only not acknowledged: the new one opens.
+            if not reopen:
+                raise
         finally:
             self._interface = None
             self._gateway_info = None
@@ -2596,8 +2673,13 @@ class ConnectionSession:
                 self._usb_target = None
                 self._ip_after_usb = False
             self._link_up = False
-            if not (reopen and self._state is ConnectionState.CONNECTING):
-                # Else who waits for the new connection would take this for its end.
+            if not (
+                reopen
+                and self._state
+                in (ConnectionState.CONNECTING, ConnectionState.DISCONNECTING)
+            ):
+                # Else who waits for the new connection would take this for its end, and who
+                # disconnected meanwhile still closes it.
                 self._state = ConnectionState.DISCONNECTED
             self._api.connection.set_connection(None, None)
             if was_connected and not reopen:
@@ -2815,7 +2897,12 @@ class ConnectionSession:
         link = self._link_info()
         target = without_credentials(self.busmonitor_target)
         self._log.info("starting bus monitor", target=target, port=port)
-        if self._interface is not None or self._xknx is not None:
+        if (
+            self._interface is not None
+            or self._xknx is not None
+            # An attempt that has opened nothing yet.
+            or self._state is ConnectionState.CONNECTING
+        ):
             try:
                 await self._disconnect_async()
             except Exception as err:
@@ -3005,6 +3092,7 @@ class ConnectionSession:
         self._connect_with_credentials()
         self._follow_project_bus_connection()
         self._reopen_once_idle()
+        self._serve_waiting_operations()
 
     @property
     def _can_reopen(self) -> bool:
@@ -3019,7 +3107,7 @@ class ConnectionSession:
             not self._can_reopen
             or self._usb_target is not None
             or self._operation_open
-            or self._operation_pending is not None
+            or self._connecting_for_operation
             or self.busmonitor_active
         ):
             self._reopen_when_idle = False

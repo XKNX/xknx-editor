@@ -346,7 +346,10 @@ class ConnectionPlugin:
             imgui.pop_style_color()
         imgui.text_wrapped(S.SELECT_CONNECTION_INSTEAD)
         imgui.separator()
-        connecting = self.session.state == ConnectionState.CONNECTING
+        connecting = self.session.state in (
+            ConnectionState.CONNECTING,
+            ConnectionState.DISCONNECTING,
+        )
         imgui.begin_disabled(connecting)
         imgui.text_disabled(S.SECTION_DISCOVERED)
         if self.session.scan_running or connecting:
