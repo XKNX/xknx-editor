@@ -3551,6 +3551,11 @@ class ProjectStrings:
         return _("Name of the State Address")
 
     @property
+    def LIGHT_FROM_OBJECTS_STATE_GROUP(self) -> str:
+        # The middle group that address goes into when it is a new one.
+        return _("Group for the New State Address")
+
+    @property
     def LIGHT_FROM_OBJECTS_STATE_OF(self) -> str:
         # The name that address gets when none is typed: {name} is that of the light.
         return _("{name} Status")
