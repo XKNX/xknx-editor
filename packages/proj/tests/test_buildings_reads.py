@@ -24,6 +24,7 @@ from xknxeditor.proj.models import (
     Function,
     FunctionGroupAddress,
     GroupAddress,
+    Installation,
     Space,
     Trade,
     TradeDevice,
@@ -140,12 +141,39 @@ def test_the_tree_holds_devices_and_functions_in_their_order(project: _Project) 
         ],
     )
     assert building.children[1].devices == [] == building.children[1].functions
-    # The list of all devices leaves out the one on no line.
-    assert svc.space_devices(pid, 0) == [infos[d] for d in (nine, ten, far, parked)]
+    # The list of all devices has those without an address last too.
+    assert svc.space_devices(pid, 0) == [
+        infos[d] for d in (nine, ten, far, loose, parked)
+    ]
     assert svc.unassigned_devices(pid, 0) == []
-    svc.set_device_space(pid, ten, None)
-    svc.set_device_space(pid, far, None)
-    assert svc.unassigned_devices(pid, 0) == [infos[ten], infos[far]]
+    for device in (ten, far, loose):
+        svc.set_device_space(pid, device, None)
+    assert svc.unassigned_devices(pid, 0) == [infos[d] for d in (ten, far, loose)]
+
+
+def test_a_device_on_no_line_is_listed_in_one_installation(project: _Project) -> None:
+    svc, pid = project
+    on_line, in_room, nowhere = (
+        _device(svc, pid, f"1.1.{octet}") for octet in (1, 2, 3)
+    )
+    session = svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    second = Installation(index=1, name="Second")
+    session.add(second)
+    session.flush()
+    room = Space(installation_id=second.id, space_type="Room", name="R", order=0)
+    session.add(room)
+    session.commit()
+    svc.set_device_space(pid, in_room, room.id)
+    # Its line tells the installation of a device, not its room.
+    assert [d.id for d in svc.space_devices(pid, 0)] == [on_line, in_room, nowhere]
+    assert svc.space_devices(pid, 1) == []
+
+    svc.unlink_device(pid, in_room)
+    svc.unlink_device(pid, nowhere)
+    assert [d.id for d in svc.space_devices(pid, 0)] == [on_line, nowhere]
+    assert [d.id for d in svc.space_devices(pid, 1)] == [in_room]
+    assert [d.id for d in svc.unassigned_devices(pid, 0)] == [on_line, nowhere]
+    assert svc.unassigned_devices(pid, 1) == []
 
 
 def test_trades_hold_their_devices_in_the_order_they_were_added(
