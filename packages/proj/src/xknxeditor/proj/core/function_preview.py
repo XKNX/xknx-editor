@@ -58,12 +58,18 @@ class FunctionRequest:
     name: str
     chosen: tuple[ChosenObject, ...]
     space_id: int
-    # The group new group addresses go into.
+    # The group new group addresses go into, but those of the roles in ``group_range_ids``.
     group_range_id: int
     state_name: str = ""
     # The group address (its id) to take for a role where several fit. One that does not is
     # ignored.
     addresses: tuple[tuple[str, int], ...] = ()
+    # The group for the new group address of a role, where it is another one.
+    group_range_ids: tuple[tuple[str, int], ...] = ()
+
+    def group_range_of(self, role: str) -> int:
+        """The group a new group address of ``role`` goes into."""
+        return dict(self.group_range_ids).get(role, self.group_range_id)
 
 
 @dataclass(frozen=True, slots=True)
@@ -152,6 +158,7 @@ class PreviewPoint:
     blocking: bool
     com_object_ids: tuple[int, ...] = ()
     group_address_ids: tuple[int, ...] = ()
+    group_range_ids: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -282,6 +289,32 @@ def new_state_name(request: FunctionRequest) -> str:
     return request.state_name.strip() or f"{request.name.strip()} Status"
 
 
+def _free_addresses(
+    groups: Mapping[str, int], free: Mapping[int, Mapping[int, int]]
+) -> dict[str, int]:
+    """A free address for the new one of each role in ``groups`` (the role's group), none for a
+    role whose group is full. With a group of its own for each role all get the same number in
+    their group where one is free in all of them, else each the first free one."""
+    if len(groups) > 1 and len(set(groups.values())) == len(groups):
+        for number in free[next(iter(groups.values()))]:
+            same = {
+                role: free[group][number]
+                for role, group in groups.items()
+                if number in free[group]
+            }
+            # Ranges of the Free style may be in one another: the number is one address then.
+            if len(set(same.values())) == len(groups):
+                return same
+    found: dict[str, int] = {}
+    for role, group in groups.items():
+        address = next(
+            (a for a in free[group].values() if a not in found.values()), None
+        )
+        if address is not None:
+            found[role] = address
+    return found
+
+
 class _Preview:
     """Collects the parts of a preview."""
 
@@ -315,9 +348,17 @@ class _Preview:
         blocking: bool = False,
         objects: Iterable[int] = (),
         addresses: Iterable[int] = (),
+        groups: Iterable[int] = (),
     ) -> None:
         self.points.append(
-            PreviewPoint(code, message, blocking, tuple(objects), tuple(addresses))
+            PreviewPoint(
+                code,
+                message,
+                blocking,
+                tuple(objects),
+                tuple(addresses),
+                tuple(groups),
+            )
         )
 
     def _find_roles(
@@ -437,9 +478,9 @@ class _Preview:
         role: str,
         name: str,
         default_type: str,
-        free: list[int],
         taken_names: Mapping[str, tuple[int, ...]],
     ) -> PlannedAddress:
+        """The group address of ``role``, a new one without its address (see :meth:`placed`)."""
         numbers = self.of(role)
         fitting = self.reusable(role)
         if role == _COMMAND:
@@ -495,14 +536,32 @@ class _Preview:
                 f"The project has a group address named {name!r} already",
                 addresses=same,
             )
-        address = free.pop(0) if free else None
-        if address is None:
-            self.point(
-                "no_free_address",
-                f"No free group address is left in the group for {role}",
-                blocking=True,
-            )
-        return PlannedAddress(role, "new", None, address, name, dpt)
+        return PlannedAddress(role, "new", None, None, name, dpt)
+
+    def placed(
+        self,
+        planned: Iterable[PlannedAddress],
+        request: FunctionRequest,
+        free: Mapping[int, Mapping[int, int]],
+    ) -> list[PlannedAddress]:
+        """``planned`` with the addresses of the new ones."""
+        planned = list(planned)
+        groups = {
+            a.role: request.group_range_of(a.role) for a in planned if a.origin == "new"
+        }
+        found = _free_addresses(groups, free)
+        for role, group in groups.items():
+            if role not in found:
+                self.point(
+                    "no_free_address",
+                    f"No free group address is left in the group for {role}",
+                    blocking=True,
+                    groups=[group],
+                )
+        return [
+            replace(a, address=found.get(a.role)) if a.origin == "new" else a
+            for a in planned
+        ]
 
     def links(self, planned: Sequence[PlannedAddress]) -> list[PlannedLink]:
         """The links with the ``planned`` group addresses that are settled."""
@@ -682,7 +741,7 @@ def preview_function(
     request: FunctionRequest,
     objects: Mapping[int, LinkedObject],
     addresses: Mapping[int, KnownAddress],
-    free: Iterable[int],
+    free: Mapping[int, Mapping[int, int]],
     *,
     sizes: Mapping[int, str] | None = None,
     taken_names: Mapping[str, tuple[int, ...]] | None = None,
@@ -690,9 +749,10 @@ def preview_function(
     """What the function of ``request`` would be. ``objects`` are all group objects of the devices
     of the chosen ones, by id: those of the same channel tell what one is for. ``addresses`` are
     the group addresses the chosen ones are linked with, by id; ``free`` those a new one can get,
-    in their order. ``sizes`` are the sizes of the objects ("1 Bit") and ``taken_names`` the ids of
-    the group addresses with a name. Raises ``ValueError`` for a type that cannot be previewed,
-    without a name or objects, for one chosen twice and for a role the type does not have."""
+    for each group of ``request`` (its id) by their number in it, in their order. ``sizes`` are the
+    sizes of the objects ("1 Bit") and ``taken_names`` the ids of the group addresses with a name.
+    Raises ``ValueError`` for a type that cannot be previewed, without a name or objects, for one
+    chosen twice and for a role the type does not have."""
     function_type, chosen = request.function_type, request.chosen
     if function_type != FT_SWITCH:
         raise ValueError(f"A function of type {function_type} cannot be previewed yet")
@@ -712,12 +772,15 @@ def preview_function(
             )
     found = _Preview(request, objects, addresses, sizes or {})
     names = {_COMMAND: name, _STATE: new_state_name(request)}
-    left = list(free)
-    planned = [
-        found.address(role, names[role], dpt, left, taken_names or {})
-        for role, dpt in points
-        if found.of(role)
-    ]
+    planned = found.placed(
+        [
+            found.address(role, names[role], dpt, taken_names or {})
+            for role, dpt in points
+            if found.of(role)
+        ],
+        request,
+        free,
+    )
     links = found.links(planned)
     found.notes(planned, links)
     return FunctionPreview(

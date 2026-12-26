@@ -69,6 +69,37 @@ def test_everything_is_made_as_one_undo_step(light: LightProject) -> None:
     assert len(light.functions()) == 1
 
 
+def test_the_state_in_a_group_of_its_own(light: LightProject) -> None:
+    project = light.project
+    light.ga("1/1/0", "Other State")
+    states = project.get_group_range_tree()[0].children[1].id
+    before, steps = _addresses(project), len(project.history())
+    request = replace(light.request(), group_range_ids=((STATE, states),))
+    preview = _preview(light, request)
+    # Only what is in the way there makes it outdated.
+    light.ga("1/1/9", "Elsewhere")
+    project.undo()
+    project.apply_function_preview(preview)
+    assert light.functions() == [
+        ("Lamp", "FT-1", [("1/0/3", SWITCHING), ("1/1/3", STATE)])
+    ]
+    lights, other = project.get_group_range_tree()[0].children
+    assert "1/0/3" in {ga.text for ga in lights.group_addresses}
+    assert "1/1/3" in {ga.text for ga in other.group_addresses}
+    assert light.links(light.state) == {"1/1/3": True}
+    assert len(project.history()) == steps + 1
+    assert project.undo()
+    assert _addresses(project) == before
+
+    light.ga("1/1/3", "Taken")
+    with pytest.raises(FunctionPreviewOutdated):
+        project.apply_function_preview(preview)
+    preview = _preview(light, request)
+    project.remove_group_range(states)
+    with pytest.raises(FunctionPreviewOutdated):
+        project.apply_function_preview(preview)
+
+
 def test_reused_addresses_and_links_stay(light: LightProject) -> None:
     """Also a push button that sends on another address until now, which was chosen."""
     project = light.project

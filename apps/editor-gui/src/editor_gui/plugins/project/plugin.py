@@ -50,6 +50,7 @@ from editor_gui.plugins.project.project_file_diff import start_project_diff
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
@@ -104,6 +105,7 @@ from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioni
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
 from editor_gui.plugins.project.ui.space_details import SpaceDetailsPanel
 from editor_gui.plugins.project.ui.topology import Area, Line, Segment
+from editor_gui.plugins.project.ui.update_loss import UpdateLossDialog
 from editor_gui.widgets import ButtonActions
 from editor_gui.widgets.dpt_value import GroupValueBus
 from editor_gui.widgets.group_objects_widgets import CheckedEdits
@@ -203,6 +205,7 @@ class ProjectPlugin(ParamEdits):
             on_report=self._report_problem,
         )
         self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
+        self._update_loss_dialog = UpdateLossDialog()
 
         self._memory_preview = MemoryPreviewWindow(
             get_devices=lambda: api.project.devices,
@@ -933,12 +936,13 @@ class ProjectPlugin(ParamEdits):
         include_objects: bool,
     ) -> None:
         """Paste the copied configuration to the devices ``node_ids``, as one undo step; one that
-        refuses it is told and the others get it."""
+        refuses it is told and the others get it. One notice names the links they lost."""
         clip = self._device_config_clipboard
         if clip is None:
             return
         refused: list[str] = []
         lost: list[tuple[str, str]] = []
+        removed: list[RemovedLink] = []
         with self._api.project.one_undo_step(M.HISTORY_EV_PASTED_CONFIG):
             for nid in node_ids:
                 device = self._api.project.find_device_by_node_id(nid)
@@ -953,6 +957,7 @@ class ProjectPlugin(ParamEdits):
                         include_objects=include_objects,
                         refused=refused,
                         on_lost=lambda _source, what, told=missing: told.append(what),
+                        removed=removed,
                     )
                     if ok:
                         # Of several targets each gets something else.
@@ -969,6 +974,7 @@ class ProjectPlugin(ParamEdits):
             self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
         if lost:
             self._report(not_copied_text(lost))
+        self._tell_removed_links(removed)
 
     def _on_duplicate_config(
         self,
@@ -1319,12 +1325,16 @@ class ProjectPlugin(ParamEdits):
 
     def _update_application(self, device: "Device") -> None:
         """Update the device to the local application version that replaces its own ("Update
-        Application Program Version")."""
+        Application Program Version"). What the new version did not take over is told in a
+        dialog."""
+        name = device_label(device)
 
         def work() -> None:
             result = self._api.project.update_application(device)
             if result is None:
                 self._api.tell_refused(S.UPDATE_APP_FAILED)
+            elif lost := result.lost:
+                self._on_main(lambda: self._update_loss_dialog.open(name, lost))
 
         self._in_background(S.UPDATING_APPLICATION, work)
 
@@ -2860,9 +2870,11 @@ class ProjectPlugin(ParamEdits):
         self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
+            self._update_loss_dialog.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._problem_report_dialog.render()
+        self._update_loss_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()

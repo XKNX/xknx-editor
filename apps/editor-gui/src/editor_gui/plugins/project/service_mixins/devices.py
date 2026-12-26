@@ -30,6 +30,9 @@ from editor_gui.plugins.project.service_mixins.carry_over import (
     ObjectSettings,
     matching_object,
 )
+from editor_gui.plugins.project.service_mixins.com_objects import (
+    object_history_target,
+)
 from editor_gui.plugins.project.service_mixins.device_compute import (
     _parameter_instance_refs,
 )
@@ -50,6 +53,7 @@ from editor_gui.plugins.project.service_mixins.views import (
     AddedDevices,
     DeviceConfigClipboard,
     DeviceProduct,
+    RemovedLink,
 )
 from xknxeditor.prod import Application
 from xknxeditor.proj import (
@@ -764,6 +768,7 @@ class DevicesMixin(Declared):
         include_objects: bool = True,
         refused: list[str] | None = None,
         on_lost: OnLost | None = None,
+        removed: list[RemovedLink] | None = None,
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application: its parameter
         values with the data of its configuration plug-ins (see :meth:`copy_plugin_data`,
@@ -772,7 +777,8 @@ class DevicesMixin(Declared):
         (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs,
         when a device being programmed does not allow it, or when the security tables of a device
         have no room for it; nothing is changed then. ``refused`` gets the names of the
-        group objects that do not take all of their flags.
+        group objects that do not take all of their flags, ``removed`` the links the device lost
+        without getting others in their place (see :meth:`_links_lost`).
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here."""
         if self._pid is None or self._edit_blocked(node_id):
@@ -786,6 +792,7 @@ class DevicesMixin(Declared):
         own = self.own_object_settings(device) if include_params else None
         carel = include_params and self.is_carel(device)
         carel_objects = self.object_settings(device) if carel else []
+        linked = self._linked_objects(device) if removed is not None else {}
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -869,6 +876,8 @@ class DevicesMixin(Declared):
             return (False, 0, 0)
         if refused is not None:
             refused.extend(settings.label for settings in kept)
+        if removed is not None:
+            removed.extend(self._links_lost(node_id, linked, replaced=include_links))
         self._bump(structural=False)
         self._log.info(
             "paste device config",
@@ -877,6 +886,47 @@ class DevicesMixin(Declared):
             links=links_mapped,
         )
         return (True, params_changed, links_mapped)
+
+    def _linked_objects(self, device: Device) -> dict[int, tuple[str, list[int]]]:
+        """The device's linked group objects by number: each as the history names it, with the
+        ids of its group addresses."""
+        linked: dict[int, tuple[str, list[int]]] = {}
+        for co in device.com_objects:
+            if co.db_id is None:
+                continue
+            groups = [
+                link.group_address_id
+                for link in self.get_links_for_com_object(co.db_id)
+            ]
+            if groups:
+                name = object_history_target(device, co)
+                linked.setdefault(co.number, (name, []))[1].extend(groups)
+        return linked
+
+    def _links_lost(
+        self,
+        node_id: int,
+        before: dict[int, tuple[str, list[int]]],
+        *,
+        replaced: bool,
+    ) -> list[RemovedLink]:
+        """The links of ``before`` (see :meth:`_linked_objects`) the device no longer has.
+        ``replaced``: it got the links of another device, so an object that has links now lost
+        its own on purpose."""
+        device = self.find_device_by_node_id(node_id)
+        now = self._linked_objects(device) if device is not None else {}
+        lost: list[RemovedLink] = []
+        for number, (name, groups) in before.items():
+            kept = now[number][1] if number in now else []
+            if replaced and kept:
+                continue
+            for ga_id in groups:
+                if ga_id in kept:
+                    continue
+                group = self.get_group_address(ga_id)
+                shown = f"{group.address} {group.name}".strip() if group else "?"
+                lost.append(RemovedLink(name, shown))
+        return lost
 
     def _capture_links(self, device: Device) -> list[tuple[int, str, int, bool]]:
         """Snapshot a device's group-address links as

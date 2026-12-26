@@ -136,7 +136,7 @@ def _close_subscriptions(app: Any) -> None:
 
 
 class McpServerPlugin:
-    """Owns the embedded MCP server thread. Wired directly in ``main.py`` (not via the registry)."""
+    """Owns the embedded MCP server thread."""
 
     name = "mcp"
 

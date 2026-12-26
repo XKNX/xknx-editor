@@ -562,10 +562,12 @@ def test_an_exit_stores_what_is_still_being_typed(app: _App, tmp_path: Path) -> 
     service.subscribe("storing", lambda: service.create_group_address("1/1/1", "typed"))
     assert app.confirm_exit()
     calls: list[str] = []
-    for name in ("mcp", "catalog", "connection", "monitor", "backups"):
+    mcp = SimpleNamespace(stop=lambda: calls.append(f"mcp {service.is_open}"))
+    app._runtime = SimpleNamespace(mcp=mcp)  # type: ignore[assignment]
+    for name in ("catalog", "connection", "monitor", "backups"):
         parts = {
             method: lambda name=name: calls.append(f"{name} {service.is_open}")
-            for method in ("stop", "stop_alternative", "shutdown", "flush_current")
+            for method in ("stop_alternative", "shutdown", "flush_current")
         }
         owner = "session" if name == "connection" else "plugin"
         setattr(app, f"_{name}_{owner}", SimpleNamespace(**parts))
@@ -573,6 +575,7 @@ def test_an_exit_stores_what_is_still_being_typed(app: _App, tmp_path: Path) -> 
     app._save_layout_state = lambda: None  # type: ignore[method-assign]
     app._fresh_untitled = None
     app.shutdown()
+    assert calls[0] == "mcp True"
     # The recording of the Group Monitor belongs to the open project, the backup to the closed one.
     assert "monitor True" in calls and "backups False" in calls
     reopened = ProjectService(app._catalog_service)

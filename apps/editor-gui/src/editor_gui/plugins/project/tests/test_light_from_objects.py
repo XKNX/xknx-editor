@@ -217,6 +217,73 @@ def test_the_room_the_group_and_the_names(user: _User) -> None:
     assert user.combos["##light_group"].startswith("2/1")
 
 
+def _groups(user: _User) -> dict[str, int]:
+    """The middle groups by their number."""
+    tree = user.project.get_group_range_tree()
+    return {group.address: group.id for main in tree for group in main.children}
+
+
+def test_a_group_of_its_own_for_the_state(user: _User) -> None:
+    groups = _groups(user)
+    user.start()
+    user.choose(_object(user, "Beta", 0))
+    user.choose(_object(user, "Beta", 1))
+    # It is the one for switching until another one is chosen.
+    assert user.combos["##light_state_group"] == user.combos["##light_group"]
+    user.pick("##light_group", f"##light_group{groups['2/1']}")
+    assert user.combos["##light_state_group"].startswith("2/1")
+    user.pick("##light_state_group", f"##light_state_group{groups['1/2']}")
+    user.pick("##light_group", f"##light_group{groups['1/1']}")
+    assert user.combos["##light_state_group"].startswith("1/2")
+    name = M.SPACES_FN_TYPE_SWITCH
+    state = S.LIGHT_FROM_OBJECTS_STATE_OF.format(name=name)
+    assert {f"1/1/0  {name}", f"1/2/0  {state}"} <= set(user.lines)
+    user.create()
+    assert user.made() == [
+        (name, [("1/1/0", name, SWITCHING), ("1/2/0", state, STATE)])
+    ]
+    # Both are kept for the next light.
+    user.start()
+    assert user.combos["##light_group"].startswith("1/1")
+    assert user.combos["##light_state_group"].startswith("1/2")
+    # Choosing the one for switching makes it follow that again.
+    user.pick("##light_state_group", f"##light_state_group{groups['1/1']}")
+    user.pick("##light_group", f"##light_group{groups['2/1']}")
+    assert user.combos["##light_state_group"].startswith("2/1")
+
+
+def test_the_full_group_is_named(user: _User) -> None:
+    group = _groups(user)["1/2"]
+    user.start()
+    user.choose(_object(user, "Beta", 0))
+    user.choose(_object(user, "Beta", 1))
+    user.pick("##light_state_group", f"##light_state_group{group}")
+    for number in range(256):
+        if number != 1:
+            user.project.create_group_address(f"1/2/{number}", "")
+    user.frames(3)
+    assert user.buttons[0] is False
+    text = next(
+        t
+        for t in user.texts
+        if t.startswith(S.LIGHT_FROM_OBJECTS_POINTS["no_free_address"])
+    )
+    assert "(1/2" in text
+
+
+def test_the_group_of_the_state_that_is_gone(user: _User) -> None:
+    group = _groups(user)["1/2"]
+    user.start()
+    user.choose(_object(user, "Beta", 0))
+    user.pick("##light_state_group", f"##light_state_group{group}")
+    assert S.LIGHT_FROM_OBJECTS_CHANGED not in user.texts
+    user.project.remove_group_range(group)
+    user.frames(3)
+    assert S.LIGHT_FROM_OBJECTS_CHANGED in user.texts
+    assert user.combos["##light_state_group"].startswith("1/1")
+    assert user.buttons[0]
+
+
 def test_choosing_among_the_addresses_that_fit(user: _User) -> None:
     project = user.project
     two, three = (

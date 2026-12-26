@@ -1212,6 +1212,9 @@ msgstr "Imena kanalov ({count})"
 msgid "Updating the application program failed"
 msgstr "Posodobitev aplikacijskega programa ni uspela"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Posodobitev je odstranila spodaj navedeno. Razveljavi to obnovi."
+
 msgid "Copying…"
 msgstr "Kopiranje…"
 
@@ -6624,6 +6627,9 @@ msgstr "Skupina za nove naslove"
 
 msgid "Name of the State Address"
 msgstr "Ime naslova za stanje"
+
+msgid "Group for the New State Address"
+msgstr "Skupina za nov naslov za stanje"
 
 msgid "Filter group objects…"
 msgstr "Filtriraj komunikacijske objekte…"

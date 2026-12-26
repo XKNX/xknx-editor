@@ -225,7 +225,7 @@ class FunctionsMixin(Declared):
         if ga_id is None:
             assert planned.address is not None  # else a point stands in the way
             ga_id = self.create_group_address_in(
-                request.group_range_id, planned.address, planned.name
+                request.group_range_of(planned.role), planned.address, planned.name
             )
             assert ga_id is not None
         if planned.origin == "new" or planned.sets_datapoint_type:

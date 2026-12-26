@@ -1,21 +1,8 @@
 """Live application settings shared by the Settings pages and MCP."""
 
-from typing import Any
-
-from editor_gui import host
 from editor_gui.app._declared import Declared
 from editor_gui.languages import product_language
-from editor_gui.settings import load_settings, save_changed_settings, save_settings
-
-# What the MCP server's settings are until they are stored.
-_MCP_DEFAULTS = {"host": "127.0.0.1", "port": "8765", "token": "", "running": False}
-
-
-# The settings file of the MCP server's Tool Discovery, and its choices.
-_MCP_TOOLS_SETTINGS = "mcp_tools"
-
-
-_MCP_DISCOVERY = ("all", "search", "catalog")
+from editor_gui.settings import load_settings, save_settings
 
 
 class SettingsValuesMixin(Declared):
@@ -72,51 +59,9 @@ class SettingsValuesMixin(Declared):
         data[self._context_help_setting()[0]] = shown
         save_settings("app", data)
 
-    def _save_mcp_settings(self, running: bool | None) -> None:
-        """Host, port, token and whether the server runs (None: as it is stored), restored on the
-        next start; nothing when the program that started the editor set up the server (--mcp)."""
-        if host.current().mcp_managed:
-            return
-        data: dict[str, Any] = {
-            "host": self._mcp_host,
-            "port": self._mcp_port,
-            "token": self._mcp_token,
-        }
-        if running is not None:
-            data["running"] = running
-        save_changed_settings("mcp", data, _MCP_DEFAULTS)
-
-    def _persist_mcp_fields(self) -> None:
-        """Store the current host/port/token without changing the stored running flag.
-
-        The main save path only fires on start/stop; typing a new host without restarting would
-        otherwise be lost on the next app launch. Call after every edit of these fields."""
-        self._save_mcp_settings(running=None)
-
     def _set_product_language(self, code: object) -> None:
         if str(code) != product_language():
             self._switch_product_language(str(code))
 
     def _set_fps(self, shown: object) -> None:
         self._show_status_fps = bool(shown)
-
-    def _set_mcp_host(self, value: object) -> None:
-        self._mcp_host = str(value).strip()
-        self._persist_mcp_fields()
-
-    def _set_mcp_port(self, value: object) -> None:
-        port = str(value).strip()
-        if port and not (port.isdigit() and 0 < int(port) < 65536):
-            raise ValueError(f"not a port: {value!r}")
-        self._mcp_port = port
-        self._persist_mcp_fields()
-
-    def _set_mcp_token(self, value: object) -> None:
-        self._mcp_token = str(value)
-        self._persist_mcp_fields()
-
-    def _set_mcp_discovery(self, value: object) -> None:
-        if value not in _MCP_DISCOVERY:
-            raise ValueError(f"not a tool discovery: {value!r}")
-        self._mcp_discovery = str(value)
-        save_settings(_MCP_TOOLS_SETTINGS, {"discovery": self._mcp_discovery})

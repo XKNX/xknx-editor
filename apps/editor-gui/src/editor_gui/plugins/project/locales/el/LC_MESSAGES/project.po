@@ -1036,6 +1036,9 @@ msgstr "Ονόματα Καναλιών ({count})"
 msgid "Updating the application program failed"
 msgstr "Η ενημέρωση του προγράμματος εφαρμογής απέτυχε"
 
+msgid "The update removed what is listed below. Undo brings it back."
+msgstr "Η ενημέρωση αφαίρεσε όσα αναφέρονται παρακάτω. Η Αναίρεση τα επαναφέρει."
+
 msgid "Copied"
 msgstr "Αντιγράφηκε"
 
@@ -6436,6 +6439,9 @@ msgstr "Ομάδα για Νέες Διευθύνσεις"
 
 msgid "Name of the State Address"
 msgstr "Όνομα Διεύθυνσης Κατάστασης"
+
+msgid "Group for the New State Address"
+msgstr "Ομάδα για τη Νέα Διεύθυνση Κατάστασης"
 
 msgid "Filter group objects…"
 msgstr "Φιλτράρισμα αντικειμένων επικοινωνίας…"

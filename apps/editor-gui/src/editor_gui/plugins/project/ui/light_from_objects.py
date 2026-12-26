@@ -56,6 +56,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import SpaceInfo
 
 _FUNCTION_TYPE = "FT-1"
+_STATE = "InfoOnOff"
 # Only those fit a light that is switched.
 _SIZE = "1 Bit"
 
@@ -106,8 +107,10 @@ class LightFromObjects:
         self._name = ""
         self._state_name = ""
         self._space_id: int | None = None
-        # Kept for the next light.
+        # Kept for the next light. That of the state is None until the user chooses one: it is the
+        # one for switching then.
         self._range_id: int | None = None
+        self._state_range_id: int | None = None
         self._filter = ""
         # The chosen group objects in the order they were chosen, with the role the user gave them
         # (None: what the preview finds), and the group addresses chosen for a role.
@@ -135,7 +138,7 @@ class LightFromObjects:
     def forget_project(self) -> None:
         """Another project is open."""
         self._open = False
-        self._range_id = None
+        self._range_id = self._state_range_id = None
         self._forget_choices()
 
     def _forget_choices(self) -> None:
@@ -165,9 +168,13 @@ class LightFromObjects:
             self._project.get_group_range_tree(), self._project.group_address_style
         )
         self._ranges = [(node.id, group_text(node)) for node in groups]
-        if self._range_id not in {range_id for range_id, _text in self._ranges}:
+        there = {range_id for range_id, _text in self._ranges}
+        if self._range_id not in there:
             self._gone |= self._preview is not None
             self._range_id = self._ranges[0][0] if self._ranges else None
+        if self._state_range_id is not None and self._state_range_id not in there:
+            self._gone |= self._preview is not None
+            self._state_range_id = None
         self._objects = {found.com_object_id: found for found in self._read_objects()}
         left = {i: r for i, r in self._chosen.items() if i in self._objects}
         self._gone |= len(left) < len(self._chosen)
@@ -230,6 +237,9 @@ class LightFromObjects:
             self._range_id,
             self._state_name.strip() or self._default_state_name(),
             tuple(self._addresses.items()),
+            ()
+            if self._state_range_id in (None, self._range_id)
+            else ((_STATE, self._state_range_id),),
         )
 
     def _update_preview(self) -> None:
@@ -376,9 +386,9 @@ class LightFromObjects:
         imgui.end_group()
         same_line_if_fits(width)
         self._begin_field(S.LIGHT_FROM_OBJECTS_GROUP, width)
-        self._render_group()
+        self._range_id = self._render_group("##light_group", self._range_id)
         imgui.end_group()
-        same_line_if_fits(width)
+        # What is about the state is on a line of its own.
         self._begin_field(S.LIGHT_FROM_OBJECTS_STATE_NAME, width)
         self._state_name = limited_input(
             "##light_state_name",
@@ -386,6 +396,13 @@ class LightFromObjects:
             MAX_NAME,
             self._default_state_name(),
         )[1]
+        imgui.end_group()
+        same_line_if_fits(width)
+        self._begin_field(S.LIGHT_FROM_OBJECTS_STATE_GROUP, width)
+        shown = self._state_range_id or self._range_id
+        chosen = self._render_group("##light_state_group", shown)
+        if chosen != shown:
+            self._state_range_id = None if chosen == self._range_id else chosen
         imgui.end_group()
         imgui.spacing()
 
@@ -400,15 +417,16 @@ class LightFromObjects:
                 self._space_id = space.id
         end_combo()
 
-    def _render_group(self) -> None:
-        preview = dict(self._ranges).get(self._range_id or 0, "")
-        if not begin_combo("##light_group", preview, imgui.ComboFlags_.height_large):
-            return
+    def _render_group(self, label: str, chosen: int | None) -> int | None:
+        """A drop-down of the groups; the one chosen now."""
+        preview = dict(self._ranges).get(chosen or 0, "")
+        if not begin_combo(label, preview, imgui.ComboFlags_.height_large):
+            return chosen
         for range_id, text in self._ranges:
-            selected = range_id == self._range_id
-            if imgui.selectable(f"{text}##light_group{range_id}", selected)[0]:
-                self._range_id = range_id
+            if imgui.selectable(f"{text}{label}{range_id}", range_id == chosen)[0]:
+                chosen = range_id
         end_combo()
+        return chosen
 
     # -- the group objects ---------------------------------------------------
 
@@ -653,6 +671,7 @@ class LightFromObjects:
                 if i in self._objects
             ),
             *(self._address_text(i) for i in point.group_address_ids),
+            *(text for i, text in self._ranges if i in point.group_range_ids),
         ]
         text = S.LIGHT_FROM_OBJECTS_POINTS[point.code]
         return f"{text} ({', '.join(about)})" if about else text

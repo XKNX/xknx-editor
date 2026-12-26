@@ -2365,6 +2365,11 @@ class ProjectStrings:
         return _("Name of the State Address")
 
     @property
+    def LIGHT_FROM_OBJECTS_STATE_GROUP(self) -> str:
+        # The middle group that address goes into when it is a new one.
+        return _("Group for the New State Address")
+
+    @property
     def LIGHT_FROM_OBJECTS_STATE_OF(self) -> str:
         # The name that address gets when none is typed: {name} is that of the light.
         return _("{name} Status")
@@ -3708,6 +3713,11 @@ class ProjectStrings:
     @property
     def UPDATE_APP_FAILED(self) -> str:
         return _("Updating the application program failed")
+
+    @property
+    def UPDATE_APP_LOST(self) -> str:
+        # A list of what is lost follows, e.g. "Group Address Links (1)" and below it the link.
+        return _("The update removed what is listed below. Undo brings it back.")
 
     @property
     def CONFIGURE_COPIED(self) -> str:
