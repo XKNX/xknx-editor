@@ -22,6 +22,9 @@ msgstr "Merkitse vasemmalta ryhmäosoitteita, niin niiden arvot piirretään aja
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Valituille osoitteille ei ole vielä tallentunut numeerisia arvoja."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Valituilla osoitteilla ei ole arvoja tässä aikaikkunassa."
+
 msgid "Window"
 msgstr "Aikaikkuna"
 

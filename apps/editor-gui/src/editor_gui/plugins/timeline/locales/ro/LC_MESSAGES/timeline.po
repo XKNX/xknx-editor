@@ -22,6 +22,9 @@ msgstr "Bifați adrese de grup în stânga pentru a le reprezenta grafic valoril
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Încă nu s-au înregistrat valori numerice pentru adresele selectate."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Adresele selectate nu au valori în acest interval de timp."
+
 msgid "Window"
 msgstr "Interval"
 

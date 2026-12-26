@@ -22,6 +22,9 @@ msgstr "Hakaðu við hópvistföng til vinstri til að teikna gildi þeirra yfir
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Engin tölugildi skráð enn fyrir valin vistföng."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "Valin vistföng hafa engin gildi á þessu tímabili."
+
 msgid "Window"
 msgstr "Tímabil"
 

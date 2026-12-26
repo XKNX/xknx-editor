@@ -22,6 +22,9 @@ msgstr "勾选左侧的组地址，以绘制其值随时间的变化。"
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "所选地址尚未捕获到数值。"
 
+msgid "The selected addresses have no values in this time window."
+msgstr "所选地址在此时间窗口内没有数值。"
+
 msgid "Window"
 msgstr "时间窗口"
 

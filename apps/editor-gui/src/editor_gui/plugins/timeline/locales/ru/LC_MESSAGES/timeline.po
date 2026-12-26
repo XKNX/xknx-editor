@@ -22,6 +22,9 @@ msgstr "Отметьте групповые адреса слева, чтобы 
 msgid "No numeric values captured yet for the selected addresses."
 msgstr "Для выбранных адресов ещё не получено числовых значений."
 
+msgid "The selected addresses have no values in this time window."
+msgstr "У выбранных адресов нет значений в этом интервале времени."
+
 msgid "Window"
 msgstr "Интервал"
 

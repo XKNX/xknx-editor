@@ -558,8 +558,8 @@ class WiringMixin(Declared):
         self._bus_diagram_plugin = BusDiagramPlugin(self._plugin_api)
         self._timeline_plugin = TimelinePlugin(
             self._plugin_api,
-            get_telegrams=lambda: rt.monitor.telegrams(limit=4000),
-            get_log_state=rt.monitor.group_log_state,
+            read_log=rt.monitor.read_group_log,
+            is_recording=rt.monitor.is_group_recording,
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
