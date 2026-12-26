@@ -29,6 +29,7 @@ UNRELATED_TABLES = frozenset(
     {
         "events",
         "project_times",
+        "project_origins",
         "parameters",
         "spaces",
         "functions",

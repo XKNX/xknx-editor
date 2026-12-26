@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from editor_gui.gira_dali import read_project_line
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from xknxeditor.dali.gira import encode_ibn_b64
 from xknxeditor.dali.gira_codecs import encode_group_assignments
@@ -13,7 +14,7 @@ from .gira_dali_window import gira_window as gira_window
 
 async def test_sync_refreshes_selected_ecg_groups(window: GiraWindow) -> None:
     window.values["R_0_3"] = encode_ibn_b64(encode_group_assignments({}))
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     assert not window.edits
     window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)

@@ -11,6 +11,7 @@ from collections.abc import Iterator
 import pytest
 from editor_gui import strings
 from editor_gui.plugins.health.strings import S as health_strings
+from editor_gui.plugins.project.messages import S as PROJECT_M
 from editor_gui.plugins.project.strings import S as project_strings
 from editor_gui.plugins.recover.strings import S as recover_strings
 
@@ -27,9 +28,9 @@ def _group_addresses(count: int) -> str:
 
 def test_english_singular_and_plural() -> None:
     strings.set_locale("en")
-    assert project_strings.TOOLS_COPY_DONE(1).format(count=1) == "Created 1 copy"
-    assert project_strings.TOOLS_COPY_DONE(2).format(count=2) == "Created 2 copies"
-    assert project_strings.TOOLS_COPY_DONE(0).format(count=0) == "Created 0 copies"
+    assert PROJECT_M.TOOLS_COPY_DONE(1).format(count=1) == "Created 1 copy"
+    assert PROJECT_M.TOOLS_COPY_DONE(2).format(count=2) == "Created 2 copies"
+    assert PROJECT_M.TOOLS_COPY_DONE(0).format(count=0) == "Created 0 copies"
     assert (
         health_strings.HEALTH_UNLINKED(1).format(device="1.1.1", count=1)
         == "1.1.1: 1 unlinked group object"

@@ -3,8 +3,8 @@ from typing import TYPE_CHECKING
 from editor_gui.device import (
     Device,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
-from editor_gui.plugins.project.strings import S
 
 if TYPE_CHECKING:
     from editor_gui.plugin_blob_readers.dali_backup.e64pro import Edit as E64Edit

@@ -18,6 +18,7 @@ from imgui_bundle import imgui
 from editor_gui import file_dialogs
 from editor_gui.device import Device, device_label
 from editor_gui.memory_read import MemoryReadResult, preview_segments
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
@@ -248,14 +249,14 @@ class MemoryPreviewWindow:
         imgui.align_text_to_frame_padding()
         imgui.text_disabled(S.MEMORY_BYTES(len(data)).format(count=len(data)))
         if self._read_memory is not None:
-            same_line_if_fits(button_width(S.MEMORY_READ))
+            same_line_if_fits(button_width(M.MEMORY_READ))
             enabled = (
                 self._device is not None
                 and bool(self._device.individual_address)
                 and self._read_item is None
             )
             imgui.begin_disabled(not enabled)
-            if imgui.button(f"{S.MEMORY_READ}##rd{idx}") and enabled:
+            if imgui.button(f"{M.MEMORY_READ}##rd{idx}") and enabled:
                 assert self._device is not None
                 try:
                     self._read_item = self._read_memory(self._device.node_id, seg_id)
@@ -314,7 +315,7 @@ class MemoryPreviewWindow:
             return
         self._read_item = None
         if item.state is not OperationState.FINISHED:
-            self._file_error = item.message or S.OPERATION_CANCELED
+            self._file_error = item.message or M.OPERATION_CANCELED
             return
         result = item.result
         if isinstance(result, MemoryReadResult):

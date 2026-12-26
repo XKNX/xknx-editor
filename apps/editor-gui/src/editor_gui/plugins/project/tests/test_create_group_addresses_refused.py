@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from editor_gui.device import ComObject, com_object_display_name
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -53,7 +54,7 @@ def _linked(proj: ProjectService, co: ComObject) -> list[tuple[str, bool]]:
 
 
 def _message(linked: int, refused: list[ComObject], reason: str) -> str:
-    done = [S.ML_LINK_GA_CO_DONE(linked).format(count=linked)] if linked else []
+    done = [M.ML_LINK_GA_CO_DONE(linked).format(count=linked)] if linked else []
     count = len(refused)
     return "\n".join(
         [
@@ -85,11 +86,11 @@ def test_objects_that_require_security_are_left_out(
         [],
         [(second, True)],
     ]
-    assert told == [_message(2, [a, c], S.GA_SECURE_REQUIRED)]
+    assert told == [_message(2, [a, c], M.GA_SECURE_REQUIRED)]
 
     made = _state(proj)
     assert len(proj.history()) == steps + 1
-    label = S.ML_LINK_GA_CO_DONE(2).format(count=2)
+    label = M.ML_LINK_GA_CO_DONE(2).format(count=2)
     assert proj.history()[0].display_text == label
     assert proj.undo()
     assert _state(proj)[:4] == before[:4]
@@ -118,7 +119,7 @@ def test_objects_without_room_in_the_security_table_are_left_out(
     ]
     assert set(_addresses(proj)) == {"5/0/1", "1/1/1"}
     name = f"{device.individual_address} {device.display_name}"
-    reason = S.GA_SECURE_TABLES_FULL.format(device=name)
+    reason = M.GA_SECURE_TABLES_FULL.format(device=name)
     assert told == [_message(1, objects[1:], reason)]
 
 
@@ -129,7 +130,7 @@ def test_objects_after_the_last_group_address_are_left_out(
     objects = _objects(proj)[:4]
     assert _create(plugin, objects, "31/7/254") is None
     assert set(_addresses(proj)) == {"31/7/254", "31/7/255"}
-    assert told == [_message(2, objects[2:], S.GA_CREATE_NONE_FREE)]
+    assert told == [_message(2, objects[2:], M.GA_CREATE_NONE_FREE)]
 
 
 def test_objects_are_left_out_when_the_project_has_no_free_address(
@@ -143,7 +144,7 @@ def test_objects_are_left_out_when_the_project_has_no_free_address(
     objects = _objects(proj)[:3]
     assert _create(plugin, objects) is None
     assert set(_addresses(proj)) == {"1/1/1", "1/2/5"}
-    assert told == [_message(2, objects[2:], S.GA_CREATE_NONE_FREE)]
+    assert told == [_message(2, objects[2:], M.GA_CREATE_NONE_FREE)]
 
 
 def test_a_refused_object_does_not_use_up_the_last_address(
@@ -154,12 +155,12 @@ def test_a_refused_object_does_not_use_up_the_last_address(
     _need_security(proj, b)
     assert _create(plugin, [a, b, c], "31/7/254") is None
     assert _linked(proj, c) == [("31/7/255", True)]
-    assert told == [_message(2, [b], S.GA_SECURE_REQUIRED)]
+    assert told == [_message(2, [b], M.GA_SECURE_REQUIRED)]
 
 
 def _all_need_security(proj: ProjectService) -> str:
     _need_security(proj, *_objects(proj))
-    return S.GA_SECURE_REQUIRED
+    return M.GA_SECURE_REQUIRED
 
 
 def _being_programmed(proj: ProjectService) -> str:
@@ -191,8 +192,8 @@ def test_a_long_list_is_shortened(proj: ProjectService) -> None:
     refused = (others * 7)[:7]
     _need_security(proj, *refused)
     assert _create(plugin, [linked, *refused]) is None
-    text = _message(1, refused, S.GA_SECURE_REQUIRED).split("\n")
-    more = S.PARAMETER_REMOVED_LINKS_MORE.format(count=2)
+    text = _message(1, refused, M.GA_SECURE_REQUIRED).split("\n")
+    more = M.PARAMETER_REMOVED_LINKS_MORE.format(count=2)
     assert told == ["\n".join([*text[:-2], more])]
 
 
@@ -203,7 +204,7 @@ def test_an_object_the_project_does_not_have_is_named(proj: ProjectService) -> N
     a = replace(a, db_id=None)
     assert _create(plugin, [a, b]) is None
     assert _addresses(proj) == {"0/0/1": "Object 1"}
-    assert told == [_message(1, [a], S.GA_CREATE_NOT_IN_PROJECT)]
+    assert told == [_message(1, [a], M.GA_CREATE_NOT_IN_PROJECT)]
 
 
 def test_nothing_is_told_when_all_are_linked(proj: ProjectService) -> None:
@@ -221,7 +222,7 @@ def test_an_address_in_use_still_refuses_all(proj: ProjectService) -> None:
     _need_security(proj, b)
     before = _state(proj)
     reason = _create(plugin, [a, b, c], "1/1/1")
-    assert reason == S.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/2 Light")
+    assert reason == M.TOPOLOGY_ADDRESS_IN_USE.format(address="1/1/2 Light")
     assert told == [reason]
     assert _state(proj) == before
     with pytest.raises(GroupAddressInUseError):

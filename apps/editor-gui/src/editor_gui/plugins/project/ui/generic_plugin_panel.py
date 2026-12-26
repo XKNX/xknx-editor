@@ -19,6 +19,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import device_label
 from editor_gui.local_time import stamp_text
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
@@ -231,7 +232,7 @@ class GenericPluginPanel:
                 or item.state not in (OperationState.WAITING, OperationState.RUNNING)
             )
             imgui.begin_disabled(not enabled)
-            if imgui.button(S.MEMORY_READ) and enabled:
+            if imgui.button(M.MEMORY_READ) and enabled:
                 try:
                     item = self._read_memory(device)
                     self._read_error = ""

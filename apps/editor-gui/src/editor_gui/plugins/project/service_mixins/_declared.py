@@ -381,6 +381,9 @@ class Declared:
         def copied_data(
             self, source: DeviceRow, *, include_active: bool
         ) -> CopiedData: ...
+        def tell_on_no_line(
+            self, source: DeviceRow, *, on_lost: "OnLost | None"
+        ) -> None: ...
         def tell_not_copied(
             self,
             source: DeviceRow,
@@ -825,6 +828,7 @@ class Declared:
             mine: "tuple[ProjectRead, DeviceSnap]",
             theirs: "tuple[ProjectRead, DeviceSnap]",
             resolve_app: "Callable[[str | None, str | None], Application | None]",
+            names: Mapping[str, str],
         ) -> "list[DetailRow]": ...
         def _committed_device(self, row: Any) -> Device | None: ...
         def _export_tree_rows(self) -> list[TreeRow]: ...

@@ -17,6 +17,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import parse_application_xml
@@ -27,9 +28,9 @@ from .e64pro_window import imgui_screen
 
 ROOT = next(p for p in Path(__file__).parents if (p / "packages/dali").exists())
 BLOB = "DaliGC16-Backup-Store"
-NEW, POST = S.DALI_NEW_INSTALLATION, S.DALI_POST_INSTALLATION
-GROUPS, SCENES = S.DALI_PROGRAM_GROUPS, S.DALI_PROGRAM_SCENES
-REPLACE = S.E64_BUS_ACTIONS["replace"]
+NEW, POST = M.DALI_NEW_INSTALLATION, M.DALI_POST_INSTALLATION
+GROUPS, SCENES = M.DALI_PROGRAM_GROUPS, M.DALI_PROGRAM_SCENES
+REPLACE = M.E64_BUS_ACTIONS["replace"]
 
 
 @pytest.fixture(name="application", scope="module")
@@ -73,7 +74,7 @@ def _window(
 
 
 def _scan(window: DaliWindow) -> None:
-    window.click(S.DALI_SCAN)
+    window.click(M.DALI_SCAN)
     window.settle()
 
 
@@ -93,7 +94,7 @@ def _nothing_saved(window: DaliWindow) -> bool:
 
 def test_the_groups_changed_in_the_table_are_sent_and_saved(window: DaliWindow) -> None:
     _scan(window)
-    assert window.groups() == {0: "1", 1: "2", 2: S.DALI_GROUP_SINGLE}
+    assert window.groups() == {0: "1", 1: "2", 2: M.DALI_GROUP_SINGLE}
     window.group(0, "7")
     window.group(2, S.DALI_GROUP_UNASSIGNED)
     assert window.groups() == {0: "7", 1: "2", 2: S.DALI_GROUP_UNASSIGNED}
@@ -121,7 +122,7 @@ def test_each_channel_gets_its_own_edits(window: DaliWindow) -> None:
     window.group(1, "6")
     window.level(3, 30)
     window.channel(0)
-    assert window.groups() == {0: "1", 1: "5", 2: S.DALI_GROUP_SINGLE}
+    assert window.groups() == {0: "1", 1: "5", 2: M.DALI_GROUP_SINGLE}
     window.channel(1)
     window.confirm(GROUPS)
     window.confirm(SCENES)
@@ -277,9 +278,9 @@ def test_a_replacement_keeps_the_edits_of_the_other_lamps(window: DaliWindow) ->
     window.gateway.found[0] = [lamp(0, 1, 0xA0), lamp(1, 2, 0xAA), lamp(2, 16, 0xA2)]
     window.confirm(REPLACE)
     assert window.gateway.sent == [("replace", 0)]
-    assert window.groups() == {0: "7", 1: "2", 2: S.DALI_GROUP_SINGLE}
+    assert window.groups() == {0: "7", 1: "2", 2: M.DALI_GROUP_SINGLE}
     assert S.DALI_GROUP_EDITS_LOST.format(changes="#1 (8)") in window.texts
-    assert S.DALI_SCAN_OUTDATED not in window.texts
+    assert M.DALI_SCAN_OUTDATED not in window.texts
     assert _saved(window) is not None
 
 
@@ -338,13 +339,13 @@ def test_after_an_installation_that_failed_the_groups_wait_for_a_scan(
     window.gateway.failure = RuntimeError("no answer")
     texts = window.confirm(button)
     assert any("no answer" in text for text in texts)
-    assert S.DALI_SCAN_OUTDATED in texts
+    assert M.DALI_SCAN_OUTDATED in texts
     window.gateway.sent.clear()
     window.click(GROUPS)
     assert S.DALI_CONFIRM_GROUPS not in window.settle()
     assert not window.gateway.sent
     _scan(window)
-    assert S.DALI_SCAN_OUTDATED not in window.texts
+    assert M.DALI_SCAN_OUTDATED not in window.texts
     assert S.DALI_GROUP_EDITS_LOST.format(changes="#0 (7)") in window.texts
 
 
@@ -356,7 +357,7 @@ def test_after_an_installation_that_failed_the_groups_wait_for_a_scan(
     [
         (RuntimeError("no answer"), "RuntimeError: no answer"),
         (ConnectionError("tunnel lost"), "ConnectionError: tunnel lost"),
-        (asyncio.CancelledError(), S.OPERATION_CANCELED),
+        (asyncio.CancelledError(), M.OPERATION_CANCELED),
     ],
 )
 @pytest.mark.parametrize("button", [GROUPS, SCENES])
@@ -394,16 +395,16 @@ def test_an_operation_canceled_while_it_ran_says_so(window: DaliWindow) -> None:
     window.hold = True
     window.confirm(GROUPS)
     window.plugin.operations.program_queue.cancel_current()
-    assert S.OPERATION_CANCELED_BY_USER in window.settle()
+    assert M.OPERATION_CANCELED_BY_USER in window.settle()
     assert window.groups()[0] == "7"
     assert not window.gateway.sent and _nothing_saved(window)
 
 
 _WRITES: list[Callable[[DaliWindow], Any]] = [
-    lambda w: w.click(S.DALI_ALL_ON),
-    lambda w: w.click(S.DALI_ALL_OFF),
-    lambda w: w.click(f"{S.DALI_BLINK}##blink0"),
-    lambda w: w.click(f"{S.DALI_STOP}##stop0"),
+    lambda w: w.click(M.DALI_ALL_ON),
+    lambda w: w.click(M.DALI_ALL_OFF),
+    lambda w: w.click(f"{M.DALI_BLINK}##blink0"),
+    lambda w: w.click(f"{M.DALI_STOP}##stop0"),
     *(
         lambda w, b=button: w.confirm(b)
         for button in (NEW, POST, REPLACE, GROUPS, SCENES)
@@ -421,7 +422,7 @@ def test_block_bus_writes_sends_nothing_and_says_so(
     assert any("Block Bus Writes" in text for text in window.settle())
     assert window.started == 1 and not window.gateway.sent
     assert _nothing_saved(window)
-    assert S.DALI_SCAN_OUTDATED not in window.texts
+    assert M.DALI_SCAN_OUTDATED not in window.texts
     _scan(window)  # reading is allowed
     assert window.started == 2
     assert not any("Block Bus Writes" in text for text in window.texts)
@@ -437,10 +438,10 @@ def test_without_a_connection_the_window_offers_nothing(window: DaliWindow) -> N
 def test_the_buttons_in_the_table_act_on_their_lamp(window: DaliWindow) -> None:
     window.channel(1)
     _scan(window)
-    window.click(f"{S.DALI_BLINK}##blink1")
-    window.click(f"{S.DALI_STOP}##stop0")
-    window.click(S.DALI_ALL_ON)
-    window.click(S.DALI_ALL_OFF)
+    window.click(f"{M.DALI_BLINK}##blink1")
+    window.click(f"{M.DALI_STOP}##stop0")
+    window.click(M.DALI_ALL_ON)
+    window.click(M.DALI_ALL_OFF)
     assert window.gateway.sent == [
         ("blink", 1, 1, True),
         ("blink", 1, 0, False),
@@ -476,14 +477,14 @@ def test_a_late_result_stays_with_its_gateway_and_channel(
     assert window.groups()[0] == "7"
 
 
-@pytest.mark.parametrize("button", [GROUPS, SCENES, S.DALI_SCAN])
+@pytest.mark.parametrize("button", [GROUPS, SCENES, M.DALI_SCAN])
 def test_a_project_opened_meanwhile_gets_nothing(
     window: DaliWindow, tmp_path: Path, button: str
 ) -> None:
     _edit(window)
     window.hold = True
     window.click(button)
-    if button != S.DALI_SCAN:
+    if button != M.DALI_SCAN:
         window.click(S.DALI_CONTINUE)
     window.project.save_as(tmp_path / "copy.xknx")
     assert S.DALI_SCAN_HINT in window.settle()

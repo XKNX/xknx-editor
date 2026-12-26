@@ -137,7 +137,8 @@ class ProjectInfoMixin(Declared):
     ) -> "DiffResult":
         """How the project ``other_pid`` of ``other`` (another file) differs from ``mine_pid`` of
         ``mine`` (the open project's file on a connection of its own): its devices, with the
-        parameters and group objects that differ, and its group addresses.
+        parameters and group objects that differ, its group addresses, groups, building parts,
+        functions, topology and trades.
 
         It reads nothing of the open project's session, so it runs on any thread: ``resolve_app``
         finds an application (default: here, on this thread), ``progress`` learns how many
@@ -145,18 +146,20 @@ class ProjectInfoMixin(Declared):
         from editor_gui.plugins.project.project_diff import (
             DiffCanceled,
             diff_projects,
+            renumbered_addresses,
         )
         from editor_gui.plugins.project.project_snapshot import read_project
 
         resolve = resolve_app or self._resolve_app
         base = read_project(mine, mine_pid, "current")
         theirs = read_project(other, other_pid, name)
+        names = renumbered_addresses(base.snapshot, theirs.snapshot)
 
         def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow]":
             if canceled():
                 raise DiffCanceled
             try:
-                return self._device_differences((base, a), (theirs, b), resolve)
+                return self._device_differences((base, a), (theirs, b), resolve, names)
             except Exception as e:
                 self._log.warning(
                     "device not compared",

@@ -8,7 +8,7 @@ from collections.abc import Callable, Collection, Iterator, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 from xknxeditor.namespaces.intermediate import Access, ComObjectInstanceRef
 from xknxeditor.prod.parser_v2.ui import (
     UiComObject,

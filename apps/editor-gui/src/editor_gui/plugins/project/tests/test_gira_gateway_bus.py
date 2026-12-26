@@ -11,9 +11,10 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import gira_gateway as ui
-from editor_gui.plugins.project.ui.gira_gateway import S
 from xknxeditor.dali.gira_gateway_model import (
     COMMISSIONING_COMPLETE,
     GiraGatewayEcg,
@@ -25,15 +26,15 @@ from .gira_gateway_window import GatewayWindow, scanned
 from .gira_gateway_window import gateway_window as gateway_window
 from .test_gira_dali_clicks import _queued_plugin
 
-SCAN = S.SIEMENS_DALI_SCAN_BUS.removesuffix("…")
-SEARCH = S.GIRA_DALI_SEARCH_FULL.removesuffix("…")
-ADDRESSES = S.GIRA_DALI_PROGRAM_SHORT_ADDRESSES.removesuffix("…")
-GROUPS = S.DALI_PROGRAM_GROUPS.removesuffix("…")
-CLEAR = S.GIRA_DALI_DELETE_GROUPS.removesuffix("…")
-RESET = S.GIRA_DALI_RESET_EVGS.removesuffix("…")
-SCENES = S.DALI_PROGRAM_SCENES.removesuffix("…")
+SCAN = M.SIEMENS_DALI_SCAN_BUS.removesuffix("…")
+SEARCH = M.GIRA_DALI_SEARCH_FULL.removesuffix("…")
+ADDRESSES = M.GIRA_DALI_PROGRAM_SHORT_ADDRESSES.removesuffix("…")
+GROUPS = M.DALI_PROGRAM_GROUPS.removesuffix("…")
+CLEAR = M.GIRA_DALI_DELETE_GROUPS.removesuffix("…")
+RESET = M.GIRA_DALI_RESET_EVGS.removesuffix("…")
+SCENES = M.DALI_PROGRAM_SCENES.removesuffix("…")
 SYNC_SCENE = S.GIRA_DALI_SYNC_TO_PROJECT + "###sync-scene"
-IDENTIFY = S.GIRA_DALI_IDENTIFY + "###test-identify5"
+IDENTIFY = M.GIRA_DALI_IDENTIFY + "###test-identify5"
 EFFECT_START = S.E64_START + "###effect_start"
 
 # The question of each action that writes, and the command it sends.
@@ -187,7 +188,7 @@ def test_block_bus_writes_sends_nothing_and_the_window_says_why(
     monkeypatch.setattr(connection, "run_async", run_async)
     plugin = _queued_plugin(window.project, connection)
     window.panel = ui.GiraGatewayPanel(plugin._run_gira_dali, window.project)
-    for button in (*WRITES, IDENTIFY, S.DALI_SWITCH_ON, S.E64_START):
+    for button in (*WRITES, IDENTIFY, M.DALI_SWITCH_ON, S.E64_START):
         if button in WRITES:
             confirm(window, button)
         else:
@@ -213,9 +214,9 @@ async def test_an_action_that_did_not_finish_is_shown_and_marks_nothing(
     command = WRITES[button][1]
     message = {
         "failed": "Gateway offline",
-        "canceled": S.OPERATION_CANCELED,
+        "canceled": M.OPERATION_CANCELED,
         "refused": "Writing is not allowed",
-        "removed": S.OPERATION_CANCELED_BY_USER,
+        "removed": M.OPERATION_CANCELED_BY_USER,
     }[outcome]
     if outcome == "failed":
         window.gateway.failures[command] = OSError(message)
@@ -240,7 +241,7 @@ async def test_an_action_that_did_not_finish_is_shown_and_marks_nothing(
 async def test_only_one_operation_at_a_time(window: GatewayWindow) -> None:
     window.do(S.GIRA_GATEWAY_DELETE_NAMES, section="offline")
     window.do(SCAN, section="bus")
-    for click in (SCAN, SEARCH, IDENTIFY, S.DALI_SWITCH_ON, S.E64_START, S.BTN_YES):
+    for click in (SCAN, SEARCH, IDENTIFY, M.DALI_SWITCH_ON, S.E64_START, S.BTN_YES):
         window.frame(click)
         assert not window.clicked, click
     await window.execute()
@@ -293,7 +294,7 @@ async def test_a_scan_is_shown_only_for_its_gateway(window: GatewayWindow) -> No
     assert "ABCDEF" in window.messages
 
 
-@pytest.mark.parametrize("button", [ADDRESSES, SCAN, S.GIRA_DALI_LEARN_SCENE])
+@pytest.mark.parametrize("button", [ADDRESSES, SCAN, M.GIRA_DALI_LEARN_SCENE])
 async def test_a_result_is_not_stored_in_a_changed_configuration(
     window: GatewayWindow, button: str
 ) -> None:
@@ -328,11 +329,11 @@ async def test_a_learned_scene_is_stored_in_one_step(window: GatewayWindow) -> N
         GiraGatewaySceneValue(35, 30, 900, False, False),
     )
     window.inputs = {S.DALI_SCENE: 2}
-    window.do(S.GIRA_DALI_LEARN_SCENE)
+    window.do(M.GIRA_DALI_LEARN_SCENE)
     await window.execute()
     window.frame()
     assert "1: 20, 3500 K" in window.messages
-    assert f"35: 30, {S.E64_KEEP_COLOR}" in window.messages
+    assert f"35: 30, {M.E64_KEEP_COLOR}" in window.messages
     assert window.values == before
     window.do(SYNC_SCENE)
     assert [e.brightness for e in ui.read_scene(window.values, 2)] == [20, 30]
@@ -357,8 +358,8 @@ async def test_a_session_takes_tests_and_stops(window: GatewayWindow) -> None:
     assert "Start the test session first" in window.messages
     assert not window.queued
 
-    window.inputs = {S.E64_ECG: "2, 3"}
-    window.do(S.DALI_SWITCH_ON)
+    window.inputs = {M.E64_ECG: "2, 3"}
+    window.do(M.DALI_SWITCH_ON)
     session = ui.selection_test(window.project, window.device)
     assert session is not None
     running = asyncio.create_task(window.execute())
@@ -372,7 +373,7 @@ async def test_a_session_takes_tests_and_stops(window: GatewayWindow) -> None:
     assert not window.queued
     await _until(lambda: ("effect", 1) in window.gateway.sent)
     window.frame()
-    window.do(S.DALI_STOP)
+    window.do(M.DALI_STOP)
     assert await running
     window.frame()
     assert session.finished
@@ -390,7 +391,7 @@ async def test_a_test_the_session_did_not_get_to_is_shown_as_canceled(
     session.stop()
     await window.execute()
     window.frame()
-    assert S.OPERATION_CANCELED in window.messages
+    assert M.OPERATION_CANCELED in window.messages
     assert not any(sent[0] == "identify" for sent in window.gateway.sent)
     window.do(IDENTIFY)
     assert len(window.queued) == 1
@@ -407,8 +408,8 @@ async def test_a_session_that_never_started_says_why(window: GatewayWindow) -> N
 
 def test_numbers_that_are_no_ecgs_start_nothing(window: GatewayWindow) -> None:
     for numbers in ("two", "0", "65", "2, 2"):
-        window.inputs = {S.E64_ECG: numbers}
-        window.do(S.DALI_SWITCH_ON)
+        window.inputs = {M.E64_ECG: numbers}
+        window.do(M.DALI_SWITCH_ON)
         assert window.panel._state(window.device).error in window.messages
     assert not window.queued
 
@@ -426,7 +427,7 @@ def test_a_gateway_removed_meanwhile_does_not_block_the_window(
 
 # --- tests of ECGs, groups, scenes and effects -------------------------------------------------
 
-_ON, _OFF, _READ = S.DALI_SWITCH_ON, S.DALI_SWITCH_OFF, S.GIRA_DALI_READ_LIVE_STATE
+_ON, _OFF, _READ = M.DALI_SWITCH_ON, M.DALI_SWITCH_OFF, S.GIRA_DALI_READ_LIVE_STATE
 
 
 @pytest.mark.parametrize(
@@ -436,27 +437,27 @@ _ON, _OFF, _READ = S.DALI_SWITCH_ON, S.DALI_SWITCH_OFF, S.GIRA_DALI_READ_LIVE_ST
         (S.GIRA_DALI_EMERGENCY_IDENT + "###test-emergency_identify5", None),
         (_ON + "###test-switch1", ("switch", 2, True)),
         (_OFF + "###test-switch0", ("switch", 2, False)),
-        (S.E64_BRIGHTNESS + "###test-brightness87", ("brightness", 2, 87)),
+        (M.E64_BRIGHTNESS + "###test-brightness87", ("brightness", 2, 87)),
         (
-            S.E64_COLOR_TEMPERATURE + "###test-colour0",
+            M.E64_COLOR_TEMPERATURE + "###test-colour0",
             ("colour_temperature", 2, 3900),
         ),
         (_READ + "###test-status0", ("read_status", 2)),
         (_READ + " (K)###test-read_colour0", ("read_colour_temperature", 2)),
         (_ON + "###group_switch1", ("switch_group", 4, True)),
         (_OFF + "###group_switch0", ("switch_group", 4, False)),
-        (S.E64_BRIGHTNESS + "###group_brightness87", ("group_brightness", 4, 87)),
+        (M.E64_BRIGHTNESS + "###group_brightness87", ("group_brightness", 4, 87)),
         (
-            S.E64_COLOR_TEMPERATURE + "###group_colour0",
+            M.E64_COLOR_TEMPERATURE + "###group_colour0",
             ("group_colour_temperature", 4, 3900),
         ),
         (_READ + "###group_read_brightness0", ("group_brightness", 4)),
         (_READ + " (K)###group_read_colour0", ("read_colour_temperature", 4)),
-        (S.DALI_STOP + "###group_dim0", ("relative_dim", 4)),
-        (S.E64_CALL_SCENE, ("recall_scene", 2)),
-        (S.DALI_STOP + "###effect_stop", ("effect", 1)),
+        (M.DALI_STOP + "###group_dim0", ("relative_dim", 4)),
+        (M.E64_CALL_SCENE, ("recall_scene", 2)),
+        (M.DALI_STOP + "###effect_stop", ("effect", 1)),
         # The last step is the stop step, always number 16 on the gateway.
-        (S.GIRA_GATEWAY_STEP + "###effect_step", ("effect_step", 1, 16)),
+        (M.GIRA_GATEWAY_STEP + "###effect_step", ("effect_step", 1, 16)),
         (S.GIRA_GATEWAY_ACCELERATION + "###effect_speed", ("effect_speed", 1, 7)),
         (_READ + "###effect_status", ("effect_status", 1)),
     ],
@@ -466,12 +467,12 @@ async def test_a_test_button_sends_its_own_command(
 ) -> None:
     before = window.values
     window.inputs = {
-        S.E64_ECG: 2,
-        S.DALI_CHANNEL: 4,
-        S.E64_BRIGHTNESS: 87,
-        S.E64_COLOR_TEMPERATURE: 3900,
+        M.E64_ECG: 2,
+        M.DALI_CHANNEL: 4,
+        M.E64_BRIGHTNESS: 87,
+        M.E64_COLOR_TEMPERATURE: 3900,
         S.DALI_SCENE: 2,
-        S.GIRA_GATEWAY_STEP: 3,
+        M.GIRA_GATEWAY_STEP: 3,
         S.GIRA_GATEWAY_ACCELERATION: 7,
     }
     window.do(button)

@@ -21,6 +21,7 @@ from editor_gui.plugins.mcp.tests.test_server import (
 )
 from editor_gui.plugins.project import plugin as plugin_module
 from editor_gui.plugins.project.element_status import status_label, usage_label
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import element_details, name_focus
@@ -538,7 +539,7 @@ def test_a_reason_does_not_go_to_the_next_project(window: Window) -> None:
     window.fields.enter("99", "##element_address")
     texts.clear()
     window.fields.frames()
-    assert texts == [S.TOPOLOGY_ADDRESS_INVALID]
+    assert texts == [M.TOPOLOGY_ADDRESS_INVALID]
     window.project.new(window.tmp_path / "next.xknx")
     assert window.create()["line"] == line
     window.choose(line)
@@ -663,27 +664,27 @@ def test_a_name_typed_on_is_stored_after_a_change_elsewhere(window: Window) -> N
 
 
 def _in_use(address: str) -> str:
-    return S.TOPOLOGY_ADDRESS_IN_USE.format(address=address)
+    return M.TOPOLOGY_ADDRESS_IN_USE.format(address=address)
 
 
 @pytest.mark.parametrize(
     ("name", "field", "text", "reason"),
     [
-        ("area", "address", "16", lambda: S.TOPOLOGY_ADDRESS_INVALID),
-        ("area", "address", "", lambda: S.TOPOLOGY_ADDRESS_INVALID),
+        ("area", "address", "16", lambda: M.TOPOLOGY_ADDRESS_INVALID),
+        ("area", "address", "", lambda: M.TOPOLOGY_ADDRESS_INVALID),
         ("area", "address", "1", lambda: _in_use("1")),
-        ("line", "address", "16", lambda: S.TOPOLOGY_ADDRESS_INVALID),
-        ("line", "address", "-1", lambda: S.TOPOLOGY_ADDRESS_INVALID),
+        ("line", "address", "16", lambda: M.TOPOLOGY_ADDRESS_INVALID),
+        ("line", "address", "-1", lambda: M.TOPOLOGY_ADDRESS_INVALID),
         ("line", "address", "4", lambda: _in_use("4")),
-        ("main group", "address", "32", lambda: S.GROUP_MAIN_NUMBER_INVALID),
+        ("main group", "address", "32", lambda: M.GROUP_MAIN_NUMBER_INVALID),
         ("main group", "address", "6", lambda: _in_use("6")),
-        ("middle group", "address", "8", lambda: S.GROUP_MIDDLE_NUMBER_INVALID),
-        ("middle group", "address", "", lambda: S.GROUP_MIDDLE_NUMBER_INVALID),
+        ("middle group", "address", "8", lambda: M.GROUP_MIDDLE_NUMBER_INVALID),
+        ("middle group", "address", "", lambda: M.GROUP_MIDDLE_NUMBER_INVALID),
         ("middle group", "address", "3", lambda: _in_use("5/3")),
-        ("group address", "address", "5/2/256", lambda: S.GA_RENUMBER_FAILED),
-        ("group address", "address", "5/8/1", lambda: S.GA_RENUMBER_FAILED),
-        ("group address", "address", "5/2/8", lambda: S.GA_RENUMBER_FAILED),
-        ("group address", "address", "lamp", lambda: S.GA_RENUMBER_FAILED),
+        ("group address", "address", "5/2/256", lambda: M.GA_RENUMBER_FAILED),
+        ("group address", "address", "5/8/1", lambda: M.GA_RENUMBER_FAILED),
+        ("group address", "address", "5/2/8", lambda: M.GA_RENUMBER_FAILED),
+        ("group address", "address", "lamp", lambda: M.GA_RENUMBER_FAILED),
         ("group address", "dpt", "nonsense", None),
     ],
 )
@@ -751,7 +752,7 @@ def test_a_refused_multicast_address_shows_the_stored_one(window: Window) -> Non
     window.fields.enter("10.0.0.1", "##multicast")
     texts.clear()
     window.fields.frames()
-    assert texts == [S.MULTICAST_ADDRESS_INVALID]
+    assert texts == [M.MULTICAST_ADDRESS_INVALID]
     assert shown["##multicast"] == before
     steps = window.steps()
     window.fields.enter("239.1.2.3", "##multicast")

@@ -23,6 +23,7 @@ from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.logger.service import LogRecord
 from editor_gui.plugins.project import ProjectPlugin
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.service import ProjectService, _write_error_text
@@ -506,7 +507,7 @@ def test_the_reason_a_paste_is_refused_is_told(editor: _Editor) -> None:
     assert paste("device", [999], PasteTarget("space", None), PasteOptions()) is None
     assert editor.told == []
     assert editor.work() == S.PASTING
-    assert editor.told == [S.ELEMENT_DELETED]
+    assert editor.told == [M.ELEMENT_DELETED]
     assert editor.names() == ["Button"]
 
 

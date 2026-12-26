@@ -283,7 +283,7 @@ def test_native_scope_selector_defaults_to_full(tmp_path, monkeypatch):
         monkeypatch.setattr(imgui, name, lambda *_: None)
     configure.ConfigurePanel._render_scope_selector(panel, current(project, node_id))
     assert panel._download_scope is DownloadScope.FULL
-    assert choices == [configure.S.SCOPE_FULL]
+    assert choices == [configure.M.SCOPE_FULL]
     project.close()
 
 

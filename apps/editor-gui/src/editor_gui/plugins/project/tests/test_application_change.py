@@ -18,7 +18,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.application_update import (
     ApplicationChangeLoss,
     changed_parameters,
-    named_channels,
+    channel_names,
 )
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -248,7 +248,7 @@ def test_names_of_channels_and_parameters_are_lost_too(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("xml", [None, "", "<ChannelInstances", "<ChannelInstances />"])
 def test_no_named_channels(xml: str | None) -> None:
-    assert named_channels(xml) == 0
+    assert channel_names(xml) == []
 
 
 def test_a_default_under_an_unpadded_id_is_no_change() -> None:

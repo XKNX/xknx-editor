@@ -13,6 +13,7 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.gira_dali_window import GiraWindow
 from editor_gui.plugins.project.tests.gira_dali_window import (
@@ -49,10 +50,10 @@ async def _call(ctx: McpContext, tool: str, **options: Any) -> None:
 
 
 async def _scan(window: GiraWindow) -> None:
-    window.frame(S.SIEMENS_DALI_SCAN_BUS)
+    window.frame(M.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     window.frame()
-    assert S.DALI_SCAN_OUTDATED not in window.messages
+    assert M.DALI_SCAN_OUTDATED not in window.messages
     assert S.GIRA_DALI_NO_BUS_SCAN not in window.messages
 
 
@@ -86,12 +87,12 @@ async def test_an_old_scan_is_neither_saved_nor_programmed(
     await _call(ctx, tool, node_id=30, **options)
     window.frame(S.GIRA_DALI_SYNC_TO_PROJECT)
     assert bool(window.edits) is not renumbers
-    assert (S.DALI_SCAN_OUTDATED in window.messages) is renumbers
-    window.frame(S.DALI_PROGRAM_GROUPS)
+    assert (M.DALI_SCAN_OUTDATED in window.messages) is renumbers
+    window.frame(M.DALI_PROGRAM_GROUPS)
     assert (S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS in window.messages) is not renumbers
     await _scan(window)
     monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
-    window.frame(S.DALI_PROGRAM_GROUPS)
+    window.frame(M.DALI_PROGRAM_GROUPS)
     await window.execute(writes=True)
     assert window.gateway.writes
 
@@ -103,11 +104,11 @@ async def test_a_search_in_the_window_that_failed_needs_a_scan(
     monkeypatch.setattr(
         dali_ui, "search_evgs", AsyncMock(side_effect=OSError("no answer"))
     )
-    window.frame(S.GIRA_DALI_SEARCH_NEW)
+    window.frame(M.GIRA_DALI_SEARCH_NEW)
     with pytest.raises(OSError, match="no answer"):
         await window.execute(writes=True)
     window.frame()
-    assert S.DALI_SCAN_OUTDATED in window.messages
+    assert M.DALI_SCAN_OUTDATED in window.messages
     await _scan(window)
 
 
@@ -116,7 +117,7 @@ async def test_groups_queued_behind_a_search_are_refused(
 ) -> None:
     await _scan(window)
     monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
-    window.frame(S.DALI_PROGRAM_GROUPS)
+    window.frame(M.DALI_PROGRAM_GROUPS)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, _SEARCH, node_id=30)
     with pytest.raises(ValueError, match="new addresses"):
@@ -129,7 +130,7 @@ async def test_a_result_is_not_saved_after_a_later_search(
 ) -> None:
     """The window saves the result in the next frame it is shown in, which can be much later."""
     monkeypatch.setattr(dali_ui, "dialog_buttons", lambda *_, **_options: 0)
-    window.frame(S.DALI_PROGRAM_GROUPS)
+    window.frame(M.DALI_PROGRAM_GROUPS)
     await window.execute(writes=True)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, _SEARCH, node_id=30)
@@ -145,12 +146,12 @@ async def test_a_question_open_during_the_search_programs_nothing(
     monkeypatch.setattr(
         dali_ui, "dialog_buttons", lambda *_, **_options: answers.pop(0)
     )
-    window.frame(S.DALI_PROGRAM_GROUPS)
+    window.frame(M.DALI_PROGRAM_GROUPS)
     _bind_programmer(ctx, _FakeGiraProgrammer())
     await _call(ctx, _SEARCH, node_id=30)
     window.frame()
     assert not answers and not window.pending
-    assert S.DALI_SCAN_OUTDATED in window.messages
+    assert M.DALI_SCAN_OUTDATED in window.messages
 
 
 async def test_groups_mcp_queued_behind_a_search_are_refused(

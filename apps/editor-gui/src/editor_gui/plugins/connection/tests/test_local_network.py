@@ -95,6 +95,7 @@ def test_the_hint_follows_no_gateways_found(
     plugin._scanning = scanning
     # The address entered was asked already: nothing is sent.
     plugin._manual_probe_ip, plugin._manual_tcp = plugin._controller_ip, None
+    plugin._last_interface = None
     plugin._preferred_gateway_ip = None
     plugin._configured = []
     if found:

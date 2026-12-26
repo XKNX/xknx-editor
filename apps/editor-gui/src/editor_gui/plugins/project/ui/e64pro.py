@@ -17,6 +17,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import Device, device_label
 from editor_gui.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
 from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
+from editor_gui.plugins.project.messages import S as M
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro_colour import (
@@ -137,7 +138,7 @@ def colour_buttons_width(root: ET.Element, section: str, item: ET.Element) -> fl
             if not value and not dca.colour_modes(root, entry):
                 continue
         colour = Colour.parse(mode, value)
-        widths.append(button_width(colour.summary if colour else S.E64_COLOR + "…"))
+        widths.append(button_width(colour.summary if colour else M.E64_COLOR + "…"))
     return max(widths)
 
 
@@ -168,7 +169,7 @@ def named(prefix: str, index: str, e: ET.Element) -> str:
 def targets(root: ET.Element) -> dict[str, str]:
     return {
         f"{key}:{idx}": named(prefix, idx, e)
-        for key, prefix in (("groups", S.E64_GROUP), ("ecgs", S.E64_ECG))
+        for key, prefix in (("groups", S.E64_GROUP), ("ecgs", M.E64_ECG))
         for idx, e in objects(root, key).items()
     }
 
@@ -185,9 +186,9 @@ def failure(operation: QueueItem | None) -> str:
     if operation is None:
         return ""
     if operation.state is OperationState.CANCELED:
-        return operation.message or S.OPERATION_CANCELED
+        return operation.message or M.OPERATION_CANCELED
     if operation.state is OperationState.FAILED:
-        return operation.message or S.OPERATION_FAILED
+        return operation.message or M.OPERATION_FAILED
     return ""
 
 
@@ -208,14 +209,14 @@ def _xml_text(payload: bytes, parser: ET.XMLParser | None = None) -> str:
         return ET.tostring(ET.fromstring(payload, parser=parser), encoding="unicode")
     except (ValueError, LookupError, ET.ParseError) as exc:
         # LookupError: an encoding Python does not know.
-        raise ValueError(S.E64_INVALID_CONFIGURATION) from exc
+        raise ValueError(M.E64_INVALID_CONFIGURATION) from exc
 
 
 def _plain_text(payload: bytes) -> str:
     try:
         return payload.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
-        raise ValueError(S.E64_INVALID_CONFIGURATION) from exc
+        raise ValueError(M.E64_INVALID_CONFIGURATION) from exc
 
 
 @dataclass
@@ -251,7 +252,7 @@ class XmlExchange:
             ["XML / TXT", "*.xml *.txt"] if self.descriptions else ["XML", "*.xml"]
         )
         import_label = (
-            S.E64_IMPORT_DESCRIPTIONS if self.descriptions else S.E64_IMPORT_XML
+            S.E64_IMPORT_DESCRIPTIONS if self.descriptions else M.E64_IMPORT_XML
         )
         export_label = (
             S.E64_EXPORT_DESCRIPTIONS if self.descriptions else S.E64_EXPORT_XML
@@ -495,7 +496,7 @@ class Workspace:
                     project.dali_lamps.renumbering(device.node_id, 0, operation),
                 ),
                 0,
-                S.PLUGIN_PARAMS_PROGRAM_DCA,
+                M.PLUGIN_PARAMS_PROGRAM_DCA,
                 ended,
                 True,
             )
@@ -546,9 +547,9 @@ class Workspace:
             self.snapshot = data
         views = {
             "ecgs": S.E64_CONTROL_GEAR_AND_GROUPS,
-            "inputs": S.E64_INPUT_DEVICES,
+            "inputs": M.E64_INPUT_DEVICES,
             "scenes": S.E64_SCENES,
-            "effects": S.E64_EFFECTS,
+            "effects": M.E64_EFFECTS,
             "templates": S.E64_TIME_CONTROL,
             "descriptions": S.E64_DESCRIPTIONS,
         }
@@ -602,7 +603,7 @@ class Workspace:
         else:
             slots = objects(root, section)
             if not slots:
-                imgui.text_disabled(S.E64_NO_ENTRIES)
+                imgui.text_disabled(M.E64_NO_ENTRIES)
                 return
             imgui.set_next_item_width(
                 min(px(220), imgui.get_content_region_avail().x * 0.65)
@@ -714,10 +715,10 @@ class Workspace:
         with table(
             "gear",
             [
-                S.E64_ECG,
+                M.E64_ECG,
                 S.E64_DESCRIPTION,
                 S.E64_GROUP,
-                S.E64_SHORT_ADDRESS,
+                M.E64_SHORT_ADDRESS,
                 S.E64_TYPE,
                 S.E64_FLAG,
                 "GTIN",
@@ -747,7 +748,7 @@ class Workspace:
         if not collapsing_header(S.E64_PHYSICAL_DEVICES_WITHOUT_A_UNIQUE_ASSIGNMENT):
             return
         with table(
-            "physical", [S.E64_DEVICE, S.E64_SHORT_ADDRESS, S.E64_LONG_ADDRESS, "GTIN"]
+            "physical", [S.E64_DEVICE, M.E64_SHORT_ADDRESS, S.E64_LONG_ADDRESS, "GTIN"]
         ) as show:
             if show:
                 for e in physical:
@@ -776,7 +777,7 @@ class Workspace:
                 continue
             entries = objects(root, tag)
             if not entries:
-                imgui.text_disabled(S.E64_NO_ENTRIES)
+                imgui.text_disabled(M.E64_NO_ENTRIES)
                 continue
             imgui.push_id(tag)
             try:
@@ -869,7 +870,7 @@ class Workspace:
             "pbs": S.E64_PUSH_BUTTONS,
             "gis": S.E64_GENERAL_INPUTS,
             "scenes": S.E64_SCENES,
-            "effects": S.E64_EFFECTS,
+            "effects": M.E64_EFFECTS,
             "templates": S.E64_TIME_CONTROL,
         }
         section = self.choice("description_section", S.E64_TYPE, labels)
@@ -1008,7 +1009,7 @@ class Workspace:
                     else dca.rows(item, section)
                 )
             }
-            for kind, heading in (("groups", S.E64_GROUPS), ("ecgs", S.E64_ECG)):
+            for kind, heading in (("groups", S.E64_GROUPS), ("ecgs", M.E64_ECG)):
                 matching = [
                     (key, label)
                     for key, label in names.items()
@@ -1060,7 +1061,7 @@ class Workspace:
             if keep or not verified or (mode and mode not in verified):
                 imgui.text_disabled("—")
                 return
-            if not imgui.button(S.E64_COLOR + "…##colour"):
+            if not imgui.button(M.E64_COLOR + "…##colour"):
                 return
             initial = mode or verified[0]
             draft = Colour.parse(initial, dca.DEFAULT_COLOURS[initial])
@@ -1103,7 +1104,7 @@ class Workspace:
             if origin is None or colour is None or origin[0] != section:
                 imgui.close_current_popup()
                 return
-            imgui.separator_text(S.E64_COLOR)
+            imgui.separator_text(M.E64_COLOR)
             modes = self.colour_modes
             if len(modes) > 1:
                 mode = pick(S.E64_MODE, colour.mode, {m: dca.COLOURS[m] for m in modes})
@@ -1237,20 +1238,20 @@ class Workspace:
             columns = [
                 S.E64_FUNCTION,
                 S.E64_VALUE,
-                S.E64_TIME,
+                M.E64_TIME,
                 S.E64_FADE_TIME,
                 *weekdays,
                 S.E64_ACTIONS,
             ]
             weights = [2.7, 1.2, 1.1, 1.1, *([0.52] * 7), 1.4]
             functions = {
-                "CallScene": S.E64_CALL_SCENE,
+                "CallScene": M.E64_CALL_SCENE,
                 "CallEffect": S.E64_CALL_EFFECT,
-                "SetValue": S.E64_BRIGHTNESS,
+                "SetValue": M.E64_BRIGHTNESS,
                 "SetMinValue": S.E64_MIN_BRIGHTNESS,
                 "SetMaxValue": S.E64_MAX_BRIGHTNESS,
                 "SetMaxOnValue": S.E64_SWITCH_ON_LIMIT,
-                "ColourTemp": S.E64_COLOR_TEMPERATURE,
+                "ColourTemp": M.E64_COLOR_TEMPERATURE,
                 **{
                     func: dca.COLOURS[mode]
                     for func, mode in dca.TEMPLATE_COLOURS.items()
@@ -1262,9 +1263,9 @@ class Workspace:
             columns = [
                 S.E64_TARGET,
                 S.E64_VALUE + " (%)",
-                S.E64_COLOR,
+                M.E64_COLOR,
                 S.E64_KEEP_VALUE,
-                S.E64_KEEP_COLOR,
+                M.E64_KEEP_COLOR,
             ]
             if section == "effects":
                 columns += [S.E64_FADE_TIME, S.E64_DELAY]
@@ -1343,7 +1344,7 @@ class Workspace:
                                     "##effect-action",
                                     n,
                                     {
-                                        "ScaleNoneEffectStop": S.DALI_STOP,
+                                        "ScaleNoneEffectStop": M.DALI_STOP,
                                         "ScaleNoneEffectStart": S.E64_START,
                                     },
                                 )

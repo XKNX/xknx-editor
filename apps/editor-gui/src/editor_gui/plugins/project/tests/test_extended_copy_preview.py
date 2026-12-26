@@ -28,8 +28,8 @@ from editor_gui.plugins.project.extended_copy import (
     SourceKind,
     offered,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_extended_copy import (
     _ga,
     _objects,

@@ -18,7 +18,7 @@ from xknx.exceptions import ManagementConnectionRefused
 from xknx.telegram import IndividualAddress, Telegram, apci, tpci
 
 from editor_gui.device_info import DeviceInfo, read_device_info
-from editor_gui.plugins.project import strings
+from editor_gui.plugins.project import messages
 from editor_gui.plugins.project.download_error_text import download_error_text
 from xknxeditor.download import DeviceProgrammer
 from xknxeditor.download.data_secure import KeysNotAccepted
@@ -347,7 +347,7 @@ async def test_a_device_that_ends_every_connection_fails_the_readout(
     device.requests_per_connection = requests
     with pytest.raises(ManagementConnectionRefused) as error:
         await device.read()
-    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+    assert download_error_text(error.value) == messages.S.CONNECTION_ENDED
     assert device.connects == 1 + requests
     assert clock() < 2.5 + 3
 
@@ -361,7 +361,7 @@ async def test_a_device_that_ends_one_connection_after_the_other_fails_the_reado
     device.requests_per_connection = requests
     with pytest.raises(ManagementConnectionRefused) as error:
         await device.read()
-    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+    assert download_error_text(error.value) == messages.S.CONNECTION_ENDED
 
 
 async def test_a_device_that_answers_no_property_fails_the_readout(
@@ -406,7 +406,7 @@ async def test_a_device_that_refuses_the_new_connection_fails_the_readout_at_onc
     device._answer = refuse  # type: ignore[method-assign]
     with pytest.raises(ManagementConnectionRefused) as error:
         await device.read()
-    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+    assert download_error_text(error.value) == messages.S.CONNECTION_ENDED
     assert device.connects == 2
     assert clock() < 5
 
@@ -506,7 +506,7 @@ async def test_a_secured_device_that_ends_every_connection_is_not_told_to_lack_t
     monkeypatch.setattr(XknxConnectionManager, "open", open_once)
     with pytest.raises(ManagementConnectionRefused) as error:
         await device.read()
-    assert download_error_text(error.value) == strings.S.CONNECTION_ENDED
+    assert download_error_text(error.value) == messages.S.CONNECTION_ENDED
 
 
 async def test_long_frames_that_get_no_answer_are_followed_by_standard_ones(

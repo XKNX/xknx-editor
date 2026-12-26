@@ -267,7 +267,7 @@ def wait_for_operation(
                 and not future.cancelled()
                 and future.exception() is None
             ):
-                from editor_gui.plugins.project.strings import S
+                from editor_gui.plugins.project.messages import S
 
                 raise ToolError(S.DOWNLOAD_RECORDING_PENDING)
             # Read first: canceling the operation takes its question back.
@@ -279,8 +279,8 @@ def wait_for_operation(
         if (ended := ctx.run_on_ui(cancel_if_running)) is not None:
             return ended
         if unwind:
+            from editor_gui.plugins.project.messages import S
             from editor_gui.plugins.project.program_queue import OperationState
-            from editor_gui.plugins.project.strings import S
 
             try:
                 last = item.ended.result(timeout=unwind)
@@ -325,8 +325,8 @@ def _open_question(item: QueueItem) -> str | None:
 
 def finished(ended: QueueItem) -> QueueItem:
     """``ended`` when it finished; ToolError with its message when it was canceled or failed."""
+    from editor_gui.plugins.project.messages import S
     from editor_gui.plugins.project.program_queue import OperationState
-    from editor_gui.plugins.project.strings import S
 
     if ended.state is OperationState.FINISHED:
         return ended
@@ -689,7 +689,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target: DownloadTarget, action: Callable[[], T], *, completed: bool = False
     ) -> T:
         """Check the target and start or record the operation in the same project lock."""
-        from editor_gui.plugins.project.strings import S
+        from editor_gui.plugins.project.messages import S
 
         def guarded() -> T:
             if not target.matches(ctx.api.project):
@@ -731,8 +731,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         queue = ctx.api.queue_program
         if queue is None:
             return None
+        from editor_gui.plugins.project.messages import S
         from editor_gui.plugins.project.program_queue import ORIGIN_MCP
-        from editor_gui.plugins.project.strings import S
 
         node_id = target.node_id
 

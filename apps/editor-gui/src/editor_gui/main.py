@@ -125,8 +125,6 @@ from editor_gui.app.settings_pages import (
 )
 from editor_gui.app.settings_pages import SettingsPagesMixin
 from editor_gui.app.settings_pages import _language_items as _language_items  # pyright: ignore[reportPrivateUsage]
-from editor_gui.app.settings_values import _MCP_DISCOVERY as _MCP_DISCOVERY  # pyright: ignore[reportPrivateUsage]
-from editor_gui.app.settings_values import _MCP_TOOLS_SETTINGS as _MCP_TOOLS_SETTINGS  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import _REPO_URL as _REPO_URL  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import COMPACT_MARKDOWN as COMPACT_MARKDOWN
 from editor_gui.app.updates import UpdatesMixin
@@ -251,7 +249,6 @@ from editor_gui.plugins.home_assistant.plugin import (
 )
 from editor_gui.plugins.keyring import KeyringPlugin as KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin as LoggerPlugin
-from editor_gui.plugins.mcp import McpServerPlugin as McpServerPlugin
 from editor_gui.plugins.monitor import MonitorPlugin as MonitorPlugin
 from editor_gui.plugins.monitor import persistence as persistence
 from editor_gui.plugins.project import ProjectPlugin as ProjectPlugin

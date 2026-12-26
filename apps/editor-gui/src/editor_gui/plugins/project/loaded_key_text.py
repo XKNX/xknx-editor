@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable
 
-from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.messages import S
 
 
 def loaded_key_text(node_ids: Iterable[int], loaded: Collection[int]) -> str:

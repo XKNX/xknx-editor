@@ -33,6 +33,7 @@ from editor_gui.plugins.project.local_copy import (
     copy_atomic,
     is_damaged,
 )
+from editor_gui.plugins.project.messages import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.history_labels import (
     _History,
@@ -40,7 +41,6 @@ from editor_gui.plugins.project.service_mixins.history_labels import (
 from editor_gui.plugins.project.service_mixins.security_rules import (
     _ProductSecurity,
 )
-from editor_gui.plugins.project.strings import S
 from editor_gui.settings import config_dir
 from editor_gui.strings import S as APP_S
 from xknxeditor.prod.application import unload_idle_applications
@@ -739,6 +739,7 @@ class ProjectFileMixin(Declared):
                 self._reset()
                 self._svc.set_security_context(new_pid, _ProductSecurity(self))
                 self._opened_history = self._read_history()
+                self._ensure_origin()
                 if self.mirroring_active:
                     self._log.info(
                         "network location: working on a local copy",
@@ -763,6 +764,18 @@ class ProjectFileMixin(Declared):
                 elif copy is not None and (notice := self.unwritable_notice(path)):
                     self._notices.append(("warning", notice))
                     self._told_unwritable = True
+
+    def _ensure_origin(self) -> None:
+        """Give a project of an earlier version an origin (see :meth:`state_key`)."""
+        if self._pid is None or self._read_only:
+            return
+        try:
+            self._svc.ensure_origin(self._pid)
+        except Exception as e:
+            # The project opens without it, and is given one the next time.
+            self._log.warning(
+                "origin of the project not stored", error=f"{type(e).__name__}: {e}"
+            )
 
     def open_model_snapshot(
         self, path: Path, password: str | None, calculated_devices: frozenset[int]

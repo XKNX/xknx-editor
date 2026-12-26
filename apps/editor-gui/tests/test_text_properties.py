@@ -24,12 +24,12 @@ _ROOT = Path(__file__).resolve().parents[1] / "src" / "editor_gui"
 
 
 def _modules() -> list[ModuleType]:
-    """The strings modules: ``strings/__init__.py`` and every ``strings.py``."""
+    """The strings modules: ``strings/__init__.py`` and plugin or widget texts."""
     found: list[ModuleType] = []
     for path in sorted(_ROOT.rglob("*.py")):
         if "tests" in path.parts:
             continue
-        if path.name == "strings.py":
+        if path.name in ("strings.py", "messages.py"):
             parts = path.relative_to(_ROOT.parent).with_suffix("").parts
         elif path.name == "__init__.py" and path.parent.name == "strings":
             parts = path.parent.relative_to(_ROOT.parent).parts

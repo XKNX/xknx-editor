@@ -23,7 +23,8 @@ def _modules() -> list[tuple[Path, str, Path]]:
     found: list[tuple[Path, str, Path]] = []
     for module in sorted(_ROOT.rglob("*.py")):
         if "tests" in module.parts or not (
-            module.name == "strings.py" or module.parent.name == "strings"
+            module.name in ("strings.py", "messages.py")
+            or module.parent.name == "strings"
         ):
             continue
         match = re.search(r'create_translator\(\s*"([^"]+)"', module.read_text("utf-8"))
@@ -31,6 +32,10 @@ def _modules() -> list[tuple[Path, str, Path]]:
             continue
         base = module.parent.parent if module.name == "__init__.py" else module.parent
         found.append((module, match.group(1), base / "locales"))
+        if module.name == "messages.py":
+            found.append(
+                (module.with_name("strings.py"), match.group(1), base / "locales")
+            )
     return found
 
 
