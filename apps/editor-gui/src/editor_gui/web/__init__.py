@@ -607,6 +607,11 @@ def enable_web_mode(
     for name in ("SIGINT", "SIGTERM", "SIGBREAK"):  # SIGBREAK: Ctrl+Break on Windows
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), stop)
+    if sys.platform == "win32" and getattr(sys, "frozen", False):
+        # The packaged app attached itself to the terminal: no signal reaches it any more.
+        from editor_gui.web.windows_console import on_console_stop
+
+        on_console_stop(lambda: request_exit("now"))
     if options.tray:
         trays.extend(_start_tray(url, lambda: request_exit("ask")))
     if options.local and options.open_browser:
