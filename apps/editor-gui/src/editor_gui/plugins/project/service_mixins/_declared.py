@@ -274,7 +274,9 @@ class Declared:
         @property
         def model_catalog_stamp(self) -> tuple[int, str]: ...
         @io_guarded(lambda: None)
-        def capture_model_snapshot(self) -> "ProjectModelSnapshot | None": ...
+        def capture_model_snapshot(
+            self, copy: Path | None = None
+        ) -> "ProjectModelSnapshot | None": ...
         def _log_left_out(
             self,
             source: Path,

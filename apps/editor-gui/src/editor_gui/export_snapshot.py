@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import tempfile
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from editor_gui.plugins.backups.store import snapshot as snapshot_project
+from editor_gui.plugins.backups.store import BackupError
 from editor_gui.strings import S
 from xknxeditor.proj import ExportCancelled, ExportInputs
 
@@ -153,33 +154,35 @@ def capture_export(
     project: ProjectService, catalog: CatalogService, session: int
 ) -> ExportSnapshot:
     """Copy the database, with what evaluating it needs and where ``catalog`` has its product
-    data, under the shared project lock. ``session`` is the project session (``ProjectService.download_generation``) the export was asked for in:
-    raises :class:`OtherProjectOpen` when it is over."""
+    data, under the shared project lock. It is the open project's, whatever is at the place of its
+    file by now. ``session`` is the project session (``ProjectService.download_generation``) the
+    export was asked for in: raises :class:`OtherProjectOpen` when it is over, and
+    :class:`BackupError` when the project cannot be copied."""
     directory = tempfile.TemporaryDirectory(prefix="xknx_export_")
     try:
         with catalog.io_lock:
             if project.download_generation != session:
                 raise OtherProjectOpen
-            source = project.working_path
-            if source is None:
-                raise ValueError("No project open")
             refs = project.program_refs()
             sources = {ref: catalog.get_program_source(ref) for ref in refs}
-            model = project.capture_model_snapshot()
+            database = Path(directory.name) / "project.xknx"
+            try:
+                project.copy_to(database)
+            except (OSError, sqlite3.Error) as e:
+                raise BackupError(str(e)) from e
+            model = project.capture_model_snapshot(database)
             if model is None:
                 raise ValueError("No project open")
             unloaded = frozenset(d.node_id for d in project.unloaded_devices)
             outdated_couplers = project.couplers_needing_download()
             password = project.project_password
-            database = Path(directory.name) / "project.xknx"
-            snapshot_project(source, database)
         return ExportSnapshot(
             database,
             refs,
             CapturedSources(sources),
             password,
             directory,
-            replace(model, path=database),
+            model,
             project,
             session,
             unloaded,

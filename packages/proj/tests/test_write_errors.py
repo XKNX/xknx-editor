@@ -24,7 +24,7 @@ from xknxeditor.proj import (
     write_ga_export,
 )
 from xknxeditor.proj.core.compact import STEP_VACUUM
-from xknxeditor.proj.core.ga_export import write_ga_csv
+from xknxeditor.proj.core.ga_export import read_group_address_file, write_ga_csv
 from xknxeditor.proj.core.product_data import zip_members
 
 _not_on_windows = pytest.mark.skipif(
@@ -169,6 +169,22 @@ def test_copy_of_a_project_whose_file_is_gone(path: Path, tmp_path: Path) -> Non
     copied_pid = copied.open(copy)
     assert _names(copied, copied_pid) == ["first"]
     assert len(copied.history(copied_pid)) == len(svc.history(pid))
+
+
+@_not_on_windows
+def test_group_address_exports_of_a_project_whose_file_is_gone(
+    path: Path, tmp_path: Path
+) -> None:
+    svc, pid = _create(path)
+    path.unlink()
+    xml, csv = tmp_path / "ga.xml", tmp_path / "ga.csv"
+    assert write_ga_export(svc.connection(pid), xml) == 1
+    assert write_ga_csv(svc.connection(pid), csv).addresses == 1
+    for file in (xml, csv):
+        assert [ga.name for ga in read_group_address_file(file).addresses] == ["first"]
+    assert not path.exists()
+    # The connection stays the project's.
+    assert _names(svc, pid) == ["first"]
 
 
 @_not_on_windows
