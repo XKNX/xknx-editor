@@ -289,6 +289,19 @@ msgstr "検出された DALI デバイスとその割り当て"
 msgid "Line and individual address"
 msgstr "ラインと個別アドレス"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "ラインと個別アドレス: 構造の一部に「{setting}」が設定されていません。「{tab}」タブで設定してください"
+
+msgid "Individual address: the line has no free one"
+msgstr "個別アドレス: ラインに空きがありません"
+
+msgid "Device without product data"
+msgstr "製品データのないデバイス"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names}、他 {count} 台のデバイス"
+
 msgid "Not copied: {items}"
 msgstr "コピーされなかったもの: {items}"
 

@@ -5463,10 +5463,6 @@ class ProjectStrings:
         return _("Use")
 
     @property
-    def CURRENT_LINE(self) -> str:
-        return _("Current Line")
-
-    @property
     def CURRENT_LINE_NONE(self) -> str:
         return _("None")
 

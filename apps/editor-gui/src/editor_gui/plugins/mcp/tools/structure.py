@@ -38,7 +38,7 @@ from editor_gui.plugins.project.paste import (
     paste_error_text,
 )
 from editor_gui.plugins.project.service_mixins.functions import FunctionPreviewOutdated
-from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
+from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost, told_per_copy
 from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
 from xknxeditor.proj.core.function_preview import ChosenObject, FunctionRequest
@@ -274,14 +274,18 @@ def _preview_dict(project: ProjectService, found: FunctionPreview) -> dict[str, 
     }
 
 
-def _lost() -> tuple[list[dict[str, str]], OnLost]:
-    """A list of what copies do not get, and what fills it."""
-    lost: list[dict[str, str]] = []
+def _lost() -> tuple[list[dict[str, Any]], OnLost]:
+    """A list of what copies do not get, and what fills it. ``copies`` counts those concerned when
+    there are several."""
+    lost: list[dict[str, Any]] = []
 
     def on_lost(device: str, what: str) -> None:
-        entry = {"device": device, "what": what}
-        if entry not in lost:
-            lost.append(entry)
+        for entry in lost:
+            if (entry["device"], entry["what"]) == (device, what):
+                if told_per_copy(what):
+                    entry["copies"] = entry.get("copies", 1) + 1
+                return
+        lost.append({"device": device, "what": what})
 
     return lost, on_lost
 
@@ -535,10 +539,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices are numbered from the lowest free one of its Current Line (else of the target's);
         a coupler gets the number 0 on a line's main segment when that is free;
         devices copied where there is no line (a trade, a building part without Current Line)
-        get no individual address. A line copy has its source's medium (TP, RF, PL, IP), whatever
+        get no individual address, nor does one on a line without a free one. A line copy has its source's medium (TP, RF, PL, IP), whatever
         the area's main line has; when the area allows no line of it, the paste is refused with
         nothing changed. A device whose hardware does not suit the medium of its new line is
-        copied onto no line, and ``not_copied`` names it.
+        copied onto no line. A device whose product data is missing is not copied.
         ``links`` says what copies of devices, building parts,
         trades, functions, lines and segments link: nothing ("dont_copy"), the same group
         addresses ("keep") or new ones ("create_new": one per group address the sources link,
@@ -557,7 +561,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         application allows (the error names the device).
 
         Returns {created: ids of the copies, label: the history entry, new_ip_addresses and
-        not_copied: the fixed IP addresses of device copies and what they do not have, as project_copy_device tells it}."""
+        not_copied: the fixed IP addresses of device copies and what they do not have, as project_copy_device tells it}.
+        ``not_copied`` also names, with the reason in ``what``, each device that was not copied as
+        its product data is missing and each whose copy has no line or no individual address
+        (outside of trades, where no copy has one); ``copies`` counts the copies concerned when
+        there are several. ``created`` is empty and ``label`` "" when nothing could be copied."""
         require_project(ctx)
         if not 1 <= copies <= _MAX_COPIES:
             raise ToolError(f"copies must be 1 to {_MAX_COPIES}")
@@ -607,7 +615,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"no such element: {exc}") from exc
             return {
                 "created": created,
-                "label": project.history()[0].display_text,
+                "label": project.history()[0].display_text if created else "",
                 "new_ip_addresses": new_ip_addresses(project, before),
                 "not_copied": lost,
             }

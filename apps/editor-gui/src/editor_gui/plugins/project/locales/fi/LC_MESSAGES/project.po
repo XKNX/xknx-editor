@@ -289,6 +289,20 @@ msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 msgid "Line and individual address"
 msgstr "Linja ja yksilöllinen osoite"
 
+msgid "Line and individual address: the building part has no \"{setting}\", set it in the \"{tab}\" tab"
+msgstr "Linja ja yksilöllinen osoite: rakennuksen osalla ei ole asetusta ”{setting}”, määritä se välilehdellä ”{tab}”"
+
+msgid "Individual address: the line has no free one"
+msgstr "Yksilöllinen osoite: linjassa ei ole vapaata osoitetta"
+
+msgid "Device without product data"
+msgstr "Laite ilman tuotetietoja"
+
+msgid "{names} and {count} more device"
+msgid_plural "{names} and {count} more devices"
+msgstr[0] "{names} ja {count} muu laite"
+msgstr[1] "{names} ja {count} muuta laitetta"
+
 msgid "Not copied: {items}"
 msgstr "Ei kopioitu: {items}"
 
