@@ -29,9 +29,9 @@ from xknxeditor.app.doc_links import (
 )
 from xknxeditor.app.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAINS
 from xknxeditor.app.doc_links import domain_for as _domain_for
+from xknxeditor.app.doc_links import open_pdf
 from xknxeditor.app.doc_links import resolve_manual_url as _resolve_manual_url
 from xknxeditor.app.plugins.catalog.search_words import (
-from xknxeditor.app.doc_links import open_pdf
     having_words,
     product_search_text,
 )

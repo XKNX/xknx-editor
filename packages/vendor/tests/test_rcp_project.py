@@ -1,16 +1,25 @@
 """Project edits preserve the typed graph, opaque data and unmodified input bytes."""
 
+import contextlib
 import io
 import struct
+import tracemalloc
 import zipfile
 from pathlib import Path
 
 import pytest
 
 from packages.vendor.tests.rcp_fixtures import panel_root, serialize, system_b_download
+from packages.vendor.tests.test_rcp_importer import _understated
 from xknxeditor.vendor.powertool.nrbf import Limits, read_document, write_document
 from xknxeditor.vendor.rcp.blob import RcpError
-from xknxeditor.vendor.rcp.project import Container, Project, Section, packaged
+from xknxeditor.vendor.rcp.project import (
+    Container,
+    Project,
+    Section,
+    packaged,
+    unpack_project,
+)
 
 
 def stream() -> bytes:
@@ -112,6 +121,18 @@ def test_duplicate_zip_project_is_refused() -> None:
             z.writestr("rcpblob.tmp", stream())
     with pytest.raises(RcpError, match="duplicate"):
         Project(Container((Section(b"RCPX", archive.getvalue()),)).write())
+
+
+def test_no_more_of_an_entry_is_unpacked_than_the_size_it_gives() -> None:
+    data = _understated("rcpblob.tmp", bytes(50_000_000), 100)
+    container = Container((Section(b"RCPX", data),)).write()
+    tracemalloc.start()
+    try:
+        with contextlib.suppress(RcpError):
+            assert len(unpack_project(container)[1]) == 100
+        assert tracemalloc.get_traced_memory()[1] < 5_000_000
+    finally:
+        tracemalloc.stop()
 
 
 def test_custom_writer_limits_apply_to_output_and_reparse() -> None:

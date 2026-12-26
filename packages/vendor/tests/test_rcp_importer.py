@@ -1,9 +1,11 @@
 """Static cabinet extraction, input bounds and transactional product caches."""
 
+import contextlib
 import io
 import json
 import logging
 import struct
+import tracemalloc
 import zipfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -235,6 +237,28 @@ def test_cache_accepts_a_database_an_earlier_version_refused(
     assert not entry.supported
     with pytest.raises(RcpError, match="Unsupported RCP product contracts"):
         store.database(profile_for_code(15))
+
+
+def _understated(name: str, content: bytes, size: int) -> bytes:
+    """A ZIP with the entry ``name``, listed with ``size``."""
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as target:
+        target.writestr(name, content)
+    data = bytearray(archive.getvalue())
+    struct.pack_into("<I", data, 22, size)
+    struct.pack_into("<I", data, data.index(b"PK\x01\x02") + 24, size)
+    return bytes(data)
+
+
+def test_no_more_of_an_entry_is_unpacked_than_the_size_it_gives() -> None:
+    data = _understated(NAME, bytes(50_000_000), 100)
+    tracemalloc.start()
+    try:
+        with contextlib.suppress(RcpError):
+            assert [len(file) for _, file in extract_files(data, "x.zip")] == [100]
+        assert tracemalloc.get_traced_memory()[1] < 5_000_000
+    finally:
+        tracemalloc.stop()
 
 
 def test_optional_installer_matches_product_dlls() -> None:

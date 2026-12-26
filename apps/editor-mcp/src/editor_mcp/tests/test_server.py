@@ -10,8 +10,8 @@ import io
 import json
 import subprocess
 import sys
-from collections.abc import Callable
 import tracemalloc
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from unittest.mock import call, patch
@@ -1638,7 +1638,7 @@ async def test_docs_fetch_reads_a_page_with_a_large_character_map_in_little_memo
     character_map: Callable[[int], bytes],
     error: str | None,
 ) -> None:
-    import editor_gui.plugins.mcp.tools.catalog as catalog_tools
+    import editor_mcp.tools.catalog as catalog_tools
 
     unpacked = 5 * 1024 * 1024
     pdf = pdf_with_character_map(character_map(unpacked))
@@ -1669,8 +1669,8 @@ async def test_docs_fetch_reads_a_page_with_a_large_character_map_in_little_memo
 async def test_docs_fetch_reads_a_pdf_up_to_a_limit_of_unpacked_data(
     tmp_path: Path, monkeypatch: Any
 ) -> None:
-    import editor_gui.plugins.mcp.tools.catalog as catalog_tools
-    from editor_gui import doc_links
+    import editor_mcp.tools.catalog as catalog_tools
+    from xknxeditor.app import doc_links
 
     monkeypatch.setattr(doc_links, "_MAX_UNPACKED", 100_000)
     mcp, _project = _build(tmp_path)
